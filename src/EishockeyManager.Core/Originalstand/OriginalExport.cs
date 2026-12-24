@@ -203,7 +203,7 @@ public sealed partial class GameState
         var database = clubDatabase is null ? null : ClubDatabase.Parse(clubDatabase);
         var slotOf = OriginalExport.Slots(this);
         WriteHeaderAndSetup(w);
-        WriteClubRecords(w, slotOf, database, clubDatabase);
+        Squads.WriteClubRecords(w, slotOf, database, clubDatabase);
         // [ORIGINAL] Vereinsname im Kopf = 0x13 Byte des Vereinssatzes des Managers samt Rest hinter dem Nullbyte (Datei
         // 0x5B5FF–0x5B632); im Modus „nur Weltkugel“ steht dort schon der Name des Landes über dem Vereinsnamen (Datei 0x5B54F–0x5B584).
         var records = w.Block("far:9657");
@@ -222,10 +222,10 @@ public sealed partial class GameState
         WriteNational(w, slotOf);
         WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (unten)
-        WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
-        WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
-        WriteAutoLineupResidue(w.Block("0375")); // (SquadResidue.cs)
-        WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
+        Squads.WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
+        Squads.WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
+        Squads.WriteAutoLineupResidue(w.Block("0375")); // (SquadResidue.cs)
+        Squads.WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
     }
 
     // ---- Kopf, Setup, Datum, Optionen ------------------------------------------------------------------------------
@@ -366,7 +366,7 @@ public sealed partial class GameState
             else
             {
                 var club = Clubs[manager.ClubIndex];
-                WriteTacticValues(w, club.Tactics, m);
+                SquadModule.WriteTacticValues(w, club.Tactics, m);
                 // [ORIGINAL] 0x375 + 2 · m aktuell, 0x376 + 2 · m gesichert (gleich außerhalb der Spiele des Tages).
                 w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = (byte)(manager.AutoLineupEnabled ? 1 : 0); // A936
             }

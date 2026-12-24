@@ -45,7 +45,7 @@ internal sealed class PenaltyBoxRecord
     internal void Return(int slot)
     {
         if (!_entered[slot] && _manager > 0)
-            _game.WriteBeforeFirstSlot(_manager, _dressed[slot]);
+            _game.Squads.WriteBeforeFirstSlot(_manager, _dressed[slot]);
         _entered[slot] = false;
         if (slot == 0)
             MoveUp();
@@ -58,7 +58,7 @@ internal sealed class PenaltyBoxRecord
     internal void EndDay() => Array.Clear(_entered);
 }
 
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// 0x35691 auf Platz −1 des Satzes <paramref name="manager"/> = 30. Platz des Satzes davor (<see cref="PenaltyBoxRecord"/>), in die
@@ -92,7 +92,7 @@ public sealed partial class GameState
     internal void KeepSquadResidue(ReadOnlySpan<byte> squad)
     {
         squad[.._squadResidue.Length].CopyTo(_squadResidue);
-        PenaltyBoxRecord.Reset(this); // nicht im Spielstand (siehe dort)
+        PenaltyBoxRecord.Reset(_game); // nicht im Spielstand (siehe dort)
     }
 
     /// <summary>Export: freie Plätze, die auch im importierten Stand frei waren, mit dessen Bytes füllen.</summary>
@@ -127,7 +127,7 @@ public sealed partial class GameState
     private readonly Dictionary<int, (byte Pool, uint Price)> _nationalPriceResidue = [];
 
     /// <summary>Import: Reihenbyte der Markt-Plätze und des Nationalkaders festhalten.</summary>
-    private void KeepLineResidue(ReadOnlySpan<byte> squad)
+    internal void KeepLineResidue(ReadOnlySpan<byte> squad)
     {
         _lineResidue.Clear();
         for (var record = OriginalImport.MarketRecord; record <= OriginalImport.NationalRecord; record++)
@@ -150,7 +150,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Export: Reihenbyte zurückschreiben, wo derselbe Spieler steht und das Remake 0 schreibt.</summary>
-    private void WriteLineResidue(Span<byte> squad)
+    internal void WriteLineResidue(Span<byte> squad)
     {
         foreach (var (at, (pool, line)) in _lineResidue)
             if (squad[at + 0x0F] == pool && squad[at + 0x15] == 0)
@@ -213,7 +213,7 @@ public sealed partial class GameState
     /// </summary>
     internal void ClearGoalsAgainstResidue()
     {
-        for (var i = 1; i < TransferPoolRules.Size && !National.WorldOnly; i++)
+        for (var i = 1; i < TransferPoolRules.Size && !_game.National.WorldOnly; i++)
             _poolResidue[i, 0x1B] = 0;
     }
 
@@ -244,29 +244,29 @@ public sealed partial class GameState
     private (int Season, int Day) _autoLineupResidueAt;
 
     /// <summary>Import: Sätze mit umgeschalteter Einstellung festhalten.</summary>
-    private void KeepAutoLineupResidue(byte[] block)
+    internal void KeepAutoLineupResidue(byte[] block)
     {
         _autoLineupResidue.Clear();
         for (var r = 0; 2 * r + 1 < block.Length; r++)
             if (block[2 * r] != block[2 * r + 1])
                 _autoLineupResidue[r] = (block[2 * r], block[2 * r + 1]);
-        _autoLineupResidueAt = (Season, CurrentDay);
+        _autoLineupResidueAt = (_game.Season, _game.CurrentDay);
     }
 
     /// <summary>
     /// Laden am Ereignistag: 0x375 := 0x376 (Datei 0x54D84–0x54D9E); nach dem Tageswechsel des Markierungstags nur für die Sätze der
     /// Manager (Datei 0x552E3–0x55329, <paramref name="managersOnly"/>).
     /// </summary>
-    private void DropAutoLineupResidue(bool managersOnly = false)
+    internal void DropAutoLineupResidue(bool managersOnly = false)
     {
-        foreach (var r in _autoLineupResidue.Keys.Where(r => !managersOnly || r < Managers.Count).ToList())
+        foreach (var r in _autoLineupResidue.Keys.Where(r => !managersOnly || r < _game.Managers.Count).ToList())
             _autoLineupResidue.Remove(r);
     }
 
     /// <summary>Export: aktuellen Wert der umgeschalteten Sätze schreiben (nach den Einstellungen des Remakes).</summary>
-    private void WriteAutoLineupResidue(byte[] block)
+    internal void WriteAutoLineupResidue(byte[] block)
     {
-        if (_autoLineupResidueAt != (Season, CurrentDay))
+        if (_autoLineupResidueAt != (_game.Season, _game.CurrentDay))
             return;
         foreach (var (r, (current, saved)) in _autoLineupResidue)
             if (2 * r + 1 < block.Length && block[2 * r + 1] == saved && block[2 * r] == saved)

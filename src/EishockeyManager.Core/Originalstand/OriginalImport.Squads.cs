@@ -4,7 +4,7 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>Import eines Original-Spielstands: Kaderplätze und Spieler der Poolsätze.</summary>
-public sealed partial class GameState
+public sealed partial class SquadModule
 {
     /// <summary>
     /// Kader eines Managervereins aus den Kaderplätzen 5DC3 (Satz m) und dem Pool far:8253 (Feldkarte „Spieler“). Spieler mit
@@ -15,7 +15,7 @@ public sealed partial class GameState
     /// nicht unter den Eingesetzten (+0x0A = 0, Datei 0x47093); das Angebot legt <c>ApplyPoolAndMarket</c> an (Beispiele
     /// FILE26 HOCK, FILE41 HOHENADL). <paramref name="squadPlayers"/> erhält je Poolindex den Spieler.
     /// </summary>
-    private void ApplySquad(OriginalSaveGame save, Club club, int record, int[] clubOf, Dictionary<int, Player> squadPlayers)
+    internal void ApplySquad(OriginalSaveGame save, Club club, int record, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
         var squad = save.Block("5DC3");
         var pool = save.Block("far:8253");
@@ -39,7 +39,7 @@ public sealed partial class GameState
             if (!slot.ContainsAnyExcept((byte)0))
                 continue;
             var entry = pool.AsSpan(slot[0x0F] * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
-            var name = CName(entry[..0x12]);
+            var name = GameState.CName(entry[..0x12]);
             var role = entry[0x18] == 0 ? PlayerRole.Goalkeeper : entry[0x18] < 50 ? PlayerRole.Defender : PlayerRole.Forward;
             var player = old.FirstOrDefault(p => p.Name == name && p.Role == role);
             if (player is not null)
@@ -47,7 +47,7 @@ public sealed partial class GameState
             else
             {
                 player = new Player { Name = name, Role = role };
-                Squads.AssignPlayerId(player);
+                AssignPlayerId(player);
             }
             ApplySlot(player, slot, entry, clubOf, club);
             // Reste +0x16/+0x17 eines Markt-Platzes führt SquadResidue.cs, nicht Angebotsverein und Verletzungsart.
@@ -210,10 +210,10 @@ public sealed partial class GameState
         p.InsuranceLocked = (price & 0x8000_0000) != 0;
         p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
         p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
-        p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? Clubs[clubOf[slot[0x16]]] : null;
+        p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? _game.Clubs[clubOf[slot[0x16]]] : null;
         // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (SquadResidue.cs); 0 gilt als leer.
         p.OfferClubResidue = p.UnsolicitedOffer
-                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? Clubs[clubOf[c]] : null);
+                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? _game.Clubs[clubOf[c]] : null);
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;
         // Prüfung „… ist leider von <Verein> nur ausgeliehen“ Datei 0x4A692, docs/transfer.md), Pool +0x1A bleibt beim Verleiher
         // (4 = Markt). FILE44 VALLIERE: +0x0C = 0xB9 (Vereinssatz 57, ein Land), Pool +0x1A = 4; am Saisonende frei ohne Ablöse (FILE46,
@@ -222,7 +222,7 @@ public sealed partial class GameState
         // [APPROX] Stammvertrag (Laufzeit, Gehalt, Versicherung) in PlayerLoan unbelegt: Werte des Leih-Kaderplatzes; der
         // Saisonwechsel braucht nur den Verleiher (EndSquadSeason).
         var loanSlot = slot[0x0C] & 0x7F;
-        if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && Clubs[clubOf[loanSlot]] is { } lender && lender != club)
+        if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && _game.Clubs[clubOf[loanSlot]] is { } lender && lender != club)
         {
             p.OnLoan = true;
             p.Loan = new PlayerLoan(lender, p.ContractYears, p.MonthlySalary, p.Insured);
@@ -248,13 +248,13 @@ public sealed partial class GameState
     /// Spieler eines Poolplatzes, der in keinem übernommenen Managerkader steht: der gleichnamige des Nachspielens
     /// (<paramref name="reused"/>, behält Objekt und ID) oder ein neuer, mit den Werten des Poolsatzes und ohne Vertrag.
     /// </summary>
-    private Player ApplyPoolPlayer(Player? reused, string name, PlayerRole role, ReadOnlySpan<byte> e)
+    internal Player ApplyPoolPlayer(Player? reused, string name, PlayerRole role, ReadOnlySpan<byte> e)
     {
         var player = reused;
         if (player is null)
         {
             player = new Player { Name = name, Role = role };
-            Squads.AssignPlayerId(player);
+            AssignPlayerId(player);
         }
         player.Age = e[0x14];
         player.Talent = e[0x12];
@@ -268,7 +268,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Felder, die der Poolsatz auch zu einem Spieler im Managerkader führt.</summary>
-    private static void ApplyPoolPlace(Player player, ReadOnlySpan<byte> e)
+    internal static void ApplyPoolPlace(Player player, ReadOnlySpan<byte> e)
     {
         ApplyPoolIdentity(player, e);
         player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
@@ -278,7 +278,7 @@ public sealed partial class GameState
     /// Poolspieler auf einem Marktplatz (Satz 4): Kaderplatz <paramref name="s"/> mit Gehalt +0x28 (A607), Statistik aus dem Poolsatz
     /// <paramref name="e"/>, kein Vertrag.
     /// </summary>
-    private void ApplyMarketSlot(Player p, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    internal void ApplyMarketSlot(Player p, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
     {
         ApplySlot(p, s, e, clubOf, club: null);
         // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
@@ -295,29 +295,29 @@ public sealed partial class GameState
 
     /// <summary>
     /// Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens
-    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="ApplyPoolAndMarket"/>).
+    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="GameState.ApplyPoolAndMarket"/>).
     /// </summary>
-    private void ReplacePoolNamesInSquads(List<PoolSlot> slots, Dictionary<int, Player> players, List<Player> spare)
+    internal void ReplacePoolNamesInSquads(List<PoolSlot> slots, Dictionary<int, Player> players, List<Player> spare)
     {
         var names = slots.Select(s => s.Player.Name)
-            .Concat(Managers.SelectMany(m => Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
+            .Concat(_game.Managers.SelectMany(m => _game.Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
         // Vergebene Plätze ohne Managerkader (verlorene Spieler) zählen mit: ihr Name gehört dem Platz.
-        var managerPlayers = Managers.SelectMany(m => Clubs[m.ClubIndex].Players).ToHashSet(ReferenceEqualityComparer.Instance);
+        var managerPlayers = _game.Managers.SelectMany(m => _game.Clubs[m.ClubIndex].Players).ToHashSet(ReferenceEqualityComparer.Instance);
         var poolNames = slots.Where(s => s.Owner != PoolOwner.Taken || !managerPlayers.Contains(s.Player))
             .Select(s => s.Player.Name).ToHashSet(StringComparer.Ordinal);
         var used = players.Values.ToHashSet(ReferenceEqualityComparer.Instance);
         var replacements = spare.Where(p => !used.Contains(p) && !names.Contains(p.Name)).ToList();
-        var inUse = Clubs.SelectMany(c => c.Players).Concat(Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
+        var inUse = _game.Clubs.SelectMany(c => c.Players).Concat(_game.Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
             .ToHashSet(StringComparer.Ordinal);
-        var freeNames = new Queue<string>(Transfers.TransferMarket.DatabaseNames.Select(n => n.Name).Distinct()
+        var freeNames = new Queue<string>(_game.Transfers.TransferMarket.DatabaseNames.Select(n => n.Name).Distinct()
             .Where(n => !inUse.Contains(n) && replacements.All(r => r.Name != n)));
-        foreach (var club in Clubs.Where(c => !Seasons.IsClubManaged(c.Index)))
+        foreach (var club in _game.Clubs.Where(c => !_game.Seasons.IsClubManaged(c.Index)))
         {
             var removed = club.Players.Where(p => poolNames.Contains(p.Name)).ToList();
             foreach (var p in removed)
             {
                 club.RemovePlayer(p);
-                National.NationalCoach?.Remove(p);
+                _game.National.NationalCoach?.Remove(p);
                 var stand = replacements.FirstOrDefault(r => r.Role == p.Role);
                 if (stand is not null)
                     replacements.Remove(stand);
@@ -326,11 +326,11 @@ public sealed partial class GameState
                     // Kein Poolspieler dieser Art übrig: neuer Spieler mit den Werten des alten und einem freien Datenbanknamen.
                     stand = new Player
                     {
-                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {Squads.NextPlayerId}",
+                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {NextPlayerId}",
                         Role = p.Role, Age = p.Age, Talent = p.Talent, Condition = p.Condition, Technique = p.Technique, Form = p.Form,
                         Strain = p.Strain,
                     };
-                    Squads.AssignPlayerId(stand);
+                    AssignPlayerId(stand);
                 }
                 stand.UnsolicitedOffer = null;
                 PlayerFactory.Join(club, stand, Math.Max(1, p.ContractYears), loan: false, managerSquad: false);
@@ -387,12 +387,12 @@ public sealed partial class GameState
     /// Kaderplatz eines Nominierten. A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
     /// Spieler im Verein bzw. Pool behält seine Werte.
     /// </summary>
-    private Player CreateNationalSlot(Player player, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    internal Player CreateNationalSlot(Player player, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
     {
         var slot = player.CopyForNationalSlot();
         ApplySlot(slot, s, e, clubOf, club: null);
         slot.PoolForm = null;
-        Squads.AssignPlayerId(slot);
+        AssignPlayerId(slot);
         return slot;
     }
 }

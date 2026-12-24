@@ -35,7 +35,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Export: Rest in den Satz des Managervereins schreiben, außer +0x34 (Logo).</summary>
-    private void WriteNationRecordResidue(Span<byte> record, Club club)
+    internal void WriteNationRecordResidue(Span<byte> record, Club club)
     {
         if (!_nationRecordResidue.TryGetValue(club.Index, out var residue))
             return;

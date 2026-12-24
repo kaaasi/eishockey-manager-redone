@@ -15,18 +15,18 @@ public sealed partial class GameState
     ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
     ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Die Bytes hinter dem Namen
-    ///   trägt danach <see cref="WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
+    ///   trägt danach <see cref="SquadModule.WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
     ///   <see cref="WriteMessages"/>.</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
-    ///   im Managerkader aus dem Kaderplatz (<see cref="WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
+    ///   im Managerkader aus dem Kaderplatz (<see cref="SquadModule.WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
     /// </list>
     /// </summary>
     private void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
     {
         var names = clubDatabase is null ? [] : OriginalExport.DatabasePlayerNames(clubDatabase);
         void WritePoolEntry(byte[] pool, int index, Player p, byte owner, int clubSlot) =>
-            GameState.WritePoolEntry(pool, index, p, owner, clubSlot, names);
+            SquadModule.WritePoolEntry(pool, index, p, owner, clubSlot, names);
         var pool = w.Block("far:8253");
         var squad = w.Block("5DC3");
         var indexOf = PoolIndices();
@@ -47,7 +47,7 @@ public sealed partial class GameState
             var club = slot.Owner == PoolOwner.Taken && ClubOf(slot.Player) is { } c ? c.Index : slot.Club;
             WritePoolEntry(pool, slot.Index, slot.Player, owner, club >= 0 && club < slotOf.Length ? slotOf[club] : 0xFF);
             if (ManagerOf(slot.Player) is null)
-                WritePoolStatistics(pool, slot.Index, slot.Player);
+                SquadModule.WritePoolStatistics(pool, slot.Index, slot.Player);
         }
 
         var marketTwins = Transfers.TransferMarket.Pool
@@ -67,12 +67,12 @@ public sealed partial class GameState
                 if (!marketTwins.Contains(index))
                     WritePoolEntry(pool, index, p, (byte)LoanPoolOwner(p, m), slotOf[club.Index]);
                 var at = m * 0x618 + i * OriginalSaveGame.SquadSlotLength;
-                WriteSlot(squad.AsSpan(at, OriginalSaveGame.SquadSlotLength), p, index, slotOf, club);
+                Squads.WriteSlot(squad.AsSpan(at, OriginalSaveGame.SquadSlotLength), p, index, slotOf, club);
                 var s = squad.AsSpan(at, OriginalSaveGame.SquadSlotLength);
                 s[0x0A] = (byte)(club.IsDressed(p) ? 1 : 0);
                 s[0x15] = (byte)club.SlotLine(p); // 0 Reserve, sonst Teil (Bit 7) und Reihe + 1; Feldspieler im Tor 1 (A672)
                 if (!marketTwins.Contains(index))
-                    WriteManagerPoolStatistics(pool, index, p, s);
+                    Squads.WriteManagerPoolStatistics(pool, index, p, s);
             }
         }
 
@@ -92,7 +92,7 @@ public sealed partial class GameState
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;
                 // [ORIGINAL] Angebot eines Managers: Der Platz kommt aus dem Kader (A380), der Poolsatz trägt die Zähler wie im Kader
                 // (FILE26 Pool 99: 1 Tor, 3 Spiele wie Markt-Platz 7).
-                WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
+                Squads.WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
             }
             k++;
         }
@@ -105,7 +105,7 @@ public sealed partial class GameState
     /// <summary>Markt-Platz eines Angebots (Satz 4): Kaderplatz des Spielers, +0x1A Sperre, offenes Gebot, +0x2C Preis.</summary>
     private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
     {
-        WriteSlot(s, listing.Player, index, slotOf, null);
+        Squads.WriteSlot(s, listing.Player, index, slotOf, null);
         // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketSlot.cs).
         if (listing.SlotGoals >= 0)
             s[0x03] = (byte)listing.SlotGoals;

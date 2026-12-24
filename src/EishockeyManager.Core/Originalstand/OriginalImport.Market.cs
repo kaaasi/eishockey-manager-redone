@@ -120,9 +120,9 @@ public sealed partial class GameState
             if (player is null)
             {
                 byName.Remove((name, role), out player);
-                player = ApplyPoolPlayer(player, name, role, e);
+                player = Squads.ApplyPoolPlayer(player, name, role, e);
             }
-            ApplyPoolPlace(player, e);
+            SquadModule.ApplyPoolPlace(player, e);
             players[i] = player;
             slots.Add(new PoolSlot
             {
@@ -150,7 +150,7 @@ public sealed partial class GameState
             if (slot.Owner == PoolOwner.Market)
             {
                 var p = slot.Player;
-                ApplyMarketSlot(p, s, e, clubOf);
+                Squads.ApplyMarketSlot(p, s, e, clubOf);
                 listings.Add(new TransferListing
                 {
                     Player = p, From = Clubs[slot.Club], Price = price, ListedDay = Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
@@ -173,7 +173,7 @@ public sealed partial class GameState
             }
         }
 
-        ReplacePoolNamesInSquads(slots, players, spare);
+        Squads.ReplacePoolNamesInSquads(slots, players, spare);
         market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
         return players;
     }

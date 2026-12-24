@@ -27,9 +27,9 @@ public sealed partial class GameState
             ApplyLoans(m, record);
             ApplyHoldings(save, m);
             ApplySponsoring(save, m);
-            ApplyTraining(save, m);
+            Squads.ApplyTraining(save, m);
             if (!National.WorldOnly)
-                ApplyTactics(save, Clubs[manager.ClubIndex], m);
+                Squads.ApplyTactics(save, Clubs[manager.ClubIndex], m);
             StatisticsModule.ApplyPowerPlayCounts(manager, record);
             ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
@@ -74,7 +74,7 @@ public sealed partial class GameState
         ApplyShownRows(save, clubOf);
         ApplyWorldCupOptionSaved(save);
         ApplyDebCupRunnerUp(save, clubOf);
-        ApplyTacticsBlocks(save);
+        Squads.ApplyTacticsBlocks(save);
         ApplyDayRunMonth(save);
         ApplyFriendlyRow(save, clubOf);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).

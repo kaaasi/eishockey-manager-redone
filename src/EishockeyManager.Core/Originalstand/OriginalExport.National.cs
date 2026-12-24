@@ -21,7 +21,7 @@ public sealed partial class GameState
         var national = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength;
         var tactics = National.NationalCoach?.Tactics ?? National._vacantNationalTactics;
         if (tactics is not null)
-            WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
+            SquadModule.WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
         w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(National._nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
         // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (NationalTeamResidue.cs); das laufende Amt überschreibt sie.
@@ -55,7 +55,7 @@ public sealed partial class GameState
                 continue;
             var s = squad.AsSpan(OriginalImport.NationalRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength, OriginalSaveGame.SquadSlotLength);
             // [ORIGINAL] Satz 5 ist ein eigener Kaderplatz mit Zählern, Vertrag und Werten wie bei den Vereinen (A412, ApplySlot).
-            WriteSlot(s, player, index, slotOf, club: null);
+            Squads.WriteSlot(s, player, index, slotOf, club: null);
             // [ORIGINAL] +0x0C = 0x80 + Satz des Vereins (FILE18: 0x81–0xA1).
             s[0x0C] = (byte)(0x80 | (slotOf[club] & 0x7F));
             s[0x0F] = (byte)index;
@@ -91,7 +91,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues), über die
     /// Werte des Vereinssatzes geschrieben.
     /// </summary>
-    private void WriteCoachNationRatings(Span<byte> r, Club club)
+    internal void WriteCoachNationRatings(Span<byte> r, Club club)
     {
         if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
             (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),

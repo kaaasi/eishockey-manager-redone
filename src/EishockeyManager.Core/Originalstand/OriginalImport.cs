@@ -182,7 +182,7 @@ public sealed partial class GameState
         if (OriginalImport.MarkerDayLoadOffset(save) is var offset and > 0)
         {
             game.ReopenMarkerDayAfterLoad(offset); // wie im Original (Ladeeigenheit, GameState.LoadQuirk.cs)
-            game.DropAutoLineupResidue(managersOnly: true);
+            game.Squads.DropAutoLineupResidue(managersOnly: true);
             // [ORIGINAL] Datei 0x55332–0x55350: Menü 0x44E22(0xFF) für den gesicherten Manager am Zug; sein Funktionsanfang zieht
             // den Faktor (Datei 0x44E3F) ohne Bedingung.
             using (Draws.Scope(DrawScopes.MainMenu))
@@ -232,7 +232,7 @@ public sealed partial class GameState
         }
         if (National.InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
-        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (SquadResidue.cs)
+        Squads.DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (SquadResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
             Transfers.TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
@@ -377,7 +377,7 @@ public sealed partial class GameState
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
         KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (Highscore.cs)
         KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
-        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
+        Squads.KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
         KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
@@ -387,7 +387,7 @@ public sealed partial class GameState
             ApplyManager(save, m, record, clubOf);
             // [ORIGINAL] auch im Modus „nur Weltkugel“ – Satz 0 führt dort seinen Kader mit
             // Gehalt und Preis (FILE20/FILE21 `emtool hok dump`: 25 Plätze, Werte über den Saisonwechsel unverändert).
-            ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
+            Squads.ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
         }
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
@@ -402,9 +402,9 @@ public sealed partial class GameState
         ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.ManagerAreas.cs)
-        KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
-        KeepSquadResidue(save.Block("5DC3")); // (SquadResidue.cs)
-        KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (SquadResidue.cs)
+        Squads.KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
+        Squads.KeepSquadResidue(save.Block("5DC3")); // (SquadResidue.cs)
+        Squads.KeepLineResidue(save.Block("5DC3")); // Reihenbyte der Sätze 4 und 5 (SquadResidue.cs)
         // [ORIGINAL] Manager am Zug DGROUP 0xA70E (0–3; 5 = Bundestrainer). [APPROX] Der Zug des Bundestrainers beginnt im Remake
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         // [ORIGINAL] Ist „automatisch aufstellen“ im gesicherten Zug umgeschaltet (0x375 ≠ 0x376), trägt der Stand die Aufstellung danach
@@ -435,7 +435,7 @@ public sealed partial class GameState
                 _readyManagers.Add(Managers[i]);
     }
 
-    private static string CName(ReadOnlySpan<byte> raw)
+    internal static string CName(ReadOnlySpan<byte> raw)
     {
         var end = raw.IndexOf((byte)0);
         return GameText.Decode(end < 0 ? raw : raw[..end]).TrimEnd();

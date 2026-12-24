@@ -53,7 +53,7 @@ public sealed partial class GameState
         if (National.NationalCoach is not { } coach)
         {
             National._vacantNationalTactics ??= Tactics.National();
-            ApplyTacticValues(save, National._vacantNationalTactics, OriginalImport.NationalRecord);
+            SquadModule.ApplyTacticValues(save, National._vacantNationalTactics, OriginalImport.NationalRecord);
             return;
         }
         coach.ClearFriendlies();
@@ -78,7 +78,7 @@ public sealed partial class GameState
             var club = (s[0x0C] & 0x80) != 0 && (s[0x0C] & 0x7F) < clubOf.Length ? clubOf[s[0x0C] & 0x7F]
                 : Clubs.FirstOrDefault(c => c.Players.Contains(player))?.Index
                   ?? (e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : coach.Nation);
-            var slot = CreateNationalSlot(player, s, e, clubOf);
+            var slot = Squads.CreateNationalSlot(player, s, e, clubOf);
             coach.Add(player, club, slot);
             player = slot;
             lines.Add((player, s[0x15] & 0x0F, (s[0x15] & 0x80) != 0, s[0x0A] != 0));
@@ -112,7 +112,7 @@ public sealed partial class GameState
         foreach (var (player, _, _, dressed) in lines)
             if (dressed && !coach.Formation.Contains(player))
                 coach.Dress(player);
-        ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
+        SquadModule.ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
         coach.TakeOverAutoLineup(National._nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
         // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
         // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
