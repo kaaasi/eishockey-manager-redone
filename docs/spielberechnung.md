@@ -311,7 +311,7 @@ DGROUP 0x4B42) haben den Maßstab der Teamwerte.
   (`[ORIGINAL]` 0xA3F7/0x874D, ohne Torhüterwechsel im Spiel); Torschützen und Vorlagen nach 0x5028 unter den
   Feldspielern der Aufstellung aus 0x386D1 im Spiel (§17); die Strafe zählt beim Spieler aus 0x378C5 (§13, §16).
   Nach einer Spielwertung nichts.
-- Saisonwechsel: alle Zähler auf 0 (`GameState.ResetMatchCounters`, `[APPROX]`: das Zurücksetzen im Original ist nicht
+- Saisonwechsel: alle Zähler auf 0 (`MatchModule.ResetMatchCounters`, `[APPROX]`: das Zurücksetzen im Original ist nicht
   gesucht); `Caps` bleiben.
 
 **Größenordnung gegen das Video** (`SpielberechnungAnschlussTests.OriginalDatabase_GoalsPerGame_InVideoRange`):
@@ -469,7 +469,7 @@ Die Datenbankstärke spielt keine Rolle (Abstand je Spalte < 1), die Start-Stär
 Im Original wählt die Spielvorbereitung außerdem bei einem Verein außerhalb der Start-Liga einen zufälligen Platz der
 Start-Liga (`random([0x7C0 + Liga], …)`, Datei 0x29C78) und tauscht nur die Kennung (0x36169 mit Schalter 0x80, Datei
 0x29CF2/0x29D9C, unten) – die Teamwerte bleiben am Platz. Das Remake bildet das beim Spielstart nach (`NewGame.PlaceInStartLeague`,
-U15-a) und seit Runde 19 auch beim Hinzufügen eines Managers mitten in der Saison (`GameState.SwapClubPlaces`, Spur
+U15-a) und seit Runde 19 auch beim Hinzufügen eines Managers mitten in der Saison (`SeasonModule.SwapClubPlaces`, Spur
 `neuer-manager`, #847; Belege `reverse-engineering.md` „Neuer Manager mitten in der Saison“): dann bleiben auch Tabellenstand,
 Spielplan und Ergebnisse am Platz.
 
@@ -587,7 +587,7 @@ Geprüft an `em.exe` (`ndisasm -b 16`), Tests `ManagerPairingPenaltyTests`.
   Spielern (Zählung 0x388F6 über Stub 0x149D:0x89, 0x9698–0x96A8). Schalter 1 nur im Tageslauf 0x54C9F, Schleife über die
   Manager 0 … [0x386] − 1 und den Bundestrainer (5) bis Tag 0x3F (0x54F9C–0x54FBF), also vor den Spielen des Tages; die
   Aufrufe 0x54DAA und 0x555D6 haben Schalter 0 (nur Teamwerte). `[APPROX]` Das Remake rechnet den Wert beim Spiel aus
-  demselben Stand (`LiveTeamOf`, „weniger als neun“ = `GameState.IsShortHanded`); der Zweig 100 war vorher toter Code.
+  demselben Stand (`LiveTeamOf`, „weniger als neun“ = `FinanceModule.IsShortHanded`); der Zweig 100 war vorher toter Code.
 - **R8W3I-06, Nationalteam des Bundestrainers.** 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0;
   das Nationalteam hat 0x16 = 6 und zieht aus den Kaderplätzen von Manager 5 (DGROUP 0x5DC3 + 5 · 0x618). Unter 8 fitten
   Kaderspielern keine Strafe (0x358FF). Remake: Strafspieler aus dem Kader des Bundestrainers, die Strafe zählt beim
@@ -743,7 +743,7 @@ Tests `NationStrengthTests`.
   Vereinsfelder wie bei jedem Verein. Der Lader (Datei 0x2F0CC–0x2F120) überschreibt für die Plätze [0x6AD] … [0x6AD] + 11
   Kondition 0x18 + k und Technik 0x1A + k mit DGROUP 0x4C4E − 2 (Reihenfolge K Abwehr, T Abwehr, K Sturm, T Sturm), ohne
   Streuung; Form 0x1C + k = random(45, 55) und Tagesform 0x17 = random(47, 53) wie bei den Vereinen. Remake:
-  `GameState.NationalTeamValues` → `MatchEngine.NationalLiveTeam` (vorher: ein Wert (K + T) / 4 für alle vier Felder,
+  `NationalModule.NationalTeamValues` → `MatchEngine.NationalLiveTeam` (vorher: ein Wert (K + T) / 4 für alle vier Felder,
   Form und Tagesform 50).
 - **Land ohne Manager** (auch Deutschland ohne Bundestrainer, Vereinsfeld 0x16 = 0): Einsatz und Angriff aus der Automatik
   der Spielvorbereitung 0x8365, unabhängig von den Modi (R8-B04).
@@ -752,7 +752,7 @@ Tests `NationStrengthTests`.
   (höchstens 99), Taktik des Nationalteams (Einsatz in 0x98F8, Taktik 0x939A, Reihenwechsel), Energie 0x87F7, Strafspieler
   0x378C5. Vorher: Mittel der 16 Plätze (K + T) / 2 plus Taktikzuschlag `EffortStrengthBonus`, ohne Kader gespielt.
 - **Automatik 0x8365:** doppelte Stärken 0x368B1(Verein, 1, 0, 0, 1) (Datei 0x83AD/0x83CA), Grenze 0x19 (0x840E) –
-  `GameState.NationalMatchStrength` (Reihe 0, Energie der Spielvorbereitung, Minute 0, gleich viele Feldspieler).
+  `NationalModule.NationalMatchStrength` (Reihe 0, Energie der Spielvorbereitung, Minute 0, gleich viele Feldspieler).
 - **„Stärke:“ und Stärketabelle:** 0x952C mit Manager 5 schreibt die Felder 0x18–0x1D des Landes aus der Aufstellung des
   Bundestrainers (Tageslauf jeden Tag, nach Freundschaftsspielen); `NationalInfoStrength` nimmt sie (A019).
 - **Runde 22, Spur national Teil 1** (A424, A097, A551, A109, A494): Die Spielvorbereitung 0x8365 bereitet auch Länderspiele

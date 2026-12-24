@@ -65,7 +65,7 @@ R688S2-01); keiner dieser Vergleiche setzt ein Statusbit oder beendet das Spiel;
 „8 Wochen unter −1,5 Mio. DM“ ist entfernt. Ausgeschiedene Manager älterer Spielstände (`Manager.Dismissed`) werden im Hot-Seat
 übersprungen.
 
-**Erweiterung**: DEB-Pokal, Europapokal und WM melden sich über `ISeasonCompetition` in `GameState.Competitions`
+**Erweiterung**: DEB-Pokal, Europapokal und WM melden sich über `ISeasonCompetition` in `SeasonModule.Competitions`
 an und werden an ihren Kalendertagen aufgerufen (Infoleiste, Anhalten von „Tag weiter“, Titel am Saisonende).
 
 ## Statusbyte und Ereignissymbole (Befund #125)
@@ -81,7 +81,7 @@ gesetzte Bit 0–6 ein Symbol aus `kb\13` (Schleife Datei `0x2714F`, Tabelle DGR
 | 3 (0x08) | 5 | `GermanChampion` – Symbol 5 (Spur statistik-anzeige, B25) | Setzen bei 0x55C09 |
 | 4 (0x10) | 4 Fahne | `CupWinner` | Setzen bei 0x55D12 (Prämie 1.500.000 Drittel) |
 | 5 (0x20) | 6 Landkarte mit Pokal | `EuropeanCupWinner` | Setzen bei 0x55DAD |
-| 6 (0x40) | 8 Weltkugel | abgeleitet: `GameState.HasTopFiveStatus` (kein `SeasonEvent`, nicht gespeichert) | Setzen bei 0x553ED |
+| 6 (0x40) | 8 Weltkugel | abgeleitet: `SeasonModule.HasTopFiveStatus` (kein `SeasonEvent`, nicht gespeichert) | Setzen bei 0x553ED |
 
 **Symbolnummer → Zelle** (Zeichenroutine Datei `0x6CA6` + `0x39`, `while (n > 5) { n -= 6; y += 21; }`, `x = n · 24`): sechs Zellen
 je Zeile, `n % 6` Spalte, `n / 6` Zeile, 24 × 21 Pixel. Symbol 8 liegt damit in Spalte 2, Zeile 1 (die Weltkugel).
@@ -96,7 +96,7 @@ ersten fünf, nicht nur für den höchstplatzierten (der wird Bundestrainer, sie
 **Löschen des Statusbytes** (Datei `0x553C8`): Es geschieht an beiden Markertagen unmittelbar vor dem Setzen von Bit 0x40; die Bits
 0x08/0x10/0x20 setzen andere Tagespfade (Titel). Das Remake hält kein Statusbyte: Auf-/Abstieg und Titel leitet es am 29. April aus dem Saisonergebnis
 ab (`SeasonFlow.FinishSeason`, gespeichert in `ManagerSeasonResult.Events`), Bit 0x40 leitet es erst bei der Anzeige aus der
-gespeicherten Abschlusstabelle, dem Verein und dem Modus ab (`GameState.HasTopFiveStatus`). Es ist deshalb **kein neuer Zustand**:
+gespeicherten Abschlusstabelle, dem Verein und dem Modus ab (`SeasonModule.HasTopFiveStatus`). Es ist deshalb **kein neuer Zustand**:
 ein neues `SeasonEvent` hätte den Schemaabdruck geändert (er enthält die Namen aller Enum-Mitglieder) und eine Schemaversion samt
 Migration erzwungen. Gleichwertig zum Original, solange sich die Tabellen zwischen 13. und 29. April nicht ändern (Ligaspiele ruhen). Der einzige Leser außer der Anzeige ist `0x55F53` (Maske 0x28, also nur Bit 3 und 5), Bit 0x40 wirkt
 dort nicht.

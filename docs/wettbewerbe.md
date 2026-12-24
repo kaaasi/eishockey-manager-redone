@@ -3,7 +3,7 @@
 Quellen: Disassembly von `em.exe` (Dateioffsets, DGROUP = Datei 0x16DD0), Videos „Die Oberfläche von EM“ (3:30–3:55,
 13:08–13:20) und „MEISTER werden in 75 Minuten“ (Infoleisten 12:42–21:48).
 
-Alle Pokalwettbewerbe melden sich über `ISeasonCompetition` in `GameState.Competitions` an
+Alle Pokalwettbewerbe melden sich über `ISeasonCompetition` in `SeasonModule.Competitions` an
 (`Core/Wettbewerbe/Cups.GameState.cs`, aufgerufen aus `GameState.InitializeManagerSystems`). Seit Runde 21 (Spur `zufallsstrom`, Teil 4,
 N3 = B) ziehen Auslosungen und Pokalspiele aus dem gemeinsamen Strom `GameState.Random` (vorher eigene Quelle `CupRandom`):
 Europapokal 0x341AB(1, 0) beim Spielstart nach dem Poolaufbau (Datei 0x298B1), zum Saisonwechsel Datei 0x565FF; DEB-Pokal
@@ -106,7 +106,7 @@ gespielt wurde (Abschnitt [Pixelvergleich Runde 6](#pixelvergleich-runde-6-spur-
 | Weltmeister = Sieger des Endspiels; Meisterfoto „Weltmeister“ für jedes Land | 0x3136F, 0x31378 |
 | Spielwerte der Nationalteams: Tabelle DGROUP 0x4C4E (je Land Kondition Abwehr, Technik Abwehr, Kondition Sturm, Technik Sturm, je −2) | Lader 0x2EFDE; Video „Stärken Länderteams – Gesamt“ 13:18 (Spalten Kondition/Technik = Mittel aus Abwehr und Sturm) |
 | Gruppeneinteilung: Plätze 1–6 / 7–12 der Länderreihenfolge; beim Spielstart und zu jeder Saison 20 Tausche zweier Plätze random(52, 63), die Tausche wirken fort (`WorldCup.Mix`, `WorldCup.Order`) | 0x35EDD, Aufrufe 0x43A17 / 0x5644E |
-| Ohne menschlichen Bundestrainer werden die Werte Deutschlands an den Tagen mit Markierung 255 (13. und 29. April) neu ausgewürfelt: Kondition random(84, 94), Technik random(79, 89), Form random(45, 55) – die WM spielt Deutschland also nie mit den Startwerten (`GameState.NationalRatings`) | 0x554CF |
+| Ohne menschlichen Bundestrainer werden die Werte Deutschlands an den Tagen mit Markierung 255 (13. und 29. April) neu ausgewürfelt: Kondition random(84, 94), Technik random(79, 89), Form random(45, 55) – die WM spielt Deutschland also nie mit den Startwerten (`NationalModule.NationalRatings`) | 0x554CF |
 | Spielstärke: keine eigene Formel – Vereinsfelder des Landes in 0x368B1/0x977F (Kondition/Technik je Teil aus 0x4C4E − 2, Form/Tagesform des Vereinsplatzes); `docs/spielberechnung.md` §20 (Runde 11, wettbewerbe-spiel Teil 3). `[APPROX]` Plätze 9–12 nach Gruppenplatz (K.-o.-Unentschieden seit Runde 11 nach dem Original: Endstand random(0, 2) je Seite mit Marke, `WorldCup.MarksOf`) | – |
 
 ### Bildschirm WM „Gruppe 1/2“ (`UI/Screens/Competitions/WorldCupScreen.cs`)
@@ -133,7 +133,7 @@ Eingetragen wird nur aus der Ergebniseintragung em.exe 0x50283, und zwar für je
 |---|---|---|
 | Liga, Code 7 | 0x50B45 | `GameState.PlayNextMatchDay` |
 | DEB-Pokal, Code 6 | 0x34C5C in 0x34B76 | `DebCup.PlayDay` (neu) |
-| Play-offs, Code 1 | 0x3165B in 0x315E9 (nur gespielte Spiele, < 100) | `GameState.RecordMeetings` – Aufruf im Play-off-Tag (`SeasonFlow.cs`) setzt die Integration |
+| Play-offs, Code 1 | 0x3165B in 0x315E9 (nur gespielte Spiele, < 100) | `CompetitionModule.RecordMeetings` – Aufruf im Play-off-Tag (`SeasonFlow.cs`) setzt die Integration |
 | Aufstiegsrunden | 0x30942 in 0x30852, Wettbewerb 1 | wie Play-offs |
 | WM-Gruppe, Code 8 / WM-Endrunde, Code 10 | 0x30942 (Wettbewerb 0) / 0x3108B in 0x30E7B | `EnterNationalResult` → `RecordMeeting` |
 | Freundschaftsspiel, Code 0xD | 0x303BA | `EnterNationalResult` → `RecordMeeting` |
@@ -176,7 +176,7 @@ Fortgeschrieben genau einmal je Saison am 29. April (Anschluss in `GameState.Int
 | Regel | Beleg |
 |---|---|
 | Ewige Tabelle je Saison: Ligaplatz p (0-basiert) → 12 − p, dazu 40 (Bundesliga) bzw. 20 (2. Liga); ohne Liga 0; Meister +15, als Bundesligist +10; Erster einer unteren Liga +3; DEB-Pokalsieger +25; Europacupsieger +40 | 0x5667A; Video 16:38 (Berliner SC 5, Mannheim 52, Düsseldorf 116 nach einer Saison) |
-| `[ABWEICHUNG]` Modus „nur Weltkugel“: Ohne gespielte Liga bleibt die Ewige Tabelle stehen. Das Original gibt jede Saison Punkte nach Platzfeld 0 und den stehenden Titelträgern einen weiteren Titel | 0x5667A ohne Prüfung des Modus; TAG06 → TAG07; Vergleichsschalter `GameState.OriginalEternalTable` |
+| `[ABWEICHUNG]` Modus „nur Weltkugel“: Ohne gespielte Liga bleibt die Ewige Tabelle stehen. Das Original gibt jede Saison Punkte nach Platzfeld 0 und den stehenden Titelträgern einen weiteren Titel | 0x5667A ohne Prüfung des Modus; TAG06 → TAG07; Vergleichsschalter `StatisticsModule.OriginalEternalTable` |
 | Titelzähler Meister, DEB-Pokal, Europapokal je Verein | 0x2E730 (Vereinsstruktur 0x82A3 + 80 · Verein) |
 | Ewige Bilanz des Managers: Punkte, Tore, Siege, Niederlagen, Unentschieden aus den Ligaspielen, zu Hause/auswärts | Managerstruktur 0x9796 ff.; Video 16:38 (44 Spiele nach einer Saison) |
 | Verlauf (Kachel „Verein“): je Saison Liga (Platz bzw. Play-Off-Aus 0x33–0x35 bzw. Meister 0x80), DEB-Pokal-Runde/SIEGER, Europacup Gruppe/Endrunde/SIEGER/Nicht im Wettbewerb | 0x2C099, 0x2C9D6 |
@@ -399,7 +399,7 @@ Disassembly (Fundstellen im Code und in `docs/reverse-engineering.md`, Abschnitt
 | `[ORIGINAL]` Tabellen → Tabelle WM = Seiten 11/12 des Seitenwählers (Gruppentabelle 0x2F5B6): nur der Knopf „Gruppe 2“/„Gruppe 1“ bei (237 \| 211), 57 × 12 (nur aus dem Menü), kein Knopf „Endrunde“ – die Endrundenspiele nur über Paarungen → WM; ein Linksklick außerhalb der Zeilen und des Knopfs bewirkt nichts, zurück mit Rechtsklick (A293, A294, Runde 13; `[APPROX]` Escape als Komfort) | Datei 0x2F625–0x2F690, 0x2FA2D–0x2FADC, 0x3AC84, Sprungtabelle 0x3ACCB |
 | `[ORIGINAL]` Europapokal: 0x2FC2F liest nur die WM-Tabellen (DGROUP 0xCED8/0xCDB8, 2 × 6 × 6 Byte); „Paarungen → Europapokal“ bleibt 0x31CD5 (`EuropeanCupScreen`, unverändert) | Datei 0x3004B, 0x30115 |
 | `[ORIGINAL]` WM-Statistik 0x3ADE1 (`WorldCupStatisticsScreen`): Punkte je Land Σ (9 − Platz) über die Plätze 1 … 8 aller WMs, Rangfolge per Tauschsortierung der WM-Reihenfolge (Gleichstand: WM-Reihenfolge, DOSBox 17); je WM eine Spalte mit der Flagge auf dem Platz; unten alle zwölf Länder in WM-Reihenfolge; kleine Flaggen kb\12 in Datenbankreihenfolge | Datei 0x3AE7C–0x3B3FF; DOSBox 17; Video `eisbaeren_f07_03843` (22/21/18/14/13/8/7/4 P. nach drei WMs) |
-| `[ORIGINAL]` WM-Geschichte: Das Original führt je Land die Platzierungen ab Feld 0x34 des Satzes DGROUP 0x8257 + 0x50 · Verein; Schreibstelle nach den Platzierungsspielen: Folge voll (16) → alle zwölf rücken nach vorn, die älteste WM entfällt; neues Byte 11 für alle, dann Plätze 1 … 8 aus den vier Platzierungsspielen. Das Remake hält je WM die Abschlussreihenfolge (`GameState.WorldCupRankings`, höchstens 16, die jüngsten; Spur `wettbewerbe-komplett` Teil 2, `WorldCupPlacementsTests`) | Datei 0x311CF–0x31351, 0x3B22F–0x3B245 |
+| `[ORIGINAL]` WM-Geschichte: Das Original führt je Land die Platzierungen ab Feld 0x34 des Satzes DGROUP 0x8257 + 0x50 · Verein; Schreibstelle nach den Platzierungsspielen: Folge voll (16) → alle zwölf rücken nach vorn, die älteste WM entfällt; neues Byte 11 für alle, dann Plätze 1 … 8 aus den vier Platzierungsspielen. Das Remake hält je WM die Abschlussreihenfolge (`NationalModule.WorldCupRankings`, höchstens 16, die jüngsten; Spur `wettbewerbe-komplett` Teil 2, `WorldCupPlacementsTests`) | Datei 0x311CF–0x31351, 0x3B22F–0x3B245 |
 | `[ORIGINAL]` Klick auf eine Flagge (WM-Tabelle, Paarungsansicht, WM-Statistik) öffnet das Gegner-Fenster 0x128:0x2A mit Seite „Gesamt“ (`TeamInfoWindow`): Stärke, Bilanz der WM-Gruppenspiele, Bilanzzeichen, Serien, Rekorde (Höchster Sieg … Kassierte Tore) und die letzten zehn Ergebnisse gegen Deutschland (WM, Endrunde, Freundschaftsspiele); Spur `wettbewerbe-komplett` Teil 2, `NationOpponentWindowTests`, `OpponentWindowWorldCupTests` | Datei 0x4D385, 0x2FA37, 0x302AA, 0x3B4AE |
 | `[APPROX]` Gegner-Fenster: dritter Knopf (Einschätzung des Gegners) fehlt, das Gesicht neben der Flagge bleibt gelb, „Tore / Spiel“ als Tore · 10 / Spiele; die Zeile „Historische Ergebnisse“ steht immer (Original: nur bei Wettbewerbscode 0, also nicht nach Freundschaftsspielen desselben Tages). Vereinsfenster aus der Infoleiste: `ClubInfoWindow` (Runde 12, UM-2; „Spielplan“ ohne Wirkung, Rekorde der Vereine noch nicht eingetragen); aus „Stärken“ nicht angeschlossen | Datei 0x4D4EE, 0x4DD81 |
 | `[ORIGINAL]` R8-B04: Ohne Bundestrainer schreibt die Spielvorbereitung die Anzeige „AUTOM.“ unabhängig von den Modi (Vereinsfeld 0x16 Deutschlands = 0; Ernennung setzt 6) | Datei 0x842B, 0x5540E, 0x55494, 0x55752 |
@@ -444,7 +444,7 @@ ist; Aufbau und Lage stimmen (Begegnungen in Auslosungsfolge „abcdef“, „da
 | Tabellen-Reihe mit sechs Kacheln: 1. Liga, 2. Liga, Oberliga, DEB-Pokal, Europapokal, WM (Symbolstart 17, ab Platz 4 eine Spalte versetzt); „Tabelle WM“ damit auf Platz 6. „Tabelle DEB-Pokal“ und „Tabelle Europapokal“ rufen dieselben Bildschirme auf wie „DEB-Pokal“ und „Europapokal“ bei den Paarungen (0xE8:0x75 bzw. 0xF8:0x3E mit Seitenwert 3, Datei 0x4584A/0x4584C; Spur `tabellen-highscore`, `CupTableMenuEntries`). 0xE8:0x75 ist die Übersicht „DEB-Pokalspiele“ (Datei 0x32E23, Gegner und Ergebnisse), nicht die Auslosung – seit R4-01 (#108) als `DebCupGamesScreen` unter „Tabelle DEB-Pokal“ gebaut (Aufbau, Rahmenformel, Spalten, Farben im Klassenkommentar; [ORIGINAL] Seitentausch nach Termin 1 und 2, Überlauf-Punkt nur bei Verlängerung, Datumszeile ab Tag 212 weg; offen nur Penalty-gegen-Verlängerung und Punktform); die Paarungs-Kachel „DEB-Pokal“ öffnet seit demselben PR ebenfalls die Übersicht (im Original derselbe Stub); die Auslosung ist ohne Kachel und wird nur im Spielablauf gezeigt (Abschnitt „Live-Auslosung im Spielablauf“) | DGROUP 0x5149/0x5151, Datei 0x45B95, 0x45829 ff. |
 | Kachelsperren der Spielvorbereitung (Reihe Manager): „Neuer“ gesperrt bei vier Managern (DGROUP 0x386), „Werbung“ gesperrt bei der Spieldauer „eine Saison“ (Spielende DGROUP 0x5A14 = 1994) | Datei 0x45057, 0x45079, 0x2987C; `UI/Screens/TileLocks.cs` |
 
-Das Nationalkonto führt eine Buchungsliste (`GameState.NationalBookings`: Etat, Freundschaftsspiele); Spielstand
+Das Nationalkonto führt eine Buchungsliste (`NationalModule.NationalBookings`: Etat, Freundschaftsspiele); Spielstand
 Schema 3. Pixelvergleich der Modusknöpfe mit dem Video „Die Oberfläche von EM“ (2:13–2:19 nur Weltkugel, 2:30 beide),
 mittlere Abweichung / Anteil > 40: Fahne aus 10,4 / 4,5 % (`oberflaeche_0214`), Weltkugel 12,1 / 6,5 % (`0219`); zum
 Vergleich beide an 9,0 / 2,0 % und 11,9 / 6,3 % (`0230`). Das Menü des Bundestrainers zeigt die Reihe `bundestrainer`

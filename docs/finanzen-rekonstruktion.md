@@ -146,7 +146,7 @@ Star-Spieler (0x3FA24–0x3FAC3): je Spieler ein eigener Zug random(35, 55); Ver
 Ende (0x3FAC5–0x3FB2E): alles in 16 Bit, Division ohne Vorzeichen, nur nach oben gekappt (S = −12, Oberliga → 53).
 Gespeichert wird R beim Spielstart (`0x2A03B`), nach jedem Tagesabschluss (`0x5569F`) und beim Klick auf einen Vertrag
 mit Option (`0x2B7A6`); die Angebote rechnen mit dem gespeicherten Wert.
-[APPROX] im Remake: Abbildung von M/P/E auf die Wettbewerbe des Remakes (`GameState.CurrentParticipation`), Europatermin =
+[APPROX] im Remake: Abbildung von M/P/E auf die Wettbewerbe des Remakes (`FinanceModule.CurrentParticipation`), Europatermin =
 Zahl der gespielten Europapokaltermine; Spielerwert = Kaufpreis × 3.
 **Ø-Platz (0x3F915–0x3F98E, Spur geld Teil 2):** N = `[0x7A9 + Liga]` (Spieltagszähler, 1 vor dem ersten Spieltag); für
 i = N − 5 … N − 1 und nur i > 0: Summe += Platzfeld(i) + 1 (0x43BED, Halbbyte i ab DGROUP 0x828B + 0x50 · Verein,
@@ -154,7 +154,7 @@ i = N − 5 … N − 1 und nur i > 0: Summe += Platzfeld(i) + 1 (0x43BED, Halbb
 Spieltag i + 1 (Index `0x7A9 − 1`, vor `inc 0x7A9` in 0x37897): Feld 0 zählt nie, Feld N − 1 gehört zum noch nicht
 gespielten Spieltag und trägt den Wert der Vorsaison (geleert nur beim Spielstart, 0x54CE9 → 0x436DD), in der ersten
 Saison 0. Nach dem 44. Spieltag (N = 45) liest Feld 44 das untere Halbbyte der Strafminuten (DGROUP 0x82A1). Remake:
-`SponsorRating.AverageRank`, `GameState.RankSlot`, Verlauf je Verein `Club._rankSlots` (Schema 24, vorläufig).
+`SponsorRating.AverageRank`, `FinanceModule.RankSlot`, Verlauf je Verein `Club._rankSlots` (Schema 24, vorläufig).
 
 ### Angebote (`0x3FB47`, am Monatsletzten und zur Monatsmitte, beim Spielstart und zu Saisonbeginn)
 
@@ -492,8 +492,8 @@ davor (re-geld.md „Jugendteams“). Umgesetzt in `Core/Finanzen/FinanceYouth.c
 | Stelle | Original | Remake |
 |---|---|---|
 | Startwerte | Spielstart 0x29B76–0x29BC1: Stärke `(2 − StartLiga) · 14 + 52` (80/66/52), Platz 6, Liga = Start-Liga DGROUP 0x11A | `YouthTeam.StartTeams(ManagerSetup.StartLeague)` (#327; vorher Vereinsliga) |
-| Ligaspieltag | Datei 0x39DEC aus dem Tagesablauf 0x55008 an Tagen mit Kalenderbit 0–2, vor den Spielen; Stärke strebt gegen `X = Förderung · 100 / Deckel / 2 + 40`, Platz gegen den Ligabezug DGROUP 0x4EBA (85, 70, 57) − Platz, Schrittweite `random(1, T[0x7A9])` mit fallender Tabelle T | `GameState.YouthMatchDay` aus `AdvanceFinanceTo` (`DailyYouth`), Zufall aus `FinanceRandom` über `TransferRules.Random16` |
-| Saisonwechsel | Datei 0x3A13B (aus 0x55889), t = 2, 1, 0: Platz 1–2 auf (Start 11./12.), Platz 12 ab (Start 2.), sonst Platz 6; jüngeres Team rückt nach `(2 · s[t] + s[t − 1]) / 3` | `GameState.YouthSeasonChange` aus `StartFinanceSeason` |
+| Ligaspieltag | Datei 0x39DEC aus dem Tagesablauf 0x55008 an Tagen mit Kalenderbit 0–2, vor den Spielen; Stärke strebt gegen `X = Förderung · 100 / Deckel / 2 + 40`, Platz gegen den Ligabezug DGROUP 0x4EBA (85, 70, 57) − Platz, Schrittweite `random(1, T[0x7A9])` mit fallender Tabelle T | `FinanceModule.YouthMatchDay` aus `AdvanceFinanceTo` (`DailyYouth`), Zufall aus `FinanceRandom` über `TransferRules.Random16` |
+| Saisonwechsel | Datei 0x3A13B (aus 0x55889), t = 2, 1, 0: Platz 1–2 auf (Start 11./12.), Platz 12 ab (Start 2.), sonst Platz 6; jüngeres Team rückt nach `(2 · s[t] + s[t − 1]) / 3` | `FinanceModule.YouthSeasonChange` aus `StartFinanceSeason` |
 | Förderung | Monatsbuchung Datei 0x3E811 | `SettleYouth` (nur Buchung; die genäherte Monatswirkung entfällt) |
 
 `[APPROX]`: Zähler über 44 kommen im Remake nicht vor (letztes Feld T[44] = Endwert von a, wie im Stapel des Originals);
@@ -538,7 +538,7 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 
 **Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
-  setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `GameState.MarkContractsCancellable`).
+  setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
   Solche Verträge zeigen im Vertragsfeld „Kündbar.“ (x 275, 0x2AC84), zählen als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD,
   `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden

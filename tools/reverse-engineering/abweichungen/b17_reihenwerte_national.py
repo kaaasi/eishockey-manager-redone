@@ -5,7 +5,7 @@ The panel calls 0x977F(team, line, part, 0, 0) (Datei 0x3B65C) and shows (byte 2
 +0x16 = 0) with random team fields (+0x18/+0x1A/+0x1C + part = condition/technique/form) for lines 0–2 and both parts,
 decodes the packing (Datei 0x9CDE–0x9D13: byte 3 = field +0x1E…, byte 2 = condition, byte 1 = technique, byte 0 = form,
 each clamped 0…100 by 0x4BD35) and compares with the rule in the remake (`OriginalMatch.LineValues`, inMatch = false:
-value + 4 − 4 · line, clamped 0…100; display (C + T) / 2 = `GameState.NationalPanelLineValue`).
+value + 4 − 4 · line, clamped 0…100; display (C + T) / 2 = `NationalModule.NationalPanelLineValue`).
 Not replayed: the national coach's own team (field +0x16 ≠ 0 → player path 0x98F8, Datei 0x97D6–0x97F0).
 Usage: python3 b17_reihenwerte_national.py [em.exe]
 """
