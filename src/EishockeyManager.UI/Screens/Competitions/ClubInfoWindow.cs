@@ -289,7 +289,7 @@ public sealed class ClubInfoWindow
             y += 8;
         }
 
-        var eternal = game.Eternal(club).Points;
+        var eternal = game.Statistics.Eternal(club).Points;
         Add(EternalLabel + (eternal != 0 ? eternal.ToString() : NoEternal), labelX, eternal != 0 ? (byte)1 : TeamInfoWindow.NoSeriesColor);
         return lines;
     }

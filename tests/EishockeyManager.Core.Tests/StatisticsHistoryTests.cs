@@ -33,7 +33,7 @@ public class StatisticsHistoryTests
     [InlineData(League.ZweiteLiga, 0, false, false, false, 35)]  // Erster der 2. Liga: 20 + 12 + 3
     [InlineData(null, 0, false, false, false, 0)]                // ohne Liga
     public void EternalPoints_AsInOriginal(League? league, int rank0, bool champion, bool cup, bool europe, int expected) =>
-        Assert.Equal(expected, GameState.EternalPoints(league, rank0, champion, cup, europe));
+        Assert.Equal(expected, StatisticsModule.EternalPoints(league, rank0, champion, cup, europe));
 
     /// <summary>Regressionstest Kern: Nach einer Saison steht jeder Ligaverein mit seinen Punkten in der Ewigen Tabelle.</summary>
     [Fact]
@@ -49,15 +49,15 @@ public class StatisticsHistoryTests
             {
                 var club = table[r];
                 // (S-K4): Liga der nächsten Saison, Platz der gespielten (em.exe nach dem Austausch).
-                var expected = GameState.EternalPoints(record.NextLeague(club, league), r,
+                var expected = StatisticsModule.EternalPoints(record.NextLeague(club, league), r,
                     record.Titles.GetValueOrDefault(Title.GermanChampion, -1) == club,
                     record.Titles.GetValueOrDefault(Title.CupWinner, -1) == club,
                     record.Titles.GetValueOrDefault(Title.EuropeanCupWinner, -1) == club);
-                Assert.Equal(expected, game.Eternal(club).Points);
+                Assert.Equal(expected, game.Statistics.Eternal(club).Points);
             }
         }
-        Assert.Equal(1, game.Eternal(record.Titles[Title.GermanChampion]).Championships);
-        var ranking = game.EternalTable;
+        Assert.Equal(1, game.Statistics.Eternal(record.Titles[Title.GermanChampion]).Championships);
+        var ranking = game.Statistics.EternalTable;
         Assert.Equal(42, ranking.Count); // A197: Plätze 0–41 wie em.exe, ohne die Vereine auf 42–47
         Assert.Equal(ranking.Select(e => e.Points).OrderDescending(), ranking.Select(e => e.Points));
     }
@@ -67,7 +67,7 @@ public class StatisticsHistoryTests
     {
         var game = Create(6, 30);
         PlayToSeasonEnd(game);
-        var (home, away) = game.ManagerBalance(0);
+        var (home, away) = game.Statistics.ManagerBalance(0);
         Assert.Equal(22, home.Wins + home.Losses + home.Draws);
         Assert.Equal(22, away.Wins + away.Losses + away.Draws);
         var results = game.Results.Where(r => r.Involves(30)).ToList();
@@ -82,7 +82,7 @@ public class StatisticsHistoryTests
     {
         var game = Create(7, 2);
         PlayToSeasonEnd(game);
-        var entry = Assert.Single(game.ManagerHistory(0));
+        var entry = Assert.Single(game.Statistics.ManagerHistory(0));
         Assert.Equal(GameState.FirstSeason, entry.Season);
         Assert.Equal(2, entry.Club);
         Assert.Equal(League.Bundesliga, entry.League);
@@ -121,7 +121,7 @@ public class StatisticsHistoryTests
                 for (var r = 0; r < 12; r++)
                 {
                     var club = record.FinalTables[league][r];
-                    seasonPoints += GameState.EternalPoints(record.NextLeague(club, league), r, // S-K4: Liga der nächsten Saison
+                    seasonPoints += StatisticsModule.EternalPoints(record.NextLeague(club, league), r, // S-K4: Liga der nächsten Saison
                         record.Titles.GetValueOrDefault(Title.GermanChampion, -1) == club,
                         record.Titles.GetValueOrDefault(Title.CupWinner, -1) == club,
                         record.Titles.GetValueOrDefault(Title.EuropeanCupWinner, -1) == club);
@@ -130,21 +130,21 @@ public class StatisticsHistoryTests
             // bekommen 12 − Platzfeld (+ 3 bei Platzfeld 0, Neulinge also 15) Punkte (Datei 0x566E4–0x56718; Probe FILE14 TEV Miesbach). Rückschaltprobe: alter Code +
             // dieser Test → rot (Summe um 15 je Nachrücker zu klein).
             foreach (var newcomer in record.PromotedInto[League.Oberliga].Where(c => !record.FinalTables.Values.Any(t => t.Contains(c))))
-                seasonPoints += GameState.EternalPoints(League.Oberliga, game.Clubs[newcomer].StoredTableRank, false, false, false);
-            var total = game.EternalTable.Sum(e => e.Points);
+                seasonPoints += StatisticsModule.EternalPoints(League.Oberliga, game.Clubs[newcomer].StoredTableRank, false, false, false);
+            var total = game.Statistics.EternalTable.Sum(e => e.Points);
             Assert.Equal(previousTotal + seasonPoints, total);
             previousTotal = total;
             for (var m = 0; m < 2; m++)
             {
-                Assert.Equal(season + 1, game.ManagerHistory(m).Count);
-                Assert.Equal(game.Season, game.ManagerHistory(m)[^1].Season);
-                var (home, away) = game.ManagerBalance(m);
+                Assert.Equal(season + 1, game.Statistics.ManagerHistory(m).Count);
+                Assert.Equal(game.Season, game.Statistics.ManagerHistory(m)[^1].Season);
+                var (home, away) = game.Statistics.ManagerBalance(m);
                 Assert.Equal(44 * (season + 1), home.Wins + home.Losses + home.Draws + away.Wins + away.Losses + away.Draws);
             }
             if (season < 4)
                 game.StartNextSeason();
         }
-        Assert.Equal(5, game.EternalTable.Sum(e => e.Championships));
+        Assert.Equal(5, game.Statistics.EternalTable.Sum(e => e.Championships));
     }
 
     /// <summary>Ein zweiter Aufruf in derselben Saison bucht nichts doppelt.</summary>
@@ -153,10 +153,10 @@ public class StatisticsHistoryTests
     {
         var game = Create(9, 30);
         PlayToSeasonEnd(game);
-        var before = game.EternalTable.Select(e => (e.Club, e.Points)).ToList();
+        var before = game.Statistics.EternalTable.Select(e => (e.Club, e.Points)).ToList();
         typeof(GameState).GetMethod("RecordSeasonStatistics", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(game, null);
-        Assert.Equal(before, game.EternalTable.Select(e => (e.Club, e.Points)));
-        Assert.Single(game.ManagerHistory(0));
+        Assert.Equal(before, game.Statistics.EternalTable.Select(e => (e.Club, e.Points)));
+        Assert.Single(game.Statistics.ManagerHistory(0));
     }
 }

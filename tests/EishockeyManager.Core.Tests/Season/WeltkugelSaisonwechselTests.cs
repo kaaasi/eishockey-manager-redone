@@ -25,7 +25,7 @@ public sealed class WeltkugelSaisonwechselTests
     {
         using var stockDay = GameState.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
-        using var eternalTable = GameState.OriginalEternalTable();
+        using var eternalTable = StatisticsModule.OriginalEternalTable();
         using var poolNames = TransferMarket.OriginalPoolNames();
         using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import(Folder + "TAG06.HOK");
@@ -163,7 +163,7 @@ public sealed class WeltkugelSaisonwechselTests
     [InlineData(true)]
     public void EwigeTabelle_OhneLiga_BleibtStehen(bool original)
     {
-        using ComparisonScope? scope = original ? GameState.OriginalEternalTable() : null;
+        using ComparisonScope? scope = original ? StatisticsModule.OriginalEternalTable() : null;
         var game = Import(Folder + "TAG07.HOK"); // zweite Saison, Tabelle nicht leer
         var before = Eternal(game);
         Assert.Contains(before, e => e.Points > 0);
@@ -177,7 +177,7 @@ public sealed class WeltkugelSaisonwechselTests
     }
 
     private static List<(int Club, long Points, int, int, int)> Eternal(GameState game) =>
-        [.. game.EternalTable.OrderBy(e => e.Club).Select(e => (e.Club, (long)e.Points, e.Championships, e.CupWins, e.EuropeanCupWins))];
+        [.. game.Statistics.EternalTable.OrderBy(e => e.Club).Select(e => (e.Club, (long)e.Points, e.Championships, e.CupWins, e.EuropeanCupWins))];
 
     /// <summary>
     /// Mehrsaisonprobe am importierten Stand, passiv und aktiv (Kader neu gewählt, Freundschaftsspiele): fünf Saisonwechsel. Jeder Platz

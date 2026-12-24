@@ -68,7 +68,7 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
-        RecordSeasonStatistics();
+        Statistics.RecordSeasonStatistics();
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, this);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
         // der Mischung (Datei 0x56448 vor 0x5644E), in der Satzfolge nach den Tauschen von Auf- und Absteigern

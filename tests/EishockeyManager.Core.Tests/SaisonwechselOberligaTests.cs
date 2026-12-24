@@ -186,8 +186,8 @@ public class SaisonwechselOberligaTests
                 if (!GameState.KeptInOberliga(record, arriving[k])) // ein Managerverein (passiv abgestiegen) kann als Letzter bleiben
                     Assert.Equal(record.LeftOberliga[k], placesAfter[Array.IndexOf(placesBefore, arriving[k])]);
             Assert.Equal(neverPromoted, placesAfter.Skip(GameState.OutsideDrawPlaces));
-            Assert.Equal(42, game.EternalTable.Count);
-            Assert.DoesNotContain(game.EternalTable, e => neverPromoted.Contains(e.Club));
+            Assert.Equal(42, game.Statistics.EternalTable.Count);
+            Assert.DoesNotContain(game.Statistics.EternalTable, e => neverPromoted.Contains(e.Club));
 
             game.StartNextSeason();
             Assert.All(neverPromoted, c => Assert.Null(game.Clubs[c].League));
@@ -208,8 +208,8 @@ public class SaisonwechselOberligaTests
         var places = game.OutsidePlaces();
         Assert.Equal(displaced, places[44 - GameState.FirstOutsidePlace]);
         Assert.DoesNotContain(displaced, places.Take(GameState.OutsideDrawPlaces));
-        Assert.DoesNotContain(game.EternalTable, e => e.Club == displaced);
-        Assert.Contains(game.EternalTable, e => e.Club == 44);
+        Assert.DoesNotContain(game.Statistics.EternalTable, e => e.Club == displaced);
+        Assert.Contains(game.Statistics.EternalTable, e => e.Club == 44);
     }
 
     [Theory]

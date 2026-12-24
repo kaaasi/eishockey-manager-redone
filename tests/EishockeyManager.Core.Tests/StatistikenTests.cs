@@ -186,7 +186,7 @@ public class StatistikenTests
         game.Clubs[slot[3]].LeaguePenaltyMinutes = 20;
         game.Clubs[slot[9]].LeaguePenaltyMinutes = 10;
 
-        var table = game.FairPlayTable(League.Bundesliga);
+        var table = game.Statistics.FairPlayTable(League.Bundesliga);
         Assert.Equal(12, table.Count);
         // Austauschsortierung wie 0x2A21D: Platz 1 bekommt bei Gleichstand der kleinere Satzplatz, dahinter ist sie nicht
         // stabil (i = 0 holt erst 3, dann 9; i = 1 tauscht 1 ↔ 0 ↔ 7 – Satzplatz 7 landet vor Satzplatz 3).
@@ -205,7 +205,7 @@ public class StatistikenTests
         var total = game.Clubs.Sum(c => c.LeaguePenaltyMinutes);
         Assert.True(total > 0, "Keine Strafminute in vier Spieltagen – Test prüft nichts");
         Assert.All(game.Clubs.Where(c => c.League is null), c => Assert.Equal(0, c.LeaguePenaltyMinutes));
-        var row = game.FairPlayTable(League.Bundesliga)[0];
+        var row = game.Statistics.FairPlayTable(League.Bundesliga)[0];
         Assert.Equal(4, row.Games);
         Assert.Equal(row.PenaltyMinutes * 100 / 4, row.PerGameHundredths);
     }
@@ -230,8 +230,8 @@ public class StatistikenTests
         TestSeason.PlayMatchDay(game);
         var before = SaveGame.Save(game);
         _ = PlayerStatistics.Ranking(game, League.Bundesliga, SkaterRanking.Goals);
-        _ = game.FairPlayTable(League.Oberliga);
-        _ = game.SinglePremiumEvents(game.ActiveManager, League.Bundesliga);
+        _ = game.Statistics.FairPlayTable(League.Oberliga);
+        _ = game.Statistics.SinglePremiumEvents(game.ActiveManager, League.Bundesliga);
         Assert.Equal(before, SaveGame.Save(game));
     }
 }

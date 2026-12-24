@@ -150,7 +150,7 @@ public class StatistikenPraemienTests
                     m.Money = 10_000_000;
                 if (game.Phase == SeasonPhase.ClubSeasonOver && boosted)
                     for (var k = 0; k < game.Managers.Count; k++)
-                        expected[k] = game.SinglePremiumEvents(game.Managers[k], game.Clubs[game.Managers[k].ClubIndex].League!.Value)
+                        expected[k] = game.Statistics.SinglePremiumEvents(game.Managers[k], game.Clubs[game.Managers[k].ClubIndex].League!.Value)
                             .Where(e => e != SeasonEvent.FairPlay).ToList();
                 if (game.Phase == SeasonPhase.ClubSeasonOver && !boosted)
                 {

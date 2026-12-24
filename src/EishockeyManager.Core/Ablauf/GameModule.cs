@@ -44,5 +44,17 @@ public sealed partial class GameState
     /// <summary>[REMAKE] Legt die Module an; ihre Reihenfolge ist ohne Bedeutung, kein Modul greift beim Anlegen auf ein anderes zu.</summary>
     public GameState()
     {
+        Statistics = new StatisticsModule(this);
+    }
+
+    /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
+    public StatisticsModule Statistics { get; }
+}
+
+/// <summary>[REMAKE] Modul Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
+public sealed partial class StatisticsModule : GameModule
+{
+    internal StatisticsModule(GameState game) : base(game)
+    {
     }
 }

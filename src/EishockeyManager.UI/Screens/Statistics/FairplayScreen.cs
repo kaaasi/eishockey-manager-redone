@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 
 /// <summary>
 /// Statistiken → Fairplay: „Die Fair-Play-Tabelle der Liga“ mit Strafminuten gesamt und je Spiel
-/// (<see cref="GameState.FairPlayTable"/>). Zeigt nur vorhandenen Zustand; jeder Klick oder jede Taste schließt.
+/// (<see cref="StatisticsModule.FairPlayTable"/>). Zeigt nur vorhandenen Zustand; jeder Klick oder jede Taste schließt.
 /// </summary>
 /// <remarks>
 /// Aufbau aus em.exe Ov 0xE0, Funktion Datei 0x2A1E0 mit Argument 1 (Menüsprung Datei 0x45816); Vermessung nur aus dem
@@ -36,7 +36,7 @@ public sealed class FairplayScreen : Screen
 
     /// <summary>Tabelle der Liga des Managers am Zug (leer ohne Liga).</summary>
     public static IReadOnlyList<FairPlayRow> Table(GameState game) =>
-        game.Clubs[game.ActiveManager.ClubIndex].League is { } league ? game.FairPlayTable(league) : [];
+        game.Clubs[game.ActiveManager.ClubIndex].League is { } league ? game.Statistics.FairPlayTable(league) : [];
 
     /// <summary>[ORIGINAL] „PRO SPIEL“ (Datei 0x2A501–0x2A589).</summary>
     public static string PerGame(FairPlayRow row)

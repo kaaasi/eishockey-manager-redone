@@ -29,7 +29,7 @@ public class SaisonwechselEntlassungTests
         Assert.Single(record.Managers, m => m.Manager == 1); // ausgeschieden: kein Platz, keine Prämie
         Assert.DoesNotContain(record.Managers, m => m.Manager == 0);
         var champion = record.Titles[Title.GermanChampion];
-        Assert.Equal(1, game.Eternal(champion).Championships);
+        Assert.Equal(1, game.Statistics.Eternal(champion).Championships);
     }
 
     [Fact]

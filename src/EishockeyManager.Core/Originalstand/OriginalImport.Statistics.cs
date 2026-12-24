@@ -44,14 +44,14 @@ public static partial class OriginalImport
 ///   WEIßWASSER) 74:14 Punkte, 229:103 Tore, 35 Siege, 5 Niederlagen, 4 Unentschieden.</item>
 /// </list>
 /// Das HOK liegt immer vor dem Saisonende seiner Saison (das Nachspielen bricht sonst ab); die Werte sind also die der
-/// abgeschlossenen Saisons, und <see cref="RecordSeasonStatistics"/> zählt die laufende später wie das Original dazu.
+/// abgeschlossenen Saisons, und <see cref="StatisticsModule.RecordSeasonStatistics"/> zählt die laufende später wie das Original dazu.
 /// </summary>
 public sealed partial class GameState
 {
     private void ApplyEternalStatistics(OriginalSaveGame save, int[] clubOf)
     {
         var table = save.Block("8257");
-        _eternal.Clear();
+        Statistics._eternal.Clear();
         for (var slot = 0; slot < Math.Min(OriginalImport.EternalSlots, clubOf.Length); slot++)
         {
             var club = clubOf[slot];
@@ -61,14 +61,14 @@ public sealed partial class GameState
             var titles = table.AsSpan(OriginalImport.TableField(OriginalImport.EternalTitlesField, slot), 3);
             if (points == 0 && titles.IndexOfAnyExcept((byte)0) < 0)
                 continue;
-            _eternal[club] = new EternalEntry
+            Statistics._eternal[club] = new EternalEntry
             {
                 Club = club, Points = points, Championships = titles[0], CupWins = titles[1], EuropeanCupWins = titles[2],
             };
         }
 
         var records = save.Block("965B");
-        _managerBalance.Clear();
+        Statistics._managerBalance.Clear();
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength + OriginalImport.ManagerBalanceOffset, 0x20).ToArray();
@@ -79,7 +79,7 @@ public sealed partial class GameState
                 Wins = Word(5, side), Losses = Word(6, side), Draws = Word(7, side),
             };
             if (record.AsSpan().IndexOfAnyExcept((byte)0) >= 0)
-                _managerBalance[m] = (Side(0), Side(1));
+                Statistics._managerBalance[m] = (Side(0), Side(1));
         }
         ApplyManagerHistory(save);
         KeepHistoryEmpty(save); // leere Einträge hinzugekommener Manager (ManagerResidue.cs)
@@ -131,7 +131,7 @@ public sealed partial class GameState
         var records = save.Block("965B");
         var completed = Season - FirstSeason;
         var count = Math.Min(completed, OriginalImport.HistoryEntries);
-        _managerHistory.Clear();
+        Statistics._managerHistory.Clear();
         for (var m = 0; m < Managers.Count; m++)
         {
             var list = new List<ManagerSeasonHistory>();
@@ -143,7 +143,7 @@ public sealed partial class GameState
                 list.Add(HistoryEntry(FirstSeason + completed - count + i, Managers[m].ClubIndex, records.AsSpan(at, 4)));
             }
             if (list.Count > 0)
-                _managerHistory[m] = list;
+                Statistics._managerHistory[m] = list;
         }
     }
 
@@ -177,7 +177,7 @@ public sealed partial class GameState
     private void WriteEternalStatistics(OriginalSaveWriter w, int[] slotOf)
     {
         var table = w.Block("8257");
-        foreach (var (club, entry) in _eternal)
+        foreach (var (club, entry) in Statistics._eternal)
         {
             if (club >= slotOf.Length || slotOf[club] >= OriginalImport.EternalSlots)
                 continue;
@@ -209,7 +209,7 @@ public sealed partial class GameState
 
         var records = w.Block("965B");
         WriteHistoryEmpty(records); // (ManagerResidue.cs)
-        foreach (var (m, list) in _managerHistory)
+        foreach (var (m, list) in Statistics._managerHistory)
         {
             if (m >= Managers.Count)
                 continue;
@@ -228,7 +228,7 @@ public sealed partial class GameState
                 records[at + 3] = codes.Europe;
             }
         }
-        foreach (var (m, (home, away)) in _managerBalance)
+        foreach (var (m, (home, away)) in Statistics._managerBalance)
         {
             if (m >= Managers.Count)
                 continue;

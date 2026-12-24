@@ -111,15 +111,15 @@ public sealed partial class GameState
             var (league, number, home, away) = fixtures[i];
             {
                 var report = reports[i];
-                CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
+                StatisticsModule.CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
                 Results.Add(new MatchResult(league, number, home, away, hg, ag));
-                CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
+                StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
                 EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)
             }
         }
-        UpdateSeriesRecords(); // Rekordserien der Manager (StatisticsClub.cs, 0x50CDB)
+        Statistics.UpdateSeriesRecords(); // Rekordserien der Manager (StatisticsClub.cs, 0x50CDB)
         PlayedMatchDays++;
         SettleFinances(Results.Where(r => r.MatchDay == PlayedMatchDays)); // (GameState.Manager.cs)
         return true;

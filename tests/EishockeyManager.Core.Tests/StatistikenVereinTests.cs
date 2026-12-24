@@ -132,15 +132,15 @@ public class StatistikenVereinTests
     {
         var game = NewGame1();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        Assert.Equal(0, game.GoalsPerGameTenths(club, SeriesColumn.Total, against: false));
+        Assert.Equal(0, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false));
         game.Results.Add(new MatchResult(League.Bundesliga, 1, club.Index, 1, 4, 1));
         game.Results.Add(new MatchResult(League.Bundesliga, 2, 2, club.Index, 2, 1));
         game.Results.Add(new MatchResult(League.Bundesliga, 3, club.Index, 3, 3, 3));
-        Assert.Equal(26, game.GoalsPerGameTenths(club, SeriesColumn.Total, against: false)); // 8 / 3
-        Assert.Equal(35, game.GoalsPerGameTenths(club, SeriesColumn.Home, against: false));  // 7 / 2
-        Assert.Equal(10, game.GoalsPerGameTenths(club, SeriesColumn.Away, against: false));
-        Assert.Equal(20, game.GoalsPerGameTenths(club, SeriesColumn.Total, against: true));  // 6 / 3
-        Assert.Equal(20, game.GoalsPerGameTenths(club, SeriesColumn.Away, against: true));
+        Assert.Equal(26, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false)); // 8 / 3
+        Assert.Equal(35, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Home, against: false));  // 7 / 2
+        Assert.Equal(10, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Away, against: false));
+        Assert.Equal(20, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: true));  // 6 / 3
+        Assert.Equal(20, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Away, against: true));
     }
 
     [Fact]
@@ -150,10 +150,10 @@ public class StatistikenVereinTests
         var manager = game.ActiveManager;
         var thirds = (game.MonthlyExpenses(manager) - game.MonthlyIncome(manager)) * 3;
         var price = game.Finance(manager).Stadium.TicketPrice;
-        Assert.Equal(Math.Max(0, thirds * 12 / 23 / 3 / price), game.RequiredAverage(manager));
+        Assert.Equal(Math.Max(0, thirds * 12 / 23 / 3 / price), game.Statistics.RequiredAverage(manager));
         game.Finance(manager).Stadium.TicketPrice = 2 * price;
-        Assert.Equal(Math.Max(0, thirds * 12 / 23 / 3 / (2 * price)), game.RequiredAverage(manager));
-        Assert.True(game.RequiredAverage(manager) >= 0);
+        Assert.Equal(Math.Max(0, thirds * 12 / 23 / 3 / (2 * price)), game.Statistics.RequiredAverage(manager));
+        Assert.True(game.Statistics.RequiredAverage(manager) >= 0);
     }
 
     [Fact]
@@ -164,12 +164,12 @@ public class StatistikenVereinTests
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 6, StartLeague = League.Bundesliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var a = game.Managers[0];
-        Assert.Equal(0, game.TotalDebts(a));
+        Assert.Equal(0, game.Statistics.TotalDebts(a));
         game.Finance(a).Bank.Credit = 100_000;
         game.ManagerLoans.Add(new ManagerLoan { Lender = 1, Borrower = 0, Amount = 50_000 });
         game.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 20_000 });
-        Assert.Equal(130_000, game.TotalDebts(a));
-        Assert.Equal(0, game.TotalDebts(game.Managers[1])); // B schuldet netto nichts
+        Assert.Equal(130_000, game.Statistics.TotalDebts(a));
+        Assert.Equal(0, game.Statistics.TotalDebts(game.Managers[1])); // B schuldet netto nichts
     }
 
     /// <summary>Heim- und Gaststrafminuten jedes Ligaspiels landen beim jeweiligen Verein; Pokal zählt nicht.</summary>
@@ -179,8 +179,8 @@ public class StatistikenVereinTests
         var home = new Club { Index = 0, Name = "H", Strength = 50 };
         var away = new Club { Index = 1, Name = "A", Strength = 50 };
         var report = new MatchReport { HomePenaltyMinutes = 12, AwayPenaltyMinutes = 7 };
-        GameState.CountLeaguePenalties(home, away, report);
-        GameState.CountLeaguePenalties(away, home, new MatchReport { HomePenaltyMinutes = 2, AwayPenaltyMinutes = 5 });
+        StatisticsModule.CountLeaguePenalties(home, away, report);
+        StatisticsModule.CountLeaguePenalties(away, home, new MatchReport { HomePenaltyMinutes = 2, AwayPenaltyMinutes = 5 });
         Assert.Equal(17, home.LeaguePenaltyMinutes);
         Assert.Equal(9, away.LeaguePenaltyMinutes);
     }
@@ -212,9 +212,9 @@ public class StatistikenVereinTests
         TestSeason.PlayMatchDay(game);
         var manager = game.ActiveManager;
         var before = SaveGame.Save(game);
-        _ = game.RequiredAverage(manager);
-        _ = game.TotalDebts(manager);
-        _ = game.GoalsPerGameTenths(game.Clubs[manager.ClubIndex], SeriesColumn.Home, against: true);
+        _ = game.Statistics.RequiredAverage(manager);
+        _ = game.Statistics.TotalDebts(manager);
+        _ = game.Statistics.GoalsPerGameTenths(game.Clubs[manager.ClubIndex], SeriesColumn.Home, against: true);
         Assert.Equal(before, SaveGame.Save(game));
     }
 

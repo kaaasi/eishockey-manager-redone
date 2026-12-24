@@ -79,7 +79,7 @@ public class FinanceWerbungTests
         var eternal = (Dictionary<int, EternalEntry>)typeof(GameState)
             .GetField("_eternal", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(game)!;
         eternal[me.ClubIndex] = new EternalEntry { Club = me.ClubIndex, Championships = 3, CupWins = 2, EuropeanCupWins = 1 };
-        Assert.Equal(3, game.Eternal(me.ClubIndex).Championships);
+        Assert.Equal(3, game.Statistics.Eternal(me.ClubIndex).Championships);
         Assert.Equal(plain, SponsorRating.Compute(game, me, OriginalRandom.FromSeed(1)));
     }
 
