@@ -22,3 +22,6 @@ ApplyPoolPlace;Kader;aus ApplyPoolAndMarket
 ApplyMarketSlot;Kader;aus ApplyPoolAndMarket
 ReplacePoolNamesInSquads;Kader;aus ApplyPoolAndMarket
 CreateNationalSlot;Kader;aus ApplyNationalSquad
+ApplySeries;Statistik;aus ApplyTeamTables
+ApplyTableFields;Statistik;aus ApplyTeamTables
+ApplySeriesRecords;Statistik;aus ApplyTeamTables

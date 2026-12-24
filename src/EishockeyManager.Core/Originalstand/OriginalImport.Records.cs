@@ -47,8 +47,7 @@ public sealed partial class GameState
             if (Team(slot) is not { } club)
                 continue;
             var target = Clubs[club];
-            for (var k = 0; k < Series.Count; k++)
-                target.SeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
+            ApplySeries(target, block, slot);
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var word = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(OriginalImport.RecordOffset + 0x10 * slot + 2 * kind));
@@ -63,15 +62,34 @@ public sealed partial class GameState
                     National._headToHead[(m * TeamRecords.Teams + club) * NationalModule.HeadToHeadLength + n] =
                         block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n];
 
-            target.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
-            for (var i = 0; i < FinanceModule.RankSlotCount; i++)
-            {
-                var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];
-                target.StoreRankSlot(i, i % 2 == 0 ? b & 0x0F : b >> 4);
-            }
-            // A046 (Schema 43): Tabellenfeld der Zuschauerformel DGROUP 0x8288 + 0x50 · Satz (0 = Platz 1).
-            target.StoreTableRank(table[OriginalImport.TableField(0x8288, slot)]);
+            ApplyTableFields(target, table, slot);
         }
+        ApplySeriesRecords(block);
+    }
+
+    /// <summary>Laufende Serien eines Vereins (Block 0xAB7B, <see cref="OriginalImport.SeriesOffset"/>).</summary>
+    private static void ApplySeries(Club club, byte[] block, int slot)
+    {
+        for (var k = 0; k < Series.Count; k++)
+            club.SeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
+    }
+
+    /// <summary>Strafminuten, Platzfelder und Tabellenfeld eines Vereins aus seinem Tabellensatz (Block 0x8257).</summary>
+    private static void ApplyTableFields(Club club, byte[] table, int slot)
+    {
+        club.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
+        for (var i = 0; i < FinanceModule.RankSlotCount; i++)
+        {
+            var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];
+            club.StoreRankSlot(i, i % 2 == 0 ? b & 0x0F : b >> 4);
+        }
+        // A046 (Schema 43): Tabellenfeld der Zuschauerformel DGROUP 0x8288 + 0x50 · Satz (0 = Platz 1).
+        club.StoreTableRank(table[OriginalImport.TableField(0x8288, slot)]);
+    }
+
+    /// <summary>Rekordserien der Manager (Block 0xAB7B, <see cref="OriginalImport.ManagerSeriesOffset"/>).</summary>
+    private void ApplySeriesRecords(byte[] block)
+    {
         for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)
                 Managers[m].SeriesRecords[k] = block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k];
