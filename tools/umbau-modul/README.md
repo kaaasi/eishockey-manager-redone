@@ -10,6 +10,7 @@ dotnet build tools/umbau-modul/werkzeug -c Release
 W=tools/umbau-modul/werkzeug/bin/Release/net10.0/umbau-modul
 $W Finanzen .                # nur Zahlen und Meldungen
 $W Finanzen . --schreiben    # schreibt die Änderungen
+$W --schliessbar .           # internal, aber nur in der eigenen Klasse benutzt (Rahmen und Module)
 $W Finanzen . --umzug        # Teile aus Originalstand in die bestehende Klasse FinanceModule, sonst wie oben
 ```
 
@@ -50,6 +51,8 @@ berichtigt ein eigener Commit vor dem Werkzeuglauf; der Abbruch nennt sie alle.
 `tools/umbau-modul/gegenproben.py` baut in eine Kopie des Stands je eine Störung ein: Übersetzungsfehler und nicht auflösbarer Name (Abbruch,
 keine Datei geändert), Name in Zeichenkette über eine Variable, als Parameter und in `nameof`, Kommentartext (gemeldet), Kommentarverweis auf ein
 Mitglied eines verschachtelten Typs (umgestellt), dazu die fünf Testdateien, die das Werkzeug der Probe übersah. Zum Umzug: die drei
-Abbrüche, Zugriffe in allen Richtungen, verdeckte Namen, Modul eines anderen Spielstands. Rund zwölf Minuten (`--nur-umzug` vier); nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die
-noch in `GameState` stehen, und laufen deshalb an festen Ständen (`2d20e2e` vor `p5-module-2`, Umzug `be1541b` vor `p5-original`), nicht am aktuellen; das Werkzeug selbst ist
-immer das der Arbeitskopie. `--stand <commit>` wählt für das Herauslösen einen anderen Stand. In einem flachen Klon vorher `git fetch --unshallow origin`.
+Abbrüche, Zugriffe in allen Richtungen, verdeckte Namen, Modul eines anderen Spielstands; dazu `--schliessbar`. Rund zwölf Minuten
+(`--nur-umzug` vier); nach jeder Änderung am Werkzeug ausführen. Die Proben brauchen Module, die noch in `GameState` stehen, und laufen
+deshalb an festen Ständen (`2d20e2e` vor `p5-module-2`, Umzug `be1541b` vor `p5-original`), nicht am aktuellen; das Werkzeug selbst ist
+immer das der Arbeitskopie. `--stand <commit>` wählt für das Herauslösen einen anderen Stand. In einem flachen Klon vorher
+`git fetch --unshallow origin`.

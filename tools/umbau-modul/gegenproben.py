@@ -165,6 +165,9 @@ def proben_umzug(kopie, pruefe):
                          ("Rahmen ruft über das Modul", "ProbeAufruf() => National.ProbeEigen();"),
                          ("Klassenkopf der Datei", "partial class NationalModule")]:
         pruefe(f"Umzug, {titel}", zeile in ergebnis, ausgabe)
+    p = subprocess.run([str(WERKZEUG / "bin/Release/net10.0/umbau-modul"), "--schliessbar", str(kopie)], capture_output=True, text=True)
+    pruefe("Schließbar: nur in der eigenen Klasse benutzt ja, vom Rahmen benutzt nein",
+           "NationalModule.ProbeSelbst:" in p.stdout and "NationalModule.ProbeEigen:" not in p.stdout, p.stdout + p.stderr)
     rest = (kopie / KERN / "Ablauf/GameModule.cs")
     pruefe("Umzug: Ergebnis übersetzt, GameModule.cs unverändert", code == 0 and not git(kopie, "diff", "--", str(rest)), ausgabe)
 

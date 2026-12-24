@@ -13,12 +13,29 @@ var modules = new Dictionary<string, ModuleSpec>(StringComparer.Ordinal)
     ["Saison"] = new("Saison", "SeasonModule", "Seasons", "Kalender, Saisonwechsel, Auf- und Abstieg"),
 };
 
+if (args is ["--schliessbar", .. var place] && place.Length < 2)
+{
+    try
+    {
+        var closable = Visibility.Closable(Workspace.Load(Path.GetFullPath(place.FirstOrDefault() ?? ".")), modules.Values.Select(m => m.Class).Prepend("GameState"));
+        foreach (var line in closable)
+            Console.WriteLine(line);
+        Console.WriteLine($"{closable.Count} Mitglieder sind internal, aber nur in der eigenen Klasse benutzt.");
+        return 0;
+    }
+    catch (AbortException e)
+    {
+        Console.Error.WriteLine($"ABBRUCH: {e.Message}");
+        return 2;
+    }
+}
+
 var write = args.Contains("--schreiben");
 var move = args.Contains("--umzug");
 var rest = args.Where(a => a is not ("--schreiben" or "--umzug")).ToArray();
 if (rest.Length is < 1 or > 2 || !modules.TryGetValue(rest[0], out var module))
 {
-    Console.Error.WriteLine($"Aufruf: umbau-modul <Modul> [<Repo>] [--umzug] [--schreiben]\nModule: {string.Join(", ", modules.Keys)}");
+    Console.Error.WriteLine($"Aufruf: umbau-modul <Modul> [<Repo>] [--umzug] [--schreiben]\n        umbau-modul --schliessbar [<Repo>]\nModule: {string.Join(", ", modules.Keys)}");
     return 2;
 }
 try
