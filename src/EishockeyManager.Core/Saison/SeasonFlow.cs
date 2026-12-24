@@ -296,7 +296,7 @@ public sealed partial class SeasonModule
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => (_game.National.WorldOnly ? _game.ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(_game, l, TableView.Gesamt, _game.Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (_game.National.WorldOnly ? _game.Cups.ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(_game, l, TableView.Gesamt, _game.Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {

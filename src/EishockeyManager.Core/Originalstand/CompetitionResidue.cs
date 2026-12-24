@@ -17,13 +17,13 @@ namespace EishockeyManager.Core;
 /// (FILE36–FILE43A: Endrunde des Europapokals auf den WM-Plätzen, FILE48 Ländersätze, FILE19). [APPROX] Endet ein Wettbewerb im Remake und verschwindet sein Objekt,
 /// steht dort wieder der Rest des importierten Stands, nicht der des Remakes; Remake-eigene Stände haben keine Reste.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>Bytes der Gruppentabellen (Blockliste in OriginalImport.Cups.cs) aus dem importierten Stand; null ohne Import.</summary>
     private byte[][]? _groupResidue;
 
     /// <summary>Export: Reste in die Blöcke schreiben, bevor die laufenden Wettbewerbe sie überschreiben.</summary>
-    private void WriteGroupResidue(OriginalSaveWriter w)
+    internal void WriteGroupResidue(OriginalSaveWriter w)
     {
         if (_groupResidue is null)
             return;
@@ -44,7 +44,7 @@ public sealed partial class GameState
         var w = new OriginalSaveWriter();
         for (var i = 0; i < GroupResidueBlocks.Length; i++)
             _groupResidue[i].CopyTo(w.Block(GroupResidueBlocks[i]), 0);
-        export(w, OriginalExport.Slots(this));
+        export(w, OriginalExport.Slots(_game));
         for (var i = 0; i < GroupResidueBlocks.Length; i++)
             w.Block(GroupResidueBlocks[i]).CopyTo(_groupResidue[i], 0);
     }
@@ -59,7 +59,7 @@ public sealed partial class GameState
         if (_groupResidue is null)
             return;
         var residue = _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")];
-        var from = Cups.DebCup is null ? 0 : 0x20;
+        var from = DebCup is null ? 0 : 0x20;
         residue.AsSpan(from).CopyTo(w.Block("5CFB").AsSpan(from));
     }
 
@@ -75,11 +75,11 @@ public sealed partial class GameState
     private readonly Dictionary<int, byte[]> _tableResidue = [];
 
     /// <summary>Import: Tabellensätze der Vereine ohne Liga festhalten (<paramref name="clubOf"/> je Satz).</summary>
-    private void KeepTableResidue(OriginalSaveGame save, int[] clubOf)
+    internal void KeepTableResidue(OriginalSaveGame save, int[] clubOf)
     {
         _tableResidue.Clear();
         var table = save.Block("8257");
-        for (var slot = 3 * ClubsPerLeague; slot < OriginalImport.TeamSlots; slot++)
+        for (var slot = 3 * GameState.ClubsPerLeague; slot < OriginalImport.TeamSlots; slot++)
         {
             // Der Block endet 3 Byte vor dem Ende des letzten Satzes (Block 0x8257, Sätze ab 0x825A).
             var at = OriginalImport.TableField(0x825A, slot);
@@ -91,7 +91,7 @@ public sealed partial class GameState
     private void WriteTableResidue(byte[] table, int[] slotOf)
     {
         foreach (var (club, record) in _tableResidue)
-            if (club < Clubs.Count && Clubs[club].League is null && slotOf[club] < OriginalImport.TeamSlots)
+            if (club < _game.Clubs.Count && _game.Clubs[club].League is null && slotOf[club] < OriginalImport.TeamSlots)
             {
                 var at = OriginalImport.TableField(0x825A, slotOf[club]);
                 record.AsSpan(0, Math.Min(record.Length, table.Length - at)).CopyTo(table.AsSpan(at));
@@ -116,10 +116,10 @@ public sealed partial class GameState
     private (int Season, int Day, int Played) _pairsResidueAt;
 
     /// <summary>Import: Paarungszeile festhalten (nach dem Nachspielen bis zum Tag des Stands).</summary>
-    private void KeepPairsResidue(byte[] pairs)
+    internal void KeepPairsResidue(byte[] pairs)
     {
         _pairsResidue = pairs.ToArray();
-        _pairsResidueAt = (Season, CurrentDay, Cups.PlayedMatchDays);
+        _pairsResidueAt = (_game.Season, _game.CurrentDay, PlayedMatchDays);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed partial class GameState
     /// </summary>
     private void WritePairsAfterLeague(byte[] pairs, int[] slotOf, bool leagueOver)
     {
-        if (leagueOver && Seasons.RelegationGroups.Count > 1 && Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
+        if (leagueOver && _game.Seasons.RelegationGroups.Count > 1 && _game.Seasons.RelegationGroups[1].Rounds is { Count: > 0 } rounds)
         {
             var last = rounds[^1].Matches;
             for (var p = 0; p < Math.Min(last.Count, 2); p++)
@@ -137,7 +137,7 @@ public sealed partial class GameState
                 pairs[2 * p + 1] = (byte)slotOf[last[p].Away];
             }
         }
-        if (_pairsResidue is { } residue && _pairsResidueAt == (Season, CurrentDay, Cups.PlayedMatchDays))
+        if (_pairsResidue is { } residue && _pairsResidueAt == (_game.Season, _game.CurrentDay, PlayedMatchDays))
             residue.AsSpan(0, Math.Min(residue.Length, pairs.Length)).CopyTo(pairs);
     }
 

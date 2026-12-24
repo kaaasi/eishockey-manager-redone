@@ -79,12 +79,12 @@ public sealed partial class EuropeanCup : ISeasonCompetition
 
     /// <summary>
     /// Deutscher Meister und Europacupsieger der Vorsaison (zu Spielbeginn die Werte des Originals, nach einem HOK-Import vor der
-    /// Auslosung dessen Titelbytes 0xD0E6/0x388; <see cref="GameState.PreviousTitleHolder"/>).
+    /// Auslosung dessen Titelbytes 0xD0E6/0x388; <see cref="CompetitionModule.PreviousTitleHolder"/>).
     /// </summary>
     public static IReadOnlyList<int> Entrants(GameState game)
     {
-        var champion = game.PreviousTitleHolder(Core.Title.GermanChampion, InitialChampion);
-        var holder = game.PreviousTitleHolder(Core.Title.EuropeanCupWinner, InitialWinner);
+        var champion = game.Cups.PreviousTitleHolder(Core.Title.GermanChampion, InitialChampion);
+        var holder = game.Cups.PreviousTitleHolder(Core.Title.EuropeanCupWinner, InitialWinner);
         var list = new List<int> { champion };
         if (holder < FirstOpponent && holder != champion)
             list.Add(holder);

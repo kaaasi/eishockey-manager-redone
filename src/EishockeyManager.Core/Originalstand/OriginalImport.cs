@@ -332,7 +332,7 @@ public sealed partial class GameState
             OriginalRandom = original,
         };
 
-        game.ApplySchedules(clubOf);
+        game.Cups.ApplySchedules(clubOf);
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.Squads.AssignStartPlayerIds();
@@ -374,9 +374,9 @@ public sealed partial class GameState
         National.KeepForeignNames(database); // Ausländer am nächsten Saisonwechsel (CupsNational.GameState.cs)
         Matches.ApplyTeamValues(save, clubOf);
         National.KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (CupsWorld.cs)
-        KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
+        Cups.KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
         KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (Highscore.cs)
-        KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
+        Cups.KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
         Squads.KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
         KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
         var records = save.Block("965B");
@@ -395,12 +395,12 @@ public sealed partial class GameState
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         Finances.ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         Finances.KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
-        ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
+        Cups.ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
-        KeepGroupResidue(save); // (CompetitionResidue.cs)
+        Cups.KeepGroupResidue(save); // (CompetitionResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
-        ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
-        ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
+        Cups.ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
+        Cups.ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         Squads.KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
         Squads.KeepSquadResidue(save.Block("5DC3")); // (SquadResidue.cs)

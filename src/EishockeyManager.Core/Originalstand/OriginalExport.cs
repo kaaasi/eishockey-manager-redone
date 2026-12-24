@@ -212,13 +212,13 @@ public sealed partial class GameState
             {
                 ClubBytes = records.AsSpan(slotOf[Managers[m].ClubIndex] * OriginalSaveGame.ClubRecordLength, OriginalSaveWriter.NameLength).ToArray(),
             };
-        WriteLeague(w, slotOf);
+        Cups.WriteLeague(w, slotOf);
         Finances.WriteManagers(w, slotOf);
         Statistics.WriteEternalStatistics(w, slotOf);
         Transfers.WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
-        WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
-        WriteCupsAndPostseason(w, slotOf);
+        Cups.WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
+        Cups.WriteCupsAndPostseason(w, slotOf);
         WriteNational(w, slotOf);
         Finances.WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (unten)

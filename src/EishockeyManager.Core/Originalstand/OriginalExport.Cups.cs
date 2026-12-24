@@ -2,17 +2,17 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>Vorjahressieger des DEB-Pokals beim Spielstart. [ORIGINAL] FILE01/FILE05: DGROUP 0x387 = EV LANDSHUT.</summary>
     public const string InitialDebCupWinnerName = "EV LANDSHUT";
 
-    internal int InitialDebCupWinner => Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
+    internal int InitialDebCupWinner => _game.Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
 
     /// <summary>DEB-Pokalrunde des Vereins (1-basiert, Runde der letzten Paarung; 1 ohne Pokal) für Managersatz +0xE6 [APPROX].</summary>
     internal int DebCupRoundOf(int club)
     {
-        if (Cups.DebCup is not { } cup)
+        if (DebCup is not { } cup)
             return 1;
         for (var r = cup.Rounds.Count - 1; r >= 0; r--)
             if (cup.Rounds[r].Any(t => t.Involves(club)))
@@ -24,12 +24,12 @@ public sealed partial class GameState
     /// Titelträger 0x387 (DEB-Pokal), 0xD0E6 (Meister), 0x388 (Europapokal): nach dem Endspiel der Sieger, vorher der Vorjahressieger
     /// (<see cref="PreviousTitleHolder"/>); Pokale, Europapokal, WM, Play-offs und Aufstiegsrunden.
     /// </summary>
-    private void WriteCupsAndPostseason(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteCupsAndPostseason(OriginalSaveWriter w, int[] slotOf)
     {
         int Holder(Title title, int initial) => PreviousTitleHolder(title, initial);
-        w.Block("0387")[0] = (byte)slotOf[Cups.DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
-        w.Block("D0E6")[0] = (byte)slotOf[Seasons.Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
-        w.Block("0388")[0] = (byte)slotOf[Cups.EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];
+        w.Block("0387")[0] = (byte)slotOf[DebCup?.Winner ?? Holder(Title.CupWinner, InitialDebCupWinner)];
+        w.Block("D0E6")[0] = (byte)slotOf[_game.Seasons.Playoffs?.Champion ?? Holder(Title.GermanChampion, EuropeanCup.InitialChampion)];
+        w.Block("0388")[0] = (byte)slotOf[EuropeanCup?.Winner ?? Holder(Title.EuropeanCupWinner, EuropeanCup.InitialWinner)];
         // [ORIGINAL] DGROUP 0xCFF8 (4 Byte): +2 Anfang der laufenden Play-off-Runde, sonst 0xFF (FILE01: 00 00 FF 00; Datei 0x298B7 setzt DGROUP 0xCFFA beim Spielstart auf 0xFF, 0x31965/0x31C7A setzen bzw. erhöhen es in den Play-offs).
         w.Block("CFF8")[2] = 0xFF;
         // [ORIGINAL] Unbelegte K.-o.-Plätze der WM/Endrunde 0x5D5B ff. stehen auf 0xFF (FILE01).
@@ -50,7 +50,7 @@ public sealed partial class GameState
         // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
         w.Block("5CF3")[0] = 1;
         w.Block("5CF3")[1] = 1;
-        w.Block("5CF3")[2] = (byte)(!National.WorldOnly && (Season > FirstSeason || Seasons.Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[2] = (byte)(!_game.National.WorldOnly && (_game.Season > GameState.FirstSeason || _game.Seasons.Playoffs is not null) ? 3 : 0);
         w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
@@ -60,21 +60,21 @@ public sealed partial class GameState
         // [ORIGINAL] DGROUP 0x7AD: Kopie der DEB-Pokalrunde, die nur 0x3489D schreibt (Datei 0x348E2); der Saisonwechsel setzt sie auf
         // 0 (FILE14, FILE21, FILE93), der Spielstart auf 1. Ohne DEB-Pokal im Remake (Modus „nur Weltkugel“) bleibt es dabei; sonst
         // DebCup.ExportOriginal.
-        w.Block("07A9")[4] = (byte)(Season > FirstSeason ? 0 : 1);
-        Cups.DebCup?.ExportOriginal(w, slotOf, this);
-        Cups.EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
-        Cups.WorldCup?.ExportOriginal(w, slotOf, Clubs);
-        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
+        w.Block("07A9")[4] = (byte)(_game.Season > GameState.FirstSeason ? 0 : 1);
+        DebCup?.ExportOriginal(w, slotOf, _game);
+        EuropeanCup?.ExportOriginal(w, slotOf, _game.Clubs);
+        WorldCup?.ExportOriginal(w, slotOf, _game.Clubs);
+        if (_game.FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
         {
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
         }
-        if (!National.WorldOnly && Seasons.Playoffs is { } playoffs)
+        if (!_game.National.WorldOnly && _game.Seasons.Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
-        for (var g = 0; g < Math.Min(Seasons.RelegationGroups.Count, 2); g++)
-            Seasons.RelegationGroups[g].ExportOriginal(w, slotOf, g, Clubs);
+        for (var g = 0; g < Math.Min(_game.Seasons.RelegationGroups.Count, 2); g++)
+            _game.Seasons.RelegationGroups[g].ExportOriginal(w, slotOf, g, _game.Clubs);
         // [ORIGINAL] Deutsche Europapokal-Teilnehmer DGROUP 0xA776 (Liste, Rest 0) und 0xA763 (Liste, Rest 0x80; FILE01).
-        var entrants = Cups.EuropeanCup?.GermanEntrants is { Count: > 0 } e ? e : OriginalExportEntrants();
+        var entrants = EuropeanCup?.GermanEntrants is { Count: > 0 } e ? e : OriginalExportEntrants();
         var a776 = w.Block("A776");
         var a763 = w.Block("A763");
         a763.AsSpan().Fill(0x80);
@@ -82,7 +82,7 @@ public sealed partial class GameState
             a776[i] = a763[i] = (byte)slotOf[entrants[i]];
     }
 
-    private IReadOnlyList<int> OriginalExportEntrants() => EuropeanCup.Entrants(this).Where(c => c < EuropeanCup.FirstOpponent).ToList();
+    private IReadOnlyList<int> OriginalExportEntrants() => EuropeanCup.Entrants(_game).Where(c => c < EuropeanCup.FirstOpponent).ToList();
 }
 
 public sealed partial class DebCup

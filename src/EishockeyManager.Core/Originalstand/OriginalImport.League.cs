@@ -2,35 +2,35 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>
     /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in <c>MatchDayTables.cs</c>,
     /// Regel in <c>GameState.MatchDayFields.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
     /// </summary>
-    private void ApplyShownRows(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyShownRows(OriginalSaveGame save, int[] clubOf)
     {
         var rows = save.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
-            SetShownRowHome(p, rows[p] switch
+            _game.SetShownRowHome(p, rows[p] switch
             {
-                0xFF => ShownRowEmpty,
+                0xFF => GameState.ShownRowEmpty,
                 var slot when slot < clubOf.Length => clubOf[slot],
-                _ => ShownRowEmpty,
+                _ => GameState.ShownRowEmpty,
             });
         if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
             for (var p = 0; p < rows.Length; p++)
-                SetShownRowHome(p, ShownRowNeverSet);
+                _game.SetShownRowHome(p, GameState.ShownRowNeverSet);
     }
 
     /// <summary>
     /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (Feld in CupsDeb.cs, Regel in
     /// GameState.MatchDayFields.cs).
     /// </summary>
-    private void ApplyDebCupRunnerUp(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyDebCupRunnerUp(OriginalSaveGame save, int[] clubOf)
     {
         var runnerUp = save.Block("038B")[0];
-        DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
+        _game.DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? GameState.NoDebCupFinal : clubOf[runnerUp];
     }
 
     /// <summary>
@@ -56,25 +56,25 @@ public sealed partial class GameState
     /// Die Tabelle sortiert deshalb ab der Liste des Imports weiter.
     /// </summary>
     internal (IReadOnlyList<int> Order, int Played)? ImportedPlaceList(League league) =>
-        Season == _importedPlaceListSeason && _importedPlaceList.TryGetValue((int)league, out var list)
+        _game.Season == _importedPlaceListSeason && _importedPlaceList.TryGetValue((int)league, out var list)
             ? (list, _importedPlaceListPlayed.GetValueOrDefault((int)league))
             : null;
 
     /// <summary>Übernimmt die Platzliste 0x5CCB (Liga · 12 + Platz, Vereinssatz des Originals; Abbildung <paramref name="clubOf"/>) je Liga.</summary>
-    private void ApplyStartPlaces(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyStartPlaces(OriginalSaveGame save, int[] clubOf)
     {
         _importedPlaceList = [];
         _importedPlaceListPlayed = [];
-        _importedPlaceListSeason = Season;
+        _importedPlaceListSeason = _game.Season;
         var places = save.Block("5CCB");
         foreach (var league in Enum.GetValues<League>())
         {
-            if (Cups.Schedules[league].Count == 0)
+            if (Schedules[league].Count == 0)
                 continue;
-            var members = LeagueClubs(league).Select(c => c.Index).ToHashSet();
+            var members = _game.LeagueClubs(league).Select(c => c.Index).ToHashSet();
             var list = new List<int>();
-            for (var i = 0; i < ClubsPerLeague; i++)
-                if (places[(int)league * ClubsPerLeague + i] is var slot && slot < clubOf.Length && clubOf[slot] is var club
+            for (var i = 0; i < GameState.ClubsPerLeague; i++)
+                if (places[(int)league * GameState.ClubsPerLeague + i] is var slot && slot < clubOf.Length && clubOf[slot] is var club
                     && members.Contains(club) && !list.Contains(club))
                     list.Add(club);
             if (list.Count != members.Count)
@@ -89,12 +89,12 @@ public sealed partial class GameState
     /// ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
     /// genau der Plan des Originals.
     /// </summary>
-    private void ApplySchedules(int[] clubOf)
+    internal void ApplySchedules(int[] clubOf)
     {
         foreach (var league in Enum.GetValues<League>())
         {
-            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
+            var slots = Enumerable.Range((int)league * GameState.ClubsPerLeague, GameState.ClubsPerLeague).Select(s => clubOf[s]).ToArray();
+            Schedules[league] = Schedule.Rounds(Enumerable.Range(0, GameState.ClubsPerLeague).ToList(), rounds: 4)
                 .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
                 .ToList();
         }
@@ -106,16 +106,16 @@ public sealed partial class GameState
     /// die Tabellensätze 0x825A zählen dort 2 Spiele bei 43 Spieltagen); dann entfallen seine Ergebnisse, damit die Tabelle
     /// der des Originals gleicht. [APPROX] 18 Spiele 0:0 an einem Spieltag kommen im Spiel nicht vor.
     /// </summary>
-    private void SubstituteLeagueResults(OriginalSaveGame save, int matchDay)
+    internal void SubstituteLeagueResults(OriginalSaveGame save, int matchDay)
     {
         var block = save.Block("A0CB");
         if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
                 .IndexOfAnyExcept((byte)0) < 0))
         {
-            Cups.Results.RemoveAll(r => r.MatchDay == matchDay);
+            Results.RemoveAll(r => r.MatchDay == matchDay);
             return;
         }
-        foreach (var (league, days) in Cups.Schedules)
+        foreach (var (league, days) in Schedules)
         {
             if (matchDay > days.Count)
                 continue;
@@ -123,11 +123,11 @@ public sealed partial class GameState
             for (var k = 0; k < matches.Count; k++)
             {
                 var (home, away) = matches[k];
-                var index = Cups.Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
+                var index = Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
                 if (index < 0)
                     throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
                 var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Cups.Results[index] = Cups.Results[index] with { HomeGoals = hg, AwayGoals = ag };
+                Results[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
             }
         }
     }

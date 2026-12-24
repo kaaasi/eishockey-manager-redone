@@ -53,21 +53,21 @@ public static partial class OriginalImport
         save.Block("CFFC").AsSpan(8 * (competition - 1), 8);
 }
 
-public sealed partial class GameState
+public sealed partial class CompetitionModule
 {
     /// <summary>Gruppentabellen, deren Reste der Import festhält (CompetitionResidue.cs).</summary>
     private static readonly string[] GroupResidueBlocks = ["CFFC", "CED8", "CDB8", "CD88", "CD58", "CD28", "CCF8", "CCA4", "5CFB"];
 
     /// <summary>Import: Gruppentabellen festhalten (Reste abgeschlossener Gruppen, CompetitionResidue.cs).</summary>
-    private void KeepGroupResidue(OriginalSaveGame save) =>
+    internal void KeepGroupResidue(OriginalSaveGame save) =>
         _groupResidue = [.. GroupResidueBlocks.Select(name => save.Block(name).ToArray())];
 
     /// <summary>Pokale und WM aus dem HOK; Wettbewerbe, die das Remake nicht führt (Spielmodus), entfallen.</summary>
-    private void ApplyCups(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyCups(OriginalSaveGame save, int[] clubOf)
     {
-        Cups.DebCup?.ImportOriginal(save, clubOf);
-        Cups.EuropeanCup?.ImportOriginal(save, clubOf, Clubs);
-        Cups.WorldCup?.ImportOriginal(save, clubOf, Clubs);
+        DebCup?.ImportOriginal(save, clubOf);
+        EuropeanCup?.ImportOriginal(save, clubOf, _game.Clubs);
+        WorldCup?.ImportOriginal(save, clubOf, _game.Clubs);
     }
 
     /// <summary>
@@ -90,18 +90,18 @@ public sealed partial class GameState
     {
         // [ORIGINAL] Ohne Vereinssaison schreibt niemand die drei Bytes, nur der Satztausch führt sie mit (TAG06 → TAG07: 0x387 0B → 06,
         // 0xD0E6 06 → 0A, jeweils derselbe Verein).
-        if (National.WorldOnly)
+        if (_game.National.WorldOnly)
             return _importedTitleHolders.GetValueOrDefault(title, initial);
-        if (Seasons.History.Count > 0)
-            return Seasons.History[^1].Titles.GetValueOrDefault(title, initial);
-        return Season == _importedTitleHoldersSeason && _importedTitleHolders.TryGetValue(title, out var club) ? club : initial;
+        if (_game.Seasons.History.Count > 0)
+            return _game.Seasons.History[^1].Titles.GetValueOrDefault(title, initial);
+        return _game.Season == _importedTitleHoldersSeason && _importedTitleHolders.TryGetValue(title, out var club) ? club : initial;
     }
 
     /// <summary>Übernimmt die drei Titelbytes (Vereinssatz des Originals; Abbildung <paramref name="clubOf"/>).</summary>
-    private void ApplyTitleHolders(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyTitleHolders(OriginalSaveGame save, int[] clubOf)
     {
         _importedTitleHolders = [];
-        _importedTitleHoldersSeason = Season;
+        _importedTitleHoldersSeason = _game.Season;
         foreach (var (block, title) in new[] { ("0387", Title.CupWinner), ("D0E6", Title.GermanChampion), ("0388", Title.EuropeanCupWinner) })
             if (save.Block(block)[0] is var slot && slot < clubOf.Length)
                 _importedTitleHolders[title] = clubOf[slot];

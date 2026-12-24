@@ -46,7 +46,7 @@ public sealed partial class GameState
             var played = Cups.PlayedMatchDays;
             Seasons.ProcessDay(CurrentDay, steps);
             if (Cups.PlayedMatchDays != played)
-                SubstituteLeagueResults(save, Cups.PlayedMatchDays);
+                Cups.SubstituteLeagueResults(save, Cups.PlayedMatchDays);
             if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
             CurrentDay++;

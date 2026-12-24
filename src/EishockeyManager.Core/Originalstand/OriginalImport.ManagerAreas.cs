@@ -71,9 +71,9 @@ public sealed partial class GameState
     /// <summary>Restfelder je Modul in der Reihenfolge des Exports, dazu der gespeicherte Managerwert.</summary>
     private void ApplyInterpretedFields(OriginalSaveGame save, int[] clubOf)
     {
-        ApplyShownRows(save, clubOf);
+        Cups.ApplyShownRows(save, clubOf);
         ApplyWorldCupOptionSaved(save);
-        ApplyDebCupRunnerUp(save, clubOf);
+        Cups.ApplyDebCupRunnerUp(save, clubOf);
         Squads.ApplyTacticsBlocks(save);
         Finances.ApplyDayRunMonth(save);
         ApplyFriendlyRow(save, clubOf);
