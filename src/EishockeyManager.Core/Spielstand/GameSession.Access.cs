@@ -77,6 +77,9 @@ public readonly struct GameActions
     /// <summary>Aktionen an Saisonende, Saisonwechsel und Managern.</summary>
     public SeasonActions Seasons => new(Session);
 
+    /// <summary>Aktionen an den Wettbewerben.</summary>
+    public CupActions Cups => new(Session);
+
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
 
