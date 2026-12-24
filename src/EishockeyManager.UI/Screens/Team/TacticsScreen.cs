@@ -79,8 +79,8 @@ public sealed class TacticsScreen : Screen
     /// <summary>
     /// Einstellung „automatisch aufstellen“ des gezeigten Teams (Knopf oben links, „AUTOM.“/„MANUELL“). [ORIGINAL] A673/A681/A492:
     /// Knopf 0 des Taktikbildschirms zeigt und schaltet DGROUP 0x375 + 2 · Manager (Datei 0x47CA0–0x47CE5, Lage 71 | 42); wurde sie
-    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Im Spiel gilt immer die des
-    /// eigenen Vereins, auch beim Nationalteam.
+    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). [APPROX] Im Spiel
+    /// gilt auch beim Nationalteam die des eigenen Vereins; das Original rechnet dort mit Manager 5 (Datei 0x5434C), also mit 0x37F.
     /// </summary>
     private bool AutoSetting(GameState game) =>
         NationalAuto ? game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
