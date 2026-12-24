@@ -74,6 +74,9 @@ public readonly struct GameActions
     /// <summary>Aktionen an Spieloptionen und Markierung zum Zusehen.</summary>
     public OptionActions Options => new(Session);
 
+    /// <summary>Aktionen an Saisonende, Saisonwechsel und Managern.</summary>
+    public SeasonActions Seasons => new(Session);
+
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
     public void Do(Action<GameState> action) => Session.Do(action);
 

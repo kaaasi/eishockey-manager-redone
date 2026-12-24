@@ -28,7 +28,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// </summary>
     public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu)
     {
-        host.Actions.Do(game => game.Seasons.ShowSeasonEndManager(0));
+        host.Actions.Seasons.ShowSeasonEndManager(0);
         return new SeasonEndSummaryScreen(host, menu);
     }
 
@@ -117,8 +117,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         var game = actions.View.Game;
         if (_index < game.Seasons.History[^1].Managers.Count)
         {
-            var index = _index;
-            actions.Do(g => g.Seasons.ShowSeasonEndManager(index)); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
+            actions.Seasons.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
             return;
         }
         if (game.Seasons.IsGameOver)
@@ -128,7 +127,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         }
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
-        actions.Do(g => g.Seasons.StartNextSeasonWithRenewals());
+        actions.Seasons.StartNextSeasonWithRenewals();
         Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
     }
 
@@ -139,17 +138,14 @@ public sealed class SeasonEndSummaryScreen : Screen
     private Screen AfterRenewals()
     {
         var actions = Host.Actions;
-        var (worldOnly, entries) = actions.Do(game =>
-        {
-            game.Seasons.ReturnToFirstActiveManager();
-            return (game.National.WorldOnly, game.SeasonChangeHighscoreEntries);
-        });
+        actions.Seasons.ReturnToFirstActiveManager();
+        var game = actions.View.Game;
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
         // werden sie nur in die Liste eingefügt und gespeichert.
-        Statistics.HighscoreStore.For(Host).RecordSeasonChange(entries);
+        Statistics.HighscoreStore.For(Host).RecordSeasonChange(game.SeasonChangeHighscoreEntries);
         // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
-        if (worldOnly)
+        if (game.National.WorldOnly)
             actions.Continue();
         // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
         return Competitions.DebCupDrawFlow.AtSeasonStart(Host, _menu);

@@ -248,22 +248,8 @@ public sealed class SetupScreen : Screen
         if (rows.Any(m => m.Name.Length == 0 || m.Head < 0 || m.ClubIndex is null))
             return;
         var setups = rows.Select(m => new ManagerSetup { Name = m.Name, Head = m.Head, ClubIndex = m.ClubIndex }).ToList();
-        // Alle Zeilen zusammen in einer Aktion: der Kern prüft alle vor der ersten Änderung. Lehnt er ab, bleibt der Klick wie
-        // im Original ohne Wirkung (kein Absturz, Spiel unverändert). Die Ablehnung wird in der Aktion gefangen: Der Stand ist
-        // unverändert, ein Rücksprung der Session (neues Objekt, leere Nebenkanäle) wäre eine Änderung gegenüber dem direkten Aufruf.
-        var added = actions.Do(game =>
-        {
-            try
-            {
-                game.Seasons.AddManagers(setups);
-                return true;
-            }
-            catch (Exception e) when (e is InvalidOperationException or ArgumentException)
-            {
-                return false;
-            }
-        });
-        if (!added)
+        // Lehnt der Kern ab, bleibt der Klick wie im Original ohne Wirkung (kein Absturz, Spiel unverändert).
+        if (!actions.Seasons.TryAddManagers(setups))
             return;
         Host.Show(_back!);
     }
