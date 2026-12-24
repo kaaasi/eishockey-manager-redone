@@ -26,3 +26,4 @@ ApplySeries;Statistik;aus ApplyTeamTables
 ApplyTableFields;Statistik;aus ApplyTeamTables
 ApplySeriesRecords;Statistik;aus ApplyTeamTables
 WriteWorldCupRankings;Nationalmannschaft;aus WriteEternalStatistics
+WriteCoachNationRatings;Nationalmannschaft;aus WriteClubRecords

@@ -63,11 +63,7 @@ public sealed partial class GameState
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            // [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues).
-            if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
-                (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
-                    OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
-                    OriginalExport.Byte(ratings.TechniqueAttack));
+            WriteCoachNationRatings(r, club);
             if (!(National.WorldOnly && club.Index == Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
@@ -112,6 +108,18 @@ public sealed partial class GameState
                 r[0x3C] = (byte)(db.ColorCode >> 8);
             }
         }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues), über die
+    /// Werte des Vereinssatzes geschrieben.
+    /// </summary>
+    private void WriteCoachNationRatings(Span<byte> r, Club club)
+    {
+        if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
+            (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
+                OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
+                OriginalExport.Byte(ratings.TechniqueAttack));
     }
 
     /// <summary>
