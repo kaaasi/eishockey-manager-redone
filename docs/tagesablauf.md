@@ -72,7 +72,7 @@ Daraus folgt:
 
 ## Offene Punkte
 
-- **R2-02b (Spur `wirtschaft`, Core/FinanceSponsors.cs):** Das erste Öffnen von „Werbung“ würfelt die ersten Angebote
+- **R2-02b (Spur `wirtschaft`, Core/Finanzen/FinanceSponsors.cs):** Das erste Öffnen von „Werbung“ würfelt die ersten Angebote
   aus (`GameState.Ads` → `RenewOffers`) und verbraucht den Finanz-Zufall. Folge: Geldstand hängt davon ab, ob/wann
   „Werbung“ geöffnet wurde (Probe: nach ca. 40 Tagen 2.920 DM Unterschied). Bis zur Behebung ist „Werbung“ aus den
   Abnahmetests ausgenommen; der strenge Test `OpeningEveryTile_IncludingAdvertising_FromFirstDay_ChangesNoGameState`

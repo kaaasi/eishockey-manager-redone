@@ -27,7 +27,7 @@ Die Ablage in der Datei steht unten im Abschnitt „Datei“ (Feld `Random` usw.
 
 ## Spieler-IDs (Teil `-ids`)
 
-Jeder Spieler hat eine dauerhafte ID `Player.Id` (`src/EishockeyManager.Core/Player.Identity.cs`, `[APPROX]`:
+Jeder Spieler hat eine dauerhafte ID `Player.Id` (`src/EishockeyManager.Core/Kader/Player.Identity.cs`, `[APPROX]`:
 das Original kennt keine IDs). 0 heißt „noch nicht im Spiel“.
 
 - **Vergabe:** `GameState.NextPlayerId` zählt nur aufwärts (Start 1).

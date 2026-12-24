@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Reste freigegebener Markt-Plätze hinter der Liste (<c>Transfer.MarketResidue.cs</c>, 0x425B6 mit letztem Platz 10).
+/// Reste freigegebener Markt-Plätze hinter der Liste (<c>SquadResidue.cs</c>, 0x425B6 mit letztem Platz 10).
 /// </summary>
 public sealed class HokMarktresteTests
 {
@@ -82,7 +82,7 @@ public sealed class HokMarktresteTests
         var market = game.TransferMarket;
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
-        // Ein Stürmer: 0x42CB1 sortiert nach Spielerart ein (Transfer.MarketOrder.cs), er steht hinter der Liste.
+        // Ein Stürmer: 0x42CB1 sortiert nach Spielerart ein (Transfer.MarketSlot.cs), er steht hinter der Liste.
         var player = club.Players.Where(p => p.Role == PlayerRole.Forward).First(p => market.Offer(game, manager, p) == TransferResult.Accepted);
         Assert.Equal(TransferMarket.MaxListings, market.Listings.Count);
         Assert.Same(player, market.Listings[TransferMarket.LastMarketSlot].Player);

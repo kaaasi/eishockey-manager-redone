@@ -2,8 +2,8 @@
 
 Overlay 0x118 (Datei 0x46000–0x4ADE1). Beträge im Original in **Drittel-DM** (Eingabe · 3 über DGROUP 0x79D/0x7A1,
 Datei 0x4727B; Anzeige / 3 über 0x99F:0x2D8). Der Transfermarkt ist Kaderplatz-Satz 4 (DGROUP 0x7623 = 0x5DC3 + 4 · 0x618);
-eigene Spieler auf dem Markt stehen dort mit Besitzer = Manager (Pool +0x1A). Umsetzung: `Core/Transfer.Original.cs`
-(`TransferRules`), angeschlossen in `Core/Transfer.cs`; Tests `TransferOriginalTests`.
+eigene Spieler auf dem Markt stehen dort mit Besitzer = Manager (Pool +0x1A). Umsetzung: `Core/Transfer/Transfer.Original.cs`
+(`TransferRules`), angeschlossen in `Core/Transfer/Transfer.cs`; Tests `TransferOriginalTests`.
 
 ## Belegt und umgesetzt (Teil 1)
 
@@ -24,8 +24,8 @@ die sechs Preise der Transferliste im Video `oberflaeche_1102` (exakt mit einer 
 
 ## Belegt und umgesetzt (Teil 2: Vertragsverhandlung, Sperren)
 
-Umsetzung: `Core/Transfer.Contract.cs` (`ContractRules`), `Core/Player.Contract.cs` (`Contracts.Negotiate`, `Availability`,
-`DemandAfterYears`), Gebotssperre in `Core/Transfer.cs`; Ansicht `UI/Screens/Team/ContractsScreen.cs`; Tests
+Umsetzung: `Core/Transfer/Transfer.Contract.cs` (`ContractRules`), `Core/Kader/Contracts.cs` (`Contracts.Negotiate`, `Availability`,
+`DemandAfterYears`), Gebotssperre in `Core/Transfer/Transfer.cs`; Ansicht `UI/Screens/Team/ContractsScreen.cs`; Tests
 `TransferOriginalVertragTests`, `TransferOriginalVertragScreenTests`.
 
 Stubeinträge Ov 0x118 (Stub-Segment 0x14C7, Datei 0x16A70): 0x2A → 0x465F1 Transferliste, 0x43 → 0x48E28, 0x4D → 0x4907A,
@@ -54,7 +54,7 @@ in `Club.Players` (`[APPROX]`).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 1: Kauf und Saisonende)
 
-Umsetzung: `Core/Transfer.Purchase.cs` (`TransferMarket.Bid`/`Sign`, `TransferPurchase`), `Core/Transfer.SeasonEnd.cs`
+Umsetzung: `Core/Transfer/Transfer.Purchase.cs` (`TransferMarket.Bid`/`Sign`, `TransferPurchase`), `Core/Transfer/Transfer.SeasonEnd.cs`
 (`StartNextSeasonWithRenewals`, `NegotiateRenewal`, `CancelRenewal`, `ResolveRenewals`), gemeinsamer Kern
 `Contracts.NegotiateTerms`; Dialog `UI/Screens/Team/ContractDialog.cs` (Verträge, Kauf, Saisonende); Tests
 `PurchaseNegotiationTests`, `NegotiationWindowAfterPurchaseScreenTests`.
@@ -83,7 +83,7 @@ Liste hinter dem Fenster am Saisonende = Bildschirm „Verträge“ (Original 0x
 
 ## Transferfolgen beim Computerverein (Spur `kader-transfer`, Teil 3; F005, F006)
 
-Umsetzung: `Core/Transfer.ComputerClub.cs` (`ComputerClubTransferRules`, `GameState.StrengthenBuyer`,
+Umsetzung: `Core/Transfer/Transfer.ComputerClub.cs` (`ComputerClubTransferRules`, `GameState.StrengthenBuyer`,
 `GameState.AcceptSponsorSubsidy`; `TransferMarket.Bid`/`Sign` mit `out SponsorSubsidyOffer?`); Frage in `UI/Screens/Team/TransferDialog.cs` (`DialogKind.Subsidy`);
 Tests `ComputerClubTransferEffectsTests`, `TransferLoanSponsorScreenTests`. Kein neues Spielstandsfeld.
 
@@ -106,8 +106,8 @@ Computervereins auf (das Original kennt dort nur Teamwerte).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 2: Versicherung, Sperre)
 
-Umsetzung: `Core/Player.Contract.cs` (`Player.InsurancePremium`, `Player.InsuranceLocked`, `Contracts.InsuranceOffer`,
-`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer.Insurance.cs` (`GameState.PayInsurance`), Dialog
+Umsetzung: `Core/Kader/Player.Contract.cs` (`Player.InsurancePremium`, `Player.InsuranceLocked`), `Core/Kader/Contracts.cs` (`Contracts.InsuranceOffer`,
+`CanChangeInsurance`, `ApplyInsurance`), `Core/Transfer/Transfer.Contract.cs` (`GameState.PayInsurance`), Dialog
 `UI/Screens/Team/ContractDialog.cs`; Migration 17 → 18 (vorläufig); Tests `InsuranceNegotiationLockTests`,
 `NegotiationInsuranceFieldScreenTests`.
 
@@ -131,8 +131,8 @@ Verhandlung nach dem Kauf, wird der neue Platz verworfen und mit ihm der Abschlu
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Rest von Teil 2: Start- und Wechselgehalt)
 
-Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Player.Contract.cs`), `GameState.ApplyStartSalaries`
-(`Core/Transfer.StartSalary.cs`, Anschluss in `GameState.InitializeManagerSystems`), Kauf in `TransferMarket.Bid`; Tests
+Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Contracts.cs`), `GameState.ApplyStartSalaries`
+(`Core/Transfer/Transfer.Squads.cs`, Anschluss in `GameState.InitializeManagerSystems`), Kauf in `TransferMarket.Bid`; Tests
 `StartAndTransferSalaryTests` (Goldtest aus FILE01, FILE09, FILE10 und FILE07).
 
 | Regel | Fundstelle | Inhalt |
@@ -152,7 +152,7 @@ Forderung des Remakes (`Contracts.Demand`).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 3: unaufgeforderte Angebote, Knöpfe)
 
-Umsetzung: `Core/Transfer.Unsolicited.cs` (`UnsolicitedOfferRules`, `GameState.RollUnsolicitedOffers`, `OpenUnsolicitedOffer`,
+Umsetzung: `Core/Transfer/Transfer.Unsolicited.cs` (`UnsolicitedOfferRules`, `GameState.RollUnsolicitedOffers`, `OpenUnsolicitedOffer`,
 `AcceptUnsolicitedOffer`), Feld `Player.UnsolicitedOffer` (Schema 19, vorläufig), Anschluss täglich in `AnnounceContractEnds`;
 Angebotsfenster `TransferDialog.ForUnsolicited` im Bildschirm „Transfer“; Tests `UnsolicitedOfferTests`,
 `TransferOwnPlayerOfferScreenTests`.
@@ -183,9 +183,10 @@ Rest gut (0x49332–0x49371, danach 0x4748A). Der Listenwechsel 0x494EF zieht au
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 5: Spielerpool, Listenwechsel, Ablöse)
 
-Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer.Pool.cs` (`TransferPoolRules`, `PoolSlot`,
-`TransferMarket.BuildPool`, `AgePool`, `RunPoolTurn`, `ChangeList`; Namen `Core/Transfer.PoolNames.cs`), `Core/Transfer.cs` (`TransferListing.FromPool`, `TransferFee`,
-`Initialize`, `StartSeason`; der Tag läuft über die Zeitleiste, `CatchUpManagerDay` in `Core/Transfer.Listed.cs`), Angebotsfenster für Gebote `UI/Screens/Team/TransferDialog.cs`; Schema 20
+Entscheidungen Nutzer 01.11.2026 (PR #308). Umsetzung: `Core/Transfer/Transfer.PoolTypes.cs` (`TransferPoolRules`, `PoolSlot`),
+`Transfer.Pool.cs` (`TransferMarket.BuildPool`), `Transfer.PoolTurn.cs` (`AgePool`, `RunPoolTurn`, `ChangeList`), `Transfer.PoolNames.cs` (Namen),
+`Transfer.Bidding.cs` (`TransferFee`), `Transfer.cs` (`TransferListing.FromPool`,
+`Initialize`, `StartSeason`; der Tag läuft über die Zeitleiste, `CatchUpManagerDay` in `Core/Transfer/Transfer.Listed.cs`), Angebotsfenster für Gebote `UI/Screens/Team/TransferDialog.cs`; Schema 20
 (vorläufig; die damalige Migrationsdatei `Core/SaveGame.Migration.TransferVertraegeKomplett5.cs` ist mit Runde 27
 entfallen, nur Schema 65 ladbar); Tests `MarketPoolTests`,
 `TransferOwnPlayerBidScreenTests`.
@@ -249,7 +250,7 @@ v1.0 vorgemerkt (`docs/anforderungen/zusatzfunktionen.md`, Abschnitt C). Gegenpr
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 2: Spielerdaten im Modell)
 
 Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager) für das Spielerdaten-Fenster 0x041AC und die Hinweiszeile
-0x41683; Inventur A360, A368, A369 (P2 Nr. 8). Umsetzung `Core/Player.Slot.cs`, Schema 23 (`SaveGame.Migration.KaderTransfer.cs`).
+0x41683; Inventur A360, A368, A369 (P2 Nr. 8). Umsetzung `Core/Kader/Player.Slot.cs`, Schema 23 (`SaveGame.Migration.KaderTransfer.cs`).
 
 | Regel | Fundstelle em.exe | Umsetzung |
 |---|---|---|
@@ -266,7 +267,7 @@ Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager) für das S
 - **„Sperre in Minuten“ (A369) ist die Strafbank im laufenden Spiel**, keine Spielsperre: +0x0D teilen sich Verletzungswochen und
   Strafminuten. `Player.SuspendedGames` des Remakes (Spiele) setzt kein Ablauf; die Hinweiszeile zeigt es weiter als Minuten.
   Die Strafbank führt die Live-Spielberechnung (`Core/MatchEngine*.cs`, Spur `wettbewerbe-spiel`).
-- **Anschluss `wettbewerbe-spiel`** (`Core/MatchEngine.Injuries.cs`, `PlayerInjuries.Inflict`): gezogene Art in
+- **Anschluss `wettbewerbe-spiel`** (`Core/Spiel/MatchEngine.Injuries.cs`, `PlayerInjuries.Inflict`): gezogene Art in
   `player.InjuryKind` schreiben (eine Zeile, 0x05B1A); bis dahin zeigt die Hinweiszeile „Verletzt.“ ohne Klammer.
 - **Anschluss Leitstelle** (`UI/Screens/Statistics/PlayerStatisticsScreen.cs`, A360, R11P-03): Spalte Kaufpreis aus
   `Player.PurchasePrice` statt des Spielerwerts.
@@ -277,7 +278,7 @@ Felder des Kaderplatzes (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Manager) für das S
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 4: Transfermarkt-Takt)
 
-Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer.Listed.cs`, Tageslauf), `GameState.TransferAccount` (`Core/Transfer.AccountBar.cs`),
+Umsetzung: `TransferMarket.CatchUpManagerDay` (`Core/Transfer/Transfer.Listed.cs`, Tageslauf), `GameState.TransferAccount` (`Core/Transfer/Transfer.Purchase.cs`),
 Kontoleiste `TransferScreen.DrawAccountBar`; Tests `MarketCycleTests`. Kein neues Spielstandsfeld.
 
 | Regel | Fundstelle em.exe | Umsetzung |
@@ -330,7 +331,7 @@ wird vor dem Zurücksetzen der Zähler fortgeschrieben (`GameState.CarryGamesFor
 in einen Kader (`PlayerFactory.Join`) auf −Saisonspiele gesetzt. Schema 25 (vorläufig). Die bisherige Annahme, das Original
 verhandle vor dem Zurücksetzen und je Manager nach dessen Prämien, war falsch: Tore und Strafen sind auch im Original 0.
 
-**Poolumverteilung (M-K7, M-K8; F002–F004, F013–F015).** `Core/Transfer.PoolDistribution.cs`.
+**Poolumverteilung (M-K7, M-K8; F002–F004, F013–F015).** `Core/Transfer/Transfer.PoolDistribution.cs`.
 
 | Schritt | Fundstelle | Regel |
 |---|---|---|

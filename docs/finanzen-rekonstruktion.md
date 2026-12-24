@@ -249,10 +249,10 @@ Dateigrenzen dieser Spur oder zu groß für sie (Folgespur).
 | `FinanceStadium.cs:281` Stärke | bestätigt | `0x4D316` (0x128:0x25): Σ der sechs Teamwerte / 6 |
 | `SpectatorRules.Strength` (Runde 12) | umgesetzt | liest die Vereinsfelder 0x18–0x1D (Computerverein Lader/Wanderung, Manager Aufstellung 0x952C), nicht mehr die Spielerwerte; Test `StadiumStrengthTests` |
 | Monatsabschluss, Kontogrenze (ohne Marker) | **fehlte, behoben** | `0x3F10E–0x3F165`: Kontostand auf ±500.000.000 Drittel begrenzt |
-| `FinancePremiums.cs:6` Meisterprämie | **abweichend, behoben** | `0x55CD7` vergleicht mit [0x387] = **DEB-Pokalsieger** (Titelbild `0x350B6`); Meister [0xD0E6] nur Statusbit (`0x55BE4`). Video: Pokalsieg 600.000 DM, Meister 200.000 DM |
-| `FinancePremiums.cs:13` Einzelprämien 100.000 DM | **abweichend**: Pokal/Europapokal behoben, **fehlende Ereignisse #135** | `0x271A9` bester Torhüter, `0x271EF` Topscorer der eigenen Liga im Kader (Rangliste 0xC8:0x20), Europapokalsieg ohne Geld (`0x55D86`) |
-| `FinancePremiums.cs:21` Aufstieg | bestätigt | `0x270A8–0x27124`: 500.000 / 300.000 DM; Video 0:18:40, 0:57:50 |
-| `FinancePremiums.cs:32` Tabellenprämie | **abweichend**: Tabellenprämie gestrichen, **Fair-Play #135** | 0xE0:0x20 (`0x2A1E0`) ist die Fair-Play-Tabelle (Strafminuten); Video 0:35:54 „1. Platz der Zweite Liga, Prämien: keine“ |
+| `FinanceMonthly.cs` Meisterprämie | **abweichend, behoben** | `0x55CD7` vergleicht mit [0x387] = **DEB-Pokalsieger** (Titelbild `0x350B6`); Meister [0xD0E6] nur Statusbit (`0x55BE4`). Video: Pokalsieg 600.000 DM, Meister 200.000 DM |
+| `FinanceMonthly.cs` Einzelprämien 100.000 DM | **abweichend**: Pokal/Europapokal behoben, **fehlende Ereignisse #135** | `0x271A9` bester Torhüter, `0x271EF` Topscorer der eigenen Liga im Kader (Rangliste 0xC8:0x20), Europapokalsieg ohne Geld (`0x55D86`) |
+| `FinanceMonthly.cs` Aufstieg | bestätigt | `0x270A8–0x27124`: 500.000 / 300.000 DM; Video 0:18:40, 0:57:50 |
+| `FinanceMonthly.cs` Tabellenprämie | **abweichend**: Tabellenprämie gestrichen, **Fair-Play #135** | 0xE0:0x20 (`0x2A1E0`) ist die Fair-Play-Tabelle (Strafminuten); Video 0:35:54 „1. Platz der Zweite Liga, Prämien: keine“ |
 | `FinanceSponsorRating.cs:20` Stadionwert | bestätigt | `0x3EBEA–0x3ED00`, Tabelle DGROUP `0x4F9C` |
 | `FinanceSponsorRating.cs:4/57` Bewertung | **abweichend (#132), behoben in `finanzen-werbung`** | `0x3F833–0x3FB46`: Wettbewerbsterme 0/1 für „aktuell im Wettbewerb“ (keine ewigen Titel), Europaterm ·(Runde+1), Star-Schwelle ·Kaderschnitt, Ende in 16 Bit ohne Untergrenze 0 |
 | `FinanceSponsors.cs:80` Option | bestätigt | `0x3FD52–0x3FD91`: Feld +6, 1/8, 12·rnd(1, 3 − Jahre) |
@@ -391,7 +391,7 @@ verlassen Managervereine die Oberliga nie (`SeasonFlow.FinishClubSeason`, `[APPR
 
 Belege aus `em.exe`, Overlay `0x138` (Code ab Datei `0x57480`, Einsprung `0x2F` = `0x5784A` Tagesrechnung, `0x52` =
 `0x588CA` Kursverlauf zeichnen, `0x4D` = `0x585C2` ein Abschnitt; Bildschirm Finanzen ab `0x58A57`). Umsetzung
-`Core/FinanceStocks.cs`, `UI/Screens/Manager/FinanceScreen.cs`; Tests `BoerseStartTests`, `BoerseStartScreenTests`.
+`Core/Finanzen/FinanceStocks.cs`, `UI/Screens/Manager/FinanceScreen.cs`; Tests `BoerseStartTests`, `BoerseStartScreenTests`.
 
 **Daten (DGROUP).** Je Aktie `0x48` Byte ab `0xD0F4`: 36 Wörter Kursverlauf in Drittel-DM, das letzte (`0xD13A`) ist
 der Kurs. Basiswert `0x1FD + 4·i` (32 Bit, Hundertstel-DM; Zielkurs = Basiswert / 100), Vorgabe 10.000 / 11.000 /
@@ -464,7 +464,7 @@ Rest in der unteren Hälfte: Logos, Schriftkanten und die Übersicht rechts (nic
 
 Overlay 0xF8, Dateioffset 0x3A24B (Bildschirm), 0x39BBD (Förderbalken), 0x39AD6 (Kästchen). Managersatz DGROUP
 `0xA078 + 0x15 · Manager`: Platz je Team `+0..2`, Liga `+3..5` (0-basiert), Förderung `+6` (3 Langwörter, Umrechnung über
-DGROUP 0x79D/0x7A1). Umgesetzt in `Core/FinanceYouth.cs` und `UI/Screens/Manager/YouthScreen.cs` (`[ORIGINAL]` mit Fundstelle).
+DGROUP 0x79D/0x7A1). Umgesetzt in `Core/Finanzen/FinanceYouth.cs` und `UI/Screens/Manager/YouthScreen.cs` (`[ORIGINAL]` mit Fundstelle).
 
 | Befund | Original | Remake vorher | Beleg |
 |---|---|---|---|
@@ -487,7 +487,7 @@ entschlüsselt); Abstand „n.Platz“ – „m.Liga“ gemessen (im Original ei
 Talentsuche: Der frühere Rabatt je 1.000 DM Förderung ist seit Spur `geld` Teil 6 entfallen (Abschnitt „Talentsuche“).
 
 **Wirkung (Runde 11, Spur `geld` Teil 3, G2):** Managersatz tatsächlich ab DGROUP `0xA075` mit Stärke je Team `+0..2`
-davor (re-geld.md „Jugendteams“). Umgesetzt in `Core/FinanceYouth.cs`:
+davor (re-geld.md „Jugendteams“). Umgesetzt in `Core/Finanzen/FinanceYouth.cs`:
 
 | Stelle | Original | Remake |
 |---|---|---|
@@ -620,8 +620,8 @@ umgerechnet. Negatives s zeichnet keinen Balken; die Balkenlänge ist auf 0–15
 ## Talentsuche (Spur `geld`, Teil 6, R-K1)
 
 Funktionen: Transferliste 0x465F1 (Knopf „Talent“, Rückfrage, Start), Tagesabschluss 0x3ED01 (Preis), Talentsuche 0x06FA5
-(Takt, Ergebnis), Talent anlegen 0x06D7F, Besitz zählen 0x3CCEB. Umsetzung: `Core/FinanceTalent.cs`, `Core/Transfer.Talent.cs`,
-`PlayerFactory.ApplyScoutedTalentValues` (`Core/Player.Factory.cs`); Tests `TalentSearchTests`.
+(Takt, Ergebnis), Talent anlegen 0x06D7F, Besitz zählen 0x3CCEB. Umsetzung: `Core/Finanzen/FinanceTalent.cs`, `Core/Transfer/Transfer.Talent.cs`,
+`PlayerFactory.ApplyScoutedTalentValues` (`Core/Kader/Player.Factory.cs`); Tests `TalentSearchTests`.
 
 | Regel | Fundstelle | Inhalt |
 |---|---|---|

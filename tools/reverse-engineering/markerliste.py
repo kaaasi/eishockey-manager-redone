@@ -96,7 +96,7 @@ def id_num(ident: str) -> int:
 
 @dataclass
 class Marker:
-    path: str  # relative to src/EishockeyManager. (like inventur.md), e.g. Core/CupsDeb.cs
+    path: str  # relative to src/EishockeyManager. (like inventur.md), e.g. Core/Wettbewerbe/CupsDeb.cs
     line: int
     text: str
     key: str

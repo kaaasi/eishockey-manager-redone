@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Reste der Angebotstabelle DGROUP 0xC313 auf Plätzen ohne Angebot (<c>Sponsoring.OfferResidue.cs</c>).</summary>
+/// <summary>Reste der Angebotstabelle DGROUP 0xC313 auf Plätzen ohne Angebot (<c>ManagerResidue.cs</c>).</summary>
 public sealed class HokAngebotsresteTests
 {
     private const int Seed = 4711;

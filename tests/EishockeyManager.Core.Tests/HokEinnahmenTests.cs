@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Zuletzt berechnete Einnahmen 965B+0x197 (<c>ManagerFinance.LastIncome.cs</c>).</summary>
+/// <summary>Zuletzt berechnete Einnahmen 965B+0x197 (<c>FinanceMonthly.cs</c>).</summary>
 public sealed class HokEinnahmenTests
 {
     private const int Seed = 4711;

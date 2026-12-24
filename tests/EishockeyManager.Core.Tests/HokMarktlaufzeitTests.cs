@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Laufzeit +0x0B der Markt-Plätze von Poolangeboten (<c>Transfer.MarketContract.cs</c>).</summary>
+/// <summary>Laufzeit +0x0B der Markt-Plätze von Poolangeboten (<c>Transfer.MarketSlot.cs</c>).</summary>
 public sealed class HokMarktlaufzeitTests
 {
     private const int Seed = 4711;

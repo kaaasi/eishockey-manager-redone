@@ -1,6 +1,6 @@
 # Highscore (Bestenliste)
 
-Spur `tabellen-highscore`, Teil 2. Code: `Core/Highscore.cs`, `UI/Screens/Statistics/HighscoreScreen.cs`.
+Spur `tabellen-highscore`, Teil 2. Code: `Core/Originalstand/Highscore.cs`, `UI/Screens/Statistics/HighscoreScreen.cs`.
 Belege aus `em.exe` (Datei-Offsets; Overlay-Stub Highscore = 0x140:0x7A).
 
 ## [ORIGINAL]

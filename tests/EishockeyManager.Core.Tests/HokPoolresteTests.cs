@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Bytes der Pool- und Kaderplätze, die das Remake nicht führt (<c>GameState.PoolResidue.cs</c>, <c>GameState.SquadResidue.cs</c>):
+/// Bytes der Pool- und Kaderplätze, die das Remake nicht führt (<c>SquadResidue.cs</c>):
 /// Reste hinter dem Nullbyte des Namens, Satz 0, Gegentore der Torhüter im Managerkader, freie Kaderplätze. Dazu Ausländerkennung +0x13
 /// und Länderspiele +0x19 aus dem Spieler.
 /// </summary>

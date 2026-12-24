@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests.National;
 
 /// <summary>
 /// Pool +0x13 (Ausländerkennung) und +0x19 (Länderspiele) über Export, Wiedereinlesen und Saisonwechsel
-/// (<c>CupsNational.Foreigners.cs</c>, <c>OriginalExport.Squads.cs</c>, <c>Transfer.Pool.cs</c>).
+/// (<c>CupsNational.GameState.cs</c>, <c>OriginalExport.Squads.cs</c>, <c>Transfer.PoolNames.cs</c>).
 /// </summary>
 public sealed class WmPoolfelderTests
 {

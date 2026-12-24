@@ -14,7 +14,7 @@ public class PoolRetirementKeepSquadTests
     [InlineData(3)]
     // Saat 13 statt 11 – mit den 5-Minuten-Strafen nach dem
     // lrandom-Zyklus (Datei 0xBFD5) gehen bei Saat 11 drei der zehn Plätze in der Saison weg (7 frei, Saaten 3/12–17: 9–10).
-    // Rückschaltprobe: das alte MatchEngine.Original.cs mit Saat 13 ebenfalls grün – die Probe hängt an der Saat.
+    // Rückschaltprobe: das alte MatchEngine.cs mit Saat 13 ebenfalls grün – die Probe hängt an der Saat.
     [InlineData(13)]
     public void FreePoolSlotAtAge60_RetiresAndGetsYoungSuccessorInSameSlot(int seed)
     {

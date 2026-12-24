@@ -6,7 +6,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Freigabe der Strafbank ohne eingetragenen Spieler (<c>GameState.PenaltyBoxResidue.cs</c>): 0x35691 schreibt auf Platz −1 des
+/// Freigabe der Strafbank ohne eingetragenen Spieler (<c>SquadResidue.cs</c>): 0x35691 schreibt auf Platz −1 des
 /// Managersatzes, den 30. Platz des Satzes davor.
 /// </summary>
 public sealed class VerlaufFile84StrafbankTests

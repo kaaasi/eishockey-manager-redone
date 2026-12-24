@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Ausgeschiedene Manager (<see cref="Manager.Dismissed"/>) im Saisonablauf. Die Entlassung wegen Schulden gibt es
-/// nicht mehr (im Original nicht vorhanden, <c>SeasonDismissal.cs</c>); kein Weg der Zeitleiste setzt das Kennzeichen, es kommt nur
+/// nicht mehr (im Original nicht vorhanden, <c>SeasonFlow.Zwangsabstieg.cs</c>); kein Weg der Zeitleiste setzt das Kennzeichen, es kommt nur
 /// aus älteren Spielständen. Der Testaufbau setzt es direkt am Halt des 14. April. Der Fall „alle Manager genau am 29. April
 /// entlassen, Saison noch abgeschlossen“ ist von der Zeitleiste aus nicht mehr erreichbar;
 /// geprüft bleiben Hot-Seat mit einem ausgeschiedenen Manager und das Spielende, wenn keiner mehr aktiv ist.

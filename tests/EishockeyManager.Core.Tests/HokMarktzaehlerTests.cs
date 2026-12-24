@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Zähler im Markt-Platz eines Poolangebots (<c>Transfer.MarketCounters.cs</c>).</summary>
+/// <summary>Zähler im Markt-Platz eines Poolangebots (<c>Transfer.MarketSlot.cs</c>).</summary>
 public sealed class HokMarktzaehlerTests
 {
     private const int Seed = 4711;

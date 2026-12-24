@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests;
 /// <summary>
 /// Manager am Zug während des Saisonendes wie em.exe (DGROUP 0xA70E/0xA70D). Das Fenster „Saisonende“
 /// (Datei 0x26F20) setzt den Zeiger je Manager vor dessen Seite (Datei 0x26FB0), die Verhandlungen je Manager (Datei 0x27B73),
-/// danach beginnt die Zugfolge wieder bei Manager 0 (Datei 0x564E1). Fundstellen: GameState.SeasonEndTurn.cs.
+/// danach beginnt die Zugfolge wieder bei Manager 0 (Datei 0x564E1). Fundstellen: GameState.SeasonEnd.cs.
 /// </summary>
 public class SaisonendeManagerZugTests
 {
@@ -57,7 +57,7 @@ public class SaisonendeManagerZugTests
     [Fact]
     public void SeasonEndPages_DismissedManagerHasNoPage_FirstActiveManagerOnTurnAfterwards()
     {
-        // [APPROX] Entlassung (SeasonDismissal.cs): Ein entlassener Manager hat keine Seite und ist danach nicht am Zug.
+        // [APPROX] Entlassung (SeasonFlow.Zwangsabstieg.cs): Ein entlassener Manager hat keine Seite und ist danach nicht am Zug.
         var game = Create(seed: 4, 5, 30);
         game.Managers[0].Dismissed = true;
         PlayToSeasonEnd(game);

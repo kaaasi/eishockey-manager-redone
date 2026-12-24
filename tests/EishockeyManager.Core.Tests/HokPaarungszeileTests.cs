@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Paarungszeile 0x5D7B (<c>GameState.PairsResidue.cs</c>) und Kennzeichen des Saisonendes 965B+0xF3 (<c>GameState.SeasonEndFlags.cs</c>).</summary>
+/// <summary>Paarungszeile 0x5D7B (<c>CompetitionResidue.cs</c>) und Kennzeichen des Saisonendes 965B+0xF3 (<c>GameState.SeasonEnd.cs</c>).</summary>
 public sealed class HokPaarungszeileTests
 {
     private const int Seed = 4711;

@@ -372,7 +372,7 @@ die Zugkarte (`re-zufall`). Die Spielstand-ID ändert sich bei jedem Sichern (�
   allen drei Skripten. Gegenprobe: `13/10/1993`, `8:00`, `25:00:00`, Datum mit Zeilenumbruch und Pfad mit `"` werden abgelehnt.
 - **B4 Datum nach dem Laden:** EXPORT44 (`hok dump` 15.04.1994, Hauptmenü 16.04.) ist ein im Menü des Markierungstags gesicherter
   Stand: Der Lader zählt dort einen Tag weiter (Datei 0x54D41 → Tageswechsel 0x55204, Markierung 0 oder 255 am Tagesindex DGROUP 0xA969, Prüfung 0x54D5F–0x54D65;
-  im Remake `Core/GameState.LoadQuirk.cs`). Normale Stände zeigen das Datum des Spielstands – im Verlauf FILE52 zeigt das Hauptmenü
+  im Remake `Core/Originalstand/GameState.LoadQuirk.cs`). Normale Stände zeigen das Datum des Spielstands – im Verlauf FILE52 zeigt das Hauptmenü
   nach jedem Tag das Datum, das `hok dump` für den danach gesicherten Stand liest (z. B. Tag 1: „Mittwoch, 13. Sept. 1993“ /
   13.09.1993). README: Pflichtproben mit Markierungstag-Ständen erwarten `hok dump` + 1 Tag.
 

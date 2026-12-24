@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Tore des Vereinssatzes 0 auf dem ersten freien Managersatz (<c>MatchEngine.ScorerRegister.cs</c>).</summary>
+/// <summary>Tore des Vereinssatzes 0 auf dem ersten freien Managersatz (<c>MatchEngine.Statistics.cs</c>).</summary>
 public sealed class HokFreieSaetzeTests
 {
     private static OriginalSaveGame Read(string file) => OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));

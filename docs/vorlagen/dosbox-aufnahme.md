@@ -311,4 +311,4 @@ Was je ID abzulesen ist: Feld „Beleg“ in `restliste-v1-klassen.csv`. Nummern
       (Platz 12; im Modus „nur Weltkugel“ sind alle Sortierschlüssel gleich, der Patcher prüft den Fixpunkt).
    3. FILE92 laden, bis nach dem Saisonwechsel weiterspielen, Konto vor und nach dem Wechsel fotografieren, sichern als
       **FILE93**. Erwartet (Nachbildung, Fall 10): Konto 400.000 DM, beide Pfeile. Das Remake setzt das Konto ebenfalls
-      (`SeasonFlow.cs`, A671); offen sind nur die Pfeile.
+      (`SeasonFlow.SeasonFinish.cs`, A671); offen sind nur die Pfeile.

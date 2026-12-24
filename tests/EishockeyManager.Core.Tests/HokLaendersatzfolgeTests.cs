@@ -4,9 +4,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Satzfolge der Länder ohne WM und der Vereine ohne Liga (<c>GameState.NationSlots.cs</c>), Tabellensätze der Vereine ohne Liga
-/// (<c>GameState.TableResidue.cs</c>), Gegner der Rekorde ohne Wert (<c>GameState.RecordOpponentFill.cs</c>), Felder vom letzten
-/// Spiel in den Sätzen der Länder (<c>GameState.NationRecordResidue.cs</c>).
+/// Satzfolge der Länder ohne WM und der Vereine ohne Liga (<c>CupsWorld.cs</c>), Tabellensätze der Vereine ohne Liga
+/// (<c>CompetitionResidue.cs</c>), Gegner der Rekorde ohne Wert (<c>OriginalImport.Records.cs</c>), Felder vom letzten
+/// Spiel in den Sätzen der Länder (<c>NationalTeamResidue.cs</c>).
 /// </summary>
 public sealed class HokLaendersatzfolgeTests
 {

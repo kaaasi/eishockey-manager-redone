@@ -4,9 +4,9 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Gedeutete Restfelder des HOK (<c>OriginalImport.Fields.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
+/// Gedeutete Restfelder des HOK (<c>OriginalImport.ManagerAreas.cs</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
 /// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C,
-/// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B, Managerwert 965B+0xF0 (<c>Manager.HokFields.cs</c>).
+/// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B, Managerwert 965B+0xF0 (<c>ManagerResidue.cs</c>).
 /// </summary>
 public sealed class HokRestfelderTests
 {

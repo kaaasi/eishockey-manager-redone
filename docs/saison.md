@@ -33,7 +33,7 @@ des Markierungstags (Zähler einen höher, letzter Tag der Schleife 233 = 30. Ap
 Datum und „n.Spieltag“ beziehen sich auf den **nächsten** Termin (Beleg: am „Sonntag, 4. Februar“ mit
 „44.Spieltag“ werden drei bisherige Begegnungen mit dem Gegner des 44. Spieltags gezeigt).
 
-## Ablauf einer Saison (`Core/SeasonFlow.cs`)
+## Ablauf einer Saison (`Core/Saison/SeasonFlow.cs`)
 
 „Tag weiter“ (Klick aufs Vereinslogo der Infoleiste, `GameState.Continue()`) spielt den aktuellen Tag und läuft Tag für Tag weiter – auch über
 spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/96 springt das Hauptmenü vom
@@ -57,7 +57,7 @@ spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/9
    Laufzeit − 1 und Rückkehr von Leihe und Markt für alle Poolplätze. Dann neue Saison: Verhandlungen (0x27B64), neue Namen
    (0x5ACA0), Sommerpause, Auslosungen, Umverteilung (0x07C7E), Bestenliste, 10. September – oder Spielende nach der gewählten Dauer.
 
-**Keine Entlassung wegen Schulden** (#688, R688S-03; `SeasonDismissal.cs`): em.exe vergleicht das Konto nur in der
+**Keine Entlassung wegen Schulden** (#688, R688S-03; `SeasonFlow.Zwangsabstieg.cs`): em.exe vergleicht das Konto nur in der
 Vermögensrechnung „Verein“ (Datei 0x2E20C), im Stadionaufbau (0x3E11A), beim Stadionauftrag (0x3EADB), bei den Sollzinsen
 (0x3EE05), beim Kauf (0x42A8F), beim Zwangsabstieg am 29. April (< −2.000.000 Drittel, `SeasonFlow.Zwangsabstieg.cs`), in der
 Börse (0x596F2/0x597A6/0x598EA) und mit der Kontogrenze ±500.000.000 Drittel im Monatsabschluss (Datei 0x3F10E–0x3F165;

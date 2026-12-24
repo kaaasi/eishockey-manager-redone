@@ -1,0 +1,83 @@
+using EishockeyManager.Formats;
+
+namespace EishockeyManager.Core;
+
+/// <summary>
+/// Nach einem Ligaspieltag: Tabellenseiten der Ligen, deren Schalter „Tabelle“ gesetzt ist (<see cref="ReportKind.Table"/>).
+/// <see cref="MatchDay"/> ist die Zahl der gespielten Spieltage nach diesem Tag (Titel und Stand der Tabelle),
+/// <see cref="Leagues"/> die Ligen in der Reihenfolge der Seiten.
+/// </summary>
+public sealed record LeagueTablesStep(int Day, int MatchDay, IReadOnlyList<League> Leagues) : SeasonStep(Day);
+
+/// <summary>
+/// Automatische Tabelle nach dem Ligaspieltag. [ORIGINAL] em.exe Datei 0x37841–0x378A4 (nach der Minutenschleife 0x37A62 mit
+/// den Ergebnisseiten der Minute 60): nur am Ligaspieltag (Wettbewerb [bp+8] = 0) mit Ligamaske [bp+6] ≠ 0; für Liga 0 → 2,
+/// sofern die Liga gespielt hat (Bit der Maske), bei Schalter DGROUP 0x21F + 3 · Liga die Tabelle 0x4F78D(Liga, 0) – sie
+/// schließt erst mit dem Rechtsklick (Datei 0x501B6: Mausereignis DGROUP 0x5A16 = 3) –, danach <c>inc 0x7A9[Liga]</c>
+/// (0x37897). Belegt im Original per DOSBox (<c>docs/analyse/dosbox-belege-1194-1195.md</c>, Bilder
+/// <c>file85_skript_et_*</c>): erst alle Ergebnisseiten, dann alle Tabellenseiten in der Ligafolge 1. Liga → 2. Liga →
+/// Oberliga; der Schalter wirkt je Liga, auch ohne Manager in der Liga.
+/// </summary>
+public static class MatchDayTables
+{
+    /// <summary>Ligen mit Tabellenseite nach dem Spieltag: gespielte Ligen mit gesetztem Schalter, Liga 0 → 2.</summary>
+    public static IReadOnlyList<League> After(GameOptions options, IEnumerable<League> playedLeagues)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(playedLeagues);
+        return [.. playedLeagues.Distinct().Order().Where(league => options.ShowsReport(ReportKind.Table, league))];
+    }
+}
+
+public sealed partial class GameState
+{
+    /// <summary>
+    /// Schritt mit den Tabellenseiten nach dem eben gespielten Ligaspieltag (<see cref="PlayNextMatchDay"/>), sonst null.
+    /// Gespielt hat eine Liga, wenn sie Ergebnisse dieses Spieltags hat (Ligamaske des Originals). Liest nur.
+    /// </summary>
+    public LeagueTablesStep? LeagueTablesAfterMatchDay(int day)
+    {
+        var played = Results.Where(r => r.MatchDay == PlayedMatchDays).Select(r => r.League);
+        var leagues = MatchDayTables.After(Options, played);
+        return leagues.Count == 0 ? null : new LeagueTablesStep(day, PlayedMatchDays, leagues);
+    }
+
+    // Sicherung der Tabellenfelder nach dem letzten Spieltag, wenn ein Manager hinzugekommen ist.
+    // [ORIGINAL] Nach dem letzten Spieltag hält die Sicherung den Stand davor (0x50B45 kehrt ab DGROUP 0x7A9 = 45 zurück,
+    // OriginalExport.League.cs). Kommt dann über „Neuer“ ein Manager hinzu, steht die Sicherung aller Sätze der Bundesliga und der
+    // 2. Liga danach auf dem aktuellen Stand (FILE84A → FILE84B: Sätze 0–23, Punkte, Bilanz, Tore, Gegentore, Siege, Niederlagen;
+    // FILE84 daraus gepatcht); die Sätze der Oberliga (24–35) behalten den Stand vor dem letzten Spieltag. [APPROX] Welcher Aufruf auf dem Weg 0x28165 → Hauptmenü (Datei 0x4574B–0x4576D, 0x44E6D) die
+    // Sicherung schreibt, ist nicht gelesen; das Remake setzt sie beim Hinzufügen bis zum Ende der Saison.
+
+    /// <summary>Saison, in der die Sicherung nach dem letzten Spieltag den aktuellen Stand hält; −1 = keine.</summary>
+    private int _tableBackupCurrentSeason = -1;
+
+    /// <summary>Hält die Sicherung der Tabellenfelder den aktuellen Stand?</summary>
+    internal bool TableBackupCurrent => _tableBackupCurrentSeason == Season;
+
+    /// <summary>Hinzugekommener Manager nach dem letzten Spieltag: Sicherung = aktueller Stand.</summary>
+    private void MarkTableBackupCurrent()
+    {
+        if (Schedules.GetValueOrDefault(League.Bundesliga) is { Count: > 0 } plan && PlayedMatchDays >= plan.Count)
+            _tableBackupCurrentSeason = Season;
+    }
+
+    /// <summary>Import: nach dem letzten Spieltag alle Sätze der Bundesliga und 2. Liga mit Sicherung = aktuellem Stand.</summary>
+    private void KeepTableBackupCurrent(OriginalSaveGame save)
+    {
+        _tableBackupCurrentSeason = -1;
+        if (Schedules.GetValueOrDefault(League.Bundesliga) is not { Count: > 0 } plan || PlayedMatchDays < plan.Count)
+            return;
+        var table = save.Block("8257");
+        // Punkte +0x00/+0x02, Tore +0x16/+0x18, Gegentore +0x1A/+0x1C, je Heim und Auswärts.
+        int[] current = [0x00, 0x01, 0x16, 0x17, 0x1A, 0x1B];
+        for (var slot = 0; slot < 2 * StartLeaguePlace.LeagueSize; slot++)
+            foreach (var field in current)
+                if (table[OriginalImport.TableField(0x825A + field, slot)] != table[OriginalImport.TableField(0x825A + field + 2, slot)])
+                    return;
+        _tableBackupCurrentSeason = Season;
+    }
+
+    /// <summary>DGROUP 0xA88D + p: Heimverein (Vereinsindex) der gezeichneten Anzeigereihe p bzw. eine der Marken oben.</summary>
+    private readonly int[] _shownRowHome = [ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet];
+}

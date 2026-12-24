@@ -203,7 +203,7 @@ Managerpaarung werden die Werte aus den eingesetzten Spielern der Reihe gebildet
 | Statistik Computervereine 0x5028/0x4DB6 | `[ORIGINAL]`, Rollenwert und Spielerreihenfolge `[APPROX]` | `MatchStatistics` |
 | Zähler Torhüter (Gegentore, Minuten) | Schema 10 | `Player.GoalsAgainst`, `Player.GoalieMinutes` |
 | Managervereine: Torhüterminuten 0x874D, Gegentor 0xA3F7, keine Strafen unter 8 fitten Spielern | `[ORIGINAL]` (Torhüter der Aufstellung) | `MatchEngine.CreditPlayers`, `LiveTeam.FewFitPlayers` |
-| Managervereine: Reihenwerte aus Spielern 0x98F8, Managerwert 0x952C/0x974B, Energie 0x84D7/0x87F7, Reihenwechsel 0x8EF2/0x91FF/0x80CB, Taktik 0x939A, Strafspieler 0x378C5 | `[ORIGINAL]` (§13), Kaderreihenfolge und Feldspieler je Teil `[APPROX]` | `MatchEngine.Managed.cs` |
+| Managervereine: Reihenwerte aus Spielern 0x98F8, Managerwert 0x952C/0x974B, Energie 0x84D7/0x87F7, Reihenwechsel 0x8EF2/0x91FF/0x80CB, Taktik 0x939A, Strafspieler 0x378C5 | `[ORIGINAL]` (§13), Kaderreihenfolge und Feldspieler je Teil `[APPROX]` | `MatchEngine.Managed.cs`, `MatchEngine.LiveSquad.cs`, `MatchEngine.LineChanges.cs` |
 | Managervereine: Torschütze 0x541D9/0x386D1, Verletzungen 0x38B8F/0x05B1A, Heilung 0x7C12 | `[ORIGINAL]` (§17), Neuzählung 0x38A36 und Versicherung 0x07089 offen | `MatchEngine.Injuries.cs`, `CreditPlayers` |
 | Taktik im Spiel 0x939A (Manager, gerade Minuten) / 0x80CB (Computer, ungerade, nur Managerpaarungen) | Takt `[ORIGINAL]`, Werte `[APPROX]` über `Tactics.Effective*` | `LiveTeam.Tactics` |
 | Schneller Weg der Pokale mit Glättung 0x3731F | `[ORIGINAL]` | `OriginalMinutes.FastCupResultWithTie` |
@@ -543,7 +543,7 @@ Modus 10 (nach Auf-/Abstieg 0x562F2/0x5636D); Tageslauf 0x54C9F Modus 1, wenn de
 **Weiterer Schreiber 0x58DC** (Basis 0x238:0x175C, gerufen aus dem Transferbildschirm 0x46FB3/0x47483, wenn ein Spieler an einen
 Computerverein < 0x40 geht): Mittel a = (Kondition + Technik eines Teils) / 2 (der Teil kommt aus dem Register `si` des
 Aufrufers), d = clamp((Spielerstärke − a + 10) / 3, 1, 10), Teil random(0, 1), Kondition und Technik dieses Teils
-+ random(d − 1, d + 1). **Umgesetzt in Runde 11** (Spur `kader-transfer` Teil 3, PR #434; `Core/Transfer.ComputerClub.cs`
++ random(d − 1, d + 1). **Umgesetzt in Runde 11** (Spur `kader-transfer` Teil 3, PR #434; `Core/Transfer/Transfer.ComputerClub.cs`
 `ComputerClubTransferRules.StrengthenBuyer`, Anschlüsse in `AcceptUnsolicitedOffer` – Aufruf 0x46FB3, nur Verein < 0x40 –
 und `TransferMarket.Accept` – Aufruf 0x47483; Tests `ComputerClubTransferEffectsTests`): Verkäufe des Managers an Computervereine
 stärken den Käufer. `[APPROX]` Das Mittel a liest das Original über das nicht gesetzte Register `si` (Mauszeile des
@@ -610,7 +610,7 @@ Geprüft an `em.exe` (`ndisasm -b 16`), Tests `ManagerPairingPenaltyTests`.
 
 ## 17. Verletzungen im Spiel und Torschütze (Spur spielberechnung-komplett, Teil 3)
 
-Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/MatchEngine.Injuries.cs`, Tests `MatchInjuryTests`.
+Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Injuries.cs`, Tests `MatchInjuryTests`.
 
 **Verletzungen 0x38B8F** (Stub 0x149D:0x93; gerufen je Minute der Liga 0x37F06 bzw. der Pokale 0x38304 vor den
 Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente (…, Heim, Gast, 0, 1)):
@@ -672,9 +672,9 @@ Managerpaarung); Schütze und Vorlage stehen im Torereignis, `CreditLineup` zäh
 
 ## 18. Über-/Unterzahl-Zähler und Länderwerte im Stärkevergleich (Spur spielberechnung-komplett, Teil 4)
 
-Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/MatchEngine.PowerPlay.cs` und `Core/StatisticsStrength.cs`,
+Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.PowerPlay.cs` und `Core/Statistik/StatisticsStrength.cs`,
 Tests `PowerPlayCountersTests`. Regeln, Zustand, Saisonwechsel und Anzeige der Zähler: Spur statistiken-verein
-(`Core/StatisticsClub.cs`, `PowerPlay`).
+(`Core/Statistik/StatisticsClub.cs`, `PowerPlay`).
 
 **Zähler** (Managerfelder DGROUP 0x97D2 + 2 · k, Satz 0x94AC + 0x1AF · Vereinsfeld 0x16 = Manager + 1):
 
@@ -704,7 +704,7 @@ statt dem Stand des letzten Tageslaufs; ohne eigene Aufstellung bleiben die Län
 
 ## 19. Penaltyschießen nach der Verlängerung 0x3901B (Spur spielberechnung-komplett, Teil 5)
 
-Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/MatchEngine.Shootout.cs`, Tests `PenaltyShootoutTests`.
+Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Shootout.cs`, Tests `PenaltyShootoutTests`.
 
 - **Aufruf:** 0x3901B ist Stub 0xF0:0x9D (Stubsegment 0x149D, Overlay 0xF0 ab Datei 0x35540 + 0x3ADB). 0x32AA3 geht die
   Paarungen der Zeilen DGROUP 0x5C4B (32 Byte je Zeile, Heim-/Gastbyte, Vereine 0x5CFB/0x5CFC) durch: Zeile 1 markiert
@@ -736,7 +736,7 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/MatchEngine.Shootout.
 
 ## 20. Stärke der Nationalteams (Runde 11, Spur wettbewerbe-spiel Teil 3; Inventur P2 Nr. 2)
 
-Geprüft an `em.exe` (`ndisasm -b 16`); umgesetzt in `Core/CupsNational.Strength.cs` und `Core/MatchEngine.National.cs`,
+Geprüft an `em.exe` (`ndisasm -b 16`); umgesetzt in `Core/Nationalmannschaft/CupsNational.Strength.cs` und `Core/Spiel/MatchEngine.National.cs`,
 Tests `NationStrengthTests`.
 
 - **Keine eigene Formel.** Nationalteams sind Vereinsplätze 52–63; 0x368B1 (Stärke) und 0x977F (Reihenwerte) lesen ihre
@@ -767,7 +767,7 @@ Tests `NationStrengthTests`.
 
 ## 21. Teamwerte in der Stärketabelle 0x51206 (Runde 11, Spur wettbewerbe-spiel Teil 4; Inventur P1 Nr. 5, P2 Nr. 16)
 
-Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/StatisticsStrength.cs`, Tests `StrengthTableFieldsTests`.
+Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Statistik/StatisticsStrength.cs`, Tests `StrengthTableFieldsTests`.
 
 - **Gelesen** werden je Teil k = 0 (Abwehr), 1 (Sturm) nur Vereinsfelder: Kondition 0x18 + k (Datei 0x5149A), Technik
   0x1A + k (0x514BD), Form 0x1C + k (0x514E3), Vereinszeiger DGROUP 0x9657 mit Faktor 0x3D; der Trendbalken liest
@@ -823,7 +823,7 @@ Geprüft an `em.exe` (`tools/reverse-engineering/disasm.py`), Tests `MinuteQuota
 
 ## 23. Automatische Aufstellung 0x426BC/0x42838 (Runde 11, Spur wettbewerbe-spiel Teil 8; A068, A165, A169)
 
-Regel nach `docs/archiv/analyse/re-nachtrag.md` §3 (Review #446), Remake `Core/Squad.AutoLineup.cs`, Tests `AutoLineupSelectionTests`.
+Regel nach `docs/archiv/analyse/re-nachtrag.md` §3 (Review #446), Remake `Core/Kader/Squad.AutoLineup.cs`, Tests `AutoLineupSelectionTests`.
 
 - **Einstellung „automatisch aufstellen“** (DGROUP 0x375 + 2 · Manager, Startwert 1): `Club.AutoLineupEnabled`
   (`[APPROX]` je Verein statt je Manager; Schema 23 → 24). Ein Eingriff in der Aufstellung (Platz setzen/leeren,
