@@ -14,8 +14,8 @@ public class HistoryBarsDosboxTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var field = typeof(GameState).GetField("_managerHistory", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game)!;
+        var field = typeof(StatisticsModule).GetField("_managerHistory", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var map = (Dictionary<int, List<ManagerSeasonHistory>>)field.GetValue(game.Statistics)!;
         // „12. Platz der Oberliga“ (Rang 12, 1-basiert wie im Kern: `StatisticsHistory` speichert IndexOf + 1), „DEB-Pokal: Erste Runde“
         map[game.CurrentManager] =
         [

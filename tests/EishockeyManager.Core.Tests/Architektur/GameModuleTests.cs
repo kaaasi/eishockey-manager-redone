@@ -108,6 +108,7 @@ public class GameModuleTests
     /// <summary>Ordner und Klasse der herausgelösten Module.</summary>
     private static readonly Dictionary<string, string> Extracted = new()
     {
+        ["Statistik"] = "StatisticsModule",
     };
 
     private static GameState Create()

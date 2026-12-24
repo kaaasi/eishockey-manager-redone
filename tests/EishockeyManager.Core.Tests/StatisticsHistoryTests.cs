@@ -154,8 +154,8 @@ public class StatisticsHistoryTests
         var game = Create(9, 30);
         PlayToSeasonEnd(game);
         var before = game.Statistics.EternalTable.Select(e => (e.Club, e.Points)).ToList();
-        typeof(GameState).GetMethod("RecordSeasonStatistics", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-            .Invoke(game, null);
+        typeof(StatisticsModule).GetMethod("RecordSeasonStatistics", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(game.Statistics, null);
         Assert.Equal(before, game.Statistics.EternalTable.Select(e => (e.Club, e.Points)));
         Assert.Single(game.Statistics.ManagerHistory(0));
     }
