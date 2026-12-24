@@ -339,6 +339,11 @@ Kommentarverweise sind berichtigt, auch der für `Saison`; für `p5-module-3` bl
 geöffnet); `CurrentDay` und `Continue()` liegen jetzt in `Ablauf`, weil sie nach 1.2 im Rahmen bleiben. `GameState` hat nur noch die acht Felder des
 Rahmens und die 26 des Originalstands (Test). Schema 76 unverändert, alle 28 Verlaufsläufe bytegleich. Hinweise für `p5-original` in der Übergabe.
 
+**Status `p5-original` (24.12.2026):** fertig, PR #1444 zum Review. Import, Export und Restfelder stehen in den acht Modulklassen (158 Mitglieder
+umgezogen, darunter 24 der 26 Felder; alle Ziele wie in der CSV), `GameState` hält nur noch zehn Felder des Rahmens (Test). 25 Mitglieder sind wieder
+`private`. Schema 76 unverändert, alle 28 Verlaufsläufe und der Export aller Original-Spielstände bytegleich. Weitere 17 schließbare Mitglieder
+für `p5-sperre` nennt `umbau-modul --schliessbar`.
+
 ### Spur `p5-aktionen` – Aktionskatalog je Modul (Welle 7, R34-D3 = A)
 
 - **Form (R34-E1, F8 A):** je Modul eine kleine Struktur an `GameActions`, z. B. `actions.Transfers.Offer(player)`; jede Methode ist genau

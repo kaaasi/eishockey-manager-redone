@@ -486,7 +486,7 @@ weil der Spieler im Remake im Computerkader weiterlebt; verliehene und angeboten
 Pool des Nachspielens ohne vorgemerkte Plätze (er wird ohnehin aus dem Stand ersetzt). Ältere Remake-Spielstände (Schema
 < 49) setzen beim Laden jeden Kaderspieler ohne Platz auf den ersten freien Ligaplatz seiner Art (`SaveGame.Migration.Pool.cs`).
 
-**Umsetzung Teil 3** (Export `GameState.WriteSquadsAndPool`, `PoolIndices`): Die Ersatzregel („freier Ligaspieler weicht“) entfällt
+**Umsetzung Teil 3** (Export `TransferModule.WriteSquadsAndPool`, `PoolIndices`): Die Ersatzregel („freier Ligaspieler weicht“) entfällt
 – jeder Kaderplatz verweist auf den Poolsatz seines Spielers (Ausnahme Modus „nur Weltkugel“, siehe unten). Besitzer eines vergebenen Platzes = Manager des Kaders bzw. der
 gemerkte Manager (`PoolSlot.Manager`: Vertragsende `Leave` → `KeepLostSlot`, Import Besitzer 0–3 ohne Kaderplatz); der Marktzwilling (FILE41/43/43A/44, Pool 179 Besitzer 4, Kaderplatz 24) bleibt. Die Rundreise prüft `+0x1A`
 jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus „nur Weltkugel“ übernimmt der Import seit #732
