@@ -109,6 +109,7 @@ public class GameModuleTests
     private static readonly Dictionary<string, string> Extracted = new()
     {
         ["Statistik"] = "StatisticsModule",
+        ["Spiel"] = "MatchModule",
     };
 
     private static GameState Create()

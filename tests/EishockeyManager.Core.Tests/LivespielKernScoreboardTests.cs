@@ -4,7 +4,7 @@ namespace EishockeyManager.Core.Tests;
 
 /// <summary>
 /// Teil A1 (L1): Anzeigezähler der Live-Anzeige (<c>docs/archiv/analyse/re-livespiel.md</c> §2, §12).
-/// Vor dem Teil rot: es gab keine Reihenliste und keine Drittelzähler (<c>GameState.LiveScoreboard</c> fehlte, Build-Fehler).
+/// Vor dem Teil rot: es gab keine Reihenliste und keine Drittelzähler (<c>MatchModule.LiveScoreboard</c> fehlte, Build-Fehler).
 /// </summary>
 public sealed class LivespielKernScoreboardTests
 {

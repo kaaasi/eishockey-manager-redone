@@ -109,7 +109,7 @@ public static partial class MatchEngine
     ///   [ORIGINAL] Torschütze und Vorlage aus 0x541D9/0x386D1 im Spiel (<see cref="OriginalMinutes.ScoringPlayers"/>);
     ///   die Strafe bekommt der Spieler aus 0x378C5 (Managerverein und Nationalteam des Bundestrainers).
     ///   Bei einer Spielwertung zählt hier nichts; Spiele und Belastung der Manager mit kleinerem Index als der nicht spielfähige
-    ///   zählt die Vorbereitung (<c>GameState.PrepareForfeitGate</c>, A961).</item>
+    ///   zählt die Vorbereitung (<c>MatchModule.PrepareForfeitGate</c>, A961).</item>
     /// </list>
     /// </summary>
     /// <param name="homeTeam">Spielkader des Spiels (A677: Kennzeichen „hat gespielt“, <see cref="LivePlayer.Played"/>); ohne

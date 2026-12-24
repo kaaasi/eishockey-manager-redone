@@ -51,7 +51,7 @@ public sealed partial class TransferMarket
         game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.GameState.cs)
         // [ABWEICHUNG] Ein neuer Spieler beginnt mit 0 Toren und Vorlagen. Das Original schreibt nur 0x14 Byte und +0x1D, die Zähler des
         // Vorgängers (+0x1B, +0x1C, +0x1F) gehören dort dem neuen Namen. Nur im Modus „nur Weltkugel“ sind sie hier nicht schon gelöscht
-        // (GameState.ResetMatchCounters; Datei 0x26F2F–0x26F4C). Länderspiele: WithName, Exchange.
+        // (MatchModule.ResetMatchCounters; Datei 0x26F2F–0x26F4C). Länderspiele: WithName, Exchange.
         foreach (var (slot, from) in statistics)
             if (!ReferenceEquals(slot.Player, from))
             {
