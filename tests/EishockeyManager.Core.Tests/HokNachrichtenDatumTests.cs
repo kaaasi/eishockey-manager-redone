@@ -72,12 +72,12 @@ public sealed class HokNachrichtenDatumTests
     [GameDataFact]
     public void Export_WithoutImportedBlock_WritesSameRecords_AllOriginalSaves()
     {
-        var residue = typeof(GameState).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var residue = typeof(FinanceModule).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var errors = new List<string>();
         foreach (var (file, save, slots) in OriginalSavesWithMessages())
         {
             var game = Import(save);
-            residue.SetValue(game, null);
+            residue.SetValue(game.Finances, null);
             var block = Export(game).Block("D294");
             var written = Enumerable.Range(0, FinanceModule.MessageCapacity).Where(k => block[k * RecordLength] != 0)
                 .Select(k => Record(block, k)).Order().ToList();
@@ -96,7 +96,7 @@ public sealed class HokNachrichtenDatumTests
     public void NewGame_ExportImport_KeepsDateAndLines()
     {
         var game = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE05.HOK"))));
-        typeof(GameState).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, null);
+        typeof(FinanceModule).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game.Finances, null);
         var me = game.Managers[0];
         Assert.Empty(game.Finances.Inbox(me));
         for (var i = 0; i < 12; i++)
