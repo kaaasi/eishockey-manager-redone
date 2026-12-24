@@ -2,7 +2,7 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Managersatz 965B + 0x1AF · Satz: Feld <paramref name="offset"/> (Feldkarte „Manager, ManagerFinance“).</summary>
     private static int ManagerField(int record, int offset) => record * OriginalSaveGame.ManagerRecordLength + offset;
@@ -22,7 +22,7 @@ public sealed partial class GameState
     ///   Managerdarlehen: Schuldner Eintrag Gläubiger negativ, Gläubiger Eintrag Schuldner positiv (an keinem Stand belegt).</item>
     /// </list>
     /// </summary>
-    private void WriteManagers(OriginalSaveWriter w, int[] slotOf)
+    internal void WriteManagers(OriginalSaveWriter w, int[] slotOf)
     {
         var rec = w.Block("965B");
         var bankAccount = 0L;
@@ -37,16 +37,16 @@ public sealed partial class GameState
         }
         rec[ManagerField(OriginalImport.NationalRecord, 0xEB)] = 50;
         // [ORIGINAL] Unbenutzte Managerplätze: Talentpreis wie beim Spielstart (FILE01: 270.000 Drittel-DM), „automatisch aufstellen“ 1.
-        for (var m = Managers.Count; m < GameSetup.MaxManagers; m++)
+        for (var m = _game.Managers.Count; m < GameSetup.MaxManagers; m++)
             OriginalExport.Write32(w.Block("020D"), 4 * m, OriginalExport.Thirds(TalentScout.StartPrice));
-        for (var m = Managers.Count; m < OriginalImport.NationalRecord; m++)
+        for (var m = _game.Managers.Count; m < OriginalImport.NationalRecord; m++)
             w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1;
-        var oneSeasonOneManager = Setup.Duration == GameDuration.EineSaison && Managers.Count == 1;
+        var oneSeasonOneManager = _game.Setup.Duration == GameDuration.EineSaison && _game.Managers.Count == 1;
 
-        for (var m = 0; m < Managers.Count; m++)
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
-            var manager = Managers[m];
-            var f = Finance(manager);
+            var manager = _game.Managers[m];
+            var f = _game.Finance(manager);
             int F(int o) => ManagerField(m, o);
             OriginalSaveWriter.Name(manager.Name).CopyTo(rec, F(0));
             rec[F(0x13)] = (byte)manager.Head; // [ORIGINAL] Kopie des Kopfs 0x178 + m (an allen Ständen gleich)
@@ -54,8 +54,8 @@ public sealed partial class GameState
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
-            rec[F(0xE6)] = (byte)Cups.DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
-            rec[F(0xF3)] = (byte)Seasons.SeasonEndFlags(m); // (GameState.SeasonEnd.cs)
+            rec[F(0xE6)] = (byte)_game.Cups.DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
+            rec[F(0xF3)] = (byte)_game.Seasons.SeasonEndFlags(m); // (GameState.SeasonEnd.cs)
             rec[F(0xE9)] = (byte)(oneSeasonOneManager ? 1 : 30);
             rec[F(0xEB)] = (byte)f.CostLeague;
             rec[F(0xEC)] = OriginalExport.Byte(f.TalentSearch?.TicksLeft ?? 0);
@@ -121,16 +121,16 @@ public sealed partial class GameState
         // [ORIGINAL] Ein Darlehensfeld je Paar, gespiegelt (Buchung Datei 0x591E2–0x5932B: eigenes Feld ± v, das des anderen ∓ v):
         // der Saldo je Partner (ManagerLoanNet). (A196); vorher je Kredit geschrieben, Kredite in beide
         // Richtungen überschrieben einander.
-        for (var a = 0; a < Managers.Count && a < OriginalImport.MarketRecord; a++)
-            for (var b = 0; b < Managers.Count && b < OriginalImport.MarketRecord; b++)
+        for (var a = 0; a < _game.Managers.Count && a < OriginalImport.MarketRecord; a++)
+            for (var b = 0; b < _game.Managers.Count && b < OriginalImport.MarketRecord; b++)
                 if (a != b)
-                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), Finances.ManagerLoanNetThirds(a, b));
+                    OriginalExport.Write32(rec, ManagerField(a, 0x19B + 4 * b), ManagerLoanNetThirds(a, b));
         // [ORIGINAL] A402: Konto der Bank, Satz 4 +0x18F = Bankeintrag des Managers mit gleichem Vorzeichen (FILE76
         // Sparbuch +300.000, FILE08 Kredit −2.103.000, Drittel-DM). [APPROX] Summe über die Manager: belegt ist nur je ein Manager
         // mit Bankeintrag.
         OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x18F), Math.Clamp(bankAccount, int.MinValue, int.MaxValue));
         // [ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM.
-        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(National.NationalAccount));
+        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(_game.National.NationalAccount));
     }
 }
 

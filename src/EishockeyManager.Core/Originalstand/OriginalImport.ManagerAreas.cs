@@ -19,23 +19,23 @@ public sealed partial class GameState
     private void ApplyOriginalRest(OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("965B");
-        ClearManagerLoans();
+        Finances.ClearManagerLoans();
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
             var manager = Managers[m];
-            ApplyLoans(m, record);
-            ApplyHoldings(save, m);
-            ApplySponsoring(save, m);
+            Finances.ApplyLoans(m, record);
+            Finances.ApplyHoldings(save, m);
+            Finances.ApplySponsoring(save, m);
             Squads.ApplyTraining(save, m);
             if (!National.WorldOnly)
                 Squads.ApplyTactics(save, Clubs[manager.ClubIndex], m);
             StatisticsModule.ApplyPowerPlayCounts(manager, record);
-            ApplyTalentSearch(manager, record);
+            Finances.ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
         }
         ApplyNationalAccount(records);
-        ApplyStocks(save);
+        Finances.ApplyStocks(save);
         ApplyTeamTables(save, clubOf);
         Statistics.ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
@@ -75,7 +75,7 @@ public sealed partial class GameState
         ApplyWorldCupOptionSaved(save);
         ApplyDebCupRunnerUp(save, clubOf);
         Squads.ApplyTacticsBlocks(save);
-        ApplyDayRunMonth(save);
+        Finances.ApplyDayRunMonth(save);
         ApplyFriendlyRow(save, clubOf);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         var records = save.Block("965B");

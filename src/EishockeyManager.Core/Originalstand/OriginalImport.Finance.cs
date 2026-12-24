@@ -26,7 +26,7 @@ public static partial class OriginalImport
     };
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Darlehensliste 965B+0x19B: fünf 32-Bit-Werte je Satz, Eintrag i = Stand mit Manager i (0–3) bzw. der Bank (i = 4), negativ =
@@ -35,17 +35,17 @@ public sealed partial class GameState
     /// (Gläubiger +, Schuldner −): FILE76 (Sparbuch 100.000 DM, Darlehen 105.000 DM an Manager 2, Bild `file76_01`; A613,
     /// `docs/archiv/analyse/abgleich-dosbox-22.md` Abschnitt 4, nachgezogen in `docs/analyse/abgleich-dosbox-22b.md`).
     /// </summary>
-    private void ApplyLoans(int m, ReadOnlySpan<byte> record)
+    internal void ApplyLoans(int m, ReadOnlySpan<byte> record)
     {
-        var bank = Finance(Managers[m]).Bank;
+        var bank = _game.Finance(_game.Managers[m]).Bank;
         long balance = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * 4)..]);
         bank.CreditThirds = Math.Max(0, -balance);
         bank.SavingsThirds = Math.Max(0, balance);
-        for (var lender = 0; lender < Managers.Count; lender++)
+        for (var lender = 0; lender < _game.Managers.Count; lender++)
         {
             var value = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * lender)..]);
             if (lender != m && value < 0)
-                Finances.ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
+                ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
         }
     }
 
@@ -53,7 +53,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Börse: Kursverlauf DGROUP 0xD0F4 + 0x48 · Aktie (36 Wörter, Drittel-DM, letztes = Kurs), Basiswert 0x1FD + 4 · Aktie,
     /// Restdauer 0xA891 + Aktie, Tendenz 0xA895 + Aktie (Stock); FILE01: Kurse 84 / 119 / 135 / 147 DM wie im Bild.
     /// </summary>
-    private void ApplyStocks(OriginalSaveGame save)
+    internal void ApplyStocks(OriginalSaveGame save)
     {
         var history = save.Block("D0F4");
         var stocks = StockMarket.Defaults.Select((d, i) =>
@@ -70,14 +70,14 @@ public sealed partial class GameState
             stock.Price = stock.History[^1];
             return stock;
         }).ToList();
-        Stocks = new StockMarket { Stocks = stocks };
+        _game.Stocks = new StockMarket { Stocks = stocks };
     }
 
     /// <summary>[ORIGINAL] Aktienbesitz DGROUP 0xD214 + 32 · Manager + 8 · Aktie: +0 Kaufpreis (Drittel-DM), +4 Stückzahl.</summary>
-    private void ApplyHoldings(OriginalSaveGame save, int m)
+    internal void ApplyHoldings(OriginalSaveGame save, int m)
     {
         var block = save.Block("D214");
-        var holdings = Finance(Managers[m]).Holdings;
+        var holdings = _game.Finance(_game.Managers[m]).Holdings;
         for (var i = 0; i < holdings.Length; i++)
         {
             holdings[i].PurchaseCostThirds = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i));
@@ -95,9 +95,9 @@ public sealed partial class GameState
     /// Datei 0x2BB80), bei Trikot, Fernsehen und Eis die Bandenzahl des Angebots. Bandenflächen mit gleicher Nummer (und gleichem
     /// Partner, Betrag, Restlaufzeit) bilden einen Vertrag; Bandenverträge stehen in der Folge ihrer Nummern.
     /// </summary>
-    private void ApplySponsoring(OriginalSaveGame save, int m)
+    internal void ApplySponsoring(OriginalSaveGame save, int m)
     {
-        var sponsoring = Finance(Managers[m]).Sponsoring;
+        var sponsoring = _game.Finance(_game.Managers[m]).Sponsoring;
         var block = save.Block("C15B");
         var contracts = block.AsSpan(0x6E * m, 0x6E);
         sponsoring.Contracts.Clear();
@@ -170,31 +170,31 @@ public sealed partial class GameState
     }
 
     /// <summary>Finanztag ohne eigenen Abschluss auf den gesicherten Tag <paramref name="day"/> stellen, nie zurück.</summary>
-    private void KeepSavedFinanceDay(int day) => Finances.FinanceDay = Math.Max(Finances.FinanceDay, day);
+    internal void KeepSavedFinanceDay(int day) => FinanceDay = Math.Max(FinanceDay, day);
 
     /// <summary>Darlehen zwischen Managern aus dem Nachspielen verwerfen; <see cref="ApplyLoans"/> trägt die des Stands ein.</summary>
-    private void ClearManagerLoans() => Finances.ManagerLoans.Clear();
+    internal void ClearManagerLoans() => ManagerLoans.Clear();
 
     /// <summary>[ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).</summary>
-    private void ApplyTalentSearch(Manager manager, ReadOnlySpan<byte> record)
+    internal void ApplyTalentSearch(Manager manager, ReadOnlySpan<byte> record)
     {
         var ticks = record[0xEC];
-        Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
+        _game.Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
     }
 
     /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    private void ApplyDayRunMonth(OriginalSaveGame save) => DayRunMonth = save.Block("A8A0")[0];
+    internal void ApplyDayRunMonth(OriginalSaveGame save) => _game.DayRunMonth = save.Block("A8A0")[0];
 
     /// <summary>Konto, Eintritt, Stadion, Bankdarlehen, Liga-Stufe, Werbebewertung, Talentpreis, Zinsdrittel, Jugend (Feldkarte
     /// „Manager, ManagerFinance“, „Stadion …“).</summary>
-    private void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
+    internal void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
     {
-        var manager = Managers[m];
+        var manager = _game.Managers[m];
         manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
-        var finance = Finance(manager);
+        var finance = _game.Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
-        Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
-        Seasons.KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
+        _game.Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
+        _game.Seasons.KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
         finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
         var stadium = finance.Stadium;
         stadium.TicketPrice = record[0xE4];
@@ -217,7 +217,7 @@ public sealed partial class GameState
         // Spielstart 0 (Satz 0, FILE01) und bleiben über den Saisonwechsel stehen (FILE46) – „noch keiner“ (−1) nur vor dem ersten
         // Heimspiel der ersten Saison.
         var homeGames = Math.Min((int)record[0xED], 22);
-        var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == FirstSeason;
+        var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == GameState.FirstSeason;
         // [ORIGINAL] Hinter den Heimspielen der Saison stehen die Werte der Vorsaison (0x55A86 setzt nur den Zähler zurück; FILE46:
         // 0 Heimspiele, Verlauf 7, 6, 5, 7, …); übernommen bis zum letzten Wert ≠ 0.
         var curve = new List<int>();

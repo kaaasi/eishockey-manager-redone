@@ -2,15 +2,15 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Kursverlauf 0xD0F4 + 0x48 · Aktie (36 Wörter, Drittel-DM), Basiswert 0x1FD, Restdauer 0xA891, Tendenz 0xA895.</summary>
-    private void WriteStocks(OriginalSaveWriter w)
+    internal void WriteStocks(OriginalSaveWriter w)
     {
         var history = w.Block("D0F4");
-        for (var i = 0; i < Math.Min(Stocks.Stocks.Count, 4); i++)
+        for (var i = 0; i < Math.Min(_game.Stocks.Stocks.Count, 4); i++)
         {
-            var stock = Stocks.Stocks[i];
+            var stock = _game.Stocks.Stocks[i];
             var values = stock.History.TakeLast(Stock.HistoryLength).ToList();
             if (values.Count == 0)
                 values.Add(stock.Price);
@@ -34,7 +34,7 @@ public sealed partial class GameState
     /// abgelaufene Verträge; bei Trikot, Fernsehen und Eis ist +4 im Original die Bandenzahl des Angebots, die der Vertrag im Remake
     /// nicht führt (Export: Partner wie bisher).
     /// </summary>
-    private static void WriteSponsoring(OriginalSaveWriter w, int m, Sponsoring sponsoring, ref int contractNumber)
+    internal static void WriteSponsoring(OriginalSaveWriter w, int m, Sponsoring sponsoring, ref int contractNumber)
     {
         var contracts = w.Block("C15B");
         foreach (var c in sponsoring.Contracts)
@@ -92,7 +92,7 @@ public sealed partial class GameState
     /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Datum und Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
     /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
     /// </summary>
-    private void WriteMessages(OriginalSaveWriter w)
+    internal void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
         var pool = w.Block("far:8253");
@@ -107,12 +107,12 @@ public sealed partial class GameState
             }
             return;
         }
-        var indexOf = Transfers.PoolIndices();
+        var indexOf = _game.Transfers.PoolIndices();
         if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (MessageResidue.cs)
             return;
         var k = 0;
-        for (var m = 0; m < Managers.Count; m++)
-            foreach (var message in Finance(Managers[m]).Inbox)
+        for (var m = 0; m < _game.Managers.Count; m++)
+            foreach (var message in _game.Finance(_game.Managers[m]).Inbox)
             {
                 if (k >= FinanceModule.MessageCapacity || message.Done)
                     continue;

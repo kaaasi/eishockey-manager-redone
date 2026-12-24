@@ -16,7 +16,7 @@ public sealed partial class TransferModule
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
     ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Die Bytes hinter dem Namen
     ///   trägt danach <see cref="SquadModule.WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
-    ///   <see cref="GameState.WriteMessages"/>.</item>
+    ///   <see cref="FinanceModule.WriteMessages"/>.</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
     ///   im Managerkader aus dem Kaderplatz (<see cref="SquadModule.WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>

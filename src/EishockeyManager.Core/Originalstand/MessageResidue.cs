@@ -11,7 +11,7 @@ namespace EishockeyManager.Core;
 /// Manager, Tag, Datum und Text. Solange die Posteingänge dem Abdruck des Imports gleichen, schreibt
 /// der Export den Block unverändert.
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Block 0xD294 des importierten Stands.</summary>
     private byte[]? _messageResidue;
@@ -20,7 +20,7 @@ public sealed partial class GameState
     private string? _messageResiduePrint;
 
     /// <summary>Import: Block und Abdruck der übernommenen Nachrichten festhalten.</summary>
-    private void KeepMessageResidue(byte[] block)
+    internal void KeepMessageResidue(byte[] block)
     {
         _messageResidue = block.ToArray();
         _messageResiduePrint = InboxPrint();
@@ -37,7 +37,7 @@ public sealed partial class GameState
         {
             var r = residue.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var m = r[0] & 7;
-            if (r[0] == 0 || m >= Managers.Count)
+            if (r[0] == 0 || m >= _game.Managers.Count)
                 continue;
             var stored = OriginalImport.ReadMessage(r);
             slots[k] = open.Where(o => o.Manager == m && stored.Matches(o.Message))
@@ -51,7 +51,7 @@ public sealed partial class GameState
         _messageResidue is { } residue && _messageResiduePrint == InboxPrint() ? residue : null;
 
     /// <summary>Abdruck aller Posteingänge: je Nachricht Manager, Art, Saison, Tag, Restlaufzeit, erledigt, Spieler und Text.</summary>
-    private string InboxPrint() => string.Join("\n", Managers.SelectMany((manager, m) => Finance(manager).Inbox.Select(message =>
+    private string InboxPrint() => string.Join("\n", _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Select(message =>
         $"{m}|{message.Kind}|{message.Season}|{message.Day}|{message.DaysLeft}|{message.Done}|{message.Player?.Name}|{string.Join("^", message.Lines)}")));
 
     /// <summary>
@@ -72,7 +72,7 @@ public sealed partial class GameState
             return false;
         const int length = OriginalImport.MessageRecordLength;
         var bytes = residue.ToArray();
-        var open = Managers.SelectMany((manager, m) => Finance(manager).Inbox.Where(x => !x.Done).Select(x => (m, x))).ToList();
+        var open = _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Where(x => !x.Done).Select(x => (m, x))).ToList();
         var slots = ImportedMessageSlots(residue, open);
 
         for (var k = 0; k < FinanceModule.MessageCapacity; k++)

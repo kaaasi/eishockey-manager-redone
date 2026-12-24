@@ -89,7 +89,7 @@ public sealed partial class GameState
     internal void KeepSavedLoadOffset(int offset)
     {
         LoadCounterOffset = Math.Max(0, offset - 1);
-        KeepSavedFinanceDay(FinanceTarget(CurrentDay));
+        Finances.KeepSavedFinanceDay(FinanceTarget(CurrentDay));
     }
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>

@@ -213,14 +213,14 @@ public sealed partial class GameState
                 ClubBytes = records.AsSpan(slotOf[Managers[m].ClubIndex] * OriginalSaveGame.ClubRecordLength, OriginalSaveWriter.NameLength).ToArray(),
             };
         WriteLeague(w, slotOf);
-        WriteManagers(w, slotOf);
+        Finances.WriteManagers(w, slotOf);
         Statistics.WriteEternalStatistics(w, slotOf);
         Transfers.WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
         WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
         WriteCupsAndPostseason(w, slotOf);
         WriteNational(w, slotOf);
-        WriteMessages(w);
+        Finances.WriteMessages(w);
         WriteInterpretedFields(w, slotOf); // (unten)
         Squads.WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
         Squads.WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
@@ -342,7 +342,7 @@ public sealed partial class GameState
     /// </summary>
     private void WriteOriginalRest(OriginalSaveWriter w, int[] slotOf)
     {
-        WriteStocks(w);
+        Finances.WriteStocks(w);
         var contractNumber = 1;
         for (var m = 0; m < Managers.Count; m++)
         {
@@ -354,7 +354,7 @@ public sealed partial class GameState
                 OriginalExport.Write32(holdings, 32 * m + 8 * i, f.Holdings[i].PurchaseCostThirds);
                 OriginalExport.Write32(holdings, 32 * m + 8 * i + 4, f.Holdings[i].Count);
             }
-            WriteSponsoring(w, m, f.Sponsoring, ref contractNumber);
+            FinanceModule.WriteSponsoring(w, m, f.Sponsoring, ref contractNumber);
             var units = w.Block("A8A1");
             for (var day = 0; day < TrainingPlan.Days; day++)
                 for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)

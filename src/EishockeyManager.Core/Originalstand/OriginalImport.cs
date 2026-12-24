@@ -384,7 +384,7 @@ public sealed partial class GameState
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
-            ApplyManager(save, m, record, clubOf);
+            Finances.ApplyManager(save, m, record, clubOf);
             // [ORIGINAL] auch im Modus „nur Weltkugel“ – Satz 0 führt dort seinen Kader mit
             // Gehalt und Preis (FILE20/FILE21 `emtool hok dump`: 25 Plätze, Werte über den Saisonwechsel unverändert).
             Squads.ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
@@ -393,8 +393,8 @@ public sealed partial class GameState
         var pool = Transfers.ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
-        ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
-        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
+        Finances.ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
+        Finances.KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
         KeepGroupResidue(save); // (CompetitionResidue.cs)
