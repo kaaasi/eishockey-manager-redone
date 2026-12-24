@@ -181,6 +181,21 @@ public sealed class FehlerberichtTests : IDisposable
     }
 
     [Fact]
+    public void GehalteneRechteMaustaste_WirktErstNachDemLoslassen()
+    {
+        var loop = new Loop(this, null);
+        loop.Submit();
+        loop.Frame(i => i.RightClick = i.RightDown = true); // schließt die Meldung
+        Assert.Null(loop.Report.Window);
+        Assert.Null(loop.Delivered);
+        loop.Frame(i => i.RightDown = true);
+        Assert.False(loop.Delivered!.RightDown);
+        loop.Frame();
+        loop.Frame(i => i.RightClick = i.RightDown = true);
+        Assert.Equal((true, true), (loop.Delivered!.RightDown, loop.Delivered.RightClick));
+    }
+
+    [Fact]
     public void LeererText_WirdNichtGesendet()
     {
         var loop = new Loop(this, null);
@@ -224,6 +239,28 @@ public sealed class FehlerberichtTests : IDisposable
         Assert.NotNull(loop.Report.Window);
         loop.Frame();
         Assert.Null(loop.Report.Window);
+    }
+
+    /// <summary>„Weiter mit einer Taste“ gilt auch für Buchstaben, aber nicht für das noch gehaltene Strg+Enter.</summary>
+    [Fact]
+    public void MeldungMitAblageort_SchliesstMitJederTaste()
+    {
+        var loop = new Loop(this, null);
+        loop.Submit();
+        for (var i = 0; i < 40; i++)
+            loop.Frame(keys: new BugReportKeys(Control: true, Any: true)); // noch gehalten
+        Assert.NotNull(loop.Report.Window);
+        loop.Frame();
+        Assert.NotNull(loop.Report.Window);
+        loop.Frame(keys: new BugReportKeys(Any: true)); // z. B. F5: weder Text noch bekannte Taste
+        Assert.Null(loop.Report.Window);
+        Assert.Null(loop.Delivered);
+
+        loop.Frame();
+        loop.Submit();
+        loop.Type("q"); // Buchstabe, noch bevor alle Tasten losgelassen sind
+        Assert.Null(loop.Report.Window);
+        Assert.Null(loop.Delivered);
     }
 
     // ---- Ablage ------------------------------------------------------------------------------------
@@ -270,6 +307,28 @@ public sealed class FehlerberichtTests : IDisposable
         Assert.Contains("wichtig", Read(window.SavedTo!, "bericht.md"));
     }
 
+    /// <summary>Die Meldung nennt die Ursache und passt in die zwei Zeilen unter dem Textfeld, auch bei langen Ordnern.</summary>
+    [Theory]
+    [InlineData(typeof(UnauthorizedAccessException), 0, @"Access to the path 'C:\Program Files\Eishockey Manager Redone\Fehlerberichte\2026-12-24_153007' is denied.", "kein Schreibrecht")]
+    [InlineData(typeof(IOException), unchecked((int)0x80070070), @"There is not enough space on the disk. : 'C:\Program Files\Eishockey Manager Redone\Fehlerberichte\x\bild.png'", "Datenträger voll")]
+    [InlineData(typeof(IOException), 28, "No space left on device : '/home/max/spiele/Fehlerberichte/x/bild.png'", "Datenträger voll")]
+    [InlineData(typeof(PathTooLongException), 0, @"The path 'C:\a\b' is too long.", "Pfad zu lang")]
+    [InlineData(typeof(IOException), 5, @"Der Vorgang ist gescheitert: 'C:\Program Files\Eishockey Manager Redone\Fehlerberichte\x.png'", "Der Vorgang ist gescheitert: '.../x.png'")]
+    public void Schreibfehler_NenntUrsacheKurz(Type type, int code, string message, string cause)
+    {
+        var error = (Exception)Activator.CreateInstance(type, message)!;
+        if (code != 0)
+            error.HResult = code;
+        var window = new BugReportWindow(new Surface(), null);
+        window.Update(new InputState { Text = "wichtig" }, default, _ => "");
+        var send = new InputState();
+        send.Keys.Add(Key.Enter);
+        window.Update(send, new BugReportKeys(Control: true), _ => throw new IOException(message, error));
+        Assert.StartsWith("Nicht gespeichert: " + cause, window.Message);
+        Assert.DoesNotContain("Program Files", window.Message);
+        Assert.InRange(BugReportText.Wrap(window.Message!, 260, EmergencyFont.Measure).Count, 1, 2);
+    }
+
     [Fact]
     public void AbbruchMittenImSchreiben_LaesstNichtsZurueck()
     {
@@ -284,6 +343,9 @@ public sealed class FehlerberichtTests : IDisposable
     [InlineData(@"Access to the path 'C:\Users\Max Muster\AppData\AUTOSAVE.ems' is denied.", "Access to the path '.../AUTOSAVE.ems' is denied.")]
     [InlineData(@"   at A.B() in /home/max/quelle/src/Spiel.cs:line 12", "   at A.B() in .../Spiel.cs:line 12")]
     [InlineData(@"\\NAS01\max\spiel\em.exe fehlt", ".../em.exe fehlt")]
+    [InlineData(@"Could not find 'D:\Spiele\Max's Ordner\em.exe'.", "Could not find '.../em.exe'.")]
+    [InlineData(@"Could not find 'D:\Hans' Spiele\Max's\em.exe'.", "Could not find '.../em.exe'.")]
+    [InlineData(@"'C:\a\eins.ems' nach 'D:\b\zwei.ems'", "'.../eins.ems' nach '.../zwei.ems'")]
     [InlineData(@"Rechner NAS01, Nutzer max: 3/4, und/oder", "Rechner ..., Nutzer ...: 3/4, und/oder")]
     public void Anonymisieren_PfadeUndNamen(string text, string expected) =>
         Assert.Equal(expected, BugReportText.Anonymize(text, "max", "NAS01"));
@@ -482,6 +544,148 @@ public sealed class FehlerberichtTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// Zeichen, die der Zeichensatz des Spiels nicht kennt, erscheinen im Textfeld lesbar statt als „?“ oder Lücke; der Text selbst bleibt,
+    /// wie er getippt wurde. Ein Emoji (zwei halbe Zeichen) darf das Spiel nicht abstürzen lassen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("\\")]
+    [InlineData("[")]
+    [InlineData("]")]
+    [InlineData("_")]
+    [InlineData("%")]
+    [InlineData("€")]
+    [InlineData("„")]
+    [InlineData("“")]
+    [InlineData("–")]
+    [InlineData("é")]
+    [InlineData("\ud83c\udfd2")]
+    public void FehlendeZeichen_SindSichtbar(string character)
+    {
+        var assets = new Assets(TestGameData.Load());
+        var typed = Field(character);
+        Assert.NotEqual(Field(""), typed);
+        Assert.NotEqual(Field("?"), typed);
+
+        byte[] Field(string text)
+        {
+            var window = new BugReportWindow(new Surface(), assets);
+            window.Update(new InputState { Text = text }, default, _ => "");
+            for (var i = 0; i < 30; i++) // Schreibmarke aus
+                window.Update(new InputState(), default, _ => "");
+            Assert.Equal(text, window.Text);
+            var surface = new Surface();
+            window.Draw(surface);
+            return [.. surface.Pixels.Where((_, i) => i / Surface.Width is >= 56 and < 176 && i % Surface.Width is >= 29 and < 289)];
+        }
+    }
+
+    /// <summary>
+    /// Der Bericht enthält nur Tagesanfänge des laufenden Spiels: nicht die des vorigen Spiels, solange das neue noch kein Hauptmenü hatte,
+    /// und gar keine ohne geladenes Spiel.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AltesSpiel_KommtNichtInDenBericht(bool ended)
+    {
+        var d = FlowTests.CreateDriver();
+        var loop = new Loop(this, d.Host);
+        d.StartNewGame("Altspiel");
+        d.Game.Options.MatchSpeed = 0;
+        loop.Frame();
+        ToLive(loop, d.Host);
+        ToMenu(loop, d.Host);
+        Assert.NotNull(loop.Report.Recorder.Yesterday);
+        if (ended)
+        {
+            d.Host.EndGame();
+            d.Host.Show(new TitleScreen(d.Host));
+        }
+        else
+        {
+            d.StopAtDebCupDraw = true;
+            d.StartNewGame("Neuspiel");
+        }
+        loop.Frame();
+        Assert.IsNotType<MainMenuScreen>(d.Host.Current);
+        var directory = loop.Submit();
+        Assert.Equal(!ended, File.Exists(Path.Combine(directory, "spielstand.ems")));
+        Assert.False(File.Exists(Path.Combine(directory, "tagesanfang.ems")));
+        Assert.False(File.Exists(Path.Combine(directory, "vortag.ems")));
+        var report = Read(directory, "bericht.md");
+        Assert.Contains("- kein `tagesanfang.ems`", report);
+        Assert.Contains("- kein `vortag.ems`", report);
+        Assert.DoesNotContain(".ems)", Read(directory, "eingaben.txt"));
+    }
+
+    /// <summary>
+    /// Nachstellen an einem Tag mit Nachrichtenleiste: Das geladene Hauptmenü zeigt sie wieder, ein Klick darauf öffnet denselben Bildschirm.
+    /// </summary>
+    [GameDataFact]
+    public void Nachstellen_MitNachrichtenleiste()
+    {
+        var host = NewGame();
+        var loop = new Loop(this, host);
+        loop.Frame();
+        do
+        {
+            NextDay(loop);
+            ToMenu(loop, host);
+            loop.Frame();
+        }
+        while (!((MainMenuScreen)host.Current!).NewsBarVisible);
+        for (var x = 10; x < 310 && host.Current is MainMenuScreen; x += 20)
+        {
+            loop.Click(x, 220);
+            loop.Frame();
+        }
+        Assert.IsNotType<MainMenuScreen>(host.Current);
+        var directory = loop.Submit();
+
+        var replay = LoadToMenu(File.ReadAllBytes(Path.Combine(directory, "tagesanfang.ems")));
+        Assert.True(((MainMenuScreen)replay.Current!).NewsBarVisible);
+        var surface = Replay(replay, Read(directory, "eingaben.txt"));
+        Assert.Equal(host.Current!.GetType(), replay.Current!.GetType());
+        Assert.Equal(ReadPng(Path.Combine(directory, "bild.png")).Pixels, surface.Pixels);
+        Assert.Equal(File.ReadAllBytes(Path.Combine(directory, "spielstand.ems")), SaveGame.Save(replay.View.Game));
+    }
+
+    /// <summary>Jeder Tagesanfang ergibt geladen dasselbe Hauptmenü und denselben Stand, mit und ohne Nachrichtenleiste.</summary>
+    [GameDataFact]
+    public void Tagesanfang_GeladenGleichesHauptmenue()
+    {
+        var host = NewGame();
+        var loop = new Loop(this, host);
+        loop.Frame();
+        var (with, without) = (0, 0);
+        for (var day = 0; day < 60 && (with < 1 || without < 3); day++)
+        {
+            NextDay(loop);
+            ToMenu(loop, host);
+            loop.Frame();
+            if (((MainMenuScreen)host.Current!).NewsBarVisible)
+                with++;
+            else
+                without++;
+            var replay = LoadToMenu(loop.Report.Recorder.Today!.Save);
+            var surface = new Surface();
+            replay.Update(new InputState());
+            replay.Draw(surface);
+            Assert.Equal(loop.Surface.Pixels, surface.Pixels);
+            Assert.Equal(SaveGame.Save(host.View.Game), SaveGame.Save(replay.View.Game));
+        }
+        Assert.True(with >= 1 && without >= 3, $"{with} mit, {without} ohne Leiste");
+    }
+
+    private static ScreenHost LoadToMenu(byte[] save)
+    {
+        var host = new ScreenHost(new Assets(TestGameData.Load()));
+        host.Start(SaveGame.Load(save).Game!);
+        host.Show(new MainMenuScreen(host));
+        return host;
+    }
+
     [GameDataFact]
     public void AnderesSpiel_BeginntOhneVortag()
     {
@@ -546,9 +750,7 @@ public sealed class FehlerberichtTests : IDisposable
         var screen = host.Current!.GetType();
         var directory = loop.Submit();
 
-        var replay = new ScreenHost(new Assets(TestGameData.Load()));
-        replay.Start(SaveGame.Load(File.ReadAllBytes(Path.Combine(directory, "tagesanfang.ems"))).Game!);
-        replay.Show(new MainMenuScreen(replay));
+        var replay = LoadToMenu(File.ReadAllBytes(Path.Combine(directory, "tagesanfang.ems")));
         var surface = Replay(replay, Read(directory, "eingaben.txt"));
         Assert.Equal(screen, replay.Current!.GetType());
         Assert.Equal(File.ReadAllBytes(Path.Combine(directory, "spielstand.ems")), SaveGame.Save(replay.View.Game));

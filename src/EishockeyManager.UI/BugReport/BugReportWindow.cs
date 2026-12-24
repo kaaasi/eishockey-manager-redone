@@ -46,11 +46,13 @@ public sealed class BugReportWindow
     private readonly StringBuilder _text = new();
     private readonly Assets? _assets;
     private readonly byte[] _background;
+    private readonly Dictionary<char, (bool Flow, int Width)> _glyphs = [];
     private int _backspaceFrames;
     private int _frames;
     private int _scroll; // Zeilen über dem Ende
     private string? _savedTo;
     private int _savedFrames;
+    private bool _released; // seit dem Absenden waren alle Tasten einmal los
 
     /// <param name="shown">Bild beim Öffnen, bleibt unter dem Fenster stehen.</param>
     /// <param name="assets">Grafiken des Spiels oder null, solange der Spielordner fehlt.</param>
@@ -77,7 +79,9 @@ public sealed class BugReportWindow
         _frames++;
         if (_savedTo is not null)
         {
-            if (++_savedFrames >= ConfirmationFrames || input.Keys.Count > 0 || input.LeftClick || input.RightClick)
+            var anyKey = input.Keys.Count > 0 || input.Text.Length > 0 || _released && keys.Any;
+            _released |= !keys.Any;
+            if (++_savedFrames >= ConfirmationFrames || anyKey || input.LeftClick || input.RightClick)
                 Closed = true;
             return;
         }
@@ -136,7 +140,7 @@ public sealed class BugReportWindow
         }
         catch (Exception e) // der Text bleibt stehen, das Spiel läuft weiter
         {
-            Message = "Nicht gespeichert: " + e.Message;
+            Message = "Nicht gespeichert: " + BugReportText.WriteProblem(e);
         }
     }
 
@@ -161,15 +165,53 @@ public sealed class BugReportWindow
 
     private int LineHeight => _assets is null ? EmergencyFont.LineHeight : _assets.Flow.Height + 2;
 
-    private int Measure(string text) => _assets?.Flow.Measure(text) ?? EmergencyFont.Measure(text);
+    private int Measure(string text)
+    {
+        var width = 0;
+        foreach (var c in text)
+            width += Glyph(c).Width;
+        return width;
+    }
 
+    /// <summary>Schrift und Breite eines Zeichens, gemerkt: Der Umbruch misst in jedem Bild den ganzen Text.</summary>
+    private (bool Flow, int Width) Glyph(char c)
+    {
+        if (!_glyphs.TryGetValue(c, out var glyph))
+        {
+            var flow = _assets is not null && InFlow(c);
+            _glyphs[c] = glyph = (flow, flow ? _assets!.Flow.Measure(c.ToString()) : EmergencyFont.Measure(Substitute(c)));
+        }
+        return glyph;
+    }
+
+    /// <summary>Zeichnet Text; was der Zeichensatz des Spiels nicht kennt, kommt aus <see cref="EmergencyFont"/>.</summary>
     private void Line(Surface s, int x, int y, string text, byte color)
     {
-        if (_assets is null)
-            EmergencyFont.Draw(s, x, y, text, color);
-        else
-            s.Text(_assets.Flow, x, y, text, color);
+        foreach (var c in text)
+            x = Glyph(c).Flow
+                ? s.Text(_assets!.Flow, x, y, c.ToString(), color)
+                : EmergencyFont.Draw(s, x, _assets is null ? y : y - 1, Substitute(c), color);
     }
+
+    /// <summary>Hat der Zeichensatz des Spiels ein sichtbares Bild für das Zeichen? An einigen Stellen liegen Umlaute oder nichts.</summary>
+    private bool InFlow(char c)
+    {
+        if (char.IsSurrogate(c)) // halbes Zeichen (Emoji): GameText.Encode wirft dafür
+            return false;
+        var code = GameText.Encode(c.ToString());
+        return c is ' ' or '?' || code is [not (byte)'?'] && _assets!.Flow[code[0]].Pixels.Contains(true);
+    }
+
+    /// <summary>Nächstes Gegenstück für typografische Zeichen, die auch <see cref="EmergencyFont"/> fehlen; sonst zeichnet sie „?“.</summary>
+    private static string Substitute(char c) => c switch
+    {
+        '„' or '“' or '”' or '»' or '«' => "\"",
+        '‚' or '‘' or '’' or '´' => "'",
+        '–' or '—' => "-",
+        '…' => "...",
+        '€' => "EUR",
+        _ => c.ToString(),
+    };
 
     public void Draw(Surface s)
     {
@@ -231,7 +273,7 @@ public sealed class BugReportWindow
     {
         Line(s, TextLeft, 60, "Danke! Der Bericht liegt in:", Colors.White);
         var y = 60 + 2 * LineHeight;
-        // Der Zeichensatz des Spiels kennt weder „_“ noch den umgekehrten Schrägstrich (dort liegt „Ö“).
+        // Ein Pfad steht einheitlich in einer Schrift: Der Zeichensatz des Spiels kennt weder „_“ noch den umgekehrten Schrägstrich.
         foreach (var line in BugReportText.WrapPath(directory, TextWidth / EmergencyFont.GlyphWidth).Take(8))
         {
             EmergencyFont.Draw(s, TextLeft, y, line, Colors.Yellow);

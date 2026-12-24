@@ -40,6 +40,8 @@ public sealed class BugReportControl
     /// <param name="host">Oberfläche oder null, solange der Spielordner fehlt.</param>
     public bool Update(InputState input, BugReportKeys keys, Surface shown, ScreenHost? host, BugReportWindowInfo info)
     {
+        if (host is not null)
+            Recorder.Attach(host);
         if (Window is { } window)
         {
             window.Update(input, keys, text => _writer.Write(_clock(), _capture!.Files(text)));
@@ -53,6 +55,7 @@ public sealed class BugReportControl
         }
         if (keys.Open)
         {
+            Recorder.DropOtherGame(host);
             _capture = new BugReportCapture(shown, input, host, Recorder, info, _clock());
             Window = new BugReportWindow(shown, host?.Assets);
             return true;
@@ -62,8 +65,10 @@ public sealed class BugReportControl
         return false;
     }
 
-    /// <summary>Nach dem Bildschirm aufrufen: hält den Tagesanfang fest.</summary>
-    public void AfterScreen(ScreenHost host) => Recorder.ObserveDay(host);
+    /// <summary>
+    /// Nach dem Bildschirm aufrufen: hält den Tagesanfang fest, falls das Hauptmenü schon vor dem ersten <see cref="Update"/> stand.
+    /// </summary>
+    public void AfterScreen(ScreenHost host) => Recorder.ObserveDay(host, host.Current);
 
     /// <summary>Was beim Schließen noch gedrückt ist, wirkt erst nach dem Loslassen wieder (gehaltene Maustaste, Tastenwiederholung).</summary>
     private void Mute(InputState input, BugReportKeys keys)

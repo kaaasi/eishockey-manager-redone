@@ -65,7 +65,11 @@ public sealed class DesktopGame : Game
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
         Window.Title = "Eishockey Manager Redone";
-        Window.FileDrop += (_, e) => _dropped = e.Files.FirstOrDefault();
+        Window.FileDrop += (_, e) =>
+        {
+            if (_bugReport.Window is null) // sonst wirkte der Ordner nach dem Schließen auf die Meldung darunter
+                _dropped = e.Files.FirstOrDefault();
+        };
         Window.TextInput += (_, e) =>
         {
             if (!char.IsControl(e.Character))

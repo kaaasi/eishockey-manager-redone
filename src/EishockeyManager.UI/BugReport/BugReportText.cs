@@ -77,7 +77,26 @@ public static partial class BugReportText
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Path.GetTempPath());
 
-    /// <summary>Verzeichnisteil eines absoluten Pfads (schon gekürzt, Laufwerk, Netzwerk, Unix) bis zum letzten Trenner, auch mit Leerzeichen.</summary>
-    [GeneratedRegex(@"(?:\.\.\.[\\/]|(?<!\w)[A-Za-z]:[\\/]|\\\\|(?<![\w./\\])/(?=[^\s/]+/))(?:[^'""\r\n:*?<>|]*[\\/])?", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// Kurze Ursache eines Schreibfehlers für das Fenster: Die Meldungen des Systems nennen sie erst hinter dem langen Pfad.
+    /// </summary>
+    public static string WriteProblem(Exception error)
+    {
+        var cause = error is IOException { InnerException: { } inner } ? inner : error;
+        var known = cause switch
+        {
+            UnauthorizedAccessException => "kein Schreibrecht",
+            PathTooLongException => "Pfad zu lang",
+            IOException when cause.HResult is DiskFullWindows or DiskFullUnix => "Datenträger voll",
+            _ => null,
+        };
+        return known is null ? AnonymizeHere(cause.Message) : $"{known} ({Hidden}/{BugReportWriter.FolderName})";
+    }
+
+    /// <summary>ERROR_DISK_FULL als HRESULT bzw. ENOSPC, wie .NET sie in <see cref="Exception.HResult"/> ablegt.</summary>
+    private const int DiskFullWindows = unchecked((int)0x80070070), DiskFullUnix = 28;
+
+    /// <summary>Verzeichnisteil eines absoluten Pfads (schon gekürzt, Laufwerk, Netzwerk, Unix) bis zum letzten Trenner, auch mit Leerzeichen und Apostroph.</summary>
+    [GeneratedRegex(@"(?:\.\.\.[\\/]|(?<!\w)[A-Za-z]:[\\/]|\\\\|(?<![\w./\\])/(?=[^\s/]+/))(?:(?:[^'""\r\n:*?<>|]|(?<=\w)'(?=\w)|'(?=[^'""\r\n:*?<>|]*[\\/]))*[\\/])?", RegexOptions.CultureInvariant)]
     private static partial Regex AbsoluteDirectory();
 }

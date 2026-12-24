@@ -5,7 +5,7 @@ using EishockeyManager.Core;
 
 namespace EishockeyManager.UI.BugReport;
 
-/// <summary>[REMAKE] Gesicherter Stand am Anfang eines Tages (erstes Hauptmenü des Tages).</summary>
+/// <summary>[REMAKE] Gesicherter Stand am Anfang eines Tages (unmittelbar vor dem Aufbau seines ersten Hauptmenüs).</summary>
 public sealed record DayStart(int Season, int Day, byte[] Save);
 
 /// <summary>
@@ -14,7 +14,8 @@ public sealed record DayStart(int Season, int Day, byte[] Save);
 /// </summary>
 /// <remarks>
 /// Ein Tag beginnt hier mit seinem ersten Hauptmenü: Von dort führen die folgenden Eingaben zum selben Bildschirm, weil auch das Laden
-/// im Hauptmenü endet. Bildschirme zwischen „Tag weiter“ und dem nächsten Hauptmenü gehören deshalb noch zum alten Tag.
+/// im Hauptmenü endet. Gesichert wird vor dessen Aufbau: Er löscht das Kennzeichen „neue Nachricht“, und das geladene Hauptmenü hätte
+/// sonst keine Nachrichtenleiste. Bildschirme zwischen „Tag weiter“ und dem nächsten Hauptmenü gehören deshalb noch zum alten Tag.
 /// Zeitgesteuerte Bildschirme (Live-Spiel, Kurzmeldungen) zählen Bilder, keine Uhrzeit; die Bildnummer je Eingabe macht das
 /// Nachspielen genau.
 /// </remarks>
@@ -50,6 +51,7 @@ public sealed class InputRecorder
     private long _frame;
     private Entry? _left, _right;
     private ((GameSession? Session, int Replacements) Game, int Season, int Day)? _day;
+    private ScreenHost? _host;
 
     /// <summary>Stand am Anfang des laufenden Tages; null vor dem ersten Hauptmenü.</summary>
     public DayStart? Today { get; private set; }
@@ -118,13 +120,40 @@ public sealed class InputRecorder
         }
     }
 
-    /// <summary>
-    /// Sichert beim ersten Hauptmenü eines Tages den Stand; nach <see cref="ScreenHost.Update"/> aufrufen. Ein anderes Spiel (Laden,
-    /// Import, neues Spiel) beginnt von vorn, ein Rücksprung der Session nicht.
-    /// </summary>
-    public void ObserveDay(ScreenHost host)
+    /// <summary>Beobachtet die Bildschirme von <paramref name="host"/>, um den Tagesanfang vor dem Aufbau des Hauptmenüs zu sichern.</summary>
+    public void Attach(ScreenHost host)
     {
-        if (host.Current is not Screens.MainMenuScreen || host.Session is not { Ended: false, InTransaction: false } session)
+        if (ReferenceEquals(_host, host))
+            return;
+        if (_host is not null)
+            _host.Showing -= OnShowing;
+        _host = host;
+        host.Showing += OnShowing;
+    }
+
+    private void OnShowing(Screen screen) => ObserveDay(_host!, screen);
+
+    /// <summary>
+    /// Vergisst Tagesanfang und Vortag, wenn sie nicht zum laufenden Spiel gehören (Spiel beendet, oder ein neues hatte noch kein
+    /// Hauptmenü); vor dem Bericht aufrufen.
+    /// </summary>
+    public void DropOtherGame(ScreenHost? host)
+    {
+        if (host?.View.GameOrNull is not null && _day?.Game == host.GameKey)
+            return;
+        _day = null;
+        Today = Yesterday = null;
+        SaveError = null;
+    }
+
+    /// <summary>
+    /// Sichert beim ersten Hauptmenü eines Tages den Stand. Ein anderes Spiel (Laden, Import, neues Spiel) beginnt von vorn, ein
+    /// Rücksprung der Session nicht.
+    /// </summary>
+    /// <param name="screen">Bildschirm, der gerade sichtbar wird oder schon steht.</param>
+    public void ObserveDay(ScreenHost host, Screen? screen)
+    {
+        if (screen is not Screens.MainMenuScreen || host.Session is not { Ended: false, InTransaction: false } session)
             return;
         var game = session.Game;
         var day = (host.GameKey, game.Season, game.Day);

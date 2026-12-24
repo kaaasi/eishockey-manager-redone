@@ -93,7 +93,7 @@ public sealed class BugReportCapture
         text.Append(_save is not null ? "- `spielstand.ems`: Stand beim Druck auf F12\n" : "- kein `spielstand.ems`\n");
         Start("tagesanfang.ems", "Anfang des laufenden Tages", _today);
         Start("vortag.ems", "Anfang des vorigen Tages", _yesterday);
-        text.Append("\nEin Tag beginnt mit seinem ersten Hauptmenü.\n");
+        text.Append("\nEin Tag beginnt mit seinem ersten Hauptmenü; gesichert ist der Stand unmittelbar davor.\n");
         if (_save is not null || _today is not null)
         {
             text.Append("\n## Nachstellen\n\n");
