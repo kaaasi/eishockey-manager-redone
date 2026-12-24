@@ -91,7 +91,7 @@ public class GameModuleTests
         var root = RepositoryRoot();
         var frame = typeof(GameState).GetFields(Declared).Select(Name).ToHashSet();
         var inventory = File.ReadLines(Path.Combine(root, "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
-            .Where(c => c[2] == "GameState" && c[4] == "Zustandsfeld" && c[0] != "Originalstand") // bleibt im Rahmen, bis Import und Export geteilt sind
+            .Where(c => c[2] == "GameState" && c[4] == "Zustandsfeld" && (c[0] != "Originalstand" || OriginalStateMoved.Contains(c[^1])))
             .ToLookup(c => c[^1].Length > 0 ? c[^1] : c[0], c => c[3]);
         Assert.Equal(Extracted.Values.Order(StringComparer.Ordinal), ModuleFields.Select(f => f.FieldType.Name).Order(StringComparer.Ordinal));
         foreach (var (folder, module) in Extracted)
@@ -112,13 +112,19 @@ public class GameModuleTests
     [Fact]
     public void GameState_HoldsOnlyFrameAndOriginalStateFields()
     {
-        var original = File.ReadLines(Path.Combine(RepositoryRoot(), "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
-            .Where(c => c[0] == "Originalstand" && c[2] == "GameState" && c[4] == "Zustandsfeld").Select(c => c[3]).ToList();
+        var rows = File.ReadLines(Path.Combine(RepositoryRoot(), "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
+            .Where(c => c[0] == "Originalstand" && c[2] == "GameState" && c[4] == "Zustandsfeld").ToList();
+        var moved = rows.Where(c => OriginalStateMoved.Contains(c[^1])).Select(c => c[3]).ToHashSet();
+        var original = rows.Select(c => c[3]).ToList();
         Assert.Equal(26, original.Count);
+        original.RemoveAll(f => moved.Contains(f));
         string[] frame = ["Setup", "Clubs", "Managers", "Season", "CurrentDay", "CurrentManager", "_readyManagers", "OriginalRandom"];
         Assert.Equal(frame.Concat(original).Order(StringComparer.Ordinal),
             typeof(GameState).GetFields(Declared).Except(ModuleFields).Select(Name).Order(StringComparer.Ordinal));
     }
+
+    /// <summary>Module, die ihre Felder des Originalstands schon tragen.</summary>
+    private static readonly string[] OriginalStateMoved = ["Statistik"];
 
     /// <summary>Ordner und Klasse der herausgelösten Module.</summary>
     private static readonly Dictionary<string, string> Extracted = new()
