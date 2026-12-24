@@ -366,6 +366,25 @@ Rahmens und die 26 des Originalstands (Test). Schema 76 unverändert, alle 28 Ve
   Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen);
   Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von `tools/pruefen.sh`.
 
+### Spur `fehlerbericht` – Fehler im Spiel melden `[REMAKE]` (#1441, parallel zu P5; Ausnahme Nutzer 24.12.2026)
+
+- **Bedienung:** **F12** öffnet das Fenster auf jedem Bildschirm, auch in der Meldung „Spielordner fehlt“ (dann ohne Spielstand). Das Spiel hält an, solange es offen ist, auch das Live-Spiel. Text frei eintippen: **Enter** neue Zeile, Rücktaste, Umbruch, Rollen bei langem Text, Umlaute. **ESC** bricht ab, es bleibt keine Datei zurück. **Strg+Enter** sendet ab, danach kurze Meldung mit dem Ablageort. Beide Tasten stehen im Fenster. Leerer Text wird nicht gesendet. Keine KI, kein Netz.
+- **Keine Wirkung auf das Spiel:** Öffnen, Tippen, Abbrechen und Absenden ändern weder Spielstand noch Zufall; keine Eingabe gelangt an den Bildschirm darunter, auch nicht die Taste, die schließt.
+- **Ablage:** `Fehlerberichte/<JJJJ-MM-TT_HHMMSS>/` im Programmordner; ist er nicht beschreibbar, im Benutzerprofil neben den Spielständen. Kein Überschreiben bei gleicher Sekunde. Fehler beim Schreiben → Meldung im Fenster, Text bleibt erhalten, kein Absturz.
+- **Inhalt:**
+  - `bericht.md`: Text des Nutzers, Zeit, Version und Commit, Betriebssystem, Fenstergröße und Vollbild, Bildschirm (Klasse), Saison, Datum, Modus, Manager am Zug, Mausposition, Einstellungen, letzte Ausnahme (falls gefangen), Verweis auf die übrigen Dateien, Bild eingebunden, kurze Anleitung zum Nachstellen.
+  - `bild.png`: das Bild beim Druck auf F12, ohne das Fenster, 320 × 240 in den Palettenfarben.
+  - `spielstand.ems`: Stand beim Druck auf F12. `tagesanfang.ems` und `vortag.ems`: Stand am Anfang des laufenden und des vorigen Tages (im Speicher gehalten, erst mit dem Bericht geschrieben).
+  - `eingaben.txt`: die letzten 200 Eingaben (Klick mit Koordinaten, Taste) mit Bildschirm und Spieltag, älteste zuerst; Text, der im Berichtsfenster getippt wird, gehört nicht dazu.
+  - Keine Benutzernamen, Rechnernamen oder vollständigen Pfade.
+- **Dateien:** neu `src/EishockeyManager.UI/BugReport/**` (Fenster, Protokoll, Schreiber; ohne MonoGame testbar), `DesktopGame.cs` und `Program.cs` minimal, Tests in neuer Datei, `.gitignore` (`Fehlerberichte/`), Tastenliste in README bzw. Anleitung, eigener Abschnitt in `docs/arbeitspakete.md`. **Nicht** in `src/EishockeyManager.Core/**` und nicht in von P5 bewegten Dateien; geht es ohne Core nicht, Grund in die Übergabe.
+- **Abnahme:** Tests für Bedienung, Abbruch ohne Datei, Inhalt, Ausweichordner, Schreibfehler, Namensgleichheit; `spielstand.ems` lädt und ist bytegleich mit einem direkt gesicherten Stand; Abdruck des Spielstands und Folge des Zufalls vor und nach dem Fenster gleich, mitten im Live-Spiel; Nachstellprobe: `tagesanfang.ems` laden und `eingaben.txt` von Hand oder im Test abspielen führt zum selben Bildschirm; Dauer der Sicherung am Tageswechsel gemessen (Ziel höchstens 50 ms). Bildschirmfoto-Ablauf für das Fenster; Umbau-Nachweis ohne Unterschied im Spielkern.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Regel:** Berichte enthalten Originalgrafik und Spielstände: nie in dieses Repo, nur ins private Referenz-Repo.
+- **Status (24.12.2026):** Erstreview „nein“ (`docs/reviews/2026-12-24-fehlerbericht.md`), FB-01 bis FB-07 behoben, PR #1442 wartet auf die
+  Prüfung des Deltas. Kein Eingriff in `src/EishockeyManager.Core/**`. Ein Tag beginnt im Bericht mit seinem ersten Hauptmenü, weil auch das
+  Laden dort endet; gesichert wird unmittelbar vor dessen Aufbau.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.

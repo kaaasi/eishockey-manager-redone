@@ -130,8 +130,12 @@ public sealed class ScreenHost
     /// <summary>Zufallsquelle für neue Spiele (fester Startwert für reproduzierbare Abläufe möglich).</summary>
     public int? Seed { get; set; }
 
+    /// <summary>[REMAKE] Meldet jeden Bildschirm, unmittelbar bevor er sichtbar wird (vor <see cref="Screen.Enter"/>).</summary>
+    internal event Action<Screen>? Showing;
+
     public void Show(Screen screen)
     {
+        Showing?.Invoke(screen);
         Current = screen;
         screen.Enter();
     }
