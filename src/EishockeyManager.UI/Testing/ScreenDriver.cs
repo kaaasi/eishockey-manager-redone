@@ -173,11 +173,11 @@ public sealed class ScreenDriver
         var logo = MainMenuScreen.ContinueLogo;
         Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
         // Bundestrainer mit weniger als 10 Kaderspielern: die Kurzmeldung (ohne Knopf, M-K2) ablaufen lassen, „auto“ wählen
-        // (NationalModule.AutoNominate über die Session) und das Logo noch einmal anklicken.
+        // (NationalActions.AutoNominate) und das Logo noch einmal anklicken.
         if (Host.Current is MainMenuScreen { CoachMessage: { } coachMessage } && Host.View.GameOrNull is { National.NationalCoach: not null })
         {
             Frames(coachMessage.TotalFrames + 1); // Meldung schließt von selbst
-            Host.Actions.Do(game => game.National.AutoNominate());
+            Host.Actions.National.AutoNominate();
             Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
         }
     }

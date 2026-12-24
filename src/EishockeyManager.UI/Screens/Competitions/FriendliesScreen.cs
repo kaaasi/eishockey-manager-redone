@@ -116,17 +116,10 @@ public sealed class FriendliesScreen : Screen
             Selected = opponent;
             return;
         }
-        var home = Home;
-        var result = actions.Do(game =>
-        {
-            var played = game.National.PlayFriendly(opponent, home);
-            if (played == FriendlyResult.Played)
-                CompetitionCode.FriendlyPlayed(game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
-            return played;
-        });
-        switch (result)
+        switch (actions.National.PlayFriendly(opponent, Home))
         {
             case FriendlyResult.Played:
+                CompetitionCode.FriendlyPlayed(actions.View.Game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
                 break;
             case FriendlyResult.TooMany:
                 // [ORIGINAL] Datei 0x3C2C5: Kurzmeldung 0x0C0B8 (ohne Knopf, schließt von selbst).

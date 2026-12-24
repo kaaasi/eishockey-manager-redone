@@ -101,7 +101,7 @@ public sealed class NationalLineupScreen : Screen
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":
-                actions.Do(game => game.National.NationalCoach!.ClearFormation());
+                actions.National.ClearFormation();
                 return;
         }
 
@@ -127,13 +127,10 @@ public sealed class NationalLineupScreen : Screen
                 ClickLines(actions, coach, input.MouseX, input.MouseY);
             return;
         }
-        var selected = _selectedLine;
-        var right = input.RightClick;
-        var nationClub = NationClub(coach);
-        var result = actions.Do(game => InMatch
-            ? game.National.NationalCoach!.ClickPlayerInMatch(player, ref selected, right, nationClub)
-            : game.National.NationalCoach!.ClickPlayer(player, ref selected, right));
-        _selectedLine = selected;
+        var (result, line) = InMatch
+            ? actions.National.ClickPlayerInMatch(player, _selectedLine, input.RightClick, NationClub(coach))
+            : actions.National.ClickPlayer(player, _selectedLine, input.RightClick);
+        _selectedLine = line;
         Report(result);
     }
 
@@ -153,17 +150,14 @@ public sealed class NationalLineupScreen : Screen
         var wasAuto = coach.AutoLineupEnabled;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(coach, placed) > 0) // K2: Strafbank im Spiel
         {
-            actions.Do(game => game.National.NationalCoach!.SwitchOffAutoLineup());
+            actions.National.SwitchOffAutoLineup();
             _message.ShowShort("Spieler ist", "noch gesperrt !"); // ersetzt die Kurzmeldung davor
             return;
         }
-        actions.Do(game =>
-        {
-            if (InMatch)
-                game.National.NationalCoach!.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
-            else
-                game.National.NationalCoach!.ClearSlot(slot);
-        });
+        if (InMatch)
+            actions.National.ClearSlotInMatch(slot); // [ORIGINAL] Datei 0x40CFD: im Spiel bleibt der Spieler eingesetzt
+        else
+            actions.National.ClearSlot(slot);
         if (wasAuto)
             _message.ShowShort("Auto-Aufstellung", "ist deaktiviert !");
     }
@@ -179,7 +173,7 @@ public sealed class NationalLineupScreen : Screen
     private void Leave(Screen next, GameActions actions)
     {
         if (actions.HasGame)
-            actions.Do(game => game.National.OnNationalLineupLeft());
+            actions.National.LeaveLineup();
         Host.Show(next);
     }
 

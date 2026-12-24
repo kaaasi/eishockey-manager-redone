@@ -75,9 +75,9 @@ public sealed class NationalSquadScreen : Screen
         else if (input.Clicked(ButtonRect(2)) || input.Pressed(Key.PageDown))
             First = First + Rows < count ? First + Rows : First;
         else if (input.Clicked(ButtonRect(1)))
-            actions.Do(game => game.National.AutoNominate());
+            actions.National.AutoNominate();
         else if (input.LeftClick && At(input.MouseX, input.MouseY) is { } candidate)
-            actions.Do(game => game.National.ToggleNomination(candidate.Player));
+            actions.National.ToggleNomination(candidate.Player);
     }
 
     public override void Draw(Surface s, GameView view)
