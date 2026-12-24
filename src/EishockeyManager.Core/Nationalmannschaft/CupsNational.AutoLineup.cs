@@ -13,11 +13,11 @@ namespace EishockeyManager.Core;
 /// <list type="bullet">
 /// <item>Zug des Bundestrainers (Datei 0x55599–0x555D6): 0x37F := 0x380, Hauptmenü (jeder Aufbau stellt mit Einstellung neu auf,
 ///   Datei 0x450C6 → 0x426BC), danach 0x380 := 0x37F, 0x37F := 0, 0x426BC (wirkungslos) und 0x952C(5, 0)
-///   (<see cref="BeginNationalCoachTurn"/>, <see cref="OnNationalCoachMenu"/>, <see cref="EndNationalCoachTurn"/>).</item>
+///   (<see cref="GameState.BeginNationalCoachTurn"/>, <see cref="GameState.OnNationalCoachMenu"/>, <see cref="GameState.EndNationalCoachTurn"/>).</item>
 /// <item>Tageslauf an Tagen mit Ereignis (Datei 0x54D41–0x54DAA, Satz 5 nur bei DGROUP 0x9EDA &lt; 0x3F, also mit
 ///   Bundestrainer): 0x37F := 0x380, 0x426BC, 0x952C(5, 0); später 0x952C(5, 1), 0x380 := 0x37F, 0x37F := 0 (Datei
 ///   0x54F9C–0x54FE8). Im Modus „nur Weltkugel“ springt die Tagesfunktion an beiden Schleifen vorbei (Datei 0x54CEE–0x54D38 →
-///   0x553FF). Siehe <see cref="OnDayNationalTeam"/>.</item>
+///   0x553FF). Siehe <see cref="GameState.OnDayNationalTeam"/>.</item>
 /// <item>Ein Eingriff in der Aufstellung schaltet die aktuelle Einstellung ab (<see cref="NationalCoach.ClickPlayer"/>,
 ///   <see cref="NationalCoach.ClearSlot"/>); FILE47: nach dem Leeren 0x37F = 0, 0x380 = 1. Wer im Zug abschaltet, sichert beim
 ///   Weiterschalten 0 (FILE48 `00 00`): Die Aufstellung bleibt über den Spieltag leer. Nach dem Laden stellt das Original wieder
