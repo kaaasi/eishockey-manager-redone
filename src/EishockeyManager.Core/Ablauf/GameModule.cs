@@ -45,16 +45,28 @@ public sealed partial class GameState
     public GameState()
     {
         Statistics = new StatisticsModule(this);
+        Matches = new MatchModule(this);
     }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
     public StatisticsModule Statistics { get; }
+
+    /// <summary>Spiel: Spielberechnung, Live-Spiel, Anzeigetafel, Zuschauer.</summary>
+    public MatchModule Matches { get; }
 }
 
 /// <summary>[REMAKE] Modul Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
 public sealed partial class StatisticsModule : GameModule
 {
     internal StatisticsModule(GameState game) : base(game)
+    {
+    }
+}
+
+/// <summary>[REMAKE] Modul Spiel: Spielberechnung, Live-Spiel, Anzeigetafel, Zuschauer.</summary>
+public sealed partial class MatchModule : GameModule
+{
+    internal MatchModule(GameState game) : base(game)
     {
     }
 }

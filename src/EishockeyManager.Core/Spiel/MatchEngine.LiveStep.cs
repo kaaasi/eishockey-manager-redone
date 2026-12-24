@@ -207,7 +207,7 @@ public sealed class LiveMatchDay
         // der eigenen Paarung; auch Paarungen vor der ersten Reihe. Mit Dauer-Eisfeld ist 0x5A56 in den Minuten 0
         // (A472, Datei 0x3710B–0x37171): das Register gilt dann ohne Anzeige, der Strafgrund prüft das Eisfeld selbst
         // (OriginalMinutes.PenaltyReason).
-        var dayActive = game.LiveScoreboard is { } board && board.Season == game.Season && board.Day == game.Day && board.Active;
+        var dayActive = game.Matches.LiveScoreboard is { } board && board.Season == game.Season && board.Day == game.Day && board.Active;
         foreach (var match in list)
         {
             if (!match.Stepped)

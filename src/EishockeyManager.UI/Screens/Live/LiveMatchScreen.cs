@@ -822,7 +822,7 @@ public sealed class LiveMatchScreen : Screen
 
     /// <summary>
     /// Zuschauerzeile einer Reihe. [ORIGINAL] Datei 0x53A11–0x53B37: Zuschauer aus der Spielabrechnung vor dem Spiel
-    /// (<see cref="GameState.HomeGate"/>), Farbe <see cref="SoldOutColor"/> bei ausverkauft, sonst 0; ohne Heimspiel
+    /// (<see cref="MatchModule.HomeGate"/>), Farbe <see cref="SoldOutColor"/> bei ausverkauft, sonst 0; ohne Heimspiel
     /// eines Managers oder in der WM (DGROUP 0x12B) „(ausw.)“ (DGROUP 0xD08) in Farbe 0. Zahl über 0x0BAB2 mit DGROUP
     /// 0x38D = 0, also mit Tausenderpunkt (wie <see cref="Statistics.ClubStatisticsScreen.Number"/>; Videobild folge01_00615
     /// „4.335“, gegen die Vermutung „ohne“ in <c>re-livespiel.md</c> §4 Punkt 5). [ORIGINAL] Mindestbreite DGROUP 0x374 = 1
@@ -832,7 +832,7 @@ public sealed class LiveMatchScreen : Screen
     /// </summary>
     public static (string Text, byte Color) SpectatorLine(GameState game, Club home, Club away, MatchCompetition competition)
     {
-        if (competition == MatchCompetition.WorldCup || game.HomeGate(home, away) is not { } gate)
+        if (competition == MatchCompetition.WorldCup || game.Matches.HomeGate(home, away) is not { } gate)
             return ("(ausw.)", 0);
         return (Statistics.ClubStatisticsScreen.Number(gate.Spectators, 1, true), gate.SoldOut ? SoldOutColor : (byte)0);
     }

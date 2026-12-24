@@ -120,7 +120,7 @@ public sealed class WatchBitsImportTests
             for (var day = 0; day < 6; day++)
             {
                 TestSeason.PlayMatchDay(game);
-                if (game.LiveScoreboard is { Active: true } board && (!mark || board.Notices.Count > 0))
+                if (game.Matches.LiveScoreboard is { Active: true } board && (!mark || board.Notices.Count > 0))
                     return board;
             }
         }

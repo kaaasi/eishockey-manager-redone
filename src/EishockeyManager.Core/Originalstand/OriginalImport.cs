@@ -473,7 +473,7 @@ public sealed partial class GameState
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
-        ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
+        Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)

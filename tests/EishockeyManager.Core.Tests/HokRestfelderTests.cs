@@ -80,7 +80,7 @@ public sealed class HokRestfelderTests
         for (var p = 0; p < 4; p++)
             Assert.Equal(GameState.ShownRowNeverSet, game.ShownRowHome(p));
         TestSeason.PlayMatchDay(game);
-        var row = Assert.Single(game.LiveScoreboard!.Rows);
+        var row = Assert.Single(game.Matches.LiveScoreboard!.Rows);
         Assert.Equal(row.HomeClub, game.ShownRowHome(0));
         for (var p = 1; p < 4; p++)
             Assert.Equal(GameState.ShownRowEmpty, game.ShownRowHome(p));

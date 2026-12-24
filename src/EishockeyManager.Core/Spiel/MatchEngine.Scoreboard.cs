@@ -301,13 +301,13 @@ public static partial class OriginalMinutes
     internal static LiveScoreboardRow? CurrentRow => Display?.Row;
 }
 
-public sealed partial class GameState
+public sealed partial class MatchModule
 {
     /// <summary>
     /// Reihenliste der Live-Anzeige des letzten Spieltagsablaufs; null vor dem ersten Spiel.
     /// Darstellungszustand, nicht im Spielstand.
     /// </summary>
-    public LiveScoreboard? LiveScoreboard => MatchEngine.CurrentScoreboard(this);
+    public LiveScoreboard? LiveScoreboard => MatchEngine.CurrentScoreboard(_game);
 }
 
 public static partial class MatchEngine

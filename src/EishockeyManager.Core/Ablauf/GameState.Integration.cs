@@ -155,7 +155,7 @@ public sealed partial class GameState
         StartStadiumStatisticsSeason(); // (0x55A86)
         // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, GameState.EndSquadSeason).
         CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
-        ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
+        Matches.ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
         Statistics.ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)
         Statistics.ResetPowerPlayStatistics(); // Über-/Unterzahl je Manager (StatisticsClub.cs, 0x5588E)
         // Große Wanderung der Teamwerte (0x56448): (T03/A843/A935) am 29. April in FinishSeason vor der
