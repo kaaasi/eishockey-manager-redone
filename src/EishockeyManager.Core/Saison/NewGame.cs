@@ -75,13 +75,11 @@ public static class NewGame
         var managers = AssignClubs(clubs, setup, random, places);
         foreach (var manager in managers)
             manager.OneSeasonFlag = OneSeasonSingleManager(setup); // [ORIGINAL] A847: Datei 0x29D23
-        var schedules = new Dictionary<League, IReadOnlyList<MatchDay>>();
         var game = new GameState
         {
             Setup = setup,
             Clubs = clubs,
             Managers = managers,
-            Schedules = schedules,
             OriginalRandom = original,
         };
 
@@ -137,7 +135,7 @@ public static class NewGame
         observer?.Invoke(StartStep.Rest, game);
         // Der Plan richtet sich nach der Satzfolge (A113, Schedule.ForSlots); das Original mischt hier nicht.
         foreach (var league in Enum.GetValues<League>())
-            schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
+            game.Cups.Schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)

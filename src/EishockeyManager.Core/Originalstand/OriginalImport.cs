@@ -325,26 +325,24 @@ public sealed partial class GameState
             return club;
         }).ToList();
 
-        // Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). Schedule.Rounds
-        // ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
-        // genau der Plan des Originals.
-        var schedules = new Dictionary<League, IReadOnlyList<MatchDay>>();
-        foreach (var league in Enum.GetValues<League>())
-        {
-            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
-                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
-                .ToList();
-        }
-
         var game = new GameState
         {
             Setup = setup,
             Clubs = clubs,
             Managers = managers,
-            Schedules = schedules,
             OriginalRandom = original,
         };
+
+        // Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). Schedule.Rounds
+        // ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
+        // genau der Plan des Originals.
+        foreach (var league in Enum.GetValues<League>())
+        {
+            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
+            game.Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
+                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
+                .ToList();
+        }
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.Squads.AssignStartPlayerIds();

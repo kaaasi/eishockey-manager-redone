@@ -407,7 +407,7 @@ public sealed partial class CompetitionModule
             Schedules[league] = Schedule.ForSlots(_game.LeagueSlots(league), rounds: 4);
     }
 
-    public required Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; init; }
+    public Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; } = [];
 
     /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
     public int PlayedMatchDays { get; internal set; }
