@@ -7,3 +7,6 @@ ClearPoolNameResidue;Kader;nach der Inventur entstanden, schreibt nur _poolResid
 ApplyPoolIdentity;Kader;nach der Inventur entstanden, schreibt nur Player
 WriteBeforeFirstSlot;Kader;nach der Inventur entstanden, Ziel laut Bericht F7
 ApplySchedules;Wettbewerbe;aus CreateImported
+ClearManagerLoans;Finanzen;aus ApplyOriginalRest
+ApplyPowerPlayCounts;Statistik;aus ApplyOriginalRest
+ApplyTalentSearch;Finanzen;aus ApplyOriginalRest

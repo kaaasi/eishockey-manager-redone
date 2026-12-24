@@ -20,7 +20,7 @@ public sealed partial class GameState
     private void ApplyOriginalRest(OriginalSaveGame save, int[] clubOf)
     {
         var records = save.Block("965B");
-        Finances.ManagerLoans.Clear();
+        ClearManagerLoans();
         for (var m = 0; m < Managers.Count; m++)
         {
             var record = records.AsSpan(m * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
@@ -31,12 +31,8 @@ public sealed partial class GameState
             ApplyTraining(save, m);
             if (!National.WorldOnly)
                 ApplyTactics(save, Clubs[manager.ClubIndex], m);
-            // [ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.
-            for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
-                manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
-            // [ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).
-            var ticks = record[0xEC];
-            Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
+            ApplyPowerPlayCounts(manager, record);
+            ApplyTalentSearch(manager, record);
             manager.SetNewMessage(save.Block("5A50")[m] != 0);
         }
         ApplyNationalAccount(records);
@@ -44,6 +40,23 @@ public sealed partial class GameState
         ApplyTeamTables(save, clubOf);
         ApplyEternalStatistics(save, clubOf);
         ApplyWatches(save, clubOf);
+    }
+
+    /// <summary>Darlehen zwischen Managern aus dem Nachspielen verwerfen; <see cref="ApplyLoans"/> trägt die des Stands ein.</summary>
+    private void ClearManagerLoans() => Finances.ManagerLoans.Clear();
+
+    /// <summary>[ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.</summary>
+    private static void ApplyPowerPlayCounts(Manager manager, ReadOnlySpan<byte> record)
+    {
+        for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
+            manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
+    }
+
+    /// <summary>[ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).</summary>
+    private void ApplyTalentSearch(Manager manager, ReadOnlySpan<byte> record)
+    {
+        var ticks = record[0xEC];
+        Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
     }
 
     /// <summary>
