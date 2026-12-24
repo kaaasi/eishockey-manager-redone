@@ -294,7 +294,7 @@ public sealed class PlayoffSemifinalTests
         {
             var save = OriginalSaveGame.Read(File.ReadAllBytes(path));
             var game = GameState.ImportOriginal(save, database, Seed);
-            if (game.WorldOnly)
+            if (game.National.WorldOnly)
                 continue;
             checkedStands++;
             for (var m = 0; m < game.Managers.Count; m++)

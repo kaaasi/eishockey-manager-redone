@@ -20,7 +20,7 @@ public class StartOrdnungErsteSaisonTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "M0", ClubIndex = club, StartLeague = League.Oberliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
-        Assert.False(game.WorldOnly);
+        Assert.False(game.National.WorldOnly);
         Assert.Equal(League.Oberliga, game.Clubs[club].League);
         var partner = Enumerable.Range(24, 12).Single(c => game.Clubs[c].League != League.Oberliga);
         var table = LeagueTable.Compute(game, League.Oberliga, TableView.Gesamt, 0);

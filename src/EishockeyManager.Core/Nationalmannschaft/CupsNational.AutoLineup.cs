@@ -13,11 +13,11 @@ namespace EishockeyManager.Core;
 /// <list type="bullet">
 /// <item>Zug des Bundestrainers (Datei 0x55599–0x555D6): 0x37F := 0x380, Hauptmenü (jeder Aufbau stellt mit Einstellung neu auf,
 ///   Datei 0x450C6 → 0x426BC), danach 0x380 := 0x37F, 0x37F := 0, 0x426BC (wirkungslos) und 0x952C(5, 0)
-///   (<see cref="GameState.BeginNationalCoachTurn"/>, <see cref="GameState.OnNationalCoachMenu"/>, <see cref="GameState.EndNationalCoachTurn"/>).</item>
+///   (<see cref="NationalModule.BeginNationalCoachTurn"/>, <see cref="NationalModule.OnNationalCoachMenu"/>, <see cref="NationalModule.EndNationalCoachTurn"/>).</item>
 /// <item>Tageslauf an Tagen mit Ereignis (Datei 0x54D41–0x54DAA, Satz 5 nur bei DGROUP 0x9EDA &lt; 0x3F, also mit
 ///   Bundestrainer): 0x37F := 0x380, 0x426BC, 0x952C(5, 0); später 0x952C(5, 1), 0x380 := 0x37F, 0x37F := 0 (Datei
 ///   0x54F9C–0x54FE8). Im Modus „nur Weltkugel“ springt die Tagesfunktion an beiden Schleifen vorbei (Datei 0x54CEE–0x54D38 →
-///   0x553FF). Siehe <see cref="GameState.OnDayNationalTeam"/>.</item>
+///   0x553FF). Siehe <see cref="NationalModule.OnDayNationalTeam"/>.</item>
 /// <item>Ein Eingriff in der Aufstellung schaltet die aktuelle Einstellung ab (<see cref="NationalCoach.ClickPlayer"/>,
 ///   <see cref="NationalCoach.ClearSlot"/>); FILE47: nach dem Leeren 0x37F = 0, 0x380 = 1. Wer im Zug abschaltet, sichert beim
 ///   Weiterschalten 0 (FILE48 `00 00`): Die Aufstellung bleibt über den Spieltag leer. Nach dem Laden stellt das Original wieder
@@ -104,13 +104,13 @@ public sealed partial class NationalCoach
     internal bool SavedAutoLineup => _autoLineupSaved;
 }
 
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// [ORIGINAL] DGROUP 0x380 zwischen zwei Ämtern: Die Bytes sind global und überdauern den Saisonwechsel (kein Schreiber dort,
     /// siehe <see cref="NationalCoach"/>); der neue Bundestrainer übernimmt den Stand.
     /// </summary>
-    private bool _nationalAutoLineupSaved = true;
+    internal bool _nationalAutoLineupSaved = true;
 
     /// <summary>Zuganfang des Bundestrainers (Modus 4: <see cref="PassNationalTurn"/>; „nur Weltkugel“: Zuganfang von Manager 0).</summary>
     internal void BeginNationalCoachTurn()
@@ -123,11 +123,11 @@ public sealed partial class GameState
     internal void EndNationalCoachTurn() => NationalCoach?.EndTurn();
 
     /// <summary>
-    /// Aufbau des Hauptmenüs im Zug des Bundestrainers (aus <see cref="OnMainMenu"/>). [ORIGINAL] Jeder Aufbau stellt mit der
+    /// Aufbau des Hauptmenüs im Zug des Bundestrainers (aus <see cref="GameState.OnMainMenu"/>). [ORIGINAL] Jeder Aufbau stellt mit der
     /// Einstellung neu auf (Datei 0x450C6). Ein Aufbau, der kein Rücksprung ist (erster Aufbau, Laden), beginnt den Zug neu:
     /// nach dem Laden setzt das Original 0x37F := 0x380 (FILE47: 0x37F = 0, 0x380 = 1 → wieder 22 eingesetzt).
     /// </summary>
-    private void OnNationalCoachMenu(bool isReturn)
+    internal void OnNationalCoachMenu(bool isReturn)
     {
         if (!NationalCoachMenu || NationalCoach is not { } coach)
             return;
@@ -143,12 +143,12 @@ public sealed partial class GameState
     /// (Datei 0x54D41–0x54DAA) liegt im Tageswechsel vor den Menüs (<c>MainPathEventDayLineups</c>).
     /// Nur der Hauptweg: Nach dem 13. April nimmt im Original die WM-Schleife den Tag (<see cref="OpenWorldCupLoopDay"/>).
     /// </summary>
-    private void OnDayNationalTeam()
+    internal void OnDayNationalTeam()
     {
         // [ORIGINAL] dieselbe Schleife Datei 0x54FA1–0x54FC4 ruft 0x952C(m, 1) erst für die Managersätze, dann für Satz 5;
         // nur an Tagen mit Ereignis (sonst Sprung Datei 0x54D5C an der Schleife vorbei).
-        if (IsListChangeDay(Day))
-            UpdateManagerTeamValues(storeManagerValue: true);
+        if (_game.IsListChangeDay(_game.Day))
+            _game.UpdateManagerTeamValues(storeManagerValue: true);
         UpdateNationalTeamValues();
     }
 }

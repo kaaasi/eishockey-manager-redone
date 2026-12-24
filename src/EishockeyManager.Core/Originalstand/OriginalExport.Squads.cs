@@ -150,7 +150,7 @@ public sealed partial class GameState
     /// kein Ligaplatz seiner Art frei war, und für Stände im Modus „nur Weltkugel“ mit Schema 65, in denen der
     /// Kader von Satz 0 nicht im Pool steht) entfällt im Export.
     /// </summary>
-    private Dictionary<Player, int> PoolIndices()
+    internal Dictionary<Player, int> PoolIndices()
     {
         var map = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
         foreach (var slot in Transfers.TransferMarket.Pool)
@@ -166,7 +166,7 @@ public sealed partial class GameState
                     map[p] = twin.Index;
             }
         // A412: Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
-        if (NationalCoach is { } coach)
+        if (National.NationalCoach is { } coach)
             foreach (var member in coach.Squad)
                 if (map.TryGetValue(member.Source, out var index))
                     map.TryAdd(member.Player, index);

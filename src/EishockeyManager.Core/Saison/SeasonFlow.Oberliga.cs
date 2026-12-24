@@ -46,10 +46,10 @@ public sealed partial class GameState
     public IReadOnlyList<int> OutsidePlaces()
     {
         // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (CupsWorld.cs), danach die Saisonwechsel ab dem Import.
-        if (_outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
+        if (National._outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
         {
             var kept = imported.ToArray();
-            foreach (var record in History.Where(r => r.Season >= _outsideSlotOrderSeason))
+            foreach (var record in History.Where(r => r.Season >= National._outsideSlotOrderSeason))
                 ApplyOberligaPairs(record, kept);
             return kept;
         }
@@ -141,7 +141,7 @@ public sealed partial class GameState
     /// nur die Reihenfolge der zwei Züge 0x56275 tauscht). Importe ab der zweiten Saison ohne Rückblick gelten wie die erste.
     /// </remarks>
     public IReadOnlyList<int>? WorldOnlyStartTable(League league) =>
-        WorldOnly ? FirstSeasonPlaceList(league) : null;
+        National.WorldOnly ? FirstSeasonPlaceList(league) : null;
 
     /// <summary>
     /// Platzliste DGROUP 0x5CCB ohne Rückblick auf die Vorsaison: Vereinsreihenfolge, Bundesliga mit Tausch 1/3, ein beim

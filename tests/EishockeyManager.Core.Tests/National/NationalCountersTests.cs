@@ -14,11 +14,11 @@ public class NationalCountersTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         var lineup = coach.Lineup();
         var opponent = coach.Nation == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First;
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(opponent, home: true));
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: true));
 
         var match = coach.Friendlies[^1];
         var own = match.Home == coach.Nation ? match.HomeGoals : match.AwayGoals;
@@ -39,8 +39,8 @@ public class NationalCountersTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         // [ORIGINAL] Der WM-Lauf rechnet über 0x36B5D mit Ligamaske 0 ab (Datei 0x30F58–0x30F65): Torhüterminuten zählt 0x874D nur
         // im Ligateil (Datei 0x37F8B), Gegentore 0xA3F7 nur bei Wettbewerbscode 7. DOSBox-Beleg FILE18 → WM-Tag 1: Torhüter mit
         // Spiel, Satz 5 +0x03 und Poolfelder +0x1B/+0x1F bleiben 0.
@@ -49,7 +49,7 @@ public class NationalCountersTests
         var lineup = coach.Lineup().Players.ToList();
         var sources = lineup.Select(coach.SourceOf).ToList();
         var before = (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst);
-        for (var guard = 0; keeperSlot.EuropeGames == 0 && guard < 400 && game.NationalCoach is not null; guard++)
+        for (var guard = 0; keeperSlot.EuropeGames == 0 && guard < 400 && game.National.NationalCoach is not null; guard++)
             game.Continue();
         Assert.True(keeperSlot.EuropeGames > 0, "WM-Spiel des Bundestrainers nicht erreicht");
         Assert.Equal(before, (keeper.GoalieMinutes, keeper.GoalsAgainst, keeperSlot.GoalieMinutes, keeperSlot.GoalsAgainst));

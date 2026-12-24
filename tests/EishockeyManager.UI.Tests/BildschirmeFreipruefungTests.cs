@@ -113,7 +113,7 @@ public class BildschirmeFreipruefungTests
             d.Frame();
         }
         if (kind == StateKind.NationalCoach)
-            game.AppointNationalCoach(game.Managers[1]); // Bildschirme der Nationalmannschaft brauchen einen ernannten Bundestrainer
+            game.National.AppointNationalCoach(game.Managers[1]); // Bildschirme der Nationalmannschaft brauchen einen ernannten Bundestrainer
         game.CurrentManager = 1;
         return (d, game, menu);
     }
@@ -241,8 +241,8 @@ public class BildschirmeFreipruefungTests
         var (d, game, menu) = Start(StateKind.NationalCoach);
         // Zug des Bundestrainers (sonst liefert Open null); im Spiel setzt ihn PassNationalTurn am Ende der Vereinszüge.
         typeof(GameState).GetField("_nationalTurn", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, true);
-        game.CurrentManager = game.NationalCoach!.Manager;
-        Assert.True(game.NationalCoachMenu);
+        game.CurrentManager = game.National.NationalCoach!.Manager;
+        Assert.True(game.National.NationalCoachMenu);
         var opened = 0;
         foreach (var tile in EishockeyManager.UI.Screens.Competitions.NationalMenu.CoachTiles)
         {

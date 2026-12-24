@@ -121,7 +121,7 @@ public static partial class OriginalExport
                 Put(club);
         }
         // [ORIGINAL] Vereine ohne Liga in der Satzfolge des importierten Stands (CupsWorld.cs), dann nach Index.
-        foreach (var club in game.OutsideSlotOrder ?? [])
+        foreach (var club in game.National.OutsideSlotOrder ?? [])
             if (club < GermanSlots)
                 Put(club);
         foreach (var club in game.Clubs.Where(c => c.Index < GermanSlots && slotOf[c.Index] < 0).Select(c => c.Index))
@@ -139,11 +139,11 @@ public static partial class OriginalExport
 
     /// <summary>
     /// Länder in der Folge der Vereinssätze 52–63: mit WM deren Ordnung (<see cref="WorldCup.Order"/>), sonst die des importierten
-    /// Stands (<see cref="GameState.NationSlotOrder"/>), sonst nach Index.
+    /// Stands (<see cref="NationalModule.NationSlotOrder"/>), sonst nach Index.
     /// </summary>
     internal static IReadOnlyList<int> NationRecords(GameState game) =>
         game.Cups.WorldCup?.Order is { Count: WorldCup.Teams } order ? order
-            : game.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
+            : game.National.NationSlotOrder ?? Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
 
     /// <summary>
     /// Satzfolge einer Liga für den Export. Das Original rechnet den Spielplan aus der festen Tabelle 0x4E7C7 über die Satzfolge
@@ -261,8 +261,8 @@ public sealed partial class GameState
         var level = Managers[0].Level;
         w.HeaderYear = year;
         foreach (var m in Managers)
-            w.Managers.Add(new OriginalSaveManagerHeader((int)Finance(m).CostLeague, WorldOnly, m.Name,
-                WorldOnly && m == Managers[0] ? Clubs[NationalTeams.Germany].Name : Clubs[m.ClubIndex].Name));
+            w.Managers.Add(new OriginalSaveManagerHeader((int)Finance(m).CostLeague, National.WorldOnly, m.Name,
+                National.WorldOnly && m == Managers[0] ? Clubs[NationalTeams.Germany].Name : Clubs[m.ClubIndex].Name));
 
         // [ORIGINAL] Regler DGROUP 0x118–0x11B (Level, Dauer, Start-Liga, Start-Stärke), Spielende 0x5A14, 0xED8 = 5 − Level
         // (em.exe Datei 0x2988D). Ein Wert für alle Manager (Schema 42); [APPROX] Level/Stärke von Manager 0.
@@ -281,7 +281,7 @@ public sealed partial class GameState
             _ => 22222,
         });
         // [ORIGINAL] Spielmodus DGROUP 0xD0B9 (1 nur Weltkugel, 2 nur Fahne, 4 beide).
-        w.Block("D0B9")[0] = (byte)Mode;
+        w.Block("D0B9")[0] = (byte)National.Mode;
 
         // [ORIGINAL] Datum DGROUP 0x5A20/0x5A1C/0x5A18 (Monat 0-basiert), Tageszähler 0x3B7 und Tagesindex 0xA969 (sonst gleich),
         // Saisonzähler 0x3BD, Saisonjahr 0x3BB (FILE01 1993, FILE14 1994). Nach dem Laden eines im Menü des
@@ -331,7 +331,7 @@ public sealed partial class GameState
         // [ORIGINAL] Modus „nur Weltkugel“: nach dem Sprung zum ersten WM-Tag führt nur noch der Zug „Manager 5“ (Tagesende 0x555A3,
         // A70E = 5 an allen Ständen des Modus: FILE11, FILE18–FILE21, FILE47–FILE49A); im Remake Manager 0 mit dem Menü des
         // Bundestrainers (NationalCoachMenu).
-        var nationalTurn = _nationalTurn || (WorldOnly && NationalCoach is not null);
+        var nationalTurn = National._nationalTurn || (National.WorldOnly && National.NationalCoach is not null);
         w.Block("A70E")[0] = (byte)(nationalTurn ? OriginalImport.NationalRecord : CurrentManager);
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }

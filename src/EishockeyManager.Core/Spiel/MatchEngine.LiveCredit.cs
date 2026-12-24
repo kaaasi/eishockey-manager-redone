@@ -41,7 +41,7 @@ public static partial class MatchEngine
         LiveCredits.Remove(club);
         if (team?.Squad is not { } squad)
             return;
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (!squad.NationalCoach)
                 return;
@@ -130,7 +130,7 @@ public static partial class MatchEngine
         // Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die
         // Statistik nach dem Spieltag 0x52CF überspringt Index ≥ 0x40 und Managervereine).
-        if (game.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
         {
             if (report.Forfeit)
                 return;

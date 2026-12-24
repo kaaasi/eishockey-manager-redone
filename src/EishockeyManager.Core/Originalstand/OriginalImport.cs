@@ -223,15 +223,15 @@ public sealed partial class GameState
     private void ResumeTurnAfterLoad()
     {
         var day = CurrentDay;
-        if (WorldOnly)
+        if (National.WorldOnly)
         {
-            ReappointNationalCoachAfterLoad(); // Datei 0x54D19 → 0x553FF, ohne Etat (CupsNational.cs)
-            if (NationalCoach is not null)
+            National.ReappointNationalCoachAfterLoad(); // Datei 0x54D19 → 0x553FF, ohne Etat (CupsNational.cs)
+            if (National.NationalCoach is not null)
                 using (Draws.Scope(DrawScopes.MainMenu))
                     DrawContractTurnFactor();
             return;
         }
-        if (InWorldCupLoop(day) || !IsListChangeDay(day))
+        if (National.InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
         DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (ManagerResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
@@ -390,7 +390,7 @@ public sealed partial class GameState
         if (target is < 0 or >= SeasonCalendar.Length)
             throw new InvalidDataException($"Tageszähler {target + 1} (DGROUP 0x3B7) außerhalb der Saison.");
         var steps = new List<SeasonStep>();
-        if (target > 0 && SkipToWorldCup() && CurrentDay > target)
+        if (target > 0 && National.SkipToWorldCup() && CurrentDay > target)
             throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
         while (CurrentDay < target)
         {
@@ -405,7 +405,7 @@ public sealed partial class GameState
 
         foreach (var league in Enum.GetValues<League>())
             if (Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(Cups.PlayedMatchDays, Cups.Schedules[league].Count)
-                && !WorldOnly && !RegularSeasonOver)
+                && !National.WorldOnly && !RegularSeasonOver)
                 throw new InvalidDataException(
                     $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
         OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
@@ -450,9 +450,9 @@ public sealed partial class GameState
     /// nachbilden; false liefert den gesicherten Stand.</param>
     private void ApplyOriginal(OriginalSaveGame save, int[] clubOf, ClubDatabase database, bool asLoaded)
     {
-        KeepForeignNames(database); // Ausländer am nächsten Saisonwechsel (CupsNational.GameState.cs)
+        National.KeepForeignNames(database); // Ausländer am nächsten Saisonwechsel (CupsNational.GameState.cs)
         ApplyTeamValues(save, clubOf);
-        KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (CupsWorld.cs)
+        National.KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (CupsWorld.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
         KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (ManagerResidue.cs)
         KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
@@ -532,7 +532,7 @@ public sealed partial class GameState
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (WorldOnly && IsClubManaged(club.Index))
+            if (National.WorldOnly && IsClubManaged(club.Index))
             {
                 // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
                 // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:

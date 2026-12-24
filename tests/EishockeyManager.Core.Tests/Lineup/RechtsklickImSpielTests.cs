@@ -230,8 +230,8 @@ public class RechtsklickImSpielTests
     {
         var game = GameModeTests.Create(5, flag: false, globe: true, 5);
         game.Continue();
-        game.AutoNominate();
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        game.National.AutoNominate();
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
         Player Free(PlayerRole role) =>

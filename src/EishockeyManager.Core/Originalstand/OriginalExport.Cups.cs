@@ -50,7 +50,7 @@ public sealed partial class GameState
         // 0x5CF6 = 3 setzt jede Gruppenauslosung 0x30427 (Datei 0x3042E), also schon beim Spielstart.
         w.Block("5CF3")[0] = 1;
         w.Block("5CF3")[1] = 1;
-        w.Block("5CF3")[2] = (byte)(!WorldOnly && (Season > FirstSeason || Playoffs is not null) ? 3 : 0);
+        w.Block("5CF3")[2] = (byte)(!National.WorldOnly && (Season > FirstSeason || Playoffs is not null) ? 3 : 0);
         w.Block("5CF3")[3] = 3;
         foreach (var at in new[] { 24, 30 })
         {
@@ -69,7 +69,7 @@ public sealed partial class GameState
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;
         }
-        if (!WorldOnly && Playoffs is { } playoffs)
+        if (!National.WorldOnly && Playoffs is { } playoffs)
             playoffs.ExportOriginal(w, slotOf);
         for (var g = 0; g < Math.Min(RelegationGroups.Count, 2); g++)
             RelegationGroups[g].ExportOriginal(w, slotOf, g, Clubs);
@@ -91,7 +91,7 @@ public sealed partial class GameState
     /// </summary>
     private void WriteNational(OriginalSaveWriter w, int[] slotOf)
     {
-        var nation = NationalCoach?.Nation ?? NationalTeams.Germany;
+        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
         w.Block("06AC")[0] = (byte)slotOf[nation];
         // [ORIGINAL] DGROUP 0x26C: Kosten eines Auswärtsspiels je Nationalteam in Satzfolge 52–63 (Drittel-DM; FILE01).
         foreach (var team in Enumerable.Range(NationalTeams.First, WorldCup.Teams))
@@ -99,10 +99,10 @@ public sealed partial class GameState
                 OriginalExport.Thirds(NationalCoach.FriendlyCost(team, home: false)));
         var rec = w.Block("965B");
         var national = OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength;
-        var tactics = NationalCoach?.Tactics ?? _vacantNationalTactics;
+        var tactics = National.NationalCoach?.Tactics ?? National._vacantNationalTactics;
         if (tactics is not null)
             WriteTacticValues(w, tactics, OriginalImport.NationalRecord);
-        w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(_nationalAutoLineupSaved ? 1 : 0);
+        w.Block("0375")[2 * OriginalImport.NationalRecord + 1] = (byte)(National._nationalAutoLineupSaved ? 1 : 0);
         w.Block("0375")[2 * OriginalImport.NationalRecord] = 1; // [APPROX] ohne Bundestrainer 1 (FILE01)
         // [ORIGINAL] Freundschaftsspiele früherer Ämter bleiben stehen (NationalTeamResidue.cs); das laufende Amt überschreibt sie.
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
@@ -110,8 +110,8 @@ public sealed partial class GameState
                 WriteFriendly(w, slotOf, i, old);
         // [ORIGINAL] Satz 5 +0x177: Über-/Unterzahl-Zähler, auch ohne Amt (CupsNational.ManagerRecord.cs).
         for (var kind = 0; kind < PowerPlay.Count; kind++)
-            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, NationalPowerPlayCounts[kind]);
-        if (NationalCoach is not { } coach)
+            OriginalExport.Write16(rec, national + 0x177 + 2 * kind, National.NationalPowerPlayCounts[kind]);
+        if (National.NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];
         // [ORIGINAL] Satz 5 +0x00: Name des Bundestrainers (FILE11, FILE18–FILE21, FILE47–FILE49A).

@@ -156,7 +156,7 @@ public sealed partial class StatisticsModule
 
         // [ABWEICHUNG] Ohne gespielte Liga (Modus „nur Weltkugel“) bleibt die Ewige Tabelle stehen. Das Original ruft 0x5667A ohne Prüfung des
         // Spielmodus und schreibt jede Saison Punkte und den stehenden Titelträgern einen weiteren Titel gut.
-        if (!_game.WorldOnly || IsOriginalEternalTable)
+        if (!_game.National.WorldOnly || IsOriginalEternalTable)
             AddEternalSeason(record);
 
         int? leagueChampion = record.Titles.TryGetValue(Title.GermanChampion, out var c) ? c : null;
@@ -206,7 +206,7 @@ public sealed partial class StatisticsModule
         // [ORIGINAL] 0x5667A liest die Titelträger DGROUP 0xD0E6, 0x387 und 0x388 ohne Prüfung des Spielmodus: Im Modus „nur Weltkugel“
         // bekommen die Träger des letzten Stands Punkte und Titel in jeder Saison erneut (TAG06 → TAG07: Sätze 10 und 6 je 77 Punkte und
         // ein Titel).
-        if (_game.WorldOnly)
+        if (_game.National.WorldOnly)
         {
             champion = _game.PreviousTitleHolder(Title.GermanChampion, EuropeanCup.InitialChampion);
             cupWinner = _game.PreviousTitleHolder(Title.CupWinner, _game.InitialDebCupWinner);
@@ -229,7 +229,7 @@ public sealed partial class StatisticsModule
             if (rank0 < 0)
                 rank0 = league is null ? -1 : _game.Clubs[club].StoredTableRank;
             // [ORIGINAL] Ohne Ligaspiele bleibt das Platzfeld 0x8288 jedes Tabellensatzes 0 (= Platz 1): 52, 35 (32 + 3) und 15 Punkte.
-            if (_game.WorldOnly)
+            if (_game.National.WorldOnly)
                 rank0 = 0;
             var points = EternalPoints(league, Math.Max(0, rank0), champion == club, cupWinner == club, europeWinner == club);
             if (points == 0 && champion != club && cupWinner != club && europeWinner != club)

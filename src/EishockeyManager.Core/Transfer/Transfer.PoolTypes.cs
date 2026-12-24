@@ -196,8 +196,8 @@ public static class TransferPoolRules
     /// random(10 · t, 14) − 10, begrenzt auf 10 … 99 (0x120:0x52); Technik +0x16 = Vereinsfeld 0x1B + random(10 · t, 14) − 10,
     /// mit random(0, 4) = 0 zusätzlich + random(12, 20), begrenzt auf 10 … 99. random(0, 14) bzw. random(10, 14).
     /// Vereinsfelder eines Nationalteams: [ORIGINAL] Lader 0x2EF1B setzt Kondition/Technik aus der Ländertabelle DGROUP 0x4C4E
-    /// (ohne Streuung), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) – <see cref="GameState.NationalRatings"/> (A209).
-    /// [ORIGINAL] Nationalteams: <see cref="GameState.NationalRatings"/> (Deutschland mit den Länderwerten der Aufstellung des
+    /// (ohne Streuung), Deutschland ohne Bundestrainer neu gewürfelt (0x55506) – <see cref="NationalModule.NationalRatings"/> (A209).
+    /// [ORIGINAL] Nationalteams: <see cref="NationalModule.NationalRatings"/> (Deutschland mit den Länderwerten der Aufstellung des
     /// Bundestrainers, 0x952C); Vereine: Vereinsfelder in der Speicherform Datenbankstärke + Abweichung
     /// (<see cref="MatchEngine.TeamValuesOf"/>, Speichermodell A842); ohne <paramref name="game"/> die Tabelle (A707,
     /// `docs/analyse/abgleich-dosbox-22b.md` Abschnitt A707, Nachbildung `a707_grundstaerken.py`).
@@ -209,7 +209,7 @@ public static class TransferPoolRules
         int condition, techniqueBase;
         if (national)
         {
-            var (_, _, ca, ta) = game?.NationalRatings(club.Index) ?? NationalTeamRatings.Of(club.Index);
+            var (_, _, ca, ta) = game?.National.NationalRatings(club.Index) ?? NationalTeamRatings.Of(club.Index);
             (condition, techniqueBase) = (ca, ta);
         }
         else

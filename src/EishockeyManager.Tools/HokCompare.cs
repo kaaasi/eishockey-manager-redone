@@ -105,7 +105,7 @@ public static class HokCompare
 
     /// <summary>Halt eines Spielstands: Saison, Tag, Phase, Manager am Zug, Zug des Bundestrainers.</summary>
     public static string Halt(GameState g) =>
-        $"{g.DateText} (Saison {g.Season}, Tag {g.CurrentDay}, {g.Phase}, Manager {g.CurrentManager}{(g.NationalTurn ? ", Bundestrainer" : "")})";
+        $"{g.DateText} (Saison {g.Season}, Tag {g.CurrentDay}, {g.Phase}, Manager {g.CurrentManager}{(g.National.NationalTurn ? ", Bundestrainer" : "")})";
 
     /// <summary>
     /// Spielt <paramref name="game"/> ohne Eingriff bis zum Halt von <paramref name="target"/>. Liefert null oder den Grund, warum
@@ -129,7 +129,7 @@ public static class HokCompare
                 case SeasonPhase.SeasonOver:
                     game.StartNextSeason();
                     game.ReturnToFirstActiveManager();
-                    if (game.WorldOnly)
+                    if (game.National.WorldOnly)
                         game.Continue();
                     break;
                 default:
@@ -143,7 +143,7 @@ public static class HokCompare
 
     private static bool SameHalt(GameState g, GameState t) =>
         g.Season == t.Season && g.CurrentDay == t.CurrentDay && g.Phase == t.Phase && g.CurrentManager == t.CurrentManager
-        && g.NationalTurn == t.NationalTurn;
+        && g.National.NationalTurn == t.National.NationalTurn;
 
     private static (int, int, int) Order(GameState g) => (g.Season, g.CurrentDay, g.Phase == SeasonPhase.SeasonOver ? 1 : 0);
 

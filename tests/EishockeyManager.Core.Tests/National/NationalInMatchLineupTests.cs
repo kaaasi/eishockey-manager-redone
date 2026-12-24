@@ -13,10 +13,10 @@ public class NationalInMatchLineupTests
     private static (GameState Game, NationalCoach Coach) Appointed(int seed = 5)
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         game.Continue();
-        game.AutoNominate();
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        game.National.AutoNominate();
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         return (game, coach);
     }
@@ -124,9 +124,9 @@ public class NationalInMatchLineupTests
     {
         var (game, coach) = Appointed();
         Assert.True(game.Clubs[coach.Nation].WatchedLive);
-        Assert.True(game.RatedNation(coach.Nation).WatchedLive);
+        Assert.True(game.National.RatedNation(coach.Nation).WatchedLive);
         var other = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1)
             .First(n => n != coach.Nation && !game.Clubs[n].WatchedLive);
-        Assert.False(game.RatedNation(other).WatchedLive);
+        Assert.False(game.National.RatedNation(other).WatchedLive);
     }
 }

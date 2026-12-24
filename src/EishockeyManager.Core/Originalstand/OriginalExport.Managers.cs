@@ -130,7 +130,7 @@ public sealed partial class GameState
         // mit Bankeintrag.
         OriginalExport.Write32(rec, ManagerField(OriginalImport.MarketRecord, 0x18F), Math.Clamp(bankAccount, int.MinValue, int.MaxValue));
         // [ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM.
-        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(NationalAccount));
+        OriginalExport.Write32(rec, ManagerField(OriginalImport.NationalRecord, 0x18F), OriginalExport.Thirds(National.NationalAccount));
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public sealed partial class GameState
                     units[28 * m + day * TrainingPlan.UnitsPerDay + unit] = (byte)manager.Training[day, unit];
             if (m == 0)
                 OriginalExport.Write32(w.Block("02BC"), 0, manager.Training.PriceIndex);
-            if (WorldOnly)
+            if (National.WorldOnly)
                 w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1; // [APPROX] FILE11, FILE18–FILE21: 1
             else
             {

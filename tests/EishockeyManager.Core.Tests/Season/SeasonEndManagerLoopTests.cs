@@ -26,8 +26,8 @@ public sealed class SeasonEndManagerLoopTests
                 if (active)
                     TestSeason.KeepSquad(game, m, extendExpired: true);
             }
-            if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                game.AutoNominate();
+            if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                game.National.AutoNominate();
             game.Continue();
         }
     }

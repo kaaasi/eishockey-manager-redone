@@ -12,7 +12,7 @@ namespace EishockeyManager.Tools.Scenarios;
 /// des Bundestrainers (Kachelsperren, WM-Kader) und das Vereinsmenü am nächsten WM-Tag. Kein Videobeleg für Modus 4.
 /// [REMAKE]: Ein passiver Manager kommt mit Verein 2 nicht sicher unter die ersten fünf der 1. Liga
 /// (Ernennung Datei 0x34769 nur für diese). Wird der Manager am 13. April nicht
-/// ernannt, ernennt ihn der Ablauf danach ausdrücklich (<see cref="GameState.AppointNationalCoach"/>) – wie die Ernennung des
+/// ernannt, ernennt ihn der Ablauf danach ausdrücklich (<see cref="NationalModule.AppointNationalCoach"/>) – wie die Ernennung des
 /// Originals, aber nach dem Auswürfeln der Länderwerte (Datei 0x554CF), das im Original nur ohne Bundestrainer läuft.
 /// </summary>
 internal static class BundestrainerScenarios
@@ -22,14 +22,14 @@ internal static class BundestrainerScenarios
     {
         d.StartNewGame(clubIndex: 2);
         var game = d.Game;
-        for (var guard = 0; !game.NationalTurn; guard++)
+        for (var guard = 0; !game.National.NationalTurn; guard++)
         {
             if (guard > 400 || game.Phase is not (SeasonPhase.Running or SeasonPhase.ClubSeasonOver))
                 throw new InvalidOperationException("Kein Zug des Bundestrainers erreicht.");
             if (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1)
             {
-                if (game.NationalCoach is null)
-                    game.AppointNationalCoach(game.Managers[0]); // Näherung, siehe Klassenkommentar
+                if (game.National.NationalCoach is null)
+                    game.National.AppointNationalCoach(game.Managers[0]); // Näherung, siehe Klassenkommentar
                 d.Move(10, 230); d.Save("01_verein_erster_wm_tag");
             }
             d.PlayMatchDay();

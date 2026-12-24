@@ -15,8 +15,8 @@ public class SixthSkaterNationalTests
     {
         var game = GameModeTests.Create(seed, flag: false, globe: true, 5);
         game.Continue();
-        game.AutoNominate();
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        game.National.AutoNominate();
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
         return (game, coach);

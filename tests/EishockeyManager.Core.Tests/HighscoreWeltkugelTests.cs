@@ -24,7 +24,7 @@ public class HighscoreWeltkugelTests
     private static int Score(params int[] germanyPlaces)
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         foreach (var p in germanyPlaces)
             Record(game, p);
         return HighscoreRules.Entry(game, 0, 0).Score;

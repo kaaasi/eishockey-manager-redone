@@ -65,9 +65,9 @@ public sealed class ZusehenWmSchalterTests
     public void Option12_NationalCoachTurn_OnlyTheSwitch()
     {
         var game = GameModeTests.Create(7, false, true, 2);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         game.Continue(); // Sprung zur WM, Ernennung (Datei 0x54D38 → 0x553FF)
-        Assert.True(game.NationalCoachMenu);
+        Assert.True(game.National.NationalCoachMenu);
         var before = Germany(game).WatchMode;
         var option = game.Options.ShowWorldCup;
         Assert.Equal(!option, game.ToggleWorldCupOption());
@@ -83,13 +83,13 @@ public sealed class ZusehenWmSchalterTests
     public void Appointment_SwitchesOn_SeasonChangeRestores()
     {
         var game = Game(1, 2);
-        game.AppointNationalCoach(game.Managers[0]);
+        game.National.AppointNationalCoach(game.Managers[0]);
         Assert.True(game.Options.ShowWorldCup);
-        game.AppointNationalCoach(game.Managers[0]); // zweiter Aufruf derselben Saison: keine neue Sicherung
-        game.StartNationalSeason();
+        game.National.AppointNationalCoach(game.Managers[0]); // zweiter Aufruf derselben Saison: keine neue Sicherung
+        game.National.StartNationalSeason();
         Assert.False(game.Options.ShowWorldCup);
         Assert.Equal(GameState.WatchLive, Germany(game).WatchMode);
-        game.StartNationalSeason(); // ohne offene Sicherung: keine Änderung
+        game.National.StartNationalSeason(); // ohne offene Sicherung: keine Änderung
         Assert.False(game.Options.ShowWorldCup);
     }
 
@@ -110,11 +110,11 @@ public sealed class ZusehenWmSchalterTests
         {
             Assert.False(game.Options.ShowWorldCup);
             game.Continue();
-            Assert.NotNull(game.NationalCoach);
+            Assert.NotNull(game.National.NationalCoach);
             Assert.True(game.Options.ShowWorldCup);
             if (active)
             {
-                game.AutoNominate();
+                game.National.AutoNominate();
                 game.ToggleWorldCupOption();
                 Assert.False(game.Options.ShowWorldCup);
             }

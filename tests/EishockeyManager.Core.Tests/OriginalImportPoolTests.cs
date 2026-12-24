@@ -135,7 +135,7 @@ public sealed class OriginalImportPoolTests
     public void Import_NationalSquadFromOriginal()
     {
         var (save, game, _) = Import("FILE18.HOK");
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         var squad = save.Block("5DC3");
         var pool = save.Block("far:8253");
         var slots = Enumerable.Range(0, 29)
@@ -225,10 +225,10 @@ public sealed class OriginalImportPoolTests
             copy.Transfers.TransferMarket.Pool.Select(s => (s.Index, s.Player.Id, s.Owner, s.Club)));
         Assert.Equal(game.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)),
             copy.Transfers.TransferMarket.Listings.Select(l => (l.Player.Id, l.Price, l.Seller?.Name)));
-        Assert.Equal(game.NationalCoach?.Squad.Select(m => m.Player.Id), copy.NationalCoach?.Squad.Select(m => m.Player.Id));
+        Assert.Equal(game.National.NationalCoach?.Squad.Select(m => m.Player.Id), copy.National.NationalCoach?.Squad.Select(m => m.Player.Id));
         Assert.Equal(game.Finances.Inbox(game.Managers[0]).Select(m => string.Join("|", m.Lines)),
             copy.Finances.Inbox(copy.Managers[0]).Select(m => string.Join("|", m.Lines)));
-        if (copy.Mode == GameMode.WorldOnly)
+        if (copy.National.Mode == GameMode.WorldOnly)
             copy.Continue();
         else
             TestSeason.PlayMatchDay(copy);

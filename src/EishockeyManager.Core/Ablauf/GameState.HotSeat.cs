@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 /// </remarks>
 public sealed partial class GameState
 {
-    private readonly HashSet<Manager> _readyManagers = [];
+    internal readonly HashSet<Manager> _readyManagers = [];
 
     /// <summary>Hat der Manager für den aktuellen Tag schon „und tschüß…“ bestätigt?</summary>
     public bool IsReady(Manager manager) => _readyManagers.Contains(manager);
@@ -47,11 +47,11 @@ public sealed partial class GameState
     /// Erster Zug der neuen Saison: Tageswechsel zu Tag 0, dann der Zuganfang des ersten Managers. [ORIGINAL] Mitschnitt FILE84 Tag 1:
     /// Nach dem Saisonwechsel folgen Tagesabschluss, Listenwechsel-Wurf 0x54E71 und der eine Zug 0x44E3F des ersten Menüs. Ein
     /// zweiter Aufruf in derselben Saison (Rückkehr aus den Verhandlungen) ändert nichts. Im Modus „nur Weltkugel“ springt der erste
-    /// Tag ohne Menü zur WM (<see cref="SkipToWorldCup"/>); dort beginnt der Zug erst mit dem Halt am WM-Tag.
+    /// Tag ohne Menü zur WM (<see cref="NationalModule.SkipToWorldCup"/>); dort beginnt der Zug erst mit dem Halt am WM-Tag.
     /// </summary>
     private void OpenSeasonTurns()
     {
-        if (WorldOnly || DayOpened)
+        if (National.WorldOnly || DayOpened)
             return;
         OpenStartDay();
         BeginManagerTurn();
@@ -95,6 +95,6 @@ public sealed partial class GameState
         DrawContractTurnFactor();
         if (autoLineup)
             Clubs[ActiveManager.ClubIndex].ApplyAutoLineup();
-        BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers
+        National.BeginNationalCoachTurn(); // A009 (L8): „nur Weltkugel“ – der Zug von Manager 0 ist der des Bundestrainers
     }
 }

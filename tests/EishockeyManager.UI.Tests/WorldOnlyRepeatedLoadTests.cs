@@ -19,7 +19,7 @@ public sealed class WorldOnlyRepeatedLoadTests : IDisposable
 
     /// <summary>
     /// [ABWEICHUNG] Das Original bucht den Etat bei jedem Laden noch einmal (Datei 0x43B09 → 0x554A6), das Remake nur bei der Ernennung
-    /// (<see cref="GameState.ReappointNationalCoachAfterLoad"/>).
+    /// (<see cref="NationalModule.ReappointNationalCoachAfterLoad"/>).
     /// </summary>
     [GameDataFact]
     public void SaveAndLoadThroughDialog_ThreeTimes_KeepsNationalAccount()
@@ -33,8 +33,8 @@ public sealed class WorldOnlyRepeatedLoadTests : IDisposable
         setup.ToggleClubCompetitions();
         var game = NewGame.Create(d.Host.Assets.Database, setup, 3);
         game.Continue(); // Sprung zum ersten WM-Tag, Ernennung
-        Assert.True(game.WorldOnly);
-        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+        Assert.True(game.National.WorldOnly);
+        Assert.Equal(NationalCoach.FirstBudget, game.National.NationalAccount);
         d.Host.Start(game);
         d.Host.Show(new MainMenuScreen(d.Host));
         d.Frame();
@@ -51,8 +51,8 @@ public sealed class WorldOnlyRepeatedLoadTests : IDisposable
                 Assert.IsType<MainMenuScreen>(d.Host.Current);
             }
             Assert.NotSame(before, d.Host.View.Game);
-            Assert.Equal(NationalCoach.FirstBudget, d.Host.View.Game.NationalAccount);
-            Assert.Single(d.Host.View.Game.NationalBookings);
+            Assert.Equal(NationalCoach.FirstBudget, d.Host.View.Game.National.NationalAccount);
+            Assert.Single(d.Host.View.Game.National.NationalBookings);
         }
     }
 }

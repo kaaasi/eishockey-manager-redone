@@ -22,7 +22,7 @@ namespace EishockeyManager.Core;
 ///   0, 1) beider Länder (Datei 0x83AD/0x83CA, Grenze 0x19 Datei 0x840E; <see cref="NationalMatchStrength"/>).</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>
     /// Teamwerte eines Nationalteams (Vereinsfelder 0x18–0x1D) und seine Tagesform 0x17.
@@ -38,7 +38,7 @@ public sealed partial class GameState
     /// zur nächsten Wanderung 0x9D1B im Vereinsplatz (<see cref="RerollNationalRatings"/>, A493).</item>
     /// </list>
     /// </summary>
-    public (PartValues Defense, PartValues Attack, int DayForm) NationalTeamValues(int nation) => NationalTeamValuesOf(Clubs[nation]);
+    public (PartValues Defense, PartValues Attack, int DayForm) NationalTeamValues(int nation) => NationalTeamValuesOf(_game.Clubs[nation]);
 
     /// <summary>
     /// Wie <see cref="NationalTeamValues"/> für den Platz <paramref name="team"/> – auch für die Stärketabelle
@@ -64,7 +64,7 @@ public sealed partial class GameState
         var part = attack ? 1 : 0;
         PartValues v;
         if (NationalCoach is { } coach && coach.Nation == nation)
-            v = MatchEngine.ManagedLineValues(MatchEngine.NationalSquad(this, coach), line, part, 0, 0, 0, inMatch: false);
+            v = MatchEngine.ManagedLineValues(MatchEngine.NationalSquad(_game, coach), line, part, 0, 0, 0, inMatch: false);
         else
         {
             var (defense, attackValues, _) = NationalTeamValues(nation);
@@ -91,7 +91,7 @@ public sealed partial class GameState
     /// <summary>Stärke wie <see cref="NationalMatchStrength(int)"/> mit vorgegebenem Einsatz 0x26 (zweiter Vergleich in 0x8365).</summary>
     internal int NationalMatchStrength(int nation, int fieldEffort)
     {
-        var team = MatchEngine.NationalLiveTeam(this, nation, 0, 0, managerMatch: false);
+        var team = MatchEngine.NationalLiveTeam(_game, nation, 0, 0, managerMatch: false);
         team.Effort = fieldEffort;
         return OriginalMinutes.Strengths(team, team, 0).Normal;
     }

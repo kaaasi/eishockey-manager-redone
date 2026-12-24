@@ -40,7 +40,7 @@ public static class LiveIntervention
         new NationalLineupScreen(host, back, () => NationalTactics(host, back)) { InMatch = true };
 
     private static Screen NationalTactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.View.Game.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
+        new TacticsScreen(host, back, () => host.View.Game.National.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
 
     private static Screen Lineup(ScreenHost host, Screen back) =>
         new LineupScreen(host, back, () => Tactics(host, back)) { InMatch = true };
@@ -102,7 +102,7 @@ public static class LiveIntervention
     /// (siehe <see cref="DrawHeader(Surface, Assets, GameState, bool)"/>).
     /// </summary>
     public static void DrawHeader(Surface s, Assets a, GameState game, Tactics tactics) =>
-        DrawHeader(s, a, game, national: game.NationalCoach is { } coach && ReferenceEquals(coach.Tactics, tactics));
+        DrawHeader(s, a, game, national: game.National.NationalCoach is { } coach && ReferenceEquals(coach.Tactics, tactics));
 
     /// <summary>
     /// Kopfzeile wie oben. [ORIGINAL] Datei 0x40290 liest Verein DGROUP 0x966F + 0x1AF · m und Namen DGROUP 0x965B + 0x1AF · m
@@ -112,8 +112,8 @@ public static class LiveIntervention
     public static void DrawHeader(Surface s, Assets a, GameState game, bool national)
     {
         var manager = game.ActiveManager;
-        var club = national && game.NationalCoach is { } coach ? game.Clubs[coach.Nation] : game.Clubs[manager.ClubIndex];
-        if (national && game.NationalCoach is { } c && c.Manager < game.Managers.Count)
+        var club = national && game.National.NationalCoach is { } coach ? game.Clubs[coach.Nation] : game.Clubs[manager.ClubIndex];
+        if (national && game.National.NationalCoach is { } c && c.Manager < game.Managers.Count)
             manager = game.Managers[c.Manager];
         CompetitionWidgets.Centered(s, a.Flow, HeaderLeft, 0, HeaderBaseline, club.Name, HeaderColor, 0, left: true);
         var x = HeaderRight - CompetitionWidgets.Width(a.Flow, manager.Name);

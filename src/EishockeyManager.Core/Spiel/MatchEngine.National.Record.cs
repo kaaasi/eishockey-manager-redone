@@ -8,9 +8,9 @@ namespace EishockeyManager.Core;
 /// </summary>
 public static partial class MatchEngine
 {
-    /// <summary>Vereinssatz mit den Feldern vom letzten Spiel: Länder in <see cref="GameState.NationFieldTactics"/>, sonst der Verein.</summary>
+    /// <summary>Vereinssatz mit den Feldern vom letzten Spiel: Länder in <see cref="NationalModule.NationFieldTactics"/>, sonst der Verein.</summary>
     internal static Tactics FieldTactics(GameState game, Club club) =>
-        TransferMarket.IsNationalTeam(club) ? game.NationFieldTactics(club.Index) : club.Tactics;
+        TransferMarket.IsNationalTeam(club) ? game.National.NationFieldTactics(club.Index) : club.Tactics;
 }
 
 public sealed partial class MatchModule
@@ -25,7 +25,7 @@ public sealed partial class MatchModule
     /// </summary>
     private void PrepareNationalGate(Club home, Club away, MatchCompetition competition)
     {
-        if (_game.NationalCoach is not { } coach || (home.Index != coach.Nation && away.Index != coach.Nation))
+        if (_game.National.NationalCoach is not { } coach || (home.Index != coach.Nation && away.Index != coach.Nation))
             return;
         var atHome = home.Index == coach.Nation;
         if (atHome)
@@ -56,7 +56,7 @@ public sealed partial class MatchModule
     {
         var records = save.Block("far:9657");
         for (var slot = NationalTeams.First; slot <= NationalTeams.Last; slot++)
-            _game.NationFieldTactics(clubOf[slot]).ImportMatchFields(
+            _game.National.NationFieldTactics(clubOf[slot]).ImportMatchFields(
                 records.AsSpan(slot * Formats.OriginalSaveGame.ClubRecordLength, Formats.OriginalSaveGame.ClubRecordLength));
     }
 }

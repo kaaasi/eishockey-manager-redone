@@ -90,7 +90,7 @@ public sealed partial class GameState
     {
         // [ORIGINAL] Ohne Vereinssaison schreibt niemand die drei Bytes, nur der Satztausch führt sie mit (TAG06 → TAG07: 0x387 0B → 06,
         // 0xD0E6 06 → 0A, jeweils derselbe Verein).
-        if (WorldOnly)
+        if (National.WorldOnly)
             return _importedTitleHolders.GetValueOrDefault(title, initial);
         if (History.Count > 0)
             return History[^1].Titles.GetValueOrDefault(title, initial);

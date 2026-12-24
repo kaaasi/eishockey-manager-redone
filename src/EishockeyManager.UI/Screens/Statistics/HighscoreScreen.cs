@@ -174,7 +174,7 @@ public sealed class HighscoreScreen : Screen
     {
         _back = back;
         _atGameEnd = atGameEnd;
-        _showTitles = host.View.GameOrNull is not { WorldOnly: true };
+        _showTitles = host.View.GameOrNull is not { National.WorldOnly: true };
         Table = table ?? HighscoreStore.For(host).Record() ?? new HighscoreTable();
     }
 

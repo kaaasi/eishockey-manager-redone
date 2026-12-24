@@ -31,8 +31,8 @@ public sealed record StrengthRow(Club Club, int Condition, int Technique, int Fo
 /// <item>Managervereine: [ORIGINAL] 0x952C schreibt die Felder 0x18–0x1D im Tageslauf 0x54F9C–0x54FBF für jeden Manager aus
 ///   Reihe 0–2 der Aufstellung (<see cref="MatchEngine.LineupTeamValues"/>). [APPROX] Aus der aktuellen Aufstellung statt dem
 ///   Stand des letzten Tageslaufs; ohne Aufstellung die Felder des Laders.</item>
-/// <item>Länderteams: Kondition und Technik aus <see cref="GameState.NationalRatings"/> (DGROUP 0x4C4E, Deutschland vor der
-///   WM neu ausgewürfelt), Form und Tagesform aus den Feldern des Vereinsplatzes (<see cref="GameState.NationalTeamValues"/>).
+/// <item>Länderteams: Kondition und Technik aus <see cref="NationalModule.NationalRatings"/> (DGROUP 0x4C4E, Deutschland vor der
+///   WM neu ausgewürfelt), Form und Tagesform aus den Feldern des Vereinsplatzes (<see cref="NationalModule.NationalTeamValues"/>).
 ///   Land des Bundestrainers: dieselben Felder, geschrieben von 0x952C aus seiner Aufstellung (A009,
 ///   <c>GameState.UpdateNationalTeamValues</c>).</item>
 /// <item>[ORIGINAL] Vor dem ersten Spiel: die Werte des Laders 0x2EF1B, der beim Programmstart läuft (Datei 0x439BB vor 0x43A61);
@@ -100,7 +100,7 @@ public static class StrengthTable
             // A009: [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
             // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (GameState.UpdateNationalTeamValues), nicht
             // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
-            return Of(game.NationalTeamValuesOf(club));
+            return Of(game.National.NationalTeamValuesOf(club));
         }
         if (game.IsClubActivelyManaged(club.Index) && club.Lineup.Count > 0)
             return Of(MatchEngine.LineupTeamValues(club.Lineup));

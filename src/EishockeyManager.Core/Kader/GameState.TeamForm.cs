@@ -11,7 +11,7 @@ namespace EishockeyManager.Core;
 ///   Saisonwechsel setzt alle 64 Teams auf „--------“ (Datei 0x55EBA–0x55EE0).</item>
 /// <item>Vereine: Die Ligaergebnisse der laufenden Saison (<see cref="CompetitionModule.Results"/>) sind dieselbe Menge – nur Code-7-Spiele, geleert
 ///   im selben Schritt des Saisonwechsels (<see cref="GameState.StartNextSeason"/>) und beim Import aus den Spieltagen aufgebaut. Die Zeichen
-///   werden daraus abgeleitet, ein eigenes Feld im Spielstand braucht es nicht. Länder: <see cref="GameState.NationalForm"/>.</item>
+///   werden daraus abgeleitet, ein eigenes Feld im Spielstand braucht es nicht. Länder: <see cref="NationalModule.NationalForm"/>.</item>
 /// <item>[ORIGINAL] Gesicht 0x51AAF: Stimmung = 2 + Siege − Niederlagen der acht Zeichen, erst danach auf 1 … 3 begrenzt
 ///   (1 rot, 2 gelb, 3 grün; Nachbildung <c>b15_gegnerfenster.py</c>, <c>b29_staerken.py</c>). Groß- und Kleinschreibung
 ///   (Heim/Gast) ändern weder Zeichen noch Gesicht.</item>
@@ -21,13 +21,13 @@ public sealed partial class SquadModule
 {
     /// <summary>
     /// Bilanzzeichen eines Teams: acht Felder, das letzte das jüngste Spiel (0 = leer, 1 = Niederlage, 2 = Unentschieden,
-    /// 3 = Sieg). Vereine aus den Ligaspielen der Saison, Länder aus den WM-Gruppenspielen (<see cref="GameState.NationalForm"/>).
+    /// 3 = Sieg). Vereine aus den Ligaspielen der Saison, Länder aus den WM-Gruppenspielen (<see cref="NationalModule.NationalForm"/>).
     /// </summary>
     public IReadOnlyList<int> TeamForm(int team)
     {
         if (team is >= NationalTeams.First and <= NationalTeams.Last)
-            return _game.NationalForm(team);
-        var form = new int[GameState.NationalFormLength];
+            return _game.National.NationalForm(team);
+        var form = new int[NationalModule.NationalFormLength];
         var last = _game.Cups.Results.Where(r => r.Involves(team)).TakeLast(form.Length).ToList();
         for (var i = 0; i < last.Count; i++)
         {

@@ -37,11 +37,11 @@ public sealed partial class GameState
         var table = save.Block("8257");
         int? Team(int slot) => slot < clubOf.Length && clubOf[slot] < OriginalImport.TeamSlots ? clubOf[slot] : null;
 
-        Array.Fill(_headToHead, HeadToHeadEmpty);
+        Array.Fill(National._headToHead, NationalModule.HeadToHeadEmpty);
         // Gegner der Rekorde ohne Wert: Füllwert des Spielstarts (Feld unten).
         _recordOpponentFill = block.AsSpan(OriginalImport.RecordOpponentOffset, 8 * OriginalImport.TeamSlots).ToArray();
-        Array.Clear(_teamRecords);
-        Array.Clear(_teamRecordOpponents);
+        Array.Clear(National._teamRecords);
+        Array.Clear(National._teamRecordOpponents);
         for (var slot = 0; slot < OriginalImport.TeamSlots; slot++)
         {
             if (Team(slot) is not { } club)
@@ -55,13 +55,13 @@ public sealed partial class GameState
                 if (word == 0)
                     continue;
                 var i = TeamRecords.Index(club, (TeamRecordKind)kind);
-                _teamRecords[i] = word;
-                _teamRecordOpponents[i] = Team(block[OriginalImport.RecordOpponentOffset + 8 * slot + kind]) ?? 0;
+                National._teamRecords[i] = word;
+                National._teamRecordOpponents[i] = Team(block[OriginalImport.RecordOpponentOffset + 8 * slot + kind]) ?? 0;
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
-                for (var n = 0; n < HeadToHeadLength; n++)
-                    _headToHead[(m * TeamRecords.Teams + club) * HeadToHeadLength + n] =
-                        block[OriginalImport.HeadToHeadOffset + 0x280 * m + HeadToHeadLength * slot + n];
+                for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
+                    National._headToHead[(m * TeamRecords.Teams + club) * NationalModule.HeadToHeadLength + n] =
+                        block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n];
 
             target.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
             for (var i = 0; i < FinanceModule.RankSlotCount; i++)

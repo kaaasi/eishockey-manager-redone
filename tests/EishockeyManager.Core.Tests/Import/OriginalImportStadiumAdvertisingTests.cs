@@ -102,7 +102,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
     public void Import_FriendliesFromOriginal(string file, int count)
     {
         var (save, game, clubOf) = Import(file);
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         Assert.Equal(count, coach.Friendlies.Count);
         Assert.Equal(count, save.Block("D0C1")[0]);
         for (var i = 0; i < count; i++)
@@ -207,10 +207,10 @@ public sealed class OriginalImportStadiumAdvertisingTests
         Assert.Equal(inOffice, record[0x16] == 6);
         if (!inOffice)
         {
-            Assert.Null(game.NationalCoach);
+            Assert.Null(game.National.NationalCoach);
             return;
         }
-        var coach = game.NationalCoach!;
+        var coach = game.National.NationalCoach!;
         var coachRecord = save.Block("965B").AsSpan(5 * OriginalSaveGame.ManagerRecordLength, OriginalSaveGame.ManagerRecordLength);
         Assert.Equal((coachRecord[0xEB], clubOf[coachRecord[0x14]]), (coach.Manager, coach.Nation));
         Assert.Equal(clubOf[nation], coach.Nation);
@@ -229,9 +229,9 @@ public sealed class OriginalImportStadiumAdvertisingTests
         coachRecord[0x14] = nation;
         var database = ClubDatabase.Load(TestGameData.Load());
         var game = GameState.ImportOriginal(OriginalSaveGame.Read(OriginalSavePatcher.Encode(original.AsSpan(0, OriginalSaveGame.PlainLength), save)), database, Seed);
-        Assert.NotNull(game.NationalCoach);
-        Assert.Equal(0, game.NationalCoach!.Manager);
-        Assert.Equal(NationalTeams.Germany, game.NationalCoach.Nation);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.Equal(0, game.National.NationalCoach!.Manager);
+        Assert.Equal(NationalTeams.Germany, game.National.NationalCoach.Nation);
     }
 
     /// <summary>
@@ -249,7 +249,7 @@ public sealed class OriginalImportStadiumAdvertisingTests
         var (save, game, _) = Import(file);
         var nation = save.Block("06AC")[0];
         var record = save.Block("far:9657").AsSpan(nation * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-        var tactics = game.NationalTactics;
+        var tactics = game.National.NationalTactics;
         Assert.True(tactics.KeepsLastAutoLine);
         Assert.Equal((TacticMode)save.Block("A6FB")[5], tactics.EffortMode);
         for (var i = 0; i < Tactics.Situations; i++)

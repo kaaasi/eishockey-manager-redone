@@ -8,7 +8,7 @@ namespace EishockeyManager.Core;
 /// Saisons. Eintrag: 0x4F5A8, aufgerufen von der Tabelleneintragung 0x50283 für beide Vereine, wenn sie einen Manager
 /// haben (Vereinsfeld +0x16). Belege: <c>docs/reverse-engineering.md</c>, „Infoleiste 0x43E21“.
 /// <para>Dieselbe Tabelle liest das Gegner-Fenster als Kopf-an-Kopf-Liste
-/// (<see cref="GameState.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
+/// (<see cref="NationalModule.HeadToHead"/>). Es gibt nur einen Speicher (<c>GameState._headToHead</c>, Platz = Managernummer) und
 /// nur einen Schreiber (<see cref="RecordAt"/>) für Liga- und Länderspiele.</para>
 /// </summary>
 public static class MeetingHistory
@@ -125,7 +125,7 @@ public sealed partial class CompetitionModule
     /// <see cref="NationalTeams.Germany"/>, ob ein Bundestrainer ernannt ist oder nicht.
     /// <para>Aufrufer wie im Original (A111): Liga (<see cref="GameState.PlayNextMatchDay"/>, 0x50B45),
     /// DEB-Pokal (<see cref="DebCup.PlayDay"/>, Datei 0x34C5C), WM-Gruppe und -Endrunde, Freundschaftsspiel (über
-    /// <see cref="GameState.EnterNationalResult"/>, Datei 0x30942, 0x3108B, 0x303BA), Play-offs (Datei 0x3165B) und Aufstiegsrunden
+    /// <see cref="NationalModule.EnterNationalResult"/>, Datei 0x30942, 0x3108B, 0x303BA), Play-offs (Datei 0x3165B) und Aufstiegsrunden
     /// (0x30852 mit Wettbewerb 1) über <see cref="RecordMeetings"/>. Europapokal nicht: 0x30852 ruft 0x50283 nur für
     /// Wettbewerb 0 und 1 (Datei 0x3091C–0x30942). Pokal- und Play-off-Ergebnisse ohne Marken (Endstand).</para>
     /// </summary>
@@ -149,7 +149,7 @@ public sealed partial class CompetitionModule
     /// Kopf-an-Kopf-Liste.
     /// </summary>
     public ArraySegment<int> MeetingTable(int manager) =>
-        new(_game._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
+        new(_game.National._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
 
     /// <summary>Begegnungstabelle eines Managers (<see cref="MeetingTable(int)"/>).</summary>
     public ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
@@ -166,7 +166,7 @@ public sealed partial class CompetitionModule
     {
         if (club == NationalTeams.Germany)
             return _game.Managers.Count > 0 ? 0 : null;
-        for (var i = 0; i < _game.Managers.Count && i < GameState.HeadToHeadSlots; i++)
+        for (var i = 0; i < _game.Managers.Count && i < NationalModule.HeadToHeadSlots; i++)
             if (_game.Managers[i].ClubIndex == club)
                 return i;
         return null;
@@ -178,7 +178,7 @@ public sealed partial class CompetitionModule
     /// </summary>
     public IReadOnlyList<string> MeetingEntries(int opponent)
     {
-        var manager = _game.NationalCoachMenu ? _game.Managers[0] : _game.ActiveManager;
+        var manager = _game.National.NationalCoachMenu ? _game.Managers[0] : _game.ActiveManager;
         return MeetingHistory.Entries(MeetingTable(manager), opponent);
     }
 }

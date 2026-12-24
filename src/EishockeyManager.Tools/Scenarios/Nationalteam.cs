@@ -28,8 +28,8 @@ internal static class Nationalteam
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
         var game = d.Game;
-        game.AutoNominate();
-        game.NationalCoach!.AutoFormation();
+        game.National.AutoNominate();
+        game.National.NationalCoach!.AutoFormation();
         d.OpenTile("Aufstellung");
         d.Click(TeamUi.SwitchButton.X + 5, TeamUi.SwitchButton.Y + 5);
         d.Move(300, 235); d.Save("01_taktik_vor_dem_ersten_spiel_wie_dosbox_26");

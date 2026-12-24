@@ -38,7 +38,7 @@ public sealed partial class TransferMarket
         var layout = PoolLayout;
         var naming = layout.NationalNaming;
         var league = layout.LeagueRoleStarts;
-        var nations = game.Cups.WorldCup?.NextOrder ?? game.Cups.WorldCup?.Order ?? game.NationSlotOrder
+        var nations = game.Cups.WorldCup?.NextOrder ?? game.Cups.WorldCup?.Order ?? game.National.NationSlotOrder
             ?? Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
         IReadOnlyList<int> clubs = [.. game.LeagueSlots(League.Bundesliga), .. game.LeagueSlots(League.ZweiteLiga)];
         var original = IsOriginalPoolNames;
@@ -46,9 +46,9 @@ public sealed partial class TransferMarket
         var settled = _pool.Select(s => !IsRenamed(s)).ToArray();
         DrawNames(naming.Start, layout.Size, naming.Defenders, naming.Forwards, nations, NationalTeams.First);
         DrawNames(1, layout.LeagueLast + 1, league.Defenders, league.Forwards, clubs, 0);
-        var statistics = game.WorldOnly ? renamed.Select(s => (Slot: s, From: s.Player)).ToList() : [];
+        var statistics = game.National.WorldOnly ? renamed.Select(s => (Slot: s, From: s.Player)).ToList() : [];
         SettleNames(game, renamed.Where(s => current[s.Index - 1] != s.Player.Name).ToList(), current);
-        game.RenewForeigners(renamed); // Pool +0x13 (CupsNational.GameState.cs)
+        game.National.RenewForeigners(renamed); // Pool +0x13 (CupsNational.GameState.cs)
         // [ABWEICHUNG] Ein neuer Spieler beginnt mit 0 Toren und Vorlagen. Das Original schreibt nur 0x14 Byte und +0x1D, die Zähler des
         // Vorgängers (+0x1B, +0x1C, +0x1F) gehören dort dem neuen Namen. Nur im Modus „nur Weltkugel“ sind sie hier nicht schon gelöscht
         // (MatchModule.ResetMatchCounters; Datei 0x26F2F–0x26F4C). Länderspiele: WithName, Exchange.
@@ -134,7 +134,7 @@ public sealed partial class TransferMarket
     /// Poolplatz 5); +0x1D ist weiter der Satz des Managervereins.
     /// </summary>
     private static int NameSource(GameState game, int club) =>
-        game.WorldOnly && IsManaged(game, game.Clubs[club]) ? NationalTeams.Germany : club;
+        game.National.WorldOnly && IsManaged(game, game.Clubs[club]) ? NationalTeams.Germany : club;
 
     /// <summary>
     /// [REMAKE] Setzt die gezogenen Namen in Spieler um. Steht der Name in einem Computerkader, tauschen Pool und Kader innerhalb

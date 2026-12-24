@@ -23,9 +23,9 @@ public class WorldOnlyDayZeroMenuTests
         var created = NewGame.Create(Formats.ClubDatabase.Load(TestGameData.Load()), setup, 1993);
         // Spielstand von Tag 0 wie vor (ohne den Sprung aus der Spielvorbereitung).
         var game = SaveGame.Load(SaveGame.Save(created)).Game!;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
-        Assert.True(game.NationalCoachMenu);
-        Assert.Null(game.NationalCoach);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
+        Assert.True(game.National.NationalCoachMenu);
+        Assert.Null(game.National.NationalCoach);
         Assert.Equal(0, game.CurrentDay);
 
         var d = FlowTests.CreateDriver();
@@ -47,8 +47,8 @@ public class WorldOnlyDayZeroMenuTests
 
         // „und tschüß…“: Sprung zum ersten WM-Termin, Ernennung, danach ist der WM-Kader erreichbar.
         d.PlayMatchDay();
-        Assert.Equal(GameState.FirstWorldCupDay, game.CurrentDay);
-        Assert.NotNull(game.NationalCoach);
+        Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
+        Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(0, game.Cups.PlayedMatchDays);
         d.OpenTile("Transfer");
         Assert.IsType<NationalSquadScreen>(d.Host.Current);

@@ -44,7 +44,7 @@ public sealed class NationalSquadScreen : Screen
 
     /// <summary>Alle Zeilen der Liste, auch die nicht aufnehmbaren Ausländer.</summary>
     public IReadOnlyList<NationalSquadMember> Candidates =>
-        Host.View.GameOrNull is { NationalCoach: not null } game ? game.NationalSquadList() : [];
+        Host.View.GameOrNull is { National.NationalCoach: not null } game ? game.National.NationalSquadList() : [];
 
     /// <summary>Kandidat in einer Bildschirmzeile oder null.</summary>
     public NationalSquadMember? At(int x, int y)
@@ -63,7 +63,7 @@ public sealed class NationalSquadScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (actions.View.GameOrNull is not { NationalCoach: not null })
+        if (actions.View.GameOrNull is not { National.NationalCoach: not null })
         {
             if (input.LeftClick)
                 Host.Show(_back);
@@ -75,9 +75,9 @@ public sealed class NationalSquadScreen : Screen
         else if (input.Clicked(ButtonRect(2)) || input.Pressed(Key.PageDown))
             First = First + Rows < count ? First + Rows : First;
         else if (input.Clicked(ButtonRect(1)))
-            actions.Do(game => game.AutoNominate());
+            actions.Do(game => game.National.AutoNominate());
         else if (input.LeftClick && At(input.MouseX, input.MouseY) is { } candidate)
-            actions.Do(game => game.ToggleNomination(candidate.Player));
+            actions.Do(game => game.National.ToggleNomination(candidate.Player));
     }
 
     public override void Draw(Surface s, GameView view)
@@ -98,7 +98,7 @@ public sealed class NationalSquadScreen : Screen
         for (var i = 0; i < ButtonText.Length; i++)
             Widgets.Button(s, Assets, ButtonRect(i).X, ButtonRect(i).Y, ButtonText[i]);
 
-        if (view.GameOrNull is not { NationalCoach: { } coach } game)
+        if (view.GameOrNull is not { National.NationalCoach: { } coach } game)
             return;
         NationalWidgets.FillInclusive(s, List.X, List.Y, List.X + 254, List.Y + 103, 1);
         var list = Candidates;
@@ -112,7 +112,7 @@ public sealed class NationalSquadScreen : Screen
             CompetitionWidgets.Left(s, mini, List.X + 20, y, p.Name, color);
             CompetitionWidgets.Left(s, mini, List.X + 80, y, game.Clubs[member || CarriesNationName(game, club) ? coach.Nation : club].Name, color);
             static string N(int v) => CompetitionWidgets.Number(v, 2);
-            var (condition, technique, form) = GameState.NationalListValues(p);
+            var (condition, technique, form) = NationalModule.NationalListValues(p);
             var average = (condition + technique + form) / 3;
             CompetitionWidgets.Left(s, mini, List.X + 163, y,
                 N(condition) + "    " + N(technique) + "    " + N(form) + "    " + N(average) + "     " + N(p.Caps), color);
@@ -125,7 +125,7 @@ public sealed class NationalSquadScreen : Screen
     /// <c>file11_15</c> zeigt ENGLBRECHT und KÜNAST vor „auto“ bei DEUTSCHLAND, in Weiß.
     /// </summary>
     private static bool CarriesNationName(GameState game, int club) =>
-        game.WorldOnly && game.Managers.Any(m => m.ClubIndex == club);
+        game.National.WorldOnly && game.Managers.Any(m => m.ClubIndex == club);
 
     /// <summary>[ORIGINAL] Kürzel der Art (DGROUP 0x944): „TOR“, „ABW“, „STU“.</summary>
     public static string Role(PlayerRole role) => role switch

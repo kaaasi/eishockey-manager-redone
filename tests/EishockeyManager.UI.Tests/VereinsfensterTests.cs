@@ -131,7 +131,7 @@ public class VereinsfensterTests
     [Fact]
     public void HeadToHeadText_FollowsTheOriginal()
     {
-        var list = Enumerable.Repeat(GameState.HeadToHeadEmpty, 10).ToArray();
+        var list = Enumerable.Repeat(NationalModule.HeadToHeadEmpty, 10).ToArray();
         Assert.Equal("H:  Noch keine -- A:  Noch keine", ClubInfoWindow.HeadToHeadText(list));
         list[1] = 3 << 4 | 1; // Seite 1, Platz 0: Verein 3, Manager 1
         list[3] = 0 << 4 | 2;

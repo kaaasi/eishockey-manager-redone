@@ -87,7 +87,7 @@ public sealed partial class GameState
     ///   würfelt erst das Anklicken (Datei 0x47347, <see cref="TransferMarket.RollBid"/>), das HOK führt sie nicht. A706: BURKHARD,
     ///   Marktplatz 0, +0x09 = 0x80, +0x16 = 40 (TEV MIESBACH), Meldung im Nachrichtenspeicher (Pool +0x1E).</item>
     /// <item>[ORIGINAL] Pool +0x1D eines Nominierten zeigt das Land; sein Verein steht im Satz 5 (<see cref="NationalSquadMember.Club"/>)
-    ///   und kommt erst mit dem Herausnehmen oder am Saisonende zurück (<see cref="ReturnNominatedClubs"/>).</item>
+    ///   und kommt erst mit dem Herausnehmen oder am Saisonende zurück (<see cref="NationalModule.ReturnNominatedClubs"/>).</item>
     /// <item>[APPROX] Verein +0x1D außerhalb der 150 Sätze → Verein 0 (an keinem Stand beobachtet).</item>
     /// </list>
     /// </summary>
@@ -216,7 +216,7 @@ public sealed partial class GameState
             foreach (var p in removed)
             {
                 club.RemovePlayer(p);
-                NationalCoach?.Remove(p);
+                National.NationalCoach?.Remove(p);
                 var stand = replacements.FirstOrDefault(r => r.Role == p.Role);
                 if (stand is not null)
                     replacements.Remove(stand);

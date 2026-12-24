@@ -20,7 +20,7 @@ public class WorldCupKnockoutAnzeigeTests
         setup.ToggleClubCompetitions();
         var game = NewGame.Create(ClubDatabase.Parse(data), setup, seed);
         game.Continue();
-        game.AutoNominate();
+        game.National.AutoNominate();
         return game;
     }
 

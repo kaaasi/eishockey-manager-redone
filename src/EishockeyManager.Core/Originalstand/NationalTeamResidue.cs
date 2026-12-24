@@ -9,7 +9,7 @@ namespace EishockeyManager.Core;
 /// [ORIGINAL] Die Spielvorbereitung 0x8365 schreibt vor jedem Spiel die Zeile der Automatik (+0x26–0x2B, Grundwert +0x2D, Angriff
 /// +0x35–0x3A), das Spielende Modus, Reihen und Feldspieler (+0x2C–0x33) – auch in den Sätzen der Länder (WM, Freundschaftsspiele;
 /// FILE14 Sätze 52–63: 3C/28 … , +0x32 = 5), im Modus „nur Weltkugel“ auch in den Satz des Managervereins, der dort den Namen
-/// des Landes trägt (FILE11, FILE18–FILE21: +0x32 = 5). Für die Länder führt das Remake die Felder (<see cref="NationFieldTactics"/>);
+/// des Landes trägt (FILE11, FILE18–FILE21: +0x32 = 5). Für die Länder führt das Remake die Felder (<see cref="NationalModule.NationFieldTactics"/>);
 /// den Satz des Managervereins hält der Import fest, der Export schreibt ihn zurück. [APPROX] Remake-eigene Stände schreiben dort 0.
 /// </remarks>
 public sealed partial class GameState
@@ -29,7 +29,7 @@ public sealed partial class GameState
         _nationRecordResidue.Clear();
         var records = save.Block("far:9657");
         for (var slot = 0; slot < clubOf.Length && slot < OriginalImport.TeamSlots; slot++)
-            if (WorldOnly && Managers.Count > 0 && clubOf[slot] == Managers[0].ClubIndex)
+            if (National.WorldOnly && Managers.Count > 0 && clubOf[slot] == Managers[0].ClubIndex)
                 _nationRecordResidue[clubOf[slot]] =
                     records.AsSpan(slot * OriginalSaveGame.ClubRecordLength + NationResidueFrom, NationResidueLength).ToArray();
     }

@@ -35,7 +35,7 @@ public enum SeasonPhase
 public sealed partial class GameState
 {
     /// <summary>Tag seit Saisonbeginn, den das Hauptmenü zeigt (Tag des nächsten eigenen Spiels).</summary>
-    public int CurrentDay { get; private set; }
+    public int CurrentDay { get; internal set; }
 
     public SeasonPhase Phase { get; private set; } = SeasonPhase.Running;
 
@@ -84,7 +84,7 @@ public sealed partial class GameState
     public (Club Opponent, bool Home, Competition Competition)? UpcomingMatch(int club)
     {
         // Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
-        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && NationalCoach?.Nation == club))
+        if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && National.NationalCoach?.Nation == club))
             return null;
         if (MatchOn(CurrentDay, club) is { } today)
             return (Clubs[today.Opponent], today.Home, today.Competition);
@@ -124,7 +124,7 @@ public sealed partial class GameState
     private static int PlayoffDateIndex(int day) => SeasonCalendar.DaysOf(DayEvents.Playoffs).ToList().IndexOf(day);
 
     internal bool ManagerPlaysOn(int day) =>
-        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || NationalCoachPlaysOn(day); // Bundestrainer:
+        ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || National.NationalCoachPlaysOn(day); // Bundestrainer:
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -137,7 +137,7 @@ public sealed partial class GameState
         if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
         CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
-        if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
+        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
@@ -163,7 +163,7 @@ public sealed partial class GameState
         var steps = new List<SeasonStep>();
         MatchModule.runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
-        if (SkipToWorldCup())
+        if (National.SkipToWorldCup())
         {
             // [ORIGINAL] Datei 0x54CEE–0x54D38 zählt ohne Tageslauf bis zum ersten WM-Tag; der Halt
             // dort ist der gesicherte Stand (FILE11, FILE21), sein Tageswechsel gilt als gerechnet. OpenWorldOnlyLoopDay rechnet an
@@ -228,11 +228,11 @@ public sealed partial class GameState
     /// Zähler 0); das Tagesbyte des Index 0 ist 0, der
     /// Hauptweg springt bei Datei 0x54D5C nach 0x55073 und von dort ohne Menü zum Tageswechsel Datei 0x55204 (Zähler 1, Tagesabschluss
     /// je Manager, Takt nicht: Zähler 1 ≢ 0, 4), danach Neuaufstellungen und Listenwechsel-Wurf von Manager 0 vor dessen Menü.
-    /// Im Modus „nur Weltkugel“ nicht (Datei 0x54CEE: eigener Weg zur WM, <see cref="SkipToWorldCup"/>).
+    /// Im Modus „nur Weltkugel“ nicht (Datei 0x54CEE: eigener Weg zur WM, <see cref="NationalModule.SkipToWorldCup"/>).
     /// </summary>
     internal void OpenStartDay()
     {
-        if (!WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
+        if (!National.WorldOnly && CurrentDay == 0 && Phase == SeasonPhase.Running)
             OpenDay(0);
     }
 
@@ -351,7 +351,7 @@ public sealed partial class GameState
     /// <remarks>Im Modus „nur Weltkugel“ ohne Vorsaison gilt die Startordnung des Originals (<see cref="WorldOnlyStartTable"/>, A671).</remarks>
     public Dictionary<League, IReadOnlyList<int>> FinalTables() =>
         Enum.GetValues<League>().ToDictionary(l => l,
-            l => (WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
+            l => (National.WorldOnly ? ImportedPlaceList(l)?.Order.ToList() : null) ?? WorldOnlyStartTable(l) ?? LeagueTable.Compute(this, l, TableView.Gesamt, Cups.PlayedMatchDays).Select(r => r.Club.Index).ToList());
 
     private void PlayPlayoffDay(int day, List<SeasonStep> steps)
     {

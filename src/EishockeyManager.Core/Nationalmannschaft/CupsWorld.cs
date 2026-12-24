@@ -57,7 +57,7 @@ public static class NationalTeamRatings
 /// <item>[ORIGINAL] Reihenfolge der Länder: Beim Spielstart und zu jeder neuen Saison tauscht das Original 20-mal zwei
 ///   zufällige Nationalteams (Datei 0x35EDD, je random(52, 63); Aufrufe Datei 0x43A17 und 0x5644E). Die Tausche wirken
 ///   fort, die Gruppen sind die Plätze 1–6 und 7–12 dieser Reihenfolge.</item>
-/// <item>[ORIGINAL] Spielwerte: Vereinsfelder des Landes (<see cref="GameState.NationalTeamValues"/>) in der
+/// <item>[ORIGINAL] Spielwerte: Vereinsfelder des Landes (<see cref="NationalModule.NationalTeamValues"/>) in der
 ///   Spielberechnung 0x368B1/0x977F – ohne Bundestrainer werden die Werte Deutschlands vor der WM neu ausgewürfelt, mit
 ///   Bundestrainer spielt das Land aus dessen Kader und Aufstellung wie ein Managerverein (0x98F8 mit Manager 5,
 ///   <see cref="MatchEngine.NationalLiveTeam"/>).</item>
@@ -192,7 +192,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         mix?.Invoke(_order);
         _groups.Add(new CupGroup(1, _order.Take(GroupSize).ToList()));
         _groups.Add(new CupGroup(2, _order.Skip(GroupSize).ToList()));
-        game.StartNationalSeason();
+        game.National.StartNationalSeason();
     }
 
     /// <summary>Paarungen (Heim, Gast) eines K.-o.-Termins 0–2 oder leer, solange sie nicht feststehen.</summary>
@@ -261,7 +261,7 @@ public sealed partial class WorldCup : ISeasonCompetition
         if (date < 0 || Winner is not null)
             return;
         var random = game.OriginalRandom; // Gemeinsamer Strom
-        game.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
+        game.National.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
         game.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (CompetitionResidue.cs)
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
@@ -274,7 +274,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             // MatchEngine.PrepareNationalMatch).
             var pairings = _groups.SelectMany(g => g.Pairings(date).Select(p => (Group: g, p.Home, p.Away))).ToList();
             var groupReports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
-                new LiveFixture(game.RatedNation(p.Home), game.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))]);
+                new LiveFixture(game.National.RatedNation(p.Home), game.National.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))]);
             for (var i = 0; i < pairings.Count; i++)
             {
                 var (group, home, away) = pairings[i];
@@ -285,7 +285,7 @@ public sealed partial class WorldCup : ISeasonCompetition
                 group.Results.Add(match);
                 played.Add(match);
                 // [ORIGINAL] 0x30852 trägt die Tore wie die Tabelle ein (Marke +30 abgezogen, CupGroup.TableGoals).
-                game.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),
+                game.National.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),
                     NationalMatchKind.WorldCupGroup); // 0x50283, Code 8
             }
             // A109: [ORIGINAL] Nach allen Spielen des Termins (0x36B5D, Datei 0x30F65) trägt 0x30852
@@ -314,7 +314,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             // [ORIGINAL] je Minute alle Paarungen der Runde (0x37A62 Pokalzeile 3,
             // MatchEngine.PlayDate; ohne Merker 0x36FEA immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (A494).
             var stagePairings = KnockoutPairings(stage).ToList();
-            var nations = stagePairings.Select(p => (Home: game.RatedNation(p.Home), Away: game.RatedNation(p.Away))).ToList();
+            var nations = stagePairings.Select(p => (Home: game.National.RatedNation(p.Home), Away: game.National.RatedNation(p.Away))).ToList();
             var stageReports = MatchEngine.PlayDate(game, [.. nations.Select(n =>
                 new LiveFixture(n.Home, n.Away, MatchCompetition.WorldCup, true, random))]);
             var results = stagePairings.Select((p, i) =>
@@ -328,7 +328,7 @@ public sealed partial class WorldCup : ISeasonCompetition
             _knockout.Add(played);
             _knockoutMarks.Add(results.Select(r => r.Marks).ToList());
             foreach (var m in played)
-                game.EnterNationalResult(m.Home, m.Away, m.HomeGoals, m.AwayGoals, NationalMatchKind.WorldCupKnockout); // Code 10
+                game.National.EnterNationalResult(m.Home, m.Away, m.HomeGoals, m.AwayGoals, NationalMatchKind.WorldCupKnockout); // Code 10
             for (var k = 0; k < 4; k++)
             {
                 _slots[8 * stage + 2 * k] = played[k].Winner;
@@ -345,14 +345,14 @@ public sealed partial class WorldCup : ISeasonCompetition
                 Ranking = Enumerable.Range(16, 8).Select(i => _slots[i]!.Value)
                     .Concat(new[] { a[4], b[4], a[5], b[5] }.Select(r => r.Club.Index)).ToList();
                 steps.Add(new TrophyStep(day, Core.Title.WorldChampion, Winner.Value));
-                game.SetNationalBudget(Ranking);
-                game.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1
+                game.National.SetNationalBudget(Ranking);
+                game.National.RecordWorldCupRanking(Ranking); // WM-Statistik 0x3ADE1
             }
         }
-        game.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)
+        game.National.NoteWorldCupPenalties(day, reports); // A498: Schritt (c) der WM-Schleife (CupsNational.WorldCupLoop.cs)
         game.Cups.SettleCupMatches(played); // gemeinsame Spielabrechnung (Nationalteams haben keinen Manager)
         // Eigene Spiele: Vereine der Manager, im Modus „nur Weltkugel“ das Nationalteam des Bundestrainers.
-        var managerTeams = game.ManagerTeams();
+        var managerTeams = game.National.ManagerTeams();
         steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away))));
     }
 }
@@ -376,10 +376,10 @@ public sealed partial class WorldCup : ISeasonCompetition
 ///   wird nach dem Finale, sobald die Reihenfolge feststeht.</item>
 /// </list>
 /// </remarks>
-public sealed partial class GameState
+public sealed partial class NationalModule
 {
     /// <summary>Abschlussreihenfolge (Vereinsindizes, Platz 1 zuerst) jeder bisherigen WM, älteste zuerst.</summary>
-    private readonly List<int[]> _worldCupRankings = [];
+    internal readonly List<int[]> _worldCupRankings = [];
 
     /// <summary>Abschlussreihenfolgen aller bisherigen Weltmeisterschaften, älteste zuerst.</summary>
     public IReadOnlyList<IReadOnlyList<int>> WorldCupRankings => _worldCupRankings;
@@ -423,22 +423,22 @@ public sealed partial class GameState
     internal IReadOnlyList<int>? NationSlotOrder => _nationSlotOrder;
 
     /// <summary>Verein je Satz 36–47 (deutsche Vereine ohne Liga) aus dem importierten Stand; null ohne Import.</summary>
-    private int[]? _outsideSlotOrder;
+    internal int[]? _outsideSlotOrder;
 
     /// <summary>Saison des Imports zu <see cref="_outsideSlotOrder"/>: Saisonwechsel ab dieser Saison ordnen die Folge um.</summary>
-    private int _outsideSlotOrderSeason;
+    internal int _outsideSlotOrderSeason;
 
     /// <summary>
     /// Folge der deutschen Vereine ohne Liga: die des importierten Stands, umgeordnet durch die Saisonwechsel danach
-    /// (<see cref="OutsidePlaces"/>); null ohne Import.
+    /// (<see cref="GameState.OutsidePlaces"/>); null ohne Import.
     /// </summary>
-    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : OutsidePlaces();
+    internal IReadOnlyList<int>? OutsideSlotOrder => _outsideSlotOrder is null ? null : _game.OutsidePlaces();
 
     /// <summary>Import: Verein je Ländersatz (<paramref name="clubOf"/> der Sätze 52–63), nur ohne WM.</summary>
-    private void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)
+    internal void KeepNationSlotOrder(OriginalSaveGame save, int[] clubOf)
     {
-        _outsideSlotOrder = [.. Enumerable.Range(3 * ClubsPerLeague, OriginalExport.GermanSlots - 3 * ClubsPerLeague).Select(slot => clubOf[slot])];
-        _outsideSlotOrderSeason = Season;
+        _outsideSlotOrder = [.. Enumerable.Range(3 * GameState.ClubsPerLeague, OriginalExport.GermanSlots - 3 * GameState.ClubsPerLeague).Select(slot => clubOf[slot])];
+        _outsideSlotOrderSeason = _game.Season;
         _nationSlotOrder = null;
         if (OriginalImport.Mode(save) != GameMode.ClubOnly)
             return;

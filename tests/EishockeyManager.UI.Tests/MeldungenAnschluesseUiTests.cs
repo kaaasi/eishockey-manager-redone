@@ -59,7 +59,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
             foreach (var kind in Enum.GetValues<TeamRecordKind>())
             {
                 var i = TeamRecords.Index(club, kind);
-                Assert.Equal((words[i], opponents[i]), game.TeamRecord(club, kind));
+                Assert.Equal((words[i], opponents[i]), game.National.TeamRecord(club, kind));
             }
     }
 

@@ -29,7 +29,7 @@ public sealed partial class GameState
             ApplyHoldings(save, m);
             ApplySponsoring(save, m);
             ApplyTraining(save, m);
-            if (!WorldOnly)
+            if (!National.WorldOnly)
                 ApplyTactics(save, Clubs[manager.ClubIndex], m);
             // [ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.
             for (var k = 0; k < manager.PowerPlayCounts.Length; k++)

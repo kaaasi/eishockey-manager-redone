@@ -36,8 +36,8 @@ public class NationalMutationProbeTests
     {
         var game = GameModeTests.Create(7, flag: false, globe: true, 5);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Assert.True(coach.Squad.Count >= 2);
         coach.Squad[0].Player.Strain = 400;
         coach.Squad[1].Player.Strain = 3;
@@ -61,7 +61,7 @@ public class NationalMutationProbeTests
             Formats.OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
             Formats.ClubDatabase.Load(TestGameData.Load()), 1993);
 
-        Assert.NotNull(game.NationalCoach);
-        Assert.Equal(expected, game.NationalCoach!.PowerPlayCounts);
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.Equal(expected, game.National.NationalCoach!.PowerPlayCounts);
     }
 }

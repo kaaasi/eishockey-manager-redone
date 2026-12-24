@@ -206,12 +206,12 @@ public class TagestaktHauptwegTests
             ManagedSquads.PlayAtTopStrength(game, 0);
             TopUp(game);
             NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
-            Assert.Equal(0, game.NationalCoach?.Manager);
+            Assert.Equal(0, game.National.NationalCoach?.Manager);
             void Step()
             {
                 TopUp(game);
-                if (game.NationalTurn && game.NationalCoach!.Squad.Count == 0)
-                    game.AutoNominate();
+                if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
+                    game.National.AutoNominate();
                 game.Continue();
             }
             for (var guard = 0; game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1; guard++)
@@ -256,7 +256,7 @@ public class TagestaktHauptwegTests
     public void FourSeasonChanges_TwoManagers_TrainingOnTicks(bool active)
     {
         var game = GameModeTests.Create(7, true, false, 2, 30);
-        Assert.Equal(GameMode.ClubOnly, game.Mode);
+        Assert.Equal(GameMode.ClubOnly, game.National.Mode);
         var ticks = Ticks(0, SeasonCalendar.ClubSeasonEnd + 1).Length;
         for (var change = 0; change < 4; change++)
         {

@@ -27,7 +27,7 @@ public sealed partial class GameState
     /// Kann ein weiterer Manager hinzukommen? [ORIGINAL] Kachel „Neuer“ gesperrt bei DGROUP 0x386 = 4 (Datei 0x45057). Im Modus
     /// „nur Weltkugel“ gibt es die Kachel nicht (Menü des Bundestrainers); die Prüfung sichert den Kern zusätzlich ab.
     /// </summary>
-    public bool CanAddManager => !WorldOnly && Managers.Count < GameSetup.MaxManagers;
+    public bool CanAddManager => !National.WorldOnly && Managers.Count < GameSetup.MaxManagers;
 
     /// <summary>Wird der Verein schon von einem Manager geführt?</summary>
     public bool IsClubManaged(int clubIndex) => Managers.Any(m => m.ClubIndex == clubIndex);
@@ -95,7 +95,7 @@ public sealed partial class GameState
         ArgumentNullException.ThrowIfNull(setups);
         var managers = Managers as List<Manager>
             ?? throw new InvalidOperationException("Die Managerliste dieses Spielstands ist nicht erweiterbar.");
-        if (WorldOnly || Managers.Count + setups.Count > GameSetup.MaxManagers)
+        if (National.WorldOnly || Managers.Count + setups.Count > GameSetup.MaxManagers)
             throw new InvalidOperationException("Kein weiterer Manager möglich.");
         if (Setup.Managers.Count > Managers.Count)
             throw new InvalidOperationException("Spielvorbereitung und Managerliste passen nicht zusammen.");

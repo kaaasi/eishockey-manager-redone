@@ -19,11 +19,11 @@ public sealed class AufstellungB31Tests
     public void NationalLineup_LeftUnchanged_WritesNationalValues()
     {
         var (d, game) = NationalLineupScreenTests.StartWorldOnly();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.AutoFormation();
-        game.OnNationalLineupLeft();
-        var before = game.NationalRatings(NationalTeams.Germany);
+        game.National.OnNationalLineupLeft();
+        var before = game.National.NationalRatings(NationalTeams.Germany);
         foreach (var slot in LineupSlot.All)
             if (coach.Formation[slot] is { } p)
                 p.Technique = Math.Max(1, p.Technique - 30);
@@ -31,11 +31,11 @@ public sealed class AufstellungB31Tests
         d.OpenTile("Aufstellung");
         Assert.IsType<NationalLineupScreen>(d.Host.Current);
         d.Frames(2);
-        Assert.Equal(before, game.NationalRatings(NationalTeams.Germany)); // Öffnen ändert nichts
+        Assert.Equal(before, game.National.NationalRatings(NationalTeams.Germany)); // Öffnen ändert nichts
         d.Press(Key.Escape);
 
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.NotEqual(before, game.NationalRatings(NationalTeams.Germany));
+        Assert.NotEqual(before, game.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>
@@ -46,8 +46,8 @@ public sealed class AufstellungB31Tests
     public void NationalTactics_Left_WritesMatchEffortOfGermany()
     {
         var (d, game) = NationalLineupScreenTests.StartWorldOnly();
-        var t = game.NationalTactics;
-        Assert.Same(t, game.NationFieldTactics(NationalTeams.Germany));
+        var t = game.National.NationalTactics;
+        Assert.Same(t, game.National.NationFieldTactics(NationalTeams.Germany));
         t.EffortMode = TacticMode.Semi;
         t.SetEffort(0, ScoreSituation.Base, 50);
         t.SetEffort(0, ScoreSituation.Tied, 10);

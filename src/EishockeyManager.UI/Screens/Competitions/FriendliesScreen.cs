@@ -25,7 +25,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 /// <item>[ORIGINAL] Nach der Wahl eines Landes unten die Mannschaftsfelder von Heim (x = 31) und Gast (x = 165).</item>
 /// <item>[APPROX] Das Original setzt beim Öffnen die Energie (Kaderfeld 0x13) aller Kaderspieler auf 70 (Datei 0x3BB51);
 ///   Bildschirme ändern im Remake beim Öffnen keinen Zustand, das Remake setzt sie beim ersten Freundschaftsspiel
-///   (<see cref="GameState.PlayFriendly"/>).</item>
+///   (<see cref="NationalModule.PlayFriendly"/>).</item>
 /// </list>
 /// </remarks>
 public sealed class FriendliesScreen : Screen
@@ -85,7 +85,7 @@ public sealed class FriendliesScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (actions.View.GameOrNull is not { NationalCoach: { } coach })
+        if (actions.View.GameOrNull is not { National.NationalCoach: { } coach })
         {
             if (input.LeftClick)
                 Host.Show(_back);
@@ -119,7 +119,7 @@ public sealed class FriendliesScreen : Screen
         var home = Home;
         var result = actions.Do(game =>
         {
-            var played = game.PlayFriendly(opponent, home);
+            var played = game.National.PlayFriendly(opponent, home);
             if (played == FriendlyResult.Played)
                 CompetitionCode.FriendlyPlayed(game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
             return played;
@@ -163,7 +163,7 @@ public sealed class FriendliesScreen : Screen
             Widgets.Logo(s, Assets, game.Clubs[nations[i]].LogoGraphic, t.X + 2, t.Y + 2);
         }
 
-        var coach = game.NationalCoach;
+        var coach = game.National.NationalCoach;
         var mini = Assets.Mini;
         for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
         {
@@ -190,7 +190,7 @@ public sealed class FriendliesScreen : Screen
             [
                 game.Clubs[hovered].Name,
                 GameState.FormatMoney(NationalCoach.FriendlyCost(hovered, Home)),
-                GameState.FormatMoney(game.NationalAccount), // Konto des Bundestrainers
+                GameState.FormatMoney(game.National.NationalAccount), // Konto des Bundestrainers
             ];
             for (var k = 0; k < 3; k++)
             {

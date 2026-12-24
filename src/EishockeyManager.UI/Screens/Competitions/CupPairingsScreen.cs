@@ -120,7 +120,7 @@ public sealed class CupPairingsScreen : Screen
         }).ToList();
     }
 
-    private bool TrophiesIn(GameState? game) => _trophies ?? game is not { NationalCoachMenu: true };
+    private bool TrophiesIn(GameState? game) => _trophies ?? game is not { National.NationalCoachMenu: true };
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -187,7 +187,7 @@ public sealed class CupPairingsScreen : Screen
 
         if (game is null)
             return;
-        var managed = game.NationalCoach?.Nation;
+        var managed = game.National.NationalCoach?.Nation;
         var rows = RowsIn(game);
         for (var k = 0; k < rows.Count && k < 3; k++)
         {

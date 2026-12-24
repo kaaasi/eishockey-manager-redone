@@ -284,7 +284,7 @@ public static class HighscoreRules
     private static HighscoreEntry Entry(GameState game, int manager, uint stamp, Manager? mover)
     {
         var m = game.Managers[manager];
-        if (game.WorldOnly)
+        if (game.National.WorldOnly)
         {
             return new HighscoreEntry(m.Name, game.Clubs[NationalTeams.Germany].Name, 0, 0, 0, (short)Math.Max(1, WorldOnlyScore(game)), stamp);
         }
@@ -303,15 +303,15 @@ public static class HighscoreRules
     /// Punkte im Spielmodus „nur Weltkugel“ vor der Untergrenze 1. [ORIGINAL] Datei 0x5D59B–0x5D5FE: Σ (9 − Byte) über
     /// die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · DGROUP 0x6AC bis zur ersten 0. Die Folge trägt je WM die Plätze
     /// 1 … 8 und für alle übrigen Teilnehmer 11 (Datei 0x31266–0x31291), also zählt Platz 9 … 12 je WM −2 – anders als die
-    /// WM-Statistik (<see cref="GameState.WorldCupPoints"/>), die nur Platz 1 … 8 zählt. Höchstens 16 WMs (Datei 0x311F8).
+    /// WM-Statistik (<see cref="NationalModule.WorldCupPoints"/>), die nur Platz 1 … 8 zählt. Höchstens 16 WMs (Datei 0x311F8).
     /// Belegt mit FILE54 (Platz 4 → 5) und FILE20 (Gruppe → 1), <c>docs/archiv/analyse/abgleich-dosbox.md</c> §3.3.
     /// [ORIGINAL] Land DGROUP 0x6AC ist hier immer Deutschland (einziger Schreiber Datei 0x35FAC in der Ligamischung 0x35EDD; Verein der Zeile wie bisher).
     /// </summary>
     public static int WorldOnlyScore(GameState game)
     {
         var score = 0;
-        for (var i = 0; i < game.WorldCupRankings.Count; i++)
-            score += game.WorldCupPlace(i, NationalTeams.Germany) switch
+        for (var i = 0; i < game.National.WorldCupRankings.Count; i++)
+            score += game.National.WorldCupPlace(i, NationalTeams.Germany) switch
             {
                 0 => 0,
                 <= 8 and var p => 9 - p,

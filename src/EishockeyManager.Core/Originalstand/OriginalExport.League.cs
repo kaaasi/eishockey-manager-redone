@@ -25,14 +25,14 @@ public sealed partial class GameState
         var records = w.Block("far:9657");
         var managerClubs = Managers.Select(m => m.ClubIndex).ToHashSet();
         var managerOf = Managers.Select((m, i) => (m.ClubIndex, i)).GroupBy(x => x.ClubIndex).ToDictionary(g => g.Key, g => g.First().i);
-        var nation = NationalCoach?.Nation ?? NationalTeams.Germany;
+        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
         foreach (var club in Clubs)
         {
             var at = slotOf[club.Index] * OriginalSaveGame.ClubRecordLength;
             var r = records.AsSpan(at, OriginalSaveGame.ClubRecordLength);
             // nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
             var identity = database is null ? club.Index : ClubIdentity.Of(database, club);
-            var worldName = WorldOnly && club.Index == Managers[0].ClubIndex;
+            var worldName = National.WorldOnly && club.Index == Managers[0].ClubIndex;
             var name = worldName ? Clubs[nation].Name : club.Name;
             var nameIndex = worldName ? nation : identity;
             var nameBytes = raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
@@ -49,7 +49,7 @@ public sealed partial class GameState
             }
             nameBytes.CopyTo(r);
             r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
-                : NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
+                : National.NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
             // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
             // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Gegenstück).
             if (club.TeamValues is { } v)
@@ -64,11 +64,11 @@ public sealed partial class GameState
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
             // [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues).
-            if (NationalCoach?.Nation == club.Index && _germanyRatings is { } ratings)
+            if (National.NationalCoach?.Nation == club.Index && National._germanyRatings is { } ratings)
                 (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
                     OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
                     OriginalExport.Byte(ratings.TechniqueAttack));
-            if (!(WorldOnly && club.Index == Managers[0].ClubIndex))
+            if (!(National.WorldOnly && club.Index == Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
                 // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
@@ -107,7 +107,7 @@ public sealed partial class GameState
             {
                 var db = database[identity];
                 if (identity < ClubDatabase.ClubsWithSquad && db.LogoNumber >= 0)
-                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (WorldOnly && club.Index == nation) ? 0x80 : 0));
+                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (National.WorldOnly && club.Index == nation) ? 0x80 : 0));
                 r[0x3B] = (byte)db.ColorCode;
                 r[0x3C] = (byte)(db.ColorCode >> 8);
             }
@@ -270,18 +270,18 @@ public sealed partial class GameState
             for (var kind = 0; kind < TeamRecords.Kinds; kind++)
             {
                 var i = TeamRecords.Index(club.Index, (TeamRecordKind)kind);
-                var word = _teamRecords[i];
+                var word = National._teamRecords[i];
                 if (word == 0)
                     continue;
                 OriginalExport.Write16(block, OriginalImport.RecordOffset + 0x10 * slot + 2 * kind, word);
-                var opponent = _teamRecordOpponents[i];
+                var opponent = National._teamRecordOpponents[i];
                 block[OriginalImport.RecordOpponentOffset + 8 * slot + kind] =
                     (byte)(opponent >= 0 && opponent < slotOf.Length ? slotOf[opponent] : 0);
             }
             for (var m = 0; m < OriginalImport.HeadToHeadManagers; m++)
-                for (var n = 0; n < HeadToHeadLength; n++)
-                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + HeadToHeadLength * slot + n] =
-                        (byte)_headToHead[(m * TeamRecords.Teams + club.Index) * HeadToHeadLength + n];
+                for (var n = 0; n < NationalModule.HeadToHeadLength; n++)
+                    block[OriginalImport.HeadToHeadOffset + 0x280 * m + NationalModule.HeadToHeadLength * slot + n] =
+                        (byte)National._headToHead[(m * TeamRecords.Teams + club.Index) * NationalModule.HeadToHeadLength + n];
         }
         for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)

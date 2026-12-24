@@ -127,8 +127,8 @@ public class GameModeTests
         var game = Create(7, false, true, 2);
         var manager = game.Managers[0];
         var money = manager.Money;
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
-        Assert.Null(game.NationalCoach);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
+        Assert.Null(game.National.NationalCoach);
         Assert.Equal(0, game.CurrentDay);
 
         // Erstes „und tschüß“: Sprung zum ersten WM-Termin, Ernennung, Halt vor dem ersten Spiel.
@@ -136,14 +136,14 @@ public class GameModeTests
         var firstWorldCupDay = SeasonCalendar.DaysOf(DayEvents.WorldCup)[0];
         Assert.Equal(firstWorldCupDay, game.CurrentDay);
         Assert.DoesNotContain(first, s => s is MatchesStep);
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         Assert.Equal(0, coach.Manager);
         Assert.Equal(NationalTeams.Germany, coach.Nation);
-        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
+        Assert.Equal(NationalCoach.FirstBudget, game.National.NationalAccount);
         Assert.Empty(game.Cups.WorldCup!.Matches);
 
         // Kader wählen und die WM durchspielen: Halt an jedem Spieltag Deutschlands.
-        game.AutoNominate();
+        game.National.AutoNominate();
         var steps = new List<SeasonStep>();
         for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
         {
@@ -189,22 +189,22 @@ public class GameModeTests
         var expectedBudget = NationalCoach.FirstBudget;
         for (var change = 0; change <= 4; change++)
         {
-            Assert.Null(game.NationalCoach);
+            Assert.Null(game.National.NationalCoach);
             game.Continue();
-            Assert.NotNull(game.NationalCoach);
-            Assert.Equal(change + 1, game.NationalBookings.Count(b => b.Kind == NationalBookingKind.Budget));
-            Assert.Equal(expectedBudget, game.NationalBookings.Last(b => b.Kind == NationalBookingKind.Budget).Amount);
+            Assert.NotNull(game.National.NationalCoach);
+            Assert.Equal(change + 1, game.National.NationalBookings.Count(b => b.Kind == NationalBookingKind.Budget));
+            Assert.Equal(expectedBudget, game.National.NationalBookings.Last(b => b.Kind == NationalBookingKind.Budget).Amount);
             if (active)
             {
-                game.AutoNominate();
+                game.National.AutoNominate();
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
-                Assert.NotEmpty(game.NationalCoach!.Friendlies);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
+                Assert.NotEmpty(game.National.NationalCoach!.Friendlies);
             }
             while (game.Phase == SeasonPhase.Running)
                 game.Continue();
-            Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
+            Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Sum(b => b.Amount));
             account.SeasonEnd();
             Assert.Equal(0, game.Cups.PlayedMatchDays);
             expectedBudget = NationalCoach.BudgetFor(game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
@@ -216,9 +216,9 @@ public class GameModeTests
         }
         Assert.Equal(5, game.History.Count);
         if (active)
-            Assert.Contains(game.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
+            Assert.Contains(game.National.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
         else
-            Assert.Equal(game.NationalAccount, game.NationalBookings.Where(b => b.Kind == NationalBookingKind.Budget).Sum(b => b.Amount));
+            Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Where(b => b.Kind == NationalBookingKind.Budget).Sum(b => b.Amount));
     }
 
     // ---- (3) Referenzwerte im Modus 4 unverändert ----------------------------------------------------------
@@ -272,13 +272,13 @@ public class GameModeSaveGameTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52, home: true));
+        game.National.AutoNominate();
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52, home: true));
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes).Game!;
-        Assert.Equal(GameMode.WorldOnly, loaded.Mode);
-        Assert.Equal(game.NationalBookings, loaded.NationalBookings);
-        Assert.Equal(game.NationalAccount, loaded.NationalBookings.Sum(b => b.Amount));
+        Assert.Equal(GameMode.WorldOnly, loaded.National.Mode);
+        Assert.Equal(game.National.NationalBookings, loaded.National.NationalBookings);
+        Assert.Equal(game.National.NationalAccount, loaded.National.NationalBookings.Sum(b => b.Amount));
         Assert.Equal(bytes, SaveGame.Save(loaded));
     }
 }

@@ -51,7 +51,7 @@ public sealed partial class GameState
     {
         if (_groupResidue is not null)
             _groupResidue[Array.IndexOf(GroupResidueBlocks, "5CFB")].AsSpan(0x60, 32).Fill(0xFF);
-        for (var i = 1; i < TransferPoolRules.Size && !WorldOnly; i++)
+        for (var i = 1; i < TransferPoolRules.Size && !National.WorldOnly; i++)
             _poolResidue[i, 0x1B] = 0;
     }
 

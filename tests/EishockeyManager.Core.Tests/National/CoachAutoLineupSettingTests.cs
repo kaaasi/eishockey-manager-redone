@@ -13,9 +13,9 @@ public class CoachAutoLineupSettingTests
     {
         var game = GameModeTests.Create(seed, false, true, 2);
         game.Continue();
-        game.AutoNominate();
+        game.National.AutoNominate();
         game.OnMainMenu(game.ActiveManager, isReturn: true);
-        return (game, game.NationalCoach!);
+        return (game, game.National.NationalCoach!);
     }
 
     /// <summary>
@@ -46,8 +46,8 @@ public class CoachAutoLineupSettingTests
         Assert.Equal(0, coach.Formation.Count);
         Assert.Equal(reserve, coach.DressedCount);
 
-        game.OnNationalLineupLeft();
-        Assert.Equal((0, 0, 0, 0), game.NationalRatings(NationalTeams.Germany));
+        game.National.OnNationalLineupLeft();
+        Assert.Equal((0, 0, 0, 0), game.National.NationalRatings(NationalTeams.Germany));
         var values = game.Clubs[NationalTeams.Germany].TeamValues!.Value;
         Assert.Equal((0, 0), (values.DefenseForm, values.AttackForm));
 
@@ -55,7 +55,7 @@ public class CoachAutoLineupSettingTests
         game.OnMainMenu(game.ActiveManager, isReturn: true); // Rückkehr: Einstellung aus, keine Neuaufstellung
         Assert.Equal(0, coach.Formation.Count);
         game.Continue(); // erster WM-Termin
-        Assert.Equal(1, game.WorldCupStage);
+        Assert.Equal(1, game.National.WorldCupStage);
         Assert.Equal(games, coach.Squad.Sum(m => m.Player.Games));
         Assert.Empty(coach.Lineup().Players);
 
@@ -74,10 +74,10 @@ public class CoachAutoLineupSettingTests
         var (game, coach) = CoachWithSquad();
         coach.ClearFormation();
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(0, loaded.NationalCoach!.Formation.Count);
+        Assert.Equal(0, loaded.National.NationalCoach!.Formation.Count);
         loaded.OnMainMenu(loaded.ActiveManager, isReturn: false);
-        Assert.True(loaded.NationalCoach.AutoLineupEnabled);
-        Assert.Equal(NationalCoach.MaxDressed, loaded.NationalCoach.DressedCount);
+        Assert.True(loaded.National.NationalCoach.AutoLineupEnabled);
+        Assert.Equal(NationalCoach.MaxDressed, loaded.National.NationalCoach.DressedCount);
     }
 
     /// <summary>
@@ -116,8 +116,8 @@ public class CoachAutoLineupSettingTests
         for (var season = 0; season < 5; season++)
         {
             game.Continue();
-            var coach = game.NationalCoach!;
-            game.AutoNominate();
+            var coach = game.National.NationalCoach!;
+            game.National.AutoNominate();
             game.OnMainMenu(game.ActiveManager, isReturn: true);
             Assert.Equal(!active || season == 0, coach.AutoLineupEnabled);
             if (active && season == 0)
@@ -152,16 +152,16 @@ public class CoachAutoLineupSettingTests
         // A412: Der Kader führt eigene Kaderplätze des Satzes 5; verglichen wird über den Spieler im Verein/Pool
         // (NationalSquadMember.Source), die Reihenfolge prüft der Test unverändert.
         var squad = coach.Squad.Select(m => m.Source).ToList();
-        var outsider = game.NationalCandidates().Select(c => c.Player)
+        var outsider = game.National.NationalCandidates().Select(c => c.Player)
             .First(p => !coach.Contains(p) && p.InjuredGames == 0 && p.Role == Formats.PlayerRole.Goalkeeper);
-        Assert.Equal(NominationResult.SquadFull, game.ToggleNomination(outsider));
+        Assert.Equal(NominationResult.SquadFull, game.National.ToggleNomination(outsider));
         Assert.Equal(squad, coach.Squad.Select(m => m.Source));
 
         var third = coach.Rows[2];
         var thirdSource = coach.SourceOf(third);
         Assert.Equal(Formats.PlayerRole.Goalkeeper, third.Role);
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(third));
-        Assert.Equal(NominationResult.Added, game.ToggleNomination(outsider));
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(third));
+        Assert.Equal(NominationResult.Added, game.National.ToggleNomination(outsider));
         Assert.Same(outsider, coach.SourceOf(coach.Rows[2]));
         // Reihenfolge des Kaders (nicht nur der nach Art geordneten Zeilen): Der Neue steht an der Stelle des
         // Herausgenommenen, vor dem ersten Verteidiger (0x42CB1, wie FILE49A ENGLBRECHT auf Platz 3); hinten anhängen wäre rot.

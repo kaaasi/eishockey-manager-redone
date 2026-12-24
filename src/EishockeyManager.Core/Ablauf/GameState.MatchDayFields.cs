@@ -76,8 +76,8 @@ public sealed partial class GameState
 {
     internal bool WorldCupOptionSaved
     {
-        get => _worldCupOptionSaved;
-        set => _worldCupOptionSaved = value;
+        get => National._worldCupOptionSaved;
+        set => National._worldCupOptionSaved = value;
     }
 }
 

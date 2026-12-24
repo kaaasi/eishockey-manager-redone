@@ -50,6 +50,7 @@ public sealed partial class GameState
         Transfers = new TransferModule(this);
         Finances = new FinanceModule(this);
         Cups = new CompetitionModule(this);
+        National = new NationalModule(this);
     }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
@@ -69,6 +70,9 @@ public sealed partial class GameState
 
     /// <summary>Wettbewerbe: Ligatabellen, Pokale, Playoffs, Spielplan.</summary>
     public CompetitionModule Cups { get; }
+
+    /// <summary>Nationalmannschaft: Bundestrainer, Nationalkader, Weltmeisterschaft.</summary>
+    public NationalModule National { get; }
 }
 
 /// <summary>[REMAKE] Modul Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
@@ -115,6 +119,14 @@ public sealed partial class FinanceModule : GameModule
 public sealed partial class CompetitionModule : GameModule
 {
     internal CompetitionModule(GameState game) : base(game)
+    {
+    }
+}
+
+/// <summary>[REMAKE] Modul Nationalmannschaft: Bundestrainer, Nationalkader, Weltmeisterschaft.</summary>
+public sealed partial class NationalModule : GameModule
+{
+    internal NationalModule(GameState game) : base(game)
     {
     }
 }

@@ -157,12 +157,12 @@ public sealed partial class SquadModule
             c => Enum.GetValues<Formats.PlayerRole>().ToDictionary(r => r, r => c.Players.Count(p => p.Role == r)));
 
         _game.Transfers.AgeFreeAgents();
-        if (!_game.WorldOnly)
+        if (!_game.National.WorldOnly)
             _game.Transfers.TransferMarket.CountDownMarketContracts(); // Datei 0x27500 auch in den Markt-Plätzen (Transfer.MarketSlot.cs)
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen. A091/A380: Die nicht verkauften
         // eigenen Spieler auf der Transferliste altern wie alle Kaderspieler und kehren unten in den Kader zurück.
         var listed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        var players = _game.Clubs.Where(c => !_game.WorldOnly || !managed.Contains(c.Index))
+        var players = _game.Clubs.Where(c => !_game.National.WorldOnly || !managed.Contains(c.Index))
             .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToList();
         foreach (var club in _game.Clubs)
             foreach (var listing in _game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).ToList())
@@ -178,7 +178,7 @@ public sealed partial class SquadModule
             }
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
-        var renewers = _game.WorldOnly ? [] : _game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var renewers = _game.National.WorldOnly ? [] : _game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         var returns = new List<(Club Owner, Player Player)>();
         foreach (var (club, player) in players)
         {
@@ -227,7 +227,7 @@ public sealed partial class SquadModule
                 notice = ContractNotice.None; // +0x18 &= 0x7F (Datei 0x27665)
             }
 
-            if (!_game.WorldOnly || !managed.Contains(club.Index))
+            if (!_game.National.WorldOnly || !managed.Contains(club.Index))
                 player.ContractYears = Math.Max(0, player.ContractYears - 1);
             if (listed.Contains(player))
             {
@@ -320,7 +320,7 @@ public sealed partial class SquadModule
     /// </summary>
     internal void BeginSquadRenewals()
     {
-        if (_game.WorldOnly)
+        if (_game.National.WorldOnly)
             return;
         _game.Transfers.RetireRemainingAtContractEnd(); // A1050: Rückfall ohne Poolplatz; sonst schon in der Poolschleife
         _game.Transfers.BeginExpiredRenewals();

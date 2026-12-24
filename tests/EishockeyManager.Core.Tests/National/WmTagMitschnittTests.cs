@@ -31,7 +31,7 @@ public sealed class WmTagMitschnittTests
         session.Do(g => g.OnMainMenu(g.ActiveManager, isReturn: false));
     }
 
-    /// <summary>Abweichende Felder außer dem Konto von Satz 5 (kein Etat beim Laden, <see cref="GameState.ReappointNationalCoachAfterLoad"/>).</summary>
+    /// <summary>Abweichende Felder außer dem Konto von Satz 5 (kein Etat beim Laden, <see cref="NationalModule.ReappointNationalCoachAfterLoad"/>).</summary>
     private static List<string> Differences(string file, GameSession session)
     {
         var original = Bytes(file);
@@ -55,7 +55,7 @@ public sealed class WmTagMitschnittTests
         Assert.Equal(Loaded, session.Game.OriginalRandom.Capture());
 
         using var log = Draws.Record();
-        session.Do(g => g.AutoNominate());
+        session.Do(g => g.National.AutoNominate());
         Assert.Equal(AfterAuto, session.Game.OriginalRandom.Capture());
         PlayDay(session);
 

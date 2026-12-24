@@ -14,7 +14,7 @@ public class CoachCandidatesTests
     {
         var game = GameModeTests.Create(seed, false, true, 2);
         game.Continue();
-        return (game, game.NationalCoach!);
+        return (game, game.National.NationalCoach!);
     }
 
     /// <summary>
@@ -27,11 +27,11 @@ public class CoachCandidatesTests
     public void Candidates_ArePoolSlotsInPoolOrder()
     {
         var game = GameModeTests.Create(3, true, true, 2);
-        game.AppointNationalCoach(game.Managers[0]);
+        game.National.AppointNationalCoach(game.Managers[0]);
         var last = game.Transfers.TransferMarket.PoolLayout.LeagueLast;
         var expected = game.Transfers.TransferMarket.Pool.Where(s => s.Index >= 1 && s.Index <= last && !s.Player.IsForeigner)
             .OrderBy(s => s.Index).Select(s => s.Player).ToList();
-        var candidates = game.NationalCandidates();
+        var candidates = game.National.NationalCandidates();
         Assert.Equal(expected, candidates.Select(c => c.Player).Take(expected.Count));
         Assert.All(candidates, c => Assert.False(c.Player.IsForeigner));
         // Computerkader ohne Poolplatz stehen nicht zur Wahl.
@@ -48,14 +48,14 @@ public class CoachCandidatesTests
     public void AutoNominate_TieGoesToEarlierPoolSlot()
     {
         var (game, coach) = WorldOnlyCoach();
-        var forwards = game.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
+        var forwards = game.National.NationalCandidates().Select(c => c.Player).Where(p => p.Role == PlayerRole.Forward).ToList();
         var (early, late) = forwards.SelectMany((a, i) => forwards.Skip(i + 1).Select(b => (a, b))).First(t => t.a.Id > t.b.Id);
         foreach (var p in new[] { early, late })
         {
             p.Condition = p.Technique = p.Form = Player.MaxValue;
             p.PoolForm = null;
         }
-        game.AutoNominate();
+        game.National.AutoNominate();
         Assert.Equal([early, late], coach.Rows.Where(p => p.Role == PlayerRole.Forward).Take(2).Select(coach.SourceOf));
     }
 
@@ -71,7 +71,7 @@ public class CoachCandidatesTests
         MatchEngine.EnsureTeamValues(game);
         germany.TeamValues = MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 };
         var copy = OriginalRandom.FromState(game.OriginalRandom.Capture());
-        game.RerollNationalRatings();
+        game.National.RerollNationalRatings();
         int[] form = new int[2];
         for (var i = 0; i < 2; i++)
         {
@@ -80,7 +80,7 @@ public class CoachCandidatesTests
             form[i] = copy.Next(45, 56);
         }
         Assert.Equal((form[0], form[1]), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
-        Assert.Equal(form[0], game.NationalTeamValues(NationalTeams.Germany).Defense.Form);
+        Assert.Equal(form[0], game.National.NationalTeamValues(NationalTeams.Germany).Defense.Form);
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public class CoachCandidatesTests
     public void Nomination_CreatesOwnSlot_BonusLeavesSourceUntouched()
     {
         var (game, coach) = WorldOnlyCoach();
-        game.AutoNominate();
+        game.National.AutoNominate();
         Assert.Equal(NationalCoach.MaxSquad, coach.Squad.Count);
         var before = coach.Squad.Select(m => (m.Source.Condition, m.Source.Technique, m.Source.Form, m.Source.Strain)).ToList();
         Assert.All(coach.Squad, m =>
@@ -109,22 +109,22 @@ public class CoachCandidatesTests
         Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         // Freundschaftsspiele mit großem Bonus (teurer Gegner, zu Hause): Werte des Platzes steigen, die des Spielers nicht.
-        game.NationalAccount = 10_000_000;
+        game.National.NationalAccount = 10_000_000;
         var played = 0;
         for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last && played < 3; opponent++)
-            if (opponent != coach.Nation && game.PlayFriendly(opponent, home: true) == FriendlyResult.Played)
+            if (opponent != coach.Nation && game.National.PlayFriendly(opponent, home: true) == FriendlyResult.Played)
                 played++;
         Assert.Equal(3, played);
         Assert.Equal(before, coach.Squad.Select(m => (m.Source.Condition, m.Source.Technique, m.Source.Form, m.Source.Strain)));
         Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
         Assert.Contains(coach.Squad, m => m.Player.Condition + m.Player.Technique + m.Player.Form
-                                          > GameState.NationalCandidateSum(m.Source));
+                                          > NationalModule.NationalCandidateSum(m.Source));
         // Länderspiele zählen auch am Spieler (Anzeige im Spielerfenster).
         Assert.All(coach.Lineup().Players, p => Assert.Equal(p.Caps, coach.SourceOf(p).Caps));
 
         // Herausnehmen über den Spieler im Verein/Pool oder den Platz.
         var member = coach.Squad[^1];
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(member.Source));
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(member.Source));
         Assert.False(coach.Contains(member.Player));
         Assert.False(coach.Formation.Contains(member.Player));
     }
@@ -146,10 +146,10 @@ public class CoachCandidatesTests
         foreach (var seed in new[] { 7, 10, 11, 13, 22, 29, 41 })
         {
             var (game, coach) = WorldOnlyCoach(seed);
-            game.AutoNominate();
+            game.National.AutoNominate();
             var members = coach.Squad.ToList();
             var log = MessageLog.For(game);
-            for (var guard = 0; game.NationalCoach is not null && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.National.NationalCoach is not null && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 400);
                 game.Continue();
@@ -180,7 +180,7 @@ public class CoachCandidatesTests
     {
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE18.HOK")));
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 4711);
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         var kuenast = coach.Squad.Single(m => m.Source.Name == "KÜNAST");
         Assert.Contains(kuenast.Source, game.Clubs[game.Managers[0].ClubIndex].Players);
         Assert.Equal((82, 80, 53), (kuenast.Source.Condition, kuenast.Source.Technique, kuenast.Source.Form));
@@ -220,13 +220,13 @@ public class CoachCandidatesTests
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true);
                     ManagedSquads.PlayAtTopStrength(game, 0); // Platz unter den ersten fünf → Bundestrainer am 13. April
                 }
-                if (game.NationalCoach is { Squad.Count: 0 } coach)
+                if (game.National.NationalCoach is { Squad.Count: 0 } coach)
                 {
-                    game.AutoNominate();
+                    game.National.AutoNominate();
                     if (active)
                     {
-                        game.NationalAccount = Math.Max(game.NationalAccount, 1_000_000);
-                        _ = game.PlayFriendly(coach.Nation == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First, home: false);
+                        game.National.NationalAccount = Math.Max(game.National.NationalAccount, 1_000_000);
+                        _ = game.National.PlayFriendly(coach.Nation == NationalTeams.First ? NationalTeams.First + 1 : NationalTeams.First, home: false);
                     }
                     members = coach.Squad.ToList();
                     nominated++;
@@ -235,7 +235,7 @@ public class CoachCandidatesTests
                     var saved = SaveGame.Save(game);
                     game = SaveGame.Load(saved).Game!;
                     Assert.Equal(saved, SaveGame.Save(game));
-                    members = game.NationalCoach!.Squad.ToList();
+                    members = game.National.NationalCoach!.Squad.ToList();
                     europe = members.ToDictionary(m => m.Source, m => m.Source.EuropeGames);
                 }
                 game.Continue();
@@ -244,7 +244,7 @@ public class CoachCandidatesTests
             if (season < 4)
             {
                 game.StartNextSeason();
-                Assert.Null(game.NationalCoach);
+                Assert.Null(game.National.NationalCoach);
                 Assert.Empty(game.Squads.ValidatePlayerIdentity());
             }
         }

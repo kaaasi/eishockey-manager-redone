@@ -403,7 +403,7 @@ public sealed partial class TransferModule
         }
         if (!TransferMarket.WithoutSquadPlace(_game, slot) || !SquadRules.CareerEnds(old.Age, _game.OriginalRandom)
             || _game.Clubs.Any(c => c.Players.Contains(old)) || TransferMarket.FreeAgents.Contains(old)
-            || _game.NationalCoach?.Contains(old) == true)
+            || _game.National.NationalCoach?.Contains(old) == true)
             return;
         var successor = PlayerFactory.CreateRenewal(_game, old, old.Name, _game.OriginalRandom);
         Retire(null, old);

@@ -138,8 +138,8 @@ public class FullHalfLineClickTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.ClearFormation();
         Player First(PlayerRole role, int skip = 0) => coach.Rows.Where(p => p.Role == role && p.Available).Skip(skip).First();
         int? line = 0;

@@ -77,7 +77,7 @@ public sealed partial class GameState
     /// <summary>
     /// Nach den Menüs des wieder geöffneten Markierungstags: [ORIGINAL] Datei 0x55332–0x553A0 ruft das Menü 0x55350 für jeden Manager
     /// ab dem gesicherten am Zug, danach zählt Datei 0x553A2 den Index weiter und geht über die Ernennung (Datei 0x55374–0x554CA, nur
-    /// ohne Bundestrainer) zu den Würfen Deutschlands 0x554D9–0x5556D (ohne Bundestrainer, <see cref="RerollNationalRatings"/>), erst
+    /// ohne Bundestrainer) zu den Würfen Deutschlands 0x554D9–0x5556D (ohne Bundestrainer, <see cref="NationalModule.RerollNationalRatings"/>), erst
     /// dann in die WM-Schleife 0x55570 mit deren Spielen. Derselbe Weg wie vor dem Sichern: Das Laden eines Stands vom Markierungstag
     /// würfelt also vor den WM-Spielen des ersten „Tag weiter“ erneut (Mitschnitt FILE84 Tag 1, Referenz-Repo
     /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>: Nr 750 Faktor des Menüs von Manager 1,
@@ -87,8 +87,8 @@ public sealed partial class GameState
     /// </summary>
     private void OnReopenedMarkerDayManager(int day)
     {
-        if (LoadCounterOffset > 0 && IsWorldCupEntryDay(day))
-            OnNationalMarkerDay();
+        if (LoadCounterOffset > 0 && National.IsWorldCupEntryDay(day))
+            National.OnNationalMarkerDay();
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed partial class GameState
     /// (FILE22, FILE44, FILE77). Nur in den Spielarten mit Vereinssaison; im Modus „nur Weltkugel“ sind Zähler und Index gleich
     /// (FILE11, FILE18: 217/217).
     /// </summary>
-    internal bool InMarkerDayMenu => !WorldOnly && CurrentDay == SeasonCalendar.ClubSeasonEnd + 1;
+    internal bool InMarkerDayMenu => !National.WorldOnly && CurrentDay == SeasonCalendar.ClubSeasonEnd + 1;
 
     /// <summary>
     /// Stand des HOK: Zähler und Finanztag so, wie sie gesichert sind (Versatz − 1, kein eigener Abschluss). Ein nach dem Laden eines

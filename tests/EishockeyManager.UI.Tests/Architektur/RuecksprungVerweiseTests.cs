@@ -296,22 +296,22 @@ public sealed class RuecksprungVerweiseTests
     public void Hauptmenue_RuecksprungBeginntDenZugNichtNeu()
     {
         var game = NewGame(managers: 1, worldOnly: true);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         game.Continue(); // Sprung zur WM, Ernennung
-        game.AutoNominate();
+        game.National.AutoNominate();
         var (host, back) = Host(game);
         var menu = new MainMenuScreen(host);
         host.Show(menu);
-        Assert.True(game.NationalCoachMenu);
-        Assert.True(game.NationalCoach!.AutoLineupEnabled);
+        Assert.True(game.National.NationalCoachMenu);
+        Assert.True(game.National.NationalCoach!.AutoLineupEnabled);
         host.Show(back);
-        host.Actions.Do(g => g.NationalCoach!.SwitchOffAutoLineup());
+        host.Actions.Do(g => g.National.NationalCoach!.SwitchOffAutoLineup());
         var before = SaveGame.Save(game);
 
         Rollback(host);
         host.Show(menu);
 
-        Assert.False(host.View.Game.NationalCoach!.AutoLineupEnabled);
+        Assert.False(host.View.Game.National.NationalCoach!.AutoLineupEnabled);
         Assert.Equal(before, SaveGame.Save(host.View.Game));
     }
 

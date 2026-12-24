@@ -43,7 +43,7 @@ public class PoolSlotImportTests
     public void ImportWorldOnly_FirstMatch_KeepsImportedTeamValues()
     {
         var game = Import("FILE18.HOK");
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         var manager = game.Clubs[game.Managers[0].ClubIndex];
         Assert.NotNull(manager.TeamValues);
         Assert.Equal(82 + 81 + 81 + 80, FinanceRules.TeamValueSum(game, manager));

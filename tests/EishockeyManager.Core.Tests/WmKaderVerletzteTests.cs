@@ -15,22 +15,22 @@ public class WmKaderVerletzteTests
     {
         var game = GameModeTests.Create(seed, false, true, 2);
         game.Continue();
-        return (game, game.NationalCoach!);
+        return (game, game.National.NationalCoach!);
     }
 
-    private static int Sum(Player p) => GameState.NationalCandidateSum(p);
+    private static int Sum(Player p) => NationalModule.NationalCandidateSum(p);
 
     /// <summary>„auto“ nimmt den stärksten Stürmer auch verletzt; sein Platz im Satz 5 ist unverletzt, der Vereinsplatz bleibt verletzt.</summary>
     [Fact]
     public void AutoNominate_TakesInjured_SlotUninjured()
     {
         var (game, coach) = WorldOnlyCoach();
-        var best = game.NationalCandidates().Where(c => c.Player.Role == PlayerRole.Forward)
+        var best = game.National.NationalCandidates().Where(c => c.Player.Role == PlayerRole.Forward)
             .OrderByDescending(c => Sum(c.Player)).First().Player;
         best.InjuredGames = 5;
         best.InjuryKind = 3;
 
-        game.AutoNominate();
+        game.National.AutoNominate();
         var member = coach.Member(best);
         Assert.NotNull(member);
         Assert.NotSame(best, member.Player);
@@ -46,12 +46,12 @@ public class WmKaderVerletzteTests
     {
         var (game, coach) = WorldOnlyCoach();
         coach.ClearSquad();
-        var p = game.NationalCandidates()[0].Player;
+        var p = game.National.NationalCandidates()[0].Player;
         p.InjuredGames = 2;
-        Assert.Equal(NominationResult.Added, game.ToggleNomination(p));
+        Assert.Equal(NominationResult.Added, game.National.ToggleNomination(p));
         Assert.Equal(0, coach.SlotOf(p).InjuredGames);
         Assert.Equal(2, p.InjuredGames);
-        Assert.Equal(NominationResult.Removed, game.ToggleNomination(p));
+        Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(p));
         Assert.Equal(2, p.InjuredGames);
     }
 
@@ -74,18 +74,18 @@ public class WmKaderVerletzteTests
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (game.NationalCoach is { Squad.Count: 0 } coach)
+                if (game.National.NationalCoach is { Squad.Count: 0 } coach)
                 {
                     var injured = new List<Player>();
                     if (active)
                         foreach (var role in Enum.GetValues<PlayerRole>())
                         {
-                            var best = game.NationalCandidates().Where(c => c.Player.Role == role)
+                            var best = game.National.NationalCandidates().Where(c => c.Player.Role == role)
                                 .OrderByDescending(c => Sum(c.Player)).First().Player;
                             best.InjuredGames = 3;
                             injured.Add(best);
                         }
-                    game.AutoNominate();
+                    game.National.AutoNominate();
                     Assert.Equal(NationalCoach.MaxSquad, coach.Squad.Count);
                     Assert.All(coach.Squad, m => Assert.Equal(0, m.Player.InjuredGames));
                     Assert.All(injured, p => Assert.Equal(3, coach.SourceOf(coach.SlotOf(p)).InjuredGames));
@@ -101,7 +101,7 @@ public class WmKaderVerletzteTests
             if (season < 4)
             {
                 game.StartNextSeason();
-                Assert.Null(game.NationalCoach);
+                Assert.Null(game.National.NationalCoach);
             }
         }
         Assert.Equal(5, checkedSeasons);

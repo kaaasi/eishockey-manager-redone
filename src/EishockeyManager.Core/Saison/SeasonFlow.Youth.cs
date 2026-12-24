@@ -47,7 +47,7 @@ public sealed partial class GameState
             return;
         _seasonEndYouthPending = false;
         SeasonEndYouthTeams();
-        if (!WorldOnly)
+        if (!National.WorldOnly)
             Finances.JoinSeasonEndYouth(Season + 1);
     }
 
@@ -74,7 +74,7 @@ public sealed partial class GameState
 
     private void YouthAfterMenus(int day, bool alreadyDone)
     {
-        if (!WorldOnly && !alreadyDone)
+        if (!National.WorldOnly && !alreadyDone)
             Finances.DailyYouth(day);
     }
 }

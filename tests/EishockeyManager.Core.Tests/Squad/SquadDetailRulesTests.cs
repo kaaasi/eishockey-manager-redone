@@ -93,9 +93,9 @@ public class SquadDetailRulesTests
     public void NationalCoach_TacticsSwitch_LinesUpOnLeaveOnlyIfSwitchedOn()
     {
         var game = TestGames.Create();
-        game.AppointNationalCoach(game.Managers[0]);
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         coach.BeginTurn(); // Zug des Bundestrainers: die aktuelle Einstellung (0x37F) gilt
         coach.SwitchOffAutoLineup();
         var slot = LineupSlot.All.First(s => coach.Formation[s] is not null);
@@ -140,7 +140,7 @@ public class SquadDetailRulesTests
     {
         const int club = 35; // letzter Platz der Oberliga in der Startordnung (im Modus ohne Vereinssaison werden keine Spiele gerechnet)
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         game.Managers[0].Money = 5_000_000;
         for (var guard = 0; game.History.Count == 0; guard++)
         {
@@ -163,7 +163,7 @@ public class SquadDetailRulesTests
     {
         const int club = 35;
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
-        Assert.True(game.WorldOnly);
+        Assert.True(game.National.WorldOnly);
         for (var guard = 0; game.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");

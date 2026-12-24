@@ -44,8 +44,8 @@ public sealed class LadenDeutschlandWuerfeTests
     {
         var game = Import(file);
 
-        Assert.True(game.WorldOnly);
-        Assert.NotNull(game.NationalCoach);
+        Assert.True(game.National.WorldOnly);
+        Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(new OriginalRandomState(0x1C85A748, 3_204_375), game.OriginalRandom.Capture());
         // Startwert + 4 Züge: Startpfad (3) und Faktor; jeder Wurf an 0x554FD–0x55557 verschöbe den Zustand.
         Assert.Equal(0x1C85A748u, RandAfter(4));
@@ -64,7 +64,7 @@ public sealed class LadenDeutschlandWuerfeTests
     {
         var game = Import("FILE84.HOK");
         Assert.Equal(2, game.Managers.Count);
-        Assert.Null(game.NationalCoach);
+        Assert.Null(game.National.NationalCoach);
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
         var original = OriginalDraws("verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz", 750, 897);
         Assert.Equal(148, original.Count);

@@ -194,11 +194,11 @@ public class PowerPlayCountersTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        var coach = game.NationalCoach!;
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
         Assert.Equal(NationalTeams.Germany, coach.Nation);
         FillFormation(coach);
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         var germany = game.Clubs[NationalTeams.Germany];
 
         var (d, a, _) = MatchEngine.LineupTeamValues(coach.Formation);
@@ -212,7 +212,7 @@ public class PowerPlayCountersTests
         foreach (var p in coach.Formation.Players)
             p.Form += 5;
         Assert.Equal(before, StrengthTable.Compute(game, [germany], StrengthView.Gesamt).Single()); // A009: erst nach der Rechnung
-        game.OnNationalLineupLeft();
+        game.National.OnNationalLineupLeft();
         var after = StrengthTable.Compute(game, [germany], StrengthView.Gesamt).Single();
         Assert.True(after.Form > before.Form);
     }
@@ -223,10 +223,10 @@ public class PowerPlayCountersTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        game.AutoNominate();
-        Assert.Equal(0, game.NationalCoach!.Formation.Count);
+        game.National.AutoNominate();
+        Assert.Equal(0, game.National.NationalCoach!.Formation.Count);
         var germany = new Club { Index = NationalTeams.Germany, Name = "Deutschland", Strength = 60 };
-        var (cd, td, _, _) = game.NationalRatings(NationalTeams.Germany);
+        var (cd, td, _, _) = game.National.NationalRatings(NationalTeams.Germany);
         var row = StrengthTable.Compute(game, [germany], StrengthView.Abwehr).Single();
         Assert.Equal((cd, td), (row.Condition, row.Technique));
     }

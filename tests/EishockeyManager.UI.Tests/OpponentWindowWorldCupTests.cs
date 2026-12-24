@@ -112,9 +112,9 @@ public class OpponentWindowWorldCupTests
     {
         var game = Synthetic();
         const int nation = NationalTeams.Germany + 1, third = NationalTeams.Germany + 2;
-        game.EnterNationalResult(nation, third, 8, 3, NationalMatchKind.WorldCupGroup);
-        game.EnterNationalResult(NationalTeams.Germany, nation, 2, 5, NationalMatchKind.WorldCupGroup);
-        game.EnterNationalResult(nation, NationalTeams.Germany, 4, 3, NationalMatchKind.Friendly);
+        game.National.EnterNationalResult(nation, third, 8, 3, NationalMatchKind.WorldCupGroup);
+        game.National.EnterNationalResult(NationalTeams.Germany, nation, 2, 5, NationalMatchKind.WorldCupGroup);
+        game.National.EnterNationalResult(nation, NationalTeams.Germany, 4, 3, NationalMatchKind.Friendly);
         var text = TeamInfoWindow.Lines(game, nation).Select(l => l.Text).ToList();
         Assert.Contains("4:0 Punkte", text);
         Assert.Contains(" " + "2 Spiele in Folge gewonnen", text);
@@ -132,9 +132,9 @@ public class OpponentWindowWorldCupTests
     {
         var game = Synthetic();
         const int nation = NationalTeams.Germany + 1, other = NationalTeams.Germany + 2;
-        game.EnterNationalResult(nation, other, 5, 0, NationalMatchKind.WorldCupGroup);
+        game.National.EnterNationalResult(nation, other, 5, 0, NationalMatchKind.WorldCupGroup);
         Assert.StartsWith(" 5: 0", TeamInfoWindow.RecordValue(game, nation, 0));
-        game.EnterNationalResult(other, nation, 6, 1, NationalMatchKind.WorldCupGroup); // A-Niederlage „ 1: 6“
+        game.National.EnterNationalResult(other, nation, 6, 1, NationalMatchKind.WorldCupGroup); // A-Niederlage „ 1: 6“
         Assert.StartsWith(" 1: 6", TeamInfoWindow.RecordValue(game, nation, 1));
         Assert.Equal(" 1 (" + game.Clubs[other].Name + ")", TeamInfoWindow.RecordValue(game, nation, 2)); // Erzielte Tore: Auswärtsrekord (unteres Byte 1 > 0)
     }

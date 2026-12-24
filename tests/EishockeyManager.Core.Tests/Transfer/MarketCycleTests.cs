@@ -242,7 +242,7 @@ public class MarketCycleTests
             var club = game.Clubs[nation];
             var p = new Player { Name = "X", Role = PlayerRole.Forward };
             TransferPoolRules.RollMarketStrengths(p, club, new Lowest(), game);
-            var (_, _, ca, ta) = game.NationalRatings(nation);
+            var (_, _, ca, ta) = game.National.NationalRatings(nation);
             // random(10 · t, 14) − 10 = 0 bei t = 1; Technik mit random(0, 4) = 0 zusätzlich random(12, 20) = 12.
             Assert.Equal(Math.Clamp(ca, 10, 99), p.Condition);
             Assert.Equal(Math.Clamp(ta + 12, 10, 99), p.Technique);

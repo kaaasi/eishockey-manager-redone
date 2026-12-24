@@ -123,7 +123,7 @@ internal static class Verlauf
             using var log = Draws.Record();
 
             var dayRun = Count("EM_VERLAUF_OHNE_TAG") == 0;
-            if (dayRun && game.WorldOnly && game.WorldCupSquadTooSmall)
+            if (dayRun && game.National.WorldOnly && game.National.WorldCupSquadTooSmall)
             {
                 if (Count("EM_VERLAUF_OHNE_AUTO") == 0)
                     AutoSquad(d);
@@ -188,7 +188,7 @@ internal static class Verlauf
         var auto = NationalSquadScreen.ButtonRect(1);
         d.Click(auto.X + 5, auto.Y + 5);
         d.Press(Key.Escape);
-        if (d.Host.Current is not MainMenuScreen || d.Host.View.Game.WorldCupSquadTooSmall)
+        if (d.Host.Current is not MainMenuScreen || d.Host.View.Game.National.WorldCupSquadTooSmall)
             throw new InvalidOperationException("WM-Kader nach „auto“ nicht besetzt.");
     }
 

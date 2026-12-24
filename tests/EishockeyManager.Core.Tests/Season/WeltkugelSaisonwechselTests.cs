@@ -120,19 +120,19 @@ public sealed class WeltkugelSaisonwechselTests
     public void Herausnehmen_ImportierterKader_VereinKommtZurueck(bool auto)
     {
         var game = Import(Folder + "TAG06.HOK");
-        var members = game.NationalCoach!.Squad.ToList();
+        var members = game.National.NationalCoach!.Squad.ToList();
         Assert.Equal(29, members.Count);
         Assert.All(members, m => Assert.NotEqual(NationalTeams.Germany, m.Club));
         Assert.All(members, m => Assert.Equal(NationalTeams.Germany, game.Transfers.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
 
         if (auto)
-            game.AutoNominate();
+            game.National.AutoNominate();
         else
             foreach (var member in members)
-                Assert.Equal(NominationResult.Removed, game.ToggleNomination(member.Player));
+                Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(member.Player));
 
         Assert.All(members, m => Assert.Equal(m.Club, game.Transfers.TransferMarket.Pool.Single(s => s.Player == m.Source).Club));
-        Assert.All(game.NationalCoach.Squad, m => Assert.NotEqual(NationalTeams.Germany, m.Club));
+        Assert.All(game.National.NationalCoach.Squad, m => Assert.NotEqual(NationalTeams.Germany, m.Club));
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ public sealed class WeltkugelSaisonwechselTests
         for (var change = 0; change < 4; change++)
         {
             game.Continue(); // Ernennung
-            game.AutoNominate(); // ohne Kader weist „Tag weiter“ ab
+            game.National.AutoNominate(); // ohne Kader weist „Tag weiter“ ab
             PlayToNextSeason(game);
             Assert.Equal(!original, before.SequenceEqual(Eternal(game)));
         }
@@ -195,12 +195,12 @@ public sealed class WeltkugelSaisonwechselTests
             if (change > 0)
             {
                 game.Continue(); // Ernennung
-                game.AutoNominate(); // ohne Kader weist „Tag weiter“ ab
+                game.National.AutoNominate(); // ohne Kader weist „Tag weiter“ ab
             }
             if (change > 0 && active)
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             using var log = Draws.Record();
             PlayToNextSeason(game);
 

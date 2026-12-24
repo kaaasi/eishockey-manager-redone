@@ -17,8 +17,8 @@ public class WeltkugelStartwerteStromTests
     {
         var worldOnly = GameModeTests.Create(seed, flag: false, globe: true, 1);
         var full = GameModeTests.Create(seed, flag: true, globe: true, 1);
-        Assert.True(worldOnly.WorldOnly);
-        Assert.False(full.WorldOnly);
+        Assert.True(worldOnly.National.WorldOnly);
+        Assert.False(full.National.WorldOnly);
         var a = worldOnly.Clubs[worldOnly.Managers[0].ClubIndex].Players.Select(p => (p.Condition, p.Technique, p.Form)).ToList();
         var b = full.Clubs[full.Managers[0].ClubIndex].Players.Select(p => (p.Condition, p.Technique, p.Form)).ToList();
         Assert.NotEmpty(a);

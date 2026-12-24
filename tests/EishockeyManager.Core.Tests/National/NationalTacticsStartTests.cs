@@ -65,7 +65,7 @@ public class NationalTacticsStartTests
     {
         var game = GameModeTests.Create(7, false, true, 2);
         game.Continue();
-        Assert.NotNull(game.NationalCoach);
+        Assert.NotNull(game.National.NationalCoach);
         return game;
     }
 
@@ -79,8 +79,8 @@ public class NationalTacticsStartTests
     public void Mode1_BeforeFirstMatch_AutoShowsZero()
     {
         var game = Mode1();
-        var coach = game.NationalCoach ?? throw new InvalidOperationException("Modus 1 ohne Bundestrainer");
-        game.AutoNominate();
+        var coach = game.National.NationalCoach ?? throw new InvalidOperationException("Modus 1 ohne Bundestrainer");
+        game.National.AutoNominate();
         Assert.Equal(TacticMode.Auto, coach.Tactics.EffortMode);
         Assert.Equal(TacticMode.Auto, coach.Tactics.AttackMode);
         AssertZero(coach.Tactics);
@@ -90,7 +90,7 @@ public class NationalTacticsStartTests
     [Fact]
     public void Mode1_OwnValues_StartAtZero()
     {
-        var tactics = Mode1().NationalCoach!.Tactics;
+        var tactics = Mode1().National.NationalCoach!.Tactics;
         tactics.EffortMode = TacticMode.Semi;
         tactics.AttackMode = TacticMode.Semi;
         for (var b = 0; b < Tactics.Blocks; b++)
@@ -109,13 +109,13 @@ public class NationalTacticsStartTests
         // Ob ein Manager Bundestrainer wird, hängt an der Stärke der Managerkader und am Zufallsverbrauch (zuletzt
         // Listenwechsel 0x494EF): erster Seed ab 3 mit Ernennung, Kader in Bestbesetzung.
         GameState game = null!;
-        for (var seed = 3; seed < 40 && game?.NationalCoach is null; seed++)
+        for (var seed = 3; seed < 40 && game?.National.NationalCoach is null; seed++)
         {
             game = GameModeTests.Create(seed, true, true, 8, 2);
             ManagedSquads.PlayAtTopStrength(game);
             NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
         }
-        var coach = game.NationalCoach ?? throw new InvalidOperationException("kein Bundestrainer");
+        var coach = game.National.NationalCoach ?? throw new InvalidOperationException("kein Bundestrainer");
         AssertZero(coach.Tactics);
     }
 
@@ -153,9 +153,9 @@ public class NationalTacticsStartTests
     public void Mode1_AfterFirstWorldCupMatch_AutoShowsLastMatchLine()
     {
         var game = Mode1();
-        game.AutoNominate();
+        game.National.AutoNominate();
         PlayToFirstGermanWorldCupMatch(game);
-        AssertAutoLine(game.NationalCoach!.Tactics);
+        AssertAutoLine(game.National.NationalCoach!.Tactics);
     }
 
     /// <summary>
@@ -168,9 +168,9 @@ public class NationalTacticsStartTests
     public void Friendly_WritesAutoLine()
     {
         var game = Mode1();
-        game.AutoNominate();
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(53, home: false));
-        AssertAutoLine(game.NationalCoach!.Tactics);
+        game.National.AutoNominate();
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(53, home: false));
+        AssertAutoLine(game.National.NationalCoach!.Tactics);
     }
 
     /// <summary>[ORIGINAL] Einsatz und Angriff getrennt: Bei „SEMI“ schreibt die Automatik nur den anderen Wert.</summary>
@@ -209,29 +209,29 @@ public class NationalTacticsStartTests
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000);
-                if (active && game.NationalCoach is { Squad.Count: 0 })
-                    game.AutoNominate();
+                if (active && game.National.NationalCoach is { Squad.Count: 0 })
+                    game.National.AutoNominate();
                 if (active && flag)
                     GameModeTests.ActiveSecondManager(game);
                 game.Continue();
             }
             if (game.Phase == SeasonPhase.GameOver)
                 break;
-            Assert.Same(game.NationalTactics, game.NationalCoach?.Tactics ?? game.NationalTactics);
+            Assert.Same(game.National.NationalTactics, game.National.NationalCoach?.Tactics ?? game.National.NationalTactics);
             if (globe)
-                AssertAutoLine(game.NationalTactics);
+                AssertAutoLine(game.National.NationalTactics);
             else
-                AssertZero(game.NationalTactics); // Modus 2: keine WM, keine Spielvorbereitung für Deutschland
-            var effort = ShownEffort(game.NationalTactics);
-            var attack = ShownAttack(game.NationalTactics);
-            var held = game.NationalTactics;
+                AssertZero(game.National.NationalTactics); // Modus 2: keine WM, keine Spielvorbereitung für Deutschland
+            var effort = ShownEffort(game.National.NationalTactics);
+            var attack = ShownAttack(game.National.NationalTactics);
+            var held = game.National.NationalTactics;
             if (change == 4)
                 break;
             game.StartNextSeason();
-            Assert.Same(held, game.NationalTactics);
-            Assert.Equal(effort, ShownEffort(game.NationalTactics));
-            Assert.Equal(attack, ShownAttack(game.NationalTactics));
-            if (game.NationalCoach is { } coach)
+            Assert.Same(held, game.National.NationalTactics);
+            Assert.Equal(effort, ShownEffort(game.National.NationalTactics));
+            Assert.Equal(attack, ShownAttack(game.National.NationalTactics));
+            if (game.National.NationalCoach is { } coach)
                 Assert.Same(held, coach.Tactics);
         }
     }
@@ -242,13 +242,13 @@ public class NationalTacticsStartTests
     public void SaveLoad_KeepsLastMatchLine_AndHolder()
     {
         var game = Mode1();
-        game.AutoNominate();
+        game.National.AutoNominate();
         PlayToFirstGermanWorldCupMatch(game);
-        var effort = ShownEffort(game.NationalTactics);
+        var effort = ShownEffort(game.National.NationalTactics);
         var loaded = SaveGame.Load(SaveGame.Save(game));
         Assert.True(loaded.Success, loaded.Error);
-        Assert.Equal(effort, ShownEffort(loaded.Game!.NationalCoach!.Tactics));
-        Assert.Same(loaded.Game.NationalCoach.Tactics, loaded.Game.NationalTactics);
+        Assert.Equal(effort, ShownEffort(loaded.Game!.National.NationalCoach!.Tactics));
+        Assert.Same(loaded.Game.National.NationalCoach.Tactics, loaded.Game.National.NationalTactics);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded.Game));
     }
 

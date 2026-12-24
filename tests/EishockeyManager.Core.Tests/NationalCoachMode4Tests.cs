@@ -44,15 +44,15 @@ public class NationalCoachMode4Tests
         PlayToClubSeasonEnd(game);
 
         Assert.Equal(1, ExpectedCoach(game)); // Vorbedingung: Verein 2 unter den ersten fünf, Verein 8 nicht
-        var coach = Assert.IsType<NationalCoach>(game.NationalCoach);
+        var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         Assert.Equal(1, coach.Manager);
         Assert.Equal(NationalTeams.Germany, coach.Nation);
         Assert.Empty(coach.Squad);
         // Etat aufs Nationalkonto, nicht aufs Vereinskonto (Datei 0x554A6)
-        Assert.Equal(NationalCoach.FirstBudget, game.NationalAccount);
-        Assert.Equal([new NationalBooking(game.Season, NationalBookingKind.Budget, NationalCoach.FirstBudget)], game.NationalBookings);
-        Assert.Equal(GameMode.Full, game.Mode);
-        Assert.False(game.WorldOnly);
+        Assert.Equal(NationalCoach.FirstBudget, game.National.NationalAccount);
+        Assert.Equal([new NationalBooking(game.Season, NationalBookingKind.Budget, NationalCoach.FirstBudget)], game.National.NationalBookings);
+        Assert.Equal(GameMode.Full, game.National.Mode);
+        Assert.False(game.National.WorldOnly);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class NationalCoachMode4Tests
         // Vorbedingung ausdrücklich – beide Managervereine (1 und 2) unter den ersten fünf.
         Assert.True(top.Contains(1) && top.Contains(2), $"Vorbedingung verletzt: erste fünf {string.Join(", ", top)}");
         var expected = top.IndexOf(1) < top.IndexOf(2) ? 1 : 0;
-        Assert.Equal(expected, game.NationalCoach?.Manager);
+        Assert.Equal(expected, game.National.NationalCoach?.Manager);
     }
 
     [Fact]
@@ -109,8 +109,8 @@ public class NationalCoachMode4Tests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.Null(ExpectedCoach(game));
-        Assert.Null(game.NationalCoach);
-        Assert.Empty(game.NationalBookings);
+        Assert.Null(game.National.NationalCoach);
+        Assert.Empty(game.National.NationalBookings);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class NationalCoachMode4Tests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(ExpectedCoach(game));
-        Assert.Null(game.NationalCoach);
+        Assert.Null(game.National.NationalCoach);
     }
 
     [Fact]
@@ -138,15 +138,15 @@ public class NationalCoachMode4Tests
         var game = GameModeTests.Create(2, true, true, 1); // U15-a/R-K5 (L13): Saat 3 → 2 (Tageszähler 0x3B7, anderer Zufallsverlauf): 2 → 22, Vorbedingung Verein 2 unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
-        Assert.NotNull(game.NationalCoach);
-        Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.NationalRatings(NationalTeams.Germany));
+        Assert.NotNull(game.National.NationalCoach);
+        Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.National.NationalRatings(NationalTeams.Germany));
 
         var without = GameModeTests.Create(3, true, true, 20);
 
         ManagedSquads.PlayAtDatabaseStrength(without); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(without);
-        Assert.Null(without.NationalCoach);
-        Assert.NotEqual(NationalTeamRatings.Of(NationalTeams.Germany), without.NationalRatings(NationalTeams.Germany));
+        Assert.Null(without.National.NationalCoach);
+        Assert.NotEqual(NationalTeamRatings.Of(NationalTeams.Germany), without.National.NationalRatings(NationalTeams.Germany));
     }
 
     /// <summary>
@@ -163,17 +163,17 @@ public class NationalCoachMode4Tests
         PlayToClubSeasonEnd(game);
         var day = game.CurrentDay;
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
-        Assert.False(game.NationalTurn);
-        Assert.False(game.NationalCoachMenu);
+        Assert.False(game.National.NationalTurn);
+        Assert.False(game.National.NationalCoachMenu);
 
         Assert.Equal(0, game.CurrentManager);
         game.Continue(); // M0 → M1
         Assert.Equal(1, game.CurrentManager);
-        Assert.False(game.NationalTurn);
+        Assert.False(game.National.NationalTurn);
         game.Continue(); // M1 bereit → Zug des Bundestrainers, Tag noch nicht gespielt
         Assert.Equal(day, game.CurrentDay);
-        Assert.True(game.NationalTurn);
-        Assert.True(game.NationalCoachMenu);
+        Assert.True(game.National.NationalTurn);
+        Assert.True(game.National.NationalCoachMenu);
         Assert.Equal(1, game.CurrentManager); // Manager 5 übernimmt den Namen des ernannten Managers (0x55475)
         // Infoleiste des Bundestrainers: WM-Gegner wie im Modus 1 (Video bundestrainer_00026 „SCHWEIZ“), nicht „Saisonende“.
         var next = Assert.NotNull(game.UpcomingMatch(NationalTeams.Germany));
@@ -183,8 +183,8 @@ public class NationalCoachMode4Tests
 
         game.Continue(); // Bundestrainer bereit → Tag spielen
         Assert.True(game.CurrentDay > day);
-        Assert.False(game.NationalTurn);
-        Assert.False(game.NationalCoachMenu);
+        Assert.False(game.National.NationalTurn);
+        Assert.False(game.National.NationalCoachMenu);
     }
 
     [Fact]
@@ -197,13 +197,13 @@ public class NationalCoachMode4Tests
         PlayToClubSeasonEnd(game);
         game.Continue();
         game.Continue();
-        Assert.True(game.NationalTurn);
+        Assert.True(game.National.NationalTurn);
         var clubMoney = game.Managers[1].Money;
-        game.AutoNominate();
-        Assert.Equal(29, game.NationalCoach!.Squad.Count);
-        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(52, home: true));
+        game.National.AutoNominate();
+        Assert.Equal(29, game.National.NationalCoach!.Squad.Count);
+        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(52, home: true));
         Assert.Equal(clubMoney, game.Managers[1].Money);
-        Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
+        Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Sum(b => b.Amount));
     }
 
     [Fact]
@@ -215,12 +215,12 @@ public class NationalCoachMode4Tests
         ManagedSquads.PlayAtTopStrength(game, 1);
         while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             game.Continue();
-        Assert.NotNull(game.NationalCoach);
+        Assert.NotNull(game.National.NationalCoach);
         game.StartNextSeason();
-        Assert.Null(game.NationalCoach);
-        Assert.False(game.NationalTurn);
+        Assert.Null(game.National.NationalCoach);
+        Assert.False(game.National.NationalTurn);
         PlayToClubSeasonEnd(game);
-        Assert.Equal(ExpectedCoach(game), game.NationalCoach?.Manager);
+        Assert.Equal(ExpectedCoach(game), game.National.NationalCoach?.Manager);
     }
 
     // ---- Mehrsaisonprobe Modus 4 (4 Saisonwechsel, passiv/aktiv) -------------------------------------------
@@ -249,23 +249,23 @@ public class NationalCoachMode4Tests
         var coached = 0;
         for (var change = 0; change <= 4; change++)
         {
-            var bookingsBefore = game.NationalBookings.Count;
+            var bookingsBefore = game.National.NationalBookings.Count;
             var nationalTurns = 0;
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                     m.Money = Math.Max(m.Money, 10_000_000); // keine Entlassung
-                if (game.NationalTurn)
+                if (game.National.NationalTurn)
                 {
                     nationalTurns++;
-                    Assert.Equal(game.NationalCoach!.Manager, game.CurrentManager);
+                    Assert.Equal(game.National.NationalCoach!.Manager, game.CurrentManager);
                     Assert.True(SeasonCalendar.Events(game.CurrentDay).HasFlag(DayEvents.WorldCup));
-                    if (active && game.NationalCoach.Squad.Count == 0)
+                    if (active && game.National.NationalCoach.Squad.Count == 0)
                     {
                         var money = game.Managers.Select(m => m.Money).ToList();
-                        game.AutoNominate();
-                        Assert.Equal(FriendlyResult.Played, game.PlayFriendly(53, home: false));
+                        game.National.AutoNominate();
+                        Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(53, home: false));
                         Assert.Equal(money, game.Managers.Select(m => m.Money));
                     }
                 }
@@ -273,15 +273,15 @@ public class NationalCoachMode4Tests
                     GameModeTests.ActiveSecondManager(game);
                 game.Continue();
                 if (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1 && game.Phase == SeasonPhase.ClubSeasonOver
-                    && game.NationalBookings.Count == bookingsBefore + 1)
+                    && game.National.NationalBookings.Count == bookingsBefore + 1)
                 {
                     // Ernennung am 13. April mit dem Etat aus der Vorsaison
-                    Assert.Equal(new NationalBooking(game.Season, NationalBookingKind.Budget, expectedBudget), game.NationalBookings[^1]);
+                    Assert.Equal(new NationalBooking(game.Season, NationalBookingKind.Budget, expectedBudget), game.National.NationalBookings[^1]);
                 }
             }
             Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
             var expectedCoach = ExpectedCoachAtSeasonEnd(game);
-            Assert.Equal(expectedCoach, game.NationalCoach?.Manager);
+            Assert.Equal(expectedCoach, game.National.NationalCoach?.Manager);
             if (expectedCoach is not null)
             {
                 coached++;
@@ -289,21 +289,21 @@ public class NationalCoachMode4Tests
             }
             else
                 Assert.Equal(0, nationalTurns);
-            Assert.Equal(game.NationalAccount, game.NationalBookings.Sum(b => b.Amount));
+            Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Sum(b => b.Amount));
             expectedBudget = NationalCoach.BudgetFor(game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
             if (change < 4)
             {
                 game.StartNextSeason();
-                Assert.Null(game.NationalCoach);
-                Assert.False(game.NationalTurn);
+                Assert.Null(game.National.NationalCoach);
+                Assert.False(game.National.NationalTurn);
             }
         }
         Assert.Equal(5, game.History.Count);
         Assert.True(coached > 0, "Probe ohne Bundestrainer – Vorbedingung verfehlt");
         if (active)
-            Assert.Contains(game.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
+            Assert.Contains(game.National.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
         else
-            Assert.DoesNotContain(game.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
+            Assert.DoesNotContain(game.National.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
     }
 
     /// <summary>Wie <see cref="ExpectedCoach"/>, aber aus der Abschlusstabelle der gerade beendeten Saison.</summary>
@@ -328,19 +328,19 @@ public class NationalCoachMode4Tests
         PlayToClubSeasonEnd(game);
         game.Continue();
         game.Continue();
-        Assert.True(game.NationalTurn);
+        Assert.True(game.National.NationalTurn);
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes).Game!;
-        Assert.True(loaded.NationalTurn);
-        Assert.True(loaded.NationalCoachMenu);
+        Assert.True(loaded.National.NationalTurn);
+        Assert.True(loaded.National.NationalCoachMenu);
         Assert.Equal(1, loaded.CurrentManager);
-        Assert.Equal(game.NationalBookings, loaded.NationalBookings);
+        Assert.Equal(game.National.NationalBookings, loaded.National.NationalBookings);
         Assert.Equal(bytes, SaveGame.Save(loaded));
 
         // Beide spielen denselben Tag gleich weiter.
         game.Continue();
         loaded.Continue();
-        Assert.False(loaded.NationalTurn);
+        Assert.False(loaded.National.NationalTurn);
         Assert.Equal(game.CurrentDay, loaded.CurrentDay);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded));
     }

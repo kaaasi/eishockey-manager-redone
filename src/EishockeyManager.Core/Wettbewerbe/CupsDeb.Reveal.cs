@@ -51,7 +51,7 @@ public sealed partial class CompetitionModule
     /// Zeigt das Original die Auslosung des DEB-Pokals an? [ORIGINAL] Nicht im Modus „nur Weltkugel“ und nicht mit
     /// ausgeschaltetem Anzeigeschalter DEB-Pokal (Datei 0x33BAB–0x33BB8).
     /// </summary>
-    public bool DebCupDrawShown => DebCup is not null && !_game.WorldOnly && _game.Options.ShowDebCup;
+    public bool DebCupDrawShown => DebCup is not null && !_game.National.WorldOnly && _game.Options.ShowDebCup;
 
     /// <summary>
     /// Ereignis „Aber klar“ im Fragefenster der DEB-Pokal-Auslosung: zieht die Aufdeckreihenfolge der

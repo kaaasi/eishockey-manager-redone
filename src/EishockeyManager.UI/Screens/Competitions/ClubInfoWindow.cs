@@ -165,7 +165,7 @@ public sealed class ClubInfoWindow
     /// </summary>
     public static IReadOnlyList<int> Form(GameState game, int club)
     {
-        var form = new int[GameState.NationalFormLength];
+        var form = new int[NationalModule.NationalFormLength];
         var last = game.Cups.Results.Where(r => r.Involves(club)).TakeLast(form.Length).ToList();
         for (var i = 0; i < last.Count; i++)
         {
@@ -182,7 +182,7 @@ public sealed class ClubInfoWindow
     /// </summary>
     public static int? HeadToHeadSlot(GameState game, int club)
     {
-        if (game.NationalCoachMenu || game.ActiveManager.ClubIndex == club)
+        if (game.National.NationalCoachMenu || game.ActiveManager.ClubIndex == club)
             return null;
         return game.CurrentManager;
     }
@@ -200,7 +200,7 @@ public sealed class ClubInfoWindow
             for (var i = 0; i < MeetingHistory.Slots; i++)
             {
                 var v = list[2 * i + 1 - side];
-                if (v == GameState.HeadToHeadEmpty)
+                if (v == NationalModule.HeadToHeadEmpty)
                     continue;
                 if (i != 0)
                     text += ",";
@@ -285,7 +285,7 @@ public sealed class ClubInfoWindow
         {
             Add("Historische Ergebnisse gegen " + game.Clubs[game.ActiveManager.ClubIndex].Name, labelX);
             y += TeamInfoWindow.LineStep;
-            Add(HeadToHeadText(game.HeadToHead(slot, club)), labelX);
+            Add(HeadToHeadText(game.National.HeadToHead(slot, club)), labelX);
             y += 8;
         }
 

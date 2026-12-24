@@ -115,7 +115,7 @@ public class SaisonwechselProbenTests
     public void WorldOnly_TwentySeasonChanges_OnlyOberligaExchange_NoForcedRelegation(bool active)
     {
         var game = GameModeTests.Create(7, false, true, 5);
-        Assert.Equal(GameMode.WorldOnly, game.Mode);
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
         var manager = game.Managers[0];
         var account = new ClubAccountProbe(game, manager);
         var leagues = game.Clubs.Select(c => c.League).ToList();
@@ -124,10 +124,10 @@ public class SaisonwechselProbenTests
             if (active)
             {
                 game.Continue();
-                game.AutoNominate();
+                game.National.AutoNominate();
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
-                        game.PlayFriendly(opponent, home: opponent % 2 == 0);
+                        game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             }
             for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {

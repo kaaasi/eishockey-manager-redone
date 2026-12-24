@@ -121,10 +121,10 @@ public class MeetingHistoryTests
         var other = own == 3 ? 4 : 3;
 
         game.Cups.RecordMeeting(own, other, 3, 1);
-        game.EnterNationalResult(NationalTeams.Germany, NationalTeams.Germany + 1, 2, 0, NationalMatchKind.Friendly);
+        game.National.EnterNationalResult(NationalTeams.Germany, NationalTeams.Germany + 1, 2, 0, NationalMatchKind.Friendly);
 
-        Assert.Equal(game.Cups.MeetingTable(0).Skip(other * 10).Take(10), game.HeadToHead(0, other));
-        Assert.Equal(0x13, game.HeadToHead(0, other)[0]);
+        Assert.Equal(game.Cups.MeetingTable(0).Skip(other * 10).Take(10), game.National.HeadToHead(0, other));
+        Assert.Equal(0x13, game.National.HeadToHead(0, other)[0]);
         Assert.Equal(["H 3:1"], game.Cups.MeetingEntries(other));
         Assert.Equal(0x02, game.Cups.MeetingTable(0)[(NationalTeams.Germany + 1) * 10]);
     }
@@ -146,10 +146,10 @@ public class MeetingHistoryTests
         var opponent = home ? result.Away : result.Home;
         var (own, against) = home ? (result.HomeGoals, result.AwayGoals) : (result.AwayGoals, result.HomeGoals);
         Assert.Equal([$"{(home ? "H" : "A")} {own}:{against}"], game.Cups.MeetingEntries(opponent));
-        Assert.Contains(own + (against << 4), game.HeadToHead(0, opponent));
+        Assert.Contains(own + (against << 4), game.National.HeadToHead(0, opponent));
     }
 
-    /// <summary>Belegte Plätze gegen Vereine (ohne Länder, die über <see cref="GameState.EnterNationalResult"/> kommen).</summary>
+    /// <summary>Belegte Plätze gegen Vereine (ohne Länder, die über <see cref="NationalModule.EnterNationalResult"/> kommen).</summary>
     private static int ClubEntries(GameState game, Manager manager) =>
         game.Cups.MeetingTable(manager).Take(MeetingHistory.FirstNation * MeetingHistory.Slots * 2).Count(v => v != MeetingHistory.Empty);
 

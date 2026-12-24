@@ -69,13 +69,13 @@ public class GameOptionsTests
     public void Switches_DoNotChangeGameMode()
     {
         var game = NewTestGame();
-        var mode = game.Mode;
+        var mode = game.National.Mode;
         game.Options.ShowDebCup = false;
         game.Options.ShowEuropeanCup = true;
         game.Options.ShowWorldCup = true;
         game.Options.NextLiveMode();
         game.Options.NextLiveMode();
-        Assert.Equal(mode, game.Mode);
+        Assert.Equal(mode, game.National.Mode);
         Assert.Equal(GameOptions.PermanentRinkLiveMode, game.Options.LiveMode);
     }
 

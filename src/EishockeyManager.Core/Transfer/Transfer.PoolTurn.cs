@@ -45,7 +45,7 @@ public sealed partial class TransferMarket
             }
             // [ORIGINAL] 0x274A7 liegt in der Managerschleife von 0x26F20, die im Modus „nur Weltkugel“ nicht läuft
             // (FILE20 → FILE21: Alter aller Poolplätze unverändert); umbenannt wird trotzdem (0x56467/0x56470).
-            if (game.WorldOnly)
+            if (game.National.WorldOnly)
                 continue;
             slot.Player.Age++;
         }
@@ -88,7 +88,7 @@ public sealed partial class TransferMarket
     /// </summary>
     internal void AgeLostPlayers(GameState game)
     {
-        if (game.WorldOnly)
+        if (game.National.WorldOnly)
             return;
         foreach (var slot in _pool)
             if (slot.Owner == PoolOwner.Taken && IsLost(game, slot.Player))
@@ -108,7 +108,7 @@ public sealed partial class TransferMarket
     /// <summary>Spieler eines vergebenen Platzes ist nirgends mehr im Spiel (Vertragsende im Managerkader).</summary>
     private bool IsLost(GameState game, Player player) =>
         !game.Clubs.Any(c => c.Players.Contains(player)) && !_freeAgents.Any(l => ReferenceEquals(l.Player, player))
-        && !game.Transfers.RetiredPlayers.Contains(player) && game.NationalCoach?.Contains(player) != true
+        && !game.Transfers.RetiredPlayers.Contains(player) && game.National.NationalCoach?.Contains(player) != true
         && !_listings.Any(l => ReferenceEquals(l.Player, player));
 
     /// <summary>
@@ -249,7 +249,7 @@ public sealed partial class TransferMarket
     /// 0x55494).
     /// </summary>
     private static bool HasManagerField(GameState game, Club club) =>
-        IsManaged(game, club) || game.NationalCoach?.Nation == club.Index;
+        IsManaged(game, club) || game.National.NationalCoach?.Nation == club.Index;
 
     /// <summary>Höchstzahl der Durchgänge eines Listenwechsels (<see cref="ChangeList"/>).</summary>
     private const int MaxListChangeRounds = 1000;
