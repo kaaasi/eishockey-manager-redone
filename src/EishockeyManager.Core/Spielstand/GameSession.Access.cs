@@ -65,6 +65,9 @@ public readonly struct GameActions
     /// <summary>Aktionen an Aufstellung, Taktik, Training und Verträgen.</summary>
     public SquadActions Squads => new(Session);
 
+    /// <summary>Aktionen an Geld, Posteingang, Jugend, Stadion und Werbung.</summary>
+    public FinanceActions Finances => new(Session);
+
     /// <summary>Aktionen am Nationalteam des Bundestrainers.</summary>
     public NationalActions National => new(Session);
 

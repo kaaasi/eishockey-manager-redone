@@ -57,9 +57,8 @@ public sealed class InboxScreen : Screen
             bool? yes = input.Clicked(YesButton(i)) ? true : input.Clicked(NoButton(i)) ? false : null;
             if (yes is not { } answer)
                 continue;
-            var (pageIndex, slot) = (_page, i);
-            // Die Nachricht in der Aktion neu auflösen (nach einem Rücksprung ist der Spielstand ein neues Objekt).
-            actions.Do(game => game.Finances.Answer(game.ActiveManager, PageOf(game, pageIndex)[slot], yes: answer));
+            // Die Seiten zählen von der neuesten Nachricht, der Posteingang von der ältesten.
+            actions.Finances.AnswerMessage(shown.Finances.Inbox(shown.ActiveManager).Count - 1 - (_page * PerPage + i), answer);
         }
         if (!Window.Contains(input.MouseX, input.MouseY))
             Host.Show(_back);
