@@ -110,6 +110,7 @@ public class GameModuleTests
     {
         ["Statistik"] = "StatisticsModule",
         ["Spiel"] = "MatchModule",
+        ["Kader"] = "SquadModule",
     };
 
     private static GameState Create()

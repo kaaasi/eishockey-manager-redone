@@ -153,7 +153,7 @@ public sealed partial class GameState
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
         StartStadiumStatisticsSeason(); // (0x55A86)
-        // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, GameState.EndSquadSeason).
+        // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, SquadModule.EndSquadSeason).
         CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
         Matches.ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)
         Statistics.ResetLeaguePenalties(); // Strafminuten der Fair-Play-Tabelle (StatisticsClub.cs, 0x5647A)

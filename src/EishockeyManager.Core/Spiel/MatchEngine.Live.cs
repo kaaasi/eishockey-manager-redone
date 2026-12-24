@@ -446,7 +446,7 @@ public static partial class MatchEngine
             Attack = attack,
             ClubForm = loaded.DayForm,
             // A553: [ORIGINAL] Vereine beginnen mit den Feldern 0x26/0x2C aus dem Vorspiel bzw. vom Verlassen des Taktikbildschirms
-            // (GameState.OnTacticsLeft); 0x8365 überschreibt 0x26 nur ohne Manager oder bei „AUTOM.“, 0x2C nie (PrepareMatch).
+            // (SquadModule.OnTacticsLeft); 0x8365 überschreibt 0x26 nur ohne Manager oder bei „AUTOM.“, 0x2C nie (PrepareMatch).
             Effort = IsNation(club) ? club.Tactics.EffectiveEffort(0, 0, value, opponentValue) : club.Tactics.MatchEffort,
             AttackLevel = IsNation(club) ? club.Tactics.EffectiveAttack(0, 0, value, opponentValue) : club.Tactics.MatchAttack,
             Energy = PreparedEnergy,
