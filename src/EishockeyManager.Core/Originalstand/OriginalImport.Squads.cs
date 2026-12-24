@@ -3,7 +3,7 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-/// <summary>Import eines Original-Spielstands: Managersatz und Kaderplätze.</summary>
+/// <summary>Import eines Original-Spielstands: Kaderplätze und Spieler der Poolsätze.</summary>
 public sealed partial class GameState
 {
     /// <summary>

@@ -207,14 +207,20 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>Saisonwechsel: Gegentore der Torhüter in den Poolsätzen löschen (siehe Klasse).</summary>
+    /// <summary>
+    /// [ORIGINAL] Saisonwechsel: Poolsatz +0x1B der Torhüter in Managerkadern (Gegentore aus der Rangliste) wird im letzten Managerzug 0
+    /// (Datei 0x276D1; Beleg FILE84 → TAG01, Verlauf Tag 1), also nicht im Modus „nur Weltkugel“.
+    /// </summary>
     internal void ClearGoalsAgainstResidue()
     {
         for (var i = 1; i < TransferPoolRules.Size && !National.WorldOnly; i++)
             _poolResidue[i, 0x1B] = 0;
     }
 
-    /// <summary>Poolplatz <paramref name="index"/> hat einen neuen Namen: kein Rest hinter dem Nullbyte.</summary>
+    /// <summary>
+    /// Poolplatz <paramref name="index"/> hat einen neuen Namen: [ORIGINAL] 0x5ACA0 schreibt 0x14 Byte (Datei 0x5AED6–0x5AEFC), hinter dem
+    /// Nullbyte bleibt kein Rest des früheren Namens (Beleg FILE84 → TAG01, Verlauf Tag 1).
+    /// </summary>
     internal void ClearPoolNameResidue(int index)
     {
         if (index < TransferPoolRules.Size)

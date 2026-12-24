@@ -3,7 +3,7 @@ using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
-/// <summary>Nachrichtenspeicher 0xD294 aus dem importierten Stand (<c>GameState.MessageResidue.cs</c>).</summary>
+/// <summary>Nachrichtenspeicher 0xD294 aus dem importierten Stand (<c>MessageResidue.cs</c>).</summary>
 public sealed class HokNachrichtenspeicherTests
 {
     private const int Seed = 4711;

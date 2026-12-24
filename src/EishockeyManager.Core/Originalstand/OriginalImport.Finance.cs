@@ -209,7 +209,7 @@ public sealed partial class GameState
         // Restwochen +0x128 + Projekt 0–10 (FILE43: 8, FILE44A: 1); Projekt im Bau, wenn das Ziel ≠ 0 ist (Datei 0x3DF1F–0x3DF81).
         for (var p = 0; p < Stadium.ProjectCount; p++)
             stadium.ImportConstruction(p, p < Stadium.FeatureCount ? record[0x117 + 2 * p] : 0, record[0x128 + p]);
-        // Bank und Managerdarlehen: ApplyLoans (OriginalImport.Finance.cs).
+        // Bank und Managerdarlehen: ApplyLoans.
         finance.SponsorRating = BinaryPrimitives.ReadInt16LittleEndian(record[0x173..]);
         // [ORIGINAL] Zuschauerstatistik (Fortschreibung Datei 0x54664–0x54760, Felder als DGROUP bei Manager 0): Heimspiele
         // 0x9748 (+0xED), Kurve 0x9759 + n (+0xFE, Zuschauer / 1000, 22 Plätze), Summe 0x97DE (+0x183), Rekord 0x97E2 (+0x187) mit

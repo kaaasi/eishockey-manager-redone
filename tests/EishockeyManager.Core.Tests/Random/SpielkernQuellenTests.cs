@@ -19,11 +19,12 @@ public class SpielkernQuellenTests
         var root = RepositoryRoot();
         var core = Path.Combine(root, "src", "EishockeyManager.Core");
         var files = Directory.EnumerateFiles(Path.Combine(core, "Spiel"), "MatchEngine*.cs")
-            .Concat(new[] { "Spiel/LiveClock.cs", "Saison/NewGame.cs", "Originalstand/OriginalImport.cs", "Originalstand/OriginalImport.Squads.cs" }.Select(f => Path.Combine(core, f)))
+            .Concat(new[] { "Spiel/LiveClock.cs", "Saison/NewGame.cs" }.Select(f => Path.Combine(core, f)))
+            .Concat(Directory.EnumerateFiles(Path.Combine(core, "Originalstand"), "OriginalImport*.cs"))
             .Concat(new[] { "LiveMatchScreen.cs", "LiveReporter.cs" }.Select(f =>
                 Path.Combine(root, "src", "EishockeyManager.UI", "Screens", "Live", f)))
             .ToList();
-        Assert.True(files.Count > 6, "MatchEngine*.cs nicht gefunden");
+        Assert.True(files.Count > 40, "MatchEngine*.cs oder OriginalImport*.cs nicht gefunden");
         var offenders = files
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: Path.GetFileName(f), Line: i + 1, Text: line.Trim())))
             .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal) && Forbidden.IsMatch(l.Text))

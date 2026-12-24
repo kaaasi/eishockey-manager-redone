@@ -82,8 +82,12 @@ public sealed partial class GameState
         set => _friendlyRow = value;
     }
 
-    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe Klasse).</summary>
+    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe oben).</summary>
     internal void ClearFriendlyRow() => _friendlyRow = null;
+
+    // Gegner der Vereinsrekorde ohne Wert (AB7B +0xF94, OriginalImport.Records.cs) am Saisonwechsel: [ORIGINAL] eine Satznummer, die der
+    // Satztausch 0x36169 wie jeden Vereinsindex mitführt (über 0x36146). Beleg FILE84 → TAG01 (Verlauf Tag 1): alle Füllbytes 4 stehen
+    // danach auf 3, dem neuen Satz desselben Vereins.
 
     /// <summary>Verein je Satznummer vor dem Saisonwechsel; null ohne Import (dann gibt es keine Füllbytes).</summary>
     internal int[]? RecordFillClubs()

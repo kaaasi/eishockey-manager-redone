@@ -224,7 +224,7 @@ public sealed partial class GameState
         WriteInterpretedFields(w, slotOf); // (unten)
         WritePoolResidue(w.Block("far:8253")); // (SquadResidue.cs)
         WriteSquadResidue(w.Block("5DC3")); // (SquadResidue.cs)
-        WriteAutoLineupResidue(w.Block("0375")); // (ManagerResidue.cs)
+        WriteAutoLineupResidue(w.Block("0375")); // (SquadResidue.cs)
         WriteLineResidue(w.Block("5DC3")); // (SquadResidue.cs)
     }
 
@@ -295,7 +295,7 @@ public sealed partial class GameState
         w.Block("D0E4").AsSpan().Fill(1);
         new byte[] { 7, 6, 5, 4, 3, 2 }.CopyTo(w.Block("022D"), 0);
         new byte[] { 0xB0, 0xFF, 0xCE, 0xFF, 0x9C, 0xFF, 0xC4, 0xFF, 0x50, 0x00, 0x32, 0x00, 0x46, 0x00, 0x3C, 0x00 }.CopyTo(w.Block("0246"), 0);
-        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; ManagerResidue.cs).
+        // [ORIGINAL] Highscore-Schlüssel DGROUP 0x256 (Datei 0x28A2C ff.; 0 = keine Bestenliste; Highscore.cs).
         OriginalExport.Write16(w.Block("0256"), 0, ExportHighscoreKey);
         // [ORIGINAL] Konjunkturfaktor DGROUP 0x2C0 (an allen Ständen 110); Preisindex 0x2BC unten (Training).
         OriginalExport.Write32(w.Block("02C0"), 0, 110);
@@ -310,7 +310,7 @@ public sealed partial class GameState
         w.Block("A70D")[0] = w.Block("A70E")[0];
     }
 
-    // Export der in em.exe gedeuteten Restfelder (Gegenstück OriginalImport.ManagerAreas.cs).
+    // Export der in em.exe gedeuteten Restfelder (Gegenstück ApplyInterpretedFields).
 
     private void WriteInterpretedFields(OriginalSaveWriter w, int[] slotOf)
     {
@@ -337,7 +337,7 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Umkehrung des Managerbereich-Imports (<c>OriginalImport.ManagerAreas.cs</c> ff.): Börse, Aktienbesitz, Werbung, Trainingsplan, Taktik und
+    /// Umkehrung des Managerbereich-Imports (<c>ApplyOriginalRest</c>): Börse, Aktienbesitz, Werbung, Trainingsplan, Taktik und
     /// „automatisch aufstellen“, Serien, Rekorde, Kopf-an-Kopf-Liste. Fundstellen wie dort.
     /// </summary>
     private void WriteOriginalRest(OriginalSaveWriter w, int[] slotOf)

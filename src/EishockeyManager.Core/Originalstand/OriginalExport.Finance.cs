@@ -87,11 +87,16 @@ public sealed partial class GameState
         _ => 10,
     };
 
+    /// <summary>
+    /// Nachrichten 0xD294 + 0x71 · k (24 Sätze): +0 Bits 0–2 Manager, Bit 3 ohne Spieler, oberes Halbbyte Restlaufzeit; +1 Schlüssel
+    /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Datum und Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
+    /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
+    /// </summary>
     private void WriteMessages(OriginalSaveWriter w)
     {
         var block = w.Block("D294");
         var pool = w.Block("far:8253");
-        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
+        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (MessageResidue.cs)
         {
             residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
             for (var slot = 0; slot < FinanceModule.MessageCapacity; slot++)
@@ -103,7 +108,7 @@ public sealed partial class GameState
             return;
         }
         var indexOf = PoolIndices();
-        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (GameState.MessageResidue.cs)
+        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (MessageResidue.cs)
             return;
         var k = 0;
         for (var m = 0; m < Managers.Count; m++)

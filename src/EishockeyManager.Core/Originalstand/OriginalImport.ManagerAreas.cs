@@ -10,10 +10,9 @@ public sealed partial class Manager
 }
 
 /// <summary>
-/// Import eines Original-Spielstands: Bereiche, die nicht aus dem
-/// Nachspielen stammen. Hier: Managerdarlehen und Sparbuch, Nationalkonto, Börse, Werbung, Trainingsplan, Taktik und
-/// „automatisch aufstellen“, Serien, Rekorde und Kopf-an-Kopf-Liste, Strafminuten und Platzfelder, Über-/Unterzahl,
-/// Talentsuche, Kennzeichen „neue Nachricht“. Fundstellen je Feld in der Feldkarte (<c>docs/formate/spielstand-original.md</c>).
+/// Import eines Original-Spielstands: Reihenfolge der Bereiche, die nicht aus dem Nachspielen stammen; die Werte übernimmt je Bereich
+/// sein Modul. Hier selbst nur Markierungen zum Zusehen, Managerwert und Kennzeichen „neue Nachricht“. Fundstellen je Feld in der
+/// Feldkarte (<c>docs/formate/spielstand-original.md</c>).
 /// </summary>
 public sealed partial class GameState
 {

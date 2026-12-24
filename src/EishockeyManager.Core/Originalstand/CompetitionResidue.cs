@@ -141,7 +141,10 @@ public sealed partial class GameState
             residue.AsSpan(0, Math.Min(residue.Length, pairs.Length)).CopyTo(pairs);
     }
 
-    /// <summary>Saisonwechsel: K.-o.-Plätze der WM leeren (siehe Klasse).</summary>
+    /// <summary>
+    /// [ORIGINAL] K.-o.-Plätze der WM bzw. Aufstiegsrunde (5CFB +0x60–0x7F): nach dem Saisonwechsel leer (0xFF; Beleg FILE84 → TAG01, Verlauf
+    /// Tag 1), auch im Modus „nur Weltkugel“ (TAG06 → TAG07).
+    /// </summary>
     internal void ClearWorldCupSlotResidue()
     {
         if (_groupResidue is not null)

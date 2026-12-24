@@ -64,7 +64,7 @@ public sealed partial class GameState
         Cups.DebCup?.ExportOriginal(w, slotOf, this);
         Cups.EuropeanCup?.ExportOriginal(w, slotOf, Clubs);
         Cups.WorldCup?.ExportOriginal(w, slotOf, Clubs);
-        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (CompetitionResidue.cs)
+        if (FriendlyRow is { } friendly) // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
         {
             w.Block("5C4B")[0x60] = (byte)friendly.HomeGoals;
             w.Block("5C4B")[0x61] = (byte)friendly.AwayGoals;

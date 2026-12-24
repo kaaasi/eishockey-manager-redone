@@ -78,11 +78,6 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>
-    /// Nachrichten 0xD294 + 0x71 · k (24 Sätze): +0 Bits 0–2 Manager, Bit 3 ohne Spieler, oberes Halbbyte Restlaufzeit; +1 Schlüssel
-    /// (Tag + 1, höchstens 255); +2 Poolspieler; ab +3 Text, Datum und Zeilen durch „^“ getrennt. Umkehrung von <c>ApplyMessages</c>.
-    /// [APPROX] Erledigte Nachrichten und Kreditwünsche führt das Original anders (Feldkarte U); der Export schreibt nur offene.
-    /// </summary>
     /// <summary>[ORIGINAL] Freundschaftsspiel auf Platz <paramref name="i"/>: Heim 0xD0DB, Gast 0xD0D3, Heimtore 0xD0CB, Gasttore 0xD0C3.</summary>
     private static void WriteFriendly(OriginalSaveWriter w, int[] slotOf, int i, FriendlyMatch match)
     {

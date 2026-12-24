@@ -86,7 +86,7 @@ public sealed partial class GameState
 
         // A875: [ORIGINAL] +0x15 bestimmt den Platz, nicht die Rolle – wie beim Verein (ApplyLineup, Datei 0x40478):
         // Sturm nach Bit 0x80, sonst Abwehr; ein Torhüter mit Reihe 1 ohne Bit auf den freien Torhüterplatz. Der dritte Spieler der
-        // Abwehrhälfte in Reihe 1 steht auf dem sechsten Feldspielerplatz (Export OriginalExport.Cups.cs: +0x15 = 1 über FindSlot).
+        // Abwehrhälfte in Reihe 1 steht auf dem sechsten Feldspielerplatz (Export OriginalExport.National.cs: +0x15 = 1 über FindSlot).
         // Vorher nach Player.Role mit zwei Abwehrplätzen: der sechste Feldspieler fiel beim Import heraus (nur eingesetzt), ein
         // Stürmer dort zählte als Stürmer der Reihe 1.
         var used = new Dictionary<(int Block, PlayerRole Role), int>();
@@ -120,7 +120,7 @@ public sealed partial class GameState
         // DGROUP 0x4C4E bis zum nächsten 0x952C. Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
         National._germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
         // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
-        // den Vereinsmanagern, OriginalImport.ManagerAreas.cs).
+        // den Vereinsmanagern, OriginalImport.Statistics.cs).
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength,
             OriginalSaveGame.ManagerRecordLength);
         for (var k = 0; k < coach.PowerPlayCounts.Length; k++)

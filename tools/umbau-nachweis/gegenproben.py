@@ -58,7 +58,7 @@ def verschieben(quelle):
         ziel.parent.mkdir(exist_ok=True)
         shutil.move(p, ziel)
     # Zwei Dateien des Rahmens aus Originalstand; keine darf zu einer Modulklasse gehören, sonst wechseln Mitglieder die Klasse.
-    namen, kopf = ("GameState.LoadQuirk.cs", "GameState.MessageResidue.cs"), "partial class GameState\n"
+    namen, kopf = ("OriginalImport.ManagerAreas.cs", "GameState.LoadQuirk.cs"), "partial class GameState\n"
     a, b = (next(kern.rglob(f"*.{n}"), None) for n in namen)
     for name, p in zip(namen, (a, b)):
         if p is None:

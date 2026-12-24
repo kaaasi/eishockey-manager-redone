@@ -101,7 +101,7 @@ public static class GoalSceneCall
     }
 
     /// <summary>
-    /// [ORIGINAL] Vereinsfeld 0x3B (Farbcode der Datenbank, <c>OriginalExport.League.cs</c>); nach einem Platztausch der Farbcode
+    /// [ORIGINAL] Vereinsfeld 0x3B (Farbcode der Datenbank, <c>OriginalExport.Squads.cs</c>); nach einem Platztausch der Farbcode
     /// des eingetauschten Vereins (0x36169 tauscht +0x3B mit, <see cref="ClubIdentity"/>).
     /// </summary>
     public static int ColorCode(Assets assets, Club club) =>

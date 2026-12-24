@@ -15,10 +15,9 @@ namespace EishockeyManager.Core;
 /// </para>
 /// <para>
 /// [APPROX] Was das HOK nicht oder nicht belegt führt (Feldkarte Status N/U) und was der Import noch nicht übernimmt
-/// (Übernommen werden Börse, Werbung, Training, Taktik, Serien, Darlehen in <c>OriginalImport.ManagerAreas.cs</c>, <c>.Finance.cs</c>,
-/// <c>.Tactics.cs</c> und <c>.Records.cs</c>, Pool und
-/// Markt, Nationalkader und Nachrichten in <c>OriginalImport.Market.cs</c>, <c>.National.cs</c>, <c>.Messages.cs</c>,
-/// Pokale und WM in <c>OriginalImport.Cups.cs</c>), ergibt sich aus dem Nachspielen: es ist
+/// (Übernommen werden Börse, Werbung und Darlehen in <c>OriginalImport.Finance.cs</c>, Training und Taktik in <c>.Tactics.cs</c>,
+/// Rekorde in <c>.Records.cs</c>, Serien in <c>.Statistics.cs</c>, Pool und Markt in <c>.Market.cs</c>, Kader in <c>.Squads.cs</c>,
+/// Nationalkader in <c>.National.cs</c>, Nachrichten in <c>.Messages.cs</c>, Pokale und WM in <c>.Cups.cs</c>), ergibt sich aus dem Nachspielen: es ist
 /// ein gültiger Remake-Zustand am selben Tag, aber nicht der des Originals. Zufall aus neuer Saat (Regel 6).
 /// </para>
 /// </summary>
@@ -233,7 +232,7 @@ public sealed partial class GameState
         }
         if (National.InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
-        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (ManagerResidue.cs)
+        DropAutoLineupResidue(); // Datei 0x54D84–0x54D9E: 0x375 := 0x376 (SquadResidue.cs)
         using (Draws.Scope(DrawScopes.ListChange))
             Transfers.TransferMarket.ListChangeTurn(this);
         var events = (byte)SeasonCalendar.Events(day);
@@ -376,9 +375,9 @@ public sealed partial class GameState
         ApplyTeamValues(save, clubOf);
         National.KeepNationSlotOrder(save, clubOf); // Satzfolge der Länder ohne WM (CupsWorld.cs)
         KeepTableResidue(save, clubOf); // Tabellensätze der Vereine ohne Liga (CompetitionResidue.cs)
-        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (ManagerResidue.cs)
+        KeepHighscoreKey(BinaryPrimitives.ReadUInt16LittleEndian(save.Block("0256"))); // Schlüssel der Bestenliste (Highscore.cs)
         KeepPairsResidue(save.Block("5D7B")); // Paarungszeile (CompetitionResidue.cs)
-        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (ManagerResidue.cs)
+        KeepAutoLineupResidue(save.Block("0375")); // „automatisch aufstellen“ umgeschaltet (SquadResidue.cs)
         KeepNationRecordResidue(save, clubOf); // Felder vom letzten Länderspiel (NationalTeamResidue.cs)
         var records = save.Block("965B");
         var squadPlayers = new Dictionary<int, Player>(); // Poolindex → Spieler eines übernommenen Managerkaders
@@ -395,12 +394,12 @@ public sealed partial class GameState
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
-        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (GameState.MessageResidue.cs)
+        KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
         ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
         KeepGroupResidue(save); // (CompetitionResidue.cs)
         ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
-        ApplyStartPlaces(save, clubOf); // (OriginalImport.Playoffs.cs)
+        ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
         ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.ManagerAreas.cs)
         KeepPoolResidue(save.Block("far:8253")); // (SquadResidue.cs)
@@ -410,7 +409,7 @@ public sealed partial class GameState
         // mit dem Tageslauf; der Import setzt dann Manager 0.
         // [ORIGINAL] Ist „automatisch aufstellen“ im gesicherten Zug umgeschaltet (0x375 ≠ 0x376), trägt der Stand die Aufstellung danach
         // (FILE72: Reihentausch von Hand, 0x375 = 0, Teamwerte der neuen Reihen); Neuaufstellung mit 0x376 und Teamwerte 0x952C
-        // gehören zum Laden (OriginalImport.Tactics.cs) und entfallen ohne es.
+        // gehören zum Laden (OriginalImport.Season.cs) und entfallen ohne es.
         var current = save.Block("A70E")[0];
         var switched = 2 * current + 1 < save.Block("0375").Length && save.Block("0375")[2 * current] != save.Block("0375")[2 * current + 1];
         if (current < Managers.Count && current != CurrentManager && !Managers[current].Dismissed)
@@ -420,7 +419,7 @@ public sealed partial class GameState
             MarkEarlierManagersReady(current);
         }
         if (asLoaded)
-            ApplyLoadLineupValues(save); // (OriginalImport.Tactics.cs)
+            ApplyLoadLineupValues(save); // (OriginalImport.Season.cs)
     }
 
     /// <summary>

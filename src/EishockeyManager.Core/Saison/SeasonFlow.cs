@@ -282,7 +282,7 @@ public sealed partial class SeasonModule
     {
         var tables = FinalTables();
         Playoffs = new Playoffs(tables[League.Bundesliga].Take(Playoffs.Teams).ToList());
-        _game.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (CompetitionResidue.cs)
+        _game.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (NationalTeamResidue.cs)
         RelegationGroups.Clear();
         foreach (var upper in new[] { League.Bundesliga, League.ZweiteLiga })
         {
