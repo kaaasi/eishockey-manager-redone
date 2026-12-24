@@ -304,6 +304,8 @@ Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Status (23.12.2026):** Teile 1–4 fertig, PR #1433 zum Review. 222 → 165 Dateien in zwölf Modulordnern, keine über 600 Zeilen;
   Strukturvergleich ohne Unterschied (9 Reihenfolgen begründet). Dabei `umbau-nachweis` um die drei Spielstände des Ablaufs
   `wm-kader-original` ergänzt.
+  Fixlauf 24.12.2026: P5S-01 bis P5S-03 behoben (Gegenproben 15 von 15, keine Verweise auf entfallene Dateien mehr); wartet auf
+  die Delta-Prüfung der Leitstelle.
 
 ### Modulspuren `p5-module-1` bis `-3` und `p5-original` (Wellen 3 bis 6, nacheinander)
 
