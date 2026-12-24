@@ -28,3 +28,4 @@ ApplySeriesRecords;Statistik;aus ApplyTeamTables
 WriteWorldCupRankings;Nationalmannschaft;aus WriteEternalStatistics
 WriteCoachNationRatings;Nationalmannschaft;aus WriteClubRecords
 IsNationalTurnInExport;Nationalmannschaft;aus WriteHeaderAndSetup
+WithTeamValues;Spiel;aus WriteOriginal

@@ -195,29 +195,34 @@ public static partial class OriginalExport
 public sealed partial class GameState
 {
     /// <summary>Alle Blöcke eines HOK aus dem Spielstand (siehe <see cref="OriginalExport"/>).</summary>
-    internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase)
+    internal void WriteOriginal(OriginalSaveWriter w, byte[]? clubDatabase) =>
+        WithTeamValues(() => WriteOriginalBlocks(w, clubDatabase));
+
+    /// <summary>
+    /// Führt <paramref name="write"/> mit vollständigen Teamwerten aus. Neue Spiele ziehen sie beim Spielstart (NewGame.Create, Datei
+    /// 0x439BB). Fehlen sie noch (Spielstände älterer Schemata, synthetische Aufbauten), zieht der Export sie wie das erste Spiel und
+    /// stellt danach Teamwerte und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
+    /// </summary>
+    private void WithTeamValues(Action write)
     {
-        // Neue Spiele ziehen die Teamwerte beim Spielstart (NewGame.Create, Datei 0x439BB). Fehlen sie noch
-        // (Spielstände älterer Schemata, synthetische Aufbauten), zieht der Export sie wie das erste Spiel und stellt danach Teamwerte
-        // und Zufallszustand wieder her, damit der Spielstand unverändert bleibt (Export_IsPure).
-        if (Clubs.Any(c => c.TeamValues is null))
+        if (Clubs.All(c => c.TeamValues is not null))
         {
-            var random = OriginalRandom.Capture();
-            var before = Clubs.Select(c => c.TeamValues).ToArray();
-            try
-            {
-                MatchEngine.EnsureTeamValues(this);
-                WriteOriginalBlocks(w, clubDatabase);
-            }
-            finally
-            {
-                OriginalRandom.Restore(random);
-                for (var i = 0; i < Clubs.Count; i++)
-                    Clubs[i].TeamValues = before[i];
-            }
+            write();
             return;
         }
-        WriteOriginalBlocks(w, clubDatabase);
+        var random = OriginalRandom.Capture();
+        var before = Clubs.Select(c => c.TeamValues).ToArray();
+        try
+        {
+            MatchEngine.EnsureTeamValues(this);
+            write();
+        }
+        finally
+        {
+            OriginalRandom.Restore(random);
+            for (var i = 0; i < Clubs.Count; i++)
+                Clubs[i].TeamValues = before[i];
+        }
     }
 
     private void WriteOriginalBlocks(OriginalSaveWriter w, byte[]? clubDatabase)
