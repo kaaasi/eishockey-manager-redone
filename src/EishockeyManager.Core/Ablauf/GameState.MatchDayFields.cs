@@ -119,10 +119,10 @@ public sealed partial class GameState
     /// <summary>Byte DGROUP 0xA8A0: Monat (0–11) beim letzten Tageslauf.</summary>
     internal int DayRunMonth
     {
-        get => _dayRunMonth;
-        set => _dayRunMonth = value;
+        get => Finances._dayRunMonth;
+        set => Finances._dayRunMonth = value;
     }
 
     /// <summary>[ORIGINAL] Tageslauf zum Tag <paramref name="day"/>: 0xA8A0 = Monat des Tags (siehe Klasse).</summary>
-    internal void RecordDayRunMonth(int day) => _dayRunMonth = SeasonCalendar.LayoutDate(FinanceTarget(day)).Month - 1;
+    internal void RecordDayRunMonth(int day) => Finances._dayRunMonth = SeasonCalendar.LayoutDate(FinanceTarget(day)).Month - 1;
 }

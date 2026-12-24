@@ -264,7 +264,7 @@ public sealed partial class GameState
             OpenDay(day);
             DayOpened = false;
             if (turnsTaken && Phase == SeasonPhase.Running)
-                AgeMessagesAfterMenus();
+                Finances.AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
                 MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);
@@ -296,7 +296,7 @@ public sealed partial class GameState
         }
         using (Draws.Scope(DrawScopes.Youth))
             YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
-        MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
+        Finances.MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
         ManagerDayFlag = Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
         var events = SeasonCalendar.Events(day);

@@ -54,7 +54,7 @@ public sealed class VerlaufFile84Tag6Tests
 
     private static (GameState Game, List<(DrawSource Source, int Low, int High, int Value)> Draws) PlayDay(bool managerDay)
     {
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG05.HOK"))),

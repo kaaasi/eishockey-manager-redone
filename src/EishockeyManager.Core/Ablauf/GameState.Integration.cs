@@ -27,7 +27,7 @@ public sealed partial class GameState
         {
             CreateFinance(manager);
             if (!s_startDrawsAtOriginalPlace)
-                RenewOffers(manager);
+                Finances.RenewOffers(manager);
             Squads.PrepareTraining(manager);
         }
 
@@ -152,7 +152,7 @@ public sealed partial class GameState
     {
         EndLoadCounterOffset(); // Datei 0x26F55 setzt den Zähler fest (GameState.LoadQuirk.cs)
         StartFinanceSeason();
-        StartStadiumStatisticsSeason(); // (0x55A86)
+        Finances.StartStadiumStatisticsSeason(); // (0x55A86)
         // Saisonzähler löschen erst nach den Poolschleifen des Saisonendes (Datei 0x27A0C, SquadModule.EndSquadSeason).
         Transfers.CarryGamesForClub(); // A226: Spiele beim Verein (+0x1C) vor dem Zurücksetzen übertragen
         Matches.ResetMatchCounters(); // Spielerzähler je Saison (MatchEngine.Live.cs)

@@ -7,7 +7,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests.Random;
 
 /// <summary>
-/// [REMAKE] Vergleichsschalter „Börsentag je Manager wie im Original“ (<see cref="GameState.StockDayPerManager"/>): Das Original
+/// [REMAKE] Vergleichsschalter „Börsentag je Manager wie im Original“ (<see cref="FinanceModule.StockDayPerManager"/>): Das Original
 /// ruft den Börsentag 0x5784A im Tagesabschluss jedes Managers (Datei 0x3ED4A), das Spiel nur in dem des letzten Managers. Mit
 /// Schalter folgt die rand-Folge mit zwei Managern dem Mitschnitt über den ersten Tagesabschluss hinaus, ohne Schalter bleibt das
 /// Spiel unverändert.
@@ -29,7 +29,7 @@ public sealed class BoersentagJeManagerTests
     private static int StockDays(GameState game)
     {
         using var log = Draws.Record();
-        game.AdvanceFinanceTo(game.FinanceDay + 1);
+        game.AdvanceFinanceTo(game.Finances.FinanceDay + 1);
         return log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 0, High: 400 });
     }
 
@@ -40,16 +40,16 @@ public sealed class BoersentagJeManagerTests
     [Fact]
     public void BedingterBereichOhneSchalter_LaesstAeusserenBereichAn()
     {
-        using (GameState.StockDayPerManager())
+        using (FinanceModule.StockDayPerManager())
         {
-            using (GameState.StockDayScope? inner = null)
-                Assert.True(GameState.IsStockDayPerManager);
-            Assert.True(GameState.IsStockDayPerManager);
+            using (FinanceModule.StockDayScope? inner = null)
+                Assert.True(FinanceModule.IsStockDayPerManager);
+            Assert.True(FinanceModule.IsStockDayPerManager);
 
-            default(GameState.StockDayScope).Dispose();
-            Assert.False(GameState.IsStockDayPerManager);
+            default(FinanceModule.StockDayScope).Dispose();
+            Assert.False(FinanceModule.IsStockDayPerManager);
         }
-        Assert.False(GameState.IsStockDayPerManager);
+        Assert.False(FinanceModule.IsStockDayPerManager);
     }
 
     [Fact]
@@ -57,12 +57,12 @@ public sealed class BoersentagJeManagerTests
     {
         var withSwitch = TwoManagers();
         int perManager;
-        using (GameState.StockDayPerManager())
+        using (FinanceModule.StockDayPerManager())
         {
-            Assert.True(GameState.IsStockDayPerManager);
+            Assert.True(FinanceModule.IsStockDayPerManager);
             perManager = StockDays(withSwitch);
         }
-        Assert.False(GameState.IsStockDayPerManager);
+        Assert.False(FinanceModule.IsStockDayPerManager);
         var perDay = StockDays(TwoManagers());
 
         Assert.True(perDay > 0, "kein Börsentag im Tageswechsel");
@@ -74,7 +74,7 @@ public sealed class BoersentagJeManagerTests
     {
         var a = TwoManagers();
         var b = TwoManagers();
-        using (GameState.StockDayPerManager())
+        using (FinanceModule.StockDayPerManager())
         {
         }
         StockDays(a);
@@ -88,7 +88,7 @@ public sealed class BoersentagJeManagerTests
     {
         var a = TestGames.Create();
         var b = TestGames.Create();
-        using (GameState.StockDayPerManager())
+        using (FinanceModule.StockDayPerManager())
             StockDays(a);
         StockDays(b);
 
@@ -115,7 +115,7 @@ public sealed class BoersentagJeManagerTests
 
     private static List<(DrawSource Source, int Low, int High, int Value)> RemakeDay(bool stockDayPerManager)
     {
-        using GameState.StockDayScope? stockDay = stockDayPerManager ? GameState.StockDayPerManager() : null;
+        using FinanceModule.StockDayScope? stockDay = stockDayPerManager ? FinanceModule.StockDayPerManager() : null;
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG01.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),

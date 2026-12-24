@@ -167,10 +167,10 @@ public sealed partial class GameState
         // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
         events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums));
         var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
-        var premium = SeasonPremium(league, rank, premiumEvents);
+        var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
         if (premiumEvents.Contains(SeasonEvent.Promotion))
-            MarkContractsCancellable(manager);
+            Finances.MarkContractsCancellable(manager);
         if (premium > 0)
             Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).

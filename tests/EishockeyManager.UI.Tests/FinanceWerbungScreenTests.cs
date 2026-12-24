@@ -29,8 +29,8 @@ public class FinanceWerbungScreenTests
         var stadium = game.Finance(me).Stadium;
         stadium.SetLevel(StadiumFeature.Ueberdachung, 1);
         stadium.SetLevel(StadiumFeature.Kuehlanlage, 2);
-        game.Ads(me).Offers[AdSlotKind.Eisflaeche][0] = new SponsorOffer(AdSlotKind.Eisflaeche, 0, 12, 1, 2_000);
-        game.Ads(me).Offers[AdSlotKind.Eisflaeche2][0] = new SponsorOffer(AdSlotKind.Eisflaeche2, 0, 12, 1, 2_500);
+        game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche][0] = new SponsorOffer(AdSlotKind.Eisflaeche, 0, 12, 1, 2_000);
+        game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche2][0] = new SponsorOffer(AdSlotKind.Eisflaeche2, 0, 12, 1, 2_500);
 
         Click(d, AdvertisingScreen.IceBoardRect(0));
         // gesperrte Tafel bleibt ohne Auswahl, em.exe 0x2B56A–0x2B5D3 und 0x2B6D6–0x2B70E.
@@ -43,15 +43,15 @@ public class FinanceWerbungScreenTests
         Click(d, AdvertisingScreen.ArrowDown); // Flächenklick zeigt den Vertrag, erst Blättern das Angebot (0x2B633)
         Assert.NotNull(screen.CurrentOffer());
         Click(d, AdvertisingScreen.AcceptButton);
-        Assert.NotNull(game.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche2)));
-        Assert.Null(game.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche)));
+        Assert.NotNull(game.Finances.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche2)));
+        Assert.Null(game.Finances.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche)));
     }
 
     [GameDataFact]
     public void ClickOnExpiredOptionContract_AsksOrDeclines()
     {
         var (d, screen, game, me) = Open();
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
         ads.Contracts.Add(tv);
 

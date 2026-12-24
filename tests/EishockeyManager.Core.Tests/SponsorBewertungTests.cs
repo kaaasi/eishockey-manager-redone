@@ -96,11 +96,11 @@ public class SponsorBewertungTests
             expectedAverage = window.Sum() / (n - Math.Max(0, n - 5));
         }
         while (expectedAverage == 6 || game.PlayedMatchDays < 6);
-        Assert.Equal(expectedAverage, game.SponsorAverageRank(club));
+        Assert.Equal(expectedAverage, game.Finances.SponsorAverageRank(club));
 
         var finance = game.Finance(m);
         var tier = (int)finance.CostLeague;
-        var p = game.CurrentParticipation(club.Index);
+        var p = game.Finances.CurrentParticipation(club.Index);
         var values = club.Players.Select(pl => (long)game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
         var random = OriginalRandom.FromSeed(7);
         var s = SponsorRating.CompetitionScore(tier, p.Championship, p.Cup, p.CupRound, p.Europe, p.EuropeRound) + 12L * (11 - expectedAverage);
@@ -127,8 +127,8 @@ public class SponsorBewertungTests
         Assert.Equal(game.Schedules[league].Count, previous.Count);
         for (var i = 0; i < previous.Count; i++)
             Assert.Equal(previous[i] - 1, club.StoredRankSlot(i));
-        if (previous.Count == GameState.RankSlotCount)
-            Assert.Equal(club.LeaguePenaltyMinutes & 0x0F, game.RankSlot(club, GameState.RankSlotCount));
+        if (previous.Count == FinanceModule.RankSlotCount)
+            Assert.Equal(club.LeaguePenaltyMinutes & 0x0F, game.Finances.RankSlot(club, FinanceModule.RankSlotCount));
 
         while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             game.Continue();
@@ -136,11 +136,11 @@ public class SponsorBewertungTests
         game.StartNextSeason();
         for (var md = 0; md < 3; md++)
             TestSeason.PlayMatchDay(game);
-        Assert.Equal(4, game.LeagueMatchDayCounter(club.League!.Value));
-        Assert.Equal(previous[3] - 1, game.RankSlot(club, 3));
+        Assert.Equal(4, game.Finances.LeagueMatchDayCounter(club.League!.Value));
+        Assert.Equal(previous[3] - 1, game.Finances.RankSlot(club, 3));
         var current = game.RankHistory(club.Index);
-        Assert.Equal(current[1] - 1, game.RankSlot(club, 1));
-        Assert.Equal((current[1] + current[2] + previous[3]) / 4, game.SponsorAverageRank(club));
+        Assert.Equal(current[1] - 1, game.Finances.RankSlot(club, 1));
+        Assert.Equal((current[1] + current[2] + previous[3]) / 4, game.Finances.SponsorAverageRank(club));
     }
 
     // ---------- A039 ----------
@@ -154,11 +154,11 @@ public class SponsorBewertungTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Contracts.Clear();
         ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1000, MonthsLeft = 12 });
         ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 0, Boards = [0], MonthlyAmount = 1000, MonthsLeft = 12 });
-        game.RefreshSponsorOffers(me, noDice: true);
+        game.Finances.RefreshSponsorOffers(me, noDice: true);
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Trikot, 2));
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Bande, 0));
         Assert.Equal(Sponsor.For(AdSlotKind.Trikot).Length, ads.Offers[AdSlotKind.Trikot].Count);
@@ -179,7 +179,7 @@ public class SponsorBewertungTests
         club.TeamValues = new ClubTeamValues(2, -3, 5, 1, 50, 50, 50);
         var sum = 4 * club.Strength + 2 - 3 + 5 + 1;
         Assert.Equal(sum, FinanceRules.TeamValueSum(game, club));
-        Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.MonthlyBaseIncome(me));
+        Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.Finances.MonthlyBaseIncome(me));
 
         club.TeamValues = club.TeamValues.Value with { AttackTechnique = 11 };
         Assert.Equal(sum + 10, FinanceRules.TeamValueSum(game, club));
@@ -247,14 +247,14 @@ public class SponsorBewertungTests
                 Assert.Equal(startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotalThirds, me.MoneyThirds);
                 Assert.InRange(game.Finance(me).SponsorRating, 0, 100);
                 var sum = 4 * club.Strength + (club.TeamValues is { } v ? v.DefenseCondition + v.AttackCondition + v.DefenseTechnique + v.AttackTechnique : 0);
-                Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.MonthlyBaseIncome(me));
+                Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.Finances.MonthlyBaseIncome(me));
                 var history = game.RankHistory(club.Index);
-                if (game.RankSlotsRecorded == game.PlayedMatchDays)
-                    for (var i = 0; i < Math.Min(history.Count, GameState.RankSlotCount); i++)
+                if (game.Finances.RankSlotsRecorded == game.PlayedMatchDays)
+                    for (var i = 0; i < Math.Min(history.Count, FinanceModule.RankSlotCount); i++)
                         Assert.Equal(history[i] - 1, club.StoredRankSlot(i));
-                var n = game.LeagueMatchDayCounter(club.League!.Value);
+                var n = game.Finances.LeagueMatchDayCounter(club.League!.Value);
                 if (year > 0 && n - 1 < previous.Count)
-                    Assert.Equal(previous[n - 1] - 1, game.RankSlot(club, n - 1));
+                    Assert.Equal(previous[n - 1] - 1, game.Finances.RankSlot(club, n - 1));
             }
             previous = game.RankHistory(club.Index).ToList();
             cumulative += game.Finance(me).Book.CurrentTotalThirds;
@@ -269,7 +269,7 @@ public class SponsorBewertungTests
 
     private static int SignBest(GameState game, Manager me)
     {
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         var signed = 0;
         foreach (var kind in Enum.GetValues<AdSlotKind>())
         {
@@ -279,7 +279,7 @@ public class SponsorBewertungTests
                 if (ads.ContractAt(slot) is not null || !ads.Offers.TryGetValue(kind, out var offers) || offers.Count == 0)
                     continue;
                 var best = offers.Values.OrderByDescending(o => o.MonthlyAmount).First();
-                if (game.AcceptOffer(me, slot, best.Sponsor) is not null)
+                if (game.Finances.AcceptOffer(me, slot, best.Sponsor) is not null)
                     signed++;
             }
         }

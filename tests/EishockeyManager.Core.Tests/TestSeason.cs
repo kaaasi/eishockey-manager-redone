@@ -30,7 +30,7 @@ public sealed class MessageLog
     public void Collect(GameState game)
     {
         foreach (var manager in game.Managers)
-            foreach (var message in game.Inbox(manager))
+            foreach (var message in game.Finances.Inbox(manager))
                 if (_seen.Add(message))
                 {
                     All.Add(message);

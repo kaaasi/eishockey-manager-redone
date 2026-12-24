@@ -189,8 +189,8 @@ public class SeasonFlowTests
     {
         // Die im Video gezeigten 400.000 DM sind 300.000 DM Aufstieg plus ein 100.000er-Ereignis (Topscorer, bester
         // Torhüter oder Fair-Play, em.exe 0x271A9 ff.); diese Ereignisse fehlen im Remake noch.
-        Assert.Equal(300_000, GameState.SeasonPremium(League.Oberliga, 1, [SeasonEvent.Promotion]));
-        Assert.Equal(0, GameState.Premium(League.Oberliga, 4));
+        Assert.Equal(300_000, FinanceModule.SeasonPremium(League.Oberliga, 1, [SeasonEvent.Promotion]));
+        Assert.Equal(0, FinanceModule.Premium(League.Oberliga, 4));
     }
 
     /// <summary>

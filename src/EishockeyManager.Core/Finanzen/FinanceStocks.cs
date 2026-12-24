@@ -174,17 +174,17 @@ public sealed class StockMarket
     }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>
     /// Ein Börsentag (Tagesabschluss 0x3ED4A): Kurse weiterrechnen; bei einer Aktienteilung verdoppelt das Original die
     /// Stückzahlen aller Manager (0x57BD7–0x57C2E, Kaufpreise bleiben).
     /// </summary>
     public void AdvanceStocks() =>
-        Stocks.Advance(OriginalRandom, i =>
+        _game.Stocks.Advance(_game.OriginalRandom, i =>
         {
-            foreach (var manager in Managers)
-                Finance(manager).Holdings[i].Count *= 2;
+            foreach (var manager in _game.Managers)
+                _game.Finance(manager).Holdings[i].Count *= 2;
         });
 
     /// <summary>
@@ -195,7 +195,7 @@ public sealed partial class GameState
     /// </summary>
     public long MaxStockPurchase(Manager manager, int stockIndex)
     {
-        var price = Stocks.Stocks[stockIndex].Price;
+        var price = _game.Stocks.Stocks[stockIndex].Price;
         return price == 0 ? 0 : Math.Max(0, manager.Money) / price;
     }
 
@@ -207,13 +207,13 @@ public sealed partial class GameState
     /// </summary>
     public int BuyStock(Manager manager, int stockIndex, int count)
     {
-        var stock = Stocks.Stocks[stockIndex];
+        var stock = _game.Stocks.Stocks[stockIndex];
         count = (int)Math.Min(count, MaxStockPurchase(manager, stockIndex));
         if (count <= 0)
             return 0;
         var value = (long)count * stock.Price * FinanceRules.ThirdsPerMark;
         var cost = value + FinanceRules.StockFeeThirds(value);
-        var holding = Finance(manager).Holdings[stockIndex];
+        var holding = _game.Finance(manager).Holdings[stockIndex];
         holding.Count += count;
         holding.PurchaseCostThirds += cost;
         manager.MoneyThirds -= cost;
@@ -227,8 +227,8 @@ public sealed partial class GameState
     /// </summary>
     public int SellStock(Manager manager, int stockIndex, int count)
     {
-        var stock = Stocks.Stocks[stockIndex];
-        var holding = Finance(manager).Holdings[stockIndex];
+        var stock = _game.Stocks.Stocks[stockIndex];
+        var holding = _game.Finance(manager).Holdings[stockIndex];
         count = Math.Min(count, holding.Count);
         if (count <= 0)
             return 0;
@@ -240,16 +240,16 @@ public sealed partial class GameState
         holding.Count -= count;
         holding.PurchaseCostThirds = rest;
         manager.MoneyThirds += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
-        BookThirds(manager, FinanceCategory.Aktien, revenue - cost);
+        _game.BookThirds(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }
 
     /// <summary>Summe der Kaufpreise aller Aktien eines Managers.</summary>
-    public long DepotPurchaseCost(Manager manager) => FinanceRules.ToMarks(Finance(manager).Holdings.Sum(h => h.PurchaseCostThirds));
+    public long DepotPurchaseCost(Manager manager) => FinanceRules.ToMarks(_game.Finance(manager).Holdings.Sum(h => h.PurchaseCostThirds));
 
     /// <summary>Aktueller Wert aller Aktien eines Managers.</summary>
     public long DepotValue(Manager manager) =>
-        Finance(manager).Holdings.Select((h, i) => (long)h.Count * Stocks.Stocks[i].Price).Sum();
+        _game.Finance(manager).Holdings.Select((h, i) => (long)h.Count * _game.Stocks.Stocks[i].Price).Sum();
 
     // [REMAKE] Vergleichsschalter „Börsentag je Manager wie im Original“ für den Verlaufsvergleich mit dem Original
     // (Szenario verlauf-tag, Tests). Das Original ruft den Börsentag 0x5784A im Tagesabschluss 0x3ED01 jedes Managers
@@ -277,7 +277,7 @@ public sealed partial class GameState
     public static bool IsStockDayPerManager => s_stockDayPerManager.Value;
 
     /// <summary>Börsentag im Tagesabschluss des Managers <paramref name="index"/>?</summary>
-    private bool StockDayInDayClose(int index) => index == Managers.Count - 1 || s_stockDayPerManager.Value;
+    internal bool StockDayInDayClose(int index) => index == _game.Managers.Count - 1 || s_stockDayPerManager.Value;
 
     /// <summary>
     /// Ende des Bereichs aus <see cref="StockDayPerManager"/>. Ein bedingter Bereich nimmt <c>StockDayScope?</c> mit <c>null</c>, nicht
@@ -293,7 +293,7 @@ public sealed partial class GameState
         public void Dispose() => s_stockDayPerManager.Value = _previous;
     }
 
-    private StockMarket? _stocks;
+    internal StockMarket? _stocks;
 
     /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
     public int FinanceDay { get; internal set; } = -1;

@@ -173,7 +173,7 @@ public sealed partial class SquadModule
                 _game.Transfers.TransferMarket.Unlist(listing, _game);
                 listed.Add(listing.Player);
                 players.Add((club, listing.Player));
-                _game.RemoveMessagesOf(listing.Player); // offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
+                _game.Finances.RemoveMessagesOf(listing.Player); // offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
                 listing.Player.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
             }
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
@@ -188,7 +188,7 @@ public sealed partial class SquadModule
             if (managed.Contains(club.Index) && player.UnsolicitedOffer is not null)
             {
                 player.UnsolicitedOffer = null;
-                _game.RemoveMessagesOf(player);
+                _game.Finances.RemoveMessagesOf(player);
             }
             // [ORIGINAL] Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
             // Halt (DGROUP 0x1DB, gibt es im Remake nicht) setzt sie bei 0x27534 auf 0. Sie zählt im Tagesablauf weiter herunter.

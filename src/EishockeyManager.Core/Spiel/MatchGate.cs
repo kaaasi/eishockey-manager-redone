@@ -10,11 +10,11 @@ namespace EishockeyManager.Core;
 /// <list type="bullet">
 /// <item>Das Remake rechnet die Zuschauer deshalb in der Vorbereitung jedes nicht gewerteten Spiels
 ///   (<see cref="MatchEngine"/>.BeginMatch, mit und ohne Anzeige gleich) aus <see cref="GameState.OriginalRandom"/> und merkt sie bis
-///   zur Spielabrechnung des Wettbewerbs (<see cref="GameState.SettleMatchGate"/>), die Eintritt, <see cref="ManagerFinance.LastHomeGame"/>
+///   zur Spielabrechnung des Wettbewerbs (<see cref="FinanceModule.SettleMatchGate"/>), die Eintritt, <see cref="ManagerFinance.LastHomeGame"/>
 ///   und Statistik daraus bucht. Die Ziehungen bleiben in derselben Reihenfolge (Paarung für Paarung, Manager in
 ///   Indexreihenfolge); geändert hat sich nur der Zeitpunkt: Stärke (0x4D316) der Mannschaften vor statt nach dem Spiel.</item>
 /// <item>[ORIGINAL] „Weniger als neun Spieler“ prüft 0x544C0 ebenfalls vor dem Spiel (Managerwert 0x974B aus 0x952C am
-///   Tagesanfang, <see cref="GameState.MarkShortHandedClubs"/>): Ein vorbereitetes Spiel war nicht gewertet, also keine Strafe, auch
+///   Tagesanfang, <see cref="FinanceModule.MarkShortHandedClubs"/>): Ein vorbereitetes Spiel war nicht gewertet, also keine Strafe, auch
 ///   wenn sich im Spiel jemand verletzt (vorher als Näherung „Stand nach dem Spiel“).</item>
 /// <item>[ORIGINAL] A468 (docs/archiv/analyse/re-abweichungen.md F08, f08_abrechnung.py): Die gemerkten Werte sind kein Spielstand – 0x36B5D
 ///   rechnet 0x544C0 für alle sechs Paarungen des Tages (Datei 0x36DBD), dann erst die Minutenschleife 0x37A62, dazwischen kein
@@ -90,7 +90,7 @@ public sealed partial class MatchModule
         foreach (var manager in _game.Managers)
         {
             if (manager.ClubIndex == home.Index)
-                spectators.Add((manager, _game.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
+                spectators.Add((manager, _game.Finances.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
                     manager.Level)));
             // A093: [ORIGINAL] in derselben Managerrunde nach den Zuschauern (Datei 0x548A8).
             if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
@@ -109,8 +109,8 @@ public sealed partial class MatchModule
     /// 0x547AA) → Ende mit 2; danach würfelt der Manager der Paarung die eingespielte Reihe (Datei 0x548A8–0x548E7). Die Manager mit
     /// kleinerem Index als der nicht spielfähige ziehen also Zuschauer und Reihen wie vor einem Spiel (A913); der nicht
     /// spielfähige und alle späteren ziehen nichts. Die Abrechnung bucht die Zuschauer und danach die Strafe
-    /// (<see cref="SettlePreparedGate"/>, wie bisher <see cref="GameState.SettleMatchGate"/>). Managerwert 100 = Verein mit
-    /// <see cref="Club.ForfeitsMatch"/> eines nicht entlassenen Managers (<see cref="GameState.MarkShortHandedClubs"/>).
+    /// (<see cref="SettlePreparedGate"/>, wie bisher <see cref="FinanceModule.SettleMatchGate"/>). Managerwert 100 = Verein mit
+    /// <see cref="Club.ForfeitsMatch"/> eines nicht entlassenen Managers (<see cref="FinanceModule.MarkShortHandedClubs"/>).
     /// Diese Manager zählen außerdem Spiele und begrenzen die Belastung wie vor einem Spiel (<see cref="CountForfeitGames"/>, A961).
     /// </summary>
     internal void PrepareForfeitGate(Club home, Club away, MatchCompetition competition)
@@ -131,7 +131,7 @@ public sealed partial class MatchModule
                     shortHanded = manager; // Datei 0x54589–0x5459C
                     break;
                 }
-                spectators.Add((manager, _game.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
+                spectators.Add((manager, _game.Finances.Spectators(home, away, _game.Finance(manager).Stadium, tableMatchDay, _game.OriginalRandom, importance,
                     manager.Level)));
             }
             if (manager.ClubIndex == away.Index && forfeits)
@@ -218,7 +218,7 @@ public sealed partial class MatchModule
     internal void ClearPreparedGates() => Prepared.Clear();
 
     /// <summary>
-    /// Abrechnung mit vorbereiteten Zuschauern (aus <see cref="GameState.SettleMatchGate"/>): Eintritt, letztes Heimspiel und
+    /// Abrechnung mit vorbereiteten Zuschauern (aus <see cref="FinanceModule.SettleMatchGate"/>): Eintritt, letztes Heimspiel und
     /// Statistik für jeden Manager des Heimvereins, keine Strafe. False, wenn die Paarung nicht vorbereitet ist.
     /// </summary>
     /// <exception cref="InvalidOperationException">Tabellenspieltag oder Spielbedeutung weichen von der Vorbereitung ab.</exception>
@@ -236,7 +236,7 @@ public sealed partial class MatchModule
         foreach (var (manager, spectators) in gate.HomeSpectators)
             BookGate(manager, spectators, away, leagueMatch);
         if (gate.ShortHanded is { } shortHanded)
-            _game.PenalizeShortHanded(shortHanded);
+            _game.Finances.PenalizeShortHanded(shortHanded);
         return true;
     }
 

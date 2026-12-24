@@ -237,7 +237,7 @@ public sealed partial class GameState
                 backup.AsSpan(0, LeagueTable.BalanceLength).CopyTo(table.AsSpan(at + 0x0D));
             }
             table[OriginalImport.TableField(0x8288, slot)] = OriginalExport.Byte(club.StoredTableRank);
-            for (var i = 0; i < RankSlotCount; i++)
+            for (var i = 0; i < FinanceModule.RankSlotCount; i++)
             {
                 var b = OriginalImport.TableField(0x828B, slot) + i / 2;
                 var v = club.StoredRankSlot(i) & 0x0F;

@@ -285,7 +285,7 @@ public sealed partial class TransferMarket
             return TransferResult.Impossible;
         RollBid(game, bid); // [REMAKE] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
         // [ORIGINAL] Datei 0x4740B–0x47428: nach der Antwort im Angebotsfenster Bit 0x80 aus und offene Meldung weg (0x4B270).
-        game.RemoveMessagesOf(bid.Listing.Player);
+        game.Finances.RemoveMessagesOf(bid.Listing.Player);
         if (bid.Amount <= 0
             || bid.Listing.Seller is not { } seller || !IsCurrentListing(game, bid.Listing)
             || !game.Clubs.Contains(bid.Buyer) || bid.Buyer == bid.Listing.From
@@ -345,7 +345,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         if (_bids.Remove(bid))
-            game.RemoveMessagesOf(bid.Listing.Player);
+            game.Finances.RemoveMessagesOf(bid.Listing.Player);
     }
 
     /// <summary>Text der Meldung zum Ergebnis.</summary>

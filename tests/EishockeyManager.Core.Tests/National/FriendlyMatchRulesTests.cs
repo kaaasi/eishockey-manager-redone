@@ -256,7 +256,7 @@ public class FriendlyMatchRulesTests
         var away = new Club { Index = index, Name = "GAST", Strength = 70, TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, 50) };
         Assert.Null(away.League);
         var stadium = new Stadium { Seats = 15_000, Standing = 15_000, TicketPrice = 12 };
-        var actual = game.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
+        var actual = game.Finances.Spectators(home, away, stadium, 1, OriginalRandom.FromSeed(7));
         var expected = SpectatorRules.Compute(stadium, SpectatorRules.Strength(game, home), SpectatorRules.Strength(game, away),
             0, 0, 0, expectedCode, 0, ManagerSetup.LevelCount - 1 - 3, OriginalRandom.FromSeed(7));
         Assert.Equal(expected, actual);

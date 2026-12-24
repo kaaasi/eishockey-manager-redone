@@ -574,13 +574,13 @@ public class WorldCupLoopAllModesTests
         var me = game.ActiveManager;
         game.Finance(me).TalentSearch = new TalentSearch { TicksLeft = 1000 };
         var expected = 1000;
-        for (var guard = 0; game.FinanceDay < 60; guard++)
+        for (var guard = 0; game.Finances.FinanceDay < 60; guard++)
         {
             Assert.True(guard < 100, "Tag 60 nicht erreicht");
             me.Money = Math.Max(me.Money, 10_000_000);
-            var from = game.FinanceDay;
+            var from = game.Finances.FinanceDay;
             game.Continue();
-            expected -= Enumerable.Range(from + 1, game.FinanceDay - from).Count(e => (e + 1) % 7 is 0 or 4);
+            expected -= Enumerable.Range(from + 1, game.Finances.FinanceDay - from).Count(e => (e + 1) % 7 is 0 or 4);
             Assert.Equal(expected, game.Finance(me).TalentSearch!.TicksLeft);
         }
     }

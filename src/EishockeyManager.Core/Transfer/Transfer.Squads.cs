@@ -193,7 +193,7 @@ public sealed partial class TransferModule
                 {
                     p.Notice = ContractNotice.None;
                     p.NoticeYears = 0;
-                    _game.RemoveMessagesOf(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
+                    _game.Finances.RemoveMessagesOf(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
                     p.NegotiationLock = TransferRules.Random16(_game.OriginalRandom, 9, 17);
                 }
                 if (p.OnLoan)
@@ -232,7 +232,7 @@ public sealed partial class TransferModule
         if (TransferRules.Random16(_game.OriginalRandom, 0, InjuryOutsideMatchLimit(eventDay + 1, p.Strain, difficulty)) != 0)
             return;
         var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, _game.OriginalRandom);
-        _game.Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
+        _game.Finances.Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
         PayInsurance(manager, p, careerEnd: false);
         PlayerInjuries.RefillLineup(club);
     }
@@ -256,9 +256,9 @@ public sealed partial class TransferModule
     {
         foreach (var manager in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
             if (about is not null && about.Notice == ContractNotice.Offered)
-                _game.NotifyAbout(manager, about, text); // offene Meldung des Spielers (Pool +0x1E)
+                _game.Finances.NotifyAbout(manager, about, text); // offene Meldung des Spielers (Pool +0x1E)
             else
-                _game.Notify(manager, text);
+                _game.Finances.Notify(manager, text);
     }
 
     /// <summary>Laufbahnende: Spieler verlässt Kader bzw. Pool endgültig; Manager des Vereins bekommen eine Nachricht.</summary>
@@ -267,9 +267,9 @@ public sealed partial class TransferModule
         if (club is not null)
         {
             club.RemovePlayer(p);
-            _game.RemoveMessagesOf(p);
+            _game.Finances.RemoveMessagesOf(p);
             foreach (var manager in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
-                _game.Notify(manager, SquadRules.RetirementText(p));
+                _game.Finances.Notify(manager, SquadRules.RetirementText(p));
         }
         p.ContractYears = 0;
         p.MonthlySalary = 0;
@@ -435,7 +435,7 @@ public sealed partial class TransferModule
     ///   überspringt die Plätze eines Managervereins (<c>IsManaged</c>; Test <c>AbgleichDosbox22cTests</c>).</item>
     /// </list>
     /// Beleg: <c>tools/reverse-engineering/abgleich/a1050_kaderlauf.py</c> (Pool 11/12). Den Wurf random(0, 3) für das Datum
-    /// der Nachricht (Datei 0x4B33E) zieht <see cref="GameState.Notify"/> (<see cref="GameState.RollMessageDate"/>).
+    /// der Nachricht (Datei 0x4B33E) zieht <see cref="FinanceModule.Notify"/> (<see cref="FinanceModule.RollMessageDate"/>).
     /// </summary>
     private void RunSquadPlace(PoolSlot slot, Manager manager)
     {
@@ -444,9 +444,9 @@ public sealed partial class TransferModule
         if (old.InjuredGames == PlayerInjuries.Permanent)
         {
             if (PayInsurance(manager, old, careerEnd: true) == 0)
-                _game.Notify(manager, SquadRules.SportInvalidText(old));
+                _game.Finances.Notify(manager, SquadRules.SportInvalidText(old));
             club.RemovePlayer(old);
-            _game.RemoveMessagesOf(old);
+            _game.Finances.RemoveMessagesOf(old);
             Retire(null, old);
         }
         else

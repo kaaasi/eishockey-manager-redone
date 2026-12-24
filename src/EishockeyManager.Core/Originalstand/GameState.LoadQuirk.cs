@@ -17,7 +17,7 @@ namespace EishockeyManager.Core;
 /// setzt den Zähler wieder fest (Datei 0x26F55: <c>mov word [0x3B7], 0xE9</c>, <see cref="SeasonEndCounter"/>).
 /// <para>
 /// Im Remake: Zähler zum Tag d = <see cref="DayCounter.Of"/>(d) + <see cref="LoadCounterOffset"/> (<see cref="Counter"/>), der
-/// Finanztag (<see cref="FinanceDay"/>, Datum und Zähler des Tagesabschlusses) läuft dem Tag um den Versatz voraus. Remake-Spielstände
+/// Finanztag (<see cref="FinanceModule.FinanceDay"/>, Datum und Zähler des Tagesabschlusses) läuft dem Tag um den Versatz voraus. Remake-Spielstände
 /// und Importe anderer Stände haben den Versatz 0. Ein nach diesem Laden gesicherter Stand (FILE84,
 /// FILE84B: 15.04., Zähler 218, Index 216) trägt am Index weiter die Markierung; sein Laden zählt erneut weiter, Versatz 2 (Saisonende
 /// „1. Mai“, Bild <c>file85_02</c>).
@@ -36,7 +36,7 @@ public sealed partial class GameState
     public int Counter(int day) => DayCounter.Of(day) + LoadCounterOffset;
 
     /// <summary>
-    /// Tag des Tagesabschlusses zum Tag <paramref name="day"/>: <see cref="FinanceDay"/> läuft um den Ladeversatz voraus (Datum
+    /// Tag des Tagesabschlusses zum Tag <paramref name="day"/>: <see cref="FinanceModule.FinanceDay"/> läuft um den Ladeversatz voraus (Datum
     /// <see cref="SeasonCalendar.LayoutDate"/>(Finanztag) = Datum des Zählers <see cref="Counter"/>(day)).
     /// </summary>
     internal int FinanceTarget(int day) => day + LoadCounterOffset;
@@ -106,7 +106,7 @@ public sealed partial class GameState
     internal void KeepSavedLoadOffset(int offset)
     {
         LoadCounterOffset = Math.Max(0, offset - 1);
-        FinanceDay = Math.Max(FinanceDay, FinanceTarget(CurrentDay));
+        Finances.FinanceDay = Math.Max(Finances.FinanceDay, FinanceTarget(CurrentDay));
     }
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>

@@ -40,7 +40,7 @@ public sealed class DayZeroAndTurnTests
         var game = TestGames.Create(seed);
         Assert.Equal(0, game.CurrentDay);
         Assert.True(game.DayOpened);
-        Assert.Equal(0, game.FinanceDay);
+        Assert.Equal(0, game.Finances.FinanceDay);
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public sealed class DayZeroAndTurnTests
         var game = TestGames.Create(3);
         var manager = game.Managers[0];
         var finance = game.Finance(manager);
-        game.FinanceDay = -1;
+        game.Finances.FinanceDay = -1;
         finance.Bank.Savings = 3_100_000;
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
@@ -80,13 +80,13 @@ public sealed class DayZeroAndTurnTests
         var finance = game.Finance(manager);
         finance.Bank.Savings = 3_000_000;
         finance.Bank.Credit = 0;
-        game.ManagerLoans.Clear();
+        game.Finances.ManagerLoans.Clear();
         manager.Money = 50_000_000;
 
         game.StartNextSeason();
 
         Assert.True(game.DayOpened);
-        Assert.Equal(0, game.FinanceDay);
+        Assert.Equal(0, game.Finances.FinanceDay);
         Assert.Equal(10 * (3_000_000 / 100 * FinanceRules.ThirdsPerMark / 31), finance.InterestAccrualThirds);
     }
 
@@ -123,13 +123,13 @@ public sealed class DayZeroAndTurnTests
             Assert.Equal(SeasonPhase.Running, game.Phase);
             Assert.Equal(0, game.CurrentDay);
             Assert.True(game.DayOpened);
-            Assert.Equal(0, game.FinanceDay);
+            Assert.Equal(0, game.Finances.FinanceDay);
             foreach (var m in game.Managers)
                 Assert.Equal(SponsorRating.Compute(game, m), game.Finance(m).SponsorRating);
             var saved = SaveGame.Save(game);
             var loaded = Reload(game);
             Assert.True(loaded.DayOpened);
-            Assert.Equal(0, loaded.FinanceDay);
+            Assert.Equal(0, loaded.Finances.FinanceDay);
             Assert.Equal(saved, SaveGame.Save(loaded));
             Assert.Empty(loaded.Squads.ValidatePlayerIdentity());
             game = loaded;
@@ -140,7 +140,7 @@ public sealed class DayZeroAndTurnTests
                 game.Continue();
             }
             Assert.True(game.DayOpened);
-            Assert.Equal(game.CurrentDay, game.FinanceDay);
+            Assert.Equal(game.CurrentDay, game.Finances.FinanceDay);
         }
     }
 
@@ -179,7 +179,7 @@ public sealed class DayZeroAndTurnTests
             Assert.Equal(SeasonPhase.Renewals, game.Phase);
             Assert.Equal(0, game.CurrentDay);
             Assert.False(game.DayOpened);
-            Assert.Equal(-1, game.FinanceDay);
+            Assert.Equal(-1, game.Finances.FinanceDay);
             for (var i = 0; i < game.Managers.Count; i++)
                 game.SwitchToRenewalManager(i); // Verhandlungen je Manager; offene enden mit dem Tageswechsel wie „Abbruch“
 
@@ -188,7 +188,7 @@ public sealed class DayZeroAndTurnTests
             Assert.Equal(SeasonPhase.Running, game.Phase);
             Assert.Equal(0, game.CurrentManager);
             Assert.True(game.DayOpened);
-            Assert.Equal(0, game.FinanceDay);
+            Assert.Equal(0, game.Finances.FinanceDay);
             foreach (var m in game.Managers)
             {
                 Assert.Empty(game.Transfers.PendingRenewals(m));
@@ -207,7 +207,7 @@ public sealed class DayZeroAndTurnTests
                 game.Continue();
             }
             Assert.True(game.DayOpened);
-            Assert.Equal(game.CurrentDay, game.FinanceDay);
+            Assert.Equal(game.CurrentDay, game.Finances.FinanceDay);
         }
     }
 
@@ -315,7 +315,7 @@ public sealed class DayZeroAndTurnTests
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 4711);
         Assert.Equal(0, game.CurrentDay);
         Assert.True(game.DayOpened);
-        Assert.Equal(0, game.FinanceDay);
+        Assert.Equal(0, game.Finances.FinanceDay);
         foreach (var manager in game.Managers)
             Assert.Equal(game.Finance(manager).SponsorRating, SponsorRating.Compute(game, manager));
     }

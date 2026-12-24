@@ -100,7 +100,7 @@ public class StadiumBuildTableTests
         me.Money = 50_000_000;
         var built = game.Finance(me).Stadium;
         void Build(StadiumProject project, StadiumFeature feature, int target) =>
-            game.AnswerConstruction(me, game.QuoteConstruction(me, project, feature, target)!, accept: true);
+            game.Finances.AnswerConstruction(me, game.Finances.QuoteConstruction(me, project, feature, target)!, accept: true);
 
         Build(StadiumProject.Feature, StadiumFeature.Kino, 1);
         var weeks = built.WeeksLeft(StadiumProject.Feature, StadiumFeature.Kino);

@@ -82,11 +82,11 @@ public sealed class YouthScreen : Screen
             var kind = (YouthTeamKind)i;
             var x = input.MouseX;
             if (x > bar.X + YouthTeam.BarPixels)
-                actions.Do(game => game.StepYouthFunding(game.ActiveManager, kind, up: true));
+                actions.Do(game => game.Finances.StepYouthFunding(game.ActiveManager, kind, up: true));
             else if (x < bar.X + 1)
-                actions.Do(game => game.StepYouthFunding(game.ActiveManager, kind, up: false));
+                actions.Do(game => game.Finances.StepYouthFunding(game.ActiveManager, kind, up: false));
             else
-                actions.Do(game => game.SetYouthFunding(game.ActiveManager, kind, YouthTeam.BarFunding(kind, x - bar.X)));
+                actions.Do(game => game.Finances.SetYouthFunding(game.ActiveManager, kind, YouthTeam.BarFunding(kind, x - bar.X)));
             return;
         }
         if (!FundingWindow.Contains(input.MouseX, input.MouseY))

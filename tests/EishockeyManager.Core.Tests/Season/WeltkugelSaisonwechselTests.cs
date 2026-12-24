@@ -23,7 +23,7 @@ public sealed class WeltkugelSaisonwechselTests
     /// </summary>
     private static (GameState Game, List<DrawRecord> Draws) PlayTag07()
     {
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
         using var eternalTable = StatisticsModule.OriginalEternalTable();
         using var poolNames = TransferMarket.OriginalPoolNames();

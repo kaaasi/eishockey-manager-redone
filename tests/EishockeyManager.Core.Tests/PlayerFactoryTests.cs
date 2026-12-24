@@ -108,7 +108,7 @@ public class PlayerFactoryTests
             TestSeason.KeepSquad(game, manager);
             var before = club.Players.ToList();
             Assert.Equal(TalentSearchStart.Started, search % 2 == 0
-                ? game.StartTalentSearch(manager)
+                ? game.Finances.StartTalentSearch(manager)
                 : TalentScout.Search(game, manager));
             for (var i = 0; i < 400 && game.Finance(manager).TalentSearch is not null; i++)
                 game.Continue();

@@ -14,9 +14,9 @@ public class NewsBarShownTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Notify(me, "Erste", "Nachricht");
-        game.Notify(me, "Zweite", "Nachricht");
-        game.Notify(me, "Dritte", "Nachricht");
+        game.Finances.Notify(me, "Erste", "Nachricht");
+        game.Finances.Notify(me, "Zweite", "Nachricht");
+        game.Finances.Notify(me, "Dritte", "Nachricht");
         var inbox = game.Finance(me).Inbox;
         Assert.Equal(inbox.Count - 1, NewsBar.Shown(game));
         var wheel = new InputState { MouseX = NewsBar.Area.X + 5, MouseY = NewsBar.Area.Y + 5, Wheel = 1 };
@@ -26,7 +26,7 @@ public class NewsBarShownTests
         // gleiche Anzahl: die älteste fällt weg, eine neue kommt hinzu (Tagesablauf)
         var count = inbox.Count;
         inbox.RemoveAt(0);
-        game.Notify(me, "Vierte", "Nachricht");
+        game.Finances.Notify(me, "Vierte", "Nachricht");
         Assert.Equal(count, inbox.Count);
         Assert.Equal(inbox.Count - 1, NewsBar.Shown(game));
     }

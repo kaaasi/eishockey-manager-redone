@@ -54,8 +54,8 @@ public class LoanFieldPerPartnerTests
         var (a, b) = (game.Managers[0], game.Managers[1]);
         game.Finance(a).Bank.Credit = 100_000;
         game.Finance(b).Bank.Savings = 40_000;
-        game.ManagerLoans.Add(new ManagerLoan { Lender = 1, Borrower = 0, Amount = 50_000 });
-        game.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 20_000 });
+        game.Finances.ManagerLoans.Add(new ManagerLoan { Lender = 1, Borrower = 0, Amount = 50_000 });
+        game.Finances.ManagerLoans.Add(new ManagerLoan { Lender = 0, Borrower = 1, Amount = 20_000 });
 
         var records = OriginalSaveGame.Read(OriginalExport.Export(game, null)).Block("965B");
         Assert.Equal(-90_000, Field(records, 0, 1)); // A schuldet B netto 30.000 DM
@@ -68,7 +68,7 @@ public class LoanFieldPerPartnerTests
         {
             var manager = game.Managers[m];
             Assert.Equal(game.Statistics.TotalDebts(manager), OriginalDebtsThirds(records, m, 2) / 3);
-            Assert.Equal(game.Transfers.TransferAccount(manager).Assets - game.DepotValue(manager), OriginalClaimsThirds(records, m) / 3);
+            Assert.Equal(game.Transfers.TransferAccount(manager).Assets - game.Finances.DepotValue(manager), OriginalClaimsThirds(records, m) / 3);
         }
         Assert.Equal(130_000, game.Statistics.TotalDebts(a));
         Assert.Equal(0, game.Statistics.TotalDebts(b));
@@ -76,7 +76,7 @@ public class LoanFieldPerPartnerTests
 
     /// <summary>
     /// [ORIGINAL] Buchung Datei 0x591E2–0x5932B: eigenes Feld ± v, das des anderen ∓ v – je Paar nur ein Saldo. Die Buchungen
-    /// des Remakes (<see cref="GameState.PayToManager"/>, <see cref="GameState.BorrowFromManager"/>) halten je Paar höchstens
+    /// des Remakes (<see cref="FinanceModule.PayToManager"/>, <see cref="FinanceModule.BorrowFromManager"/>) halten je Paar höchstens
     /// eine Richtung; Schulden und Anlagen folgen dem Saldo.
     /// </summary>
     [Fact]
@@ -85,13 +85,13 @@ public class LoanFieldPerPartnerTests
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
         a.Money = b.Money = 500_000;
-        Assert.Equal(80_000, game.BorrowFromManager(0, 1, 80_000));
-        Assert.Equal(30_000, game.PayToManager(0, 1, 30_000));
-        Assert.Equal(100_000, game.PayToManager(0, 1, 100_000));
-        var pair = Assert.Single(game.ManagerLoans);
+        Assert.Equal(80_000, game.Finances.BorrowFromManager(0, 1, 80_000));
+        Assert.Equal(30_000, game.Finances.PayToManager(0, 1, 30_000));
+        Assert.Equal(100_000, game.Finances.PayToManager(0, 1, 100_000));
+        var pair = Assert.Single(game.Finances.ManagerLoans);
         Assert.Equal((0, 1, 50_000L), (pair.Lender, pair.Borrower, pair.Amount));
         Assert.Equal(0, game.Statistics.TotalDebts(a));
         Assert.Equal(50_000, game.Statistics.TotalDebts(b));
-        Assert.Equal(50_000, game.Transfers.TransferAccount(a).Assets - game.DepotValue(a));
+        Assert.Equal(50_000, game.Transfers.TransferAccount(a).Assets - game.Finances.DepotValue(a));
     }
 }

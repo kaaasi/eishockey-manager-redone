@@ -135,7 +135,7 @@ public static partial class MatchEngine
             TrackPenaltyBox(home, null); // A808: Spielwertung ohne Strafbank
             TrackPenaltyBox(away, null);
             game.Matches.PrepareForfeitGate(home, away, competition); // A913: [ORIGINAL] 0x544C0 bis zum nicht spielfähigen Manager (MatchGate.cs)
-            var forfeit = game.HomeForfeits(home, away) // A191: Manager in Indexreihenfolge (0x544C0)
+            var forfeit = game.Finances.HomeForfeits(home, away) // A191: Manager in Indexreihenfolge (0x544C0)
                 ? new MatchReport { HomeGoals = 0, AwayGoals = 2, Forfeit = true }
                 : new MatchReport { HomeGoals = 2, AwayGoals = 0, Forfeit = true };
             return new MatchSetup
@@ -423,7 +423,7 @@ public static partial class MatchEngine
             squad = LiveSquad.Create(club, TrainingRules.LevelValue(manager.Level), club.Tactics, MinuteCountersOf(manager)); // A549
             // Eigener Managerwert und Managersatz für die Verletzungen 0x38B8F ([ORIGINAL] aus demselben Stand wie
             // der Wert der Strafen; 0x974B nur von 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF).
-            ownValue = ManagedTeamValues(squad, nineOrMore: !game.IsShortHanded(club)).ManagerValue;
+            ownValue = ManagedTeamValues(squad, nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue;
             injuryManager = game.Managers.ToList().IndexOf(manager);
             // [ORIGINAL] Strafen lesen den Managerwert über Vereinsfeld 0x16 = Manager + 1 (Datei 0x35890), also den Satz
             // des nächsten Managers (übernommen). [ORIGINAL] A082: Ohne nächsten Manager 0 – der nicht belegte Satz behält
@@ -436,7 +436,7 @@ public static partial class MatchEngine
             var index = game.Managers.ToList().IndexOf(manager);
             var next = index + 1 < game.Managers.Count ? game.Managers[index + 1] : null;
             penaltyValue = next is not null && game.Clubs.FirstOrDefault(c => c.Index == next.ClubIndex) is { Players.Count: > 0 } nextClub
-                ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.IsShortHanded(nextClub)).ManagerValue
+                ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.Finances.IsShortHanded(nextClub)).ManagerValue
                 : 0;
         }
         var fewFit = managed && club.Players.Count > 0 && club.Players.Count(p => p.Available) < MinimumFitForPenalties;

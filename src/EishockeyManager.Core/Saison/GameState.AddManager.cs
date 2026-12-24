@@ -76,7 +76,7 @@ public sealed partial class GameState
     /// Strom <see cref="OriginalRandom"/>, in der Reihenfolge der Spielvorbereitung im Hinzufügen-Modus ([ORIGINAL] Datei 0x2993A–0x29EF7:
     /// je Kaderplatz Poolindex, 0x42CB1 mit Energie und Tendenz, +0x19, Alter; dann Platztausch; dann je Platz Kondition, Technik,
     /// dritter Wurf, Form). Wie im Original verschiebt das Hinzufügen damit alle späteren Würfe (A464): Die
-    /// Werbeangebote des Neuen (<see cref="RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
+    /// Werbeangebote des Neuen (<see cref="FinanceModule.RenewOffers"/>; [ORIGINAL] Bewertung 0x3F833 Datei 0x2A03B, Angebote 0x3FB47 Datei
     /// 0x2A061, nach Preis und Gehalt und vor den Teamwerten Datei 0x2A073) ziehen aus demselben Strom.</para>
     /// </summary>
     /// <exception cref="InvalidOperationException">Kein Platz für einen weiteren Manager oder Modus „nur Weltkugel“.</exception>
@@ -164,7 +164,7 @@ public sealed partial class GameState
         RollAddedStartValues(manager, club, setup, random);
 
         CreateFinance(manager); // Stadion und Jugendteams nach Platzwahl und Startwerten, vor den Werbeangeboten
-        RenewOffers(manager);
+        Finances.RenewOffers(manager);
         Squads.PrepareTraining(manager);
         Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();

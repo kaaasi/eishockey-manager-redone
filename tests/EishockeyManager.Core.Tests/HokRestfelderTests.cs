@@ -129,7 +129,7 @@ public sealed class HokRestfelderTests
         game.UpdateManagerTeamValues();
         Assert.Equal(0, manager.StoredManagerValue);
         game.UpdateManagerTeamValues(storeManagerValue: true);
-        var expected = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null), nineOrMore: !game.IsShortHanded(club)).ManagerValue;
+        var expected = MatchEngine.ManagedTeamValues(LiveSquad.Create(club, 0, null), nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue;
         Assert.Equal(expected, manager.StoredManagerValue);
         Assert.InRange(manager.StoredManagerValue, 1, 40);
         Assert.Equal(expected, SaveGame.Load(SaveGame.Save(game)).Game!.Managers[0].StoredManagerValue);

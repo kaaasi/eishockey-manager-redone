@@ -29,7 +29,7 @@ public class SquadLifecycleTests
     /// Vertragsmeldungen der Saison. Ohne „… ist Sportinvalide. Er verläßt Ihre Mannschaft endgültig.“: Die Meldung kommt aus der
     /// Poolschleife am 29. April (Datei 0x278AB–0x279D6), hat mit dem Vertrag nichts zu tun und steht am Bildschirm „Saisonende“ schon da.
     /// </summary>
-    private static Message[] ContractMessages(GameState game, Player p) => game.Inbox(game.Managers[0])
+    private static Message[] ContractMessages(GameState game, Player p) => game.Finances.Inbox(game.Managers[0])
         .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal)
                     && !m.Lines[0].StartsWith(p.Name + " ist Sportinvalide", StringComparison.Ordinal))
         .ToArray();

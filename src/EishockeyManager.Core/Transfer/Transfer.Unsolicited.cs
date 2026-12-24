@@ -132,7 +132,7 @@ public sealed partial class TransferModule
                     continue;
                 p.UnsolicitedOffer = _game.Clubs.First(c => c.Index == buyer);
                 foreach (var m in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
-                    _game.NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(p.UnsolicitedOffer, p));
+                    _game.Finances.NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(p.UnsolicitedOffer, p));
             }
         }
     }
@@ -147,7 +147,7 @@ public sealed partial class TransferModule
         if (TransferRules.Random16(_game.OriginalRandom, 0, 3) != 0 || p.UnsolicitedOffer is null)
             return;
         p.UnsolicitedOffer = null;
-        _game.RemoveMessagesOf(p);
+        _game.Finances.RemoveMessagesOf(p);
     }
 
     /// <summary>Stärke eines Vereins für <see cref="UnsolicitedOfferRules.Bidder"/>; null = Managerverein bzw. unbekannt.</summary>

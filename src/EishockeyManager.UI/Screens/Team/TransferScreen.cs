@@ -176,7 +176,7 @@ public sealed class TransferScreen : Screen
         // sonst fällt der Klick durch.
         if (TalentButton.Contains(x, y) && Game.Finance(Manager).TalentSearch is null)
         {
-            _dialog = TransferDialog.ForTalent(Game.TalentSearchPrice(Manager));
+            _dialog = TransferDialog.ForTalent(Game.Finances.TalentSearchPrice(Manager));
             return;
         }
 

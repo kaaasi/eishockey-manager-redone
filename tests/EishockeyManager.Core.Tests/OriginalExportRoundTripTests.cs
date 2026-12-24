@@ -222,7 +222,7 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         Assert.Equal(game.CurrentDay, again.CurrentDay);
         Assert.Equal(game.LoadCounterOffset + 1, again.LoadCounterOffset);
         Assert.Equal(game.Counter(game.CurrentDay) + 1, again.Counter(again.CurrentDay));
-        Assert.Equal(game.FinanceDay + 1, again.FinanceDay);
+        Assert.Equal(game.Finances.FinanceDay + 1, again.Finances.FinanceDay);
     }
 
     public static TheoryData<string> MarkerDayData() => new(MarkerDaySaves);
@@ -487,9 +487,9 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
             Assert.True(guard < 2000, "Saisonende bleibt aus.");
             game.Continue();
         }
-        game.NotifyUndated(manager, "Verletzung außerhalb des Spieles:", "Test Spieler");
+        game.Finances.NotifyUndated(manager, "Verletzung außerhalb des Spieles:", "Test Spieler");
         game.StartNextSeason();
-        game.NotifyUndated(manager, "Neue Saison:", "Beginn");
+        game.Finances.NotifyUndated(manager, "Neue Saison:", "Beginn");
         Assert.True(game.Finance(manager).Inbox.Count >= 2);
         AssertSecondRoundTrip(game, raw, database, "Nachrichten über den Saisonwechsel");
     }

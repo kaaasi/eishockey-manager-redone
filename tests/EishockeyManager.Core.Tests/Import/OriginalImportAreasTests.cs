@@ -221,7 +221,7 @@ public sealed class OriginalImportAreasTests
     {
         var (_, file08) = Import("FILE08.HOK");
         Assert.Equal((701_000L, 0L), (file08.Finance(file08.Managers[0]).Bank.Credit, file08.Finance(file08.Managers[0]).Bank.Savings));
-        Assert.Empty(file08.ManagerLoans);
+        Assert.Empty(file08.Finances.ManagerLoans);
 
         var (save, database) = Load("FILE09.HOK");
         var records = save.Block("965B");
@@ -230,7 +230,7 @@ public sealed class OriginalImportAreasTests
         BinaryPrimitives.WriteInt32LittleEndian(records.AsSpan(0x19B + 4), 300_000);
         BinaryPrimitives.WriteInt32LittleEndian(records.AsSpan(0x19B + 16), 90_000); // Manager 0: Sparbuch
         var game = GameState.ImportOriginal(save, database, Seed);
-        var loan = Assert.Single(game.ManagerLoans);
+        var loan = Assert.Single(game.Finances.ManagerLoans);
         Assert.Equal((0, 1, 100_000L), (loan.Lender, loan.Borrower, loan.Amount));
         Assert.Equal((0L, 30_000L), (game.Finance(game.Managers[0]).Bank.Credit, game.Finance(game.Managers[0]).Bank.Savings));
     }

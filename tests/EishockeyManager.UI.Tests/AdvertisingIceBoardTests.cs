@@ -52,7 +52,7 @@ public class AdvertisingIceBoardTests
     public void UnlockedIceBoard_ShowsLogoAndOffer_AndCanBeTaken()
     {
         var (d, screen, game, me) = Open(roof: 2, cooling: 1);
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Offers[AdSlotKind.Eisflaeche] = new() { [1] = new SponsorOffer(AdSlotKind.Eisflaeche, 1, 24, 1, 4_200) };
 
         Click(d, AdvertisingScreen.IceBoardRect(0));

@@ -25,7 +25,7 @@ public class BoardContractConstructionTests
 
     private static Sponsoring Boards(GameState game, Manager me, params SponsorContract[] contracts)
     {
-        var ads = game.Ads(me);
+        var ads = game.Finances.Ads(me);
         ads.Contracts.Clear();
         ads.Contracts.AddRange(contracts);
         ads.Offers[AdSlotKind.Bande] = new() { [6] = new SponsorOffer(AdSlotKind.Bande, 6, 12, 1, 900) };
@@ -65,7 +65,7 @@ public class BoardContractConstructionTests
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
         var ads = Boards(game, me, Board(1, 300, true, 0, 1), Board(2, 500, false, 2));
-        var contract = game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 3), 6);
+        var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 3), 6);
         Assert.NotNull(contract);
         Assert.Equal([0], contract.Boards);
         Assert.Equal(6, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
@@ -85,7 +85,7 @@ public class BoardContractConstructionTests
         var game = TestGames.Create(3);
         var me = game.ActiveManager;
         var ads = Boards(game, me, Board(1, 300, false, 0, 1));
-        var contract = game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 6);
+        var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 6);
         Assert.NotNull(contract);
         Assert.Equal([2], contract.Boards);
         Assert.Equal(1, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
@@ -99,7 +99,7 @@ public class BoardContractConstructionTests
         var me = game.ActiveManager;
         var ads = Boards(game, me, Board(1, 300, false, 0, 1, 2, 3, 4, 5));
         ads.Offers[AdSlotKind.Bande] = new() { [6] = new SponsorOffer(AdSlotKind.Bande, 6, 12, 2, 900) };
-        Assert.Null(game.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 6));
+        Assert.Null(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 6));
     }
 
     // ---- F08 / A512, A526, A509 ------------------------------------------------------------------
@@ -141,8 +141,8 @@ public class BoardContractConstructionTests
         {
             Call(oracle, "ForgiveBuilders", m);
             if (m == oracle.Managers[^1])
-                oracle.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
-            oracle.RefreshSponsorOffers(m, noDice: false);
+                oracle.Finances.AdvanceStocks(); // [ORIGINAL] Börsentag 0x3ED4A nach den Baufirmen, im Remake im letzten Tagesabschluss
+            oracle.Finances.RefreshSponsorOffers(m, noDice: false);
             Call(oracle, "RollTalentSearchPrice", m);
         }
 
@@ -152,8 +152,8 @@ public class BoardContractConstructionTests
             for (var p = 0; p < Stadium.ProjectCount; p++)
                 Assert.Equal(Offended(oracle.Finance(oracle.Managers[i]).Stadium, p), Offended(game.Finance(game.Managers[i]).Stadium, p));
             Assert.Equal(
-                oracle.Ads(oracle.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount),
-                game.Ads(game.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount));
+                oracle.Finances.Ads(oracle.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount),
+                game.Finances.Ads(game.Managers[i]).Offers[AdSlotKind.Bande].Values.Select(o => o.MonthlyAmount));
         }
         Assert.Equal(oracle.OriginalRandom.Next(), game.OriginalRandom.Next());
     }
@@ -202,10 +202,10 @@ public class BoardContractConstructionTests
             var multiField = 0;
             var print = RngTwinProbeTests.Run(game, active, afterStep: g =>
             {
-                var ads = g.Ads(me);
+                var ads = g.Finances.Ads(me);
                 if (active && ads.Offers.TryGetValue(AdSlotKind.Bande, out var offers))
                     foreach (var offer in offers.Values.ToArray())
-                        if (g.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), offer.Sponsor) is { Boards.Length: > 1 })
+                        if (g.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), offer.Sponsor) is { Boards.Length: > 1 })
                             multiField++;
                 var boards = ads.Contracts.Where(c => c.Kind == AdSlotKind.Bande).SelectMany(c => c.Boards).ToList();
                 Assert.Equal(boards.Count, boards.Distinct().Count());

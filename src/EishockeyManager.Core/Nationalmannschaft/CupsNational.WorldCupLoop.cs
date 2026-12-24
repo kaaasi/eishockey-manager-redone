@@ -125,7 +125,7 @@ public sealed partial class GameState
         if (day > FirstWorldCupDay)
         {
             WorldCupLoopStepC(day);
-            FinanceDay = Math.Max(FinanceDay, FinanceTarget(day) - 1); // Sprung ohne Tagesabschluss (Datei 0x54CF7–0x54D38)
+            Finances.FinanceDay = Math.Max(Finances.FinanceDay, FinanceTarget(day) - 1); // Sprung ohne Tagesabschluss (Datei 0x54CF7–0x54D38)
             AdvanceFinance(day, clubDay: false); // Schritt (d), 0x3ED01/0x3F833 je Manager (Datei 0x5568B–0x5569F)
             HealManagerSquads(day); // A497: 0x07C12 je Kaderplatz der Manager (Datei 0x556D2–0x55712), nicht Satz 5
             HealUnmanaged(day);

@@ -45,7 +45,7 @@ public sealed partial class GameState
         {
             var value = BinaryPrimitives.ReadInt32LittleEndian(record[(0x19B + 4 * lender)..]);
             if (lender != m && value < 0)
-                ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
+                Finances.ManagerLoans.Add(new ManagerLoan { Lender = lender, Borrower = m, AmountThirds = -(long)value });
         }
     }
 

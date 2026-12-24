@@ -24,7 +24,7 @@ public class MainMenuDrawTests
         Assert.True(club.AutoLineupEnabled);
         d.Frame();
 
-        game.Notify(game.ActiveManager, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
+        game.Finances.Notify(game.ActiveManager, "Der Stadion-Ausbau (Test)", "ist abgeschlossen.");
         club.Lineup.Remove(club.Lineup.Players.First());
         var count = club.Lineup.Count;
         Assert.True(game.ActiveManager.HasNewMessage);

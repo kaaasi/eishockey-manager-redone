@@ -19,9 +19,9 @@ public class SalaryTests
         var months = 0;
         while (months == 0)
         {
-            var before = game.FinanceDay;
+            var before = game.Finances.FinanceDay;
             game.Continue();
-            months += MonthStarts(before, game.FinanceDay);
+            months += MonthStarts(before, game.Finances.FinanceDay);
         }
         Assert.Equal(1, months);
     }

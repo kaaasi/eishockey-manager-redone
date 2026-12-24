@@ -99,13 +99,13 @@ public class SeasonEndEventSymbolsScreenTests
         Assert.False(MenuLamps.Red(game)[1]);
 
         var foreign = game.Clubs.First(c => c != club && c.Players.Count > 0).Players[0];
-        Assert.NotNull(game.NotifyAbout(manager, foreign, "fremd"));
+        Assert.NotNull(game.Finances.NotifyAbout(manager, foreign, "fremd"));
         Assert.False(MenuLamps.Red(game)[1]);
 
         var own = club.Players[0];
-        Assert.NotNull(game.NotifyAbout(manager, own, "eigen"));
+        Assert.NotNull(game.Finances.NotifyAbout(manager, own, "eigen"));
         Assert.True(MenuLamps.Red(game)[1]);
-        game.RemoveMessagesOf(own);
+        game.Finances.RemoveMessagesOf(own);
         Assert.False(MenuLamps.Red(game)[1]);
 
         // Ohne Finanzdaten eines Managers: Prüfen legt sie nicht an.

@@ -70,7 +70,7 @@ public class KaderTendenzStartTests
     public void ScoutedTalent_HasTrendAndControl()
     {
         var game = TestGames.Create(3);
-        var p = game.JoinScoutedTalent(game.Managers[0], 60);
+        var p = game.Finances.JoinScoutedTalent(game.Managers[0], 60);
         Assert.NotNull(p);
         AssertRolled(p);
     }

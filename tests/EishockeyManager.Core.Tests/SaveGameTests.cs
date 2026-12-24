@@ -168,7 +168,7 @@ public class SaveGameTests
                 seen.Add("nach dem Saisonwechsel");
                 cupMatches = 0;
             }
-            if (g.Managers.Any(m => g.Inbox(m).Any(x => x.IsQuestion))
+            if (g.Managers.Any(m => g.Finances.Inbox(m).Any(x => x.IsQuestion))
                 || g.Clubs.SelectMany(c => c.Players).Any(p => p.Notice == ContractNotice.Offered))
                 seen.Add("offene Frist");
             AssertRoundTrip(g);

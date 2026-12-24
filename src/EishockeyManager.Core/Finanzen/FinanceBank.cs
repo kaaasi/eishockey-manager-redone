@@ -57,7 +57,7 @@ public sealed class ManagerLoan
     }
 }
 
-public sealed partial class GameState
+public sealed partial class FinanceModule
 {
     /// <summary>Alle Kredite zwischen Managern.</summary>
     public List<ManagerLoan> ManagerLoans { get; } = [];
@@ -72,7 +72,7 @@ public sealed partial class GameState
         if (amount <= 0)
             return 0;
         // [ORIGINAL] Eingabe in DM, gerechnet in Drittel-DM (Betrag · 3 auf Bankfeld und Konto, Datei 0x59269 ff.).
-        var bank = Finance(manager).Bank;
+        var bank = _game.Finance(manager).Bank;
         var thirds = amount * FinanceRules.ThirdsPerMark;
         var fromSavings = Math.Min(thirds, bank.SavingsThirds);
         var fromCredit = Math.Max(0, Math.Min(thirds - fromSavings,
@@ -92,7 +92,7 @@ public sealed partial class GameState
         amount = Math.Min(amount, Math.Max(0, manager.Money));
         if (amount <= 0)
             return 0;
-        var bank = Finance(manager).Bank;
+        var bank = _game.Finance(manager).Bank;
         var thirds = amount * FinanceRules.ThirdsPerMark;
         var repay = Math.Min(thirds, bank.CreditThirds);
         bank.CreditThirds -= repay;
@@ -108,7 +108,7 @@ public sealed partial class GameState
     /// </summary>
     public long MaxWithdrawal(Manager manager)
     {
-        var balance = Finance(manager).Bank.BalanceThirds;
+        var balance = _game.Finance(manager).Bank.BalanceThirds;
         return FinanceRules.ToMarks(Math.Max(0,
             Math.Max(FinanceRules.CreditLimit * FinanceRules.ThirdsPerMark - Math.Max(0, -balance), balance)));
     }
@@ -117,7 +117,7 @@ public sealed partial class GameState
     /// Vorgabe des Betragsbalkens für „von der Bank holen“: das Sparbuch, ohne Sparbuch keine Vorgabe.
     /// [ORIGINAL] em.exe Datei 0x59872–0x598DC (Darlehensfeld gegenüber der Bank &gt; 0).
     /// </summary>
-    public long? WithdrawalDefault(Manager manager) => Finance(manager).Bank.Balance is > 0 and var savings ? savings : null;
+    public long? WithdrawalDefault(Manager manager) => _game.Finance(manager).Bank.Balance is > 0 and var savings ? savings : null;
 
     /// <summary>
     /// Höchstbetrag, der zur Bank gebracht werden kann: das eigene Konto, nur wenn es positiv ist.
@@ -131,7 +131,7 @@ public sealed partial class GameState
     /// </summary>
     public long? DepositDefault(Manager manager)
     {
-        var credit = -Finance(manager).Bank.Balance;
+        var credit = -_game.Finance(manager).Bank.Balance;
         return manager.Money > 0 && credit > 0 ? Math.Min(credit, manager.Money) : null;
     }
 
@@ -149,7 +149,7 @@ public sealed partial class GameState
     /// </summary>
     public long MaxLendToManager(int self, int other)
     {
-        var money = Managers[self].Money;
+        var money = _game.Managers[self].Money;
         if (self == other || money <= 0)
             return 0;
         return Math.Max(0, Math.Min(FinanceRules.ManagerLoanLimit - Math.Max(0, ManagerLoanNet(self, other)), money));
@@ -164,7 +164,7 @@ public sealed partial class GameState
     {
         if (self == other)
             return 0;
-        var money = Managers[other].Money;
+        var money = _game.Managers[other].Money;
         var limit = money > 0 ? Math.Min(FinanceRules.ManagerLoanLimit - Math.Max(0, ManagerLoanNet(other, self)), money) : 0;
         return Math.Max(0, Math.Max(limit, ManagerLoanNet(self, other)));
     }
@@ -182,7 +182,7 @@ public sealed partial class GameState
     public long? LendDefault(int self, int other)
     {
         var debt = ManagerLoanNet(other, self);
-        var money = Managers[self].Money;
+        var money = _game.Managers[self].Money;
         return money > 0 && debt > 0 ? Math.Min(debt, money) : null;
     }
 
@@ -250,8 +250,8 @@ public sealed partial class GameState
     {
         // [ORIGINAL] Eingabe in DM, Konten und Darlehensfelder in Drittel-DM (Datei 0x59184–0x5932B).
         amount *= FinanceRules.ThirdsPerMark;
-        Managers[payer].MoneyThirds -= amount;
-        Managers[payee].MoneyThirds += amount;
+        _game.Managers[payer].MoneyThirds -= amount;
+        _game.Managers[payee].MoneyThirds += amount;
         var debt = ManagerLoans.FirstOrDefault(l => l.Lender == payee && l.Borrower == payer);
         if (debt is not null)
         {
@@ -288,8 +288,8 @@ public sealed partial class GameState
 
     public int IndexOf(Manager manager)
     {
-        for (var i = 0; i < Managers.Count; i++)
-            if (ReferenceEquals(Managers[i], manager))
+        for (var i = 0; i < _game.Managers.Count; i++)
+            if (ReferenceEquals(_game.Managers[i], manager))
                 return i;
         throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));
     }
@@ -306,7 +306,7 @@ public sealed partial class GameState
     {
         var me = IndexOf(manager);
         long sum = 0, interest = 0;
-        for (var i = 0; i < Managers.Count; i++)
+        for (var i = 0; i < _game.Managers.Count; i++)
         {
             if (i == me)
                 continue;
@@ -315,7 +315,7 @@ public sealed partial class GameState
             interest += loan * 25 / 1000;
         }
         // [ORIGINAL] Felder und Zinsen in Drittel-DM, die Anzeige teilt je Zeile durch 3 (0x99F:0x02D8).
-        var balance = Finance(manager).Bank.BalanceThirds;
+        var balance = _game.Finance(manager).Bank.BalanceThirds;
         return new FinanceOverviewValues(FinanceRules.ToMarks(sum), FinanceRules.ToMarks(interest), FinanceRules.ToMarks(balance),
             FinanceRules.ToMarks(balance * (balance < 0 ? 4 : 1) / 100));
     }

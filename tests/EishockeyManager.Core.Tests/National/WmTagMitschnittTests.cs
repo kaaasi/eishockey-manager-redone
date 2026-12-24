@@ -50,7 +50,7 @@ public sealed class WmTagMitschnittTests
     {
         var original = BoersentagJeManagerTests.OriginalDraws(Folder + "zweite-saison/mitschnitt-auto08/zuege-original.tsv.gz", first: 0);
         Assert.Equal((1848, 11_260), (original.Count(e => e.Source == DrawSource.Rand), original.Count(e => e.Source == DrawSource.LRandom)));
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         var session = Load("TAG07.HOK");
         Assert.Equal(Loaded, session.Game.OriginalRandom.Capture());
 
@@ -78,7 +78,7 @@ public sealed class WmTagMitschnittTests
     [InlineData("TAG03.HOK", "TAG04.HOK")]
     public void Gruppentermin_Feldgleich(string from, string to)
     {
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         var session = Load(from);
         PlayDay(session);
         var differences = Differences(to, session);
@@ -99,7 +99,7 @@ public sealed class WmTagMitschnittTests
     {
         var original = BoersentagJeManagerTests.OriginalDraws(Folder + recording + "/zuege-original.tsv.gz", first: 0);
         Assert.Equal((rand, lrandom), (original.Count(e => e.Source == DrawSource.Rand), original.Count(e => e.Source == DrawSource.LRandom)));
-        using var stockDay = GameState.StockDayPerManager();
+        using var stockDay = FinanceModule.StockDayPerManager();
         var session = Load(from);
         Assert.Equal(Loaded, session.Game.OriginalRandom.Capture());
         session.Do(g => g.Options.ManagerDayMinuteLoop = true);
