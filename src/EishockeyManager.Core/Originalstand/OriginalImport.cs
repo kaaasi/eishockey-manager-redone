@@ -333,16 +333,7 @@ public sealed partial class GameState
             OriginalRandom = original,
         };
 
-        // Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). Schedule.Rounds
-        // ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
-        // genau der Plan des Originals.
-        foreach (var league in Enum.GetValues<League>())
-        {
-            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            game.Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
-                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
-                .ToList();
-        }
+        game.ApplySchedules(clubOf);
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.Squads.AssignStartPlayerIds();
@@ -360,6 +351,22 @@ public sealed partial class GameState
         // Der Aufbau ist ein Hilfsmittel des Imports und zieht im Original nicht (Lader 0x5C3E3): Ströme wie nach dem Startpfad.
         original.Restore(loaded);
         return game;
+    }
+
+    /// <summary>
+    /// Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). <see cref="Schedule.Rounds"/>
+    /// ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
+    /// genau der Plan des Originals.
+    /// </summary>
+    private void ApplySchedules(int[] clubOf)
+    {
+        foreach (var league in Enum.GetValues<League>())
+        {
+            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
+            Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
+                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
+                .ToList();
+        }
     }
 
     /// <summary>Optionen DGROUP 0x21D–0x229 und 0x262 (Feldkarte „GameOptions“).</summary>

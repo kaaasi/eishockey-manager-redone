@@ -6,3 +6,4 @@ MoveRecordFill;Nationalmannschaft;nach der Inventur entstanden, schreibt nur _re
 ClearPoolNameResidue;Kader;nach der Inventur entstanden, schreibt nur _poolResidue
 ApplyPoolIdentity;Kader;nach der Inventur entstanden, schreibt nur Player
 WriteBeforeFirstSlot;Kader;nach der Inventur entstanden, Ziel laut Bericht F7
+ApplySchedules;Wettbewerbe;aus CreateImported
