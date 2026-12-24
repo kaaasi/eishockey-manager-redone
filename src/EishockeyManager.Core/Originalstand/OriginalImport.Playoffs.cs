@@ -62,40 +62,40 @@ public static partial class OriginalImport
     }
 }
 
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>Play-offs und Aufstiegsrunden aus dem HOK; ohne Vereinssaison (nur Weltkugel) oder vor dem Ende der Hauptrunde bleibt der Stand des Nachspielens.</summary>
-    private void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
+    internal void ApplyPostseason(OriginalSaveGame save, int[] clubOf)
     {
-        if (National.WorldOnly || Seasons.Playoffs is null)
+        if (_game.National.WorldOnly || Playoffs is null)
             return;
         var finalTable = save.Block("5CCB");
         var seeds = Enumerable.Range(0, Playoffs.Teams).Select(i => clubOf[finalTable[i]]).ToList();
-        Seasons.Playoffs = Playoffs.ImportOriginal(save, clubOf, seeds);
+        Playoffs = Playoffs.ImportOriginal(save, clubOf, seeds);
         // [ORIGINAL] Deutscher Meister DGROUP 0xD0E6 (0x31CBF) – nach dem Endspiel muss er der Sieger der Serie sein.
         int titleHolder = save.Block("D0E6")[0];
-        if (Seasons.Playoffs.Champion is { } decided && (titleHolder >= clubOf.Length || clubOf[titleHolder] != decided))
+        if (Playoffs.Champion is { } decided && (titleHolder >= clubOf.Length || clubOf[titleHolder] != decided))
             throw new InvalidDataException($"Deutscher Meister (DGROUP 0xD0E6 = {titleHolder}) passt nicht zum Endspiel.");
-        Seasons.PlayoffResults.Clear();
-        Seasons.PlayoffResults.AddRange(Seasons.Playoffs.Rounds.SelectMany(r => r).SelectMany(s => s.Games).OrderBy(g => g.Day));
+        PlayoffResults.Clear();
+        PlayoffResults.AddRange(Playoffs.Rounds.SelectMany(r => r).SelectMany(s => s.Games).OrderBy(g => g.Day));
 
-        Seasons.RelegationGroups.Clear();
+        RelegationGroups.Clear();
         var teams = OriginalImport.GroupTeams(save, 1).ToArray();
-        if (teams.Any(t => t >= 3 * ClubsPerLeague) || teams.Distinct().Count() != teams.Length)
+        if (teams.Any(t => t >= 3 * GameState.ClubsPerLeague) || teams.Distinct().Count() != teams.Length)
             throw new InvalidDataException("Aufstiegsrunden (DGROUP 0xCFFC) ohne gültige Teilnehmer nach dem Ende der Hauptrunde.");
         for (var g = 0; g < 2; g++)
-            Seasons.RelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
+            RelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
 
         // Vereinssaison schon beendet (13. April im Nachspielen): Titel und Auf-/Absteiger im Saisonrückblick aus den übernommenen
         // Wettbewerben neu eintragen (SeasonFlow.FinishClubSeason hatte die des Nachspielens eingetragen).
-        if (Seasons.CurrentRecord is { } record)
+        if (CurrentRecord is { } record)
         {
-            if (Seasons.Playoffs.Champion is { } champion)
+            if (Playoffs.Champion is { } champion)
                 record.Titles[Title.GermanChampion] = champion;
             else
                 record.Titles.Remove(Title.GermanChampion);
-            foreach (var group in Seasons.RelegationGroups)
-                Seasons.RecordRelegationGroup(record, group, group.Table(Clubs).Select(r => r.Club.Index).ToList());
+            foreach (var group in RelegationGroups)
+                RecordRelegationGroup(record, group, group.Table(_game.Clubs).Select(r => r.Club.Index).ToList());
         }
     }
 }

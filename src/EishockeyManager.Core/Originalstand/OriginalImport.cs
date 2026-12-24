@@ -170,7 +170,7 @@ public sealed partial class GameState
 
         var game = CreateImported(save, database, clubOf, managerCount, seed);
         var loaded = game.OriginalRandom.Capture();
-        game.ReplayTo(save);
+        game.Seasons.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database, resumeTurn);
         // [ORIGINAL] Zustand beider Ströme wie nach dem Laden im Original (Startpfad, Lader zieht nicht); das Nachspielen bis zum
         // Tag des HOK ist ein Hilfsmittel des Imports und verbraucht im Original nichts.
@@ -398,7 +398,7 @@ public sealed partial class GameState
         Cups.ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepDebCupRoundAtImport(); // Runde des Nachspielens zu 965B+0xE6 (CupsDeb.cs)
         Cups.KeepGroupResidue(save); // (CompetitionResidue.cs)
-        ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
+        Seasons.ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)
         Cups.ApplyStartPlaces(save, clubOf); // (OriginalImport.League.cs)
         Cups.ApplyTitleHolders(save, clubOf); // (OriginalImport.Cups.cs)
         ApplyInterpretedFields(save, clubOf); // (OriginalImport.ManagerAreas.cs)
@@ -419,7 +419,7 @@ public sealed partial class GameState
             MarkEarlierManagersReady(current);
         }
         if (asLoaded)
-            ApplyLoadLineupValues(save); // (OriginalImport.Season.cs)
+            Seasons.ApplyLoadLineupValues(save); // (OriginalImport.Season.cs)
     }
 
     /// <summary>

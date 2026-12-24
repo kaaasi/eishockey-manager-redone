@@ -2,7 +2,7 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class SeasonModule
 {
     /// <summary>
     /// (FILE72 München 69 69 55 / 70 70 48 statt 68 69 55 / 70 69 48): Nach dem Laden eines Stands mit
@@ -12,15 +12,15 @@ public sealed partial class GameState
     /// läuft beim Beginn des Zugs; die der übrigen Sätze bildet der Import nicht nach, FILE06 <c>OriginalExportRoundTripTests</c>);
     /// übrige Sätze behalten die gesicherten Felder, auch wenn die Wanderung 0x9D1B sie seit dem letzten Ereignistag bewegt hat.
     /// </summary>
-    private void ApplyLoadLineupValues(OriginalSaveGame save)
+    internal void ApplyLoadLineupValues(OriginalSaveGame save)
     {
-        if (National.WorldOnly || !IsListChangeDay(CurrentDay))
+        if (_game.National.WorldOnly || !_game.IsListChangeDay(_game.CurrentDay))
             return;
-        for (var m = 0; m < Managers.Count; m++)
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
-            if (m != CurrentManager || save.Block("0375")[2 * m] == save.Block("0375")[2 * m + 1])
+            if (m != _game.CurrentManager || save.Block("0375")[2 * m] == save.Block("0375")[2 * m + 1])
                 continue;
-            Seasons.WriteLineupTeamValues(Clubs[Managers[m].ClubIndex]);
+            WriteLineupTeamValues(_game.Clubs[_game.Managers[m].ClubIndex]);
         }
     }
 
@@ -31,33 +31,33 @@ public sealed partial class GameState
     /// des Tages gesichert, nach dem Tagesabschluss, dem Takt 0x07169 und den Würfen des Listenwechsels, vor den Spielen
     /// (Datei 0x55204–0x552D3 und 0x54E71 liegen vor dem Menü 0x44E22). Ligaspieltage tragen danach die Ergebnisse des Originals, damit Tabelle,
     /// Play-off-Setzliste und Aufstiegsrunden dem HOK folgen. [APPROX] Pokale, Markt, Training und Finanzen laufen nach den
-    /// Regeln des Remakes; was belegt ist, überschreibt <see cref="ApplyOriginal"/>.
+    /// Regeln des Remakes; was belegt ist, überschreibt <see cref="GameState.ApplyOriginal"/>.
     /// </summary>
-    private void ReplayTo(OriginalSaveGame save)
+    internal void ReplayTo(OriginalSaveGame save)
     {
         var target = OriginalImport.Day(save);
         if (target is < 0 or >= SeasonCalendar.Length)
             throw new InvalidDataException($"Tageszähler {target + 1} (DGROUP 0x3B7) außerhalb der Saison.");
         var steps = new List<SeasonStep>();
-        if (target > 0 && National.SkipToWorldCup() && CurrentDay > target)
+        if (target > 0 && _game.National.SkipToWorldCup() && _game.CurrentDay > target)
             throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
-        while (CurrentDay < target)
+        while (_game.CurrentDay < target)
         {
-            var played = Cups.PlayedMatchDays;
-            Seasons.ProcessDay(CurrentDay, steps);
-            if (Cups.PlayedMatchDays != played)
-                Cups.SubstituteLeagueResults(save, Cups.PlayedMatchDays);
-            if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+            var played = _game.Cups.PlayedMatchDays;
+            ProcessDay(_game.CurrentDay, steps);
+            if (_game.Cups.PlayedMatchDays != played)
+                _game.Cups.SubstituteLeagueResults(save, _game.Cups.PlayedMatchDays);
+            if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
                 throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
-            CurrentDay++;
+            _game.CurrentDay++;
         }
 
         foreach (var league in Enum.GetValues<League>())
-            if (Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(Cups.PlayedMatchDays, Cups.Schedules[league].Count)
-                && !National.WorldOnly && !RegularSeasonOver)
+            if (_game.Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(_game.Cups.PlayedMatchDays, _game.Cups.Schedules[league].Count)
+                && !_game.National.WorldOnly && !_game.RegularSeasonOver)
                 throw new InvalidDataException(
-                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
-        Seasons.OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
-        StartTurns();
+                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({_game.Cups.PlayedMatchDays} gespielt).");
+        OpenDay(_game.CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
+        _game.StartTurns();
     }
 }
