@@ -124,7 +124,7 @@ public class GameModuleTests
     }
 
     /// <summary>Module, die ihre Felder des Originalstands schon tragen.</summary>
-    private static readonly string[] OriginalStateMoved = ["Statistik", "Spiel", "Kader", "Transfer", "Finanzen", "Wettbewerbe"];
+    private static readonly string[] OriginalStateMoved = ["Statistik", "Spiel", "Kader", "Transfer", "Finanzen", "Wettbewerbe", "Nationalmannschaft"];
 
     /// <summary>Ordner und Klasse der herausgelösten Module.</summary>
     private static readonly Dictionary<string, string> Extracted = new()
