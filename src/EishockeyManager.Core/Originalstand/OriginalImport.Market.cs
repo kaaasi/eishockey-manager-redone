@@ -56,7 +56,7 @@ public sealed partial class TransferMarket
     }
 }
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Pool und Transferliste. [ORIGINAL] Poolsatz far:8253 + 33 · i (i = 1–199): +0x00 Name, +0x12 Talent, +0x14 Alter,
@@ -92,9 +92,9 @@ public sealed partial class GameState
     /// </list>
     /// </summary>
     /// <returns>Spieler je Poolindex 1–199.</returns>
-    private Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
+    internal Dictionary<int, Player> ApplyPoolAndMarket(OriginalSaveGame save, int[] clubOf, Dictionary<int, Player> squadPlayers)
     {
-        var market = Transfers.TransferMarket;
+        var market = TransferMarket;
         var spare = market.Pool.Where(s => s.Owner != PoolOwner.Taken).Select(s => s.Player).ToList();
         var byName = spare.GroupBy(p => (p.Name, p.Role)).ToDictionary(g => g.Key, g => g.First());
         var slots = new List<PoolSlot>();
@@ -102,16 +102,16 @@ public sealed partial class GameState
         for (var i = 1; i < TransferPoolRules.Size; i++)
         {
             var e = OriginalImport.PoolEntry(save, i);
-            var name = CName(e[..0x12]);
+            var name = GameState.CName(e[..0x12]);
             var role = OriginalImport.RoleOf(e[0x18]);
             var owner = e[0x1A];
             var club = e[0x1D] < clubOf.Length ? clubOf[e[0x1D]] : 0;
             Player? player = null;
             var taken = false;
-            if (owner < Managers.Count)
+            if (owner < _game.Managers.Count)
             {
                 player = squadPlayers.GetValueOrDefault(i)
-                         ?? Clubs[Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
+                         ?? _game.Clubs[_game.Managers[owner].ClubIndex].Players.FirstOrDefault(p => p.Name == name && p.Role == role);
                 // [ORIGINAL] Besitzer 0–3 ohne Kader- und Marktplatz ist ein nach Vertragsende verlorener Spieler
                 // (Datei 0x27DE3–0x27E9D schreibt +0x1A nicht zurück); der Platz bleibt vergeben, 0x494EF zieht nur Besitzer 6
                 // (FILE46 Pool 196 KJELLBERG). Das gilt auch im Modus „nur Weltkugel“ (Kader von Satz 0 übernommen, ApplySquad).
@@ -120,7 +120,7 @@ public sealed partial class GameState
             if (player is null)
             {
                 byName.Remove((name, role), out player);
-                player = Squads.ApplyPoolPlayer(player, name, role, e);
+                player = _game.Squads.ApplyPoolPlayer(player, name, role, e);
             }
             SquadModule.ApplyPoolPlace(player, e);
             players[i] = player;
@@ -150,31 +150,31 @@ public sealed partial class GameState
             if (slot.Owner == PoolOwner.Market)
             {
                 var p = slot.Player;
-                Squads.ApplyMarketSlot(p, s, e, clubOf);
+                _game.Squads.ApplyMarketSlot(p, s, e, clubOf);
                 listings.Add(new TransferListing
                 {
-                    Player = p, From = Clubs[slot.Club], Price = price, ListedDay = Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
+                    Player = p, From = _game.Clubs[slot.Club], Price = price, ListedDay = _game.Cups.PlayedMatchDays, FromPool = true, RejectedBy = s[0x1A],
                     SlotGoals = s[0x03], SlotGames = s[0x06], // Zähler vom Listen (Transfer.MarketSlot.cs)
                     SlotContract = s[0x0B], // Laufzeit des Markt-Platzes (Transfer.MarketSlot.cs)
                 });
             }
-            else if (slot.Owner == PoolOwner.Taken && e[0x1A] < Managers.Count
-                     && Clubs[Managers[e[0x1A]].ClubIndex] is var own
+            else if (slot.Owner == PoolOwner.Taken && e[0x1A] < _game.Managers.Count
+                     && _game.Clubs[_game.Managers[e[0x1A]].ClubIndex] is var own
                      && (squadPlayers.GetValueOrDefault(index) == slot.Player || own.Players.Contains(slot.Player)))
             {
                 var listing = new TransferListing
                 {
-                    Player = slot.Player, From = own, Price = price, Seller = Managers[e[0x1A]], ListedDay = Cups.PlayedMatchDays,
+                    Player = slot.Player, From = own, Price = price, Seller = _game.Managers[e[0x1A]], ListedDay = _game.Cups.PlayedMatchDays,
                     RejectedBy = s[0x1A],
                 };
                 listings.Add(listing);
-                if ((s[0x09] & 0x80) != 0 && s[0x16] < clubOf.Length && Clubs[clubOf[s[0x16]]] is var buyer && buyer != own)
+                if ((s[0x09] & 0x80) != 0 && s[0x16] < clubOf.Length && _game.Clubs[clubOf[s[0x16]]] is var buyer && buyer != own)
                     bids.Add(new TransferBid(listing, buyer));
             }
         }
 
-        Squads.ReplacePoolNamesInSquads(slots, players, spare);
-        market.ImportOriginal(slots, listings, bids, Cups.PlayedMatchDays);
+        _game.Squads.ReplacePoolNamesInSquads(slots, players, spare);
+        market.ImportOriginal(slots, listings, bids, _game.Cups.PlayedMatchDays);
         return players;
     }
 }

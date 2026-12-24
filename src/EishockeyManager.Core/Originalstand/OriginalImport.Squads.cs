@@ -295,7 +295,7 @@ public sealed partial class SquadModule
 
     /// <summary>
     /// Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens
-    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="GameState.ApplyPoolAndMarket"/>).
+    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="TransferModule.ApplyPoolAndMarket"/>).
     /// </summary>
     internal void ReplacePoolNamesInSquads(List<PoolSlot> slots, Dictionary<int, Player> players, List<Player> spare)
     {

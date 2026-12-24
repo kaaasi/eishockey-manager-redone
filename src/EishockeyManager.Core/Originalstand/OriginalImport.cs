@@ -390,7 +390,7 @@ public sealed partial class GameState
             Squads.ApplySquad(save, Clubs[Managers[m].ClubIndex], m, clubOf, squadPlayers);
         }
         ApplyOriginalRest(save, clubOf); // (OriginalImport.ManagerAreas.cs)
-        var pool = ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
+        var pool = Transfers.ApplyPoolAndMarket(save, clubOf, squadPlayers); // (OriginalImport.Market.cs)
         ApplyNationalSquad(save, clubOf, pool, squadPlayers); // (OriginalImport.National.cs)
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         ApplyMessages(save, pool); // (OriginalImport.Messages.cs)

@@ -2,11 +2,11 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class GameState
+public sealed partial class TransferModule
 {
     /// <summary>
     /// Spielerpool far:8253, Kaderplätze 0x5DC3 der Managervereine (Satz 0–3) und der Transfermarkt (Satz 4); Nationalkader (Satz 5) in
-    /// <see cref="WriteNational"/>. Umkehrung von <c>ApplySquad</c>, <c>ApplySlot</c> und <c>ApplyPoolAndMarket</c>.
+    /// <see cref="GameState.WriteNational"/>. Umkehrung von <c>ApplySquad</c>, <c>ApplySlot</c> und <c>ApplyPoolAndMarket</c>.
     /// <list type="bullet">
     /// <item>[ORIGINAL] Pool +0x00 Name, +0x12 Talent, +0x14 Alter, +0x15–0x17 Grundwerte, +0x18 Rollenwert, +0x1A Besitzer (0–3 Manager,
     ///   4 Markt, 6 frei), +0x1D Verein (Satzplatz, 0xFF keiner), +0x1F Vorlagen bzw. beim Torhüter Spielminuten.</item>
@@ -16,13 +16,13 @@ public sealed partial class GameState
     /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
     ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Die Bytes hinter dem Namen
     ///   trägt danach <see cref="SquadModule.WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
-    ///   <see cref="WriteMessages"/>.</item>
+    ///   <see cref="GameState.WriteMessages"/>.</item>
     /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
     ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
     ///   im Managerkader aus dem Kaderplatz (<see cref="SquadModule.WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
     /// </list>
     /// </summary>
-    private void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
+    internal void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
     {
         var names = clubDatabase is null ? [] : OriginalExport.DatabasePlayerNames(clubDatabase);
         void WritePoolEntry(byte[] pool, int index, Player p, byte owner, int clubSlot) =>
@@ -32,7 +32,7 @@ public sealed partial class GameState
         var indexOf = PoolIndices();
         // [ORIGINAL] Satz 0 ist leer bis auf Besitzer 6 (FILE01).
         pool[0x1A] = 6;
-        foreach (var slot in Transfers.TransferMarket.Pool)
+        foreach (var slot in TransferMarket.Pool)
         {
             if (slot.Index is < 1 or >= TransferPoolRules.Size)
                 continue;
@@ -50,13 +50,13 @@ public sealed partial class GameState
                 SquadModule.WritePoolStatistics(pool, slot.Index, slot.Player);
         }
 
-        var marketTwins = Transfers.TransferMarket.Pool
+        var marketTwins = TransferMarket.Pool
             .Where(s => s.Owner == PoolOwner.Market && indexOf.Any(e => e.Value == s.Index && !ReferenceEquals(e.Key, s.Player)))
             .Select(s => s.Index).ToHashSet();
         // Kader von Satz 0 auch im Modus „nur Weltkugel“ (Gegenstück zum Import, Rundreise FILE18–FILE20, FILE47–FILE49A).
-        for (var m = 0; m < Managers.Count; m++)
+        for (var m = 0; m < _game.Managers.Count; m++)
         {
-            var club = Clubs[Managers[m].ClubIndex];
+            var club = _game.Clubs[_game.Managers[m].ClubIndex];
             var players = club.Players.ToList();
             for (var i = 0; i < Math.Min(players.Count, OriginalSaveGame.SquadSlotsPerManager); i++)
             {
@@ -67,18 +67,18 @@ public sealed partial class GameState
                 if (!marketTwins.Contains(index))
                     WritePoolEntry(pool, index, p, (byte)LoanPoolOwner(p, m), slotOf[club.Index]);
                 var at = m * 0x618 + i * OriginalSaveGame.SquadSlotLength;
-                Squads.WriteSlot(squad.AsSpan(at, OriginalSaveGame.SquadSlotLength), p, index, slotOf, club);
+                _game.Squads.WriteSlot(squad.AsSpan(at, OriginalSaveGame.SquadSlotLength), p, index, slotOf, club);
                 var s = squad.AsSpan(at, OriginalSaveGame.SquadSlotLength);
                 s[0x0A] = (byte)(club.IsDressed(p) ? 1 : 0);
                 s[0x15] = (byte)club.SlotLine(p); // 0 Reserve, sonst Teil (Bit 7) und Reihe + 1; Feldspieler im Tor 1 (A672)
                 if (!marketTwins.Contains(index))
-                    Squads.WriteManagerPoolStatistics(pool, index, p, s);
+                    _game.Squads.WriteManagerPoolStatistics(pool, index, p, s);
             }
         }
 
         // Transfermarkt: Satz 4 in Listenfolge (+0x0F Poolindex, Werte, +0x1A Sperre, +0x2C Preis).
         var k = 0;
-        foreach (var listing in Transfers.TransferMarket.Listings)
+        foreach (var listing in TransferMarket.Listings)
         {
             if (k >= OriginalSaveGame.SquadSlotsPerManager)
                 break;
@@ -87,25 +87,25 @@ public sealed partial class GameState
             var marketSlot = squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
                 OriginalSaveGame.SquadSlotLength);
             WriteMarketSlot(marketSlot, listing, index, slotOf);
-            if (listing.Seller is { } seller && Managers.ToList().IndexOf(seller) is var m and >= 0)
+            if (listing.Seller is { } seller && _game.Managers.ToList().IndexOf(seller) is var m and >= 0)
             {
                 pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;
                 // [ORIGINAL] Angebot eines Managers: Der Platz kommt aus dem Kader (A380), der Poolsatz trägt die Zähler wie im Kader
                 // (FILE26 Pool 99: 1 Tor, 3 Spiele wie Markt-Platz 7).
-                Squads.WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
+                _game.Squads.WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
             }
             k++;
         }
         // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, SquadResidue.cs).
         for (; k <= TransferMarket.LastMarketSlot; k++)
-            Transfers.TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
+            TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
                 OriginalSaveGame.SquadSlotLength));
     }
 
     /// <summary>Markt-Platz eines Angebots (Satz 4): Kaderplatz des Spielers, +0x1A Sperre, offenes Gebot, +0x2C Preis.</summary>
     private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
     {
-        Squads.WriteSlot(s, listing.Player, index, slotOf, null);
+        _game.Squads.WriteSlot(s, listing.Player, index, slotOf, null);
         // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketSlot.cs).
         if (listing.SlotGoals >= 0)
             s[0x03] = (byte)listing.SlotGoals;
@@ -120,7 +120,7 @@ public sealed partial class GameState
         }
         s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
         // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
-        if (listing.Seller is not null && Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
+        if (listing.Seller is not null && TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
         {
             s[0x09] |= 0x80;
             s[0x16] = (byte)slotOf[bid.Buyer.Index];
@@ -136,7 +136,7 @@ public sealed partial class GameState
     {
         var s = new byte[OriginalSaveGame.SquadSlotLength];
         if (PoolIndices().TryGetValue(listing.Player, out var index))
-            WriteMarketSlot(s, listing, index, OriginalExport.Slots(this));
+            WriteMarketSlot(s, listing, index, OriginalExport.Slots(_game));
         return s;
     }
 
@@ -153,20 +153,20 @@ public sealed partial class GameState
     internal Dictionary<Player, int> PoolIndices()
     {
         var map = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in Transfers.TransferMarket.Pool)
+        foreach (var slot in TransferMarket.Pool)
             if (slot.Index is >= 1 and < TransferPoolRules.Size)
                 map.TryAdd(slot.Player, slot.Index);
-        var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
-        foreach (var club in managed.Select(i => Clubs[i]))
+        var managed = _game.Managers.Select(m => m.ClubIndex).ToHashSet();
+        foreach (var club in managed.Select(i => _game.Clubs[i]))
             foreach (var p in club.Players.Where(p => !map.ContainsKey(p)))
             {
-                var twin = Transfers.TransferMarket.Pool.FirstOrDefault(s => s.Owner != PoolOwner.Taken && s.Player.Name == p.Name
+                var twin = TransferMarket.Pool.FirstOrDefault(s => s.Owner != PoolOwner.Taken && s.Player.Name == p.Name
                                                                    && s.Player.Role == p.Role && s.Index < TransferPoolRules.Size);
                 if (twin is not null && !map.Any(e => e.Value == twin.Index && club.Players.Contains(e.Key)))
                     map[p] = twin.Index;
             }
         // A412: Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
-        if (National.NationalCoach is { } coach)
+        if (_game.National.NationalCoach is { } coach)
             foreach (var member in coach.Squad)
                 if (map.TryGetValue(member.Source, out var index))
                     map.TryAdd(member.Player, index);
@@ -183,21 +183,21 @@ public sealed partial class GameState
     {
         if (player.Loan?.Origin is not { } origin)
             return holder;
-        for (var m = 0; m < Managers.Count && m < OriginalImport.MarketRecord; m++)
-            if (Managers[m].ClubIndex == origin.Index)
+        for (var m = 0; m < _game.Managers.Count && m < OriginalImport.MarketRecord; m++)
+            if (_game.Managers[m].ClubIndex == origin.Index)
                 return m;
         return holder;
     }
 
     private int? ManagerOf(Player player)
     {
-        for (var m = 0; m < Managers.Count; m++)
-            if (Clubs[Managers[m].ClubIndex].Players.Contains(player)
-                || Transfers.TransferMarket.Listings.Any(l => l.Player == player && l.Seller == Managers[m]))
+        for (var m = 0; m < _game.Managers.Count; m++)
+            if (_game.Clubs[_game.Managers[m].ClubIndex].Players.Contains(player)
+                || TransferMarket.Listings.Any(l => l.Player == player && l.Seller == _game.Managers[m]))
                 return m;
         return null;
     }
 
-    private Club? ClubOf(Player player) => Clubs.FirstOrDefault(c => c.Players.Contains(player))
-        ?? Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Player == player && l.Seller is not null)?.From;
+    private Club? ClubOf(Player player) => _game.Clubs.FirstOrDefault(c => c.Players.Contains(player))
+        ?? TransferMarket.Listings.FirstOrDefault(l => l.Player == player && l.Seller is not null)?.From;
 }

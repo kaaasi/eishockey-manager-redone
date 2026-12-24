@@ -341,7 +341,7 @@ public sealed partial class TransferMarket
     /// der Freigabe verändern (Kauf), holen es vorher.
     /// </summary>
     internal byte[]? LastMarketSlotImage(GameState? game) =>
-        _listings.Count > LastMarketSlot && game is not null ? game.MarketSlotImage(_listings[LastMarketSlot]) : null;
+        _listings.Count > LastMarketSlot && game is not null ? game.Transfers.MarketSlotImage(_listings[LastMarketSlot]) : null;
 
     /// <summary>
     /// [ORIGINAL] 0x425B6(k, ·, 10) für den Markt, vor dem Entfernen eines Angebots aufgerufen (siehe Klasse): Ist Platz 10 belegt,

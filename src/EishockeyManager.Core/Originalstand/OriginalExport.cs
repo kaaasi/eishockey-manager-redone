@@ -215,7 +215,7 @@ public sealed partial class GameState
         WriteLeague(w, slotOf);
         WriteManagers(w, slotOf);
         Statistics.WriteEternalStatistics(w, slotOf);
-        WriteSquadsAndPool(w, slotOf, clubDatabase);
+        Transfers.WriteSquadsAndPool(w, slotOf, clubDatabase);
         WriteOriginalRest(w, slotOf);
         WriteGroupResidue(w); // Reste abgeschlossener Gruppen (CompetitionResidue.cs)
         WriteCupsAndPostseason(w, slotOf);

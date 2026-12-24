@@ -45,7 +45,7 @@ public sealed partial class GameState
         for (var i = 0; i < friendlies.Count && i < 8; i++)
             WriteFriendly(w, slotOf, i, friendlies[i]);
 
-        var indexOf = PoolIndices();
+        var indexOf = Transfers.PoolIndices();
         var squad = w.Block("5DC3");
         var pool = w.Block("far:8253");
         var k = 0;

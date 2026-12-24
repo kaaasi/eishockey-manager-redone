@@ -217,7 +217,7 @@ public sealed partial class NationalModule
         foreach (var manager in _game.Managers)
             if ((uint)manager.ClubIndex < (uint)_game.Clubs.Count && _game.Clubs[manager.ClubIndex] is { } club)
                 foreach (var p in club.Players)
-                    if (seen.Add(p) && !(indices ??= _game.PoolIndices()).ContainsKey(p))
+                    if (seen.Add(p) && !(indices ??= _game.Transfers.PoolIndices()).ContainsKey(p))
                         list.Add(new NationalSquadMember(p, club.Index));
         return list;
     }

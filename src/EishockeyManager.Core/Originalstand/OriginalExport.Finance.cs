@@ -107,7 +107,7 @@ public sealed partial class GameState
             }
             return;
         }
-        var indexOf = PoolIndices();
+        var indexOf = Transfers.PoolIndices();
         if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (MessageResidue.cs)
             return;
         var k = 0;
