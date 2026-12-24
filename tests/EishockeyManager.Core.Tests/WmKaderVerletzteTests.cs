@@ -69,7 +69,7 @@ public class WmKaderVerletzteTests
         var checkedSeasons = 0;
         for (var season = 0; season < 5; season++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -100,7 +100,7 @@ public class WmKaderVerletzteTests
             }
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Null(game.National.NationalCoach);
             }
         }

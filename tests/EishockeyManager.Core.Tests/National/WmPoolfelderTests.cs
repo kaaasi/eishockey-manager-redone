@@ -21,8 +21,8 @@ public sealed class WmPoolfelderTests
         for (var step = 0; game.Season == season; step++)
         {
             Assert.True(step < 400, "Saisonwechsel nicht erreicht");
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
                 game.Continue();
         }

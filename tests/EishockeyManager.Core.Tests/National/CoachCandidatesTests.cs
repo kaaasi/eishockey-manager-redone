@@ -149,7 +149,7 @@ public class CoachCandidatesTests
             game.National.AutoNominate();
             var members = coach.Squad.ToList();
             var log = MessageLog.For(game);
-            for (var guard = 0; game.National.NationalCoach is not null && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.National.NationalCoach is not null && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 400);
                 game.Continue();
@@ -210,7 +210,7 @@ public class CoachCandidatesTests
         {
             var members = new List<NationalSquadMember>();
             var europe = new Dictionary<Player, int>();
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -243,7 +243,7 @@ public class CoachCandidatesTests
             Assert.All(members, m => Assert.Equal(europe[m.Source], m.Source.EuropeGames));
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Null(game.National.NationalCoach);
                 Assert.Empty(game.Squads.ValidatePlayerIdentity());
             }

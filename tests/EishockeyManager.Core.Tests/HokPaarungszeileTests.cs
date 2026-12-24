@@ -25,7 +25,7 @@ public sealed class HokPaarungszeileTests
     {
         var game = Import("FILE16A.HOK", resumeTurn: true);
         TestSeason.PlayMatchDay(game);
-        Assert.True(TestSeason.RunUntil(game, () => game.RelegationGroups.Count > 1 && game.RelegationGroups[1].Rounds.Count == 6));
+        Assert.True(TestSeason.RunUntil(game, () => game.Seasons.RelegationGroups.Count > 1 && game.Seasons.RelegationGroups[1].Rounds.Count == 6));
         var exported = Export(game);
         Assert.Equal(45, exported.Block("07A9")[0]);
         Assert.Equal(Convert.ToHexString(exported.Block("CED8").AsSpan(0x48 + 0x24 + 6 * 5, 4)), Convert.ToHexString(exported.Block("5D7B").AsSpan(0, 4)));

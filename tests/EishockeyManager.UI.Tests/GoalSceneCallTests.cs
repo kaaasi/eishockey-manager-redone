@@ -183,8 +183,8 @@ public sealed class GoalSceneCallTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        var managed = game.Clubs[game.ActiveManagers.First().ClubIndex];
-        var other = game.Clubs.First(c => c.Index < NationalTeams.First && game.ActiveManagers.All(m => m.ClubIndex != c.Index));
+        var managed = game.Clubs[game.Seasons.ActiveManagers.First().ClubIndex];
+        var other = game.Clubs.First(c => c.Index < NationalTeams.First && game.Seasons.ActiveManagers.All(m => m.ClubIndex != c.Index));
         Assert.Equal((GoalSceneCall.AwayText, 2), GoalSceneCall.Spectators(game, other, managed));
         Assert.Equal((GoalSceneCall.NationalText, 2),
             GoalSceneCall.Spectators(game, game.Clubs[NationalTeams.Germany], game.Clubs[NationalTeams.First]));

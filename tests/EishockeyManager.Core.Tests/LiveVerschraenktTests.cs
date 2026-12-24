@@ -218,7 +218,7 @@ public sealed class LiveVerschraenktTests
         var driver = new RecordingDriver();
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; a.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; a.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
@@ -230,13 +230,13 @@ public sealed class LiveVerschraenktTests
                 a.Continue();
                 using (MatchEngine.UseLiveDriver(driver))
                     b.Continue();
-                Assert.Equal(a.Phase, b.Phase);
+                Assert.Equal(a.Seasons.Phase, b.Seasons.Phase);
             }
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             Assert.All(a.Cups.Results, r => Assert.InRange(r.HomeGoals + r.AwayGoals, 0, 40));
             Assert.All(a.Managers, m => Assert.InRange(m.Money, -100_000_000L, 100_000_000L));
-            a.StartNextSeason();
-            b.StartNextSeason();
+            a.Seasons.StartNextSeason();
+            b.Seasons.StartNextSeason();
         }
         Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
         var leagueDays = driver.Days.Where(d => d.Matches[0].Competition == MatchCompetition.League).ToList();

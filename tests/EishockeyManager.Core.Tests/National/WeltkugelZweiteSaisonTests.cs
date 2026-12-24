@@ -27,8 +27,8 @@ public sealed class WeltkugelZweiteSaisonTests
         for (var guard = 0; session.Game.Season == season; guard++)
         {
             Assert.True(guard < 50, "Saisonwechsel nicht erreicht");
-            if (session.Game.Phase == SeasonPhase.SeasonOver)
-                session.Do(g => g.StartNextSeason());
+            if (session.Game.Seasons.Phase == SeasonPhase.SeasonOver)
+                session.Do(g => g.Seasons.StartNextSeason());
             else
                 session.Continue();
         }
@@ -366,7 +366,7 @@ public sealed class WeltkugelZweiteSaisonTests
             if (change < 4)
                 PlayToNextWorldCup(session);
         }
-        Assert.Equal(4, session.Game.History.Count);
+        Assert.Equal(4, session.Game.Seasons.History.Count);
         Assert.Equal(session.Game.National.NationalAccount, session.Game.National.NationalBookings.Sum(b => b.Amount));
     }
 }

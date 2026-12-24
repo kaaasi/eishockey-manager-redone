@@ -50,12 +50,12 @@ public sealed partial class StatisticsModule
     /// DGROUP 0x7C0 + Liga in Indexfolge, Austauschsortierung aufsteigend nach Strafminuten (Datei 0x2A21D–0x2A292:
     /// Tausch nur bei echt mehr Minuten). Bei Gleichstand um Platz 1 steht der Verein mit dem kleineren Index vorn
     /// (das entscheidet die Fair-Play-Prämie); dahinter ist die Sortierung nicht stabil und wird genau so nachgebildet.
-    /// [ORIGINAL] Indexfolge = Satzfolge der Liga nach der Ligamischung Datei 0x35EDD (<see cref="GameState.LeagueSlots"/>, S-K6,
+    /// [ORIGINAL] Indexfolge = Satzfolge der Liga nach der Ligamischung Datei 0x35EDD (<see cref="SeasonModule.LeagueSlots"/>, S-K6,
     /// vorher als Näherung Vereinsindex, A194).
     /// </summary>
     public IReadOnlyList<FairPlayRow> FairPlayTable(League league)
     {
-        var order = _game.LeagueSlots(league).Select(i => _game.Clubs[i]).ToList();
+        var order = _game.Seasons.LeagueSlots(league).Select(i => _game.Clubs[i]).ToList();
         for (var i = 0; i < order.Count; i++)
             for (var j = i + 1; j < order.Count; j++)
                 if (order[i].LeaguePenaltyMinutes > order[j].LeaguePenaltyMinutes)

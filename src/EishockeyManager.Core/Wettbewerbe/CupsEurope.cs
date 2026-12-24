@@ -151,7 +151,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         var played = GroupsOn(date).SelectMany(g => g.Play(date % GroupDates, day, game, game.OriginalRandom)).ToList();
         game.Cups.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); //
 
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         if (played.Count > 0)
             steps.Add(new MatchesStep(day, Competition.EuropeanCup, played.Any(m => managerClubs.Contains(m.Home) || managerClubs.Contains(m.Away))));
 

@@ -91,7 +91,7 @@ public class ComputerClubWithoutLineupTests
         var changedLineups = 0;
         for (var change = 0; change <= 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
@@ -109,16 +109,16 @@ public class ComputerClubWithoutLineupTests
                         changedLineups++;
                 }
             }
-            if (game.Phase != SeasonPhase.SeasonOver)
+            if (game.Seasons.Phase != SeasonPhase.SeasonOver)
                 break;
             if (change < 4)
             {
                 if (!active)
                     TestSeason.KeepSquad(game, manager, extendExpired: true); // Kader wie bisher halten
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         Assert.True(changedLineups > 0, "keine veränderte Aufstellung eines Computervereins");
     }
 }

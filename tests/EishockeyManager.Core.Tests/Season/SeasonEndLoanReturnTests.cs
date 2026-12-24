@@ -36,7 +36,7 @@ public class SeasonEndLoanReturnTests
 
     private static void FinishSeason(GameState game)
     {
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -64,7 +64,7 @@ public class SeasonEndLoanReturnTests
         using (SeasonEndArrange.Before(g => Assert.DoesNotContain(p, g.Transfers.TransferMarket.FreeAgents)))
             FinishSeason(game);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.False(p.OnLoan);
         Assert.Null(p.Loan);
@@ -88,7 +88,7 @@ public class SeasonEndLoanReturnTests
         var p = Lend(origin, borrower, PlayerRole.Defender, years: 3, salary: 12_345, premium: 678);
         FinishSeason(game);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(p, origin.Players);
         Assert.DoesNotContain(p, borrower.Players);
@@ -112,7 +112,7 @@ public class SeasonEndLoanReturnTests
         var p = Lend(origin, borrower, PlayerRole.Forward, years: 1, salary: 12_345, premium: 0);
         FinishSeason(game);
 
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
 
         Assert.Contains(p, origin.Players);
         Assert.True(TransferModule.IsRenewalPending(p));
@@ -130,7 +130,7 @@ public class SeasonEndLoanReturnTests
         var p = Lend(origin, borrower, PlayerRole.Forward, years: 1, salary: 12_345, premium: 0);
         FinishSeason(game);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(p, origin.Players);
         Assert.DoesNotContain(p, borrower.Players);
@@ -172,7 +172,7 @@ public class SeasonEndLoanReturnTests
                }))
             FinishSeason(game);
 
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
 
         Assert.Equal(33, p.Age);
         Assert.True(TransferModule.IsRenewalPending(p));
@@ -201,7 +201,7 @@ public class SeasonEndLoanReturnTests
         var clubGoals = Enumerable.Range(0, CompetitionSlots.Count).Select(i => p.ClubGoals((CompetitionSlot)i)).ToArray();
         Assert.True(clubGames[0] > 0 && clubGames[1] > 0 && clubGoals[1] > 0);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(p, club.Players);
         Assert.Equal((0, 0), (p.Penalties5, p.Penalties2));
@@ -272,7 +272,7 @@ public class SeasonEndLoanReturnTests
                     PlayerFactory.Join(donor, market, 2, loan: false, managerSquad: false);
             }
             FinishSeason(game);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
 
             var squads = game.Clubs.SelectMany(c => c.Players).ToArray();
             Assert.Equal(squads.Length, squads.Distinct().Count());

@@ -30,18 +30,18 @@ public class GameModeTests
         var parts = new List<string>();
         for (var s = 0; s < seasons; s++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 eachDay?.Invoke(game);
                 game.Continue();
             }
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             parts.Add(string.Join(",", record.Titles.OrderBy(t => t.Key).Select(t => $"{t.Key}={t.Value}")));
             parts.Add(string.Join(",", game.Managers.Select(m => m.Money)));
-            if (game.Phase == SeasonPhase.GameOver)
+            if (game.Seasons.Phase == SeasonPhase.GameOver)
                 break;
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         parts.Add($"R{game.OriginalRandom.Next()}"); // CupRandom entfällt
         return string.Join("|", parts);
@@ -145,12 +145,12 @@ public class GameModeTests
         // Kader wählen und die WM durchspielen: Halt an jedem Spieltag Deutschlands.
         game.National.AutoNominate();
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 50, "Saisonende nicht erreicht");
             steps.AddRange(game.Continue());
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         var wmDays = steps.OfType<MatchesStep>().Where(s => s.Competition == Competition.WorldCup).Select(s => s.Day).ToList();
         Assert.Equal(SeasonCalendar.DaysOf(DayEvents.WorldCup), wmDays);
         Assert.True(steps.OfType<MatchesStep>().Where(s => s.Competition == Competition.WorldCup)
@@ -163,7 +163,7 @@ public class GameModeTests
         Assert.Empty(game.Cups.Results);
         Assert.Equal(money, manager.Money);
         Assert.Equal(0, game.Finance(manager).Book.CurrentTotal);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Empty(record.Managers);
         // A163: Der Oberliga-Austausch läuft auch im Modus 1 (Datei 0x56238), sonst kein Auf- und Abstieg.
         Assert.Equal(2, record.LeftOberliga.Count);
@@ -202,7 +202,7 @@ public class GameModeTests
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
                 Assert.NotEmpty(game.National.NationalCoach!.Friendlies);
             }
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
                 game.Continue();
             Assert.Equal(game.National.NationalAccount, game.National.NationalBookings.Sum(b => b.Amount));
             account.SeasonEnd();
@@ -210,11 +210,11 @@ public class GameModeTests
             expectedBudget = NationalCoach.BudgetFor(game.Cups.WorldCup!.Ranking.ToList().IndexOf(NationalTeams.Germany) + 1);
             if (change < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 account.SeasonStart();
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         if (active)
             Assert.Contains(game.National.NationalBookings, b => b.Kind == NationalBookingKind.Friendly);
         else

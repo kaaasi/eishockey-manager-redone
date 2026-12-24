@@ -110,7 +110,7 @@ public sealed partial class NationalModule
     /// <summary>Vereine (außer im Modus „nur Weltkugel“) und das Nationalteam des Bundestrainers: „eigene“ Spiele.</summary>
     internal HashSet<int> ManagerTeams()
     {
-        var teams = _game.ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
+        var teams = _game.Seasons.ActiveManagers.Where(_ => !WorldOnly).Select(m => m.ClubIndex).ToHashSet();
         if (NationalCoach is { } coach)
             teams.Add(coach.Nation);
         return teams;
@@ -131,7 +131,7 @@ public sealed partial class NationalModule
     /// [ORIGINAL] Platzierung aus der Gesamttabelle: Die Platzliste DGROUP 0x5CCB sortiert 0x50B45 (Datei 0x50D6D–0x51011);
     /// nach einer angesehenen Heim- oder Auswärtstabelle stellt 0x50256 (Liga, 1, Gesamt) die Gesamtordnung wieder her
     /// (`docs/reverse-engineering.md`, Abschnitt Tabellen). Abweichen kann nur die Reihenfolge vollständig gleicher
-    /// Vereine (Sortierung nicht stabil); <see cref="GameState.FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
+    /// Vereine (Sortierung nicht stabil); <see cref="SeasonModule.FinalTables"/> nutzt dieselbe Sortierung (`LeagueTable.Compute`, Gesamt), den
     /// Einfluss angesehener Heim-/Auswärtstabellen auf Gleichstände führt `Season.cs` gesondert (dort markiert).
     /// </remarks>
     internal void OnNationalMarkerDay()
@@ -144,8 +144,8 @@ public sealed partial class NationalModule
     /// <summary>Manager des am höchsten platzierten Vereins unter den ersten fünf der 1. Liga oder null.</summary>
     private Manager? TopFiveManager()
     {
-        foreach (var club in _game.FinalTables()[League.Bundesliga].Take(5))
-            if (_game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
+        foreach (var club in _game.Seasons.FinalTables()[League.Bundesliga].Take(5))
+            if (_game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club) is { } manager)
                 return manager;
         return null;
     }

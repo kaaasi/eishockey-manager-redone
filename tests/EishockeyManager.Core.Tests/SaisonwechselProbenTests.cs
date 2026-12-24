@@ -22,7 +22,7 @@ public class SaisonwechselProbenTests
     {
         var game = SaisonwechselZwangsabstiegTests.Create(seed: 71, clubs: 5);
         var record = SaisonwechselZwangsabstiegTests.PlaySeason(game, _ => 1_000_000);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(GameState.FirstSeason + 1, game.Season);
         Assert.Equal(0, game.Cups.PlayedMatchDays);
 
@@ -129,12 +129,12 @@ public class SaisonwechselProbenTests
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             }
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 game.Continue();
             }
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             Assert.Empty(record.Managers);
             Assert.Equal(2, record.LeftOberliga.Count);
             Assert.Equal(2, record.PromotedInto[League.Oberliga].Count);
@@ -142,15 +142,15 @@ public class SaisonwechselProbenTests
             Assert.Empty(record.PromotedInto[League.ZweiteLiga]);
             Assert.All(Enum.GetValues<League>(), l => Assert.Empty(record.RelegatedInto[l]));
             account.SeasonEnd();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             account.SeasonStart();
             for (var c = 0; c < leagues.Count; c++)
                 if (leagues[c] is League.Bundesliga or League.ZweiteLiga)
                     Assert.Equal(leagues[c], game.Clubs[c].League);
             Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(League.Oberliga).Count());
-            Assert.All(record.LeftOberliga, c => Assert.Contains(c, game.OutsidePlaces()));
+            Assert.All(record.LeftOberliga, c => Assert.Contains(c, game.Seasons.OutsidePlaces()));
             Assert.False(manager.Dismissed);
         }
-        Assert.Equal(20, game.History.Count);
+        Assert.Equal(20, game.Seasons.History.Count);
     }
 }

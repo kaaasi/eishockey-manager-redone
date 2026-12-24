@@ -199,7 +199,7 @@ public class SpielerwertTests
             var log = new List<string>();
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     var m = game.Managers[0];
@@ -208,8 +208,8 @@ public class SpielerwertTests
                         TestSeason.KeepSquad(game, m);
                     game.Continue();
                 }
-                Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-                game.StartNextSeason();
+                Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+                game.Seasons.StartNextSeason();
                 foreach (var m in game.Managers)
                 {
                     var club = game.Clubs[m.ClubIndex];

@@ -207,7 +207,7 @@ public class TalentSearchTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var club = game.Clubs[me.ClubIndex];
-        for (var i = 0; i < 24 && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 24 && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
             me.Money = 1_000_000;
             while (club.Players.Count < TalentScout.MaxOwned)
@@ -242,7 +242,7 @@ public class TalentSearchTests
         {
             var game = TestGames.Create(seed);
             var me = game.ActiveManager;
-            for (var guard = 0; guard < 400 && game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; guard < 400 && game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 var from = game.Finances.FinanceDay;
                 var price = game.Finances.TalentSearchPrice(me);
@@ -278,7 +278,7 @@ public class TalentSearchTests
             var starts = 0;
             for (var change = 0; change < 4; change++)
             {
-                for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+                for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     me.Money = Math.Max(me.Money, 1_000_000);
@@ -299,7 +299,7 @@ public class TalentSearchTests
                 }
                 Assert.Equal(-paid, game.Finance(me).Book.Current(FinanceCategory.Talentsuche));
                 paid = 0;
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 log.Add($"{change}:{club.Players.Count}:{game.Finances.OwnedPlayers(me)}:{game.Finances.TalentSearchPrice(me)}:{starts}");
             }
             if (active)

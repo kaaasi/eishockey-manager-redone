@@ -112,7 +112,7 @@ public class InsuranceNegotiationLockTests
         LifecycleRegressionTests.FinishSeason(game);
         var p = club.Players.First(x => !x.OnLoan && x.ContractYears >= 1);
         p.NegotiationLock = 7;
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(7, p.NegotiationLock);
     }
 
@@ -131,7 +131,7 @@ public class InsuranceNegotiationLockTests
         var insuredDeals = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 manager.Money = Math.Max(manager.Money, 5_000_000);
@@ -154,7 +154,7 @@ public class InsuranceNegotiationLockTests
                 game.Continue();
             }
             Assert.Equal(club.Players.Sum(p => (long)p.InsurancePremium), FinanceRules.MonthlyInsurance(club));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);

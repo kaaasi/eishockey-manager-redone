@@ -193,8 +193,8 @@ public sealed partial class FinanceModule
     /// </summary>
     public CompetitionParticipation CurrentParticipation(int club)
     {
-        var championship = _game.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
-            || _game.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
+        var championship = _game.Seasons.Playoffs is { Rounds.Count: > 0 } playoffs && playoffs.Rounds[^1].Any(s => s.Involves(club))
+            || _game.Seasons.RelegationGroups.Any(g => !g.IsFinished && g.Clubs.Contains(club))
             || IsChampionshipRemnant(club); // Vergleichsschalter, im Spiel aus
 
         var cupRound = _game.Cups.DebCup?.Rounds.Count ?? 0;
@@ -229,7 +229,7 @@ public sealed partial class FinanceModule
     }
 
     private bool IsChampionshipRemnant(int club) =>
-        s_championshipRemnant.Value is { } managers && _game.Phase == SeasonPhase.Running && _game.Playoffs is null && _game.Season > GameState.FirstSeason
+        s_championshipRemnant.Value is { } managers && _game.Seasons.Phase == SeasonPhase.Running && _game.Seasons.Playoffs is null && _game.Season > GameState.FirstSeason
         && managers.Any(m => m < _game.Managers.Count && _game.Managers[m].ClubIndex == club);
 
     /// <summary>Ende des Bereichs aus <see cref="ChampionshipRemnant"/>.</summary>

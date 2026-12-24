@@ -31,7 +31,7 @@ public class MeetingTableTests
         PlayRegularSeason(game);
         // Continue kann nach dem letzten Ligaspieltag schon den ersten Play-off-Tag spielen (Seed 3);
         // Play-offs ohne den Manager berühren seine Tabelle nicht (Play-offs selbst: MeetingTable_HoldsPlayoffAndRelegationGames…).
-        Assert.DoesNotContain(game.PlayoffResults, m => m.Home == club || m.Away == club);
+        Assert.DoesNotContain(game.Seasons.PlayoffResults, m => m.Home == club || m.Away == club);
 
         var games = game.Cups.Results.Where(r => r.Involves(club)).Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals))
             .Concat(game.Cups.DebCup!.Matches.Where(m => m.Home == club || m.Away == club).Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals)))
@@ -153,7 +153,7 @@ public class MeetingTableTests
         // unten nur die Nachsaison gegen den Stand vor ihr.
         var before = game.Managers.Select(m => game.Cups.MeetingTable(m).ToArray()).ToList();
         var dayBefore = game.Day;
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -164,9 +164,9 @@ public class MeetingTableTests
         foreach (var manager in game.Managers)
         {
             var club = manager.ClubIndex;
-            var post = game.PlayoffResults.Where(m => m.Home == club || m.Away == club)
+            var post = game.Seasons.PlayoffResults.Where(m => m.Home == club || m.Away == club)
                 .Select(m => (m.Home, m.Away, m.HomeGoals, m.AwayGoals))
-                .Concat(game.RelegationGroups.SelectMany(g => g.Results).Where(r => r.Involves(club))
+                .Concat(game.Seasons.RelegationGroups.SelectMany(g => g.Results).Where(r => r.Involves(club))
                     .Select(r => (r.Home, r.Away, r.HomeGoals, r.AwayGoals)))
                 .ToList();
             postseason += post.Count;

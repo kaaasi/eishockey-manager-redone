@@ -24,7 +24,7 @@ public class ReDRestePoolTests
     private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -46,11 +46,11 @@ public class ReDRestePoolTests
     public void A713_Group3_IsRecords36To42_AfterStartPickOutside()
     {
         var game = Create(1, 45);
-        var expected = game.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).OrderBy(c => c).ToList();
+        var expected = game.Seasons.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).OrderBy(c => c).ToList();
         Assert.Equal(Enumerable.Range(36, 7), expected);
         Assert.Equal(expected, Group3(game));
-        var displaced = game.OutsidePlaces()[45 - GameState.FirstOutsidePlace];
-        Assert.True(displaced < GameState.FirstOutsidePlace, "Verdrängter auf Satz 45");
+        var displaced = game.Seasons.OutsidePlaces()[45 - SeasonModule.FirstOutsidePlace];
+        Assert.True(displaced < SeasonModule.FirstOutsidePlace, "Verdrängter auf Satz 45");
         Assert.Equal(-1, TransferMarket.PoolGroup(game, displaced));
     }
 
@@ -67,11 +67,11 @@ public class ReDRestePoolTests
         for (var season = 0; season < 4; season++)
         {
             PlayToSeasonOver(game);
-            game.StartNextSeason();
-            var places = game.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
+            game.Seasons.StartNextSeason();
+            var places = game.Seasons.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
             Assert.Equal(places.OrderBy(c => c), Group3(game));
             Assert.All(places, c => Assert.Null(game.Clubs[c].League));
-            movedIn |= places.Any(c => c < GameState.FirstOutsidePlace);
+            movedIn |= places.Any(c => c < SeasonModule.FirstOutsidePlace);
         }
         Assert.True(movedIn, "Ein Oberliga-Absteiger liegt nach dem Austausch auf Platz 36 … 41");
     }
@@ -94,8 +94,8 @@ public class ReDRestePoolTests
             foreach (var p in game.Clubs[45].Players)
                 p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
             PlayToSeasonOver(game);
-            game.StartNextSeason();
-            var places = game.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
+            game.Seasons.StartNextSeason();
+            var places = game.Seasons.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
             Assert.Equal(places.OrderBy(c => c), Group3(game));
             Assert.All(places, c => Assert.Null(game.Clubs[c].League));
             var pool = game.Transfers.TransferMarket.Pool;
@@ -121,11 +121,11 @@ public class ReDRestePoolTests
         var index = game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
         lost.ContractYears = 1;
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Same(lost, game.Transfers.TransferMarket.Pool[index - 1].Player);
         lost.Age = 45; // nach dem Altern 46 > 42
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var slot = game.Transfers.TransferMarket.Pool[index - 1];
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(0, slot.Manager);
@@ -155,7 +155,7 @@ public class ReDRestePoolTests
             }
         });
         Assert.NotEmpty(players);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         foreach (var (i, p) in players)
         {
             Assert.Same(p, game.Transfers.TransferMarket.Pool[i - 1].Player);
@@ -185,7 +185,7 @@ public class ReDRestePoolTests
                 foreach (var s in free)
                     s.Player.Age = 37;
             });
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var s in free)
             {
                 total++;

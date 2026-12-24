@@ -28,7 +28,7 @@ internal static class TabellenHighscore
         d.Move(240, 230); d.Save("02_tabelle_europapokal_gruppe1");
         d.Press(Key.Escape);
 
-        while (game.Cups.DebCup!.Rounds[0].All(t => t.Games.Count == 0) && game.Phase == SeasonPhase.Running)
+        while (game.Cups.DebCup!.Rounds[0].All(t => t.Games.Count == 0) && game.Seasons.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));
@@ -36,7 +36,7 @@ internal static class TabellenHighscore
         d.Move(240, 230); d.Save("01_tabelle_deb_pokal_nach_termin_1");
         d.Press(Key.Escape);
 
-        while (game.Cups.EuropeanCup!.Groups[0].Results.Count == 0 && game.Phase == SeasonPhase.Running)
+        while (game.Cups.EuropeanCup!.Groups[0].Results.Count == 0 && game.Seasons.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));

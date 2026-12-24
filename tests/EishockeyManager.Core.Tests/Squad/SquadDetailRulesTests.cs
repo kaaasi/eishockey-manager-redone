@@ -142,14 +142,14 @@ public class SquadDetailRulesTests
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
         Assert.True(game.National.WorldOnly);
         game.Managers[0].Money = 5_000_000;
-        for (var guard = 0; game.History.Count == 0; guard++)
+        for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             game.Managers[0].Money = 5_000_000;
             game.Continue();
         }
-        Assert.Contains(club, game.History[^1].LeftOberliga);
-        Assert.Equal(GameState.OberligaKeptMoney, game.Managers[0].Money);
+        Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
+        Assert.Equal(SeasonModule.OberligaKeptMoney, game.Managers[0].Money);
     }
 
     /// <summary>
@@ -164,15 +164,15 @@ public class SquadDetailRulesTests
         const int club = 35;
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
         Assert.True(game.National.WorldOnly);
-        for (var guard = 0; game.History.Count == 0; guard++)
+        for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             game.Managers[0].Money = -50_000_000;
             game.Continue();
         }
-        Assert.Contains(club, game.History[^1].LeftOberliga);
-        Assert.Equal(GameState.OberligaKeptMoney, game.Managers[0].Money);
-        Assert.All(game.History[^1].Managers, m => Assert.DoesNotContain(SeasonEvent.ForcedRelegation, m.Events));
+        Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
+        Assert.Equal(SeasonModule.OberligaKeptMoney, game.Managers[0].Money);
+        Assert.All(game.Seasons.History[^1].Managers, m => Assert.DoesNotContain(SeasonEvent.ForcedRelegation, m.Events));
     }
 
     /// <summary>
@@ -184,12 +184,12 @@ public class SquadDetailRulesTests
     {
         var game = TestGames.Create();
         TestSeason.PlayRegularSeason(game);
-        for (var guard = 0; game.History.Count == 0; guard++)
+        for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             game.Continue();
         }
-        var record = game.History[0];
+        var record = game.Seasons.History[0];
         var replacements = record.PromotedInto[League.Oberliga].Where(c => game.Clubs[c].StoredTableRank == 0 && !record.LeftOberliga.Contains(c)).ToList();
         var newcomers = replacements.Where(c => c >= 36).ToList();
         Assert.NotEmpty(newcomers); // Nachrücker aus den Vereinen ohne Liga (Plätze 36–41)
@@ -258,7 +258,7 @@ public class SquadDetailRulesTests
         ads.Contracts.Add(Contract(AdSlotKind.Trikot, 1, [], monthsLeft: 60));
         ads.Contracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], monthsLeft: 60));
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -275,13 +275,13 @@ public class SquadDetailRulesTests
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
                     game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
-            foreach (var group in game.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
+            foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
                         group.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
         }
 
-        var events = game.History[^1].Managers.Single().Events;
+        var events = game.Seasons.History[^1].Managers.Single().Events;
         Assert.Equal(promote, events.Contains(SeasonEvent.Promotion));
         Assert.NotEmpty(ads.Contracts);
         Assert.All(ads.Contracts, c => Assert.Equal(promote, c.Cancellable));
@@ -340,13 +340,13 @@ public class SquadDetailRulesTests
     public void ForcedRelegationAlreadyInBottomPlaces_MovesClubWithinLowerLeague()
     {
         int[] places = [11, 12, 5, 3]; // Verein 11 und 12 der 2. Liga vorn, Bundesligisten 5 und 3 hinten
-        GameState.InsertForcedRelegation(places, 0, 3, c => c < 10);
+        SeasonModule.InsertForcedRelegation(places, 0, 3, c => c < 10);
         Assert.Equal([11, 12, 3, 3], places); // Platz 3 mit dem Zwangsabsteiger überschrieben, er steht jetzt doppelt
 
-        var moves = GameState.InnerMoves(places, c => c < 10);
+        var moves = SeasonModule.InnerMoves(places, c => c < 10);
         Assert.Equal([(11, 3), (12, 11)], moves);
 
-        var (promoted, relegated) = GameState.RelegationExchange(places, c => c < 10);
+        var (promoted, relegated) = SeasonModule.RelegationExchange(places, c => c < 10);
         Assert.Equal([12], promoted);
         Assert.Equal([3], relegated);
 
@@ -366,6 +366,6 @@ public class SquadDetailRulesTests
 
         Assert.Equal([10, 3, 11, 13], LeagueTable.SuccessorOrder(record, League.ZweiteLiga, [10, 11, 3, 13]));
         // Ohne Sonderfall (Zwangsabsteiger nicht unten) bleibt es bei den Paaren: keine Platzverschiebung gespeichert.
-        Assert.Empty(GameState.InnerMoves([11, 12, 5, 3], c => c < 10));
+        Assert.Empty(SeasonModule.InnerMoves([11, 12, 5, 3], c => c < 10));
     }
 }

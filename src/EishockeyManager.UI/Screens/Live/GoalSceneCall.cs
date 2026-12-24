@@ -73,7 +73,7 @@ public static class GoalSceneCall
     {
         if (home.Index >= NationalTeams.First)
             return (NationalText, DefaultHallLevel);
-        if (game.ActiveManagers.FirstOrDefault(m => m.ClubIndex == home.Index) is not { } manager)
+        if (game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == home.Index) is not { } manager)
             return (AwayText, DefaultHallLevel);
         var spectators = game.Matches.HomeGate(home, away)?.Spectators ?? 0;
         var places = game.Finance(manager).Stadium.Capacity;

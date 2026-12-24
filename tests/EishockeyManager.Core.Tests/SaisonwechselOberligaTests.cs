@@ -44,14 +44,14 @@ public class SaisonwechselOberligaTests
             if (bottom(game) is { } b) // nach jedem Spieltag, damit auch die Aufstiegsrunden die gesetzte Tabelle sehen
                 ForceBottom(game, b.Last, b.SecondLast);
         }
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = money;
             game.Continue();
         }
-        return game.History[^1];
+        return game.Seasons.History[^1];
     }
 
     private static int[] Oberliga(GameState game) => game.LeagueClubs(League.Oberliga).Select(c => c.Index).Order().ToArray();
@@ -84,9 +84,9 @@ public class SaisonwechselOberligaTests
         // die Aufstiegsprämie ist selbst ein Vielfaches von 100.000 DM).
         var singles = result.Events.Count(e => e is SeasonEvent.BestGoalie or SeasonEvent.TopScorer or SeasonEvent.FairPlay);
         Assert.Equal(FinanceModule.SinglePremium * singles, result.Premium);
-        Assert.Equal(GameState.OberligaKeptMoney + result.Premium, game.Managers[0].Money);
+        Assert.Equal(SeasonModule.OberligaKeptMoney + result.Premium, game.Managers[0].Money);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(League.Oberliga, game.Clubs[30].League);
         Assert.Null(game.Clubs[second].League);
         var after = Oberliga(game);
@@ -105,10 +105,10 @@ public class SaisonwechselOberligaTests
 
         Assert.Equal([last, 30], record.LeftOberliga);
         Assert.Equal(30, record.PromotedInto[League.Oberliga][1]);
-        Assert.True(GameState.KeptInOberliga(record, 30));
-        Assert.False(GameState.KeptInOberliga(record, last));
-        Assert.Equal(GameState.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
-        game.StartNextSeason();
+        Assert.True(SeasonModule.KeptInOberliga(record, 30));
+        Assert.False(SeasonModule.KeptInOberliga(record, last));
+        Assert.Equal(SeasonModule.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
+        game.Seasons.StartNextSeason();
         Assert.Equal(League.Oberliga, game.Clubs[30].League);
         Assert.Null(game.Clubs[last].League);
     }
@@ -118,15 +118,15 @@ public class SaisonwechselOberligaTests
     {
         var game = Create(seed: 9, clubs: [30, 31]);
         var before = Oberliga(game);
-        var outsideStart = game.OutsidePlaces().Order().ToArray();
+        var outsideStart = game.Seasons.OutsidePlaces().Order().ToArray();
 
         var record = PlaySeason(game, _ => (31, 30), money: 1_000_000);
 
         Assert.Equal([31, 30], record.LeftOberliga);
         Assert.Equal([31, 30], record.PromotedInto[League.Oberliga]);
         Assert.All(record.Managers, r => Assert.Contains(SeasonEvent.Relegation, r.Events));
-        Assert.All(game.Managers, (m, i) => Assert.Equal(GameState.OberligaKeptMoney + record.Managers[i].Premium, m.Money));
-        game.StartNextSeason();
+        Assert.All(game.Managers, (m, i) => Assert.Equal(SeasonModule.OberligaKeptMoney + record.Managers[i].Premium, m.Money));
+        game.Seasons.StartNextSeason();
         var outsideBefore = outsideStart;
         Assert.Contains(30, Oberliga(game));
         Assert.Contains(31, Oberliga(game));
@@ -171,31 +171,31 @@ public class SaisonwechselOberligaTests
         // [ORIGINAL] random(36, 41), Folgezug ≠ Vorzug; Absteiger übernimmt den Platz des Nachrückers (Wedemark 35 → 40).
         var game = Create(seed: 21, clubs: 2);
         var neverPromoted = Enumerable.Range(42, 6).ToArray();
-        Assert.Equal(Enumerable.Range(36, 12), game.OutsidePlaces());
+        Assert.Equal(Enumerable.Range(36, 12), game.Seasons.OutsidePlaces());
 
         for (var season = 0; season < 20; season++)
         {
-            var placesBefore = game.OutsidePlaces().ToArray();
+            var placesBefore = game.Seasons.OutsidePlaces().ToArray();
             var record = PlaySeason(game, _ => null);
             var arriving = record.PromotedInto[League.Oberliga];
             Assert.Equal(2, arriving.Distinct().Count());
-            Assert.All(arriving.Where(c => !GameState.KeptInOberliga(record, c)), c => Assert.Contains(c, placesBefore.Take(GameState.OutsideDrawPlaces)));
+            Assert.All(arriving.Where(c => !SeasonModule.KeptInOberliga(record, c)), c => Assert.Contains(c, placesBefore.Take(SeasonModule.OutsideDrawPlaces)));
 
-            var placesAfter = game.OutsidePlaces();
+            var placesAfter = game.Seasons.OutsidePlaces();
             for (var k = 0; k < 2; k++)
-                if (!GameState.KeptInOberliga(record, arriving[k])) // ein Managerverein (passiv abgestiegen) kann als Letzter bleiben
+                if (!SeasonModule.KeptInOberliga(record, arriving[k])) // ein Managerverein (passiv abgestiegen) kann als Letzter bleiben
                     Assert.Equal(record.LeftOberliga[k], placesAfter[Array.IndexOf(placesBefore, arriving[k])]);
-            Assert.Equal(neverPromoted, placesAfter.Skip(GameState.OutsideDrawPlaces));
+            Assert.Equal(neverPromoted, placesAfter.Skip(SeasonModule.OutsideDrawPlaces));
             Assert.Equal(42, game.Statistics.EternalTable.Count);
             Assert.DoesNotContain(game.Statistics.EternalTable, e => neverPromoted.Contains(e.Club));
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(neverPromoted, c => Assert.Null(game.Clubs[c].League));
             Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(League.Oberliga).Count());
         }
         // Absteiger werden wieder ziehbar: Über 20 Saisons rückt mindestens ein früherer Oberliga-Absteiger wieder nach.
-        var left = game.History.SelectMany(r => r.LeftOberliga).ToHashSet();
-        Assert.Contains(game.History.Skip(1).SelectMany(r => r.PromotedInto[League.Oberliga]), left.Contains);
+        var left = game.Seasons.History.SelectMany(r => r.LeftOberliga).ToHashSet();
+        Assert.Contains(game.Seasons.History.Skip(1).SelectMany(r => r.PromotedInto[League.Oberliga]), left.Contains);
     }
 
     [Fact]
@@ -205,9 +205,9 @@ public class SaisonwechselOberligaTests
         var game = Create(seed: 3, clubs: 44);
         var displaced = Enumerable.Range(24, 12).Single(c => game.Clubs[c].League is null);
 
-        var places = game.OutsidePlaces();
-        Assert.Equal(displaced, places[44 - GameState.FirstOutsidePlace]);
-        Assert.DoesNotContain(displaced, places.Take(GameState.OutsideDrawPlaces));
+        var places = game.Seasons.OutsidePlaces();
+        Assert.Equal(displaced, places[44 - SeasonModule.FirstOutsidePlace]);
+        Assert.DoesNotContain(displaced, places.Take(SeasonModule.OutsideDrawPlaces));
         Assert.DoesNotContain(game.Statistics.EternalTable, e => e.Club == displaced);
         Assert.Contains(game.Statistics.EternalTable, e => e.Club == 44);
     }
@@ -223,13 +223,13 @@ public class SaisonwechselOberligaTests
         for (var season = 0; season < 20; season++)
         {
             var record = PlaySeason(game, g => (30, OtherOberligist(g, 30)), money: -100_000);
-            Assert.True(GameState.KeptInOberliga(record, 30));
-            Assert.Equal(GameState.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
-            game.StartNextSeason();
+            Assert.True(SeasonModule.KeptInOberliga(record, 30));
+            Assert.Equal(SeasonModule.OberligaKeptMoney + record.Managers[0].Premium, game.Managers[0].Money);
+            game.Seasons.StartNextSeason();
             Assert.Equal(League.Oberliga, game.Clubs[30].League);
             Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(League.Oberliga).Count());
-            Assert.Equal(game.Clubs.Count(c => c.League is null && c.Index < NewGame.SelectableClubs), game.OutsidePlaces().Count);
-            Assert.All(game.OutsidePlaces(), c => Assert.Null(game.Clubs[c].League));
+            Assert.Equal(game.Clubs.Count(c => c.League is null && c.Index < NewGame.SelectableClubs), game.Seasons.OutsidePlaces().Count);
+            Assert.All(game.Seasons.OutsidePlaces(), c => Assert.Null(game.Clubs[c].League));
         }
     }
 
@@ -248,8 +248,8 @@ public class SaisonwechselOberligaTests
 
         Assert.Equal(startLeague, game.Clubs[44].League);
         var displaced = Enumerable.Range(0, 36).Single(c => game.Clubs[c].League is null);
-        Assert.Equal(displaced, game.OutsidePlaces()[44 - GameState.FirstOutsidePlace]);
-        Assert.DoesNotContain(displaced, game.OutsidePlaces().Take(GameState.OutsideDrawPlaces));
+        Assert.Equal(displaced, game.Seasons.OutsidePlaces()[44 - SeasonModule.FirstOutsidePlace]);
+        Assert.DoesNotContain(displaced, game.Seasons.OutsidePlaces().Take(SeasonModule.OutsideDrawPlaces));
     }
 
     [Theory]
@@ -266,11 +266,11 @@ public class SaisonwechselOberligaTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed: 12);
         var displaced = Enumerable.Range(0, 36).Where(c => game.Clubs[c].League is null).ToArray();
         Assert.Equal(2, displaced.Length);
-        Assert.Equal(displaced.Order(), new[] { game.OutsidePlaces()[40 - 36], game.OutsidePlaces()[44 - 36] }.Order());
+        Assert.Equal(displaced.Order(), new[] { game.Seasons.OutsidePlaces()[40 - 36], game.Seasons.OutsidePlaces()[44 - 36] }.Order());
 
         for (var season = 0; season < 4; season++)
         {
-            for (var guard = 0; game.Phase != SeasonPhase.SeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
@@ -283,8 +283,8 @@ public class SaisonwechselOberligaTests
                 else
                     game.Continue();
             }
-            game.StartNextSeason();
-            var outside = game.OutsidePlaces();
+            game.Seasons.StartNextSeason();
+            var outside = game.Seasons.OutsidePlaces();
             Assert.Equal(12, outside.Distinct().Count());
             Assert.All(outside, c => Assert.Null(game.Clubs[c].League));
             Assert.Equal(GameState.ClubsPerLeague, game.LeagueClubs(League.Oberliga).Count());

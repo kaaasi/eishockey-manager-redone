@@ -76,7 +76,7 @@ public static class AutoSave
         context.LastAutoSaveError = null;
         if (context.Directory is not { } directory)
             return false;
-        if (game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+        if (game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             return false;
         try
         {

@@ -79,7 +79,7 @@ internal static class HokExport
                 for (var d = 0; d < matchDays && !game.RegularSeasonOver; d++)
                 {
                     var played = game.Cups.PlayedMatchDays;
-                    while (game.Cups.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+                    while (game.Cups.PlayedMatchDays == played && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
                         game.Continue();
                 }
                 if (ems is not null)

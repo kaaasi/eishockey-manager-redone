@@ -18,7 +18,7 @@ public class FinanceSaveGameTests
     {
         var game = TestGames.Create(3);
         var me = game.Managers[0];
-        for (var step = 0; step < 30 && game.Phase == SeasonPhase.Running; step++)
+        for (var step = 0; step < 30 && game.Seasons.Phase == SeasonPhase.Running; step++)
         {
             game.Continue();
             foreach (var (_, offers) in game.Finances.Ads(me).Offers)

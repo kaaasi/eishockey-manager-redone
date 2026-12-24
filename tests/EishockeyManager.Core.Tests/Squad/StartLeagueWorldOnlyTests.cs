@@ -46,7 +46,7 @@ public class StartLeagueWorldOnlyTests
         var game = NewGame.Create(TestGames.CreateDatabase(), Setup(GameDuration.EineSaison, club), seed);
 
         var own = game.Managers[0].ClubIndex;
-        Assert.Equal(own, game.LeagueSlots(League.Bundesliga)[0]);
+        Assert.Equal(own, game.Seasons.LeagueSlots(League.Bundesliga)[0]);
         Assert.Equal(League.Bundesliga, game.Clubs[own].League);
         Assert.Equal(DatabaseStrength(placeZero), game.Clubs[own].Strength);
         Assert.All(Enum.GetValues<League>(), l => Assert.Equal(12, game.LeagueClubs(l).Count()));
@@ -63,7 +63,7 @@ public class StartLeagueWorldOnlyTests
             var placeZero = NewGame.StartOrder(seed)[0];
             int?[] clubs = managers == 1 ? [placeZero == 5 ? 6 : 5] : [placeZero == 5 ? 6 : 5, placeZero == 20 ? 21 : 20];
             var game = NewGame.Create(TestGames.CreateDatabase(), Setup(duration, clubs), seed);
-            Assert.Equal(placeZero, game.LeagueSlots(League.Bundesliga)[0]);
+            Assert.Equal(placeZero, game.Seasons.LeagueSlots(League.Bundesliga)[0]);
             Assert.Equal(DatabaseStrength(placeZero), game.Clubs[placeZero].Strength);
         }
     }
@@ -81,7 +81,7 @@ public class StartLeagueWorldOnlyTests
             var order = NewGame.StartOrder(seed);
             var own = order[0] == 30 ? 31 : 30; // Oberligist, Start-Liga Bundesliga → immer getauscht
             var game = NewGame.Create(TestGames.CreateDatabase(), Setup(GameDuration.Unbegrenzt, own), seed);
-            var slots = game.LeagueSlots(League.Bundesliga);
+            var slots = game.Seasons.LeagueSlots(League.Bundesliga);
             Assert.NotEqual(own, slots[0]);
             Assert.Equal(order[0], slots[0]);
             if (game.Clubs[EuropeanCup.InitialChampion].League == League.Oberliga)

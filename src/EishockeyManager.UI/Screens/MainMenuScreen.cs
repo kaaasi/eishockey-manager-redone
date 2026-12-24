@@ -368,7 +368,7 @@ public sealed class MainMenuScreen : Screen
         // Nachrichtenfeld
         RaisedBox.Draw(s, 6, 35, 107, 74, 1, Colors.PanelFill);
         // Datum und „n.Spieltag“ beziehen sich auf den nächsten Termin (siehe docs/saison.md)
-        var next = game.UpcomingMatch(team);
+        var next = game.Seasons.UpcomingMatch(team);
         if (SeasonEndInfoBar)
         {
             // [ORIGINAL] Bild pixel_saisonende_ereignisse_spieler1/2: Achsen ohne Kurve und ohne „Vor dem ersten Spieltag.“ –
@@ -387,9 +387,9 @@ public sealed class MainMenuScreen : Screen
             RankCurve.DrawAxes(s);
             s.Text(mini, 5, 35, "Vor dem ersten Spieltag.", Colors.White);
         }
-        else if (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        else if (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
-            if (game.UpcomingLeagueMatchDay is { } md)
+            if (game.Seasons.UpcomingLeagueMatchDay is { } md)
                 s.TextCentered(mini, 55, 35, $"{md}.Spieltag", Colors.White);
             // Tabellenkurve: (UI/Screens/RankCurve.cs, em.exe 0x445E0)
             RankCurve.Draw(s, Assets, game.RankHistory(team), next?.Opponent.Index is { } o ? game.RankHistory(o) : null);

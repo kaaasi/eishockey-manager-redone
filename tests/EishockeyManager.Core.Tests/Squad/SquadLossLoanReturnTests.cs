@@ -51,7 +51,7 @@ public class SquadLossLoanReturnTests
     /// Der Kaderverlust ohne <c>extendExpired</c> ist kein
     /// Fehler. Es gehen nur Spieler, deren Vertrag am Saisonende ausläuft: Verlängert wird im Lauf
     /// der Saison nur, wer sich meldet ([ORIGINAL] Datei 0x076FA–0x07951, je Takt random(0, Grenze) = 0 und random(0, 3) = 0); die
-    /// übrigen kommen in die Verhandlung am Saisonende (Datei 0x27B64/0x27D05), die <see cref="GameState.StartNextSeason"/> ohne
+    /// übrigen kommen in die Verhandlung am Saisonende (Datei 0x27B64/0x27D05), die <see cref="SeasonModule.StartNextSeason"/> ohne
     /// Oberfläche wie „Abbruch“ abschließt (Spieler geht). Die Manager der Probe kaufen nicht nach, also schrumpft der Kader; die
     /// übrigen Mehrsaisonproben halten ihn deshalb mit <c>extendExpired</c>. Der Aufbau entspricht der
     /// früheren Schema-22-Fixture (synthetische Datenbank, Saat 22, Vereine 2 und 14), aber neu begonnen statt geladen.
@@ -66,7 +66,7 @@ public class SquadLossLoanReturnTests
         var lost = 0;
         for (var change = 0; change < 4; change++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 3000, $"Saisonende {change + 1} nicht erreicht");
                 foreach (var m in game.Managers)
@@ -76,7 +76,7 @@ public class SquadLossLoanReturnTests
             var before = game.Managers.ToDictionary(m => m, m => game.Clubs[m.ClubIndex].Players.ToList());
             var expiring = before.Values.SelectMany(l => l).Where(p => p.ContractYears <= 1)
                 .ToHashSet(ReferenceEqualityComparer.Instance);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             foreach (var (m, players) in before)
             {
                 var after = game.Clubs[m.ClubIndex].Players.ToHashSet(ReferenceEqualityComparer.Instance);
@@ -96,7 +96,7 @@ public class SquadLossLoanReturnTests
     /// 0x26F20: Laufzeit +0x0B heruntergezählt (Datei 0x27500), dann bei Besitzer &lt; 4 Kopie des Leih-Kaderplatzes (0x34 Byte,
     /// 0x48:0x2BD4, Datei 0x27597–0x275D2) in den Kader des Stammmanagers – also mit Laufzeit 0; danach die Verhandlungen über alle
     /// Kaderplätze (Schleife ab Datei 0x27B64). Der Spieler steht deshalb wieder beim Stammverein, Verhandlung offen, Poolplatz
-    /// vergeben. „In keinem Kader“ zeigt nur der Saisonwechsel ohne Oberfläche (<see cref="GameState.StartNextSeason"/> schließt die
+    /// vergeben. „In keinem Kader“ zeigt nur der Saisonwechsel ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/> schließt die
     /// Verhandlung wie „Abbruch“). Kein Fehler; ob das Original bei Leihe zwischen Managern ebenso verfährt, ist an keinem
     /// Spielstand belegt ([APPROX] in <c>Player.Contract.cs</c>, nur nach dem Code).
     /// </summary>
@@ -117,14 +117,14 @@ public class SquadLossLoanReturnTests
         PlayerFactory.Join(borrower, lent, 1, loan: true, new PlayerLoan(origin, 3, lent.MonthlySalary, false), managerSquad: true);
         Assert.Equal(1, lent.ContractYears);
 
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
             game.Continue();
         }
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
 
         Assert.Contains(lent, origin.Players);
         Assert.DoesNotContain(lent, borrower.Players);

@@ -17,7 +17,7 @@ public sealed class SeasonEndManagerLoopTests
 
     private static void PlayToSeasonOver(GameState game, bool active)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -54,7 +54,7 @@ public sealed class SeasonEndManagerLoopTests
                 // Vor der ersten Poolschleife steht die Jugend von Manager 0 schon im Kader, die von Manager 1 noch nicht.
                 var late = game.Clubs[6].Players.Where(p => !before.Contains(p)).ToList();
                 Assert.DoesNotContain(game.Clubs[5].Players, p => !before.Contains(p));
-                var count = game.History[^1].Managers.ToDictionary(m => m.Manager, m => m.Events.Count(e => e == SeasonEvent.YouthJoined));
+                var count = game.Seasons.History[^1].Managers.ToDictionary(m => m.Manager, m => m.Events.Count(e => e == SeasonEvent.YouthJoined));
                 Assert.Equal(count.GetValueOrDefault(1), late.Count);
                 Assert.All(late, p =>
                 {
@@ -64,7 +64,7 @@ public sealed class SeasonEndManagerLoopTests
                 joined[0] += count.GetValueOrDefault(0);
                 joined[1] += late.Count;
                 var ages = late.Select(p => p.Age).ToArray();
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Equal(ages, late.Select(p => p.Age));
             }
         }
@@ -189,7 +189,7 @@ public sealed class SeasonEndManagerLoopTests
         Assert.Equal((179, PoolOwner.Free), (slot.Index, slot.Owner));
         Assert.NotEqual(5, slot.Club);
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.NotInRange(slot.Club, NationalTeams.First, NationalTeams.Last);
         Assert.Contains(slot.Player.Name, database.Clubs.Take(NationalTeams.First).SelectMany(c => c.Players).Select(p => p.Name));
@@ -214,7 +214,7 @@ public sealed class SeasonEndManagerLoopTests
             var doubled = Outside(game).GroupBy(p => p.Name, StringComparer.Ordinal).Where(g => g.Count() > 1).SelectMany(g => g)
                 .Concat(Outside(game).Where(p => game.Transfers.TransferMarket.Pool.Any(s => s.Player != p && s.Player.Name == p.Name)))
                 .ToHashSet<Player>(ReferenceEqualityComparer.Instance);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(roles, Roles(game));
             var pool = game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet<Player>(ReferenceEqualityComparer.Instance);
             var names = pool.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);

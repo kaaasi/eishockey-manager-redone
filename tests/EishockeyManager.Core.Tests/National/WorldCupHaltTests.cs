@@ -37,7 +37,7 @@ public class WorldCupHaltTests
         game.Continue();
         game.National.AutoNominate();
         var halts = new List<int>();
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100);
             halts.Add(game.CurrentDay);

@@ -18,7 +18,7 @@ public class SeasonUiTests
         var seenSeasonEnd = 0;
         var seenSummary = 0;
         var guard = 0;
-        while (game.History.Count < 3 && guard++ < 20000)
+        while (game.Seasons.History.Count < 3 && guard++ < 20000)
         {
             SquadKeeper.KeepSquads(game); // sonst ab Saison 3 entlassen
             d.Advance();
@@ -34,13 +34,13 @@ public class SeasonUiTests
             if (d.Host.Current is SeasonEndSummaryScreen) seenSummary++;
         }
 
-        Assert.Equal(3, game.History.Count);
+        Assert.Equal(3, game.Seasons.History.Count);
         Assert.Equal(1996, game.Season);
         Assert.True(seenSeasonEnd >= 3);
         Assert.True(seenSummary >= 3);
         Assert.Equal(0, game.CurrentDay);
         Assert.All(Enum.GetValues<League>(), l => Assert.Equal(12, game.LeagueClubs(l).Count()));
-        Assert.All(game.History, r => Assert.Equal(2, r.PromotedInto[League.Oberliga].Count));
+        Assert.All(game.Seasons.History, r => Assert.Equal(2, r.PromotedInto[League.Oberliga].Count));
     }
 
     [GameDataFact]
@@ -50,9 +50,9 @@ public class SeasonUiTests
 
         d.StartNewGame();
         var game = d.Host.View.Game;
-        while (game.Phase == SeasonPhase.Running)
+        while (game.Seasons.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
-        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
         Assert.Equal("Samstag, 14. April  1994", game.DateText);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
         Assert.Equal("Saisonende", SeasonInfo.NoMatchText(game));
@@ -73,7 +73,7 @@ public class SeasonUiTests
             seenSummary |= d.Host.Current is SeasonEndSummaryScreen;
             d.Advance();
         }
-        Assert.True(game.IsGameOver);
+        Assert.True(game.Seasons.IsGameOver);
         // em.exe Datei 0x5641A: letzte Saison endet vor dem Fenster „Ereignisse“ (S-K5)
         Assert.False(seenSummary);
         // Spielende: erst die Bestenliste (em.exe 0x5642E), dann „Das wars...“ (0x56438 → 0x51F3D, L8), dann der Titel

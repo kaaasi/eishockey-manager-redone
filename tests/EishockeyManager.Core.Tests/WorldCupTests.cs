@@ -20,7 +20,7 @@ public class WorldCupTests
     private static List<SeasonStep> PlayToSeasonEnd(GameState game)
     {
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
@@ -39,7 +39,7 @@ public class WorldCupTests
         var wmDays = SeasonCalendar.DaysOf(DayEvents.WorldCup);
         var played = steps.OfType<MatchesStep>().Where(s => s.Competition == Competition.WorldCup).Select(s => s.Day).ToList();
         Assert.Equal(wmDays, played);
-        Assert.True(game.History[^1].Titles.TryGetValue(Title.WorldChampion, out var champion), "Kein Weltmeister am Saisonende");
+        Assert.True(game.Seasons.History[^1].Titles.TryGetValue(Title.WorldChampion, out var champion), "Kein Weltmeister am Saisonende");
         Assert.InRange(champion, NationalTeams.First, NationalTeams.Last);
     }
 
@@ -95,7 +95,7 @@ public class WorldCupTests
             Assert.Equal([third[0].Winner, third[0].Loser, third[1].Winner, third[1].Loser, third[2].Winner, third[2].Loser, third[3].Winner, third[3].Loser],
                 wm.Ranking.Take(8));
             Assert.Equal([wm.Winner!.Value], steps.OfType<TrophyStep>().Where(t => t.Title == Title.WorldChampion).Select(t => t.Club));
-            Assert.Equal(wm.Winner, game.History[^1].Titles[Title.WorldChampion]);
+            Assert.Equal(wm.Winner, game.Seasons.History[^1].Titles[Title.WorldChampion]);
         }
     }
 
@@ -116,12 +116,12 @@ public class WorldCupTests
         // Saat 3 statt 6 – neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), anderer Verlauf ab dem ersten Listenwechsel; bei 6
         // wird der Manager Bundestrainer. Unter 1–8 erfüllen 3 und 8 die Vorbedingung.
         var game = Create(3, true, 30);
-        while (game.Phase == SeasonPhase.Running)
+        while (game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
         Assert.True(game.National.NationalCoach is null, "Vorbedingung verletzt: Manager ist Bundestrainer – andere Saat wählen");
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
         var steps = game.Continue();
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         Assert.Equal(8, steps.OfType<MatchesStep>().Count(s => s.Competition == Competition.WorldCup && !s.ManagerInvolved));
         Assert.Single(steps.OfType<SeasonEndStep>());
     }
@@ -132,7 +132,7 @@ public class WorldCupTests
         var game = Create(4, false, 2);
         Assert.Null(game.Cups.WorldCup);
         PlayToSeasonEnd(game);
-        Assert.False(game.History[^1].Titles.ContainsKey(Title.WorldChampion));
+        Assert.False(game.Seasons.History[^1].Titles.ContainsKey(Title.WorldChampion));
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public class WorldCupTests
         for (var season = 0; season < 5; season++)
         {
             var step = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000);
                 // Machbarkeit (keine Prüfung des Ablaufs): Der Eintritt unten setzt gleichbleibende Plätze voraus; sperrt ein
@@ -204,7 +204,7 @@ public class WorldCupTests
                 // beide Manager halten den Kader, sonst „Weniger als neun Spieler“ ohne Eintritt
                 foreach (var manager in game.Managers)
                     TestSquadKeeper.KeepPlayable(game, manager);
-                if (game.Phase == SeasonPhase.ClubSeasonOver) // WM: kein Manager-Geld durch Eintritt
+                if (game.Seasons.Phase == SeasonPhase.ClubSeasonOver) // WM: kein Manager-Geld durch Eintritt
                 {
                     var before = game.Managers.Select(m => game.Finance(m).Book.Current(FinanceCategory.Eintritt)).ToList();
                     game.Continue();
@@ -215,23 +215,23 @@ public class WorldCupTests
             }
             var wm = game.Cups.WorldCup!;
             Assert.Equal(30 + 12, wm.Matches.Count());
-            Assert.Equal(wm.Winner, game.History[^1].Titles[Title.WorldChampion]);
+            Assert.Equal(wm.Winner, game.Seasons.History[^1].Titles[Title.WorldChampion]);
 
             var club = passive.ClubIndex;
-            var homeGames = game.Cups.Results.Count(r => r.Home == club) + game.PlayoffResults.Count(r => r.Home == club)
-                + game.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club)) + game.Cups.CupMatches.Count(m => m.Home == club);
+            var homeGames = game.Cups.Results.Count(r => r.Home == club) + game.Seasons.PlayoffResults.Count(r => r.Home == club)
+                + game.Seasons.RelegationGroups.Sum(g => g.Results.Count(r => r.Home == club)) + game.Cups.CupMatches.Count(m => m.Home == club);
             var stadium = game.Finance(passive).Stadium;
             Assert.Equal((long)homeGames * stadium.Capacity * stadium.TicketPrice, game.Finance(passive).Book.Current(FinanceCategory.Eintritt));
 
             if (season < 4)
             {
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
                 Assert.Empty(game.Cups.WorldCup!.Matches);
                 Assert.Null(game.Cups.WorldCup.Winner);
                 Assert.Empty(game.Cups.WorldCup.Knockout);
             }
         }
-        Assert.Equal(5, game.History.Count);
-        Assert.All(game.History, r => Assert.True(r.Titles.ContainsKey(Title.WorldChampion)));
+        Assert.Equal(5, game.Seasons.History.Count);
+        Assert.All(game.Seasons.History, r => Assert.True(r.Titles.ContainsKey(Title.WorldChampion)));
     }
 }

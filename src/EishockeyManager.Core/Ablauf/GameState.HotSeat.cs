@@ -20,7 +20,7 @@ public sealed partial class GameState
 
     /// <summary>Spielt das nächste <see cref="Continue"/> den Tag (alle anderen aktiven Manager sind bereit)?</summary>
     public bool IsLastTurnOfDay =>
-        ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
+        Seasons.ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -30,16 +30,16 @@ public sealed partial class GameState
     /// </summary>
     public IReadOnlyList<SeasonStep> Continue()
     {
-        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+        if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
-        CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
+        Seasons.CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
         if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
         try
         {
-            steps = RunDays();
+            steps = Seasons.RunDays();
         }
         finally
         {
@@ -47,7 +47,7 @@ public sealed partial class GameState
         }
         // [ORIGINAL] Nach dem Fenster „Saisonende“ folgt der Saisonwechsel ohne Hauptmenü: Der nächste Zug beginnt erst in der neuen
         // Saison (OpenSeasonTurns), dort zieht 0x44E3F.
-        if (Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
+        if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             ResetTurns();
         else
             StartTurns();
@@ -81,11 +81,11 @@ public sealed partial class GameState
     /// zweiter Aufruf in derselben Saison (Rückkehr aus den Verhandlungen) ändert nichts. Im Modus „nur Weltkugel“ springt der erste
     /// Tag ohne Menü zur WM (<see cref="NationalModule.SkipToWorldCup"/>); dort beginnt der Zug erst mit dem Halt am WM-Tag.
     /// </summary>
-    private void OpenSeasonTurns()
+    internal void OpenSeasonTurns()
     {
-        if (National.WorldOnly || DayOpened)
+        if (National.WorldOnly || Seasons.DayOpened)
             return;
-        OpenStartDay();
+        Seasons.OpenStartDay();
         BeginManagerTurn();
     }
 

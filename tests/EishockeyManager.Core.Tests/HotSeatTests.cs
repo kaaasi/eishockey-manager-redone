@@ -123,7 +123,7 @@ public class HotSeatTests
         game.Continue(); // Manager 1 bestätigt, Manager 2 am Zug
         game.Managers[1].Dismissed = true;
         game.Continue(); // Manager 2 bestätigt: Tag läuft, CheckDismissed überspringt Manager 1 fortan
-        Assert.False(game.IsGameOver);
+        Assert.False(game.Seasons.IsGameOver);
         for (var day = 0; day < 3; day++)
         {
             var (turns, simulations) = PlayDay(game);

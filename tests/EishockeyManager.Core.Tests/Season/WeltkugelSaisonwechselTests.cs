@@ -45,8 +45,8 @@ public sealed class WeltkugelSaisonwechselTests
         for (var steps = 0; game.Season == season; steps++)
         {
             Assert.True(steps < 400, "Saisonwechsel nicht erreicht");
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
                 game.Continue();
         }

@@ -134,7 +134,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         Assert.NotNull(capped);
         capped.Caps = 3;
         Assert.True(AllPlayers(game).Sum(p => p.Goals) > 0);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.All(AllPlayers(game), p =>
             Assert.Equal(0, p.Games + p.Goals + p.Assists + p.Penalties2 + p.Penalties5 + p.GoalsAgainst + p.GoalieMinutes));
         Assert.Equal(3, capped.Caps);
@@ -365,9 +365,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).
-        GameState.SeasonEndObserver = (step, g) =>
+        SeasonModule.SeasonEndObserver = (step, g) =>
         {
-            if (step != GameState.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
+            if (step != SeasonModule.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
                 return;
             var players = AllPlayers(g).ToList();
             var goals = players.Sum(p => p.Goals);
@@ -391,7 +391,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         }
         finally
         {
-            GameState.SeasonEndObserver = null;
+            SeasonModule.SeasonEndObserver = null;
         }
         foreach (var line in seasons)
             output.WriteLine(line);

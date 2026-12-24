@@ -175,7 +175,7 @@ public sealed partial class TransferModule
         AdvanceNegotiationLocks(only); // Sperre +0x18 (Tagesablauf 0x76F6)
         if (AfterSeasonEnd)
             return;
-        foreach (var manager in _game.ActiveManagers.Where(m => only is null || m == only))
+        foreach (var manager in _game.Seasons.ActiveManagers.Where(m => only is null || m == only))
         {
             var club = _game.Clubs[manager.ClubIndex];
             foreach (var p in club.Players.ToArray())

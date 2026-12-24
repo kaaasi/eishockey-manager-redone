@@ -129,7 +129,7 @@ public sealed partial class TransferModule
     /// der neuen Saison keine Spieltage; als „nach dem Saisonende“ gilt die Phase <see cref="SeasonPhase.SeasonOver"/> und die Zeit
     /// der Verhandlungen am Saisonende (<see cref="HasPendingRenewals"/>: Original 0x26F20 mit 0x3B7 = 233, Datei 0x26F55).
     /// </summary>
-    public bool AfterSeasonEnd => _game.Phase == SeasonPhase.SeasonOver || HasPendingRenewals;
+    public bool AfterSeasonEnd => _game.Seasons.Phase == SeasonPhase.SeasonOver || HasPendingRenewals;
 
     /// <summary>
     /// Restanteil der Saison für die Gehaltsrechnung (nächster Spieltag = gespielte + 1). [ORIGINAL] A206: Während der
@@ -139,7 +139,7 @@ public sealed partial class TransferModule
     /// Spiele (gespielte + 1 = 45).
     /// </summary>
     public int ContractSeasonRemaining => ContractRules.SeasonRemaining(
-        _game.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.Cups.PlayedMatchDays + 1);
+        _game.Seasons.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.Cups.PlayedMatchDays + 1);
 
     /// <summary>
     /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins
@@ -148,7 +148,7 @@ public sealed partial class TransferModule
     /// </summary>
     private void AdvanceNegotiationLocks(Manager? only = null)
     {
-        foreach (var club in _game.ActiveManagers.Where(m => only is null || m == only).Select(m => _game.Clubs[m.ClubIndex]).Distinct())
+        foreach (var club in _game.Seasons.ActiveManagers.Where(m => only is null || m == only).Select(m => _game.Clubs[m.ClubIndex]).Distinct())
             foreach (var p in club.Players)
                 if (p.NegotiationLock > 0)
                     p.NegotiationLock--;

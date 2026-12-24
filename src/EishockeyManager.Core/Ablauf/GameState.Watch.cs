@@ -16,7 +16,7 @@ namespace EishockeyManager.Core;
 ///   (<c>docs/archiv/analyse/re-runde-13.md</c> „Platztausch“); im Remake hängt sie am <see cref="Club"/>-Objekt, nicht an den
 ///   Platzfeldern (<c>Club.SwapPlaceFields</c>).</item>
 /// <item>[ORIGINAL] Aufrufer von 0x0AE2B: Spielstart und neuer Manager 0x28165 je Manager (Verein, 1, 2) (Datei 0x298EA,
-///   0x29C1C; <see cref="GameState.MarkStartWatches"/>, <see cref="GameState.AddManager"/>), Ernennung zum Bundestrainer (Deutschland, 1, 2) (Datei
+///   0x29C1C; <see cref="GameState.MarkStartWatches"/>, <see cref="SeasonModule.AddManager"/>), Ernennung zum Bundestrainer (Deutschland, 1, 2) (Datei
 ///   0x55457; <see cref="NationalModule.AppointNationalCoach"/>), dritter Knopf des Gegner-/Vereinsfensters (Datei 0x4E440–0x4E46A;
 ///   <see cref="GameState.ToggleWatch"/>) und WM-Option 12 (Datei 0x2D3FD, <see cref="GameState.ToggleWorldCupOption"/>). Kein Aufrufer nimmt eine Markierung
 ///   wieder weg, wenn ein Manager entlassen wird oder das Amt des Bundestrainers endet (Datei 0x5574A–0x5575A löscht nur

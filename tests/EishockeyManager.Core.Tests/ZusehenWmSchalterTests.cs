@@ -121,14 +121,14 @@ public sealed class ZusehenWmSchalterTests
             var loaded = SaveGame.Load(SaveGame.Save(game));
             Assert.True(loaded.Success, loaded.Error);
             game = loaded.Game!;
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
                 game.Continue();
             if (change < 4)
             {
-                game.StartNextSeason(); // Saisonwechsel: Rückstellung vor dem Amtsende (StartNationalSeason)
+                game.Seasons.StartNextSeason(); // Saisonwechsel: Rückstellung vor dem Amtsende (StartNationalSeason)
                 Assert.False(game.Options.ShowWorldCup);
             }
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
     }
 }

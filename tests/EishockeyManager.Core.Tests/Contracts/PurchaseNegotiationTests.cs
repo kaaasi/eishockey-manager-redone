@@ -101,14 +101,14 @@ public class PurchaseNegotiationTests
 
     private static void PlaySeason(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
                 m.Money = Math.Max(m.Money, 5_000_000);
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>Saisonende mit einem Spieler, dessen Vertrag ausgelaufen ist (ohne Ankündigung).</summary>
@@ -136,7 +136,7 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_ExpiredContract_WaitsForNegotiation()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         Assert.Contains(p, club.Players);
         Assert.True(TransferModule.IsRenewalPending(p));
         Assert.Equal([p], game.Transfers.PendingRenewals(manager));
@@ -154,7 +154,7 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_Accept_PlayerStays()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         var salary = p.MonthlySalary;
         var money = manager.Money;
         var (result, outcome) = game.Transfers.NegotiateRenewal(manager, p, 0, 0, false, false)!.Value;
@@ -180,7 +180,7 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_PlayerLeaves_WithCompensation(string how)
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), manager.Level);
         var expected = (long)(value / 2) / 3;
         Assert.True(expected > 0);
@@ -219,12 +219,12 @@ public class PurchaseNegotiationTests
         Assert.Null(game.Transfers.CancelRenewal(manager, p));
     }
 
-    /// <summary>Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>) enden ausgelaufene Verträge sofort wie „Abbruch“.</summary>
+    /// <summary>Ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/>) enden ausgelaufene Verträge sofort wie „Abbruch“.</summary>
     [Fact]
     public void SeasonEnd_WithoutScreen_LeavesImmediatelyWithCompensation()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.DoesNotContain(p, club.Players);
         // geändert – vorher vertragslos (FreeAgents); wie im Original (Datei 0x27DE3–0x27E9D, FILE44 → FILE46
         // KJELLBERG) ist der Spieler ganz verloren.
@@ -239,7 +239,7 @@ public class PurchaseNegotiationTests
     public void SeasonEnd_DemandAfterSeason()
     {
         var (game, manager, club, p) = SeasonEnd();
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         var value = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(0), manager.Level);
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
         var expected = ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, 2, true, age, 0) / 3;
@@ -275,7 +275,7 @@ public class PurchaseNegotiationTests
             var before = game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
                 .ToHashSet();
             var squadBefore = club.Players.Where(p => p.ContractYears <= 1 && p.Loan is null).ToHashSet();
-            game.StartNextSeasonWithRenewals();
+            game.Seasons.StartNextSeasonWithRenewals();
             foreach (var p in game.Transfers.PendingRenewals(manager))
             {
                 if (active)

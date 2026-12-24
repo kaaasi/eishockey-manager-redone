@@ -19,10 +19,10 @@ public static class SeasonInfo
 
     /// <summary>Wettbewerbssymbol der Infoleiste; nach der Vereinssaison die Zielflagge („Saisonende“).</summary>
     public static Rect CompetitionIcon(GameState game, Competition? competition) =>
-        game.Phase == SeasonPhase.Running ? IconSource(competition) : SeasonEndIcon;
+        game.Seasons.Phase == SeasonPhase.Running ? IconSource(competition) : SeasonEndIcon;
 
     /// <summary>Text im Gegnerfeld der Infoleiste ohne weiteres Spiel.</summary>
-    public static string NoMatchText(GameState game) => game.Phase == SeasonPhase.Running ? "" : "Saisonende";
+    public static string NoMatchText(GameState game) => game.Seasons.Phase == SeasonPhase.Running ? "" : "Saisonende";
 
     /// <summary>Banner vor den Spielen eines Wettbewerbs (Texte aus em.exe).</summary>
     public static string BannerText(Competition competition) => competition switch

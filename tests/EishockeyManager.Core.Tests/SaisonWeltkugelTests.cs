@@ -25,13 +25,13 @@ public class SaisonWeltkugelTests
             for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                 if (opponent != NationalTeams.Germany)
                     game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-        for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
             beforeStep?.Invoke();
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static int[] Members(GameState game, League league) =>
@@ -49,7 +49,7 @@ public class SaisonWeltkugelTests
         for (var change = 0; change < 4; change++)
         {
             PlaySeason(game, active);
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             // Ohne Ligaspiele ist die Abschlusstabelle die Startordnung (Platzliste 0x5CCB): Letzter, dann Vorletzter.
             var start = record.FinalTables[League.Oberliga];
             Assert.Equal([start[^1], start[^2]], record.LeftOberliga);
@@ -65,7 +65,7 @@ public class SaisonWeltkugelTests
             Assert.Empty(record.Managers); // keine Prämien, kein Platz (Modus 1)
 
             var oberliga = Members(game, League.Oberliga).Except(record.LeftOberliga).Concat(arriving).Order().ToArray();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(bundesliga, Members(game, League.Bundesliga));
             Assert.Equal(zweite, Members(game, League.ZweiteLiga));
             Assert.Equal(oberliga, Members(game, League.Oberliga));
@@ -89,7 +89,7 @@ public class SaisonWeltkugelTests
             PlaySeason(game, active, () => before = game.Clubs.Where(c => c.Index <= NationalTeams.Last)
                 .ToDictionary(c => c.Index, c => MatchEngine.TeamValuesOf(c)));
             var atSeasonEnd = game.Clubs.Select(MatchEngine.TeamValuesOf).ToList();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(atSeasonEnd, game.Clubs.Select(MatchEngine.TeamValuesOf).ToList());
             var moved = 0;
             foreach (var club in game.Clubs.Where(c => c.Index <= NationalTeams.Last))

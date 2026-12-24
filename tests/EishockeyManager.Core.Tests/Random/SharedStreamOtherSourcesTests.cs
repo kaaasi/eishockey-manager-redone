@@ -61,7 +61,7 @@ public class SharedStreamOtherSourcesTests
     private static List<int> SimulateDebDraw(RandomSource sim, GameState game)
     {
         var slots = new int?[DebCup.Teams];
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).Distinct().ToList();
         foreach (var club in managerClubs)
         {
             int slot;
@@ -69,7 +69,7 @@ public class SharedStreamOtherSourcesTests
             while (slots[slot] is not null);
             slots[slot] = club;
         }
-        var pool = Enum.GetValues<League>().SelectMany(game.LeagueSlots).ToList(); // Vereinssätze 0–35
+        var pool = Enum.GetValues<League>().SelectMany(game.Seasons.LeagueSlots).ToList(); // Vereinssätze 0–35
         for (var slot = 0; slot < DebCup.Teams; slot++)
         {
             if (slots[slot] is not null)

@@ -128,7 +128,7 @@ public class TabellenOriginalTests
             {
                 var table = LeagueTable.Compute(g, league, TableView.Gesamt, g.Cups.PlayedMatchDays);
                 Assert.Equal(12, table.Select(r => r.Club.Index).Distinct().Count());
-                Assert.Equal(g.FinalTables()[league], table.Select(r => r.Club.Index));
+                Assert.Equal(g.Seasons.FinalTables()[league], table.Select(r => r.Club.Index));
                 for (var i = 0; i + 1 < table.Count; i++)
                 {
                     var (a, b) = (table[i], table[i + 1]);

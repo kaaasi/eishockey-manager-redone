@@ -19,7 +19,7 @@ public class PoolSlotTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -48,19 +48,19 @@ public class PoolSlotTests
         lost.ContractYears = 1;
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         var slot = game.Transfers.TransferMarket.Pool[index - 1];
         Assert.Same(lost, slot.Player);
         Assert.Equal(PoolOwner.Taken, slot.Owner);
         Assert.Equal(26, lost.Age); // einmal im Saisonwechsel des Vertragsendes (Kaderlauf)
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Same(lost, game.Transfers.TransferMarket.Pool[index - 1].Player);
         Assert.Equal(27, lost.Age); // danach nur der Poolplatz (A391)
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(28, lost.Age);
     }
 
@@ -242,9 +242,9 @@ public class PoolSlotTests
         var compared = 0;
         var outside = 0;
         // Vor den Poolschleifen am 29. April: Sie altern die verlorenen Spieler (Datei 0x2743B ff.).
-        GameState.SeasonEndObserver = (checkpoint, g) =>
+        SeasonModule.SeasonEndObserver = (checkpoint, g) =>
         {
-            if (checkpoint != GameState.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
+            if (checkpoint != SeasonModule.SeasonEndCheckpoint.SquadRun || !ReferenceEquals(g, game))
                 return;
             before.Clear();
             foreach (var slot in g.Transfers.TransferMarket.Pool.Where(x => x.Owner == PoolOwner.Taken && !g.Clubs.Any(c => c.Players.Contains(x.Player))))
@@ -286,7 +286,7 @@ public class PoolSlotTests
 
     private sealed class ObserverReset : IDisposable
     {
-        public void Dispose() => GameState.SeasonEndObserver = null;
+        public void Dispose() => SeasonModule.SeasonEndObserver = null;
     }
 
     private static (GameState Game, TransferBid Bid) WithBid(int seed)

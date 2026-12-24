@@ -24,11 +24,11 @@ public sealed record ContractRenewal(Player Player, bool Stays, long Compensatio
 /// (Alter Spielerpool +0x14, schon erhöht 0x274A7), dann Vertragsverhandlung 0x118:0x75 (0x4A1DB). Steht der Vertrag danach
 /// mit Laufzeit ≠ 0: „… bleibt Ihnen auch die nächste Saison erhalten“; sonst (auch „Abbruch“): „… kehrt Ihrem Verein den
 /// Rücken...“, der Manager erhält Wert(Preis) / 2 („Ablösesumme“, 0x27DF3–0x27E1C) und der Kaderplatz wird frei (0x108:0x48).
-/// <para>Abbildung im Remake: Der Kaderwechsel (<see cref="GameState.StartNextSeason"/>) lässt den Spieler mit Laufzeit 0 und dem
+/// <para>Abbildung im Remake: Der Kaderwechsel (<see cref="SeasonModule.StartNextSeason"/>) lässt den Spieler mit Laufzeit 0 und dem
 /// Angebot „von 0 auf 1 Jahr“ (<see cref="ContractNotice.Offered"/>, <see cref="Player.NoticeYears"/> = 1) im Kader – genau der
-/// Zustand +0x0B = 0, +0x18 = 101 des Originals, ohne neues Spielstandsfeld (<see cref="GameState.StartNextSeasonWithRenewals"/>). Der
+/// Zustand +0x0B = 0, +0x18 = 101 des Originals, ohne neues Spielstandsfeld (<see cref="SeasonModule.StartNextSeasonWithRenewals"/>). Der
 /// Bildschirm nach „Erhaltene Prämien“ führt die Verhandlungen; was bis zum ersten Tag der neuen Saison offen ist, endet wie
-/// „Abbruch“ (<see cref="ResolveRenewals"/>). Ohne Oberfläche (<see cref="GameState.StartNextSeason"/>) enden sie sofort so.</para>
+/// „Abbruch“ (<see cref="ResolveRenewals"/>). Ohne Oberfläche (<see cref="SeasonModule.StartNextSeason"/>) enden sie sofort so.</para>
 /// <para>[ORIGINAL] Reihenfolge in 0x26F20 (A226): erst für alle Manager Prämien, Altern und
 /// Herunterzählen (Schleife Datei 0x26FB0–0x279FA), dann für alle Manager die Saisonzähler des Kaderplatzes auf 0 (Datei
 /// 0x27A0C–0x27AA8: Strafen +0x00/+0x01, Tore +0x03–+0x05, Saisonspiele +0x06–+0x08; 29 Plätze), erst dann die Verhandlungen
@@ -49,7 +49,7 @@ public sealed partial class TransferModule
         _game.Clubs[manager.ClubIndex].Players.Where(IsRenewalPending).ToList();
 
     /// <summary>Gibt es noch offene Verhandlungen am Saisonende (bei irgendeinem aktiven Manager)?</summary>
-    public bool HasPendingRenewals => _game.ActiveManagers.Any(m => _game.Clubs[m.ClubIndex].Players.Any(IsRenewalPending));
+    public bool HasPendingRenewals => _game.Seasons.ActiveManagers.Any(m => _game.Clubs[m.ClubIndex].Players.Any(IsRenewalPending));
 
     /// <summary>
     /// Gehalt, mit dem die Verhandlung am Saisonende beginnt, in Drittel-DM. [ORIGINAL] Datei 0x27D1F–0x27D70:
@@ -94,7 +94,7 @@ public sealed partial class TransferModule
     /// </summary>
     internal void BeginExpiredRenewals()
     {
-        foreach (var manager in _game.ActiveManagers)
+        foreach (var manager in _game.Seasons.ActiveManagers)
             foreach (var p in _game.Clubs[manager.ClubIndex].Players.Where(p => p.ContractYears == 0 && !p.OnLoan))
                 BeginRenewal(manager, p);
     }
@@ -191,7 +191,7 @@ public sealed partial class TransferModule
     /// </remarks>
     internal void ResolveRenewals()
     {
-        foreach (var manager in _game.ActiveManagers.ToList())
+        foreach (var manager in _game.Seasons.ActiveManagers.ToList())
             foreach (var p in PendingRenewals(manager))
                 CancelRenewal(manager, p);
     }

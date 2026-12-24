@@ -59,7 +59,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static bool FirstPlayoffPairingOfDate(GameState game, Club home, Club away)
     {
-        if (game.Playoffs is not { } playoffs)
+        if (game.Seasons.Playoffs is not { } playoffs)
             return false;
         foreach (var round in playoffs.Rounds)
         {

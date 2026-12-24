@@ -259,7 +259,7 @@ public sealed class GameOptionsScreen : Screen
     private static string HeaderText(GameState game)
     {
         // [ORIGINAL] Spielende DGROUP 0x5A14 = 1994 + 2 · Dauer, bei „unbegrenzt“ 22222 (Datei 0x2987C) → „Nie.“
-        var end = game.SeasonLimit is null ? " Nie." : (1994 + 2 * (int)game.Setup.Duration).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var end = game.Seasons.SeasonLimit is null ? " Nie." : (1994 + 2 * (int)game.Setup.Duration).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var level = game.ActiveManager.Level + 1;
         return $"V1.00 - Ende: {end} (Level {level})"; // [ORIGINAL] DGROUP 0x3173, 0x30DB („ Nie.“), 0x3182
     }

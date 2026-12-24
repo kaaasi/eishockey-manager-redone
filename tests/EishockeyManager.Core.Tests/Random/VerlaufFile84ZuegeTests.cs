@@ -37,7 +37,7 @@ public sealed class VerlaufFile84ZuegeTests
 
         using var log = Draws.Record();
         for (var steps = 0; log.Entries.Count(e => e.Source == DrawSource.Rand) < 2792
-                            && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
+                            && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 40, $"nach {steps} „Tag weiter“ erst {log.Entries.Count} Züge");
             game.Continue();
@@ -73,12 +73,12 @@ public sealed class VerlaufFile84ZuegeTests
             BoersentagJeManagerTests.Seed);
 
         using var log = Draws.Record();
-        for (var steps = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
+        for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 40, "Saisonende nicht erreicht");
             game.Continue();
         }
-        game.StartNextSeasonWithRenewals();
+        game.Seasons.StartNextSeasonWithRenewals();
         var renewals = 0;
         foreach (var manager in game.Managers)
             foreach (var p in game.Transfers.PendingRenewals(manager))
@@ -87,7 +87,7 @@ public sealed class VerlaufFile84ZuegeTests
                 Assert.True(game.Transfers.NegotiateRenewal(manager, p, 1, p.MonthlySalary, insured: false, demandFilled: true)!.Value.Outcome.Stays, p.Name);
             }
         Assert.True(renewals > 0);
-        game.ReturnToFirstActiveManager();
+        game.Seasons.ReturnToFirstActiveManager();
 
         // Computerkader ziehen aus einer eigenen Quelle und haben kein Gegenstück.
         var remake = log.Entries.Where(e => !e.Scope.Contains(TransferModule.ComputerSquadScope))

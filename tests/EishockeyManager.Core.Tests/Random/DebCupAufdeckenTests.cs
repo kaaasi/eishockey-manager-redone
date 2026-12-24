@@ -63,7 +63,7 @@ public class DebCupAufdeckenTests
         game.Options.ShowDebCup = shown;
         CupDrawStep? final = null;
         var draws = new List<CupDrawStep>();
-        for (var i = 0; i < 2000 && final is null && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < 2000 && final is null && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
             var steps = game.Continue();
             draws.AddRange(steps.OfType<CupDrawStep>());

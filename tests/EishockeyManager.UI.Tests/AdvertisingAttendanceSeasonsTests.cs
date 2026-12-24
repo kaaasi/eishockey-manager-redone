@@ -68,12 +68,12 @@ public class AdvertisingAttendanceSeasonsTests : IDisposable
                 screensChecked = true;
             }
 
-            if (game.History.Count > seasonsChecked)
+            if (game.Seasons.History.Count > seasonsChecked)
             {
-                seasonsChecked = game.History.Count;
-                var record = game.History[^1];
+                seasonsChecked = game.Seasons.History.Count;
+                var record = game.Seasons.History[^1];
                 var result = Assert.Single(record.Managers, r => r.Manager == meIndex);
-                Assert.Equal(record.IsTopFive(result.Club), game.HasTopFiveStatus(record, result));
+                Assert.Equal(record.IsTopFive(result.Club), game.Seasons.HasTopFiveStatus(record, result));
                 Assert.True(maxGames > 0, "Keine Ligaheimspiele in der Statistik.");
                 Assert.True(game.Finance(me).HomeStatistics.Games < maxGames, "Statistik nach dem Saisonwechsel nicht neu begonnen.");
                 maxGames = game.Finance(me).HomeStatistics.Games;
@@ -85,7 +85,7 @@ public class AdvertisingAttendanceSeasonsTests : IDisposable
             }
         }
 
-        Assert.Equal(2, game.History.Count);
+        Assert.Equal(2, game.Seasons.History.Count);
         Assert.Equal(2, seasonsChecked);
         Assert.True(screensChecked, "Werbung/Finanzen nie geprüft.");
     }

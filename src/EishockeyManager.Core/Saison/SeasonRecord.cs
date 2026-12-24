@@ -45,7 +45,7 @@ public enum SeasonEvent
 
     /// <summary>
     /// Zwangsabstieg wegen Schulden, Statusbit 0x04 (Symbol 0, Tabelle DGROUP 0x4B2E, S-K3,
-    /// <see cref="GameState.InsertForcedRelegation"/>). Steht anstelle der Pfeile.
+    /// <see cref="SeasonModule.InsertForcedRelegation"/>). Steht anstelle der Pfeile.
     /// </summary>
     ForcedRelegation,
 
@@ -98,7 +98,7 @@ public sealed class SeasonRecord
 
     /// <summary>
     /// Stand der Abschlusstabelle für Statusbit 0x40: Steht der Verein unter den ersten fünf der 1. Liga (Plätze 1–5 der Bundesliga)?
-    /// Abgeleitet, nicht gespeichert – die Abschlusstabelle liegt schon im Spielstand (siehe <see cref="GameState.HasTopFiveStatus"/>).
+    /// Abgeleitet, nicht gespeichert – die Abschlusstabelle liegt schon im Spielstand (siehe <see cref="SeasonModule.HasTopFiveStatus"/>).
     /// </summary>
     public bool IsTopFive(int club) => FinalTables[League.Bundesliga].Take(5).Contains(club);
 
@@ -135,7 +135,7 @@ public sealed record SeasonEndStep(int Day) : SeasonStep(Day);
 
 /// <summary>
 /// Schnittstelle für weitere Wettbewerbe (DEB-Pokal, Europapokal, WM – Paket <c>wettbewerbe</c>).
-/// Registrierte Wettbewerbe (<see cref="GameState.Competitions"/>) werden an ihren Kalendertagen aufgerufen.
+/// Registrierte Wettbewerbe (<see cref="SeasonModule.Competitions"/>) werden an ihren Kalendertagen aufgerufen.
 /// </summary>
 public interface ISeasonCompetition
 {

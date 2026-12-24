@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 /// Tabelle der 1. Liga (DGROUP 0x5CCB, Liga · 12 + Platz) –, aber nicht im Spielmodus 2 (Datei 0x553DB: DGROUP 0xD0B9).
 /// Gelesen wird das Byte im Fenster „Saisonende“ (Datei 0x26FBE, Bits 0–6 → Symbole nach Tabelle 0x4B2E; Bit 6 → Symbol 8)
 /// und bei 0x55F53 (nur Maske 0x28, also nicht Bit 0x40).
-/// Das Remake leitet das Bit ab (<see cref="GameState.HasTopFiveStatus"/>), statt es zu speichern – kein neuer Zustand, keine
+/// Das Remake leitet das Bit ab (<see cref="SeasonModule.HasTopFiveStatus"/>), statt es zu speichern – kein neuer Zustand, keine
 /// Schemaänderung (der Schemawächter in <c>SaveGameTests</c> bleibt unverändert).
 /// </summary>
 public class SeasonEndStatusTests
@@ -20,7 +20,7 @@ public class SeasonEndStatusTests
     /// <summary>Spielt bis zum Bildschirm „Saisonende“ (29. April), ohne dass ein Manager entlassen wird.</summary>
     private static void PlayToSeasonEnd(GameState game, bool active = false)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
@@ -29,12 +29,12 @@ public class SeasonEndStatusTests
                 GameModeTests.ActiveSecondManager(game);
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     private static ManagerSeasonResult ResultOf(SeasonRecord record, int club) => record.Managers.Single(r => r.Club == club);
 
-    private static bool HasBit(GameState game, SeasonRecord record, int club) => game.HasTopFiveStatus(record, ResultOf(record, club));
+    private static bool HasBit(GameState game, SeasonRecord record, int club) => game.Seasons.HasTopFiveStatus(record, ResultOf(record, club));
 
     private static List<int> TopFive(SeasonRecord record) => record.FinalTables[League.Bundesliga].Take(5).ToList();
 
@@ -55,7 +55,7 @@ public class SeasonEndStatusTests
         foreach (var p in game.Clubs[2].Players)
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Contains(2, TopFive(record));      // Vorbedingung (wie NationalCoachMode4Tests)
         Assert.DoesNotContain(8, TopFive(record));
 
@@ -82,7 +82,7 @@ public class SeasonEndStatusTests
         var game = GameModeTests.Create(1, true, true, 2, 1); // Übrige Zugstellen aus rand (anderer Zufallsverlauf): 23 → 1.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         var top = TopFive(record);
         Assert.Contains(2, top);
         Assert.Contains(1, top);
@@ -107,7 +107,7 @@ public class SeasonEndStatusTests
         foreach (var p in game.Clubs[2].Players)
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         Assert.Equal(GameMode.ClubOnly, game.National.Mode);
         Assert.Contains(2, TopFive(record));
 
@@ -121,9 +121,9 @@ public class SeasonEndStatusTests
         var game = GameModeTests.Create(3, true, true, 14, 30);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         foreach (var result in record.Managers)
-            Assert.Equal(TopFive(record).Contains(result.Club), game.HasTopFiveStatus(record, result));
+            Assert.Equal(TopFive(record).Contains(result.Club), game.Seasons.HasTopFiveStatus(record, result));
         Assert.Contains(record.Managers, r => r.League != League.Bundesliga); // Vorbedingung: Verein außerhalb der 1. Liga
     }
 
@@ -137,9 +137,9 @@ public class SeasonEndStatusTests
         var game = GameModeTests.Create(1, true, true, 2, 1); // Vorbedingung: Bit tritt auf
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
         foreach (var result in record.Managers)
-            Assert.Equal(FinanceModule.SeasonPremium(result.League, result.Rank, GameState.PremiumEvents(record, result.Club, result.Events)), result.Premium);
+            Assert.Equal(FinanceModule.SeasonPremium(result.League, result.Rank, SeasonModule.PremiumEvents(record, result.Club, result.Events)), result.Premium);
         Assert.True(HasBit(game, record, 2) || HasBit(game, record, 1)); // Vorbedingung: Bit tritt auf
     }
 
@@ -170,19 +170,19 @@ public class SeasonEndStatusTests
         for (var change = 0; change <= 4; change++)
         {
             PlayToSeasonEnd(game, active);
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             var top = TopFive(record);
             foreach (var result in record.Managers)
             {
                 var expected = globe && top.Contains(result.Club);
-                Assert.Equal(expected, game.HasTopFiveStatus(record, result));
+                Assert.Equal(expected, game.Seasons.HasTopFiveStatus(record, result));
                 if (expected) withBit++; else withoutBit++;
-                Assert.Equal(FinanceModule.SeasonPremium(result.League, result.Rank, GameState.PremiumEvents(record, result.Club, result.Events)), result.Premium);
+                Assert.Equal(FinanceModule.SeasonPremium(result.League, result.Rank, SeasonModule.PremiumEvents(record, result.Club, result.Events)), result.Premium);
             }
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         Assert.True(withoutBit > 0, "Probe ohne Saison ohne Bit");
         if (globe)
             Assert.True(withBit > 0, "Probe ohne Saison mit Bit – Vorbedingung verfehlt");
@@ -206,13 +206,13 @@ public class SeasonEndStatusTests
         foreach (var p in game.Clubs[2].Players)
             (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
         PlayToSeasonEnd(game);
-        Assert.True(HasBit(game, game.History[^1], 2));
-        Assert.False(HasBit(game, game.History[^1], 8));
+        Assert.True(HasBit(game, game.Seasons.History[^1], 2));
+        Assert.False(HasBit(game, game.Seasons.History[^1], 8));
 
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes);
         Assert.True(loaded.Success, loaded.Error);
-        var record = loaded.Game!.History[^1];
+        var record = loaded.Game!.Seasons.History[^1];
         Assert.True(HasBit(loaded.Game, record, 2));
         Assert.False(HasBit(loaded.Game, record, 8));
         Assert.Equal(bytes, SaveGame.Save(loaded.Game));
@@ -242,17 +242,17 @@ public class SeasonEndStatusTests
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
             }
-            while (game.Phase == SeasonPhase.Running)
+            while (game.Seasons.Phase == SeasonPhase.Running)
                 game.Continue();
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-            Assert.Empty(game.History[^1].Managers);
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+            Assert.Empty(game.Seasons.History[^1].Managers);
             var entry = HighscoreRules.Entry(game, 0, stamp: 1);
             Assert.True(entry.Score >= 1);
             Assert.Equal(game.Clubs[NationalTeams.Germany].Name, entry.Club);
             if (change < 4)
-                game.StartNextSeason();
+                game.Seasons.StartNextSeason();
         }
-        Assert.Equal(5, game.History.Count);
+        Assert.Equal(5, game.Seasons.History.Count);
         Assert.Equal(HighscoreRules.WorldOnlyKey, HighscoreRules.Key(game.Setup));
     }
 }

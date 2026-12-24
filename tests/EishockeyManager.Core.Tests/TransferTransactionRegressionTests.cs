@@ -11,7 +11,7 @@ public class TransferTransactionRegressionTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(TransferResult.Accepted,
             market.Offer(game, game.ActiveManager, club.Players.First(p => p.Role == PlayerRole.Forward)));
-        if (game.Phase == SeasonPhase.Running)
+        if (game.Seasons.Phase == SeasonPhase.Running)
             TestSeason.RunUntil(game, () => market.Bids.Count > 0);
         else // nach dem Saisonende (LifecycleRegressionTests) läuft kein Tag mehr: Markt-Teil des Tageslaufs 0x07169 direkt
             for (var i = 0; market.Bids.Count == 0 && i < 100; i++)

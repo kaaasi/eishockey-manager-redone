@@ -130,10 +130,10 @@ public class SponsorBewertungTests
         if (previous.Count == FinanceModule.RankSlotCount)
             Assert.Equal(club.LeaguePenaltyMinutes & 0x0F, game.Finances.RankSlot(club, FinanceModule.RankSlotCount));
 
-        while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             game.Continue();
         TestSeason.KeepSquad(game, me);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         for (var md = 0; md < 3; md++)
             TestSeason.PlayMatchDay(game);
         Assert.Equal(4, game.Finances.LeagueMatchDayCounter(club.League!.Value));
@@ -223,7 +223,7 @@ public class SponsorBewertungTests
         for (var year = 0; year < 4; year++)
         {
             var keptSet = false;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
@@ -237,10 +237,10 @@ public class SponsorBewertungTests
                 // Bleibt der Verein als Letzter oder Vorletzter in
                 // der Oberliga, setzt em.exe das Konto am 29. April auf 400.000 DM ohne Buchung (S-K1, Datei 0x562D8); danach
                 // nur noch die Prämien. Die neutrale Differenz zählt getrennt vom Finanzbuch (wie FinanceCalibrationTests).
-                if (!keptSet && game.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.History.Count > year
-                    && GameState.KeptInOberliga(game.History[^1], club.Index))
+                if (!keptSet && game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && game.Seasons.History.Count > year
+                    && SeasonModule.KeptInOberliga(game.Seasons.History[^1], club.Index))
                 {
-                    Assert.Equal(GameState.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
+                    Assert.Equal(SeasonModule.OberligaKeptMoney * 3 + game.Finance(me).Book.CurrentThirds(FinanceCategory.Praemien), me.MoneyThirds);
                     neutral += me.MoneyThirds - (startMoney + cumulative + neutral + game.Finance(me).Book.CurrentTotalThirds);
                     keptSet = true;
                 }
@@ -259,7 +259,7 @@ public class SponsorBewertungTests
             previous = game.RankHistory(club.Index).ToList();
             cumulative += game.Finance(me).Book.CurrentTotalThirds;
             TestSeason.KeepSquad(game, me);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         if (active)
             Assert.True(signed >= 10, $"nur {signed} Verträge");

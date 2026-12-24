@@ -306,8 +306,8 @@ public class WeltkugelDosboxTests
             if (mode == GameMode.ClubOnly)
                 Assert.All(NationalMenu.WorldTiles, name =>
                     Assert.True(NationalMenu.IsLocked(game, MenuTiles.Small.SelectMany(t => t).Single(t => t.Name == name))));
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
                 game.Continue();
         }
@@ -348,8 +348,8 @@ public class WeltkugelDosboxTests
                 Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));
                 seasonsWithFriendly.Add(game.Season);
             }
-            if (game.Phase == SeasonPhase.SeasonOver)
-                game.StartNextSeason();
+            if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                game.Seasons.StartNextSeason();
             else
                 game.Continue();
         }

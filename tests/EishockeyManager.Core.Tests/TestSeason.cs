@@ -47,7 +47,7 @@ public static class TestSeason
     public static void PlayMatchDay(GameState game)
     {
         var played = game.Cups.PlayedMatchDays;
-        while (game.Cups.PlayedMatchDays == played && game.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
+        while (game.Cups.PlayedMatchDays == played && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
         {
             game.Continue();
             MessageLog.For(game).Collect(game);
@@ -64,7 +64,7 @@ public static class TestSeason
     /// </summary>
     public static void RunThroughDay(GameState game, int day)
     {
-        while (game.Day <= day && game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        while (game.Day <= day && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
             game.Continue();
             MessageLog.For(game).Collect(game);
@@ -79,7 +79,7 @@ public static class TestSeason
     /// </summary>
     public static bool RunUntil(GameState game, Func<bool> done, int maxSteps = 400)
     {
-        for (var i = 0; i < maxSteps && !done() && game.Phase == SeasonPhase.Running; i++)
+        for (var i = 0; i < maxSteps && !done() && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
             game.Continue();
             MessageLog.For(game).Collect(game);
@@ -90,7 +90,7 @@ public static class TestSeason
     /// <summary>Die ganze Hauptrunde.</summary>
     public static void PlayRegularSeason(GameState game)
     {
-        while (!game.RegularSeasonOver && game.Phase == SeasonPhase.Running)
+        while (!game.RegularSeasonOver && game.Seasons.Phase == SeasonPhase.Running)
             PlayMatchDay(game);
     }
 }

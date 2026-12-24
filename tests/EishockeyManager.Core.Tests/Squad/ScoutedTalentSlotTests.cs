@@ -169,12 +169,12 @@ public class ScoutedTalentSlotTests
                     aged.Player.Age = 45;
                 before = g.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
             });
-            for (var day = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
+            for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 manager.Money = Math.Max(manager.Money, 5_000_000);
-                if (active && !scouted && game.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
+                if (active && !scouted && game.Seasons.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
                 {
                     var p = game.Finances.JoinScoutedTalent(manager, 55);
                     Assert.NotNull(p);
@@ -191,7 +191,7 @@ public class ScoutedTalentSlotTests
                 renewals++;
                 Assert.Equal((old.Name, old.Role), (slot.Player.Name, slot.Player.Role)); // vor den neuen Namen des Saisonwechsels
             }
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             var saved = SaveGame.Save(game);
             var loaded = SaveGame.Load(saved);
             Assert.True(loaded.Success, loaded.Error);

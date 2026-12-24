@@ -248,7 +248,7 @@ public class NationalDayFormStrengthTests
                 for (var opponent = NationalTeams.First; opponent <= NationalTeams.Last; opponent++)
                     if (opponent != NationalTeams.Germany)
                         game.National.PlayFriendly(opponent, home: opponent % 2 == 0);
-            for (var guard = 0; game.Phase == SeasonPhase.Running; guard++)
+            for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
                 Assert.True(guard < 100, "Saisonende nicht erreicht");
                 game.Continue();
@@ -266,7 +266,7 @@ public class NationalDayFormStrengthTests
             Assert.Equal(coach.PowerPlayCounts, loaded.Game!.National.NationalCoach!.PowerPlayCounts);
             Assert.Equal(Nations.Select(n => game.National.NationFieldTactics(n).MatchEffort),
                 Nations.Select(n => loaded.Game.National.NationFieldTactics(n).MatchEffort));
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.True(counted > 0);
     }

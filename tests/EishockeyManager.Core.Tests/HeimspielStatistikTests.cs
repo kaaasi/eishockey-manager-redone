@@ -207,13 +207,13 @@ public class HeimspielStatistikTests
     public void NewSeason_ResetsStatistics()
     {
         var (game, me, club) = Game();
-        while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
+        while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
             me.Money = 10_000_000;
             game.Continue();
         }
         Assert.True(game.Finance(me).HomeStatistics.Games > 0);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Equal(0, game.Finance(me).HomeStatistics.Games);
         Assert.Equal(StadiumStatistics.InitialMinimum, game.Finance(me).HomeStatistics.Minimum);
     }
@@ -260,7 +260,7 @@ public class HeimspielStatistikTests
             // Die Plätze können im Lauf sinken; der Zuschauerrekord bleibt unter der größten Kapazität der Saison.
             var mostSeats = game.Managers.ToDictionary(m => m, m => game.Finance(m).Stadium.Capacity);
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -339,7 +339,7 @@ public class HeimspielStatistikTests
                 Assert.Equal(0, game.Finance(passive).Book.Current(FinanceCategory.Eintritt));
             }
 
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(game.Managers, m => Assert.Equal(0, game.Finance(m).HomeStatistics.Games));
         }
         Assert.Equal(firstSeason + 4, game.Season);

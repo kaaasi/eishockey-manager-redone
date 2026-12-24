@@ -103,7 +103,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         Assert.Equal(GameMode.WorldOnly, twin.National.Mode);
         Assert.True(twin.National.NationalCoachMenu);
         Assert.Equal(Saved(game), Saved(twin));
-        for (var i = 0; i < 6 && game.Phase != SeasonPhase.SeasonOver; i++)
+        for (var i = 0; i < 6 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
         {
             game.Continue();
             twin.Continue();

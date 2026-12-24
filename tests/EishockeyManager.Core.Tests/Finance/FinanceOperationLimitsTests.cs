@@ -135,7 +135,7 @@ public class FinanceOperationLimitsTests
             Assert.Equal(before.Passive - FinanceRules.ManagerLoanLimit, passive.Money);
             Assert.All(game.Managers, m => Assert.DoesNotContain(game.Finances.Inbox(m), x => x.Kind == MessageKind.LoanRequest));
 
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
@@ -152,7 +152,7 @@ public class FinanceOperationLimitsTests
             Assert.Equal(FinanceRules.ManagerLoanLimit, game.Finances.PayToManager(from: 1, to: 0, game.Finances.LendDefault(1, 0)!.Value));
             Assert.Equal(0, game.Finances.ManagerLoanNet(1, 0));
             Assert.Empty(game.Finances.ManagerLoans);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
     }

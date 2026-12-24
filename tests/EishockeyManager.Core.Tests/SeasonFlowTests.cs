@@ -17,7 +17,7 @@ public class SeasonFlowTests
     {
         var steps = new List<SeasonStep>();
         var guard = 0;
-        while (game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver && guard++ < 500)
+        while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver && guard++ < 500)
             steps.AddRange(game.Continue());
         return steps;
     }
@@ -27,13 +27,13 @@ public class SeasonFlowTests
     {
         var game = Create();
         Assert.Equal(0, game.CurrentDay);
-        Assert.Equal(1, game.UpcomingLeagueMatchDay);
+        Assert.Equal(1, game.Seasons.UpcomingLeagueMatchDay);
 
         var steps = game.Continue();
 
         Assert.Equal(1, game.Cups.PlayedMatchDays);
         Assert.Equal(3, game.CurrentDay); // Mittwoch, 13. Sept.
-        Assert.Equal(2, game.UpcomingLeagueMatchDay);
+        Assert.Equal(2, game.Seasons.UpcomingLeagueMatchDay);
         Assert.Contains(steps, s => s is MatchesStep { Competition: Competition.League, ManagerInvolved: true });
         Assert.Equal("Mittwoch, 13. Sept.  1993", game.DateText);
     }
@@ -49,15 +49,15 @@ public class SeasonFlowTests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         while (!game.RegularSeasonOver)
             game.Continue();
-        var tables = game.FinalTables();
+        var tables = game.Seasons.FinalTables();
         var rank = tables[League.ZweiteLiga].ToList().IndexOf(17) + 1;
         Assert.InRange(rank, 3, 10); // bei diesem Startwert nicht in der Aufstiegsrunde
 
-        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
         Assert.Equal("Samstag, 14. April  1994", game.DateText);
-        Assert.Null(game.UpcomingMatch(17));
-        Assert.NotNull(game.CurrentRecord);
+        Assert.Null(game.Seasons.UpcomingMatch(17));
+        Assert.NotNull(game.Seasons.CurrentRecord);
     }
 
     [Fact]
@@ -66,20 +66,20 @@ public class SeasonFlowTests
         var game = Create();
         var steps = PlaySeason(game);
 
-        Assert.NotNull(game.Playoffs);
-        var champion = game.Playoffs!.Champion;
+        Assert.NotNull(game.Seasons.Playoffs);
+        var champion = game.Seasons.Playoffs!.Champion;
         Assert.NotNull(champion);
-        Assert.Contains(champion!.Value, game.Playoffs.Seeds);
-        Assert.Equal(champion, game.History[^1].Titles[Title.GermanChampion]);
+        Assert.Contains(champion!.Value, game.Seasons.Playoffs.Seeds);
+        Assert.Equal(champion, game.Seasons.History[^1].Titles[Title.GermanChampion]);
         Assert.Contains(steps, s => s is TrophyStep { Title: Title.GermanChampion });
         Assert.Contains(steps, s => s is BannerStep { Text: "Play-Off / Aufstiegsrunden" });
-        Assert.All(game.Playoffs.Rounds.SelectMany(r => r), series =>
+        Assert.All(game.Seasons.Playoffs.Rounds.SelectMany(r => r), series =>
         {
             Assert.True(series.IsDecided);
             Assert.InRange(series.Games.Count, 3, 5);
         });
         // Alle Play-Off-Spiele liegen auf Play-Off-Terminen
-        Assert.All(game.PlayoffResults, g => Assert.Contains(g.Day, SeasonCalendar.DaysOf(DayEvents.Playoffs)));
+        Assert.All(game.Seasons.PlayoffResults, g => Assert.Contains(g.Day, SeasonCalendar.DaysOf(DayEvents.Playoffs)));
         Assert.Contains(steps, s => s is SeasonEndStep { Day: SeasonCalendar.SeasonEnd });
     }
 
@@ -88,9 +88,9 @@ public class SeasonFlowTests
     {
         var game = Create();
         PlaySeason(game);
-        var record = game.History[^1];
+        var record = game.Seasons.History[^1];
 
-        foreach (var group in game.RelegationGroups)
+        foreach (var group in game.Seasons.RelegationGroups)
         {
             Assert.True(group.IsFinished);
             Assert.Equal(6, group.Rounds.Count);
@@ -120,7 +120,7 @@ public class SeasonFlowTests
             Assert.Equal(44, game.Cups.PlayedMatchDays);
             Assert.Single(steps.OfType<SeasonEndStep>());
 
-            var record = game.History[^1];
+            var record = game.Seasons.History[^1];
             Assert.Equal(1993 + season, record.Season);
             Assert.Equal(2, record.LeftOberliga.Count);
             Assert.Equal(2, record.PromotedInto[League.Oberliga].Count);
@@ -128,9 +128,9 @@ public class SeasonFlowTests
 
             if (season < 2)
             {
-                Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-                game.StartNextSeason();
-                Assert.Equal(SeasonPhase.Running, game.Phase);
+                Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+                game.Seasons.StartNextSeason();
+                Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
                 Assert.Equal(0, game.CurrentDay);
                 Assert.Equal(0, game.Cups.PlayedMatchDays);
                 Assert.Empty(game.Cups.Results);
@@ -144,20 +144,20 @@ public class SeasonFlowTests
                 // Neue Vereine spielen tatsächlich in ihrer neuen Liga
                 foreach (var club in record.PromotedInto[League.Oberliga])
                     Assert.Equal(League.Oberliga, game.Clubs[club].League);
-                foreach (var club in record.LeftOberliga.Where(c => !GameState.KeptInOberliga(record, c))) // Managerverein bleibt
+                foreach (var club in record.LeftOberliga.Where(c => !SeasonModule.KeptInOberliga(record, c))) // Managerverein bleibt
                     Assert.Null(game.Clubs[club].League);
             }
             leaguesOfManager.Add(game.Clubs[30].League);
         }
 
-        Assert.Equal(SeasonPhase.GameOver, game.Phase);
-        Assert.True(game.IsGameOver);
-        Assert.Equal(3, game.History.Count);
+        Assert.Equal(SeasonPhase.GameOver, game.Seasons.Phase);
+        Assert.True(game.Seasons.IsGameOver);
+        Assert.Equal(3, game.Seasons.History.Count);
         Assert.Throws<InvalidOperationException>(() => game.Continue());
 
         // Über drei Saisons gab es zwischen allen Ligen Bewegung
-        Assert.Contains(game.History, r => r.PromotedInto[League.Bundesliga].Count > 0);
-        Assert.Contains(game.History, r => r.PromotedInto[League.ZweiteLiga].Count > 0);
+        Assert.Contains(game.Seasons.History, r => r.PromotedInto[League.Bundesliga].Count > 0);
+        Assert.Contains(game.Seasons.History, r => r.PromotedInto[League.ZweiteLiga].Count > 0);
     }
 
     [Fact]
@@ -169,14 +169,14 @@ public class SeasonFlowTests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         while (!game.RegularSeasonOver)
             game.Continue();
-        var group = game.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
+        var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.ZweiteLiga);
         Assert.Contains(24, group.Clubs);
 
         var stops = new List<int>();
-        while (game.Phase == SeasonPhase.Running)
+        while (game.Seasons.Phase == SeasonPhase.Running)
         {
             stops.Add(game.CurrentDay);
-            Assert.Equal(Competition.Relegation, game.UpcomingMatch(24)!.Value.Competition);
+            Assert.Equal(Competition.Relegation, game.Seasons.UpcomingMatch(24)!.Value.Competition);
             game.Continue();
         }
         var playoffDays = SeasonCalendar.DaysOf(DayEvents.Playoffs);
@@ -202,7 +202,7 @@ public class SeasonFlowTests
     {
         var game = Create();
         var steps = new List<SeasonStep>();
-        for (var guard = 0; game.CurrentDay < 100 && game.Phase == SeasonPhase.Running; guard++)
+        for (var guard = 0; game.CurrentDay < 100 && game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 300);
             game.ActiveManager.Money = -2_000_000;
@@ -210,7 +210,7 @@ public class SeasonFlowTests
         }
         Assert.Empty(steps.OfType<DismissalStep>());
         Assert.False(game.Managers[0].Dismissed);
-        Assert.False(game.IsGameOver);
+        Assert.False(game.Seasons.IsGameOver);
     }
 
     [Fact]
@@ -223,9 +223,9 @@ public class SeasonFlowTests
         // Kein Weg des Spiels setzt das Kennzeichen mehr; ausgeschieden wie aus einem älteren Spielstand.
         game.Managers[0].Dismissed = true;
         game.Continue();
-        Assert.False(game.IsGameOver);
+        Assert.False(game.Seasons.IsGameOver);
         Assert.Equal(1, game.CurrentManager);
-        Assert.Single(game.ActiveManagers);
+        Assert.Single(game.Seasons.ActiveManagers);
     }
 }
 

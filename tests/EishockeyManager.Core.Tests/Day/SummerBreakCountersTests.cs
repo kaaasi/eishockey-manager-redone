@@ -25,7 +25,7 @@ public class SummerBreakCountersTests
 
     private static void PlayToSeasonOver(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -85,14 +85,14 @@ public class SummerBreakCountersTests
 
         PlayToSeasonOver(game);
 
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         Assert.Equal(100_000, oldBook.Current(FinanceCategory.Praemien));
         Assert.Equal(wagesBefore - aprilWages, oldBook.Current(FinanceCategory.Gehaelter)); // ein Abschluss, am 30. April
         Assert.StartsWith("Montag, 30.", game.DateText);
         const long File46_2 = 17_523_876; // Infoleiste vor der Prämienbuchung (Datei 0x2700A vor 0x270DB)
         Assert.Equal(File46_2, me.Money - oldBook.Current(FinanceCategory.Praemien));
 
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Equal(0, game.LoadCounterOffset);
         var summerWages = FinanceRules.MonthlyWages(game, club); // 24 Spieler, ohne KJELLBERG und VALLIERE
@@ -129,7 +129,7 @@ public class SummerBreakCountersTests
         Assert.All(game.Managers.Select(m => game.Clubs[m.ClubIndex]).SelectMany(c => c.Players), p => Assert.Equal(p.OnLoan, p.Loan is not null));
 
         PlayToSeasonOver(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(valliere));
         Assert.Contains(valliere, game.Transfers.TransferMarket.FreeAgents);
@@ -161,21 +161,21 @@ public class SummerBreakCountersTests
         long lowest = manager.Money;
         for (var year = 0; year < 4; year++)
         {
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 game.Continue();
                 Assert.False(manager.Dismissed, $"Saison {year + 1}, Tag {game.CurrentDay}: entlassen mit {manager.Money} DM");
                 lowest = Math.Min(lowest, manager.Money);
             }
-            Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
-            game.StartNextSeason();
+            Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
+            game.Seasons.StartNextSeason();
         }
-        Assert.Equal(4, game.History.Count);
+        Assert.Equal(4, game.Seasons.History.Count);
         Assert.False(manager.Dismissed);
         Assert.True(lowest < -1_500_000, $"Probe ohne Schulden: tiefster Stand {lowest} DM");
         Assert.True(lowest >= -FinanceRules.BalanceLimit, $"Konto unter der Grenze des Originals: {lowest}");
-        Assert.Contains(game.History, r => r.Managers.Any(m => m.Manager == 0 && m.Events.Contains(SeasonEvent.ForcedRelegation)));
+        Assert.Contains(game.Seasons.History, r => r.Managers.Any(m => m.Manager == 0 && m.Events.Contains(SeasonEvent.ForcedRelegation)));
     }
 
     /// <summary>
@@ -187,7 +187,7 @@ public class SummerBreakCountersTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        for (var guard = 0; game.Phase == SeasonPhase.Running && game.CurrentDay < 120; guard++)
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running && game.CurrentDay < 120; guard++)
         {
             Assert.True(guard < 500);
             me.Money = -2_000_000;
@@ -196,7 +196,7 @@ public class SummerBreakCountersTests
         }
         Assert.True(game.CurrentDay >= 120);
         Assert.False(me.Dismissed);
-        Assert.False(game.IsGameOver);
-        Assert.Equal(SeasonPhase.Running, game.Phase);
+        Assert.False(game.Seasons.IsGameOver);
+        Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
     }
 }

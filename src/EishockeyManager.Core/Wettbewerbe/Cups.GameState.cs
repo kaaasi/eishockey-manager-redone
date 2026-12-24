@@ -13,22 +13,22 @@ public sealed partial class CompetitionModule
     internal static bool s_startDrawsAtOriginalPlace;
 
     /// <summary>DEB-Pokal dieser Saison oder null (Spielmodus „DEB-Pokal aus“).</summary>
-    public DebCup? DebCup => _game.Competitions.OfType<DebCup>().FirstOrDefault();
+    public DebCup? DebCup => _game.Seasons.Competitions.OfType<DebCup>().FirstOrDefault();
 
     /// <summary>Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden, ohne auszulosen.</summary>
     internal void RegisterCompetitions()
     {
-        if (_game.Competitions.Count > 0)
+        if (_game.Seasons.Competitions.Count > 0)
             return;
         // Spielmodus (DGROUP 0xD0B9): Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM. Im Modus
         // „nur Weltkugel“ gibt es keine Vereinssaison und damit auch keinen Europapokal (seine Termine liegen vor dem
         // Sprung zur WM, Datei 0x54CEE).
         if (_game.Setup.ClubCompetitions && _game.Setup.DebCup)
-            _game.Competitions.Add(new DebCup());
+            _game.Seasons.Competitions.Add(new DebCup());
         if (_game.Setup.EuropeAndWorldCup && _game.Setup.ClubCompetitions)
-            _game.Competitions.Add(new EuropeanCup());
+            _game.Seasons.Competitions.Add(new EuropeanCup());
         if (_game.Setup.EuropeAndWorldCup)
-            _game.Competitions.Add(new WorldCup());
+            _game.Seasons.Competitions.Add(new WorldCup());
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public sealed partial class CompetitionModule
     /// <summary>
     /// Spielstart: Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden und die erste Saison beginnen.
     /// Wird einmal aus <see cref="GameState.InitializeManagerSystems"/> aufgerufen; jede weitere Saison startet
-    /// <see cref="GameState.StartNextSeason"/> über <see cref="StartCompetitionSeasons"/>. Das neue Spiel lost Europapokal und DEB-Pokal an
+    /// <see cref="SeasonModule.StartNextSeason"/> über <see cref="StartCompetitionSeasons"/>. Das neue Spiel lost Europapokal und DEB-Pokal an
     /// den Stellen des Originals aus (<see cref="s_startDrawsAtOriginalPlace"/>); der Import eines Originalspielstands hat keine
     /// solche Stelle und lost hier in der Reihenfolge des Saisonwechsels.
     /// </summary>
@@ -102,7 +102,7 @@ public sealed partial class CompetitionModule
             DrawEuropeanCup();
             DrawDebCup();
         }
-        foreach (var competition in _game.Competitions)
+        foreach (var competition in _game.Seasons.Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
                 competition.StartSeason(_game);
     }
@@ -121,7 +121,7 @@ public sealed partial class CompetitionModule
             DrawEuropeanCup();
         using (Draws.Scope(DrawScopes.DebCupDraw))
             DrawDebCup();
-        foreach (var competition in _game.Competitions)
+        foreach (var competition in _game.Seasons.Competitions)
             if (competition is not (Core.DebCup or Core.EuropeanCup or Core.WorldCup))
                 competition.StartSeason(_game);
     }
@@ -137,10 +137,10 @@ public sealed partial class CompetitionModule
     }
 
     /// <summary>Europapokal dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
-    public EuropeanCup? EuropeanCup => _game.Competitions.OfType<EuropeanCup>().FirstOrDefault();
+    public EuropeanCup? EuropeanCup => _game.Seasons.Competitions.OfType<EuropeanCup>().FirstOrDefault();
 
     /// <summary>Weltmeisterschaft dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
-    public WorldCup? WorldCup => _game.Competitions.OfType<WorldCup>().FirstOrDefault();
+    public WorldCup? WorldCup => _game.Seasons.Competitions.OfType<WorldCup>().FirstOrDefault();
 
     /// <summary>Alle Pokalspiele (DEB-Pokal, Europapokal, WM) dieser Saison.</summary>
     public IEnumerable<KnockoutMatch> CupMatches =>

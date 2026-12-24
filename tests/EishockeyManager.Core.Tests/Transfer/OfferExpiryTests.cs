@@ -144,7 +144,7 @@ public class OfferExpiryTests
         var others = club.Players.Where(p => p != old).ToHashSet();
 
         SquadLifecycleTests.PlaySeason(game);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         Assert.Contains(old, game.Transfers.RetiredPlayers);
         Assert.DoesNotContain(old, club.Players);
@@ -175,7 +175,7 @@ public class OfferExpiryTests
         for (var change = 1; change <= 4; change++)
         {
             SquadLifecycleTests.PlaySeason(game, active ? () => SquadLifecycleTests.ExtendOffers(game) : null);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             if (active)
                 SquadLifecycleTests.SignFreeAgents(game);
 

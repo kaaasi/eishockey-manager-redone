@@ -53,7 +53,7 @@ internal static class Wettbewerbe
         d.Advance();
 
         // Nach dem dritten Termin der ersten Runde: Auslosung der zweiten Runde
-        while (game.Cups.DebCup!.CurrentRound < 1 && game.Phase == SeasonPhase.Running)
+        while (game.Cups.DebCup!.CurrentRound < 1 && game.Seasons.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));
@@ -83,7 +83,7 @@ internal static class Wettbewerbe
         d.Frame(); d.Save("03_endrunde_offen");
         d.Press(Key.Escape);
 
-        while (game.Cups.EuropeanCup!.FinalRound is null && game.Phase == SeasonPhase.Running)
+        while (game.Cups.EuropeanCup!.FinalRound is null && game.Seasons.Phase == SeasonPhase.Running)
             d.PlayMatchDay();
         if (d.Host.Current is not MainMenuScreen)
             d.Host.Show(new MainMenuScreen(d.Host));
@@ -112,7 +112,7 @@ internal static class Wettbewerbe
         d.Frame(); d.Save("02_gruppe2");
         d.Press(Key.Escape);
 
-        while (game.Phase != SeasonPhase.SeasonOver && game.Phase != SeasonPhase.GameOver)
+        while (game.Seasons.Phase != SeasonPhase.SeasonOver && game.Seasons.Phase != SeasonPhase.GameOver)
         {
             d.Advance();
             if (game.Cups.WorldCup!.Knockout.Count == 3)
@@ -156,7 +156,7 @@ internal static class Wettbewerbe
         d.OpenTile("Verein");
         d.Move(5, 120); d.Save("00_frueher_erste_saison");
         d.Press(Key.Escape);
-        for (var guard = 0; game.History.Count == 0 && guard < 5000; guard++)
+        for (var guard = 0; game.Seasons.History.Count == 0 && guard < 5000; guard++)
             d.Advance();
         for (var guard = 0; d.Host.Current is not MainMenuScreen && guard < 50; guard++)
             d.Advance();

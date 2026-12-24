@@ -56,7 +56,7 @@ internal static class TransferVertragKaufSaisonende
         }
 
         // 2. Saisonende
-        for (var guard = 0; game.Phase != SeasonPhase.SeasonOver && guard < 40000; guard++)
+        for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver && guard < 40000; guard++)
         {
             game.ActiveManager.Money = Math.Max(game.ActiveManager.Money, 5_000_000);
             d.Advance();

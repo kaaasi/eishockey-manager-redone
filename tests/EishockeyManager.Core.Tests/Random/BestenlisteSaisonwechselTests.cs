@@ -16,14 +16,14 @@ public class BestenlisteSaisonwechselTests
         setup.Managers.Add(new ManagerSetup { Name = "Erster", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "Zweiter", Head = 1, ClubIndex = 14 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 7);
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
                 manager.Money = 10_000_000; // keine Entlassung
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
         return game;
     }
 
@@ -46,7 +46,7 @@ public class BestenlisteSaisonwechselTests
         static int Ratings(GameState game)
         {
             using var log = Draws.Record();
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             return log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 32, High: 32 });
         }
 
@@ -63,7 +63,7 @@ public class BestenlisteSaisonwechselTests
     {
         var game = Create(StartStrength.Mittelfeld);
         Assert.Empty(game.SeasonChangeHighscoreEntries);
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
 
         var entries = game.SeasonChangeHighscoreEntries;
         Assert.Equal(["Erster", "Zweiter", "Erster", "Zweiter"], entries.Select(e => e.Name));
@@ -77,7 +77,7 @@ public class BestenlisteSaisonwechselTests
     {
         var game = Create(StartStrength.Mittelfeld);
         game.Setup.StartStrength = StartStrength.Abstiegskampf;
-        game.StartNextSeason();
+        game.Seasons.StartNextSeason();
         Assert.Empty(game.SeasonChangeHighscoreEntries);
     }
 }

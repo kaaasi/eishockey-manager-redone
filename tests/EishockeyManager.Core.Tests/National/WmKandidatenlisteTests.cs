@@ -212,12 +212,12 @@ public sealed class WmKandidatenlisteTests
         Assert.True(drawn > 0, "kein gezogener Ausländername im Managerkader");
 
         var next = Start(1);
-        for (var step = 0; next.Phase != SeasonPhase.SeasonOver; step++)
+        for (var step = 0; next.Seasons.Phase != SeasonPhase.SeasonOver; step++)
         {
             Assert.True(step < 400, "Saisonende nicht erreicht");
             next.Continue();
         }
-        next.StartNextSeason();
+        next.Seasons.StartNextSeason();
         var free = next.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
         Assert.Contains(free, s => s.Player.IsForeigner);
         Assert.All(free, s => Assert.Equal(names.Contains(s.Player.Name), s.Player.IsForeigner));
@@ -242,8 +242,8 @@ public sealed class WmKandidatenlisteTests
             for (var step = 0; game.Season == season; step++)
             {
                 Assert.True(step < 400, "Saisonwechsel nicht erreicht");
-                if (game.Phase == SeasonPhase.SeasonOver)
-                    game.StartNextSeason();
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    game.Seasons.StartNextSeason();
                 else
                     game.Continue();
             }

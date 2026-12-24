@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Eigentümer einer Leihe bis zum Saisonende. Laufzeit, Gehalt und Versicherung halten den Stammvertrag beim Verleiher fest; die
-/// Rückkehr nimmt seit A115 den Leihvertrag mit (Kopie des Kaderplatzes, <see cref="GameState.StartNextSeason"/>), die Felder bleiben
+/// Rückkehr nimmt seit A115 den Leihvertrag mit (Kopie des Kaderplatzes, <see cref="SeasonModule.StartNextSeason"/>), die Felder bleiben
 /// nur für das Spielstandsschema.
 /// </summary>
 public sealed record PlayerLoan(Club Origin, int ContractYears, int MonthlySalary, bool Insured);
@@ -150,7 +150,7 @@ public sealed partial class SquadModule
     /// </remarks>
     internal void EndSquadSeason()
     {
-        GameState.SeasonEndObserver?.Invoke(GameState.SeasonEndCheckpoint.SquadRun, _game);
+        SeasonModule.SeasonEndObserver?.Invoke(SeasonModule.SeasonEndCheckpoint.SquadRun, _game);
         var managed = _game.Managers.Select(m => m.ClubIndex).ToHashSet();
         // Kadergröße je Position vor dem Wechsel: Computervereine füllen höchstens bis dahin wieder auf.
         var before = _game.Clubs.Where(c => c.Players.Count > 0 && !managed.Contains(c.Index)).ToDictionary(c => c,
@@ -178,7 +178,7 @@ public sealed partial class SquadModule
             }
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
-        var renewers = _game.National.WorldOnly ? [] : _game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var renewers = _game.National.WorldOnly ? [] : _game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         var returns = new List<(Club Owner, Player Player)>();
         foreach (var (club, player) in players)
         {

@@ -235,7 +235,7 @@ public class StatistikenVereinTests
         for (var change = 0; change < 4; change++)
         {
             var counted = 0;
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 // Kader spielfähig halten (TestSquadKeeper): Ohne das schrumpft der passive Kader in Saison 4 auf 9 Spieler
@@ -243,7 +243,7 @@ public class StatistikenVereinTests
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (manager.Money < 2_000_000)
                     manager.Money = 2_000_000;
-                if (active && game.Phase == SeasonPhase.Running)
+                if (active && game.Seasons.Phase == SeasonPhase.Running)
                     manager.PowerPlayCounts[(int)PowerPlayCounter.GoalsInPowerPlay]++; // früher CountPowerPlayGoal (5 gegen 4, Heimtor; K7)
                 game.Continue();
                 foreach (var r in game.Cups.Results.Skip(counted))
@@ -266,7 +266,7 @@ public class StatistikenVereinTests
             Assert.True(manager.PowerPlayCounts.Sum() > 0);
             if (active)
                 Assert.True(manager.PowerPlayCounts[0] > 0);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.All(manager.PowerPlayCounts, v => Assert.Equal(0, v));
             foreach (var club in game.Clubs)
                 Assert.Equal(expected[club.Index], club.SeriesCurrent);

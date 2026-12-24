@@ -150,7 +150,7 @@ public sealed class TransferAktionenSessionTests
         var manager = game.ActiveManager;
         var player = game.Clubs[manager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
-        for (var day = 0; !game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == player) && day < 500 && game.Phase == SeasonPhase.Running; day++)
+        for (var day = 0; !game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == player) && day < 500 && game.Seasons.Phase == SeasonPhase.Running; day++)
             game.Continue();
         var bid = Assert.Single(game.Transfers.TransferMarket.Bids, b => b.Listing.Player == player);
         var (host, screen) = Open(game);
@@ -186,7 +186,7 @@ public sealed class TransferAktionenSessionTests
         var (host, screen) = Open(NewGame());
         var game = host.View.Game;
         var player = Sellable(host);
-        player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.IsClubManaged(c.Index));
+        player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index));
         var money = game.ActiveManager.Money;
 
         OneAction(host, SquadRow(host, player));

@@ -21,7 +21,7 @@ public class TieShootoutScoreTests
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
@@ -62,7 +62,7 @@ public class TieShootoutScoreTests
         // Spiele des Managervereins laufen auch ohne Anzeigeschalter durch die Minutenschleife (Vereinsfeld 0x16, MatchEngine.Live);
         // die Prüfungen des schnellen Wegs gelten nur für die übrigen (bei Saat 5 gibt es
         // ein Verlängerungstor des Managervereins, Marke 2 ohne Penaltysieger).
-        var managerClubs = game.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
+        var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
         var fast = withMarks.Where(x => minuteLoop || !(managerClubs.Contains(x.Match.Home) || managerClubs.Contains(x.Match.Away))).ToList();
         if (minuteLoop)
             Assert.All(games, m => Assert.NotEqual(m.HomeGoals, m.AwayGoals));

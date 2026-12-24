@@ -51,7 +51,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
         var game = d.Host.View.Game;
         var draws = 0;
         var checkedTurn = false;
-        for (var guard = 0; game.History.Count < 1 && guard < 30000; guard++)
+        for (var guard = 0; game.Seasons.History.Count < 1 && guard < 30000; guard++)
         {
             d.Advance();
             if (d.Host.Current is DebCupDrawLiveScreen)
@@ -72,7 +72,7 @@ public class DebCupDrawCoachTacticsSeasonTests : IDisposable
                 draws++;
         }
 
-        Assert.Single(game.History);
+        Assert.Single(game.Seasons.History);
         Assert.Equal(GameState.FirstSeason + 1, game.Season);
         Assert.True(draws > 0, "Live-Auslosung nie gezeigt.");
         Assert.True(checkedTurn, "Zug des Bundestrainers im Modus 4 nie erreicht.");

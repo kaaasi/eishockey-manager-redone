@@ -135,7 +135,7 @@ public sealed class TeamAktionenSessionTests
         foreach (var p in players)
             (p.ContractYears, p.Notice, p.NoticeYears) = (0, ContractNotice.Offered, 1); // Vertrag am Saisonende ausgelaufen
         Assert.All(game.Managers, m => Assert.Single(game.Transfers.PendingRenewals(m)));
-        game.SwitchToRenewalManager(1);
+        game.Seasons.SwitchToRenewalManager(1);
 
         var commits = host.Session!.Commits;
         var screen = Assert.IsType<ContractsScreen>(ContractsScreen.ForSeasonEnd(host, () => back));

@@ -182,7 +182,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
     {
         var game = Import(Save(file));
         PlayToSeasonEnd(game);
-        var result = game.History[^1].Managers[0];
+        var result = game.Seasons.History[^1].Managers[0];
         output.WriteLine($"{file}: {game.Managers[0].Money - result.Premium} DM, Platz {result.Rank}");
         Assert.Equal((12, 0L), (result.Rank, result.Premium));
         Assert.Equal(-1_554_918, game.Managers[0].Money - result.Premium);
@@ -224,14 +224,14 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
 
     private static void PlayToSeasonEnd(GameState game)
     {
-        for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
             game.Continue();
         }
-        Assert.Equal(SeasonPhase.SeasonOver, game.Phase);
+        Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);
     }
 
     /// <summary>
@@ -260,7 +260,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
                     Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));
             }
             TestSeason.PlayRegularSeason(game);
-            for (var guard = 0; game.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+            for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
@@ -268,7 +268,7 @@ public sealed class HokRundreiseMarkierungstagTests(ITestOutputHelper output)
                 game.Continue();
             }
             Assert.Equal(SeasonCalendar.SeasonEnd + (season == 0 ? 2 : 0), game.Finances.FinanceDay);
-            game.StartNextSeason();
+            game.Seasons.StartNextSeason();
             Assert.Equal(0, game.LoadCounterOffset);
         }
         Assert.Equal(1997, game.Season);

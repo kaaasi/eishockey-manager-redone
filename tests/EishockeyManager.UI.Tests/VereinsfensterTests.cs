@@ -61,7 +61,7 @@ public class VereinsfensterTests
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var menu = new MainMenuScreen(host);
         host.Show(menu);
-        var opponent = game.UpcomingMatch(game.ActiveManager.ClubIndex)!.Value.Opponent.Index;
+        var opponent = game.Seasons.UpcomingMatch(game.ActiveManager.ClubIndex)!.Value.Opponent.Index;
 
         menu.Update(Click(184, 39), host.Actions);
         Assert.Equal(opponent, menu.InfoWindows.Club.Club);

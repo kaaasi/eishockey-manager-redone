@@ -96,7 +96,7 @@ public sealed class LadenZuegeTests
         for (var steps = 0; ; steps++)
         {
             Assert.True(steps < 200, "kein Europapokaltag mit Spiel des Managervereins erreicht");
-            if (SeasonCalendar.Events(game.CurrentDay) == DayEvents.EuropeanCup && game.ManagerPlaysOn(game.CurrentDay))
+            if (SeasonCalendar.Events(game.CurrentDay) == DayEvents.EuropeanCup && game.Seasons.ManagerPlaysOn(game.CurrentDay))
                 break;
             game.Continue();
         }
