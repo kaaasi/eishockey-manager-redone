@@ -42,23 +42,6 @@ public sealed partial class GameState
         ApplyWatches(save, clubOf);
     }
 
-    /// <summary>Darlehen zwischen Managern aus dem Nachspielen verwerfen; <see cref="ApplyLoans"/> trägt die des Stands ein.</summary>
-    private void ClearManagerLoans() => Finances.ManagerLoans.Clear();
-
-    /// <summary>[ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.</summary>
-    private static void ApplyPowerPlayCounts(Manager manager, ReadOnlySpan<byte> record)
-    {
-        for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
-            manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
-    }
-
-    /// <summary>[ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).</summary>
-    private void ApplyTalentSearch(Manager manager, ReadOnlySpan<byte> record)
-    {
-        var ticks = record[0xEC];
-        Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
-    }
-
     /// <summary>
     /// Markierung zum Zusehen und Sicherung des Schalters „WM-Spiele“ aus dem HOK (A834).
     /// <list type="bullet">
@@ -99,59 +82,5 @@ public sealed partial class GameState
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)
             Managers[m].StoredManagerValue = records[m * OriginalSaveGame.ManagerRecordLength + 0xF0];
-    }
-
-    /// <summary>
-    /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in <c>MatchDayTables.cs</c>,
-    /// Regel in <c>GameState.MatchDayFields.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
-    /// </summary>
-    private void ApplyShownRows(OriginalSaveGame save, int[] clubOf)
-    {
-        var rows = save.Block("A88D");
-        for (var p = 0; p < rows.Length; p++)
-            SetShownRowHome(p, rows[p] switch
-            {
-                0xFF => ShownRowEmpty,
-                var slot when slot < clubOf.Length => clubOf[slot],
-                _ => ShownRowEmpty,
-            });
-        if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
-            for (var p = 0; p < rows.Length; p++)
-                SetShownRowHome(p, ShownRowNeverSet);
-    }
-
-    /// <summary>[ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    private void ApplyWorldCupOptionSaved(OriginalSaveGame save) => WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
-
-    /// <summary>
-    /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (Feld in CupsDeb.cs, Regel in
-    /// GameState.MatchDayFields.cs).
-    /// </summary>
-    private void ApplyDebCupRunnerUp(OriginalSaveGame save, int[] clubOf)
-    {
-        var runnerUp = save.Block("038B")[0];
-        DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
-    }
-
-    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    private void ApplyTacticsBlocks(OriginalSaveGame save)
-    {
-        var blocks = save.Block("CAE3");
-        for (var turn = 0; turn < blocks.Length; turn++)
-            SetTacticsBlockOfTurn(turn, blocks[turn]);
-    }
-
-    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    private void ApplyDayRunMonth(OriginalSaveGame save) => DayRunMonth = save.Block("A8A0")[0];
-
-    /// <summary>[ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (<see cref="FriendlyRow"/>).</summary>
-    private void ApplyFriendlyRow(OriginalSaveGame save, int[] clubOf)
-    {
-        var row = save.Block("5C4B");
-        var slots = OriginalImport.CupSlots(save, 3);
-        FriendlyRow = save.Block("07A9")[5] == 0 && (row[0x60] | row[0x61]) != 0
-            ? new FriendlyMatch(slots[0] < clubOf.Length ? clubOf[slots[0]] : 0, slots[1] < clubOf.Length ? clubOf[slots[1]] : 0,
-                row[0x60], row[0x61], 0)
-            : null;
     }
 }

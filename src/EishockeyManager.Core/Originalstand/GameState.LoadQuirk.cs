@@ -75,23 +75,6 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Nach den Menüs des wieder geöffneten Markierungstags: [ORIGINAL] Datei 0x55332–0x553A0 ruft das Menü 0x55350 für jeden Manager
-    /// ab dem gesicherten am Zug, danach zählt Datei 0x553A2 den Index weiter und geht über die Ernennung (Datei 0x55374–0x554CA, nur
-    /// ohne Bundestrainer) zu den Würfen Deutschlands 0x554D9–0x5556D (ohne Bundestrainer, <see cref="NationalModule.RerollNationalRatings"/>), erst
-    /// dann in die WM-Schleife 0x55570 mit deren Spielen. Derselbe Weg wie vor dem Sichern: Das Laden eines Stands vom Markierungstag
-    /// würfelt also vor den WM-Spielen des ersten „Tag weiter“ erneut (Mitschnitt FILE84 Tag 1, Referenz-Repo
-    /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>: Nr 750 Faktor des Menüs von Manager 1,
-    /// Nr 751–756 an 0x554FD/0x5552A/0x55557, ab Nr 757 die WM-Spiele). Im Remake ist der Tag nach dem Laden
-    /// <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1 mit <see cref="LoadCounterOffset"/> &gt; 0; der Hauptweg ohne Laden ernennt und
-    /// würfelt schon an <see cref="SeasonCalendar.ClubSeasonEnd"/> (<c>OnDayManager</c>).
-    /// </summary>
-    private void OnReopenedMarkerDayManager(int day)
-    {
-        if (LoadCounterOffset > 0 && National.IsWorldCupEntryDay(day))
-            National.OnNationalMarkerDay();
-    }
-
-    /// <summary>
     /// Im Menü des Markierungstags (14. April, Halt nach der Vereinssaison): [ORIGINAL] Der Tageswechsel 0x55204 hat den Zähler auf
     /// 217 gezählt, der Tagesindex DGROUP 0xA969 zählt erst nach dem Menü 0x55350 (Datei 0x553A2) und steht beim Sichern auf 216
     /// (FILE22, FILE44, FILE77). Nur in den Spielarten mit Vereinssaison; im Modus „nur Weltkugel“ sind Zähler und Index gleich
@@ -108,9 +91,6 @@ public sealed partial class GameState
         LoadCounterOffset = Math.Max(0, offset - 1);
         KeepSavedFinanceDay(FinanceTarget(CurrentDay));
     }
-
-    /// <summary>Finanztag ohne eigenen Abschluss auf den gesicherten Tag <paramref name="day"/> stellen, nie zurück.</summary>
-    private void KeepSavedFinanceDay(int day) => Finances.FinanceDay = Math.Max(Finances.FinanceDay, day);
 
     /// <summary>[ORIGINAL] Saisonende 0x26F20 setzt den Zähler fest (Datei 0x26F55, 233): Der Ladeversatz endet.</summary>
     private void EndLoadCounterOffset() => LoadCounterOffset = 0;

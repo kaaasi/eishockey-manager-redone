@@ -67,34 +67,6 @@ public sealed partial class GameState
         ApplySeriesRecords(block);
     }
 
-    /// <summary>Laufende Serien eines Vereins (Block 0xAB7B, <see cref="OriginalImport.SeriesOffset"/>).</summary>
-    private static void ApplySeries(Club club, byte[] block, int slot)
-    {
-        for (var k = 0; k < Series.Count; k++)
-            club.SeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
-    }
-
-    /// <summary>Strafminuten, Platzfelder und Tabellenfeld eines Vereins aus seinem Tabellensatz (Block 0x8257).</summary>
-    private static void ApplyTableFields(Club club, byte[] table, int slot)
-    {
-        club.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
-        for (var i = 0; i < FinanceModule.RankSlotCount; i++)
-        {
-            var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];
-            club.StoreRankSlot(i, i % 2 == 0 ? b & 0x0F : b >> 4);
-        }
-        // A046 (Schema 43): Tabellenfeld der Zuschauerformel DGROUP 0x8288 + 0x50 · Satz (0 = Platz 1).
-        club.StoreTableRank(table[OriginalImport.TableField(0x8288, slot)]);
-    }
-
-    /// <summary>Rekordserien der Manager (Block 0xAB7B, <see cref="OriginalImport.ManagerSeriesOffset"/>).</summary>
-    private void ApplySeriesRecords(byte[] block)
-    {
-        for (var m = 0; m < Math.Min(Managers.Count, OriginalImport.HeadToHeadManagers); m++)
-            for (var k = 0; k < Series.Count; k++)
-                Managers[m].SeriesRecords[k] = block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k];
-    }
-
     // Gegner der Vereinsrekorde ohne Wert (DGROUP 0xBB0F + 8 · Satz + Art, Block AB7B +0xF94).
     // [ORIGINAL] Der Spielstart füllt alle Gegner mit einem festen Satz (FILE01: 4, FILE09: 2, FILE10: 1); ein Rekord schreibt seinen
     // Gegner, ein Platz ohne Rekord behält den Füllwert oder den Gegner eines früheren Rekords (FILE14, FILE23). Der Füllwert ist eine

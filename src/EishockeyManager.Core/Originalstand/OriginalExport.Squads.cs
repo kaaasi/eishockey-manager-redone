@@ -4,203 +4,6 @@ namespace EishockeyManager.Core;
 
 public sealed partial class GameState
 {
-    /// <summary>
-    /// Spielerpool far:8253, Kaderplätze 0x5DC3 der Managervereine (Satz 0–3) und der Transfermarkt (Satz 4); Nationalkader (Satz 5) in
-    /// <see cref="WriteNational"/>. Umkehrung von <c>ApplySquad</c>, <c>ApplySlot</c> und <c>ApplyPoolAndMarket</c>.
-    /// <list type="bullet">
-    /// <item>[ORIGINAL] Pool +0x00 Name, +0x12 Talent, +0x14 Alter, +0x15–0x17 Grundwerte, +0x18 Rollenwert, +0x1A Besitzer (0–3 Manager,
-    ///   4 Markt, 6 frei), +0x1D Verein (Satzplatz, 0xFF keiner), +0x1F Vorlagen bzw. beim Torhüter Spielminuten.</item>
-    /// <item>[ORIGINAL] Pool +0x13 Ausländerkennung und +0x19 Länderspiele aus dem Spieler, Umkehrung von <c>ApplyPoolIdentity</c>.</item>
-    /// <item>[ORIGINAL] Kaderplatz: Felder wie <c>ApplySlot</c>; Platz = Kaderfolge (Nr. − 1), Angebote eines Managers stehen im Marktsatz
-    ///   mit Pool-Besitzer = Manager (A380, FILE41).</item>
-    /// <item>[ORIGINAL] Jeder Spieler eines Managerkaders steht auf seinem Poolplatz (<see cref="TransferMarket.SeatManagerSquads"/>);
-    ///   die frühere Ersatzregel (freier Ligaplatz, dessen Poolspieler entfällt) gibt es nicht mehr. Die Bytes hinter dem Namen
-    ///   trägt danach <see cref="WritePoolResidue"/> aus dem importierten Stand ein; +0x1E (offene Meldung)
-    ///   <see cref="WriteMessages"/>.</item>
-    /// <item>[ORIGINAL] Pool +0x1B Tore bzw. Gegentore und +0x1C Spiele der Poolplätze
-    ///   ohne Managerkader (frei, Markt, verloren) wie <c>ApplyPoolStatistics</c> (Schreiber 0x5028/0x4DB6, FILE84 Pool 12: 103/42);
-    ///   im Managerkader aus dem Kaderplatz (<see cref="WriteManagerPoolStatistics"/>), der Import liest sie dort aus dem Kaderplatz.</item>
-    /// </list>
-    /// </summary>
-    private void WriteSquadsAndPool(OriginalSaveWriter w, int[] slotOf, byte[]? clubDatabase)
-    {
-        var names = clubDatabase is null ? [] : OriginalExport.DatabasePlayerNames(clubDatabase);
-        void WritePoolEntry(byte[] pool, int index, Player p, byte owner, int clubSlot) =>
-            GameState.WritePoolEntry(pool, index, p, owner, clubSlot, names);
-        var pool = w.Block("far:8253");
-        var squad = w.Block("5DC3");
-        var indexOf = PoolIndices();
-        // [ORIGINAL] Satz 0 ist leer bis auf Besitzer 6 (FILE01).
-        pool[0x1A] = 6;
-        foreach (var slot in Transfers.TransferMarket.Pool)
-        {
-            if (slot.Index is < 1 or >= TransferPoolRules.Size)
-                continue;
-            var owner = slot.Owner switch
-            {
-                PoolOwner.Market => OriginalImport.PoolOwnerMarket,
-                // ohne Spieler im Managerkader der gemerkte Manager (verloren, „nur Weltkugel“), sonst 6.
-                PoolOwner.Taken => (byte)(ManagerOf(slot.Player) is { } holder ? LoanPoolOwner(slot.Player, holder)
-                    : slot.Manager is >= 0 and < 4 ? slot.Manager : 6),
-                _ => (byte)6,
-            };
-            var club = slot.Owner == PoolOwner.Taken && ClubOf(slot.Player) is { } c ? c.Index : slot.Club;
-            WritePoolEntry(pool, slot.Index, slot.Player, owner, club >= 0 && club < slotOf.Length ? slotOf[club] : 0xFF);
-            if (ManagerOf(slot.Player) is null)
-                WritePoolStatistics(pool, slot.Index, slot.Player);
-        }
-
-        var marketTwins = Transfers.TransferMarket.Pool
-            .Where(s => s.Owner == PoolOwner.Market && indexOf.Any(e => e.Value == s.Index && !ReferenceEquals(e.Key, s.Player)))
-            .Select(s => s.Index).ToHashSet();
-        // Kader von Satz 0 auch im Modus „nur Weltkugel“ (Gegenstück zum Import, Rundreise FILE18–FILE20, FILE47–FILE49A).
-        for (var m = 0; m < Managers.Count; m++)
-        {
-            var club = Clubs[Managers[m].ClubIndex];
-            var players = club.Players.ToList();
-            for (var i = 0; i < Math.Min(players.Count, OriginalSaveGame.SquadSlotsPerManager); i++)
-            {
-                var p = players[i];
-                if (!indexOf.TryGetValue(p, out var index))
-                    continue; // [APPROX] kein Poolplatz mehr frei
-                // Ein Marktsatz gleichen Namens bleibt Marktsatz (FILE41: Pool 179 Besitzer 4 zugleich Kaderplatz 24).
-                if (!marketTwins.Contains(index))
-                    WritePoolEntry(pool, index, p, (byte)LoanPoolOwner(p, m), slotOf[club.Index]);
-                var at = m * 0x618 + i * OriginalSaveGame.SquadSlotLength;
-                WriteSlot(squad.AsSpan(at, OriginalSaveGame.SquadSlotLength), p, index, slotOf, club);
-                var s = squad.AsSpan(at, OriginalSaveGame.SquadSlotLength);
-                s[0x0A] = (byte)(club.IsDressed(p) ? 1 : 0);
-                s[0x15] = (byte)club.SlotLine(p); // 0 Reserve, sonst Teil (Bit 7) und Reihe + 1; Feldspieler im Tor 1 (A672)
-                if (!marketTwins.Contains(index))
-                    WriteManagerPoolStatistics(pool, index, p, s);
-            }
-        }
-
-        // Transfermarkt: Satz 4 in Listenfolge (+0x0F Poolindex, Werte, +0x1A Sperre, +0x2C Preis).
-        var k = 0;
-        foreach (var listing in Transfers.TransferMarket.Listings)
-        {
-            if (k >= OriginalSaveGame.SquadSlotsPerManager)
-                break;
-            if (!indexOf.TryGetValue(listing.Player, out var index))
-                continue;
-            var marketSlot = squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
-                OriginalSaveGame.SquadSlotLength);
-            WriteMarketSlot(marketSlot, listing, index, slotOf);
-            if (listing.Seller is { } seller && Managers.ToList().IndexOf(seller) is var m and >= 0)
-            {
-                pool[index * OriginalSaveGame.PoolRecordLength + 0x1A] = (byte)m;
-                // [ORIGINAL] Angebot eines Managers: Der Platz kommt aus dem Kader (A380), der Poolsatz trägt die Zähler wie im Kader
-                // (FILE26 Pool 99: 1 Tor, 3 Spiele wie Markt-Platz 7).
-                WriteManagerPoolStatistics(pool, index, listing.Player, marketSlot);
-            }
-            k++;
-        }
-        // [ORIGINAL] Hinter der Liste die Reste freigegebener Plätze bis Platz 10 (0x425B6, SquadResidue.cs).
-        for (; k <= TransferMarket.LastMarketSlot; k++)
-            Transfers.TransferMarket.CopyMarketResidue(k, squad.AsSpan(OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength,
-                OriginalSaveGame.SquadSlotLength));
-    }
-
-    /// <summary>Markt-Platz eines Angebots (Satz 4): Kaderplatz des Spielers, +0x1A Sperre, offenes Gebot, +0x2C Preis.</summary>
-    private void WriteMarketSlot(Span<byte> s, TransferListing listing, int index, int[] slotOf)
-    {
-        WriteSlot(s, listing.Player, index, slotOf, null);
-        // [ORIGINAL] Zähler des Markt-Platzes vom Listen, der Poolsatz zählt weiter (Transfer.MarketSlot.cs).
-        if (listing.SlotGoals >= 0)
-            s[0x03] = (byte)listing.SlotGoals;
-        if (listing.SlotGames >= 0)
-            s[0x06] = (byte)listing.SlotGames;
-        if (listing.FromPool)
-        {
-            s[0x0B] = (byte)listing.SlotContract; // [ORIGINAL] 0xFF nach dem Saisonende (Transfer.MarketSlot.cs)
-            // [ORIGINAL] Vereinszähler +0x1C–0x27 bleiben 0: 0x42CB1 leert den Platz (Datei 0x42E2A–0x42E3A, setmem 0x34 Byte) und
-            // kopiert nur +0x03/+0x06; der Spieler zählt danach nur im Poolsatz (Verlauf FILE52 TAG01–TAG08 Platz 1, 3, 6).
-            s[0x1C..0x28].Clear();
-        }
-        s[0x1A] = OriginalExport.Byte(listing.RejectedBy);
-        // [ORIGINAL] Offenes Gebot: +0x09 Bit 0x80, Verein in +0x16 (Datei 0x07355–0x0736E; Umkehrung von ApplyPoolAndMarket).
-        if (listing.Seller is not null && Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
-        {
-            s[0x09] |= 0x80;
-            s[0x16] = (byte)slotOf[bid.Buyer.Index];
-        }
-        BitConverter.GetBytes((int)Math.Min(listing.Price * 3, int.MaxValue)).CopyTo(s[0x2C..]);
-    }
-
-    /// <summary>
-    /// Bild des Markt-Platzes eines Angebots, wie der Export ihn schreibt; Rest beim Freigeben (SquadResidue.cs).
-    /// Ohne Poolplatz bleibt es leer.
-    /// </summary>
-    internal byte[] MarketSlotImage(TransferListing listing)
-    {
-        var s = new byte[OriginalSaveGame.SquadSlotLength];
-        if (PoolIndices().TryGetValue(listing.Player, out var index))
-            WriteMarketSlot(s, listing, index, OriginalExport.Slots(this));
-        return s;
-    }
-
-    /// <summary>
-    /// Poolindex je Spieler (Pool des Transfermarkts, Satz 1–199). [ORIGINAL] Die Spieler der Managervereine stehen im Pool (Besitzer =
-    /// Manager, FILE01/05: 25 vergeben); im Remake ebenso (<see cref="TransferMarket.SeatManagerSquads"/>; A411,
-    /// auch im Modus „nur Weltkugel“, der Ersatzweg für Kaderspieler ohne Poolplatz samt A848 ist entfallen), jeder Index gehört
-    /// genau einem Spieler. Einzige Ausnahme: ein Kaderspieler, dessen Poolsatz gleichen Namens und gleicher Art
-    /// im Original auf dem Markt blieb (Import, FILE41 Kaderplatz 24 → Pool 179, Besitzer 4) – derselbe Spieler, der Kaderplatz verweist
-    /// auf diesen Satz, der Satz bleibt Marktsatz. [APPROX] Ein Kaderspieler ohne Platz (nur denkbar, wenn beim Laden eines Altstands
-    /// kein Ligaplatz seiner Art frei war, und für Stände im Modus „nur Weltkugel“ mit Schema 65, in denen der
-    /// Kader von Satz 0 nicht im Pool steht) entfällt im Export.
-    /// </summary>
-    internal Dictionary<Player, int> PoolIndices()
-    {
-        var map = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
-        foreach (var slot in Transfers.TransferMarket.Pool)
-            if (slot.Index is >= 1 and < TransferPoolRules.Size)
-                map.TryAdd(slot.Player, slot.Index);
-        var managed = Managers.Select(m => m.ClubIndex).ToHashSet();
-        foreach (var club in managed.Select(i => Clubs[i]))
-            foreach (var p in club.Players.Where(p => !map.ContainsKey(p)))
-            {
-                var twin = Transfers.TransferMarket.Pool.FirstOrDefault(s => s.Owner != PoolOwner.Taken && s.Player.Name == p.Name
-                                                                   && s.Player.Role == p.Role && s.Index < TransferPoolRules.Size);
-                if (twin is not null && !map.Any(e => e.Value == twin.Index && club.Players.Contains(e.Key)))
-                    map[p] = twin.Index;
-            }
-        // A412: Kaderplätze des Satzes 5 verweisen auf den Poolplatz ihres Spielers (+0x0F).
-        if (National.NationalCoach is { } coach)
-            foreach (var member in coach.Squad)
-                if (map.TryGetValue(member.Source, out var index))
-                    map.TryAdd(member.Player, index);
-        return map;
-    }
-
-    /// <summary>
-    /// Pool-Besitzer +0x1A eines Spielers im Kader von Manager <paramref name="holder"/>. [ORIGINAL] A629 (FILE76): ein an
-    /// einen Mitmanager geliehener Spieler gehört weiter dem Verleiher (Pool 100: +0x1A = 0, +0x1D = Verein des Entleihers); die
-    /// Rückkehr am Saisonende richtet sich nach diesem Besitzer (Datei 0x27547–0x27665). [APPROX] Leihe von einem Computerverein:
-    /// Besitzer = Entleiher (nicht aufgenommen).
-    /// </summary>
-    private int LoanPoolOwner(Player player, int holder)
-    {
-        if (player.Loan?.Origin is not { } origin)
-            return holder;
-        for (var m = 0; m < Managers.Count && m < OriginalImport.MarketRecord; m++)
-            if (Managers[m].ClubIndex == origin.Index)
-                return m;
-        return holder;
-    }
-
-    private int? ManagerOf(Player player)
-    {
-        for (var m = 0; m < Managers.Count; m++)
-            if (Clubs[Managers[m].ClubIndex].Players.Contains(player)
-                || Transfers.TransferMarket.Listings.Any(l => l.Player == player && l.Seller == Managers[m]))
-                return m;
-        return null;
-    }
-
-    private Club? ClubOf(Player player) => Clubs.FirstOrDefault(c => c.Players.Contains(player))
-        ?? Transfers.TransferMarket.Listings.FirstOrDefault(l => l.Player == player && l.Seller is not null)?.From;
-
     private static void WritePoolEntry(byte[] pool, int index, Player p, byte owner, int clubSlot, Dictionary<string, byte[]> names)
     {
         var e = pool.AsSpan(index * OriginalSaveGame.PoolRecordLength, OriginalSaveGame.PoolRecordLength);
@@ -345,5 +148,111 @@ public sealed partial class GameState
         var quota = w.Block("CC73");
         for (var i = 0; i < 2 * Tactics.Blocks; i++)
             quota[8 * record + i] = OriginalExport.Byte(tactics.SavedMinuteQuota(i));
+    }
+
+    /// <summary>
+    /// Vereinssätze far:9657 + 0x3D · Satz (Feldkarte „Vereine, Teamwerte“).
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] +0x00 Name (0x16 Byte), +0x17 Tagesform, +0x18–0x1D Teamwerte absolut (Import <c>ApplyTeamValues</c>); im Modus
+    ///   „nur Weltkugel“ trägt der Satz des Managervereins den Namen des Landes (FILE11, Datei 0x5B556).</item>
+    /// <item>[ORIGINAL] +0x16: Manager + 1 beim Managerverein (FILE01: KÖLNER EC 1, FILE09: 1 und 2), 6 Land mit Bundestrainer im Amt (Datei 0x55494), sonst 0.</item>
+    /// <item>[ORIGINAL] +0x2D, +0x27–0x2B und +0x35–0x3A: Anzeige „AUTOM.“ (Spielvorbereitung 0x8365; Taktikbildschirm Datei
+    ///   0x48003/0x48650), auch in den Sätzen der Länder (FILE19).</item>
+    /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (<see cref="Tactics.MatchEffort"/>);
+    ///   [APPROX] +0x2D = +0x26. +0x2C Bits 0–3 und 7, +0x2F, +0x31–0x33 vom Spielende (<see cref="Tactics.MatchSkaters"/>).</item>
+    /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
+    ///   +0x3B/+0x3C Farbcode (<c>kb\23</c> 0x0000, niederes Byte zuerst), an FILE01–FILE41 gegen die Datenbank geprüft; Name, Logo
+    /// und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein).
+    ///   [ORIGINAL] +0x1E–0x25 Energie der Reihen (<see cref="Club.StoredLineEnergy"/>; 0x1E zugleich dritter Formwurf der Wanderung).</item>
+    /// </list>
+    /// </summary>
+    private void WriteClubRecords(OriginalSaveWriter w, int[] slotOf, ClubDatabase? database, byte[]? raw)
+    {
+        var records = w.Block("far:9657");
+        var managerClubs = Managers.Select(m => m.ClubIndex).ToHashSet();
+        var managerOf = Managers.Select((m, i) => (m.ClubIndex, i)).GroupBy(x => x.ClubIndex).ToDictionary(g => g.Key, g => g.First().i);
+        var nation = National.NationalCoach?.Nation ?? NationalTeams.Germany;
+        foreach (var club in Clubs)
+        {
+            var at = slotOf[club.Index] * OriginalSaveGame.ClubRecordLength;
+            var r = records.AsSpan(at, OriginalSaveGame.ClubRecordLength);
+            // nach einem Platztausch (neuer Manager) trägt der Satz die Kennung des eingetauschten Vereins.
+            var identity = database is null ? club.Index : ClubIdentity.Of(database, club);
+            var worldName = National.WorldOnly && club.Index == Managers[0].ClubIndex;
+            var name = worldName ? Clubs[nation].Name : club.Name;
+            var nameIndex = worldName ? nation : identity;
+            var nameBytes = raw is not null && database is not null && nameIndex < database.Clubs.Count && name == database[nameIndex].Name
+                ? OriginalExport.DatabaseClubName(raw, nameIndex)
+                : OriginalSaveWriter.Name(name, OriginalImport.ClubNameLength);
+            if (worldName && raw is not null && database is not null && identity < database.Clubs.Count)
+            {
+                // [ORIGINAL] Modus „nur Weltkugel“: Der Name des Landes steht mit seinem Nullbyte über dem Namen des Vereins, dahinter
+                // bleibt der Rest des Vereinsnamens stehen (FILE92 Satz 33, FILE93 Satz 27: „DEUTSCHLAND\0BERLIN“).
+                var own = OriginalExport.DatabaseClubName(raw, identity);
+                var length = Array.IndexOf(nameBytes, (byte)0);
+                nameBytes.AsSpan(0, (length < 0 ? nameBytes.Length - 1 : length) + 1).CopyTo(own);
+                nameBytes = own;
+            }
+            nameBytes.CopyTo(r);
+            r[0x16] = (byte)(managerOf.TryGetValue(club.Index, out var m) ? m + 1
+                : National.NationalCoach is { } coach && coach.Nation == club.Index ? 6 : 0);
+            // [ORIGINAL] 0x18–0x1B absolut (Lader 0x2EF1B, Wanderung 0x9D1B); das Remake führt die Abweichung vom Datenbankwert, der
+            // Export schreibt Datenbankwert + Abweichung wie MatchEngine.ClubFieldValues (Gegenstück).
+            if (club.TeamValues is { } v)
+            {
+                var (defense, attack) = MatchEngine.ClubFieldValues(club);
+                r[0x17] = OriginalExport.Byte(v.DayForm);
+                r[0x18] = OriginalExport.Byte(defense.Condition);
+                r[0x19] = OriginalExport.Byte(attack.Condition);
+                r[0x1A] = OriginalExport.Byte(defense.Technique);
+                r[0x1B] = OriginalExport.Byte(attack.Technique);
+                r[0x1C] = OriginalExport.Byte(v.DefenseForm);
+                r[0x1D] = OriginalExport.Byte(v.AttackForm);
+            }
+            WriteCoachNationRatings(r, club);
+            if (!(National.WorldOnly && club.Index == Managers[0].ClubIndex))
+            {
+                var tactics = MatchEngine.FieldTactics(this, club); // Länder: Satz des Landes
+                // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Gegenstück zu ApplyTeamValues); die übrigen
+                // Bits von 0x2C (Modus 0–2, Torhüter draußen Bit 3, Favorit Bit 7) vom Ende des letzten Spiels (Squad.Tactics.MatchCarryOver.cs).
+                r[0x26] = OriginalExport.Byte(tactics.MatchEffort);
+                r[0x2C] = (byte)((tactics.MatchAttack << 4) | tactics.MatchLineMode
+                                 | (tactics.GoaliePulledAtEnd ? 0x08 : 0) | (tactics.MatchFavorite ? 0x80 : 0));
+                // [ORIGINAL] Anzeige „AUTOM.“ (Gegenstück zu ApplyTeamValues): Grundwert 0x2D, Zuschläge 0x27–0x2B, Angriff 0x35–0x3A
+                // (0x8365; 0x26 weicht davon nur beim Gegner einer Managerpaarung ab, 0x939A ändert es je Minute: FILE03 55/40).
+                // [REMAKE] Taktiken älterer Spielstände ohne diese Anzeige schreiben 0x26 nach 0x2D und Zuschläge 0.
+                if (tactics.KeepsLastAutoLine)
+                {
+                    r[0x2D] = OriginalExport.Byte(tactics.ExportAutoEffort(0));
+                    for (var i = 1; i < Tactics.Situations; i++)
+                        r[0x26 + i] = OriginalExport.Byte(tactics.ExportAutoEffort(i));
+                    for (var i = 0; i < Tactics.Situations; i++)
+                        r[0x35 + i] = OriginalExport.Byte(tactics.ExportAutoAttack(i));
+                }
+                else
+                    r[0x2D] = r[0x26];
+                // [ORIGINAL] Reihen auf dem Eis 0x2E/0x30 und ihre Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 vom Ende
+                // des letzten Spiels (Squad.Tactics.MatchCarryOver.cs).
+                r[0x2E] = (byte)tactics.MatchDefenseLine;
+                r[0x2F] = (byte)tactics.MatchLineMinutes(0);
+                r[0x30] = (byte)tactics.MatchAttackLine;
+                r[0x31] = (byte)tactics.MatchLineMinutes(1);
+                r[0x32] = (byte)tactics.MatchSkaters;
+                r[0x33] = (byte)tactics.MatchPenaltyBox;
+            }
+            else
+                WriteNationRecordResidue(r, club); // Satz mit dem Namen des Landes (NationalTeamResidue.cs)
+            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (Squad.Strength.cs).
+            for (var i = 0; i < Club.LineEnergyFields; i++)
+                r[0x1E + i] = (byte)club.StoredLineEnergy(i);
+            if (database is not null && identity < database.Clubs.Count)
+            {
+                var db = database[identity];
+                if (identity < ClubDatabase.ClubsWithSquad && db.LogoNumber >= 0)
+                    r[0x34] = (byte)(db.LogoNumber | (managerClubs.Contains(club.Index) || (National.WorldOnly && club.Index == nation) ? 0x80 : 0));
+                r[0x3B] = (byte)db.ColorCode;
+                r[0x3C] = (byte)(db.ColorCode >> 8);
+            }
+        }
     }
 }

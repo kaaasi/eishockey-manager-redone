@@ -353,22 +353,6 @@ public sealed partial class GameState
         return game;
     }
 
-    /// <summary>
-    /// Spielplan: feste Tabelle 0x4E7C7, Buchstabe = Platz in der Satzfolge der Liga (re-nachtrag.md §4). <see cref="Schedule.Rounds"/>
-    /// ordnet nach Vereinsindex; über die Platznummern 0–11 gerechnet und auf die Vereine der Satzfolge abgebildet ergibt sich
-    /// genau der Plan des Originals.
-    /// </summary>
-    private void ApplySchedules(int[] clubOf)
-    {
-        foreach (var league in Enum.GetValues<League>())
-        {
-            var slots = Enumerable.Range((int)league * ClubsPerLeague, ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            Cups.Schedules[league] = Schedule.Rounds(Enumerable.Range(0, ClubsPerLeague).ToList(), rounds: 4)
-                .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
-                .ToList();
-        }
-    }
-
     /// <summary>Optionen DGROUP 0x21D–0x229 und 0x262 (Feldkarte „GameOptions“).</summary>
     private static void ApplyOptions(OriginalSaveGame save, GameOptions options)
     {
@@ -380,75 +364,6 @@ public sealed partial class GameState
         options.ShowEuropeanCup = switches[11] != 0;
         options.ShowWorldCup = switches[12] != 0;
         options.SetMatchSpeed(BinaryPrimitives.ReadInt16LittleEndian(save.Block("0262")));
-    }
-
-    // ---- (2) Nachspielen bis zum Tag des HOK -------------------------------------------------------------------
-
-    /// <summary>
-    /// Zeitleiste von Tag 0 bis vor den Tag des HOK, dazu dessen Tageswechsel (Zähler 0x3B7 = Tag + 1): Das HOK ist im Hauptmenü
-    /// des Tages gesichert, nach dem Tagesabschluss, dem Takt 0x07169 und den Würfen des Listenwechsels, vor den Spielen
-    /// (Datei 0x55204–0x552D3 und 0x54E71 liegen vor dem Menü 0x44E22). Ligaspieltage tragen danach die Ergebnisse des Originals, damit Tabelle,
-    /// Play-off-Setzliste und Aufstiegsrunden dem HOK folgen. [APPROX] Pokale, Markt, Training und Finanzen laufen nach den
-    /// Regeln des Remakes; was belegt ist, überschreibt <see cref="ApplyOriginal"/>.
-    /// </summary>
-    private void ReplayTo(OriginalSaveGame save)
-    {
-        var target = OriginalImport.Day(save);
-        if (target is < 0 or >= SeasonCalendar.Length)
-            throw new InvalidDataException($"Tageszähler {target + 1} (DGROUP 0x3B7) außerhalb der Saison.");
-        var steps = new List<SeasonStep>();
-        if (target > 0 && National.SkipToWorldCup() && CurrentDay > target)
-            throw new InvalidDataException($"„Nur Weltkugel“ vor der WM (Tag {target}) wird nicht unterstützt.");
-        while (CurrentDay < target)
-        {
-            var played = Cups.PlayedMatchDays;
-            Seasons.ProcessDay(CurrentDay, steps);
-            if (Cups.PlayedMatchDays != played)
-                SubstituteLeagueResults(save, Cups.PlayedMatchDays);
-            if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
-                throw new InvalidDataException($"Saison endet beim Nachspielen vor Tag {target}.");
-            CurrentDay++;
-        }
-
-        foreach (var league in Enum.GetValues<League>())
-            if (Cups.Schedules[league].Count > 0 && OriginalImport.NextMatchDay(save, league) - 1 != Math.Min(Cups.PlayedMatchDays, Cups.Schedules[league].Count)
-                && !National.WorldOnly && !RegularSeasonOver)
-                throw new InvalidDataException(
-                    $"Spieltag {OriginalImport.NextMatchDay(save, league)} (DGROUP 0x7A9) passt nicht zu Tag {target} ({Cups.PlayedMatchDays} gespielt).");
-        Seasons.OpenDay(CurrentDay); // Tageswechsel zum gesicherten Tag, vor dem Überschreiben mit den Werten des HOK
-        StartTurns();
-    }
-
-    /// <summary>
-    /// Ersetzt die berechneten Ergebnisse eines Ligaspieltags durch die des HOK (Paarung k = Paarung k des Plans). Steht für den
-    /// Spieltag in allen drei Ligen nur 0:0, hat das Original ihn nicht eingetragen (Stand mit vorgestelltem Tageszähler, FILE16A:
-    /// die Tabellensätze 0x825A zählen dort 2 Spiele bei 43 Spieltagen); dann entfallen seine Ergebnisse, damit die Tabelle
-    /// der des Originals gleicht. [APPROX] 18 Spiele 0:0 an einem Spieltag kommen im Spiel nicht vor.
-    /// </summary>
-    private void SubstituteLeagueResults(OriginalSaveGame save, int matchDay)
-    {
-        var block = save.Block("A0CB");
-        if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
-                .IndexOfAnyExcept((byte)0) < 0))
-        {
-            Cups.Results.RemoveAll(r => r.MatchDay == matchDay);
-            return;
-        }
-        foreach (var (league, days) in Cups.Schedules)
-        {
-            if (matchDay > days.Count)
-                continue;
-            var matches = days[matchDay - 1].Matches;
-            for (var k = 0; k < matches.Count; k++)
-            {
-                var (home, away) = matches[k];
-                var index = Cups.Results.FindIndex(r => r.League == league && r.MatchDay == matchDay && r.Home == home && r.Away == away);
-                if (index < 0)
-                    throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
-                var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Cups.Results[index] = Cups.Results[index] with { HomeGoals = hg, AwayGoals = ag };
-            }
-        }
     }
 
     // ---- (3) Belegte Felder übernehmen -------------------------------------------------------------------------
@@ -521,41 +436,9 @@ public sealed partial class GameState
                 _readyManagers.Add(Managers[i]);
     }
 
-    /// <summary>
-    /// Teamwerte far:9657 + 0x17 … 0x1D aller Vereinssätze (Feldkarte „ClubTeamValues“). Kondition und Technik 0x18–0x1B stehen im
-    /// Original absolut, das Remake führt die Abweichung vom Datenbankwert (<see cref="MatchEngine.ClubFieldValues"/>): Import
-    /// Originalwert − <see cref="MatchEngine.ComputerTeamValue"/> (Gegenstück zum Export). Dazu Einsatz und
-    /// Angriff des letzten Spiels (+0x26, +0x2C Bits 4–6) und die Anzeige „AUTOM.“ (+0x2D, +0x27–0x2B, +0x35–0x3A).
-    /// </summary>
-    private void ApplyTeamValues(OriginalSaveGame save, int[] clubOf)
+    private static string CName(ReadOnlySpan<byte> raw)
     {
-        var records = save.Block("far:9657");
-        for (var slot = 0; slot < clubOf.Length; slot++)
-        {
-            var r = records.AsSpan(slot * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
-            var club = Clubs[clubOf[slot]];
-            var value = MatchEngine.ComputerTeamValue(club);
-            club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
-            // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
-            for (var i = 0; i < Club.LineEnergyFields; i++)
-                club.SetStoredLineEnergy(i, r[0x1E + i]);
-            if (National.WorldOnly && Seasons.IsClubManaged(club.Index))
-            {
-                // Satz des Managervereins trägt im Modus „nur Weltkugel“ das Land (Regel 1): keine Werte des Nachspielens
-                // (sonst hinge der Wert vom Tag des Stands ab: FILE18 leer, FILE48 gezogen). [ORIGINAL] A671:
-                // Kondition und Technik 0x18–0x1B aber schon – die Grundeinnahmen des Monatsabschlusses lesen sie ohne Modusprüfung
-                // (0x3E657), die Wanderung am 29. April bewegt sie (Datei 0x56448). Beleg FILE92 → FILE93: Satz 28/28/28/28 →
-                // 21/21/21/23, Grundeinnahmen 5 · 20 · 86 Drittel je Monat (a671_konto.py); die Datenbankstärke
-                // (4 · 82 statt 112) ließe das Konto nach einem Jahr um rund 32.000 DM zu hoch liegen.
-                continue;
-            }
-            // [ORIGINAL] Einsatz 0x26 und Angriff 0x2C Bits 4–6 des letzten Spiels (Tactics.MatchEffort/MatchAttack; Schreiber
-            // 0x8365, 0x939A, 0x38D96) stehen im Vereinssatz zwischen den Spielen; ohne sie hinge die nächste Spielvorbereitung vom
-            // Nachspielen ab (FILE03/FILE16A/FILE44/FILE53). Länder: ApplyNationFields.
-            if (!TransferMarket.IsNationalTeam(club))
-            {
-                club.Tactics.ImportMatchFields(r); // (OriginalImport.National.cs)
-            }
-        }
+        var end = raw.IndexOf((byte)0);
+        return GameText.Decode(end < 0 ? raw : raw[..end]).TrimEnd();
     }
 }

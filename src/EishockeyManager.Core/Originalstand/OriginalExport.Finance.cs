@@ -86,4 +86,41 @@ public sealed partial class GameState
         AdSlotKind.Eisflaeche => 9,
         _ => 10,
     };
+
+    private void WriteMessages(OriginalSaveWriter w)
+    {
+        var block = w.Block("D294");
+        var pool = w.Block("far:8253");
+        if (UnchangedMessageResidue() is { } residue) // Speicher des Imports (GameState.MessageResidue.cs)
+        {
+            residue.AsSpan(0, Math.Min(residue.Length, block.Length)).CopyTo(block);
+            for (var slot = 0; slot < FinanceModule.MessageCapacity; slot++)
+            {
+                var r = block.AsSpan(slot * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)
+                    pool[OriginalSaveGame.PoolRecordLength * r[2] + 0x1E] = (byte)(slot + 1);
+            }
+            return;
+        }
+        var indexOf = PoolIndices();
+        if (WriteMessageSlots(block, pool, indexOf)) // Sätze des Imports weiterführen (GameState.MessageResidue.cs)
+            return;
+        var k = 0;
+        for (var m = 0; m < Managers.Count; m++)
+            foreach (var message in Finance(Managers[m]).Inbox)
+            {
+                if (k >= FinanceModule.MessageCapacity || message.Done)
+                    continue;
+                var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
+                var withPlayer = message.Player is { } p && indexOf.ContainsKey(p);
+                r[0] = (byte)(m | (withPlayer ? 0 : 8) | (Math.Clamp(message.DaysLeft, 1, 15) << 4));
+                r[1] = OriginalExport.Byte(message.Day + 1);
+                r[2] = (byte)(withPlayer ? indexOf[message.Player!] : 0);
+                // [ORIGINAL] Pool +0x1E = Nummer + 1 des Satzes, der den Spieler nennt (0x4B2F6 setzt, 0x4B270 löscht; FILE44 Pool 28).
+                if (withPlayer)
+                    pool[OriginalSaveGame.PoolRecordLength * indexOf[message.Player!] + 0x1E] = (byte)(k + 1);
+                WriteMessageText(r, message);
+                k++;
+            }
+    }
 }

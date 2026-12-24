@@ -49,16 +49,6 @@ public sealed partial class GameState
         }
     }
 
-    /// <summary>[ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM; Buchungsliste beginnt mit dem Stand.</summary>
-    private void ApplyNationalAccount(byte[] records)
-    {
-        var account = BinaryPrimitives.ReadInt32LittleEndian(records.AsSpan(5 * OriginalSaveGame.ManagerRecordLength + 0x18F)) / 3L;
-        National.NationalBookings.Clear();
-        National.NationalAccount = 0;
-        if (account != 0)
-            National.BookNational(NationalBookingKind.Carryover, account);
-    }
-
     /// <summary>
     /// [ORIGINAL] Börse: Kursverlauf DGROUP 0xD0F4 + 0x48 · Aktie (36 Wörter, Drittel-DM, letztes = Kurs), Basiswert 0x1FD + 4 · Aktie,
     /// Restdauer 0xA891 + Aktie, Tendenz 0xA895 + Aktie (Stock); FILE01: Kurse 84 / 119 / 135 / 147 DM wie im Bild.
@@ -176,6 +166,83 @@ public sealed partial class GameState
                     sponsoring.SetOfferResidue(k, p, o);
             }
             sponsoring.Offers[kind] = byPartner;
+        }
+    }
+
+    /// <summary>Finanztag ohne eigenen Abschluss auf den gesicherten Tag <paramref name="day"/> stellen, nie zurück.</summary>
+    private void KeepSavedFinanceDay(int day) => Finances.FinanceDay = Math.Max(Finances.FinanceDay, day);
+
+    /// <summary>Darlehen zwischen Managern aus dem Nachspielen verwerfen; <see cref="ApplyLoans"/> trägt die des Stands ein.</summary>
+    private void ClearManagerLoans() => Finances.ManagerLoans.Clear();
+
+    /// <summary>[ORIGINAL] Talentsuche: Restzähler 965B+0xEC (0 = keine Suche).</summary>
+    private void ApplyTalentSearch(Manager manager, ReadOnlySpan<byte> record)
+    {
+        var ticks = record[0xEC];
+        Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
+    }
+
+    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    private void ApplyDayRunMonth(OriginalSaveGame save) => DayRunMonth = save.Block("A8A0")[0];
+
+    /// <summary>Konto, Eintritt, Stadion, Bankdarlehen, Liga-Stufe, Werbebewertung, Talentpreis, Zinsdrittel, Jugend (Feldkarte
+    /// „Manager, ManagerFinance“, „Stadion …“).</summary>
+    private void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
+    {
+        var manager = Managers[m];
+        manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
+        var finance = Finance(manager);
+        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
+        Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
+        Seasons.KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
+        finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
+        var stadium = finance.Stadium;
+        stadium.TicketPrice = record[0xE4];
+        const int s = 0x116; // Stadion: Stufe/Ziel je Bereich, Wochen, Plätze
+        for (var i = 0; i < Stadium.FeatureCount; i++)
+            stadium.SetLevel((StadiumFeature)i, record[s + 2 * i]);
+        stadium.Seats = BinaryPrimitives.ReadInt16LittleEndian(record[0x133..]); // Stadion +0x1D
+        stadium.SeatsTarget = BinaryPrimitives.ReadInt16LittleEndian(record[0x135..]); // +0x1F
+        stadium.Standing = BinaryPrimitives.ReadInt16LittleEndian(record[0x137..]); // +0x21
+        stadium.StandingTarget = BinaryPrimitives.ReadInt16LittleEndian(record[0x139..]); // +0x23
+        // [ORIGINAL] Laufende Ausbauten: Ziel +0x117 + 2 · Bereich (FILE43: Sitzkomfort 0 → 1, FILE44A: Gastronomie 2 → 3),
+        // Restwochen +0x128 + Projekt 0–10 (FILE43: 8, FILE44A: 1); Projekt im Bau, wenn das Ziel ≠ 0 ist (Datei 0x3DF1F–0x3DF81).
+        for (var p = 0; p < Stadium.ProjectCount; p++)
+            stadium.ImportConstruction(p, p < Stadium.FeatureCount ? record[0x117 + 2 * p] : 0, record[0x128 + p]);
+        // Bank und Managerdarlehen: ApplyLoans (OriginalImport.Finance.cs).
+        finance.SponsorRating = BinaryPrimitives.ReadInt16LittleEndian(record[0x173..]);
+        // [ORIGINAL] Zuschauerstatistik (Fortschreibung Datei 0x54664–0x54760, Felder als DGROUP bei Manager 0): Heimspiele
+        // 0x9748 (+0xED), Kurve 0x9759 + n (+0xFE, Zuschauer / 1000, 22 Plätze), Summe 0x97DE (+0x183), Rekord 0x97E2 (+0x187) mit
+        // Gegner 0x976F (+0x114), Minuskulisse 0x97E6 (+0x18B) mit Gegner 0x9770 (+0x115); Gegner als Satzplatz (Regel 1), beim
+        // Spielstart 0 (Satz 0, FILE01) und bleiben über den Saisonwechsel stehen (FILE46) – „noch keiner“ (−1) nur vor dem ersten
+        // Heimspiel der ersten Saison.
+        var homeGames = Math.Min((int)record[0xED], 22);
+        var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == FirstSeason;
+        // [ORIGINAL] Hinter den Heimspielen der Saison stehen die Werte der Vorsaison (0x55A86 setzt nur den Zähler zurück; FILE46:
+        // 0 Heimspiele, Verlauf 7, 6, 5, 7, …); übernommen bis zum letzten Wert ≠ 0.
+        var curve = new List<int>();
+        for (var i = 0; i < 22; i++)
+            curve.Add(record[0xFE + i]);
+        while (curve.Count > homeGames && curve[^1] == 0)
+            curve.RemoveAt(curve.Count - 1);
+        int recordOpponent = record[0x114], minimumOpponent = record[0x115];
+        finance.HomeStatistics.Import(homeGames, curve,
+            BinaryPrimitives.ReadInt32LittleEndian(record[0x183..]), BinaryPrimitives.ReadInt32LittleEndian(record[0x187..]),
+            !neverPlayedAtHome && recordOpponent < clubOf.Length ? clubOf[recordOpponent] : -1,
+            BinaryPrimitives.ReadInt32LittleEndian(record[0x18B..]),
+            !neverPlayedAtHome && minimumOpponent < clubOf.Length ? clubOf[minimumOpponent] : -1);
+        finance.TalentPrice = BinaryPrimitives.ReadInt32LittleEndian(save.Block("020D").AsSpan(4 * m)) / 3;
+        finance.InterestAccrualThirds = BinaryPrimitives.ReadInt32LittleEndian(save.Block("02A0").AsSpan(4 * m)); // Drittel bleiben
+
+        // Jugend DGROUP 0xA075 + 0x15 · m: Stärke +0..2, Platz +3..5 und Liga +6..8 (0-basiert), Förderung +9 (3 × Drittel-DM).
+        var youth = save.Block("A075").AsSpan(0x15 * m, 0x15);
+        foreach (var team in finance.Youth)
+        {
+            var k = (int)team.Kind;
+            team.Strength = youth[k];
+            team.Rank = youth[3 + k] + 1;
+            team.League = youth[6 + k] + 1;
+            team.Funding = BinaryPrimitives.ReadInt32LittleEndian(youth[(9 + 4 * k)..]) / 3;
         }
     }
 }

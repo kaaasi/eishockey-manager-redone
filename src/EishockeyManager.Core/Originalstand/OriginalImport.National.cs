@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
@@ -127,19 +128,6 @@ public sealed partial class GameState
     }
 
     /// <summary>
-    /// Kaderplatz eines Nominierten. A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
-    /// Spieler im Verein bzw. Pool behält seine Werte.
-    /// </summary>
-    private Player CreateNationalSlot(Player player, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
-    {
-        var slot = player.CopyForNationalSlot();
-        ApplySlot(slot, s, e, clubOf, club: null);
-        slot.PoolForm = null;
-        Squads.AssignPlayerId(slot);
-        return slot;
-    }
-
-    /// <summary>
     /// Amt des Bundestrainers aus dem HOK (siehe <see cref="ApplyNationalSquad"/>): im Amt → Manager aus Satz 5 +0xEB mit der Taktik des
     /// Landes (wie <see cref="NationalModule.AppointNationalCoach"/>, aber ohne Etatbuchung – das Nationalkonto kommt aus Satz 5 +0x18F); nicht im
     /// Amt → kein Bundestrainer, die Taktik bleibt beim Land.
@@ -164,6 +152,73 @@ public sealed partial class GameState
             National.TakeNationalTacticsFromCoach();
             National.NationalCoach = null;
         }
+    }
+
+    /// <summary>
+    /// Nach den Menüs des wieder geöffneten Markierungstags: [ORIGINAL] Datei 0x55332–0x553A0 ruft das Menü 0x55350 für jeden Manager
+    /// ab dem gesicherten am Zug, danach zählt Datei 0x553A2 den Index weiter und geht über die Ernennung (Datei 0x55374–0x554CA, nur
+    /// ohne Bundestrainer) zu den Würfen Deutschlands 0x554D9–0x5556D (ohne Bundestrainer, <see cref="NationalModule.RerollNationalRatings"/>), erst
+    /// dann in die WM-Schleife 0x55570 mit deren Spielen. Derselbe Weg wie vor dem Sichern: Das Laden eines Stands vom Markierungstag
+    /// würfelt also vor den WM-Spielen des ersten „Tag weiter“ erneut (Mitschnitt FILE84 Tag 1, Referenz-Repo
+    /// <c>original/spielstaende/verlauf/file84/mitschnitt/tag01/zuege-original.tsv.gz</c>: Nr 750 Faktor des Menüs von Manager 1,
+    /// Nr 751–756 an 0x554FD/0x5552A/0x55557, ab Nr 757 die WM-Spiele). Im Remake ist der Tag nach dem Laden
+    /// <see cref="SeasonCalendar.ClubSeasonEnd"/> + 1 mit <see cref="LoadCounterOffset"/> &gt; 0; der Hauptweg ohne Laden ernennt und
+    /// würfelt schon an <see cref="SeasonCalendar.ClubSeasonEnd"/> (<c>OnDayManager</c>).
+    /// </summary>
+    private void OnReopenedMarkerDayManager(int day)
+    {
+        if (LoadCounterOffset > 0 && National.IsWorldCupEntryDay(day))
+            National.OnNationalMarkerDay();
+    }
+
+    /// <summary>[ORIGINAL] Konto des Nationalteams: Satz 5 +0x18F (DGROUP 0xA055), Drittel-DM; Buchungsliste beginnt mit dem Stand.</summary>
+    private void ApplyNationalAccount(byte[] records)
+    {
+        var account = BinaryPrimitives.ReadInt32LittleEndian(records.AsSpan(5 * OriginalSaveGame.ManagerRecordLength + 0x18F)) / 3L;
+        National.NationalBookings.Clear();
+        National.NationalAccount = 0;
+        if (account != 0)
+            National.BookNational(NationalBookingKind.Carryover, account);
+    }
+
+    /// <summary>[ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    private void ApplyWorldCupOptionSaved(OriginalSaveGame save) => WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
+
+    /// <summary>[ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (<see cref="FriendlyRow"/>).</summary>
+    private void ApplyFriendlyRow(OriginalSaveGame save, int[] clubOf)
+    {
+        var row = save.Block("5C4B");
+        var slots = OriginalImport.CupSlots(save, 3);
+        FriendlyRow = save.Block("07A9")[5] == 0 && (row[0x60] | row[0x61]) != 0
+            ? new FriendlyMatch(slots[0] < clubOf.Length ? clubOf[slots[0]] : 0, slots[1] < clubOf.Length ? clubOf[slots[1]] : 0,
+                row[0x60], row[0x61], 0)
+            : null;
+    }
+
+    /// <summary>
+    /// Platzierungen der bisherigen Weltmeisterschaften (WM-Statistik) aus den Ländersätzen 52–63.
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] Je Land Bytefolge ab DGROUP 0x828B + 0x50 · Satz (Satz +0x34 im Block 0x8257, dieselben Bytes wie die
+    ///   Platzfelder der Vereine), Byte k = Platz in WM k, 0 beendet die Folge (Datei 0x3B22F–0x3B245); Plätze 1–8 aus den
+    ///   Platzierungsspielen, sonst 11 (Datei 0x311CF–0x31351).</item>
+    /// <item>[ORIGINAL] FILE85: eine WM – RUSSLAND 1, SCHWEDEN 2, KANADA 3, DEUTSCHLAND 4, FINNLAND 5, SCHWEIZ 6, TSCHECHEI 7,
+    ///   NORWEGEN 8, übrige 11 (Original `pixel_wm_statistik`: 8 P. … 1 P.).</item>
+    /// <item>[APPROX] Die Reihenfolge der Länder mit Platz 11 führt das Original nicht; das Remake ordnet sie nach Satzplatz (sie
+    ///   zählen nirgends).</item>
+    /// </list>
+    /// </summary>
+    private void ApplyWorldCupRankings(OriginalSaveGame save, int[] clubOf)
+    {
+        var table = save.Block("8257");
+        var nations = Enumerable.Range(NationalTeams.First, WorldCup.Teams)
+            .Where(slot => slot < clubOf.Length && clubOf[slot] < Clubs.Count).ToList();
+        if (nations.Count != WorldCup.Teams)
+            return;
+        byte Place(int slot, int k) => table[OriginalImport.TableField(OriginalImport.WorldCupPlacesField, slot) + k];
+        var count = nations.Max(slot => Enumerable.Range(0, NationalModule.MaxWorldCupRankings).TakeWhile(k => Place(slot, k) != 0).Count());
+        National._worldCupRankings.Clear();
+        for (var k = 0; k < count; k++)
+            National._worldCupRankings.Add([.. nations.OrderBy(slot => Place(slot, k) == 0 ? int.MaxValue : Place(slot, k)).Select(slot => clubOf[slot])]);
     }
 }
 

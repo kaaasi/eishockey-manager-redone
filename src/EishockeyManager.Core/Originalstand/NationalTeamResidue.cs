@@ -63,4 +63,56 @@ public sealed partial class GameState
         for (var i = 0; i < coach.Friendlies.Count && i < _friendlyResidue.Length; i++)
             _friendlyResidue[i] = coach.Friendlies[i];
     }
+
+    // Zeile 3 der Tagesergebnisse DGROUP 0x5C4B (= 0x5CAB): Tore der WM-Endrunde und des letzten Freundschaftsspiels.
+    // [ORIGINAL] Das Freundschaftsspiel 0x30365 setzt Platz 0/1 auf 0, spielt (0x36B5D) und lässt das Ergebnis dort stehen
+    //   (Datei 0x30377–0x303CB; FILE19: Deutschland – Schweden 2:1).
+    // [ORIGINAL] 0x30427 leert die Zeile (Datei 0x3043E–0x30456): Anmeldung der WM 0x30E7B(0) und des Europapokals 0x3139F(0)
+    //   zum Saisonbeginn, Beginn der Play-offs 0x31934(0) (Datei 0x31A03). Jeder Gruppentermin der WM leert die Plätze 0–11
+    //   (Datei 0x30F32, 0x309AD/0x309BA), der fünfte die ganze Zeile (Datei 0x30FD4).
+    // [ORIGINAL] Die K.-o.-Termine der WM lassen ihre Ergebnisse stehen (WorldCup.ExportOriginal).
+    // Hier steht das Freundschaftsspiel, solange es niemand überschrieben hat.
+
+    private FriendlyMatch? _friendlyRow;
+
+    /// <summary>Letztes Freundschaftsspiel, dessen Tore noch auf Platz 0/1 der Zeile stehen (null = überschrieben oder geleert).</summary>
+    internal FriendlyMatch? FriendlyRow
+    {
+        get => _friendlyRow;
+        set => _friendlyRow = value;
+    }
+
+    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe Klasse).</summary>
+    internal void ClearFriendlyRow() => _friendlyRow = null;
+
+    /// <summary>Verein je Satznummer vor dem Saisonwechsel; null ohne Import (dann gibt es keine Füllbytes).</summary>
+    internal int[]? RecordFillClubs()
+    {
+        if (_recordOpponentFill is null)
+            return null;
+        var clubs = new int[Clubs.Count];
+        var slotOf = OriginalExport.Slots(this);
+        for (var club = 0; club < slotOf.Length; club++)
+            clubs[slotOf[club]] = club;
+        return clubs;
+    }
+
+    /// <summary>
+    /// Füllbytes der Rekordgegner auf die Sätze der neuen Saison umschreiben: Der Satztausch 0x36169 führt die Zeile des Vereins und
+    /// darin jede Satznummer mit (TAG06 → TAG07: Zeile 53 mit Füllwert 4 steht danach auf Zeile 55 mit 7).
+    /// </summary>
+    internal void MoveRecordFill(int[]? clubsBefore)
+    {
+        if (_recordOpponentFill is not { } fill || clubsBefore is null)
+            return;
+        var slotOf = OriginalExport.Slots(this);
+        var before = fill.ToArray();
+        for (var i = 0; i < before.Length; i++)
+        {
+            var (row, kind) = (i / TeamRecords.Kinds, i % TeamRecords.Kinds);
+            var target = slotOf[clubsBefore[row]] * TeamRecords.Kinds + kind;
+            if (target < fill.Length)
+                fill[target] = before[i] < clubsBefore.Length ? (byte)slotOf[clubsBefore[before[i]]] : before[i];
+        }
+    }
 }

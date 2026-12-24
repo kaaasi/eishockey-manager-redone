@@ -6,67 +6,6 @@ namespace EishockeyManager.Core;
 /// <summary>Import eines Original-Spielstands: Managersatz und Kaderplätze.</summary>
 public sealed partial class GameState
 {
-    /// <summary>Konto, Eintritt, Stadion, Bankdarlehen, Liga-Stufe, Werbebewertung, Talentpreis, Zinsdrittel, Jugend (Feldkarte
-    /// „Manager, ManagerFinance“, „Stadion …“).</summary>
-    private void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
-    {
-        var manager = Managers[m];
-        manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
-        var finance = Finance(manager);
-        finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
-        Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs
-        Seasons.KeepSeasonEndFlags(m, record[0xF3]); // GameState.SeasonEnd.cs
-        finance.CostLeague = (League)Math.Clamp((int)record[0xEB], 0, 2);
-        var stadium = finance.Stadium;
-        stadium.TicketPrice = record[0xE4];
-        const int s = 0x116; // Stadion: Stufe/Ziel je Bereich, Wochen, Plätze
-        for (var i = 0; i < Stadium.FeatureCount; i++)
-            stadium.SetLevel((StadiumFeature)i, record[s + 2 * i]);
-        stadium.Seats = BinaryPrimitives.ReadInt16LittleEndian(record[0x133..]); // Stadion +0x1D
-        stadium.SeatsTarget = BinaryPrimitives.ReadInt16LittleEndian(record[0x135..]); // +0x1F
-        stadium.Standing = BinaryPrimitives.ReadInt16LittleEndian(record[0x137..]); // +0x21
-        stadium.StandingTarget = BinaryPrimitives.ReadInt16LittleEndian(record[0x139..]); // +0x23
-        // [ORIGINAL] Laufende Ausbauten: Ziel +0x117 + 2 · Bereich (FILE43: Sitzkomfort 0 → 1, FILE44A: Gastronomie 2 → 3),
-        // Restwochen +0x128 + Projekt 0–10 (FILE43: 8, FILE44A: 1); Projekt im Bau, wenn das Ziel ≠ 0 ist (Datei 0x3DF1F–0x3DF81).
-        for (var p = 0; p < Stadium.ProjectCount; p++)
-            stadium.ImportConstruction(p, p < Stadium.FeatureCount ? record[0x117 + 2 * p] : 0, record[0x128 + p]);
-        // Bank und Managerdarlehen: ApplyLoans (OriginalImport.Finance.cs).
-        finance.SponsorRating = BinaryPrimitives.ReadInt16LittleEndian(record[0x173..]);
-        // [ORIGINAL] Zuschauerstatistik (Fortschreibung Datei 0x54664–0x54760, Felder als DGROUP bei Manager 0): Heimspiele
-        // 0x9748 (+0xED), Kurve 0x9759 + n (+0xFE, Zuschauer / 1000, 22 Plätze), Summe 0x97DE (+0x183), Rekord 0x97E2 (+0x187) mit
-        // Gegner 0x976F (+0x114), Minuskulisse 0x97E6 (+0x18B) mit Gegner 0x9770 (+0x115); Gegner als Satzplatz (Regel 1), beim
-        // Spielstart 0 (Satz 0, FILE01) und bleiben über den Saisonwechsel stehen (FILE46) – „noch keiner“ (−1) nur vor dem ersten
-        // Heimspiel der ersten Saison.
-        var homeGames = Math.Min((int)record[0xED], 22);
-        var neverPlayedAtHome = homeGames == 0 && OriginalImport.Season(save) == FirstSeason;
-        // [ORIGINAL] Hinter den Heimspielen der Saison stehen die Werte der Vorsaison (0x55A86 setzt nur den Zähler zurück; FILE46:
-        // 0 Heimspiele, Verlauf 7, 6, 5, 7, …); übernommen bis zum letzten Wert ≠ 0.
-        var curve = new List<int>();
-        for (var i = 0; i < 22; i++)
-            curve.Add(record[0xFE + i]);
-        while (curve.Count > homeGames && curve[^1] == 0)
-            curve.RemoveAt(curve.Count - 1);
-        int recordOpponent = record[0x114], minimumOpponent = record[0x115];
-        finance.HomeStatistics.Import(homeGames, curve,
-            BinaryPrimitives.ReadInt32LittleEndian(record[0x183..]), BinaryPrimitives.ReadInt32LittleEndian(record[0x187..]),
-            !neverPlayedAtHome && recordOpponent < clubOf.Length ? clubOf[recordOpponent] : -1,
-            BinaryPrimitives.ReadInt32LittleEndian(record[0x18B..]),
-            !neverPlayedAtHome && minimumOpponent < clubOf.Length ? clubOf[minimumOpponent] : -1);
-        finance.TalentPrice = BinaryPrimitives.ReadInt32LittleEndian(save.Block("020D").AsSpan(4 * m)) / 3;
-        finance.InterestAccrualThirds = BinaryPrimitives.ReadInt32LittleEndian(save.Block("02A0").AsSpan(4 * m)); // Drittel bleiben
-
-        // Jugend DGROUP 0xA075 + 0x15 · m: Stärke +0..2, Platz +3..5 und Liga +6..8 (0-basiert), Förderung +9 (3 × Drittel-DM).
-        var youth = save.Block("A075").AsSpan(0x15 * m, 0x15);
-        foreach (var team in finance.Youth)
-        {
-            var k = (int)team.Kind;
-            team.Strength = youth[k];
-            team.Rank = youth[3 + k] + 1;
-            team.League = youth[6 + k] + 1;
-            team.Funding = BinaryPrimitives.ReadInt32LittleEndian(youth[(9 + 4 * k)..]) / 3;
-        }
-    }
-
     /// <summary>
     /// Kader eines Managervereins aus den Kaderplätzen 5DC3 (Satz m) und dem Pool far:8253 (Feldkarte „Spieler“). Spieler mit
     /// gleichem Namen und gleicher Rolle behalten ihr Objekt (und ihre ID), damit Verweise des Nachspielens gültig bleiben.
@@ -305,9 +244,155 @@ public sealed partial class GameState
         p.Caps = entry[0x19];
     }
 
-    private static string CName(ReadOnlySpan<byte> raw)
+    /// <summary>
+    /// Spieler eines Poolplatzes, der in keinem übernommenen Managerkader steht: der gleichnamige des Nachspielens
+    /// (<paramref name="reused"/>, behält Objekt und ID) oder ein neuer, mit den Werten des Poolsatzes und ohne Vertrag.
+    /// </summary>
+    private Player ApplyPoolPlayer(Player? reused, string name, PlayerRole role, ReadOnlySpan<byte> e)
     {
-        var end = raw.IndexOf((byte)0);
-        return GameText.Decode(end < 0 ? raw : raw[..end]).TrimEnd();
+        var player = reused;
+        if (player is null)
+        {
+            player = new Player { Name = name, Role = role };
+            Squads.AssignPlayerId(player);
+        }
+        player.Age = e[0x14];
+        player.Talent = e[0x12];
+        player.Condition = e[0x15];
+        player.Technique = e[0x16];
+        player.Form = e[0x17];
+        player.ContractYears = 0;
+        player.MonthlySalary = 0;
+        ApplyPoolStatistics(player, e);
+        return player;
+    }
+
+    /// <summary>Felder, die der Poolsatz auch zu einem Spieler im Managerkader führt.</summary>
+    private static void ApplyPoolPlace(Player player, ReadOnlySpan<byte> e)
+    {
+        ApplyPoolIdentity(player, e);
+        player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
+    }
+
+    /// <summary>
+    /// Poolspieler auf einem Marktplatz (Satz 4): Kaderplatz <paramref name="s"/> mit Gehalt +0x28 (A607), Statistik aus dem Poolsatz
+    /// <paramref name="e"/>, kein Vertrag.
+    /// </summary>
+    private void ApplyMarketSlot(Player p, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    {
+        ApplySlot(p, s, e, clubOf, club: null);
+        // [ORIGINAL] Rangliste und Gutschrift nach dem Spieltag führen den Poolsatz (+0x1B/+0x1C/+0x1F, Datei 0x25E30,
+        // 0x5028); die Zähler des Marktplatzes bleiben nach dem Saisonwechsel auf der Vorsaison stehen (FILE85 JOORIS +0x03 = 19,
+        // Pool 0, Statistik im Original leer). [APPROX] Das Remake führt einen Wertesatz: die Statistik des Poolsatzes; die
+        // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
+        ApplyPoolStatistics(p, e);
+        KeepMarketClubCounters(p, s);
+        p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
+        p.PurchasePrice = 0;
+        p.InsurancePremium = 0;
+        p.InsuranceLocked = false;
+    }
+
+    /// <summary>
+    /// Jeder Name nur einmal: Poolnamen aus den Computerkadern nehmen, Ersatz aus den übrigen Poolspielern des Nachspielens
+    /// (<paramref name="spare"/>) oder ein neuer Spieler (Regel bei <see cref="ApplyPoolAndMarket"/>).
+    /// </summary>
+    private void ReplacePoolNamesInSquads(List<PoolSlot> slots, Dictionary<int, Player> players, List<Player> spare)
+    {
+        var names = slots.Select(s => s.Player.Name)
+            .Concat(Managers.SelectMany(m => Clubs[m.ClubIndex].Players).Select(p => p.Name)).ToHashSet(StringComparer.Ordinal);
+        // Vergebene Plätze ohne Managerkader (verlorene Spieler) zählen mit: ihr Name gehört dem Platz.
+        var managerPlayers = Managers.SelectMany(m => Clubs[m.ClubIndex].Players).ToHashSet(ReferenceEqualityComparer.Instance);
+        var poolNames = slots.Where(s => s.Owner != PoolOwner.Taken || !managerPlayers.Contains(s.Player))
+            .Select(s => s.Player.Name).ToHashSet(StringComparer.Ordinal);
+        var used = players.Values.ToHashSet(ReferenceEqualityComparer.Instance);
+        var replacements = spare.Where(p => !used.Contains(p) && !names.Contains(p.Name)).ToList();
+        var inUse = Clubs.SelectMany(c => c.Players).Concat(Transfers.RetiredPlayers).Select(p => p.Name).Concat(names)
+            .ToHashSet(StringComparer.Ordinal);
+        var freeNames = new Queue<string>(Transfers.TransferMarket.DatabaseNames.Select(n => n.Name).Distinct()
+            .Where(n => !inUse.Contains(n) && replacements.All(r => r.Name != n)));
+        foreach (var club in Clubs.Where(c => !Seasons.IsClubManaged(c.Index)))
+        {
+            var removed = club.Players.Where(p => poolNames.Contains(p.Name)).ToList();
+            foreach (var p in removed)
+            {
+                club.RemovePlayer(p);
+                National.NationalCoach?.Remove(p);
+                var stand = replacements.FirstOrDefault(r => r.Role == p.Role);
+                if (stand is not null)
+                    replacements.Remove(stand);
+                else
+                {
+                    // Kein Poolspieler dieser Art übrig: neuer Spieler mit den Werten des alten und einem freien Datenbanknamen.
+                    stand = new Player
+                    {
+                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {Squads.NextPlayerId}",
+                        Role = p.Role, Age = p.Age, Talent = p.Talent, Condition = p.Condition, Technique = p.Technique, Form = p.Form,
+                        Strain = p.Strain,
+                    };
+                    Squads.AssignPlayerId(stand);
+                }
+                stand.UnsolicitedOffer = null;
+                PlayerFactory.Join(club, stand, Math.Max(1, p.ContractYears), loan: false, managerSquad: false);
+            }
+            if (removed.Count > 0)
+                club.Lineup.FillGaps(club.Players);
+        }
+    }
+
+    /// <summary>
+    /// Vereinswerte eines Marktplatzes (+0x1C/+0x1E/+0x20 Spiele, +0x22/+0x24/+0x26 Tore, Wort) bei Saisonwerten aus dem Poolsatz:
+    /// Übertrag = Vereinswert − Saisonwert, damit Anzeige und Export den Vereinswert des Marktplatzes behalten.
+    /// </summary>
+    private static void KeepMarketClubCounters(Player p, ReadOnlySpan<byte> slot)
+    {
+        p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - (p.Games - p.CupGames - p.EuropeGames);
+        p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - p.CupGames;
+        p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - p.EuropeGames;
+        if (p.Role == PlayerRole.Goalkeeper)
+            return;
+        p.ClubGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - (p.Goals - p.CupGoals - p.EuropeGoals);
+        p.ClubCupGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - p.CupGoals;
+        p.ClubEuropeGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - p.EuropeGoals;
+    }
+
+    /// <summary>
+    /// Statistikwerte eines Poolplatzes ohne Kaderplatz eines Managers (frei, Markt,
+    /// verloren). [ORIGINAL] Pool +0x1B Tore bzw. Gegentore (Byte), +0x1C Spiele (Byte), +0x1F Vorlagen bzw. Torhüterminuten (Wort);
+    /// Schreiber 0x5028/0x4DB6 nach dem Spieltag (docs/spielberechnung.md §5), Leser Ranglisten und Einzelprämien 0x25E30. FILE84
+    /// Pool 12 DIETZSCH: 103 Gegentore, 42 Spiele, 2640 Minuten. Ein Marktplatz übernimmt danach die Werte seines Kaderplatzes
+    /// (<c>ApplySlot</c>). Strafen und Zähler je Wettbewerb führt der Pool nicht (0).
+    /// </summary>
+    private static void ApplyPoolStatistics(Player player, ReadOnlySpan<byte> e)
+    {
+        player.Games = e[0x1C];
+        player.Penalties2 = player.Penalties5 = 0;
+        player.ResetCompetitionCounters();
+        var word = BinaryPrimitives.ReadUInt16LittleEndian(e[0x1F..]);
+        if (player.Role == PlayerRole.Goalkeeper)
+        {
+            player.Goals = player.Assists = 0;
+            player.GoalsAgainst = e[0x1B];
+            player.GoalieMinutes = word;
+        }
+        else
+        {
+            player.Goals = e[0x1B];
+            player.Assists = word;
+            player.GoalsAgainst = player.GoalieMinutes = 0;
+        }
+    }
+
+    /// <summary>
+    /// Kaderplatz eines Nominierten. A412: [ORIGINAL] Satz 5 ist ein eigener Kaderplatz (Werte, Belastung, Zähler, Verletzung); der
+    /// Spieler im Verein bzw. Pool behält seine Werte.
+    /// </summary>
+    private Player CreateNationalSlot(Player player, ReadOnlySpan<byte> s, ReadOnlySpan<byte> e, int[] clubOf)
+    {
+        var slot = player.CopyForNationalSlot();
+        ApplySlot(slot, s, e, clubOf, club: null);
+        slot.PoolForm = null;
+        Squads.AssignPlayerId(slot);
+        return slot;
     }
 }

@@ -42,26 +42,6 @@ public sealed partial class GameState
         Managers[m].AutoLineupEnabled = club.AutoLineupEnabled; // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
     }
 
-    /// <summary>
-    /// (FILE72 München 69 69 55 / 70 70 48 statt 68 69 55 / 70 69 48): Nach dem Laden eines Stands mit
-    /// 0x375 ≠ 0x376 an einem Tag mit Ereignis folgt auf die Neuaufstellung 0x426BC (nur mit „automatisch aufstellen“) im selben
-    /// Schleifendurchlauf <c>0x952C(m, 0)</c> (Datei 0x54DAA): die Vereinsfelder stehen danach auf den Werten der neuen
-    /// Aufstellung (<see cref="SeasonModule.WriteLineupTeamValues"/>). [APPROX] Nur für den Manager am Zug mit 0x375 ≠ 0x376 (dessen Neuaufstellung
-    /// läuft beim Beginn des Zugs; die der übrigen Sätze bildet der Import nicht nach, FILE06 <c>OriginalExportRoundTripTests</c>);
-    /// übrige Sätze behalten die gesicherten Felder, auch wenn die Wanderung 0x9D1B sie seit dem letzten Ereignistag bewegt hat.
-    /// </summary>
-    private void ApplyLoadLineupValues(OriginalSaveGame save)
-    {
-        if (National.WorldOnly || !IsListChangeDay(CurrentDay))
-            return;
-        for (var m = 0; m < Managers.Count; m++)
-        {
-            if (m != CurrentManager || save.Block("0375")[2 * m] == save.Block("0375")[2 * m + 1])
-                continue;
-            Seasons.WriteLineupTeamValues(Clubs[Managers[m].ClubIndex]);
-        }
-    }
-
     /// <summary>Modi, Werte und Minuten des Satzes <paramref name="m"/> (0–3 Manager, 5 Bundestrainer).</summary>
     private static void ApplyTacticValues(OriginalSaveGame save, Tactics tactics, int m)
     {
@@ -91,5 +71,13 @@ public sealed partial class GameState
             for (var line = 0; line < Lineup.Blocks; line++)
                 tactics.SetMinutes(line, part == 1, minutes[4 * part + line]);
         tactics.KeepSavedMinuteQuota(save.Block("CC73").AsSpan(8 * m, 8));
+    }
+
+    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    private void ApplyTacticsBlocks(OriginalSaveGame save)
+    {
+        var blocks = save.Block("CAE3");
+        for (var turn = 0; turn < blocks.Length; turn++)
+            SetTacticsBlockOfTurn(turn, blocks[turn]);
     }
 }
