@@ -125,7 +125,7 @@ public static partial class SaveGame
         /// <summary>Probe für <see cref="CoverageProbe"/>: liest die Felder eines einzelnen Objekts.</summary>
         public void ReadProbe(object target, Type type) => Body(target, type, root, TypeName(type));
 
-        private static T Shell<T>() => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+        private static T Shell<T>() => (T)SaveGame.Shell(typeof(T));
 
         private JsonElement Property(JsonElement element, string name) =>
             element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
@@ -156,7 +156,7 @@ public static partial class SaveGame
                 if (!expected.TryGetValue(property.Name, out var field))
                     throw Error($"Unbekanntes Feld {property.Name} in {TypeName(type)}.");
                 _path.Push(property.Name);
-                field.SetValue(target, ReadValue(property.Value, field.FieldType, Nullability(field)));
+                field.SetValue(GameModule.Holder(target, field), ReadValue(property.Value, field.FieldType, Nullability(field)));
                 _path.Pop();
                 count++;
             }

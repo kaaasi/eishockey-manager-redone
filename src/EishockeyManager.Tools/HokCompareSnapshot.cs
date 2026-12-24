@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Globalization;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using EishockeyManager.Core;
 
@@ -13,7 +12,7 @@ public sealed record HokCompareEntry(string Path, string Field, string Value, st
 
 /// <summary>
 /// Abdruck eines Spielstands für den Abgleich: alle Instanzfelder wie im eigenen Spielstandformat
-/// (<see cref="SaveGame"/>: Feldnamen ohne Backing-Field-Hülle, Typnamen ohne Namensraum), rekursiv als flache Liste.
+/// (<see cref="SaveGame"/>: gleiche Feldliste, Feld- und Typnamen), rekursiv als flache Liste.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -28,8 +27,6 @@ public sealed record HokCompareEntry(string Path, string Field, string Value, st
 /// </remarks>
 public static class HokCompareSnapshot
 {
-    private static readonly Assembly[] StateAssemblies = [typeof(GameState).Assembly, typeof(EishockeyManager.Formats.ClubDatabase).Assembly];
-
     /// <summary>Felder, über die ein Spieler vollständig abgedruckt wird (sonst nur als Verweis).</summary>
     private static readonly HashSet<string> OwningPlayerFields = new(StringComparer.Ordinal)
     {
@@ -42,37 +39,6 @@ public static class HokCompareSnapshot
         var walker = new Walker(game);
         walker.Object(game, typeof(GameState), "", "GameState");
         return walker.Entries;
-    }
-
-    /// <summary>Typname wie <c>SaveGame.TypeName</c> (ohne Namensraum, Generika in spitzen Klammern).</summary>
-    public static string TypeName(Type type)
-    {
-        if (type.IsArray)
-            return TypeName(type.GetElementType()!) + "[" + new string(',', type.GetArrayRank() - 1) + "]";
-        if (type.IsGenericType)
-        {
-            var name = type.Name[..type.Name.IndexOf('`')];
-            return $"{name}<{string.Join(",", type.GetGenericArguments().Select(TypeName))}>";
-        }
-        var full = type.FullName ?? type.Name;
-        var ns = type.Namespace is { Length: > 0 } n ? n + "." : "";
-        return full.StartsWith(ns, StringComparison.Ordinal) ? full[ns.Length..] : full;
-    }
-
-    private static readonly Regex BackingField = new("^<(?<name>[^>]+)>k__BackingField$", RegexOptions.CultureInvariant);
-
-    /// <summary>Instanzfelder wie <c>SaveGame.Fields</c>: eigene und geerbte (aus Core/Formats), nach Feldname sortiert.</summary>
-    public static IReadOnlyList<(FieldInfo Field, string Name)> Fields(Type type)
-    {
-        var fields = new List<(FieldInfo, string)>();
-        for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType)
-             && (StateAssemblies.Contains(t.Assembly) || t.IsValueType); t = t.BaseType)
-            foreach (var f in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-            {
-                var name = BackingField.Match(f.Name) is { Success: true } m ? m.Groups["name"].Value : f.Name;
-                fields.Add((f, f.DeclaringType == type || type.IsValueType ? name : $"{TypeName(f.DeclaringType!)}.{name}"));
-            }
-        return fields.OrderBy(f => f.Item2, StringComparer.Ordinal).ToList();
     }
 
     private sealed class Walker(GameState game)
@@ -97,17 +63,18 @@ public static class HokCompareSnapshot
             }
             try
             {
-                var typeName = TypeName(type);
-                var fields = Fields(type);
-                if (fields.Count == 0)
+                var typeName = SaveGame.TypeName(type);
+                var fields = SaveGame.Fields(type);
+                if (fields.Length == 0)
                 {
                     Add(path, owner, Scalar(value));
                     return;
                 }
                 // ValueTuple und andere Hilfsstrukturen: Klasse vom Feld, über das sie erreicht wurden (Feldkarte ohne Tupelfelder).
                 var helper = type.IsValueType && type.IsGenericType;
-                foreach (var (field, name) in fields)
+                foreach (var field in fields)
                 {
+                    var name = SaveGame.FieldName(field);
                     var key = helper ? owner : $"{typeName}.{name}";
                     var rule = HokCompareClasses.Of(key);
                     if (rule.Class == HokCompareClass.NotInHok)
@@ -117,7 +84,7 @@ public static class HokCompareSnapshot
                         _container = key;
                     try
                     {
-                        Value(field.GetValue(value), field.FieldType, Join(path, name), key);
+                        Value(SaveGame.GetValue(value, field), field.FieldType, Join(path, name), key);
                     }
                     finally
                     {

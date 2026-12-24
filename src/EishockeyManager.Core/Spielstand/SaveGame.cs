@@ -29,7 +29,7 @@ public sealed record FieldProbe(IReadOnlyList<string> WrittenFields, string? Rea
 /// <summary>
 /// Eigenes Spielstandformat (Beschreibung in <c>docs/formate/spielstand.md</c>).
 /// <para>
-/// Gesichert wird der <b>gesamte</b> Zustand: jedes Instanzfeld von <see cref="GameState"/> und aller daran hängenden
+/// Gesichert wird der <b>gesamte</b> Zustand: jedes Instanzfeld von <see cref="GameState"/>, seiner Module und aller daran hängenden
 /// Zustandsklassen aus Core und Formats. Spieler werden über ihre ID (<see cref="Player.Id"/>), Vereine und Manager
 /// über ihren Index in <see cref="GameState.Clubs"/> bzw. <see cref="GameState.Managers"/> verwiesen; alle übrigen
 /// Objekte über eine Objektnummer in der Datei, damit gemeinsam genutzte Objekte gemeinsam bleiben.
@@ -119,7 +119,9 @@ public static partial class SaveGame
 
     /// <summary>
     /// Alle Instanzfelder eines Zustandstyps (auch geerbte aus Core/Formats), nach Name sortiert.
-    /// Rückfelder automatischer Eigenschaften heißen in der Datei wie die Eigenschaft.
+    /// Rückfelder automatischer Eigenschaften heißen in der Datei wie die Eigenschaft. Statt eines Moduls (<see cref="GameModule"/>)
+    /// stehen dessen Felder da; Namen müssen deshalb über alle Module eindeutig sein. Wert und Ziel eines Feldes: <see cref="GetValue"/>,
+    /// <see cref="GameModule.Holder"/>.
     /// </summary>
     internal static FieldInfo[] Fields(Type type)
     {
@@ -130,7 +132,13 @@ public static partial class SaveGame
             var fields = new List<FieldInfo>();
             for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType)
                  && (IsStateAssembly(t.Assembly) || t.IsValueType); t = t.BaseType)
-                fields.AddRange(t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly));
+                fields.AddRange(DeclaredFields(t));
+            foreach (var module in fields.Where(f => typeof(GameModule).IsAssignableFrom(f.FieldType)).ToArray())
+            {
+                fields.Remove(module);
+                for (var t = module.FieldType; t != typeof(GameModule); t = t.BaseType!)
+                    fields.AddRange(DeclaredFields(t));
+            }
             foreach (var field in fields)
                 FieldNames[field] = JsonFieldName(field, type);
             var result = fields.OrderBy(f => FieldNames[f], StringComparer.Ordinal).ToArray();
@@ -141,6 +149,12 @@ public static partial class SaveGame
             return result;
         }
     }
+
+    private static FieldInfo[] DeclaredFields(Type type) =>
+        type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+
+    /// <summary>Wert eines Feldes aus <see cref="Fields"/>, auch wenn es in einem Modul von <paramref name="owner"/> liegt.</summary>
+    internal static object? GetValue(object owner, FieldInfo field) => field.GetValue(GameModule.Holder(owner, field));
 
     internal static string FieldName(FieldInfo field)
     {
@@ -153,7 +167,7 @@ public static partial class SaveGame
     private static string JsonFieldName(FieldInfo field, Type owner)
     {
         var name = BackingField.Match(field.Name) is { Success: true } m ? m.Groups["name"].Value : field.Name;
-        return field.DeclaringType == owner || owner.IsValueType ? name : $"{TypeName(field.DeclaringType!)}.{name}";
+        return field.DeclaringType == owner || owner.IsValueType || typeof(GameModule).IsAssignableFrom(field.DeclaringType) ? name : $"{TypeName(field.DeclaringType!)}.{name}";
     }
 
     /// <summary>Lesbarer Typname (ohne Namensraum) für Meldungen und das Feld „$type“.</summary>
@@ -286,11 +300,20 @@ public static partial class SaveGame
         return result;
     }
 
+    /// <summary>Objekt ohne Konstruktorlauf, ein Spielstand mit leeren Modulen.</summary>
+    private static object Shell(Type type)
+    {
+        var shell = RuntimeHelpers.GetUninitializedObject(type);
+        if (shell is GameState game)
+            GameModule.CreateShells(game);
+        return shell;
+    }
+
     private static FieldProbe Probe(Type type)
     {
         using var buffer = new MemoryStream();
         using (var json = new Utf8JsonWriter(buffer))
-            new Writer(null!, json).WriteProbe(RuntimeHelpers.GetUninitializedObject(type), type);
+            new Writer(null!, json).WriteProbe(Shell(type), type);
         using var document = JsonDocument.Parse(buffer.ToArray());
         var written = document.RootElement.EnumerateObject().Select(p => p.Name).ToArray();
         string? error = null;
@@ -298,7 +321,7 @@ public static partial class SaveGame
         {
             // Ohne Nullbarkeitsprüfung: Die Probe ist absichtlich leer, Pflichtverweise prüft der Ladetest (#79).
             new Reader(document.RootElement, checkNullability: false)
-                .ReadProbe(RuntimeHelpers.GetUninitializedObject(type), type);
+                .ReadProbe(Shell(type), type);
         }
         catch (Exception e) when (e is FormatException or JsonException or InvalidOperationException or InvalidCastException
                                        or ArgumentException or KeyNotFoundException or OverflowException)
