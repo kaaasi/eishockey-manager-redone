@@ -28,7 +28,7 @@ public class MarketPoolTests
     {
         var game = TestGames.Create(5);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var before = game.Clubs.Where(c => c.Index != manager.ClubIndex).ToDictionary(c => c, c => c.Players.ToArray());
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
@@ -382,7 +382,7 @@ public class MarketPoolTests
     {
         var game = TestGames.Create(8);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.FromPool);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
         var bought = game.Transfers.TransferMarket.Pool.Single(s => s.Player == listing.Player);
@@ -528,7 +528,7 @@ public class MarketPoolTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000;
+                    manager.SetMoney(2_000_000);
                 Assert.Equal(199, market.Pool.Count);
                 Assert.True(market.Listings.Count(l => l.FromPool) <= TransferPoolRules.MarketSlots);
                 Assert.All(market.Listings.Where(l => l.FromPool),

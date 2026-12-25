@@ -16,7 +16,7 @@ internal static class AufstellungScenarios
         d.StartNewGame();
         d.OpenTile("Aufstellung");
         var club = d.Game.Clubs[d.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         var rows = TeamUi.Rows(club).ToList();
         foreach (var p in rows.Where(p => club.IsDressed(p) && !club.Lineup.Contains(p)).Take(3).ToList())
             d.RightClick(150, LineupScreen.FirstRowY + rows.IndexOf(p) * LineupScreen.RowPitch + 2);

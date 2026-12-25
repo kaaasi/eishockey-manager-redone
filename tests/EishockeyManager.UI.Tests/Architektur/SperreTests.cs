@@ -34,8 +34,10 @@ public sealed class SperreTests(ITestOutputHelper output)
     /// </summary>
     private static readonly HashSet<string> AllowedRequired =
     [
-        "Manager.ClubIndex", "TransferListing.Price", "PoolSlot.Player", "PoolSlot.Club", "TalentSearch.TicksLeft",
+        "TransferListing.Price", "PoolSlot.Player", "PoolSlot.Club", "TalentSearch.TicksLeft",
     ];
+
+    private static readonly Lazy<StateWrites> Flow = new(() => new(typeof(GameState).Assembly, CoreState.Types));
 
     private const BindingFlags PublicDeclared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
 
@@ -73,12 +75,11 @@ public sealed class SperreTests(ITestOutputHelper output)
     public void AenderndeMethodenDesKerns_NichtOeffentlich()
     {
         var core = typeof(GameState).Assembly;
-        var writes = new StateWrites(core, CoreState.Types);
         var open = core.GetExportedTypes()
             .Where(t => !IsSetup(t) && !IsWriteAccess(t))
             .SelectMany(t => t.GetMethods(PublicDeclared))
-            .Where(m => !m.Name.StartsWith("set_", StringComparison.Ordinal) && writes.Writes(m))
-            .ToLookup(m => $"{m.DeclaringType!.Name}.{m.Name}", writes.Cause);
+            .Where(m => !m.Name.StartsWith("set_", StringComparison.Ordinal) && Flow.Value.Writes(m))
+            .ToLookup(m => $"{m.DeclaringType!.Name}.{m.Name}", Flow.Value.Cause);
         var unexpected = open.Where(m => !AllowedWrites.ContainsKey(m.Key)).Select(m => $"{m.Key} ({m.First()})").Order(StringComparer.Ordinal).ToList();
         Assert.True(unexpected.Count == 0, string.Join("\n", unexpected));
         Assert.Equal(AllowedWrites.Keys.Order(StringComparer.Ordinal), open.Select(m => m.Key).Order(StringComparer.Ordinal));
@@ -91,8 +92,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void Auswertung_ErkenntSchreibwege()
     {
-        var writes = new StateWrites(typeof(GameState).Assembly, CoreState.Types);
-        bool Of(Type type, string name) => type.GetMethods(PublicDeclared | BindingFlags.NonPublic).Where(m => m.Name == name).Any(writes.Writes);
+        bool Of(Type type, string name) => type.GetMethods(PublicDeclared | BindingFlags.NonPublic).Where(m => m.Name == name).Any(Flow.Value.Writes);
         Assert.True(Of(typeof(GameState), nameof(GameState.Continue)));
         Assert.True(Of(typeof(GameState), nameof(GameState.OnMainMenu)));
         Assert.True(Of(typeof(GameState), nameof(GameState.Book)));
@@ -112,16 +112,32 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void SammlungenDesKerns_NurLesend()
     {
-        var writes = new StateWrites(typeof(GameState).Assembly, CoreState.Types);
         var open = typeof(GameState).Assembly.GetExportedTypes()
             .Where(t => !IsSetup(t) && !t.IsEnum && !typeof(Delegate).IsAssignableFrom(t))
             .SelectMany(t => t.GetProperties(PublicDeclared).Where(p => p.GetMethod is { IsPublic: true }).Select(p => (Member: (MemberInfo)p, Type: p.PropertyType))
                 .Concat(t.GetFields(PublicDeclared).Select(f => (Member: (MemberInfo)f, Type: f.FieldType)))
-                .Concat(t.GetMethods(PublicDeclared).Where(m => !m.IsSpecialName && writes.ReturnsShared(m)).Select(m => (Member: (MemberInfo)m, Type: m.ReturnType))))
+                .Concat(t.GetMethods(PublicDeclared).Where(m => !m.IsSpecialName && Flow.Value.ReturnsShared(m)).Select(m => (Member: (MemberInfo)m, Type: m.ReturnType))))
             .Where(m => IsMutableCollection(m.Type))
             .Select(m => $"{m.Member.DeclaringType!.Name}.{m.Member.Name}: {m.Type}")
             .Order(StringComparer.Ordinal).ToList();
         Assert.True(open.Count == 0, string.Join("\n", open));
+    }
+
+    /// <summary>
+    /// <see cref="Manager"/> und <see cref="Club"/> ändern sich nur über ihre Methoden: Jeder Setter ist privat oder gilt nur beim Anlegen
+    /// (<c>init</c>), Felder sind privat. Dass nur der Teil des besitzenden Moduls schreibt, prüft <see cref="ModulzugriffeTests"/>.
+    /// </summary>
+    [Fact]
+    public void ManagerUndVerein_SetterPrivat()
+    {
+        const BindingFlags all = PublicDeclared | BindingFlags.NonPublic;
+        Type[] types = [typeof(Manager), typeof(Club)];
+        var open = types.SelectMany(t => t.GetProperties(all))
+            .Where(p => p.SetMethod is { IsPrivate: false } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)))
+            .Select(p => $"{p.DeclaringType!.Name}.{p.Name}")
+            .Concat(types.SelectMany(t => t.GetFields(all)).Where(f => f is { IsPrivate: false, IsLiteral: false, IsInitOnly: false }).Select(f => $"{f.DeclaringType!.Name}.{f.Name}"))
+            .ToList();
+        Assert.True(open.Count == 0, string.Join(", ", open));
     }
 
     private static bool IsMutableCollection(Type type) =>

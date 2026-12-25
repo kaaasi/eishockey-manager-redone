@@ -88,7 +88,7 @@ public sealed class PlayoffSemifinalTests
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                 {
-                    m.Money = Math.Max(m.Money, 10_000_000); // keine Entlassung im Testlauf
+                    m.SetMoney(Math.Max(m.Money, 10_000_000)); // keine Entlassung im Testlauf
                     TestSquadKeeper.KeepPlayable(game, m);
                 }
                 game.Finance(active).Stadium.TicketPrice = 5 + step++ % 7; // aktiver Manager handelt in jedem Schritt

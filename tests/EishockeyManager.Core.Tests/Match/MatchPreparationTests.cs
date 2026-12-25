@@ -274,7 +274,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000; // keine Entlassung im Testlauf
+                    manager.SetMoney(2_000_000); // keine Entlassung im Testlauf
                 game.Continue();
             }
             // Nur die Gegner im letzten Managerspiel stehen auf dem Wert aus 0x939A (höchstens einer je Managerverein).

@@ -90,7 +90,7 @@ public class LifecycleRegressionTests
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         foreach (var manager in game.Managers)
-            manager.Money = 10_000_000;
+            manager.SetMoney(10_000_000);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");

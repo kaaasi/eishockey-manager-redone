@@ -8,7 +8,14 @@ public sealed partial class Club
     /// Ligaspieltag (Wettbewerbscode DGROUP 0xD0C2 = 7); Datei 0x5647A–0x56497 setzt die Werte der Vereine 0–63 nach den
     /// Prämien des Saisonendes auf 0.
     /// </summary>
-    public int LeaguePenaltyMinutes { get; internal set; }
+    public int LeaguePenaltyMinutes { get; private set; }
+
+    internal void SetLeaguePenaltyMinutes(int minutes) => LeaguePenaltyMinutes = minutes;
+
+    internal void AddLeaguePenaltyMinutes(int minutes) => LeaguePenaltyMinutes += minutes;
+
+    private static void SwapLeaguePenaltyMinutes(Club a, Club b) =>
+        (a.LeaguePenaltyMinutes, b.LeaguePenaltyMinutes) = (b.LeaguePenaltyMinutes, a.LeaguePenaltyMinutes);
 }
 
 /// <summary>Zeile der Fair-Play-Tabelle: Platz, Verein, Strafminuten und Ligaspiele.</summary>
@@ -28,15 +35,15 @@ public sealed partial class StatisticsModule
     /// </summary>
     internal static void CountLeaguePenalties(Club home, Club away, MatchReport report)
     {
-        home.LeaguePenaltyMinutes += report.HomePenaltyMinutes;
-        away.LeaguePenaltyMinutes += report.AwayPenaltyMinutes;
+        home.AddLeaguePenaltyMinutes(report.HomePenaltyMinutes);
+        away.AddLeaguePenaltyMinutes(report.AwayPenaltyMinutes);
     }
 
     /// <summary>[ORIGINAL] Neue Saison: Strafminuten aller Vereine auf 0 (Datei 0x5647A, nach den Prämien 0x5645D).</summary>
     internal void ResetLeaguePenalties()
     {
         foreach (var club in _game.Clubs)
-            club.LeaguePenaltyMinutes = 0;
+            club.SetLeaguePenaltyMinutes(0);
     }
 
     /// <summary>

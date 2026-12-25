@@ -66,7 +66,7 @@ public class MainMenuEventTests
         Assert.Equal(full, club.Lineup.Count);
 
         // Ohne die Einstellung bleibt alles, wie es ist.
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.Lineup.Remove(club.Lineup.Players.First());
         game.OnMainMenu(game.ActiveManager, isReturn: true);
         Assert.Equal(full - 1, club.Lineup.Count);

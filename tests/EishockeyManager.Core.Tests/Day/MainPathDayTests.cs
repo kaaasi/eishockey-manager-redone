@@ -26,7 +26,7 @@ public class MainPathDayTests
     private static void TopUp(GameState game)
     {
         foreach (var m in game.Managers)
-            m.Money = Math.Max(m.Money, 100_000_000);
+            m.SetMoney(Math.Max(m.Money, 100_000_000));
     }
 
     /// <summary>Alle Manager bestätigen, bis die Zeitleiste am nächsten Halt steht.</summary>
@@ -419,7 +419,7 @@ public class MainPathDayTests
     public void MainPath_ManagerZeroDismissed_MarketStillDecaysPerTick()
     {
         var game = TwoManagers(3);
-        game.Managers[0].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
         game.StartTurns();
         var checkedSteps = 0;
         for (var guard = 0; game.CurrentDay < 80 && game.Seasons.Phase == SeasonPhase.Running; guard++)

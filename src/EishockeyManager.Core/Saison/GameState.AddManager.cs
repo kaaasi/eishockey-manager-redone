@@ -168,7 +168,7 @@ public sealed partial class SeasonModule
         _game.Squads.PrepareTraining(manager);
         _game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
-        club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+        club.UpdateReferenceRating();
         WriteLineupTeamValues(club);
         return manager;
     }
@@ -191,12 +191,12 @@ public sealed partial class SeasonModule
             return;
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(club);
         var b = MatchEngine.ComputerTeamValue(club);
-        club.TeamValues = MatchEngine.TeamValuesOf(club) with
+        club.SetTeamValues(MatchEngine.TeamValuesOf(club) with
         {
             DefenseCondition = defense.Condition - b, AttackCondition = attack.Condition - b,
             DefenseTechnique = defense.Technique - b, AttackTechnique = attack.Technique - b,
             DefenseForm = defense.Form, AttackForm = attack.Form,
-        };
+        });
     }
 
     /// <summary>

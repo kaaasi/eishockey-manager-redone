@@ -122,7 +122,7 @@ public class StrainFieldTests
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (active)
                     foreach (var p in game.Clubs[manager.ClubIndex].Players.Take(3))

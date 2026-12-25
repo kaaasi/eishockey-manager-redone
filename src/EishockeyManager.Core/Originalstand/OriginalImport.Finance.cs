@@ -190,7 +190,7 @@ public sealed partial class FinanceModule
     internal void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
     {
         var manager = _game.Managers[m];
-        manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
+        manager.SetMoneyThirds(BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..])); // Drittel-DM wie im Original
         var finance = _game.Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
         _game.Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs

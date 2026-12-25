@@ -172,7 +172,7 @@ public sealed class KatalogTransferTests
     public void Verweis_AufManagerMitGleicherVereinsnummer_BleibtErSelbst()
     {
         var game = Game();
-        game.Managers[0].ClubIndex = game.Managers[1].ClubIndex;
+        game.Managers[0].SetClubIndex(game.Managers[1].ClubIndex);
         var (first, second) = (game.Managers[0].Money, game.Managers[1].Money);
         new GameSession(game).Actions.Transfers.AcceptSponsorSubsidy(new SponsorSubsidyOffer(game.Managers[1], 1_000));
         Assert.Equal((first, second + 1_000), (game.Managers[0].Money, game.Managers[1].Money));

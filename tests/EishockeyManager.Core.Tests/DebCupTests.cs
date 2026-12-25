@@ -23,7 +23,7 @@ public class DebCupTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000); // keine Entlassung im Testlauf
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000)); // keine Entlassung im Testlauf
             beforeEachStep?.Invoke(game);
             game.Continue();
         }
@@ -293,7 +293,7 @@ public class DebCupTests
             var price = 4;
             while (game.Seasons.Phase == SeasonPhase.Running)
             {
-                manager.Money = 10_000_000;
+                manager.SetMoney(10_000_000);
                 stadium.TicketPrice = price;
                 // Kapazität am Spieltag: ein Continue() kann nach dem letzten Heimspiel bis zum Saisonende laufen, wo sich das
                 // Stadion ändert (Saat 3: Heimspiel Tag 156, danach Saisonende im selben Aufruf).

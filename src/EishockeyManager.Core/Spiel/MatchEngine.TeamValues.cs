@@ -32,7 +32,18 @@ public sealed partial class Club
     /// <see cref="NewGame.Create"/>); <c>null</c> nur in Spielständen vor Schema 12, in Aufbauten ohne <see cref="NewGame.Create"/>
     /// und beim Managerverein im Modus „nur Weltkugel“ nach dem HOK-Import.
     /// </summary>
-    public ClubTeamValues? TeamValues { get; internal set; }
+    public ClubTeamValues? TeamValues
+    {
+        get => _teamValues;
+        internal init => _teamValues = value;
+    }
+
+    [StateName(nameof(TeamValues))]
+    private ClubTeamValues? _teamValues;
+
+    internal void SetTeamValues(ClubTeamValues? values) => _teamValues = values;
+
+    private static void SwapTeamValues(Club a, Club b) => (a._teamValues, b._teamValues) = (b._teamValues, a._teamValues);
 }
 
 public static partial class MatchEngine
@@ -91,7 +102,7 @@ public static partial class MatchEngine
             var af = Form();
             if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
                 dc = dt = ac = at = 0;
-            club.TeamValues = new ClubTeamValues(dc, ac, dt, at, df, af, dayForm);
+            club.SetTeamValues(new ClubTeamValues(dc, ac, dt, at, df, af, dayForm));
         }
     }
 
@@ -161,7 +172,7 @@ public static partial class MatchEngine
             var df = OriginalMatch.LRnd(random, 45, 55);
             var af = OriginalMatch.LRnd(random, 45, 55);
             club.SetStoredLineEnergy(0, OriginalMatch.LRnd(random, 45, 55)); // Feld 0x1E (siehe oben, Squad.Strength.cs)
-            club.TeamValues = v with { DefenseForm = df, AttackForm = af };
+            club.SetTeamValues(v with { DefenseForm = df, AttackForm = af });
         }
     }
 
@@ -266,6 +277,6 @@ public static partial class MatchEngine
             return;
         var r = OriginalMatch.Rnd(random, 0, 2 * Math.Abs(goalDifference));
         var form = goalDifference > 0 ? values.DayForm + r : values.DayForm - r;
-        club.TeamValues = values with { DayForm = Math.Clamp(form, DayFormMin, DayFormMax) };
+        club.SetTeamValues(values with { DayForm = Math.Clamp(form, DayFormMin, DayFormMax) });
     }
 }

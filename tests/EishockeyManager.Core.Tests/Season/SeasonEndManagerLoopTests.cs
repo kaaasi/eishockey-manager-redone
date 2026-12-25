@@ -22,7 +22,7 @@ public sealed class SeasonEndManagerLoopTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
                 if (active)
                     TestSeason.KeepSquad(game, m, extendExpired: true);
             }

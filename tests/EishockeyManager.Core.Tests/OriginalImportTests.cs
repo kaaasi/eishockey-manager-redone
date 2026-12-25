@@ -184,7 +184,7 @@ public sealed class OriginalImportTests(ITestOutputHelper output)
                 if (active)
                     foreach (var m in game.Managers)
                     {
-                        m.Money = Math.Max(m.Money, 2_000_000);
+                        m.SetMoney(Math.Max(m.Money, 2_000_000));
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                     }
                 game.Continue();

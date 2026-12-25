@@ -79,7 +79,7 @@ public sealed partial class FinanceModule
             FinanceRules.CreditLimit * FinanceRules.ThirdsPerMark - bank.CreditThirds));
         bank.SavingsThirds -= fromSavings;
         bank.CreditThirds += fromCredit;
-        manager.MoneyThirds += fromSavings + fromCredit;
+        manager.AddMoneyThirds(fromSavings + fromCredit);
         return FinanceRules.ToMarks(fromSavings + fromCredit);
     }
 
@@ -97,7 +97,7 @@ public sealed partial class FinanceModule
         var repay = Math.Min(thirds, bank.CreditThirds);
         bank.CreditThirds -= repay;
         bank.SavingsThirds += thirds - repay;
-        manager.MoneyThirds -= thirds;
+        manager.AddMoneyThirds(-thirds);
         return amount;
     }
 
@@ -250,8 +250,8 @@ public sealed partial class FinanceModule
     {
         // [ORIGINAL] Eingabe in DM, Konten und Darlehensfelder in Drittel-DM (Datei 0x59184–0x5932B).
         amount *= FinanceRules.ThirdsPerMark;
-        _game.Managers[payer].MoneyThirds -= amount;
-        _game.Managers[payee].MoneyThirds += amount;
+        _game.Managers[payer].AddMoneyThirds(-amount);
+        _game.Managers[payee].AddMoneyThirds(amount);
         var debt = ManagerLoans.FirstOrDefault(l => l.Lender == payee && l.Borrower == payer);
         if (debt is not null)
         {

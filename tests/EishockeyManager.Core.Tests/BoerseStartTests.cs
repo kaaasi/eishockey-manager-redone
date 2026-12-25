@@ -229,7 +229,7 @@ public class BoerseStartTests
         {
             TestSeason.KeepSquad(game, passive);
             TestSeason.KeepSquad(game, active);
-            active.Money = Math.Max(active.Money, 1_000_000);
+            active.SetMoney(Math.Max(active.Money, 1_000_000));
             for (var i = 0; i < 4; i++)
                 Assert.True(game.Finances.BuyStock(active, i, 50) > 0);
             var trading = game.Finance(active).Book.CurrentThirds(FinanceCategory.Aktien);
@@ -238,7 +238,7 @@ public class BoerseStartTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = Math.Max(manager.Money, 5_000_000); // keine Entlassung
+                    manager.SetMoney(Math.Max(manager.Money, 5_000_000)); // keine Entlassung
                 game.Continue();
                 Assert.All(game.Stocks.Stocks, s =>
                 {

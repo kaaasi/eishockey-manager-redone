@@ -94,7 +94,7 @@ public class KaderTendenzStartTests
             for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
                 if (active)
                     TestSeason.KeepSquad(game, manager, extendExpired: true);
                 game.Continue();

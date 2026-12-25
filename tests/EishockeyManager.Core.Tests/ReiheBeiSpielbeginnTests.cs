@@ -123,7 +123,7 @@ public class ReiheBeiSpielbeginnTests
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = 10_000_000; // keine Entlassung
+                    manager.SetMoney(10_000_000); // keine Entlassung
                 TestSeason.KeepSquad(game, active, extendExpired: true);
                 game.Continue();
                 foreach (var index in managedClubs)

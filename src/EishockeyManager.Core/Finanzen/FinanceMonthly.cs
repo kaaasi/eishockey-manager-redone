@@ -195,7 +195,7 @@ public sealed partial class FinanceModule
         finance.InterestAccrualThirds = 0;
         finance.ManagerLoanAccrualThirds = 0;
         // [ORIGINAL] 0x3F10E: Begrenzung nach Einnahmen, Ausgaben und Zinsen; keine Buchung (kein Aufwand/Ertrag).
-        manager.MoneyThirds = Math.Clamp(manager.MoneyThirds, -FinanceRules.BalanceLimitThirds, FinanceRules.BalanceLimitThirds);
+        manager.SetMoneyThirds(Math.Clamp(manager.MoneyThirds, -FinanceRules.BalanceLimitThirds, FinanceRules.BalanceLimitThirds));
     }
 
     /// <summary>[ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen festhalten (siehe <see cref="ManagerFinance.LastIncomeThirds"/>).</summary>

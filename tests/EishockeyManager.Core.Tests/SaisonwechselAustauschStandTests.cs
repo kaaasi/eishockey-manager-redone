@@ -49,7 +49,7 @@ public class SaisonwechselAustauschStandTests
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "29. April nicht erreicht");
-            game.Managers[0].Money = -700_000;
+            game.Managers[0].SetMoney(-700_000);
             game.Continue();
         }
         var record = game.Seasons.History[^1];
@@ -75,7 +75,7 @@ public class SaisonwechselAustauschStandTests
         for (var guard = 0; game.Seasons.Phase != SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = 10_000_000;
+            game.Managers[0].SetMoney(10_000_000);
             TestSeason.KeepSquad(game, game.Managers[0]);
             if (game.RegularSeasonOver)
                 game.Continue();

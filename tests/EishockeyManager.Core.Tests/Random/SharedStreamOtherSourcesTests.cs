@@ -358,7 +358,7 @@ public class SharedStreamOtherSourcesTests
     {
         var (game, _) = Create(3, null, 2);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var ticks = R(sim, TalentScout.MinTicks, TalentScout.MaxTicks);
         if (R(sim, 0, 3) == 0)

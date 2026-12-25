@@ -223,7 +223,7 @@ public class SquadSlotOrderTests
                     || game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan) is not { } listing)
                     return;
                 // Ein Kauf je Saison: nach Spielerart einsortiert (Datei 0x42D55).
-                game.Managers[0].Money = Math.Max(game.Managers[0].Money, listing.Price * 3);
+                game.Managers[0].SetMoney(Math.Max(game.Managers[0].Money, listing.Price * 3));
                 Assert.Equal(TransferResult.Accepted,
                     game.Transfers.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
                 var at = own.Players.IndexOf(listing.Player);

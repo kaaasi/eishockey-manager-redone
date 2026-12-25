@@ -19,7 +19,7 @@ public class StatisticsHistoryTests
         {
             Assert.True(guard < 2000);
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             game.Continue();
         }
     }
@@ -111,7 +111,7 @@ public class StatisticsHistoryTests
             {
                 Assert.True(guard < 2000);
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 game.Finance(active).Stadium.TicketPrice = 5 + step++ % 7;
                 game.Continue();
             }

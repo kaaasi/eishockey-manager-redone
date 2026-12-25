@@ -85,7 +85,7 @@ public static class SquadSetup
             club.RenumberPlayers(); // A091: Nr. = Kaderplatz + 1
             RollValues(club, startBase.TryGetValue(club.Index, out var b) ? b : null, random);
             club.Lineup.AutoFill(club.Players);
-            club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+            club.UpdateReferenceRating();
         }
 
         game.Transfers.TransferMarket.Initialize(game, random);
@@ -126,7 +126,7 @@ public static class SquadSetup
             if (!own)
                 RollValues(club, null, random);
             club.Lineup.AutoFill(club.Players);
-            club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+            club.UpdateReferenceRating();
         }
         game.Transfers.TransferMarket.SeatManagerSquads(game);
     }

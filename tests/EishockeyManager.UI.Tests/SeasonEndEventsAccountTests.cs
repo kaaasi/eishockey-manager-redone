@@ -77,7 +77,7 @@ public class SeasonEndEventsAccountTests
                 game.National.AppointNationalCoach(game.Managers[0]);
             SquadKeeper.KeepSquads(game);
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 2_000_000); // keine Entlassung im Testlauf
+                m.SetMoney(Math.Max(m.Money, 2_000_000)); // keine Entlassung im Testlauf
             d.Advance();
         }
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
@@ -92,7 +92,7 @@ public class SeasonEndEventsAccountTests
         new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.NotEqual(MoneyRow(menu), window); // gebuchtes Konto
 
-        game.ActiveManager.Money = booked - premium; // nur der Vergleich, kein Spielablauf danach
+        game.ActiveManager.SetMoney(booked - premium); // nur der Vergleich, kein Spielablauf danach
         try
         {
             new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
@@ -100,7 +100,7 @@ public class SeasonEndEventsAccountTests
         }
         finally
         {
-            game.ActiveManager.Money = booked;
+            game.ActiveManager.SetMoney(booked);
         }
     }
 

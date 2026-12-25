@@ -28,12 +28,12 @@ public class TalentSearchTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var price = game.Finances.TalentSearchPrice(me);
-        me.Money = price;
+        me.SetMoney(price);
         Assert.Equal(TalentSearchStart.NotEnoughMoney, TalentScout.Search(game, me));
         Assert.Null(game.Finance(me).TalentSearch);
         Assert.Equal(price, me.Money);
 
-        me.Money = price + 1;
+        me.SetMoney(price + 1);
         Assert.Equal(TalentSearchStart.Started, TalentScout.Search(game, me));
         Assert.Equal(1, me.Money);
         Assert.Equal(-price, game.Finance(me).Book.Current(FinanceCategory.Talentsuche));
@@ -47,7 +47,7 @@ public class TalentSearchTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = 1_000_000;
+        me.SetMoney(1_000_000);
         var club = game.Clubs[me.ClubIndex];
         while (club.Players.Count < 30)
             club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
@@ -64,7 +64,7 @@ public class TalentSearchTests
         var me = game.ActiveManager;
         for (var i = 0; i < 200; i++)
         {
-            me.Money = 1_000_000;
+            me.SetMoney(1_000_000);
             game.Finance(me).TalentSearch = null;
             Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
             var ticks = game.Finance(me).TalentSearch!.TicksLeft;
@@ -97,7 +97,7 @@ public class TalentSearchTests
     {
         var game = TestGames.Create(7);
         var me = game.ActiveManager;
-        me.Money = 1_000_000;
+        me.SetMoney(1_000_000);
         TestSeason.PlayMatchDay(game);
         Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
         var club = game.Clubs[me.ClubIndex];
@@ -209,7 +209,7 @@ public class TalentSearchTests
         var club = game.Clubs[me.ClubIndex];
         for (var i = 0; i < 24 && game.Seasons.Phase == SeasonPhase.Running; i++)
         {
-            me.Money = 1_000_000;
+            me.SetMoney(1_000_000);
             while (club.Players.Count < TalentScout.MaxOwned)
                 club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
             TestSeason.KeepSquad(game, me);
@@ -281,7 +281,7 @@ public class TalentSearchTests
                 for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                    me.Money = Math.Max(me.Money, 1_000_000);
+                    me.SetMoney(Math.Max(me.Money, 1_000_000));
                     TestSeason.KeepSquad(game, me);
                     if (active)
                     {

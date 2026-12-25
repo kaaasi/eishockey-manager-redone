@@ -18,7 +18,7 @@ public class StatistikenPraemienTests
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 1000);
-            game.Managers[0].Money = 10_000_000;
+            game.Managers[0].SetMoney(10_000_000);
             game.Continue();
         }
         return game;
@@ -72,8 +72,8 @@ public class StatistikenPraemienTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         MakeOwnPlayersBest(game, club);
         foreach (var c in game.LeagueClubs(League.Bundesliga))
-            c.LeaguePenaltyMinutes = 500;
-        club.LeaguePenaltyMinutes = 0;
+            c.SetLeaguePenaltyMinutes(500);
+        club.SetLeaguePenaltyMinutes(0);
         FinishSeason(game);
 
         var result = game.Seasons.History[^1].Managers.Single();
@@ -96,13 +96,13 @@ public class StatistikenPraemienTests
         foreach (var p in club.Players.Where(p => p.Role == PlayerRole.Goalkeeper))
             p.GoalsAgainst = Math.Max(1, p.GoalsAgainst);
         foreach (var c in game.LeagueClubs(League.Bundesliga))
-            c.LeaguePenaltyMinutes = 500;
+            c.SetLeaguePenaltyMinutes(500);
         // Bei Gleichstand entscheidet die am 29. April gemischte Satzfolge der neuen Liga (S-K6-c, Zufall). Mit der neuen
         // Halbfinal-Paarung verbraucht die Saison andere Zufallszahlen, die Mischung stellt dann Verein 6 vor 5; der Rivale hat
         // deshalb eine Minute mehr, damit Fair-Play eindeutig beim Manager bleibt.
         // Mit Saat 13 erneut geprüft: mit Rivale 0 weiter rot (Gleichstand), mit 1 grün.
-        rival.LeaguePenaltyMinutes = 1;
-        club.LeaguePenaltyMinutes = 0;
+        rival.SetLeaguePenaltyMinutes(1);
+        club.SetLeaguePenaltyMinutes(0);
         FinishSeason(game);
 
         var events = game.Seasons.History[^1].Managers.Single().Events;
@@ -147,7 +147,7 @@ public class StatistikenPraemienTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 if (game.Seasons.Phase == SeasonPhase.ClubSeasonOver && boosted)
                     for (var k = 0; k < game.Managers.Count; k++)
                         expected[k] = game.Statistics.SinglePremiumEvents(game.Managers[k], game.Clubs[game.Managers[k].ClubIndex].League!.Value)

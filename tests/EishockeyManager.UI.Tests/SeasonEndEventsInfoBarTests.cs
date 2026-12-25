@@ -67,10 +67,10 @@ public class SeasonEndEventsInfoBarTests
         new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.NotEqual(MoneyRow(menu), window); // gebuchtes Konto
 
-        game.ActiveManager.Money = booked - result.Premium; // nur der Vergleich, kein Spielablauf danach
+        game.ActiveManager.SetMoney(booked - result.Premium); // nur der Vergleich, kein Spielablauf danach
         new MainMenuScreen(d.Host) { SelectedBigTile = -1 }.Draw(menu, d.Host.View);
         Assert.Equal(MoneyRow(menu), window);
-        game.ActiveManager.Money = booked;
+        game.ActiveManager.SetMoney(booked);
     }
 
     /// <summary>Kontofeld der Infoleiste (Text bei x = 184, y = 64, Mini-Schrift).</summary>

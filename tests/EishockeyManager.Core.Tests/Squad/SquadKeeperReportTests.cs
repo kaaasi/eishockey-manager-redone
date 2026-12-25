@@ -110,7 +110,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
                 if (report.Moved > 0)
                     Assert.True(report.MarketEmpty, "Rückfallweg genutzt, obwohl Vertragslose auf der Liste standen");
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000;
+                    manager.SetMoney(2_000_000);
                 game.Continue();
             }
             output.WriteLine($"{source} seed={seed} active={active} Saison {change + 1}: gekauft={bought} umgesetzt={moved} Markt-leer-Tage={empty}");

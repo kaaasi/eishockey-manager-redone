@@ -95,7 +95,7 @@ public class PlayedLineValuesTests
     {
         var game = TestGames.Create(6);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         foreach (var p in club.Players)
             p.PlayedLine = 9;
         var before = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);

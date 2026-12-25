@@ -44,7 +44,7 @@ internal static class BoerseStart
 
         // Kurse und Verlauf wie folge01_00510, Kontostand wie im Video (Spiel-Level 5: 400.000 DM).
         var game = d.Game;
-        game.ActiveManager.Money = 400_000;
+        game.ActiveManager.SetMoney(400_000);
         game.Stocks = Folge01Market();
         d.OpenTile("Finanzen"); d.Move(319, 239); d.Save("02_finanzen_folge01_00510");
     }

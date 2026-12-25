@@ -66,7 +66,7 @@ public sealed partial class NationalModule
             var club = _game.Clubs[NationalTeams.Germany];
             if (club.TeamValues is null)
                 MatchEngine.EnsureTeamValues(_game);
-            club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = form[0], AttackForm = form[1] };
+            club.SetTeamValues(MatchEngine.TeamValuesOf(club) with { DefenseForm = form[0], AttackForm = form[1] });
         }
     }
 
@@ -107,7 +107,7 @@ public sealed partial class NationalModule
             MatchEngine.EnsureTeamValues(_game);
         var (defense, attack, _) = MatchEngine.LineupTeamValues(lineup);
         _germanyRatings = (defense.Condition, defense.Technique, attack.Condition, attack.Technique);
-        club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form };
+        club.SetTeamValues(MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form });
     }
 
     /// <summary>

@@ -54,7 +54,7 @@ public sealed class AbfragenOhneAnlegenTests
         var finance = game.Finance(manager);
         Assert.Same(manager.FinanceData, finance);
 
-        manager.FinanceData = null;
+        manager.SetFinanceData(null);
         Assert.Throws<InvalidOperationException>(() => game.Finance(manager));
         Assert.Null(manager.FinanceData);
     }
@@ -100,9 +100,9 @@ public sealed class AbfragenOhneAnlegenTests
         // Ein Stand ohne Finanzdaten (vor dem ersten Zugriff gesichert) bekommt sie beim Laden – wie früher beim ersten Zugriff.
         var expected = SaveGame.Save(game);
         var original = game.Managers[1].FinanceData;
-        game.Managers[1].FinanceData = null;
+        game.Managers[1].SetFinanceData(null);
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        game.Managers[1].FinanceData = original;
+        game.Managers[1].SetFinanceData(original);
         Assert.All(loaded.Managers, m => Assert.NotNull(m.FinanceData));
         Assert.Equal(game.Finance(game.Managers[1]).Stadium.Capacity, loaded.Finance(loaded.Managers[1]).Stadium.Capacity);
         Assert.Equal(expected, SaveGame.Save(game));

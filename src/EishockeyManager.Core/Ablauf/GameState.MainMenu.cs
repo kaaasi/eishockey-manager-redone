@@ -22,6 +22,9 @@ public sealed partial class Manager
         _newMessage = false;
         return had;
     }
+
+    /// <summary>Kennzeichen „neue Nachricht“ aus dem Import (DGROUP 0x5A50 + Manager).</summary>
+    internal void SetNewMessage(bool value) => _newMessage = value;
 }
 
 /// <summary>

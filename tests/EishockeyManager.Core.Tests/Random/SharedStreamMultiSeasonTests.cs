@@ -23,7 +23,7 @@ public class SharedStreamMultiSeasonTests
     private static void Step(GameState game, bool active)
     {
         foreach (var manager in game.Managers)
-            manager.Money = 10_000_000; // keine Entlassung
+            manager.SetMoney(10_000_000); // keine Entlassung
         if (active)
             TestSeason.KeepSquad(game, game.Managers[1], extendExpired: true);
         game.Continue();

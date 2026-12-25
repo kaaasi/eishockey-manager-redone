@@ -251,7 +251,7 @@ public class AbgleichDosbox22cTests
                             && freeAfterChange.Contains(game.Transfers.TransferMarket.Pool.Single(x => x.Player == l.Player).Index)) is { } listing)
                     {
                         // Nur ein Spieler aus einem beim letzten Wechsel umbenannten Platz (der Listenwechsel zieht aus den freien).
-                        manager.Money = Math.Max(manager.Money, 10_000_000);
+                        manager.SetMoney(Math.Max(manager.Money, 10_000_000));
                         if (game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false) == TransferResult.Accepted)
                             bought.Add((change, listing.Player));
                     }

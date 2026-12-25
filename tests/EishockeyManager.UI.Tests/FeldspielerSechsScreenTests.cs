@@ -72,7 +72,7 @@ public sealed class FeldspielerSechsScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var club = TeamUi.OwnClub(d.Host.View);
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         d.Host.Show(new LineupScreen(d.Host, new MainMenuScreen(d.Host)));
         d.Frame();

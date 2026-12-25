@@ -18,7 +18,7 @@ public sealed class AufstellungK07GridScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var club = TeamUi.OwnClub(d.Host.View);
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         int? line = 0;
         var sixth = club.Players.First(p => p.Role == PlayerRole.Defender && p.Available && !club.Lineup.Contains(p));

@@ -21,7 +21,7 @@ public class NextSeasonSlotOrderTests
     {
         foreach (var m in game.Managers)
         {
-            m.Money = 10_000_000;
+            m.SetMoney(10_000_000);
             TestSeason.KeepSquad(game, m);
         }
     }
@@ -153,12 +153,12 @@ public class NextSeasonSlotOrderTests
         var record = game.Seasons.CurrentRecord!;
         Assert.Equal(League.Bundesliga, record.NextLeague(club, League.ZweiteLiga)); // Vorbedingung Testaufbau
         foreach (var c in game.Clubs)
-            c.LeaguePenaltyMinutes = 50;
-        game.Clubs[club].LeaguePenaltyMinutes = 20;
+            c.SetLeaguePenaltyMinutes(50);
+        game.Clubs[club].SetLeaguePenaltyMinutes(20);
         var other = betterInBundesliga
             ? game.LeagueClubs(League.Bundesliga).First(c => record.NextLeague(c.Index, c.League) == League.Bundesliga)
             : game.LeagueClubs(League.ZweiteLiga).First(c => c.Index != club && record.NextLeague(c.Index, c.League) == League.ZweiteLiga);
-        other.LeaguePenaltyMinutes = 10;
+        other.SetLeaguePenaltyMinutes(10);
 
         PlayToSeasonEnd(game);
 
@@ -203,8 +203,8 @@ public class NextSeasonSlotOrderTests
             if (record.NextLeague(26, League.Oberliga) != League.Oberliga || record.PromotedInto[League.Oberliga].Contains(26))
                 continue;
             foreach (var c in game.Clubs)
-                c.LeaguePenaltyMinutes = c.League is null ? 0 : 30; // ligalose Vereine spielen keine Liga
-            game.Clubs[26].LeaguePenaltyMinutes = 0;
+                c.SetLeaguePenaltyMinutes(c.League is null ? 0 : 30); // ligalose Vereine spielen keine Liga
+            game.Clubs[26].SetLeaguePenaltyMinutes(0);
             Assert.All(record.PromotedInto[League.Oberliga], c => Assert.Equal(0, game.Clubs[c].LeaguePenaltyMinutes));
 
             PlayToSeasonEnd(game);

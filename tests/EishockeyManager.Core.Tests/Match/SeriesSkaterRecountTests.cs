@@ -39,7 +39,7 @@ public class SeriesSkaterRecountTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             TestSquadKeeper.KeepPlayable(game, game.Managers[0]);
             TestSquadKeeper.KeepPlayable(game, game.Managers[1]);
             game.Continue();

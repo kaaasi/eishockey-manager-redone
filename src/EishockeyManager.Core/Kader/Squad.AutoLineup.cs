@@ -170,11 +170,9 @@ public sealed partial class Club
     /// Einstellung „automatisch aufstellen“ (siehe Feld). Setzen stellt nicht sofort auf (das tut <see cref="AutoLineup"/>
     /// bzw. der nächste Tageslauf).
     /// </summary>
-    public bool AutoLineupEnabled
-    {
-        get => AutoSetting;
-        internal set => AutoSetting = value;
-    }
+    public bool AutoLineupEnabled => AutoSetting;
+
+    internal void SetAutoLineupEnabled(bool enabled) => AutoSetting = enabled;
 
     /// <summary>Eingriff von Hand: Einstellung aus (Datei 0x40ADE/0x40DE4, Meldung DGROUP 0x124D in der Oberfläche).</summary>
     private void DisableAutoLineup() => AutoSetting = false;

@@ -120,7 +120,7 @@ public class TransferOriginalVertragScreenTests
         var market = game.Transfers.TransferMarket;
         var index = market.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
         var listing = market.Listings[index];
-        manager.Money = 50_000_000;
+        manager.SetMoney(50_000_000);
         Assert.Equal(TransferResult.Rejected, market.Buy(game, manager, listing, listing.Price / 2, false));
 
         var buy = TransferScreen.EntryBuy(index);

@@ -48,7 +48,7 @@ public class JugendTeamsTests
         for (var guard = 0; game.Finances.FinanceDay <= LastLeagueDay; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             game.Continue();
         }
         var youth = game.Finance(me).Youth;
@@ -58,7 +58,7 @@ public class JugendTeamsTests
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             game.Continue();
         }
         // [ORIGINAL] Der Jugendwechsel 0x3A13B läuft am 29. April (Datei 0x55889, Saisonwechsel
@@ -119,7 +119,7 @@ public class JugendTeamsTests
         for (var guard = 0; game.Finances.FinanceDay <= LastLeagueDay + 20; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             var before = youth.Select(t => (t.Strength, t.Position)).ToArray();
             var from = game.CurrentDay;
             game.Continue();
@@ -164,7 +164,7 @@ public class JugendTeamsTests
                 for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                    me.Money = Math.Max(me.Money, 1_000_000);
+                    me.SetMoney(Math.Max(me.Money, 1_000_000));
                     if (active)
                         TestSeason.KeepSquad(game, me, extendExpired: true); // Abdruck mit gehaltenem Kader
                     game.Continue();

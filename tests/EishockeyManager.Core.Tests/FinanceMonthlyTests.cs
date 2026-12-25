@@ -114,7 +114,7 @@ public class FinanceMonthlyTests
         var (game, me, club) = OberligaGame(level: 3);
         FixSquad(club, BerlinerSalaries, 31, 30);
         var d = 122 - 4 * club.Strength;
-        club.TeamValues = new ClubTeamValues(d / 4, d / 4, d / 4, d - 3 * (d / 4), 50, 50, 50);
+        club.SetTeamValues(new ClubTeamValues(d / 4, d / 4, d / 4, d - 3 * (d / 4), 50, 50, 50));
         Assert.Equal(122, FinanceRules.TeamValueSum(game, club));
         Assert.Equal(4_066, game.Finances.MonthlyBaseIncome(me));
         Assert.Equal(4_066, game.MonthlyIncome(me) - game.Finances.Ads(me).MonthlyIncome);
@@ -188,7 +188,7 @@ public class FinanceMonthlyTests
         var (game, me, club) = OberligaGame(level: 3);
         FixSquad(club, BerlinerSalaries, 31, 30);
         var neutral = game.MonthlyExpenses(me);
-        me.Money = -100_000;
+        me.SetMoney(-100_000);
         Assert.Equal(neutral + 10_000, game.MonthlyExpenses(me));
     }
 

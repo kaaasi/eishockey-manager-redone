@@ -29,7 +29,7 @@ public class SixthSlotGridTests
         for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         var grid = LineupGrid.Build(club.Lineup);
         Assert.False(grid.SixthOpen);

@@ -25,7 +25,7 @@ public class SaisonManagerTagTests
     {
         foreach (var m in game.Managers)
         {
-            m.Money = 10_000_000;
+            m.SetMoney(10_000_000);
             TestSeason.KeepSquad(game, m);
         }
     }

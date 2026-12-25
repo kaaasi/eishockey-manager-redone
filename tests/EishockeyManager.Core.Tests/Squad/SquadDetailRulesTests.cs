@@ -74,7 +74,7 @@ public class SquadDetailRulesTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         Assert.True(game.Managers[0].OneSeasonFlag);
         var with = HighscoreRules.Points(HighscoreRules.Inputs(game, 0));
-        game.Managers[0].OneSeasonFlag = false;
+        game.Managers[0].SetOneSeasonFlag(false);
         var without = HighscoreRules.Points(HighscoreRules.Inputs(game, 0));
         Assert.InRange(with - without, 7, 8); // 150 Summenpunkte, geteilt (etwa 7 Punkte)
 
@@ -141,11 +141,11 @@ public class SquadDetailRulesTests
         const int club = 35; // letzter Platz der Oberliga in der Startordnung (im Modus ohne Vereinssaison werden keine Spiele gerechnet)
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
         Assert.True(game.National.WorldOnly);
-        game.Managers[0].Money = 5_000_000;
+        game.Managers[0].SetMoney(5_000_000);
         for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = 5_000_000;
+            game.Managers[0].SetMoney(5_000_000);
             game.Continue();
         }
         Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
@@ -167,7 +167,7 @@ public class SquadDetailRulesTests
         for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = -50_000_000;
+            game.Managers[0].SetMoney(-50_000_000);
             game.Continue();
         }
         Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
@@ -263,7 +263,7 @@ public class SquadDetailRulesTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (game.RegularSeasonOver)

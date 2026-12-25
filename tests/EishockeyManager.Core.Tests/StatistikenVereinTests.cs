@@ -242,7 +242,7 @@ public class StatistikenVereinTests
                 // (8 aufgestellt), und alle Spiele enden 0:2 ohne Minutenrechnung.
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000;
+                    manager.SetMoney(2_000_000);
                 if (active && game.Seasons.Phase == SeasonPhase.Running)
                     manager.WritablePowerPlayCounts[(int)PowerPlayCounter.GoalsInPowerPlay]++; // früher CountPowerPlayGoal (5 gegen 4, Heimtor; K7)
                 game.Continue();

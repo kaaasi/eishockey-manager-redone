@@ -43,6 +43,9 @@ internal sealed class ModuleAccesses : IlFlow
 
     public IReadOnlyDictionary<(string From, string To), AccessCount> Counts => _counts;
 
+    /// <summary>Schreibstellen auf Felder anderer Module, ohne Anfangswerte beim Anlegen (<c>init</c>).</summary>
+    public List<(FieldInfo Field, MethodBase Method)> ForeignStores { get; } = [];
+
     /// <summary>Datei und Zeile je Befehl aus den Symbolen der Assembly.</summary>
     private void ReadPlaces()
     {
@@ -96,14 +99,21 @@ internal sealed class ModuleAccesses : IlFlow
         Regex.Matches(text, $@"^( *)[a-z][a-z ]*(?:class|struct|record|interface|enum) {Regex.Escape(type.Name.Split('`')[0])}\b.*?(?:^\1\}}|\z)",
             RegexOptions.Multiline | RegexOptions.Singleline).Select(m => m.Value);
 
-    private void Count(MemberInfo member, int offset, Func<AccessCount, AccessCount> add)
+    private bool Count(MemberInfo member, int offset, Func<AccessCount, AccessCount> add)
     {
         var from = _current.IsConstructor && _places.TryGetValue(_current.MetadataToken, out var places)
             ? places.LastOrDefault(p => p.Offset <= offset, places[0]).Module : ModuleOf(_current);
         var to = ModuleOf(member);
-        if (from != to)
-            _counts[(from, to)] = add(_counts.GetValueOrDefault((from, to)));
+        if (from == to)
+            return false;
+        _counts[(from, to)] = add(_counts.GetValueOrDefault((from, to)));
+        return true;
     }
+
+    private static bool IsInit(FieldInfo field) =>
+        Regex.Match(field.Name, "^<(.+)>k__BackingField$") is { Success: true } name
+        && field.DeclaringType!.GetProperty(name.Groups[1].Value, All)?.SetMethod is { } set
+        && set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit));
 
     /// <summary>Zustandsfeld; die Verweise zwischen Rahmen und Modulen sind keines.</summary>
     private bool IsState(FieldInfo field) =>
@@ -118,8 +128,8 @@ internal sealed class ModuleAccesses : IlFlow
 
     protected override void OnStore(FieldInfo field, Value target, int offset)
     {
-        if (IsState(field))
-            Count(field, offset, c => c with { Writes = c.Writes + 1 });
+        if (IsState(field) && Count(field, offset, c => c with { Writes = c.Writes + 1 }) && !IsInit(field))
+            ForeignStores.Add((field, _current));
     }
 
     protected override void OnMutate(Value container, int offset)

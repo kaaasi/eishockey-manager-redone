@@ -84,7 +84,7 @@ public class SaisonwechselEwigeTabelleTests
             Assert.True(guard < 3000);
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (game.RegularSeasonOver)

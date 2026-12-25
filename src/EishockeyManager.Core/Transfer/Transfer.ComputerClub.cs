@@ -112,6 +112,6 @@ public sealed partial class TransferModule
     {
         if (buyer.TeamValues is not { } values)
             return;
-        buyer.TeamValues = ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, _game.OriginalRandom);
+        buyer.SetTeamValues(ComputerClubTransferRules.StrengthenBuyer(values, buyer.Strength, player.Strength, _game.OriginalRandom));
     }
 }

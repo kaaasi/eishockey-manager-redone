@@ -15,7 +15,7 @@ public class StockPriceZeroTests
     {
         var game = TestGames.Create();
         manager = game.ActiveManager;
-        manager.Money = 100_000;
+        manager.SetMoney(100_000);
         game.Stocks.Stocks[0].Price = 0;
         return game;
     }
@@ -41,9 +41,9 @@ public class StockPriceZeroTests
 
         Assert.Equal(0, game.Finances.MaxStockPurchase(m, 0));
         Assert.Equal(333, game.Finances.MaxStockPurchase(m, 1));
-        m.Money = 0;
+        m.SetMoney(0);
         Assert.Equal(0, game.Finances.MaxStockPurchase(m, 1));
-        m.Money = -5_000;
+        m.SetMoney(-5_000);
         Assert.Equal(0, game.Finances.MaxStockPurchase(m, 1));
     }
 

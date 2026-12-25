@@ -71,7 +71,7 @@ public class LoadQuirkTests
         {
             if (active)
             {
-                me.Money = Math.Max(me.Money, 100_000_000);
+                me.SetMoney(Math.Max(me.Money, 100_000_000));
                 var level = game.Finance(me).Stadium.Level(StadiumFeature.Gastronomie);
                 if (game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Gastronomie, level + 1) is { } quote)
                     Assert.True(game.Finances.AnswerConstruction(me, quote with { Weeks = 30 }, accept: true));

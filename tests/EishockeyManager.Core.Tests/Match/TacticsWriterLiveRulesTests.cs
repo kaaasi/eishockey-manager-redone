@@ -196,7 +196,7 @@ public class TacticsWriterLiveRulesTests
         for (var i = 0; i < 10; i++)
             day.Step();
         var club = game.Clubs[managed];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return (game, club, day, day.MatchOf(managed)!.TeamOf(managed)!);
     }
 
@@ -268,7 +268,7 @@ public class TacticsWriterLiveRulesTests
                 day.Step();
                 if (team.Box.Occupants.FirstOrDefault(o => o is not null) is { } boxed)
                 {
-                    game.Clubs[managed].AutoLineupEnabled = false;
+                    game.Clubs[managed].SetAutoLineupEnabled(false);
                     return (game.Clubs[managed], day, team, boxed);
                 }
             }

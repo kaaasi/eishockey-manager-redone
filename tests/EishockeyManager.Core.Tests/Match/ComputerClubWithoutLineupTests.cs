@@ -96,11 +96,11 @@ public class ComputerClubWithoutLineupTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 if (active)
                 {
-                    manager.Money = 10_000_000;
+                    manager.SetMoney(10_000_000);
                     TestSquadKeeper.KeepPlayable(game, manager);
                 }
                 else
-                    manager.Money = Math.Max(manager.Money, 5_000_000); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Computervereine, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
+                    manager.SetMoney(Math.Max(manager.Money, 5_000_000)); // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Computervereine, nicht das Konto – Konto halten, sonst Entlassung nach der Schuldenregel.
                 game.Continue();
                 foreach (var club in game.Clubs.Where(c => c.Players.Count > 0 && !MatchEngine.IsManaged(game, c)))
                 {

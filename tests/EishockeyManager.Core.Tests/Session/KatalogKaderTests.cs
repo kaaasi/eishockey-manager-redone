@@ -10,7 +10,7 @@ public sealed class KatalogKaderTests
     {
         var game = Game();
         OwnClub(game).AutoLineup();
-        OwnClub(game).AutoLineupEnabled = false;
+        OwnClub(game).SetAutoLineupEnabled(false);
         return game;
     }
 
@@ -43,11 +43,11 @@ public sealed class KatalogKaderTests
     }
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.ApplyAutoLineup))]
-    public void ApplyAutoLineup() => SameAsKernel(() => { var game = Empty(); OwnClub(game).AutoLineupEnabled = true; return game; },
+    public void ApplyAutoLineup() => SameAsKernel(() => { var game = Empty(); OwnClub(game).SetAutoLineupEnabled(true); return game; },
         game => OwnClub(game).ApplyAutoLineup(), actions => actions.Squads.ApplyAutoLineup());
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SwitchOffAutoLineup))]
-    public void SwitchOffAutoLineup() => SameAsKernel(() => Game(), game => OwnClub(game).AutoLineupEnabled = false,
+    public void SwitchOffAutoLineup() => SameAsKernel(() => Game(), game => OwnClub(game).SetAutoLineupEnabled(false),
         actions => actions.Squads.SwitchOffAutoLineup());
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SetAutoLineup))]
@@ -93,7 +93,7 @@ public sealed class KatalogKaderTests
         var tactics = OwnClub(game).Tactics;
         tactics.EffortMode = TacticMode.Semi;
         tactics.SetEffort(0, ScoreSituation.Base, 33);
-        OwnClub(game).AutoLineupEnabled = true;
+        OwnClub(game).SetAutoLineupEnabled(true);
         return game;
     }
 

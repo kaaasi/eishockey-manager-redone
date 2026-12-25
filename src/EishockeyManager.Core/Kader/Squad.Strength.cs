@@ -10,7 +10,9 @@ public sealed partial class Club
     /// (Teil des Spielstands, Schema 65), aber nicht mehr gelesen: der frühere Ergebnisweg, der ihn als Bezugspunkt nahm, ist
     /// entfallen (Konzept K3, Aufräumkonzept).
     /// </summary>
-    public double ReferenceRating { get; internal set; }
+    public double ReferenceRating { get; private set; }
+
+    internal void UpdateReferenceRating() => ReferenceRating = TeamStrength.Rating(Lineup);
 
     /// <summary>Status-Spalte eines Kaderspielers.</summary>
     public PlayerStatus StatusOf(Player player) =>

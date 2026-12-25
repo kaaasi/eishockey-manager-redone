@@ -138,7 +138,7 @@ public class MeetingTableTests
         {
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             TestSeason.PlayMatchDay(game);
             for (var i = 0; i < game.Cups.Results.Count; i++)
             {
@@ -157,7 +157,7 @@ public class MeetingTableTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             game.Continue();
         }
         var postseason = 0;
@@ -212,7 +212,7 @@ public class MeetingTableTests
         {
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
             game.Continue();
         }
     }

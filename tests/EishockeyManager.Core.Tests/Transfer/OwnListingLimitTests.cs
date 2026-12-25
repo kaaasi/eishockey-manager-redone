@@ -101,7 +101,7 @@ public class OwnListingLimitTests
     public void Bid_SquadFull_CountsOwnListingsAndLoanedOut()
     {
         var (game, manager, club, market) = NewGame();
-        manager.Money = 100_000_000;
+        manager.SetMoney(100_000_000);
         var listing = market.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent);
         var sold = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, sold));
@@ -147,7 +147,7 @@ public class OwnListingLimitTests
     public void Sign_SquadFull_CountsOwnListings()
     {
         var (game, manager, club, market) = NewGame();
-        manager.Money = 100_000_000;
+        manager.SetMoney(100_000_000);
         var listing = market.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent);
         Assert.Equal(TransferResult.Accepted, market.Bid(game, manager, listing, listing.Price * 2, loan: false, out var purchase));
         FillOwnedToLimit(game, manager, club);

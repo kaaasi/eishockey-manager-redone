@@ -49,14 +49,14 @@ public class HokCompareToolTests
         var me = remake.ActiveManager;
         var stadium = remake.Finance(me).Stadium;
         stadium.TicketPrice += 1;
-        me.Money = original.ActiveManager.Money * 11 / 10;
+        me.SetMoney(original.ActiveManager.Money * 11 / 10);
 
         var rows = HokCompare.Rows(original, remake, crossesSeason: false, []);
         var deviation = Assert.Single(rows, r => r.Deviation);
         Assert.Equal("Managers[0].FinanceData.Stadium.TicketPrice", deviation.Path);
         Assert.Equal(HokCompareClass.Exact, deviation.Class);
 
-        me.Money = original.ActiveManager.Money * 2;
+        me.SetMoney(original.ActiveManager.Money * 2);
         rows = HokCompare.Rows(original, remake, crossesSeason: false, ["Managers[0].FinanceData.Stadium.*"]);
         deviation = Assert.Single(rows, r => r.Deviation);
         Assert.Equal("Managers[0].MoneyThirds", deviation.Path);
@@ -73,12 +73,12 @@ public class HokCompareToolTests
     {
         var original = TestGames.Create(seed: 13);
         var remake = TestGames.Create(seed: 13);
-        original.ActiveManager.Money = 10_000_000;
+        original.ActiveManager.SetMoney(10_000_000);
         var start = new Dictionary<string, string?> { ["Managers[0].MoneyThirds"] = "36000000" }; // Drittel-DM: 12 Mio. DM
 
         HokCompareRow Money(long remakeMoney)
         {
-            remake.ActiveManager.Money = remakeMoney;
+            remake.ActiveManager.SetMoney(remakeMoney);
             return HokCompare.Rows(original, remake, crossesSeason: false, [], start).Single(r => r.Path == "Managers[0].MoneyThirds");
         }
 
@@ -114,7 +114,7 @@ public class HokCompareToolTests
         var original = TestGames.Create(seed: 11);
         var remake = TestGames.Create(seed: 11);
         var club = remake.Clubs.First(c => c.League == League.Bundesliga);
-        club.League = League.ZweiteLiga;
+        club.SetLeague(League.ZweiteLiga);
         var path = $"Clubs[{club.Index} {club.Name}].League";
 
         Assert.Contains(HokCompare.Rows(original, remake, crossesSeason: false, []), r => r.Deviation && r.Path == path);
@@ -140,7 +140,7 @@ public class HokCompareToolTests
         MatchEngine.LoadTeamValues(original);
         MatchEngine.LoadTeamValues(remake);
         var club = remake.Clubs.First(c => c.League == League.Bundesliga);
-        club.TeamValues = club.TeamValues!.Value with { AttackCondition = original.Clubs[club.Index].TeamValues!.Value.AttackCondition + shift };
+        club.SetTeamValues(club.TeamValues!.Value with { AttackCondition = original.Clubs[club.Index].TeamValues!.Value.AttackCondition + shift });
         var path = $"Clubs[{club.Index} {club.Name}].TeamValues.AttackCondition";
 
         var row = HokCompare.Rows(original, remake, crossesSeason, []).Single(r => r.Path == path);

@@ -52,7 +52,7 @@ public class AutoLineupPerManagerTests
     public void InjuredForward_ManualSetting_KeepsLine()
     {
         var (_, club) = Game();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         var forward = club.Lineup[LineupSlot.Forward(0, 0)]!;
         forward.InjuredGames = 2;
 
@@ -78,7 +78,7 @@ public class AutoLineupPerManagerTests
 
         // Geheilt und von Hand wieder eingesetzt, dann von Hand geleert: 0.
         defender.InjuredGames = 0;
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         foreach (var reserve in club.Dressed.Where(p => !club.Lineup.Contains(p)))
             Assert.Equal(0, club.SlotLine(reserve));
         if (club.Dressed.FirstOrDefault(p => !club.Lineup.Contains(p)) is { } spare)
@@ -131,7 +131,7 @@ public class AutoLineupPerManagerTests
 
         var other = game.Clubs.First(c => c.Index != club.Index && c.Index < 36);
         Assert.True(other.AutoLineupEnabled);
-        manager.ClubIndex = other.Index;
+        manager.SetClubIndex(other.Index);
         game.Squads.BindLineupOwners();
 
         Assert.False(other.AutoLineupEnabled);
@@ -174,7 +174,7 @@ public class AutoLineupPerManagerTests
         var defender = club.Lineup[LineupSlot.Defender(1, 0)]!;
         defender.InjuredGames = 3;
         club.RefillLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
 
         var loaded = SaveGame.Load(SaveGame.Save(game));
 

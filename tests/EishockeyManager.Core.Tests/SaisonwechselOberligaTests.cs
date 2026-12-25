@@ -37,7 +37,7 @@ public class SaisonwechselOberligaTests
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000; // keine Entlassung, kein Kaderverlust durch Geld (Test prüft den Austausch)
+                m.SetMoney(10_000_000); // keine Entlassung, kein Kaderverlust durch Geld (Test prüft den Austausch)
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
@@ -48,7 +48,7 @@ public class SaisonwechselOberligaTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = money;
+                m.SetMoney(money);
             game.Continue();
         }
         return game.Seasons.History[^1];
@@ -275,7 +275,7 @@ public class SaisonwechselOberligaTests
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                 {
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                     TestSeason.KeepSquad(game, m);
                 }
                 if (active && !game.RegularSeasonOver)

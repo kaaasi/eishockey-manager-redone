@@ -25,7 +25,7 @@ public class StadiumStrengthTests
     {
         var game = Create();
         var club = ComputerClub(game);
-        club.TeamValues = new ClubTeamValues(DefenseCondition: 3, AttackCondition: -2, DefenseTechnique: 5, AttackTechnique: 1, DefenseForm: 48, AttackForm: 52, DayForm: 50);
+        club.SetTeamValues(new ClubTeamValues(DefenseCondition: 3, AttackCondition: -2, DefenseTechnique: 5, AttackTechnique: 1, DefenseForm: 48, AttackForm: 52, DayForm: 50));
         var value = MatchEngine.TeamValue(game, club);
         Assert.Equal((4 * value + 3 - 2 + 5 + 1 + 48 + 52) / 6, SpectatorRules.Strength(game, club));
     }
@@ -37,7 +37,7 @@ public class StadiumStrengthTests
         var game = Create();
         var club = ComputerClub(game);
         var before = SpectatorRules.Strength(game, club);
-        club.TeamValues = club.TeamValues!.Value with { DefenseForm = club.TeamValues.Value.DefenseForm + 30 };
+        club.SetTeamValues(club.TeamValues!.Value with { DefenseForm = club.TeamValues.Value.DefenseForm + 30 });
         Assert.Equal(before + 5, SpectatorRules.Strength(game, club));
         var again = SpectatorRules.Strength(game, club);
         foreach (var player in club.Players)

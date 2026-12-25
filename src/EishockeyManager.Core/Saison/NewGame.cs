@@ -74,7 +74,7 @@ public static class NewGame
         var places = startMix.Places.ToArray(); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
         var managers = AssignClubs(clubs, setup, random, places);
         foreach (var manager in managers)
-            manager.OneSeasonFlag = OneSeasonSingleManager(setup); // [ORIGINAL] A847: Datei 0x29D23
+            manager.SetOneSeasonFlag(OneSeasonSingleManager(setup)); // [ORIGINAL] A847: Datei 0x29D23
         var game = new GameState
         {
             Setup = setup,
@@ -290,7 +290,7 @@ public static class NewGame
         if (partner == club)
             return partner;
         var other = clubs[partner];
-        (own.League, other.League) = (other.League, own.League);
+        Club.SwapLeagues(own, other);
         (places[ownPlace], places[partnerPlace]) = (partner, club);
         return partner;
     }
@@ -379,7 +379,7 @@ public sealed partial class Club
     internal static void SwapStartSlot(Club a, Club b)
     {
         (StrengthField(a), StrengthField(b)) = (b.Strength, a.Strength);
-        (a.TeamValues, b.TeamValues) = (b.TeamValues, a.TeamValues);
+        SwapTeamValues(a, b);
         SwapLineEnergy(a, b);
     }
 }

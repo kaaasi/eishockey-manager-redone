@@ -25,7 +25,7 @@ public class TieShootoutScoreTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
             game.Continue();
         }
     }

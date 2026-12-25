@@ -144,7 +144,7 @@ public class WeltkugelSatz0KontoTests
             for (var guard = 0; game.Seasons.History.Count == 0; guard++)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
-                game.Managers[0].Money = 5_000_000;
+                game.Managers[0].SetMoney(5_000_000);
                 game.Continue();
             }
             var record = game.Seasons.History[^1];

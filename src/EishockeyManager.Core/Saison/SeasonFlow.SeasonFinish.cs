@@ -100,7 +100,7 @@ public sealed partial class SeasonModule
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
-            _game.Managers[0].Money = OberligaKeptMoney;
+            _game.Managers[0].SetMoney(OberligaKeptMoney);
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
@@ -148,7 +148,7 @@ public sealed partial class SeasonModule
         if (KeptInOberliga(record, club.Index))
         {
             events.Add(SeasonEvent.Relegation);
-            manager.Money = OberligaKeptMoney;
+            manager.SetMoney(OberligaKeptMoney);
         }
         foreach (var (title, winner) in record.Titles)
         {
@@ -224,7 +224,7 @@ public sealed partial class SeasonModule
 
         foreach (var club in _game.Clubs)
             if (club.Index < NewGame.SelectableClubs)
-                club.League = record.NextLeague(club.Index, club.League);
+                club.SetLeague(record.NextLeague(club.Index, club.League));
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
         _game.Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)

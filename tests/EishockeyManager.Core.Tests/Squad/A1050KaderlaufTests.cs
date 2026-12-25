@@ -146,7 +146,7 @@ public class A1050KaderlaufTests
         var old = Regular(game, club);
         PlayToSeasonOver(game, g =>
         {
-            g.Managers[1].Dismissed = true;
+            g.Managers[1].SetDismissed(true);
             (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
         });
 

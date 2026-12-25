@@ -28,7 +28,7 @@ public class MarketTickRollOrderTests
             Assert.True(guard < 3000, "Zielzustand nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (game.Seasons.Phase == SeasonPhase.SeasonOver)
@@ -143,7 +143,7 @@ public class MarketTickRollOrderTests
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             before = game.Clubs.Select(c => c.TeamValues).ToList();

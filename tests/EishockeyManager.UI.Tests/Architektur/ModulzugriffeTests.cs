@@ -35,10 +35,22 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         Zufall                   -       -       -       -     2/1       -       -       -       -       -       -       -
         """;
 
+    private static readonly Lazy<ModuleAccesses> Accesses = new(() =>
+        new(typeof(GameState).Assembly, CoreState.Types, Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core")));
+
+    /// <summary>
+    /// Felder von <see cref="Club"/> und <see cref="Manager"/> schreibt nur der <c>partial</c>-Teil im Ordner ihres Moduls. Inhalt von
+    /// Sammlungen zählt hier nicht (Kader, Serien); er steht in den Obergrenzen.
+    /// </summary>
+    [Fact]
+    public void VereinUndManager_SchreibtNurDerBesitzer() =>
+        Assert.Empty(Accesses.Value.ForeignStores.Where(s => s.Field.DeclaringType == typeof(Club) || s.Field.DeclaringType == typeof(Manager))
+            .Select(s => $"{s.Method.DeclaringType!.Name}.{s.Method.Name} schreibt {s.Field.DeclaringType!.Name}.{s.Field.Name}"));
+
     [Fact]
     public void ZugriffeJeModulpaar_HoechstensObergrenze()
     {
-        var accesses = new ModuleAccesses(typeof(GameState).Assembly, CoreState.Types, Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core"));
+        var accesses = Accesses.Value;
         foreach (var from in Modules)
             output.WriteLine($"{from}|" + string.Join("|", Modules.Select(to => accesses.Counts.TryGetValue((from, to), out var c) ? $"{c.Calls}/{c.Reads}/{c.Writes}" : "·")));
         Assert.Empty(accesses.Counts.Keys.SelectMany(k => new[] { k.From, k.To }).Except(Modules));

@@ -11,7 +11,9 @@ public sealed partial class Manager
     /// 0x375). Die Einstellung bleibt beim Manager, nicht beim Verein; der Verein des Managers liest und schreibt sie über
     /// <see cref="Club.AutoLineupEnabled"/>.
     /// </summary>
-    public bool AutoLineupEnabled { get; internal set; } = true;
+    public bool AutoLineupEnabled { get; private set; } = true;
+
+    internal void SetAutoLineupEnabled(bool enabled) => AutoLineupEnabled = enabled;
 }
 
 public sealed partial class Club
@@ -44,7 +46,7 @@ public sealed partial class Club
         {
             _autoLineup = value;
             if (LineupOwner is { } manager)
-                manager.AutoLineupEnabled = value;
+                manager.SetAutoLineupEnabled(value);
         }
     }
 }
@@ -62,7 +64,7 @@ public sealed partial class SquadModule
             var manager = _game.Managers.FirstOrDefault(m => m.ClubIndex == club.Index);
             club.BindLineupOwner(manager);
             if (manager is not null)
-                club.AutoLineupEnabled = manager.AutoLineupEnabled;
+                club.SetAutoLineupEnabled(manager.AutoLineupEnabled);
         }
     }
 }

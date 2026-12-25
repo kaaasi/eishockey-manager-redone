@@ -91,7 +91,7 @@ public class LineupSwapFieldsTests
         var game = Import("FILE71");
         var club = Club(game);
         Swap(club);
-        club.AutoLineupEnabled = false; // Eingriff von Hand (Datei 0x40ADE/0x40DE4), FILE72: 0x375 + 2 · 1 = 0
+        club.SetAutoLineupEnabled(false); // Eingriff von Hand (Datei 0x40ADE/0x40DE4), FILE72: 0x375 + 2 · 1 = 0
         game.OnLineupLeft(club);
         var target = Import("FILE73");
         var original = Club(target);

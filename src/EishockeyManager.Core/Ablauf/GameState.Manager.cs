@@ -22,14 +22,19 @@ public sealed partial class ManagerFinance
 public sealed partial class Manager
 {
     /// <summary>Finanzdaten; über <see cref="GameState.Finance"/> angelegt.</summary>
-    public ManagerFinance? FinanceData { get; internal set; }
+    public ManagerFinance? FinanceData { get; private set; }
+
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(finance))]
+    internal ManagerFinance? SetFinanceData(ManagerFinance? finance) => FinanceData = finance;
 
     /// <summary>
     /// Managerbyte DGROUP 0x9744 + 0x1AF · m („eine Saison, ein Manager“). [ORIGINAL] A847: Datei 0x29D23 setzt es beim Spielstart
     /// auf 1, wenn das Spielende 1994 und genau ein Manager ist (einziger Schreiber); die Bestenliste liest es als viertes Pokalbyte
     /// (Datei 0x5D351, 4 Bytes ab 0x9741) und zählt 150 Summenpunkte. [REMAKE] Ältere Spielstände kennen es nicht: false.
     /// </summary>
-    public bool OneSeasonFlag { get; internal set; }
+    public bool OneSeasonFlag { get; private set; }
+
+    internal void SetOneSeasonFlag(bool value) => OneSeasonFlag = value;
 }
 
 /// <summary>
@@ -76,12 +81,12 @@ public sealed partial class GameState
     /// Start-Liga (<see cref="StartLeagueOf"/>). Ohne Zufall.
     /// </summary>
     internal ManagerFinance CreateFinance(Manager manager) =>
-        manager.FinanceData ??= new ManagerFinance
+        manager.FinanceData ?? manager.SetFinanceData(new ManagerFinance
         {
             Stadium = Stadium.ForLeague(Clubs[manager.ClubIndex].League, Setup.Duration == GameDuration.EineSaison),
             CostLeague = Clubs[manager.ClubIndex].League ?? League.Oberliga,
             WritableYouth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
-        };
+        });
 
     /// <summary>
     /// Start-Liga eines Managers aus der Spielvorbereitung ([ORIGINAL] DGROUP 0x11A; im Remake je Manager,
@@ -103,7 +108,7 @@ public sealed partial class GameState
     /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
     internal void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {
-        manager.MoneyThirds += thirds;
+        manager.AddMoneyThirds(thirds);
         Finance(manager).Book.AddThirds(category, thirds);
     }
 

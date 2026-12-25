@@ -167,7 +167,7 @@ public class AutoLineupAfterMatchTests
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (active && guard % 7 == 3)
                     game.Clubs[manager.ClubIndex].AutoLineup();

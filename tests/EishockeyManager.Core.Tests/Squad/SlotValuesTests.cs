@@ -15,7 +15,7 @@ public class SlotValuesTests
     {
         var game = TestGames.Create(4);
         var manager = game.ActiveManager;
-        manager.Money = 100_000_000;
+        manager.SetMoney(100_000_000);
         var club = game.Clubs[manager.ClubIndex];
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
             && l.Player.Role != PlayerRole.Goalkeeper);

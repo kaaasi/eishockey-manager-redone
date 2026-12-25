@@ -171,7 +171,7 @@ public class MessageStoreTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, active);
                 game.Continue();
                 MessageLog.For(game).Collect(game);

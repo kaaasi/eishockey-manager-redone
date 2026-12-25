@@ -160,7 +160,7 @@ public class KaufEinsortierenTests
             listing = Goalkeeper();
         }
         Assert.NotNull(listing);
-        game.Managers[0].Money = Math.Max(game.Managers[0].Money, listing.Price * 3);
+        game.Managers[0].SetMoney(Math.Max(game.Managers[0].Money, listing.Price * 3));
 
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
 

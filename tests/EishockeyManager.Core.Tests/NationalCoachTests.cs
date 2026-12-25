@@ -38,7 +38,7 @@ public class NationalCoachTests
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             // Wie in WorldCupTests: Der Verein des Managers soll über mehrere Saisons nicht in die Entlassung laufen.
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
             if (beforeWorldCup is not null && game.CurrentDay == SeasonCalendar.DaysOf(DayEvents.WorldCup)[0] && game.National.NationalCoach is null)
                 beforeWorldCup(game);
             game.Continue();

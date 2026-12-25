@@ -28,7 +28,7 @@ public class StrengthTableFieldsTests
     {
         var game = Create();
         var club = ComputerClub(game);
-        club.TeamValues = new ClubTeamValues(3, -2, 1, -4, 46, 54, 52);
+        club.SetTeamValues(new ClubTeamValues(3, -2, 1, -4, 46, 54, 52));
         var value = MatchEngine.TeamValue(game, club);
         var defense = StrengthTable.Compute(game, [club], StrengthView.Abwehr).Single();
         var attack = StrengthTable.Compute(game, [club], StrengthView.Sturm).Single();
@@ -48,7 +48,7 @@ public class StrengthTableFieldsTests
             p.Form = Math.Min(99, p.Form + 30);
         Assert.Equal(before, StrengthTable.Compute(game, [club], StrengthView.Gesamt).Single());
         var v = club.TeamValues!.Value;
-        club.TeamValues = v with { DefenseForm = v.DefenseForm + 4, AttackForm = v.AttackForm + 4, DayForm = 47 };
+        club.SetTeamValues(v with { DefenseForm = v.DefenseForm + 4, AttackForm = v.AttackForm + 4, DayForm = 47 });
         var after = StrengthTable.Compute(game, [club], StrengthView.Gesamt).Single();
         Assert.Equal(before.Form + 4, after.Form);
         Assert.Equal(47, after.Trend);
@@ -60,7 +60,7 @@ public class StrengthTableFieldsTests
     {
         var game = Create();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        club.TeamValues = club.TeamValues!.Value with { DayForm = 48 };
+        club.SetTeamValues(club.TeamValues!.Value with { DayForm = 48 });
         var (d, a, _) = MatchEngine.LineupTeamValues(club.Lineup);
         var defense = StrengthTable.Compute(game, [club], StrengthView.Abwehr).Single();
         var attack = StrengthTable.Compute(game, [club], StrengthView.Sturm).Single();
@@ -76,7 +76,7 @@ public class StrengthTableFieldsTests
     {
         var game = Create();
         var nation = game.Clubs[52];
-        nation.TeamValues = new ClubTeamValues(0, 0, 0, 0, 45, 55, 53);
+        nation.SetTeamValues(new ClubTeamValues(0, 0, 0, 0, 45, 55, 53));
         var (cd, td, ca, ta) = game.National.NationalRatings(52);
         var defense = StrengthTable.Compute(game, [nation], StrengthView.Abwehr).Single();
         var attack = StrengthTable.Compute(game, [nation], StrengthView.Sturm).Single();
@@ -91,7 +91,7 @@ public class StrengthTableFieldsTests
         var game = Create();
         var club = ComputerClub(game);
         var before = StrengthTable.TeamValues(game, club);
-        club.TeamValues = club.TeamValues!.Value with { DefenseCondition = 9, DefenseForm = 45 };
+        club.SetTeamValues(club.TeamValues!.Value with { DefenseCondition = 9, DefenseForm = 45 });
         var after = StrengthTable.TeamValues(game, club);
         Assert.NotEqual(before, after);
         Assert.Equal(45, after.Defense.F);

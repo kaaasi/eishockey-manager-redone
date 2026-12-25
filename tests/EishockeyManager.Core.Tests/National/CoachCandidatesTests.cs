@@ -69,7 +69,7 @@ public class CoachCandidatesTests
         var game = GameModeTests.Create(5, true, true, 2);
         var germany = game.Clubs[NationalTeams.Germany];
         MatchEngine.EnsureTeamValues(game);
-        germany.TeamValues = MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 };
+        germany.SetTeamValues(MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 });
         var copy = OriginalRandom.FromState(game.OriginalRandom.Capture());
         game.National.RerollNationalRatings();
         int[] form = new int[2];
@@ -214,7 +214,7 @@ public class CoachCandidatesTests
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 if (flag && active && game.CurrentDay <= SeasonCalendar.ClubSeasonEnd)
                 {
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true);

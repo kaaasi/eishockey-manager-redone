@@ -46,7 +46,7 @@ public class EuropeanCupTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
             beforeEachStep?.Invoke(game);
             steps.AddRange(game.Continue());
         }
@@ -233,7 +233,7 @@ public class EuropeanCupTests
             var price = 4;
             while (game.Seasons.Phase == SeasonPhase.Running)
             {
-                manager.Money = 10_000_000;
+                manager.SetMoney(10_000_000);
                 stadium.TicketPrice = price;
                 game.Continue();
                 var homeGames = HomeGames(game, club);

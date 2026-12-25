@@ -43,7 +43,7 @@ public sealed partial class GameState
         // Managervereine neu schreiben. Das Feld ist Teil des Spielstands, wird aber nicht mehr gelesen (Konzept K3).
         foreach (var club in Clubs)
             if (Seasons.IsClubManaged(club.Index))
-                club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+                club.UpdateReferenceRating();
     }
 
     /// <summary>

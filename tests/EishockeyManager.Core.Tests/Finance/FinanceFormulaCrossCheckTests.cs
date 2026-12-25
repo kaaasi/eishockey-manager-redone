@@ -90,7 +90,7 @@ public class FinanceFormulaCrossCheckTests
     public void MonthEnd_ClampsBalance_ToFiveHundredMillionThirds(long start, long expected)
     {
         var (game, me, _) = Game(level: 3, League.Oberliga);
-        me.Money = start;
+        me.SetMoney(start);
         var book = game.Finance(me).Book;
         for (var i = 0; i < 60 && book.Current(FinanceCategory.Unterhalt) == 0; i++)
             game.Continue();

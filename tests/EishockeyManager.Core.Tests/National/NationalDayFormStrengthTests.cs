@@ -57,7 +57,7 @@ public class NationalDayFormStrengthTests
         for (var date = 0; date < WorldCup.GroupDates; date++)
         {
             foreach (var n in Nations)
-                game.Clubs[n].TeamValues = MatchEngine.TeamValuesOf(game.Clubs[n]) with { DayForm = 50 };
+                game.Clubs[n].SetTeamValues(MatchEngine.TeamValuesOf(game.Clubs[n]) with { DayForm = 50 });
             var known = GroupResults(game);
             PlayNextGroupDate(game);
             foreach (var m in game.Cups.WorldCup!.Groups.SelectMany(g => g.Results.Skip(g.Results.Count - WorldCup.GroupSize / 2)))

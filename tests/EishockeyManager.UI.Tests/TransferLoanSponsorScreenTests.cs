@@ -32,7 +32,7 @@ public class TransferLoanSponsorScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var manager = game.ActiveManager;
-        manager.Money = 100_000_000;
+        manager.SetMoney(100_000_000);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
 

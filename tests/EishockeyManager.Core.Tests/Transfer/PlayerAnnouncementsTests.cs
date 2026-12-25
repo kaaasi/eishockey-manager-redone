@@ -76,7 +76,7 @@ public class PlayerAnnouncementsTests
         while (game.CurrentDay < day && game.Seasons.Phase == SeasonPhase.Running)
         {
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
             game.Continue();
             MessageLog.For(game).Collect(game);
         }
@@ -208,7 +208,7 @@ internal static class SeasonHelper
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
             game.Continue();
             MessageLog.For(game).Collect(game);
         }

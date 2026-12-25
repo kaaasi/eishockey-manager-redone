@@ -173,7 +173,7 @@ public class ScoutedTalentSlotTests
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 if (active && !scouted && game.Seasons.Phase == SeasonPhase.Running && game.Finances.OwnedPlayers(manager) < TalentScout.MaxOwned - 1)
                 {
                     var p = game.Finances.JoinScoutedTalent(manager, 55);

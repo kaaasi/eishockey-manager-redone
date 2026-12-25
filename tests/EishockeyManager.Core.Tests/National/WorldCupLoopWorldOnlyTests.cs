@@ -34,7 +34,7 @@ public class WorldCupLoopWorldOnlyTests
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             if (game.National.NationalTurn && game.National.NationalCoach is { Squad.Count: 0 })
                 game.National.AutoNominate();
             eachDay?.Invoke(game);

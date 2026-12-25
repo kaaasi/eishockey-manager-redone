@@ -14,7 +14,7 @@ public sealed class TransferAktionenSessionTests
 {
     private static (ScreenHost Host, TransferScreen Screen) Open(GameState game)
     {
-        game.ActiveManager.Money = 50_000_000;
+        game.ActiveManager.SetMoney(50_000_000);
         var (host, back) = Host(game);
         var screen = new TransferScreen(host, back);
         host.Show(screen);

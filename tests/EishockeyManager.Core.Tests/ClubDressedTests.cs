@@ -158,7 +158,7 @@ public class ClubDressedTests
             for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                manager.Money = 10_000_000;
+                manager.SetMoney(10_000_000);
                 game.Continue();
                 if (guard % 25 == 0)
                     Check();

@@ -24,7 +24,7 @@ public class NationStrengthTests
     public void Nation_PlaysWithOwnTeamValues()
     {
         var game = TestGames.Create(3);
-        game.Clubs[Nation].TeamValues = new ClubTeamValues(0, 0, 0, 0, 48, 52, 51);
+        game.Clubs[Nation].SetTeamValues(new ClubTeamValues(0, 0, 0, 0, 48, 52, 51));
         var (cd, td, ca, ta) = NationalTeamRatings.Of(Nation);
 
         var team = MatchEngine.LiveTeamOf(game, Shell(game, Nation), Shell(game, NationalTeams.Germany), managed: false,
@@ -44,7 +44,7 @@ public class NationStrengthTests
     public void NationStrength_Is0x368B1OfTeamValues()
     {
         var game = TestGames.Create(3);
-        game.Clubs[Nation].TeamValues = new ClubTeamValues(0, 0, 0, 0, 48, 52, 51);
+        game.Clubs[Nation].SetTeamValues(new ClubTeamValues(0, 0, 0, 0, 48, 52, 51));
         var (cd, td, ca, ta) = NationalTeamRatings.Of(Nation);
         // A494: [ORIGINAL] Einsatz = stehendes Vereinsfeld 0x26 aus dem letzten Spiel (Datei 0x9C66), nicht
         // mehr die Automatik beim Stand 0:0 (80). 55 unterscheidet beide (Rückschaltprobe: alter Code rechnet mit 80 → rot).
@@ -149,7 +149,7 @@ public class NationStrengthTests
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         coach.ClearFormation();
-        game.Clubs[NationalTeams.Germany].TeamValues = new ClubTeamValues(0, 0, 0, 0, 50, 50, 52);
+        game.Clubs[NationalTeams.Germany].SetTeamValues(new ClubTeamValues(0, 0, 0, 0, 50, 50, 52));
         void Set(Player p, int c, int t, int f, int caps)
         {
             p.Condition = c;

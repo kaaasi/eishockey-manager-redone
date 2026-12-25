@@ -26,7 +26,16 @@ namespace EishockeyManager.Core;
 public sealed partial class Club
 {
     /// <summary>Modus der Markierung zum Zusehen (0, 1, 2), Vereinsfeld 0x34 Bits 6–7.</summary>
-    public int WatchMode { get; internal set; }
+    public int WatchMode
+    {
+        get => _watchMode;
+        internal init => _watchMode = value;
+    }
+
+    [StateName(nameof(WatchMode))]
+    private int _watchMode;
+
+    internal void SetWatchMode(int mode) => _watchMode = mode;
 
     /// <summary>[ORIGINAL] Bit 7 (Modus 2): Die Paarungen des Vereins bekommen eine Reihe der Live-Anzeige (Datei 0x54C07/0x54C1E).</summary>
     public bool WatchedLive => (WatchMode & 2) != 0;
@@ -87,14 +96,14 @@ public sealed partial class GameState
                     var other = Clubs[d];
                     if (other.WatchMode == WatchLive && !MatchEngine.IsManaged(this, other))
                     {
-                        other.WatchMode = WatchGoals;
+                        other.SetWatchMode(WatchGoals);
                         count--;
                         break;
                     }
                 }
             }
         }
-        club.WatchMode = mode;
+        club.SetWatchMode(mode);
         return mode;
     }
 

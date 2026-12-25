@@ -46,7 +46,7 @@ public class StadiumTests
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
         // nur mit Konto ≥ Kosten (em.exe Datei 0x3E107); das Startkonto reicht nicht für jeden Ausbau.
-        me.Money = 5_000_000;
+        me.SetMoney(5_000_000);
 
         // Zustand „MITTEL“ eine Stufe höher. Bauzeit 5–8 (± 2) Wochen statt Gastronomie (17–24 Wochen,
         // länger als die Hauptrunde ab Spielbeginn).

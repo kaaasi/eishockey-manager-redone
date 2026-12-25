@@ -155,9 +155,9 @@ public sealed partial class FinanceModule
     {
         _game.Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in _game.Clubs)
-            club.ForfeitsMatch = false;
+            club.SetForfeitsMatch(false);
         foreach (var manager in _game.Seasons.ActiveManagers)
-            _game.Clubs[manager.ClubIndex].ForfeitsMatch = IsShortHanded(_game.Clubs[manager.ClubIndex]);
+            _game.Clubs[manager.ClubIndex].SetForfeitsMatch(IsShortHanded(_game.Clubs[manager.ClubIndex]));
     }
 
     /// <summary>
@@ -244,5 +244,7 @@ public sealed partial class Club
     /// 0:2 bzw. 2:0. Wird vor den Spielen jedes Tages neu gesetzt und im Spielstand mitgesichert (seit Schema 9; Kommentar
     /// berichtigt).
     /// </summary>
-    internal bool ForfeitsMatch { get; set; }
+    internal bool ForfeitsMatch { get; private set; }
+
+    internal void SetForfeitsMatch(bool value) => ForfeitsMatch = value;
 }

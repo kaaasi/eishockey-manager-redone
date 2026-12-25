@@ -13,7 +13,7 @@ public class PurchaseNegotiationTests
     {
         var game = TestGames.Create(seed);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         return (game, manager, game.Clubs[manager.ClubIndex], listing);
     }
@@ -105,7 +105,7 @@ public class PurchaseNegotiationTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
             game.Continue();
         }
         Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);

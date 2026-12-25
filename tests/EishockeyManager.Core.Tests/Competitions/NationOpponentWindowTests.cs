@@ -115,7 +115,7 @@ public class NationOpponentWindowTests
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 if (active && game.National.NationalCoach is { Squad.Count: 0 })
                     game.National.AutoNominate();
                 if (active && flag)
@@ -153,7 +153,7 @@ public class NationOpponentWindowTests
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             game.Continue();
         }
         var nations = Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();

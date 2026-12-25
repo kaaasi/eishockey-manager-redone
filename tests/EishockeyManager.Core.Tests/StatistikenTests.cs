@@ -181,10 +181,10 @@ public class StatistikenTests
         // Indexfolge = Satzfolge der Liga: Satzplatz k statt Vereinsindex k.
         var slot = game.Seasons.LeagueSlots(League.Bundesliga);
         for (var k = 0; k < slot.Count; k++)
-            game.Clubs[slot[k]].LeaguePenaltyMinutes = 100 + k;
-        game.Clubs[slot[7]].LeaguePenaltyMinutes = 20;
-        game.Clubs[slot[3]].LeaguePenaltyMinutes = 20;
-        game.Clubs[slot[9]].LeaguePenaltyMinutes = 10;
+            game.Clubs[slot[k]].SetLeaguePenaltyMinutes(100 + k);
+        game.Clubs[slot[7]].SetLeaguePenaltyMinutes(20);
+        game.Clubs[slot[3]].SetLeaguePenaltyMinutes(20);
+        game.Clubs[slot[9]].SetLeaguePenaltyMinutes(10);
 
         var table = game.Statistics.FairPlayTable(League.Bundesliga);
         Assert.Equal(12, table.Count);
@@ -215,7 +215,7 @@ public class StatistikenTests
     {
         var game = NewGame1();
         TestSeason.PlayMatchDay(game);
-        game.Clubs[2].LeaguePenaltyMinutes = 77;
+        game.Clubs[2].SetLeaguePenaltyMinutes(77);
         var bytes = SaveGame.Save(game);
         var loaded = SaveGame.Load(bytes);
         Assert.True(loaded.Success, loaded.Error);

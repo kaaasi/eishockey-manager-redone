@@ -84,7 +84,7 @@ public sealed class ManagerAktionenSessionTests
     public void Stadion_AusbauUeberSession(bool yes)
     {
         var (host, back) = Host();
-        host.View.Game.ActiveManager.Money = 5_000_000;
+        host.View.Game.ActiveManager.SetMoney(5_000_000);
         var screen = new StadiumScreen(host, back);
         host.Show(screen);
 

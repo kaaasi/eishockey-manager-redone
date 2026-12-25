@@ -97,7 +97,7 @@ public class StadiumBuildTableTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        me.Money = 50_000_000;
+        me.SetMoney(50_000_000);
         var built = game.Finance(me).Stadium;
         void Build(StadiumProject project, StadiumFeature feature, int target) =>
             game.Finances.AnswerConstruction(me, game.Finances.QuoteConstruction(me, project, feature, target)!, accept: true);

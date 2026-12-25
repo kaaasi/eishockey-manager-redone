@@ -271,6 +271,8 @@ public sealed partial class Club
     public int StoredTableRank => _tableRank;
 
     internal void StoreTableRank(int place) => _tableRank = place;
+
+    private static void SwapTableRanks(Club a, Club b) => (a._tableRank, b._tableRank) = (b._tableRank, a._tableRank);
 }
 
 public sealed partial class FinanceModule

@@ -27,7 +27,7 @@ public class ClubClickLineTests
         for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return club;
     }
 
@@ -85,7 +85,7 @@ public class ClubClickLineTests
     {
         var club = NewClub();
         club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, "S12"));
-        club.AutoLineupEnabled = true;
+        club.SetAutoLineupEnabled(true);
         var extra = club.Players[^1];
         int? line = null;
         Assert.Equal(22, club.DressedCount);

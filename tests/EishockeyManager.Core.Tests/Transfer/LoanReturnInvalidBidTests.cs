@@ -81,10 +81,10 @@ public class LoanReturnInvalidBidTests
         var bid = Assert.Single(market.Bids, b => b.Listing.Seller == manager);
 
         var home = manager.ClubIndex;
-        manager.ClubIndex = game.Clubs.First(c => c != club && c != bid.Buyer && c.Index < 52).Index;
+        manager.SetClubIndex(game.Clubs.First(c => c != club && c != bid.Buyer && c.Index < 52).Index);
         var money = manager.Money;
         Assert.Equal(TransferResult.Impossible, market.Accept(game, bid));
-        manager.ClubIndex = home;
+        manager.SetClubIndex(home);
 
         Assert.Equal(money, manager.Money);
         Assert.DoesNotContain(bid, market.Bids);

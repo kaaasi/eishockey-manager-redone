@@ -17,7 +17,7 @@ public class TransferAutoLineupTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = true;
+        club.SetAutoLineupEnabled(true);
         club.Lineup.ClearAll();
 
         d.OpenTile("Transfer");

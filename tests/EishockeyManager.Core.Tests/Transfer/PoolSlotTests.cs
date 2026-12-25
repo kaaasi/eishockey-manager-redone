@@ -104,7 +104,8 @@ public class PoolSlotTests
         // Austausch wie beim Saisonwechsel: ein Oberligist steigt ab (Index < 36), ein Verein ohne Liga (Index 36 … 42) steigt auf.
         var down = game.Clubs.First(c => c.League == League.Oberliga && c.Index < NewGame.SelectableClubs && c.Index != 5);
         var up = game.Clubs.First(c => c.League is null && c.Index is >= 36 and <= 42);
-        (down.League, up.League) = (null, League.Oberliga);
+        down.SetLeague(null);
+        up.SetLeague(League.Oberliga);
         AssertFourthGroup(game, expectMovedGroup: true);
         Assert.Equal(3, TransferMarket.PoolGroup(game, down.Index));
         Assert.NotEqual(3, TransferMarket.PoolGroup(game, up.Index));

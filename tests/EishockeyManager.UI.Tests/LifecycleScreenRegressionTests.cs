@@ -12,7 +12,7 @@ public class LifecycleScreenRegressionTests
         var driver = FlowTests.CreateDriver();
         driver.StartNewGame();
         var game = driver.Host.View.Game;
-        game.ActiveManager.Money = 10_000_000;
+        game.ActiveManager.SetMoney(10_000_000);
         var listing = game.Transfers.TransferMarket.Listings.First();
         var player = listing.Player;
         var origin = listing.From;

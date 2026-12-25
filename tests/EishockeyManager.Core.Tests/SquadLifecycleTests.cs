@@ -18,7 +18,7 @@ public class SquadLifecycleTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = 10_000_000; // keine Entlassung im Testlauf
+                manager.SetMoney(10_000_000); // keine Entlassung im Testlauf
             game.Continue();
             eachStep?.Invoke();
         }
@@ -247,7 +247,7 @@ public class SquadLifecycleTests
             // Das Original verbietet einen kleinen Kader nicht (nur „Weniger als neun Spieler!“, 0x5447D), die Grenze 18 bleibt.
             for (var guard = 0; guard < 60 && OwnClub(game).Players.Count < 18 && game.Seasons.Phase == SeasonPhase.Running; guard++)
             {
-                game.Managers[0].Money = 10_000_000;
+                game.Managers[0].SetMoney(10_000_000);
                 game.Continue();
                 SignFreeAgents(game);
             }
@@ -282,7 +282,7 @@ public class SquadLifecycleTests
         while (OwnClub(game).Players.Count < 20
                && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 30) is { } pool)
         {
-            manager.Money = Math.Max(manager.Money, pool.Price * 2);
+            manager.SetMoney(Math.Max(manager.Money, pool.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, pool, pool.Price * 135 / 100, loan: false));
             pool.Player.ContractYears = 2; // wie die Startverträge; die Ankündigungsprobe bleibt bei den übrigen Spielern
         }
@@ -292,7 +292,7 @@ public class SquadLifecycleTests
         while (OwnClub(game).Players.Count < 20
                && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 32) is { } older)
         {
-            manager.Money = Math.Max(manager.Money, older.Price * 2);
+            manager.SetMoney(Math.Max(manager.Money, older.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, older, older.Price * 135 / 100, loan: false));
             older.Player.ContractYears = 2;
         }
@@ -300,7 +300,7 @@ public class SquadLifecycleTests
         while (OwnClub(game).Players.Count < 20
                && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool && l.Player.Age <= 42) is { } oldest)
         {
-            manager.Money = Math.Max(manager.Money, oldest.Price * 2);
+            manager.SetMoney(Math.Max(manager.Money, oldest.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, oldest, oldest.Price * 135 / 100, loan: false));
             oldest.Player.ContractYears = 2;
         }

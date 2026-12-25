@@ -22,11 +22,11 @@ public class StadiumScreenTests
         var stadium = game.Finance(me).Stadium;
 
         // ▲ nimmt eine höhere Stufe nur an, wenn das Konto die Kosten deckt (em.exe Datei 0x3E107–0x3E137).
-        me.Money = 1_000_000;
+        me.SetMoney(1_000_000);
         d.Click(50, 65);
         Click(d, StadiumScreen.LevelUp);
         Assert.Equal(1, screen.Target); // 2 · 520.000 DM > Konto
-        me.Money = 5_000_000;
+        me.SetMoney(5_000_000);
 
         // Kino über die Fläche oben links, dann zwei Stufen höher
         d.Click(50, 65);
@@ -93,7 +93,7 @@ public class StadiumScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        game.ActiveManager.Money = 650_000;
+        game.ActiveManager.SetMoney(650_000);
         var stadium = game.Finance(game.ActiveManager).Stadium;
         stadium.Seats = 2_500;
         stadium.Standing = 3_500;

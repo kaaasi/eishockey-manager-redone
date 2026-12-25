@@ -21,7 +21,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
         var game = d.Host.View.Game;
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        manager.Money = 5_000_000;
+        manager.SetMoney(5_000_000);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         var index = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
@@ -59,7 +59,7 @@ public class NegotiationWindowAfterPurchaseScreenTests
         for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
         {
             Assert.True(guard < 40000, "Saisonende nicht erreicht");
-            game.ActiveManager.Money = Math.Max(game.ActiveManager.Money, 5_000_000);
+            game.ActiveManager.SetMoney(Math.Max(game.ActiveManager.Money, 5_000_000));
             d.Advance();
         }
         var manager = game.ActiveManager;

@@ -219,7 +219,7 @@ public sealed partial class StatisticsModule
     /// <summary>Strafminuten, Platzfelder und Tabellenfeld eines Vereins aus seinem Tabellensatz (Block 0x8257).</summary>
     internal static void ApplyTableFields(Club club, byte[] table, int slot)
     {
-        club.LeaguePenaltyMinutes = BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot)));
+        club.SetLeaguePenaltyMinutes(BinaryPrimitives.ReadInt16LittleEndian(table.AsSpan(OriginalImport.TableField(0x82A1, slot))));
         for (var i = 0; i < FinanceModule.RankSlotCount; i++)
         {
             var b = table[OriginalImport.TableField(0x828B, slot) + i / 2];

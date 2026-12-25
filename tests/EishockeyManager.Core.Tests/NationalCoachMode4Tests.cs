@@ -255,7 +255,7 @@ public class NationalCoachMode4Tests
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000); // keine Entlassung
+                    m.SetMoney(Math.Max(m.Money, 10_000_000)); // keine Entlassung
                 if (game.National.NationalTurn)
                 {
                     nationalTurns++;

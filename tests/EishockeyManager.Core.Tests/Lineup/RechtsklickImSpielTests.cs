@@ -30,7 +30,7 @@ public class RechtsklickImSpielTests
         for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         if (!withGoalie)
             club.ClearLineupSlot(LineupSlot.Goalkeeper);
         return club;
@@ -258,7 +258,7 @@ public class RechtsklickImSpielTests
         setup.Managers.Add(new ManagerSetup { Name = "M", Head = 0, ClubIndex = managed });
         var game = Core.NewGame.Create(TestGames.CreateDatabase(), setup, 5);
         var club = game.Clubs[managed];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         var league = club.League!.Value;
         var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
@@ -305,7 +305,7 @@ public class RechtsklickImSpielTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000; // keine Entlassung im Testlauf
+                    manager.SetMoney(2_000_000); // keine Entlassung im Testlauf
                 if (active)
                     PlaceGoalieInLineTwo(club);
                 game.Continue();
@@ -322,7 +322,7 @@ public class RechtsklickImSpielTests
     /// <summary>Automatik aus, Abwehrplatz 1 der Reihe 2 leeren, einen freien Torhüter per Rechtsklick im Spiel dorthin.</summary>
     private static bool PlaceGoalieInLineTwo(Club club)
     {
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         if (club.Lineup[LineupSlot.Defender(1, 0)] is { Role: PlayerRole.Goalkeeper })
             return true;
         if (club.Players.FirstOrDefault(p => p.Role == PlayerRole.Goalkeeper && p.Available && !club.Lineup.Contains(p)) is not { } goalie)
@@ -346,7 +346,7 @@ public class RechtsklickImSpielOriginalTests
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE89.HOK")));
         var game = GameState.ImportOriginal(save, ClubDatabase.Load(TestGameData.Load()), 4711);
         var club = game.Clubs.Single(c => c.Name == "KÖLNER EC");
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         var mayr = club.Players.Single(p => p.Name == "MAYR");
         var heiss = club.Players.Single(p => p.Name == "HEISS");
         Assert.Equal(0, club.Lineup.PositionOf(mayr));

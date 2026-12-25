@@ -66,7 +66,7 @@ public class WorldCupLoopAllModesTests
     private static void ClearLeagueForms(GameState game)
     {
         foreach (var club in game.Clubs.Where(c => c.League is not null && c.TeamValues is not null))
-            club.TeamValues = club.TeamValues!.Value with { DefenseForm = 0, AttackForm = 0 };
+            club.SetTeamValues(club.TeamValues!.Value with { DefenseForm = 0, AttackForm = 0 });
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public class WorldCupLoopAllModesTests
     private static void TopUp(GameState game)
     {
         foreach (var m in game.Managers)
-            m.Money = Math.Max(m.Money, 10_000_000);
+            m.SetMoney(Math.Max(m.Money, 10_000_000));
     }
 
     /// <summary>
@@ -577,7 +577,7 @@ public class WorldCupLoopAllModesTests
         for (var guard = 0; game.Finances.FinanceDay < 60; guard++)
         {
             Assert.True(guard < 100, "Tag 60 nicht erreicht");
-            me.Money = Math.Max(me.Money, 10_000_000);
+            me.SetMoney(Math.Max(me.Money, 10_000_000));
             var from = game.Finances.FinanceDay;
             game.Continue();
             expected -= Enumerable.Range(from + 1, game.Finances.FinanceDay - from).Count(e => (e + 1) % 7 is 0 or 4);

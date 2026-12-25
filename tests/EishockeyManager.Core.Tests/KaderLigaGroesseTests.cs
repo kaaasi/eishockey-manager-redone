@@ -100,7 +100,7 @@ public class KaderLigaGroesseTests
         Assert.Equal(25, club.Players.Count);
         while (club.Players.Count < squad)
             club.WritablePlayers.Add(new Player { Name = $"X{club.Players.Count}", Role = PlayerRole.Forward });
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
 
         // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D), wie TransferTests.Buy_Refusals.

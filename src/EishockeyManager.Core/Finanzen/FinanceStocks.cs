@@ -220,7 +220,7 @@ public sealed partial class FinanceModule
         var holding = _game.Finance(manager).Holdings[stockIndex];
         holding.Count += count;
         holding.PurchaseCostThirds += cost;
-        manager.MoneyThirds -= cost;
+        manager.AddMoneyThirds(-cost);
         return count;
     }
 
@@ -243,7 +243,7 @@ public sealed partial class FinanceModule
         var cost = holding.PurchaseCostThirds - rest;
         holding.Count -= count;
         holding.PurchaseCostThirds = rest;
-        manager.MoneyThirds += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
+        manager.AddMoneyThirds(cost); // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
         _game.BookThirds(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }
