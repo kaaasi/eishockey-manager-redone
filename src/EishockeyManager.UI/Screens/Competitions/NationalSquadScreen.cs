@@ -46,7 +46,10 @@ public sealed class NationalSquadScreen : Screen
     public IReadOnlyList<NationalSquadMember> Candidates =>
         Host.View.GameOrNull is { National.NationalCoach: not null } game ? game.National.NationalSquadList() : [];
 
-    /// <summary>Kandidat in einer Bildschirmzeile oder null.</summary>
+    /// <summary>
+    /// Kandidat in einer Bildschirmzeile oder null. [ABWEICHUNG] Das Original prüft den Klick nur gegen die Listenhöhe (Datei 0x3C93C)
+    /// und nominiert in der leeren letzten Zeile den unsichtbaren Platz 180; hier bewirkt der Klick nichts.
+    /// </summary>
     public NationalSquadMember? At(int x, int y)
     {
         if (x < List.X || x >= List.Right || y <= List.Y || y >= List.Y + Rows * RowPitch)

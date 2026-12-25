@@ -131,6 +131,35 @@ public sealed class RuecksprungVerweiseTests
     }
 
     /// <summary>
+    /// Rücksprung bei offener Verhandlung: Der Dialog fragt Versicherung und Forderung zum neu aufgelösten Kauf, nicht zum Kauf des alten
+    /// Stands. Der Spieler des neuen Stands wird danach stärker; nur er bestimmt den Preis.
+    /// </summary>
+    [Fact]
+    public void Kauf_AbfragenDesDialogsAmNeuenStand()
+    {
+        var (host, screen) = Open(NewGame());
+        var i = ComputerListing(host.View.Game);
+        var old = host.View.Game.Transfers.TransferMarket.Listings[i].Player;
+        host.Update(Click(TransferScreen.EntryBuy(i)));
+        host.Update(Press(Key.Enter));
+        var dialog = screen.Contract;
+        Assert.NotNull(dialog);
+        host.Update(Click(dialog.InsuranceField));
+        var before = dialog.Insurance;
+        Assert.True(before > 0);
+        host.Update(Click(dialog.InsuranceField));
+        Assert.Equal(0, dialog.Insurance);
+
+        Rollback(host);
+        var player = host.View.Game.Squads.FindPlayer(old.Id)!;
+        Assert.NotSame(old, player);
+        (player.Condition, player.Technique) = (player.Condition + 20, player.Technique + 20);
+        host.Update(Click(dialog.InsuranceField));
+        Assert.Same(dialog, screen.Contract);
+        Assert.True(dialog.Insurance > before, $"Versicherung {dialog.Insurance}, vor dem Rücksprung {before}");
+    }
+
+    /// <summary>
     /// Sponsorzuschuss nach einer Leihe (gewürfelt 1 zu 7): „Aber immer!“ bucht nach dem Rücksprung auf das Konto des neuen Stands.
     /// Der Aufbau sucht den Zuschuss über Startwerte, mit Abbruch nach 200 Versuchen.
     /// </summary>
@@ -338,7 +367,6 @@ public sealed class RuecksprungVerweiseTests
         ["Team.ContractsScreen._picture"] = DisplayOnly,
         ["Team.PlayerInfoPopup._player"] = DisplayOnly,
         ["Team.TransferScreen._drawnListings"] = DisplayOnly,
-        ["Team.LineupScreen._grid"] = DisplayOnly, // fremder Spieler in der Torzelle: Gitter wie beim Aufbau
         ["Competitions.EuropeanCupScreen._fixed"] = DisplayOnly,
         ["Competitions.WorldCupScreen._fixed"] = DisplayOnly,
         ["Competitions.PromotionRoundPage.Table"] = DisplayOnly,
@@ -357,6 +385,8 @@ public sealed class RuecksprungVerweiseTests
         ["Live.LiveMatchScreen._view"] = ValueOnly,
         ["Live.LiveSession._view"] = ValueOnly,
         // Live-Tag: ein Rücksprung bricht den Tag ab (LiveRun.Abort), danach rechnet der Bildschirm nicht mehr
+        // Gitter wie beim Aufbau: geht in Aktionen; einen Spieler hält es nur nach Rechtsklick im Live-Spiel (fremder in der Torzelle)
+        ["Team.LineupScreen._grid"] = LiveDay,
         ["Live.LiveGoalNotice.Current"] = LiveDay,
         ["Live.LiveMatchScreen._clock"] = LiveDay,
         ["Live.LiveMatchScreen._shootoutMatch"] = LiveDay,

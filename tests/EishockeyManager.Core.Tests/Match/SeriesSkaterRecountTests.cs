@@ -123,4 +123,30 @@ public class SeriesSkaterRecountTests
         Assert.Equal([2, 2], squad.SkatersPerPart);
         Assert.Equal(4, team.Box.Skaters);
     }
+
+    /// <summary>
+    /// Verlängerung eines Play-offs: Verletzungen gibt es nicht, gezählt wird trotzdem. [ORIGINAL] 0x38B8F ruft 0x38A36 für beide Vereine
+    /// (Datei 0x38BA9–0x38BBA), bevor es die Merker prüft (Datei 0x38BC3). Der Verein hat einen Spieler auf der Strafbank und einen
+    /// veralteten Zähler von fünf Feldspielern. Gegenprobe: ohne die Zählung bleibt er bei fünf (rot).
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PlayoffOvertime_RecountsBothTeams(bool home)
+    {
+        var (penalized, squad) = Team(2, 3, goalie: true);
+        var (other, _) = Team(2, 3, goalie: true);
+        penalized.Box.Add(0, 5);
+        penalized.Box.Skaters = 5;
+        OriginalMinutes.PlayMinute(home ? penalized : other, home ? other : penalized, new MatchRules(Playoff: true, KnockOut: true, ManagerMatch: true),
+            61, 70, new MatchReport(), new NoGoal());
+        Assert.Equal([2, 2], squad.SkatersPerPart);
+        Assert.Equal(4, penalized.Box.Skaters);
+    }
+
+    /// <summary>Zieht immer die obere Grenze.</summary>
+    private sealed class NoGoal : RandomSource
+    {
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
+    }
 }
