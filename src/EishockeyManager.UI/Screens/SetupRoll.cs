@@ -31,6 +31,12 @@ public sealed class SetupRoll(SetupSlider slider, int fromStrip, int direction)
 
     public SetupSlider Slider { get; } = slider;
 
+    /// <summary>
+    /// [REMAKE] Text, der nach dem gemerkten Linksklick getippt wurde. Er gehört in das Bild nach <see cref="Release"/>, weil erst der Klick
+    /// die Namenseingabe öffnet; Text vor dem Klick hat wie ohne Bewegung keine Wirkung.
+    /// </summary>
+    public string TextAfterClick { get; private set; } = "";
+
     /// <summary>Zeilen, die das Feld schon gerollt ist (0 … 10).</summary>
     public int Step { get; private set; }
 
@@ -40,6 +46,8 @@ public sealed class SetupRoll(SetupSlider slider, int fromStrip, int direction)
     /// <summary>Ein Bild weiter; merkt die Eingabe. Liefert false, wenn die Bewegung schon zu Ende war.</summary>
     public bool Advance(InputState input)
     {
+        if (_held.LeftClick)
+            TextAfterClick += input.Text;
         _held.LeftClick |= input.LeftClick;
         _held.RightClick |= input.RightClick;
         _held.Keys.AddRange(input.Keys.Except(_held.Keys)); // [REMAKE] Tasten hat der Bildschirm im Original nicht
@@ -49,7 +57,7 @@ public sealed class SetupRoll(SetupSlider slider, int fromStrip, int direction)
         return true;
     }
 
-    /// <summary>Die Eingabe des Bilds nach der Bewegung samt den gemerkten Klicks.</summary>
+    /// <summary>Die Eingabe des Bilds nach der Bewegung samt den gemerkten Klicks, ohne Text (<see cref="TextAfterClick"/>).</summary>
     public InputState Release(InputState input)
     {
         _held.MouseX = input.MouseX;
@@ -57,7 +65,6 @@ public sealed class SetupRoll(SetupSlider slider, int fromStrip, int direction)
         _held.LeftDown = input.LeftDown;
         _held.RightDown = input.RightDown;
         _held.Wheel = input.Wheel;
-        _held.Text = input.Text;
         return _held;
     }
 }

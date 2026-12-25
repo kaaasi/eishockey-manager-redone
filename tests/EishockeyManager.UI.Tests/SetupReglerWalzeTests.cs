@@ -196,4 +196,58 @@ public class SetupReglerWalzeTests
         d.Move(x, y);
         Assert.NotSame(setup, d.Host.Current);
     }
+
+    private static ScreenDriver SetupWithManager(string name)
+    {
+        var d = Setup();
+        d.Click(20, 60);
+        d.Click(SetupScreen.HeadCell(0).X + 5, SetupScreen.HeadCell(0).Y + 5);
+        d.Type(name);
+        d.Press(Key.Enter);
+        return d;
+    }
+
+    /// <summary>
+    /// [REMAKE] Klick ins Namensfeld während der Bewegung, danach Text: Er kommt vollständig und in der getippten Reihenfolge an, egal ob das
+    /// letzte Zeichen noch in die Bewegung, in das Bild des gemerkten Klicks oder dahinter fällt.
+    /// </summary>
+    [GameDataFact]
+    public void TextNachGemerktemKlickInsNamensfeld_GehtNichtVerloren()
+    {
+        for (var wait = 0; wait <= SetupRoll.Frames + 2; wait++)
+        {
+            var d = SetupWithManager("A");
+            var manager = ((SetupScreen)d.Host.Current!).Setup.Managers.Single();
+            Click(d, 0, 1);
+            d.Frame();
+            d.Click(100, 50);
+            d.Type("B");
+            d.Frames(wait);
+            Assert.Equal(wait < SetupRoll.Frames - 1 ? "A" : "AB", manager.Name);
+            d.Type("C");
+            d.Frames(SetupRoll.Frames + 1);
+            Assert.True(manager.Name == "ABC", $"{wait} Bilder Abstand: {manager.Name}");
+        }
+    }
+
+    /// <summary>[REMAKE] Text ohne gemerkten Klick oder vor ihm gehört wie ohne Bewegung zu keiner Namenseingabe.</summary>
+    [GameDataFact]
+    public void TextVorDemKlickInsNamensfeld_BleibtOhneWirkung()
+    {
+        var d = SetupWithManager("A");
+        var manager = ((SetupScreen)d.Host.Current!).Setup.Managers.Single();
+        Click(d, 0, 1);
+        d.Type("X");
+        d.Click(100, 50);
+        d.Frames(SetupRoll.Frames + 1);
+        d.Type("B");
+        Assert.Equal("AB", manager.Name);
+        d.Press(Key.Enter);
+        Click(d, 0, -1);
+        d.Type("X");
+        d.Frames(SetupRoll.Frames + 1);
+        d.Click(100, 50);
+        d.Frames(2);
+        Assert.Equal("AB", manager.Name);
+    }
 }

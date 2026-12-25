@@ -83,6 +83,7 @@ public sealed class SetupScreen : Screen
     private int _frame;
     private string? _message;
     private SetupRoll? _roll;
+    private string _textAfterRoll = "";
 
     /// <summary>
     /// Spielstart-Seed, fest ab dem Aufbau des Bildschirms: Er bestimmt die Startmischung der Vereinsauswahl (R-K5,
@@ -134,12 +135,15 @@ public sealed class SetupScreen : Screen
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
         _frame++;
+        var text = _textAfterRoll + input.Text;
+        _textAfterRoll = "";
         if (_roll is { } roll)
         {
             if (roll.Advance(input))
                 return;
             _roll = null;
             input = roll.Release(input);
+            _textAfterRoll = roll.TextAfterClick;
         }
         if (input.LeftClick || input.Keys.Count > 0)
             _message = null;
@@ -156,7 +160,7 @@ public sealed class SetupScreen : Screen
         switch (_mode)
         {
             case Mode.HeadPicker: UpdateHeadPicker(input); break;
-            case Mode.NameEntry: UpdateNameEntry(input); break;
+            case Mode.NameEntry: UpdateNameEntry(input, text); break;
             case Mode.ClubPicker: UpdateClubPicker(input); break;
             default: UpdateNormal(input, actions); break;
         }
@@ -321,14 +325,14 @@ public sealed class SetupScreen : Screen
         }
     }
 
-    private void UpdateNameEntry(InputState input)
+    private void UpdateNameEntry(InputState input, string text)
     {
         if (Selected is not { } m)
         {
             _mode = Mode.Normal;
             return;
         }
-        foreach (var ch in input.Text)
+        foreach (var ch in text)
         {
             if (m.Name.Length < ManagerSetup.MaxNameLength && IsAllowed(ch))
                 m.Name += ch;
