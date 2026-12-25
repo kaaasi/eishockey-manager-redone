@@ -3,6 +3,7 @@ using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.BugReport;
 using EishockeyManager.UI.Screens;
+using EishockeyManager.UI.Screens.Live;
 
 namespace EishockeyManager.UI.Tests;
 
@@ -120,6 +121,32 @@ public sealed class BerichtBildschirmnameTests : IDisposable
         d.Host.Show(new NamelessScreen(d.Host));
         Submit(d.Host);
         Assert.Equal(new[] { "DEB-Pokal-Auslosung", "Hauptmenü", "Nameless", "Spielvorbereitung" }.Select(n => "2026-12-25_120120_" + n), Folders());
+    }
+
+    /// <summary>Ein Eingriff im Live-Spiel (Klick auf das Wappen: links Aufstellung, rechts Taktik) nennt dazu seinen eigenen Bildschirm.</summary>
+    [GameDataTheory]
+    [InlineData(false, "Aufstellung")]
+    [InlineData(true, "Taktik")]
+    public void F12_EingriffImLiveSpielNenntSeinenBildschirm(bool right, string name)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        d.Game.Options.MatchSpeed = 0;
+        d.NextDay();
+        for (var i = 0; d.Host.Current is MatchDayScreen; i++)
+        {
+            Assert.True(i < 2000);
+            d.Frame();
+        }
+        var live = Assert.IsType<LiveMatchScreen>(d.Host.Current);
+        var x = LiveMatchScreen.CrestX(Assert.Single(live.Session.Shown).HomeTeam!.Managed ? 0 : 1) + 10;
+        if (right)
+            d.RightClick(x, 20);
+        else
+            d.Click(x, 20);
+        Submit(d.Host);
+        Assert.Equal(["2026-12-25_120120_Live-Spiel-" + name], Folders());
+        Assert.Contains($"(Live-Spiel {name})\n", Report());
     }
 
     /// <summary>Wirft ein Bildschirm beim Betreten, nennt der Bericht ihn und nicht den vorigen.</summary>

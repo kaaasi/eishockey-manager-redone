@@ -71,19 +71,22 @@ public class DebCupAufdeckBewegungTests
     }
 
     /// <summary>
-    /// Klick (0x34591) oder Taste: Der laufende Platz bewegt sich zu Ende, danach kommt je Bild einer, dann „TASTE DRÜCKEN“; das Endbild ist
+    /// Klick (0x34591), Rechtsklick oder Taste: Der laufende Platz bewegt sich zu Ende, danach kommt je Bild einer, dann „TASTE DRÜCKEN“; das Endbild ist
     /// das der fertigen Ziehung.
     /// </summary>
     [GameDataTheory]
-    [InlineData(false, 0)]
-    [InlineData(false, Pause + 4)]
-    [InlineData(true, Pause + Slide + 20)]
-    public void Klick_LaufenderPlatzZuEnde_DannJeBildEiner(bool key, int after)
+    [InlineData("links", 0)]
+    [InlineData("links", Pause + 4)]
+    [InlineData("rechts", Pause + 4)]
+    [InlineData("Taste", Pause + Slide + 20)]
+    public void Klick_LaufenderPlatzZuEnde_DannJeBildEiner(string input, int after)
     {
         var (d, screen) = Live();
         d.Frames(after);
-        if (key)
+        if (input == "Taste")
             d.Press(Key.Enter);
+        else if (input == "rechts")
+            d.RightClick(160, 5);
         else
             d.Click(160, 5);
         for (var frame = after + 1; frame < Pause + Slide + Pause; frame++)

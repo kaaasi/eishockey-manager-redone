@@ -250,4 +250,18 @@ public class SetupReglerWalzeTests
         d.Frames(2);
         Assert.Equal("AB", manager.Name);
     }
+
+    /// <summary>Auch der Rechtsklick wird gemerkt (0x0FECF, Ereignis 3): Auf dem Porträt leert er die Zeile erst nach der Bewegung (0x28A8F).</summary>
+    [GameDataFact]
+    public void RechtsklickWaehrendDerBewegung_WirktDanach()
+    {
+        var d = SetupWithManager("A");
+        var managers = ((SetupScreen)d.Host.Current!).Setup.Managers;
+        Click(d, 0, 1);
+        d.RightClick(20, 60);
+        d.Frames(SetupRoll.Frames - 1);
+        Assert.Single(managers);
+        d.Frame();
+        Assert.Empty(managers);
+    }
 }
