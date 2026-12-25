@@ -434,7 +434,10 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   `speedrun_t1_00057`, `eisbaeren_f01_00204`, `folge01_00217`, `eisbaeren_f28_00706`; Umbau-Nachweis: Spielkern und Verlauf unverändert,
   geänderte Bilder einzeln erklärt; die Berichte unter `fehlerberichte/` im Referenz-Repo nachgestellt.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (25.12.2026):** in Arbeit.
+- **Status (25.12.2026):** alle vier Teile umgesetzt (PR #1460), wartet auf das Erstreview. Ergebnis der Prüfung am em.exe: Das Original
+  zeichnet nur zwei Linien (0x28111); es gibt keine rollende Kugel, der Streifen gleitet nach unten weg (0x33E5E, alle Runden mit
+  mindestens vier Plätzen; 0x349E3 sind die Runden 2–5, das Endspiel hat keine Anzeige). Dieselbe Rolle benutzen Taktik und
+  Bandenwerbung (nur mit der Option „Scrolling“); dort nicht umgesetzt.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
