@@ -448,7 +448,10 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** `src/EishockeyManager.UI/Screens/SetupScreen.cs`, Taktik-, Bandenwerbungs- und Optionsbildschirm samt Hilfsklassen; in `Core` nur `Ablauf/GameOptions.cs`, der Manager-Zustand für die Option, die zugehörige Aktion, `Spielstand/**` und `Originalstand/**` für dieses eine Feld; Tests, Bildschirmfoto-Abläufe, betroffene Doku (A051, B04, `reverse-engineering.md`).
 - **Abnahme:** je Teil roter Test zuerst; Umbau-Nachweis: Verlauf 28 von 28 gleich bis auf das neue Feld, geänderte Bilder einzeln erklärt; `tools/pruefen.sh --schnell` mit Originaldaten; der betroffene Test aus #1464 zwanzigmal hintereinander grün.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (25.12.2026):** in Arbeit, Draft-PR angelegt.
+- **Status (25.12.2026):** alle vier Teile umgesetzt, PR #1466 wartet auf das Erstreview. #1464: Vollbild blieb nach dem Bildschirmfoto-Ablauf
+  „einstellungen“ im Rauchtest an, nicht `SettingsScreenTests`; beim Absturzbericht bestätigte sich die Rundung. #1462: „Scrolling“ gilt nur für
+  Taktik und Bandenwerbung, nicht für die Spielvorbereitung; ohne die Option bremst in der Bandenwerbung eine Pause (0x2AE6F). Schema 77,
+  Schema 76 lädt weiter mit „an“, HOK-Block `0120`. Die Modusfelder der Taktik sind jetzt punktgleich mit dem Original.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
