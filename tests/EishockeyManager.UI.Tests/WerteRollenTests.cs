@@ -274,7 +274,7 @@ public class WerteRollenTests
         return (d, live, Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host)));
     }
 
-    /// <summary>[ORIGINAL] Im Spiel ist die Schrift des Torwartfelds 7 (0x47F5E–0x47F6A), auch auf der Walze; die anderen Felder bleiben 0x1E.</summary>
+    /// <summary>[ORIGINAL] Im Spiel ist die Schrift des Torwartfelds 7 (0x47F5E–0x47F6A), die anderen Felder bleiben 0x1E, auch auf der Walze. Es selbst rollt dort nie (0x486F1).</summary>
     [GameDataFact]
     public void TaktikImSpiel_TorwartfeldInFarbe7()
     {
@@ -286,6 +286,8 @@ public class WerteRollenTests
         }
         AssertColors();
         ClickArrow(d, 0, Value(d, 0) == 0 ? 1 : -1);
+        Assert.False(tactics.IsRolling);
+        ClickArrow(d, 2, 1);
         Assert.True(tactics.IsRolling);
         d.Frames(TacticsScreen.ModeHeight / 2);
         AssertColors();
