@@ -18,7 +18,11 @@ public sealed class AbsturzberichtTests : IDisposable
     private readonly string _root = Path.Combine(Path.GetTempPath(), "em-absturz-" + Guid.NewGuid().ToString("N"));
     private string Program => Path.Combine(_root, "programm");
     private string Profile => Path.Combine(_root, "profil");
-    private string Report => Path.Combine(Program, "Fehlerberichte", Folder);
+    private string Reports => Path.Combine(Program, "Fehlerberichte");
+
+    /// <summary>Der einzige Bericht (Ordnername mit Bildschirm: <see cref="BerichtBildschirmnameTests"/>).</summary>
+    private string Report => Directory.Exists(Reports) && Directory.GetDirectories(Reports, Folder + "_Absturz*") is [var only]
+        ? only : Path.Combine(Reports, Folder + "_Absturz");
 
     public AbsturzberichtTests() => Directory.CreateDirectory(_root);
 
@@ -84,20 +88,20 @@ public sealed class AbsturzberichtTests : IDisposable
     /// läuft über <see cref="AbsturzProbe"/>.
     /// </summary>
     [Theory]
-    [InlineData("start", "Programmstart", false)]
-    [InlineData("update", "GameFolderNotice", true)]
-    [InlineData("draw", "GameFolderNotice", true)]
-    [InlineData("ton", "GameFolderNotice", true)]
-    [InlineData("thread", "GameFolderNotice", true)]
-    [InlineData("mehrere", "GameFolderNotice", true)]
-    public void Ausloeser_EinBerichtUndFehlerRueckgabe(string kind, string screen, bool image)
+    [InlineData("start", "Programmstart", "", false)]
+    [InlineData("update", "GameFolderNotice (Spielordner fehlt)", "_Spielordner-fehlt", true)]
+    [InlineData("draw", "GameFolderNotice (Spielordner fehlt)", "_Spielordner-fehlt", true)]
+    [InlineData("ton", "GameFolderNotice (Spielordner fehlt)", "_Spielordner-fehlt", true)]
+    [InlineData("thread", "GameFolderNotice (Spielordner fehlt)", "_Spielordner-fehlt", true)]
+    [InlineData("mehrere", "GameFolderNotice (Spielordner fehlt)", "_Spielordner-fehlt", true)]
+    public void Ausloeser_EinBerichtUndFehlerRueckgabe(string kind, string screen, string name, bool image)
     {
         var (exit, output) = RunProbe(kind);
         Assert.NotEqual(0, exit);
         Assert.Contains("Unhandled exception", output);
         Assert.Contains("Absturzprobe " + kind, output);
         Assert.Contains("Ein Bericht liegt im Ordner", output);
-        Assert.Equal([Report], Directory.GetDirectories(Path.Combine(Program, "Fehlerberichte")));
+        Assert.Equal([Path.Combine(Reports, Folder + "_Absturz" + name)], Directory.GetDirectories(Reports));
         Assert.Equal(image ? ["bericht.md", "bild.png", "eingaben.txt"] : ["bericht.md", "eingaben.txt"], Names());
         var report = Read("bericht.md");
         Assert.StartsWith("# Absturz\n", report);
@@ -346,7 +350,7 @@ public sealed class AbsturzberichtTests : IDisposable
         NewLoop((path, reserve) => reserve > 0 && path.StartsWith(Program, StringComparison.Ordinal) ? throw FullDisk.Error() : null)
             .Crash.Handle(new InvalidOperationException("eins"));
         Assert.False(Directory.Exists(Report));
-        var directory = Path.Combine(Profile, "Fehlerberichte", Folder);
+        var directory = Path.Combine(Profile, "Fehlerberichte", Folder + "_Absturz");
         Assert.Contains("eins", File.ReadAllText(Path.Combine(directory, "bericht.md")));
         Assert.Equal(["bericht.md", "eingaben.txt"], Directory.GetFiles(directory).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
     }
@@ -367,7 +371,7 @@ public sealed class AbsturzberichtTests : IDisposable
         var files = new[] { new BugReportFile("bericht.md", [1]) };
         Assert.Equal(["bericht.md"], Directory.GetFiles(writer.Write(Time, files, 100_000)).Select(f => Path.GetFileName(f)));
         Assert.Equal(["bericht.md"], Directory.GetFiles(writer.Write(Time, files, 1L << 50)).Select(f => Path.GetFileName(f)));
-        Assert.Equal([Report, Report + "_2"], Directory.GetDirectories(Path.Combine(Program, "Fehlerberichte")).Order(StringComparer.Ordinal));
+        Assert.Equal([Path.Combine(Reports, Folder), Path.Combine(Reports, Folder + "_2")], Directory.GetDirectories(Reports).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -377,8 +381,8 @@ public sealed class AbsturzberichtTests : IDisposable
         NewLoop().Crash.Handle(new InvalidOperationException("eins"));
         NewLoop().Crash.Handle(new InvalidOperationException("zwei"));
         var parent = Path.Combine(Profile, "Fehlerberichte");
-        Assert.Contains("eins", File.ReadAllText(Path.Combine(parent, Folder, "bericht.md")));
-        Assert.Contains("zwei", File.ReadAllText(Path.Combine(parent, Folder + "_2", "bericht.md")));
+        Assert.Contains("eins", File.ReadAllText(Path.Combine(parent, Folder + "_Absturz", "bericht.md")));
+        Assert.Contains("zwei", File.ReadAllText(Path.Combine(parent, Folder + "_Absturz_2", "bericht.md")));
     }
 
     [Fact]
@@ -630,7 +634,7 @@ public sealed class AbsturzberichtTests : IDisposable
         loop.Crash.Handle(new InvalidOperationException());
         var report = Read("bericht.md");
         Assert.Contains("- Manager am Zug: nicht lesbar (", report);
-        Assert.Contains("- Bildschirm: MainMenuScreen\n", report);
+        Assert.Contains("- Bildschirm: MainMenuScreen (Hauptmenü)\n", report);
         Assert.Contains("- Einstellungen: ", report);
     }
 

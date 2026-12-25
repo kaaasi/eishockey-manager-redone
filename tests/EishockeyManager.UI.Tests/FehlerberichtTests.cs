@@ -214,11 +214,11 @@ public sealed class FehlerberichtTests : IDisposable
         var problem = $"In '{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Mein Spiel", "x")}' fehlt kb.";
         var loop = new Loop(this, null) { StartProblem = problem };
         var directory = loop.Submit("Ordner fehlt ```\nzweite Zeile");
-        Assert.Equal(Path.Combine(Program, "Fehlerberichte", "2026-12-24_153007"), directory);
+        Assert.Equal(Path.Combine(Program, "Fehlerberichte", "2026-12-24_153007_Spielordner-fehlt"), directory);
         Assert.Equal(["bericht.md", "bild.png", "eingaben.txt"], Directory.GetFiles(directory).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         var report = Read(directory, "bericht.md");
         Assert.Contains("Ordner fehlt ```\nzweite Zeile", report);
-        Assert.Contains("- Bildschirm: GameFolderNotice\n", report);
+        Assert.Contains("- Bildschirm: GameFolderNotice (Spielordner fehlt)\n", report);
         Assert.Contains("fehlt kb.", report);
         Assert.DoesNotContain("Mein Spiel", report);
         Assert.DoesNotContain(_root, report);
@@ -285,7 +285,7 @@ public sealed class FehlerberichtTests : IDisposable
     {
         File.WriteAllText(Program, "Datei statt Ordner"); // wirkt auch mit Verwalterrechten
         var directory = new Loop(this, null).Submit();
-        Assert.Equal(Path.Combine(Profile, "Fehlerberichte", "2026-12-24_153007"), directory);
+        Assert.Equal(Path.Combine(Profile, "Fehlerberichte", "2026-12-24_153007_Spielordner-fehlt"), directory);
         Assert.True(File.Exists(Path.Combine(directory, "bericht.md")));
     }
 
