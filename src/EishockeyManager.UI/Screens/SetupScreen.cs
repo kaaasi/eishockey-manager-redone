@@ -42,8 +42,15 @@ public sealed class SetupScreen : Screen
     public static readonly Rect ModeFlagHit = new(191, 46, 63, 15);
     public static readonly Rect ModeGlobeHit = new(254, 46, 66, 15);
     public static Rect Field(int row) => new(195, 81 + row * 28, 110, 10);
-    public static Rect ArrowUp(int row) => new(310, 78 + row * 28, 10, 7);
-    public static Rect ArrowDown(int row) => new(310, 87 + row * 28, 10, 7);
+    public static Rect ArrowUp(int row) => new(310, 78 + row * 28, 10, 8);
+    public static Rect ArrowDown(int row) => new(310, 87 + row * 28, 10, 8);
+
+    /// <summary>
+    /// Klickfläche beider Pfeile eines Reglers. [ORIGINAL] Datei 0x287EA–0x28806: x &gt; 308, 77 &lt; y &lt; 95; darin ab y 87 der untere, bis
+    /// 85 der obere, die Zeile 86 dazwischen verstellt nichts, zeigt aber den oberen gedrückt (0x2880B–0x28843).
+    /// </summary>
+    private static Rect ArrowHit(int row) => new(309, 78 + row * 28, 11, 17);
+
     /// <summary>Notizbuch unten links (nur Bild, ohne Klickfläche; siehe <see cref="HeaderLoadHit"/>).</summary>
     public static readonly Rect NotebookArea = new(194, 194, 54, 38);
 
@@ -82,6 +89,7 @@ public sealed class SetupScreen : Screen
     private int _mouseX = -1, _mouseY = -1;
     private int _frame;
     private string? _message;
+    private (int Row, int Delta)? _pressed;
     private SetupRoll? _roll;
     private string _textAfterRoll = "";
 
@@ -144,6 +152,19 @@ public sealed class SetupScreen : Screen
             _roll = null;
             input = roll.Release(input);
             _textAfterRoll = roll.TextAfterClick;
+        }
+        if (_pressed is { } arrow)
+        {
+            // [ORIGINAL] Datei 0x28892–0x288A6: wartet auf das Loslassen der linken Taste, gleich wo die Maus steht; alles andere verfällt.
+            if (input.LeftDown && !input.LeftClick)
+                return;
+            _pressed = null;
+            Step(arrow.Row, arrow.Delta);
+            if (_roll is not null)
+            {
+                _roll.Remember(input);
+                return;
+            }
         }
         if (input.LeftClick || input.Keys.Count > 0)
             _message = null;
@@ -223,10 +244,8 @@ public sealed class SetupScreen : Screen
 
         for (var row = 0; row < 4; row++)
         {
-            if (input.Clicked(ArrowUp(row)))
-                Step(row, -1);
-            else if (input.Clicked(ArrowDown(row)) || input.Clicked(Field(row)))
-                Step(row, +1);
+            if (input.Clicked(ArrowHit(row)))
+                _pressed = (row, Math.Sign(input.MouseY - (86 + row * 28)));
         }
 
         if (input.Clicked(StartButton) || input.Pressed(Key.Enter))
@@ -496,6 +515,13 @@ public sealed class SetupScreen : Screen
             var slider = (SetupSlider)row;
             var y = _roll is { } roll && roll.Slider == slider ? roll.SourceY : SetupSliders.Strip(slider, values[row]) * SetupRoll.StripHeight;
             s.Blit(elements, new Rect(0, y, SetupRoll.StripWidth, SetupRoll.StripHeight), Field(row).X, Field(row).Y);
+        }
+
+        // [ORIGINAL] Datei 0x28834–0x28888: gedrückter Pfeil aus kb\4 (20 | 87 + 9 · unten), solange die linke Taste unten ist.
+        if (_pressed is { } arrow)
+        {
+            var at = arrow.Delta > 0 ? ArrowDown(arrow.Row) : ArrowUp(arrow.Row);
+            s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, arrow.Delta > 0 ? 96 : 87, at.W, at.H), at.X, at.Y);
         }
 
         s.Blit(elements, new Rect(113, 38, 54, 38), NotebookArea.X, NotebookArea.Y);

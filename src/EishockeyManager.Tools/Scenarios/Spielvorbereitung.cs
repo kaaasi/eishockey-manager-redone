@@ -5,7 +5,7 @@ using EishockeyManager.UI.Testing;
 
 namespace EishockeyManager.Tools.Scenarios;
 
-/// <summary>Spielvorbereitung. Vergleich: Rand um das gewählte Porträt mit <c>speedrun_t1_00057</c> (dort nur oben und unten),
+/// <summary>Spielvorbereitung. Vergleich: Rand um das gewählte Porträt mit <c>speedrun_t1_00057</c> (dort nur oben und unten), bei der Vereinsauswahl um das Wappen,
 /// Regler mit <c>eisbaeren_f01_00204</c>.</summary>
 internal static class Spielvorbereitung
 {
@@ -27,10 +27,15 @@ internal static class Spielvorbereitung
         {
             var arrow = delta < 0 ? SetupScreen.ArrowUp((int)slider) : SetupScreen.ArrowDown((int)slider);
             d.Click(arrow.X + 5, arrow.Y + 3);
+            if (n == 4)
+                d.Save("03b_pfeil_gedrueckt");
+            d.Frame(); // losgelassen
             d.Frames(SetupRoll.Frames / 2);
             d.Save($"{n++:00}_{slider}_rollt");
             d.Frames(SetupRoll.Frames / 2);
             d.Save($"{n++:00}_{slider}_steht");
         }
+        d.Click(SetupScreen.LogoArea(0).X + 10, SetupScreen.LogoArea(0).Y + 10);
+        d.Save("12_vereinsauswahl_rand_am_wappen");
     }
 }

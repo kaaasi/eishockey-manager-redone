@@ -115,7 +115,7 @@ public sealed class ScreenDriver
     {
         var arrow = delta < 0 ? SetupScreen.ArrowUp((int)slider) : SetupScreen.ArrowDown((int)slider);
         Click(arrow.X + 5, arrow.Y + 3);
-        Frames(SetupRoll.Frames);
+        Frames(1 + SetupRoll.Frames); // Loslassen, dann die Bewegung
     }
 
     /// <summary>

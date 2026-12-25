@@ -107,6 +107,9 @@ Höchstwerte 0x11C–0x11F = **5, 3, 2, 2**. Belegt im Overlay „Spielstart“ 
 
 * Erstzeichnung (Datei 0x28571): Schleife über die vier Regler, Streifen = Wert + Tabelle DGROUP 0x4B3E
   (`0, 6, 10, 13`), Bild kb\1, Streifenhöhe 10, Ziel (195 | 81 + 28 · Regler).
+* Pfeile (Datei 0x287EA–0x288A8): Klickfläche x > 308, 77 < y − 28 · Regler < 95, nur linke Taste (0x286EC); y 86 verstellt nichts. Der Pfeil
+  (kb\4, (20 | 87 + 9 · unten), 10 × 8, losgelassen (20 | 69 + 9 · unten)) bleibt gedrückt bis zum Loslassen der linken Taste, gleich wo;
+  Rechtsklicks dazwischen verfallen. Erst danach ändert sich der Wert. Ein Klick auf das Feld wirkt nicht.
 * Verstellen (Datei 0x2890A): Wert ± 1; unter 0 → 0, über dem Höchstwert → Höchstwert (**kein Umlauf**).
   Zusätzlich: Ist danach Dauer = 0 (eine Saison) und Start-Liga ≠ 0, wird der Schritt zurückgenommen.
   Geändert rollt das Feld (Datei 0x0AF8D, Aufruf 0x28987): elf Kopien 113 × 10, vor jeder ein Strahlrücklauf (60 Hz), je Kopie eine

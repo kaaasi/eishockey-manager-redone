@@ -46,15 +46,21 @@ public sealed class SetupRoll(SetupSlider slider, int fromStrip, int direction)
     /// <summary>Ein Bild weiter; merkt die Eingabe. Liefert false, wenn die Bewegung schon zu Ende war.</summary>
     public bool Advance(InputState input)
     {
+        Remember(input);
+        if (Step == Frames)
+            return false;
+        Step++;
+        return true;
+    }
+
+    /// <summary>Merkt die Eingabe eines Bilds, bis die Bewegung zu Ende ist (<see cref="Release"/>).</summary>
+    public void Remember(InputState input)
+    {
         if (_held.LeftClick)
             TextAfterClick += input.Text;
         _held.LeftClick |= input.LeftClick;
         _held.RightClick |= input.RightClick;
         _held.Keys.AddRange(input.Keys.Except(_held.Keys)); // [REMAKE] Tasten hat der Bildschirm im Original nicht
-        if (Step == Frames)
-            return false;
-        Step++;
-        return true;
     }
 
     /// <summary>Die Eingabe des Bilds nach der Bewegung samt den gemerkten Klicks, ohne Text (<see cref="TextAfterClick"/>).</summary>
