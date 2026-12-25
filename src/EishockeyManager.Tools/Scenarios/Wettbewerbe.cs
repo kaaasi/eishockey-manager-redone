@@ -158,7 +158,7 @@ internal static class Wettbewerbe
         d.Press(Key.Escape);
         for (var guard = 0; game.Seasons.History.Count == 0 && guard < 5000; guard++)
             d.Advance();
-        for (var guard = 0; d.Host.Current is not MainMenuScreen && guard < 50; guard++)
+        for (var guard = 0; d.Host.Current is not MainMenuScreen && guard < 250; guard++)
             d.Advance();
         d.OpenTile("Früher");
         d.Move(5, 120); d.Save("01_ewige_tabelle");
