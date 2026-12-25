@@ -227,8 +227,8 @@ und verschieben danach alle folgenden Züge. Originalgetreu heißt: der Zug fäl
 auslöst – das widerspricht der Bildschirmregel (AGENTS.md §4) und braucht eine Entscheidung des Nutzers (N6).
 
 **Umsetzung (R31-E1 = D, Nutzer 13.12.2026):** A271/A274 wie im Original: „Aber klar“ löst `GameState.OnDebCupDrawLive` aus
-(`DebCup.RevealOrder`, je Platz `random(0, n − 1)` bis ein verdeckter Platz kommt); das Endspiel (weniger als vier Plätze) deckt
-ohne Frage auf, sobald es ausgelost ist (`CupDrawStep.Reveal`), ohne Anzeigeschalter DEB-Pokal oder im Modus „nur Weltkugel“
+(`DebCup.RevealOrder`, je Platz `random(0, n − 1)` bis ein verdeckter Platz kommt); das Endspiel (weniger als vier Plätze) zieht
+ohne Frage und ohne Anzeige (0x33E86), sobald es ausgelost ist (`CupDrawStep.Reveal`), ohne Anzeigeschalter DEB-Pokal oder im Modus „nur Weltkugel“
 nicht (`GameState.DebCupDrawShown`). Zeitpunkt `[APPROX]`: im Original direkt hinter der Ziehung, im Remake mit der Antwort.
 A438/A452 wie im Original: `LiveClock.ForGame` zieht Zwinkern je live gezeigter Minute und je Reporterzeile aus dem lrandom-Strom
 von `GameState.OriginalRandom` (Reporterzeile `[APPROX]` nach statt in der Minutenrechnung). A061 bleibt beim Öffnen

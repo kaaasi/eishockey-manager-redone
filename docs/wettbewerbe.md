@@ -59,9 +59,9 @@ Leere Ziehung (`03_debpokal_leer`) gegen `oberflaeche_0345` ohne Dialog: 9,4 / 2
 | „Kein Gedanke“: Fenster zu, keine Übersicht; „Aber klar“: Plätze in zufälliger Reihenfolge einzeln aufdecken, „TASTE DRÜCKEN“, danach „DEB-Pokalspiele“ | 0x33DB1, 0x340C7 (0x34141, 0x34188 → 0x32E23); 0x34521, 0x349E3; Video 3:50–4:00 |
 | Weniger als vier Plätze (Endspiel): kein Fenster, keine Frage, nur die Übersicht | 0x33BC3 → 0x33E54 |
 | Im Durchlauf ohne Halt (DGROUP 0x1DB) entfällt die Frage – gibt es im Remake nicht | 0x33D60 |
-| `[APPROX]` Aufdeckreihenfolge aus eigener Quelle (Original: random(0, n − 1) aus dem gemeinsamen Generator, also andere Folgeergebnisse mit Anzeige); Paarungen und alle Ergebnisse sind hier mit und ohne Anzeige gleich | – |
+| Aufdeckreihenfolge aus dem gemeinsamen Strom: je Platz `random(0, n − 1)`, bis ein verdeckter Platz kommt. Die Paarungen sind mit und ohne Anzeige gleich, die Züge danach nicht. `[APPROX]` Zeitpunkt: im Original direkt nach dem Ziehen, hier mit „Aber klar“ (`CompetitionModule.OnDebCupDrawLive`) | 0x3452C, 0x34A20 |
 | `[APPROX]` Pausen von 13 BIOS-Takten als je 43 Bilder (Bewegung dazwischen `[ORIGINAL]`: der Streifen gleitet in 10 Bildern nach unten weg); Klick deckt nach dem laufenden Platz je Bild einen auf, rechte Taste und Tasten ebenso; Enter = „Aber klar“ (keine Leertaste, #205), Escape/rechte Maustaste = „Kein Gedanke“ | – |
-| `[APPROX]` Im Endspiel deckt das Original zwei Plätze ohne Fenster auf (0x349E3 mit DGROUP 0xE068 = 1); hier nur die Übersicht | – |
+| Im Endspiel zieht das Original die Aufdeckreihenfolge ebenfalls (DGROUP 0xE068 = 1), zeigt aber keinen Platz: Die Aufdeckfunktion 0x33E5E kehrt bei weniger als vier Plätzen sofort zurück. Hier ebenso (`CupDrawStep.Reveal`), danach nur die Übersicht | 0x349E3, 0x33E86 |
 
 Fragefenster vermessen am Video (`emtool screens gamedata <ziel> debpokal-auslosung`, Bild `01_frage_spielstart` gegen
 `oberflaeche_0346`): Rahmen orange x 77–240, y 109–181 wie im Video; „?“-Felder, Überschrift, Zeilen und Knöpfe beste
