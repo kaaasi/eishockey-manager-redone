@@ -159,7 +159,7 @@ public class BoerseStartTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        var stock = game.Stocks.Stocks[2];
+        var stock = game.Finances.Stocks.Stocks[2];
         Assert.Equal(10, game.Finances.BuyStock(me, 2, 10));
         var cost = game.Finance(me).Holdings[2].PurchaseCost;
         // Weit über 2.000 DM: kein Ereignis eines Tages bringt den Kurs darunter.
@@ -223,7 +223,7 @@ public class BoerseStartTests
         var passive = game.Managers[0];
         var active = game.Managers[1];
         var firstSeason = game.Season;
-        var bases = game.Stocks.Stocks.Select(s => s.Base).ToArray();
+        var bases = game.Finances.Stocks.Stocks.Select(s => s.Base).ToArray();
 
         for (var change = 0; change < 4; change++)
         {
@@ -240,7 +240,7 @@ public class BoerseStartTests
                 foreach (var manager in game.Managers)
                     manager.SetMoney(Math.Max(manager.Money, 5_000_000)); // keine Entlassung
                 game.Continue();
-                Assert.All(game.Stocks.Stocks, s =>
+                Assert.All(game.Finances.Stocks.Stocks, s =>
                 {
                     Assert.Equal(Stock.HistoryLength, s.History.Count);
                     Assert.Equal(s.Price, s.History[^1]);
@@ -259,7 +259,7 @@ public class BoerseStartTests
                 var count = h.Count / 2;
                 // Verkauf abzüglich 1,5 % Gebühr, Kaufpreis des Rests in ganzen
                 // Prozent wie em.exe Datei 0x5915F–0x5952D, alles in Drittel-DM.
-                var value = (long)count * game.Stocks.Stocks[i].Price * 3;
+                var value = (long)count * game.Finances.Stocks.Stocks[i].Price * 3;
                 var rest = h.PurchaseCostThirds * ((h.Count - count) * 100L / h.Count) / 100;
                 expected += value - FinanceRules.StockFeeThirds(value) - (h.PurchaseCostThirds - rest);
                 Assert.Equal(count, game.Finances.SellStock(active, i, count));
@@ -270,8 +270,8 @@ public class BoerseStartTests
         }
         Assert.Equal(firstSeason + 4, game.Season);
         // Der Basiswert wächst um 3/10.000 je Börsentag (ohne Ereignisse etwa 11 % im Jahr).
-        Assert.True(game.Stocks.Stocks.Count(s => s.Base > 0) == 4);
-        return (game.Stocks.Stocks.Zip(bases).Count(p => p.First.Base > p.Second), game.Stocks.Stocks.Count);
+        Assert.True(game.Finances.Stocks.Stocks.Count(s => s.Base > 0) == 4);
+        return (game.Finances.Stocks.Stocks.Zip(bases).Count(p => p.First.Base > p.Second), game.Finances.Stocks.Stocks.Count);
     }
 
     /// <summary>
@@ -286,7 +286,7 @@ public class BoerseStartTests
         setup.Managers.Add(new ManagerSetup { Name = "Zwei", Head = 1, ClubIndex = 30 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 5);
         Assert.Equal(2, game.Managers.Count);
-        foreach (var stock in game.Stocks.Stocks)
+        foreach (var stock in game.Finances.Stocks.Stocks)
         {
             stock.WritableHistory.Clear();
             stock.WritableHistory.AddRange(Enumerable.Repeat(-1, Stock.HistoryLength));
@@ -294,7 +294,7 @@ public class BoerseStartTests
         for (var days = 1; days <= 5; days++)
         {
             game.AdvanceFinanceTo(game.Finances.FinanceDay + 1);
-            Assert.All(game.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength - days, s.History.Count(p => p == -1)));
+            Assert.All(game.Finances.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength - days, s.History.Count(p => p == -1)));
         }
     }
 }

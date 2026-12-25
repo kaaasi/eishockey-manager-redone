@@ -166,7 +166,7 @@ public static class NewGame
             observer?.Invoke(StartStep.Listing, game);
         });
         observer?.Invoke(StartStep.Stocks, game);
-        game.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
+        game.Finances.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
         observer?.Invoke(StartStep.Turn, game);
         game.BeginFirstTurn(); // Faktor des ersten Managerzugs (0x44E3F)
         observer?.Invoke(StartStep.Done, game);

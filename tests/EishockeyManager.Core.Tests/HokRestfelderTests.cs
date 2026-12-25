@@ -4,7 +4,7 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Gedeutete Restfelder des HOK (<c>ApplyInterpretedFields</c>, <c>GameState.MatchDayFields.cs</c>): Anzeigereihen DGROUP 0xA88D,
+/// Gedeutete Restfelder des HOK (<c>ApplyInterpretedFields</c>): Anzeigereihen DGROUP 0xA88D,
 /// Block des Taktikbildschirms DGROUP 0xCAE3, Byte DGROUP 0x22C,
 /// Unterlegener des DEB-Pokal-Endspiels DGROUP 0x38B, Managerwert 965B+0xF0 (<c>ManagerResidue.cs</c>).
 /// </summary>
@@ -78,14 +78,14 @@ public sealed class HokRestfelderTests
     {
         var game = TestGames.Create();
         for (var p = 0; p < 4; p++)
-            Assert.Equal(GameState.ShownRowNeverSet, game.ShownRowHome(p));
+            Assert.Equal(CompetitionModule.ShownRowNeverSet, game.Cups.ShownRowHome(p));
         TestSeason.PlayMatchDay(game);
         var row = Assert.Single(game.Matches.LiveScoreboard!.Rows);
-        Assert.Equal(row.HomeClub, game.ShownRowHome(0));
+        Assert.Equal(row.HomeClub, game.Cups.ShownRowHome(0));
         for (var p = 1; p < 4; p++)
-            Assert.Equal(GameState.ShownRowEmpty, game.ShownRowHome(p));
+            Assert.Equal(CompetitionModule.ShownRowEmpty, game.Cups.ShownRowHome(p));
         var saved = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(row.HomeClub, saved.ShownRowHome(0));
+        Assert.Equal(row.HomeClub, saved.Cups.ShownRowHome(0));
     }
 
     /// <summary>[ORIGINAL] Der Block des Taktikbildschirms gilt je Zug (Manager am Zug bzw. Bundestrainer) und bleibt im Spielstand.</summary>
@@ -106,13 +106,13 @@ public sealed class HokRestfelderTests
     public void DebCupFinal_RecordsRunnerUp()
     {
         var game = TestGames.Create();
-        Assert.Equal(GameState.NoDebCupFinal, game.DebCupRunnerUp);
+        Assert.Equal(CompetitionModule.NoDebCupFinal, game.Cups.DebCupRunnerUp);
         var final = new CupTie(4, 9);
         final.WritableGames.Add(new KnockoutMatch(0, 9, 4, 1, 3));
         final.WritableGames.Add(new KnockoutMatch(0, 4, 9, 5, 2));
-        game.RecordDebCupFinal(final);
-        Assert.Equal(9, game.DebCupRunnerUp);
-        Assert.Equal(9, SaveGame.Load(SaveGame.Save(game)).Game!.DebCupRunnerUp);
+        game.Cups.RecordDebCupFinal(final);
+        Assert.Equal(9, game.Cups.DebCupRunnerUp);
+        Assert.Equal(9, SaveGame.Load(SaveGame.Save(game)).Game!.Cups.DebCupRunnerUp);
     }
 
     /// <summary>
@@ -150,11 +150,11 @@ public sealed class HokRestfelderTests
     public void DayRun_RecordsMonth()
     {
         var game = TestGames.Create();
-        Assert.Equal(8, game.DayRunMonth); // Spielstart im September
-        game.DayRunMonth = 3;
+        Assert.Equal(8, game.Finances.DayRunMonth); // Spielstart im September
+        game.Finances.SetDayRunMonth(3);
         TestSeason.PlayMatchDay(game);
-        Assert.Equal(8, game.DayRunMonth);
-        Assert.Equal(8, SaveGame.Load(SaveGame.Save(game)).Game!.DayRunMonth);
+        Assert.Equal(8, game.Finances.DayRunMonth);
+        Assert.Equal(8, SaveGame.Load(SaveGame.Save(game)).Game!.Finances.DayRunMonth);
     }
 
     /// <summary>[ORIGINAL] Nach dem Amtsende bleiben die Freundschaftsspiele auf ihren Plätzen stehen (Datei 0x30EBE löscht nur die Zahl).</summary>

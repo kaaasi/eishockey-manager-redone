@@ -220,7 +220,7 @@ public static partial class MatchEngine
             return null;
         var row = board.Add(home.Index, away.Index);
         if (row is not null)
-            game.RecordShownRow(board.Rows.Count - 1, home.Index); // DGROUP 0xA88D (GameState.MatchDayFields.cs)
+            game.Cups.RecordShownRow(board.Rows.Count - 1, home.Index); // DGROUP 0xA88D
         return row;
     }
 

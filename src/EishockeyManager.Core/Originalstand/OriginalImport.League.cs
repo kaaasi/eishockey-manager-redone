@@ -5,32 +5,30 @@ namespace EishockeyManager.Core;
 public sealed partial class CompetitionModule
 {
     /// <summary>
-    /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in <c>MatchDayTables.cs</c>,
-    /// Regel in <c>GameState.MatchDayFields.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
+    /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (<c>MatchDayTables.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
     /// </summary>
     internal void ApplyShownRows(OriginalSaveGame save, int[] clubOf)
     {
         var rows = save.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
-            _game.SetShownRowHome(p, rows[p] switch
+            SetShownRowHome(p, rows[p] switch
             {
-                0xFF => GameState.ShownRowEmpty,
+                0xFF => ShownRowEmpty,
                 var slot when slot < clubOf.Length => clubOf[slot],
-                _ => GameState.ShownRowEmpty,
+                _ => ShownRowEmpty,
             });
         if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
             for (var p = 0; p < rows.Length; p++)
-                _game.SetShownRowHome(p, GameState.ShownRowNeverSet);
+                SetShownRowHome(p, ShownRowNeverSet);
     }
 
     /// <summary>
-    /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (Feld in CupsDeb.cs, Regel in
-    /// GameState.MatchDayFields.cs).
+    /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (CupsDeb.cs).
     /// </summary>
     internal void ApplyDebCupRunnerUp(OriginalSaveGame save, int[] clubOf)
     {
         var runnerUp = save.Block("038B")[0];
-        _game.DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? GameState.NoDebCupFinal : clubOf[runnerUp];
+        _debCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
     }
 
     /// <summary>

@@ -30,7 +30,7 @@ public class FinanceScreenTests
         var (d, screen) = Open();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        var price = game.Stocks.Stocks[1].Price;
+        var price = game.Finances.Stocks.Stocks[1].Price;
 
         var row = FinanceScreen.StockSelectArea(1);
         d.Click(row.X + 10, row.Y + 10);
@@ -106,7 +106,7 @@ public class FinanceScreenTests
     public void Chart_ScrollsToClickedStock()
     {
         var (d, screen) = Open();
-        var stock = d.Host.View.Game.Stocks.Stocks[3];
+        var stock = d.Host.View.Game.Finances.Stocks.Stocks[3];
         var row = FinanceScreen.StockRow(3);
         d.Click(row.X + 10, row.Y + 10);
         Assert.Equal(stock.Price, screen.ViewPrice);

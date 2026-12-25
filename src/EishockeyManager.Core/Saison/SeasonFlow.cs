@@ -177,7 +177,7 @@ public sealed partial class SeasonModule
         if (DayOpened)
             return;
         DayOpened = true;
-        _game.RecordDayRunMonth(day); // DGROUP 0xA8A0 (GameState.MatchDayFields.cs)
+        _game.Finances.RecordDayRunMonth(day); // DGROUP 0xA8A0
         _game.OnDayOpen(day);
     }
 

@@ -338,7 +338,7 @@ public class SharedStreamOtherSourcesTests
             else if (step == NewGame.StartStep.Turn)
             {
                 atTurn = g.OriginalRandom.Capture();
-                actual = g.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
+                actual = g.Finances.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
             }
         });
         var sim = OriginalRandom.FromState(before!.Value);
@@ -380,11 +380,11 @@ public class SharedStreamOtherSourcesTests
         var (a, _) = Create(3, null, 2);
         var (b, _) = Create(3, null, 2);
         var sim = OriginalRandom.FromState(b.OriginalRandom.Capture());
-        b.Stocks.Advance(sim);
+        b.Finances.Stocks.Advance(sim);
 
         a.Finances.AdvanceStocks();
 
-        Assert.Equal(b.Stocks.Stocks.Select(k => k.Price), a.Stocks.Stocks.Select(k => k.Price));
+        Assert.Equal(b.Finances.Stocks.Stocks.Select(k => k.Price), a.Finances.Stocks.Stocks.Select(k => k.Price));
         Assert.Equal(sim.Capture(), a.OriginalRandom.Capture());
         Assert.NotEqual(b.OriginalRandom.Capture(), a.OriginalRandom.Capture());
     }

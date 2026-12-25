@@ -73,11 +73,11 @@ public sealed partial class SquadModule
         tactics.KeepSavedMinuteQuota(save.Block("CC73").AsSpan(8 * m, 8));
     }
 
-    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Squad.Tactics.cs).</summary>
     internal void ApplyTacticsBlocks(OriginalSaveGame save)
     {
         var blocks = save.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
-            _game.SetTacticsBlockOfTurn(turn, blocks[turn]);
+            SetTacticsBlockOfTurn(turn, blocks[turn]);
     }
 }

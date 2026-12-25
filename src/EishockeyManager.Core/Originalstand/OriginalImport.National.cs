@@ -181,8 +181,8 @@ public sealed partial class NationalModule
             BookNational(NationalBookingKind.Carryover, account);
     }
 
-    /// <summary>[ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    internal void ApplyWorldCupOptionSaved(OriginalSaveGame save) => _game.WorldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
+    /// <summary>[ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (CupsNational.cs).</summary>
+    internal void ApplyWorldCupOptionSaved(OriginalSaveGame save) => _worldCupOptionSaved = save.Block("021D")[0x22C - 0x21D] != 0;
 
     /// <summary>[ORIGINAL] DGROUP 0x5CAB/0x5CAC vor dem ersten WM-Termin: Tore des letzten Freundschaftsspiels (<see cref="FriendlyRow"/>).</summary>
     internal void ApplyFriendlyRow(OriginalSaveGame save, int[] clubOf)

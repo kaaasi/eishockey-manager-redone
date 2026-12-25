@@ -43,26 +43,6 @@ public sealed partial class Manager
 public sealed partial class GameState
 {
     /// <summary>
-    /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
-    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das
-    /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
-    /// <see cref="CreateStartStocks"/>); der Import eines Originalspielstands übernimmt die Kurse aus der Datei, Laden aus dem
-    /// Spielstand. [REMAKE] Die Abfrage legt nichts an (reine Lesesicht, <c>docs/analyse/p8-session.md</c> F4 A) und wirft, wenn
-    /// keiner dieser Wege die Börse gesetzt hat.
-    /// </summary>
-    public StockMarket Stocks
-    {
-        get => Finances._stocks ?? throw new InvalidOperationException("Die Börse ist nicht angelegt (Spielstart, Import oder Laden).");
-        internal set => Finances._stocks = value ?? throw new ArgumentNullException(nameof(value));
-    }
-
-    /// <summary>Ist die Börse angelegt? Laden lehnt einen Stand ohne Börse als beschädigt ab.</summary>
-    internal bool HasStocks => Finances._stocks is not null;
-
-    /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
-    internal void CreateStartStocks() => Finances._stocks = StockMarket.Create(OriginalRandom);
-
-    /// <summary>
     /// Finanzdaten eines Managers. [REMAKE] Die Abfrage legt nichts an (reine Lesesicht, <c>docs/analyse/p8-session.md</c> F4 A);
     /// angelegt werden sie an festen Stellen (<see cref="CreateFinance"/>): Spielstart, neuer Manager, Import, Laden.
     /// </summary>

@@ -464,5 +464,10 @@ public sealed partial class SquadModule
             tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
     }
 
-    internal readonly int[] _tacticsBlock = new int[GameState.NationalCoachTurn + 1];
+    /// <summary>DGROUP 0xCAE3 + Zug: gewählter Block im Taktikbildschirm (<see cref="GameState.TacticsBlock"/>).</summary>
+    private readonly int[] _tacticsBlock = new int[GameState.NationalCoachTurn + 1];
+
+    internal int TacticsBlockOfTurn(int turn) => _tacticsBlock[turn];
+
+    internal void SetTacticsBlockOfTurn(int turn, int block) => _tacticsBlock[turn] = block;
 }

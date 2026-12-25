@@ -276,8 +276,8 @@ public sealed partial class GameState
         OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
-        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("A8A0")[0] = (byte)DayRunMonth;
+        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (FinanceMonthly.cs).
+        w.Block("A8A0")[0] = (byte)Finances.DayRunMonth;
 
         // [ORIGINAL] Optionen DGROUP 0x21D–0x229 (Berichte 0–8, Livemodus 9, Pokalanzeigen 10–12) und Tempo 0x262.
         var switches = w.Block("021D");
@@ -314,23 +314,23 @@ public sealed partial class GameState
 
     private void WriteInterpretedFields(OriginalSaveWriter w, int[] slotOf)
     {
-        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in MatchDayTables.cs, Regel in GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (MatchDayTables.cs).
         var rows = w.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
-            rows[p] = ShownRowHome(p) switch
+            rows[p] = Cups.ShownRowHome(p) switch
             {
-                ShownRowNeverSet => 0,
-                ShownRowEmpty => 0xFF,
+                CompetitionModule.ShownRowNeverSet => 0,
+                CompetitionModule.ShownRowEmpty => 0xFF,
                 var club => (byte)slotOf[club],
             };
-        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("021D")[0x22C - 0x21D] = (byte)(WorldCupOptionSaved ? 1 : 0);
-        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (Feld in CupsDeb.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("038B")[0] = DebCupRunnerUp == NoDebCupFinal ? (byte)0 : (byte)slotOf[DebCupRunnerUp];
-        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (CupsNational.cs).
+        w.Block("021D")[0x22C - 0x21D] = (byte)(National.WorldCupOptionSaved ? 1 : 0);
+        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (CupsDeb.cs).
+        w.Block("038B")[0] = Cups.DebCupRunnerUp == CompetitionModule.NoDebCupFinal ? (byte)0 : (byte)slotOf[Cups.DebCupRunnerUp];
+        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Squad.Tactics.cs).
         var blocks = w.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
-            blocks[turn] = (byte)TacticsBlockOfTurn(turn);
+            blocks[turn] = (byte)Squads.TacticsBlockOfTurn(turn);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         for (var m = 0; m < Managers.Count; m++)
             w.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + Manager.StoredManagerValueField] = (byte)Managers[m].StoredManagerValue;

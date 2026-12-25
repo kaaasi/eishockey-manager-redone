@@ -134,23 +134,15 @@ public sealed partial class GameState
     /// <summary>[ORIGINAL] Datei 0x5541F + 0x5545F: Schalter sichern und für die WM des Bundestrainers einschalten.</summary>
     internal void ShowWorldCupForNationalCoach()
     {
-        National._worldCupOptionBackup ??= Options.ShowWorldCup;
-        National._worldCupOptionSaved = National._worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs)
+        National.SaveWorldCupOption(Options.ShowWorldCup);
         Options.ShowWorldCup = true;
     }
-
-    /// <summary>Sicherung aus dem HOK übernehmen (A834, <c>OriginalImport.ManagerAreas.cs</c>); null = keine offen.</summary>
-    internal void ImportWorldCupOptionBackup(bool? backup) => National._worldCupOptionBackup = backup;
-
-    /// <summary>Offene Sicherung des Schalters „WM-Spiele“ (DGROUP 0x22C) oder null.</summary>
-    public bool? WorldCupOptionBackup => National._worldCupOptionBackup;
 
     /// <summary>[ORIGINAL] Datei 0x55757–0x5575A: Schalter nach der WM zurückstellen (vor dem Amtsende 0x5580E).</summary>
     internal void RestoreWorldCupOption()
     {
-        if (National._worldCupOptionBackup is { } saved)
+        if (National.TakeWorldCupOptionBackup() is { } saved)
             Options.ShowWorldCup = saved;
-        National._worldCupOptionBackup = null;
     }
 
     /// <summary>

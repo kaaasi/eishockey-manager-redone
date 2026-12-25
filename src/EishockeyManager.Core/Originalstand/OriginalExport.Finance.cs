@@ -8,9 +8,9 @@ public sealed partial class FinanceModule
     internal void WriteStocks(OriginalSaveWriter w)
     {
         var history = w.Block("D0F4");
-        for (var i = 0; i < Math.Min(_game.Stocks.Stocks.Count, 4); i++)
+        for (var i = 0; i < Math.Min(Stocks.Stocks.Count, 4); i++)
         {
-            var stock = _game.Stocks.Stocks[i];
+            var stock = Stocks.Stocks[i];
             var values = stock.History.TakeLast(Stock.HistoryLength).ToList();
             if (values.Count == 0)
                 values.Add(stock.Price);

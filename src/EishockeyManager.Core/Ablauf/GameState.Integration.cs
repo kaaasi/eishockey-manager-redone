@@ -22,7 +22,7 @@ public sealed partial class GameState
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
         if (!CompetitionModule.s_startDrawsAtOriginalPlace)
-            CreateStartStocks();
+            Finances.CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);

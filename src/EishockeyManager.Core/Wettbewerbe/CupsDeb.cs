@@ -198,7 +198,7 @@ public sealed partial class DebCup : ISeasonCompetition
         else
         {
             Winner = _rounds[round][0].Winner;
-            game.RecordDebCupFinal(_rounds[round][0]); // DGROUP 0x38B (GameState.MatchDayFields.cs)
+            game.Cups.RecordDebCupFinal(_rounds[round][0]); // DGROUP 0x38B
             steps.Add(new TrophyStep(day, Core.Title.CupWinner, Winner!.Value));
         }
     }
@@ -273,5 +273,22 @@ public sealed partial class CompetitionModule
         return kept + Math.Max(0, round - atImport);
     }
 
-    internal int _debCupRunnerUp = GameState.NoDebCupFinal;
+    /// <summary>Kein Endspiel seit dem Spielstart (Byte 0).</summary>
+    internal const int NoDebCupFinal = -1;
+
+    /// <summary>
+    /// Unterlegener des letzten DEB-Pokal-Endspiels (DGROUP 0x38B, Vereinsindex) oder <see cref="NoDebCupFinal"/>. [ORIGINAL] Die
+    /// Pokalrunde 0x34B76 schreibt nach dem Endspiel den Sieger nach DGROUP 0x387 und den anderen Verein der Paarung nach 0x38B
+    /// (Datei 0x34ED9/0x34EDF; Paarung aus 0x5CFB/0x5CFC). Sonst schreibt niemand 0x38B: vor dem ersten Endspiel 0, danach der Verein
+    /// bis zum nächsten Endspiel (FILE44A, FILE44B, FILE46: Satz 1).
+    /// </summary>
+    internal int DebCupRunnerUp => _debCupRunnerUp;
+
+    private int _debCupRunnerUp = NoDebCupFinal;
+
+    internal void RecordDebCupFinal(CupTie final)
+    {
+        if (final.Winner is { } winner)
+            _debCupRunnerUp = winner == final.First ? final.Second : final.First;
+    }
 }

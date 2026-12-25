@@ -309,12 +309,12 @@ public sealed class WeltkugelZweiteSaisonTests
         var game = GameModeTests.Create(7, false, true, 2);
         game.Options.ShowWorldCup = false;
         game.Continue();
-        Assert.False(game.WorldCupOptionBackup);
+        Assert.False(game.National.WorldCupOptionBackup);
         game.SetWatchMode(game.Clubs[NationalTeams.Germany], evict: false, GameState.WatchOff);
 
         game.National.ReappointNationalCoachAfterLoad();
 
-        Assert.True(game.WorldCupOptionBackup);
+        Assert.True(game.National.WorldCupOptionBackup);
         Assert.True(game.Options.ShowWorldCup);
         Assert.Equal(GameState.WatchLive, game.Clubs[NationalTeams.Germany].WatchMode);
         Assert.Equal(1, Budgets(game)); // [ABWEICHUNG] kein zweiter Etat

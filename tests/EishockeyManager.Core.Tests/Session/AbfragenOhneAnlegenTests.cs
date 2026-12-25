@@ -59,18 +59,18 @@ public sealed class AbfragenOhneAnlegenTests
         Assert.Null(manager.FinanceData);
     }
 
-    /// <summary>V2: <see cref="GameState.Stocks"/> liefert die angelegte Börse und legt ohne sie nichts an, sondern wirft.</summary>
+    /// <summary>V2: <see cref="FinanceModule.Stocks"/> liefert die angelegte Börse und legt ohne sie nichts an, sondern wirft.</summary>
     [Fact]
     public void Stocks_LegtNichtsAn()
     {
         var game = TestGames.Create(3);
-        Assert.True(game.HasStocks);
-        Assert.Same(game.Stocks, game.Stocks);
+        Assert.True(game.Finances.HasStocks);
+        Assert.Same(game.Finances.Stocks, game.Finances.Stocks);
 
         var stocks = typeof(FinanceModule).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!;
         stocks.SetValue(game.Finances, null);
-        Assert.Throws<InvalidOperationException>(() => game.Stocks);
-        Assert.False(game.HasStocks);
+        Assert.Throws<InvalidOperationException>(() => game.Finances.Stocks);
+        Assert.False(game.Finances.HasStocks);
     }
 
     /// <summary>Laden legt die Börse nicht an: Ein Stand ohne Börse gilt als beschädigt, statt erst beim ersten Zugriff zu werfen.</summary>
@@ -78,7 +78,7 @@ public sealed class AbfragenOhneAnlegenTests
     public void Laden_OhneBoerse_Beschaedigt()
     {
         var game = TestGames.Create(3);
-        Assert.True(SaveGame.Load(SaveGame.Save(game)).Game!.HasStocks);
+        Assert.True(SaveGame.Load(SaveGame.Save(game)).Game!.Finances.HasStocks);
 
         typeof(FinanceModule).GetField("_stocks", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game.Finances, null);
         var result = SaveGame.Load(SaveGame.Save(game));
@@ -126,7 +126,7 @@ public sealed class AbfragenOhneAnlegenTests
                 _ = game.Seasons.UpcomingMatch(club.Index);
             foreach (var manager in game.Managers)
                 _ = game.Finance(manager).Bank;
-            _ = game.Stocks.Stocks.Count;
+            _ = game.Finances.Stocks.Stocks.Count;
             Assert.Equal(before, SaveGame.Save(game));
             if (SeasonCalendar.Events(game.CurrentDay).HasFlag(DayEvents.Playoffs))
                 playoffStops++;

@@ -70,7 +70,7 @@ public sealed partial class FinanceModule
             stock.Price = stock.History[^1];
             return stock;
         }).ToList();
-        _game.Stocks = new StockMarket { Stocks = stocks };
+        _stocks = new StockMarket { Stocks = stocks };
     }
 
     /// <summary>[ORIGINAL] Aktienbesitz DGROUP 0xD214 + 32 · Manager + 8 · Aktie: +0 Kaufpreis (Drittel-DM), +4 Stückzahl.</summary>
@@ -182,8 +182,8 @@ public sealed partial class FinanceModule
         _game.Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
     }
 
-    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    internal void ApplyDayRunMonth(OriginalSaveGame save) => _game.DayRunMonth = save.Block("A8A0")[0];
+    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (FinanceMonthly.cs).</summary>
+    internal void ApplyDayRunMonth(OriginalSaveGame save) => SetDayRunMonth(save.Block("A8A0")[0]);
 
     /// <summary>Konto, Eintritt, Stadion, Bankdarlehen, Liga-Stufe, Werbebewertung, Talentpreis, Zinsdrittel, Jugend (Feldkarte
     /// „Manager, ManagerFinance“, „Stadion …“).</summary>

@@ -57,7 +57,7 @@ public sealed partial class GameState
                 Clubs[clubOf[slot]].SetWatchMode(records[slot * OriginalSaveGame.ClubRecordLength + 0x34] >> 6);
         var nation = save.Block("06AC")[0];
         var inOffice = records[nation * OriginalSaveGame.ClubRecordLength + 0x16] == 6;
-        ImportWorldCupOptionBackup(inOffice ? save.Block("021D")[0x22C - 0x21D] != 0 : null);
+        National.ImportWorldCupOptionBackup(inOffice ? save.Block("021D")[0x22C - 0x21D] != 0 : null);
     }
 
     // Import der in em.exe gedeuteten Restfelder (Gegenstück OriginalExport.cs).

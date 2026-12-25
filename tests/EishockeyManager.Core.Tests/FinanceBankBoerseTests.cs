@@ -88,7 +88,7 @@ public class FinanceBankBoerseTests
     {
         var game = TestGames.Create();
         var m = game.ActiveManager;
-        game.Stocks.Stocks[0].Price = 100;
+        game.Finances.Stocks.Stocks[0].Price = 100;
         m.SetMoney(100_000);
 
         Assert.Equal(10, game.Finances.BuyStock(m, 0, 10));
@@ -102,7 +102,7 @@ public class FinanceBankBoerseTests
     {
         var game = TestGames.Create();
         var m = game.ActiveManager;
-        game.Stocks.Stocks[0].Price = 100;
+        game.Finances.Stocks.Stocks[0].Price = 100;
         m.SetMoney(1_000);
 
         Assert.Equal(10, game.Finances.BuyStock(m, 0, 50));
@@ -119,7 +119,7 @@ public class FinanceBankBoerseTests
         var game = TestGames.Create();
         var m = game.ActiveManager;
         var holding = game.Finance(m).Holdings[0];
-        game.Stocks.Stocks[0].Price = 300;
+        game.Finances.Stocks.Stocks[0].Price = 300;
         holding.Count = 3;
         holding.PurchaseCost = 1_000;
         m.SetMoney(0);
@@ -167,7 +167,7 @@ public class FinanceBankBoerseTests
             long paid = 0;
             for (var i = 0; i < 4; i++)
             {
-                var value = 50L * game.Stocks.Stocks[i].Price * 3; // Drittel-DM
+                var value = 50L * game.Finances.Stocks.Stocks[i].Price * 3; // Drittel-DM
                 Assert.Equal(50, game.Finances.BuyStock(active, i, 50));
                 paid += value + value * 15 / 1000;
             }
@@ -190,7 +190,7 @@ public class FinanceBankBoerseTests
             {
                 var h = holdings[i];
                 var count = h.Count / 2;
-                var value = (long)count * game.Stocks.Stocks[i].Price * 3; // Drittel-DM
+                var value = (long)count * game.Finances.Stocks.Stocks[i].Price * 3; // Drittel-DM
                 var rest = h.PurchaseCostThirds * ((h.Count - count) * 100L / h.Count) / 100;
                 expected += value - value * 15 / 1000 - (h.PurchaseCostThirds - rest);
                 Assert.Equal(count, game.Finances.SellStock(active, i, count));
