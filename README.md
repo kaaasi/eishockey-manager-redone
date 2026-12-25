@@ -37,7 +37,7 @@ Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unte
 **Fehler melden:** F12 hält das Spiel an und öffnet auf jedem Bildschirm ein Fenster für die Beschreibung (Strg+Enter = absenden,
 Esc = abbrechen). Der Bericht liegt danach als Ordner mit Bild, Spielständen und den letzten Eingaben unter `Fehlerberichte/` neben dem
 Programm, ersatzweise im Benutzerprofil neben den Spielständen. Es wird nichts verschickt. Berichte enthalten Originalgrafik und gehören
-nicht in dieses Repository.
+nicht in dieses Repository. Stürzt das Spiel ab, entsteht derselbe Bericht von selbst (Überschrift „Absturz“); eine Meldung nennt den Ordner.
 
 ## Voraussetzungen
 

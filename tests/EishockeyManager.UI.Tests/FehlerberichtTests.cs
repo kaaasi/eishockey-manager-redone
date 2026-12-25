@@ -827,7 +827,7 @@ public sealed class FehlerberichtTests : IDisposable
     }
 
     /// <summary>Liest ein PNG, wie <see cref="IndexedPngWriter"/> es schreibt (8 Bit, Palette, Filter 0).</summary>
-    private static (int Width, int Height, byte[] Colors, byte[] Pixels) ReadPng(string path)
+    internal static (int Width, int Height, byte[] Colors, byte[] Pixels) ReadPng(string path)
     {
         var data = File.ReadAllBytes(path);
         int width = 0, height = 0;

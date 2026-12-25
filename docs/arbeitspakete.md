@@ -405,7 +405,8 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** `src/EishockeyManager.UI/BugReport/**`, `Program.cs` und `DesktopGame.cs` minimal, Tests in neuer Datei, Anleitung bzw. README, eigener Abschnitt in `docs/arbeitspakete.md`. **Nicht** in `src/EishockeyManager.Core/**`.
 - **Abnahme:** Tests je Auslöser und je Teil, der scheitert; Desktop-Programm unter Xvfb mit eingebauter Ausnahme (nur in der Probe) in `Update` und `Draw`: Bericht vollständig, Rückgabe ≠ 0, kein Hänger; F12-Bericht unverändert.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (25.12.2026):** in Arbeit (Claude Code).
+- **Status (25.12.2026):** umgesetzt, PR #1452 wartet auf das Erstreview. Kein Eingriff in `src/EishockeyManager.Core/**`. Nicht abfangbar:
+  Stapelüberlauf, `Environment.FailFast` und Abstürze in Systembibliotheken. Meldung unter Windows nicht ausprobiert.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 

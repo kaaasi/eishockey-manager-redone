@@ -55,6 +55,15 @@ public static partial class BugReportText
         return lines;
     }
 
+    /// <summary>Textblock für Markdown; Zäune im Text beenden ihn nicht.</summary>
+    public static string Fenced(string text)
+    {
+        var fence = "```";
+        while (text.Contains(fence, StringComparison.Ordinal))
+            fence += "`";
+        return $"{fence}text\n{text}\n{fence}\n";
+    }
+
     /// <summary>
     /// Entfernt aus einer Fehlermeldung oder Aufrufliste Verzeichnisse (der Dateiname bleibt) sowie Benutzer- und Rechnernamen.
     /// Im Zweifel fällt mehr weg als nötig.

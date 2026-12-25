@@ -32,6 +32,33 @@ public sealed class BugReportWriter(params string[] parents)
         throw new IOException(last?.Message ?? "Kein Ablageort.", last);
     }
 
+    /// <summary>Legt eine weitere Datei in einen Bericht; bei einem Fehler bleibt kein Rest von ihr.</summary>
+    public static void Add(string directory, BugReportFile file) => WriteNew(Path.Combine(directory, file.Name), file.Data);
+
+    /// <summary>Ersetzt eine Datei des Berichts; bei einem Fehler bleibt die alte erhalten.</summary>
+    public static void Replace(string directory, BugReportFile file)
+    {
+        var path = Path.Combine(directory, file.Name);
+        WriteNew(path + ".neu", file.Data);
+        File.Move(path + ".neu", path, overwrite: true);
+    }
+
+    private static void WriteNew(string path, byte[] data)
+    {
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        try
+        {
+            stream.Write(data);
+            stream.Flush();
+        }
+        catch
+        {
+            stream.Dispose();
+            File.Delete(path);
+            throw;
+        }
+    }
+
     private static string WriteBelow(string root, DateTime time, IReadOnlyList<BugReportFile> files)
     {
         var name = time.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture);

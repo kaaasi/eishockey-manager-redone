@@ -45,13 +45,16 @@ public sealed class DesktopGame : Game
     private Rectangle _target;
 
     private GameData? _game;
-    private readonly BugReportControl _bugReport = BugReportControl.ForDesktop();
+    private readonly BugReportControl _bugReport;
     private string _startProblem = "";
 
     /// <param name="game">Der Spielordner; null: zuerst die Meldung <see cref="GameFolderNotice"/> mit Ordnerwahl.</param>
+    /// <param name="report">Berichte bei F12 und nach einem Absturz.</param>
     /// <param name="problem">Meldung für den Fall, dass <paramref name="game"/> fehlt.</param>
-    public DesktopGame(GameData? game, string problem = "")
+    public DesktopGame(GameData? game, BugReportControl report, string problem = "")
     {
+        _bugReport = report;
+        report.Scene = () => (_input, _notice is null ? _host : null, _notice is null ? "" : _startProblem);
         SettingsSync.Load();
         var error = problem;
         if (game is null || !TryBegin(game, out error))
@@ -211,6 +214,7 @@ public sealed class DesktopGame : Game
         _batch!.Begin(samplerState: SamplerState.PointClamp);
         _batch.Draw(_texture, _target, Color.White);
         _batch.End();
+        _bugReport.AfterDraw(_surface);
         base.Draw(gameTime);
     }
 
