@@ -449,8 +449,6 @@ public sealed class SetupScreen : Screen
             var y = 40 + (Existing + i) * SlotPitch;
             if (m.Head >= 0)
                 Widgets.Head(s, Assets, m.Head, 5, y);
-            if (i == _selected && _mode != Mode.Normal)
-                DrawHeadRim(s, 5, y);
             if (_mode != Mode.NameEntry || i != _selected)
                 s.TextCentered(Assets.Mini, 90, y + 4, m.Name, Colors.White);
             if (m.ClubIndex is { } c)
@@ -458,16 +456,18 @@ public sealed class SetupScreen : Screen
                 s.TextCentered(Assets.Mini, 90, y + 12, db[c].Name, Colors.White);
                 Widgets.Logo(s, Assets, db[c].LogoGraphic, 138, y + 1);
             }
+            if (i == _selected && _mode != Mode.Normal)
+                DrawRim(s, _mode == Mode.ClubPicker ? 137 : 5, y);
         }
     }
 
     /// <summary>
-    /// Rand um das gewählte Porträt, auf dem schwarzen Rahmen des Felds (40 × 40 ab <paramref name="x"/> | <paramref name="y"/>).
-    /// [ORIGINAL] Datei 0x28111, Aufruf 0x28AEE–0x28B0B: zwei waagerechte Linien x 7–42 bei y 40 und 79 + 51 · Zeile, Farbe 24 (Video
-    /// <c>speedrun_t1_00057</c>). [ABWEICHUNG] Rundum: Das Original zeichnet links und rechts nichts; auf Wunsch schließen Seiten und Ecken
-    /// den Rand.
+    /// Rand um das gewählte Feld auf dessen schwarzem Rahmen (40 × 40 ab <paramref name="x"/> | <paramref name="y"/>): bei der Vereinsauswahl
+    /// das Wappen, sonst das Porträt. [ORIGINAL] Datei 0x28111, Aufruf 0x28AEE–0x28B0B: zwei waagerechte Linien x 7–42 (Porträt) bzw. 139–174
+    /// (Wappen) bei y 40 und 79 + 51 · Zeile, Farbe 24 (Video <c>speedrun_t1_00057</c>). [ABWEICHUNG] Rundum: Das Original zeichnet links und
+    /// rechts nichts; auf Wunsch schließen Seiten und Ecken den Rand.
     /// </summary>
-    private static void DrawHeadRim(Surface s, int x, int y)
+    private static void DrawRim(Surface s, int x, int y)
     {
         const int Last = 39, Inset = 2, Length = 36;
         s.HLine(x + Inset, y, Length, Colors.Yellow);
