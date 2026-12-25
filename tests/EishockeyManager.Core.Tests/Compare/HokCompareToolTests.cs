@@ -97,7 +97,7 @@ public class HokCompareToolTests
     {
         var original = TestGames.Create(seed: 9);
         var remake = TestGames.Create(seed: 9);
-        var squad = remake.Clubs[remake.ActiveManager.ClubIndex].Players;
+        var squad = remake.Clubs[remake.ActiveManager.ClubIndex].WritablePlayers;
         var gone = squad[^1];
         squad.RemoveAt(squad.Count - 1);
 

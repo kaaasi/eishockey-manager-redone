@@ -50,7 +50,7 @@ public class TalentSearchTests
         me.Money = 1_000_000;
         var club = game.Clubs[me.ClubIndex];
         while (club.Players.Count < 30)
-            club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.Equal(TalentSearchStart.Started, game.Finances.StartTalentSearch(me));
     }
 
@@ -162,7 +162,7 @@ public class TalentSearchTests
             Assert.Equal(Contracts.ValueSalary(game, me, talent) * 80 / 100, talent.MonthlySalary);
             Assert.NotEqual(0, talent.Id);
             Assert.Empty(PlayerFactory.Validate(club, talent));
-            club.Players.Remove(talent); // Platz für den nächsten Fund (Grenze 28)
+            club.WritablePlayers.Remove(talent); // Platz für den nächsten Fund (Grenze 28)
         }
         Assert.Equal([18, 19, 20, 21], ages);
     }
@@ -179,18 +179,18 @@ public class TalentSearchTests
         var club = game.Clubs[me.ClubIndex];
         var other = game.Clubs.First(c => c != club);
         while (club.Players.Count < 27)
-            club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         while (club.Players.Count > 27)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         Assert.Equal(27, game.Finances.OwnedPlayers(me));
-        other.Players.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true,
+        other.WritablePlayers.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true,
             Loan = new PlayerLoan(club, 2, 1_000, false) });
         Assert.Equal(28, game.Finances.OwnedPlayers(me));
 
         Assert.Null(game.Finances.JoinScoutedTalent(me, 60));
         Assert.Equal(27, club.Players.Count);
 
-        other.Players.RemoveAt(other.Players.Count - 1);
+        other.WritablePlayers.RemoveAt(other.Players.Count - 1);
         Assert.NotNull(game.Finances.JoinScoutedTalent(me, 60));
         Assert.Equal(28, club.Players.Count);
     }
@@ -211,7 +211,7 @@ public class TalentSearchTests
         {
             me.Money = 1_000_000;
             while (club.Players.Count < TalentScout.MaxOwned)
-                club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+                club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
             TestSeason.KeepSquad(game, me);
             var before = club.Players.ToList();
             var startDay = game.Day;

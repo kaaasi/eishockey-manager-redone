@@ -23,7 +23,14 @@ public sealed class Message
     public required int Day { get; init; }
     /// <summary>Saison der Erstellung; zusammen mit Day ein Zeitpunkt auf der fortlaufenden Zeitleiste.</summary>
     public int Season { get; internal set; }
-    public required string[] Lines { get; init; }
+    public required IReadOnlyList<string> Lines
+    {
+        get => _lines;
+        init => _lines = value as string[] ?? [.. value];
+    }
+
+    [StateName(nameof(Lines))]
+    private readonly string[] _lines = [];
 
     /// <summary>
     /// Tage, um die das Datum der Nachricht vor dem Tag ihrer Erstellung liegt (0–3). [ORIGINAL] 0x4B2F6 zieht <c>random(0, 3)</c>
@@ -68,7 +75,11 @@ public sealed class Message
 public sealed partial class ManagerFinance
 {
     /// <summary>Posteingang, neueste Nachricht zuletzt.</summary>
-    public List<Message> Inbox { get; } = [];
+    public IReadOnlyList<Message> Inbox => WritableInbox;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Inbox"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Inbox))]
+    internal List<Message> WritableInbox { get; } = [];
 }
 
 public sealed partial class FinanceModule
@@ -123,7 +134,7 @@ public sealed partial class FinanceModule
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = _game.Season;
-        _game.Finance(manager).Inbox.Add(message);
+        _game.Finance(manager).WritableInbox.Add(message);
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
     }
@@ -135,7 +146,7 @@ public sealed partial class FinanceModule
     internal void RemoveMessagesOf(Player player)
     {
         foreach (var manager in _game.Managers)
-            _game.Finance(manager).Inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
+            _game.Finance(manager).WritableInbox.RemoveAll(m => ReferenceEquals(m.Player, player));
     }
 
     /// <summary>Liegt eine Nachricht zu diesem Spieler vor? [ORIGINAL] Pool +0x1E ≠ 0 (Nummer der offenen Meldung, 0x4B2F6).</summary>
@@ -181,7 +192,7 @@ public sealed partial class FinanceModule
                 var ads = _game.Finance(manager).Sponsoring;
                 var free = old.Kind != AdSlotKind.Bande || old.Boards.All(b => ads.ContractAt(new AdSlot(AdSlotKind.Bande, b)) is null);
                 if (free && !ads.Contracts.Any(c => c.Kind == old.Kind && old.Kind != AdSlotKind.Bande))
-                    ads.Contracts.Add(new SponsorContract
+                    ads.WritableContracts.Add(new SponsorContract
                     {
                         Kind = old.Kind, Sponsor = old.Sponsor, Boards = old.Boards,
                         MonthlyAmountThirds = old.MonthlyAmountThirds, MonthsLeft = old.OptionMonths > 0 ? old.OptionMonths : 12, // Verlängerungsoption des Vertrags
@@ -199,7 +210,7 @@ public sealed partial class FinanceModule
     {
         foreach (var manager in _game.Managers)
         {
-            var inbox = _game.Finance(manager).Inbox;
+            var inbox = _game.Finance(manager).WritableInbox;
             foreach (var m in inbox)
                 if (!m.Done && MessageExpired(m, FinanceDay))
                     m.Done = true;
@@ -223,7 +234,7 @@ public sealed partial class FinanceModule
     {
         foreach (var manager in _game.Managers)
         {
-            var inbox = _game.Finance(manager).Inbox;
+            var inbox = _game.Finance(manager).WritableInbox;
             foreach (var m in inbox.Where(m => m.Player is null && !m.IsQuestion))
                 m.DaysLeft--;
             inbox.RemoveAll(m => m.Player is null && !m.IsQuestion && m.DaysLeft <= 0);

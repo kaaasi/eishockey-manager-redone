@@ -23,7 +23,7 @@ public class ChartRegulatorTests
             Stocks = StockMarket.Defaults.Select((def, i) =>
             {
                 var stock = new Stock { Name = def.Name, Base = def.Base, Price = top[i] };
-                stock.History.AddRange(Enumerable.Repeat(top[i], Stock.HistoryLength));
+                stock.WritableHistory.AddRange(Enumerable.Repeat(top[i], Stock.HistoryLength));
                 return stock;
             }).ToList(),
         };

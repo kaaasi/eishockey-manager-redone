@@ -69,7 +69,7 @@ public class OwnListingLimitTests
             Name = "LEIHE", Role = PlayerRole.Forward, Condition = 50, Technique = 50, Form = 50, Energy = 100, OnLoan = true,
             Loan = new PlayerLoan(other, 1, 1_000, false),
         };
-        club.Players.Add(loaned);
+        club.WritablePlayers.Add(loaned);
         Assert.Equal(TransferResult.OnlyLoaned, market.Offer(game, manager, loaned));
         Assert.Equal(["Dieser Spieler ist", "nur ausgeliehen."], TransferMarket.Message(TransferResult.OnlyLoaned));
 
@@ -106,7 +106,7 @@ public class OwnListingLimitTests
         var sold = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, sold));
         while (club.Players.Count < TransferMarket.MaxSquad - 1)
-            club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.Equal(TransferMarket.MaxSquad - 1, club.Players.Count);
         Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
 
@@ -114,9 +114,9 @@ public class OwnListingLimitTests
         Assert.Equal(TransferResult.SquadFull, market.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _));
 
         Assert.Equal(TransferResult.Accepted, market.Withdraw(market.ListingOf(sold)!));
-        club.Players.Remove(sold);
+        club.WritablePlayers.Remove(sold);
         var other = game.Clubs.First(c => c != club && c.Index < 52 && c != listing.From);
-        other.Players.Add(new Player
+        other.WritablePlayers.Add(new Player
         {
             Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true, Loan = new PlayerLoan(club, 1, 1_000, false),
         });
@@ -133,7 +133,7 @@ public class OwnListingLimitTests
         var sold = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, sold));
         while (club.Players.Count < TransferMarket.MaxSquad - 1)
-            club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.True(club.Players.Count < TransferMarket.MaxSquad);
         Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
     }

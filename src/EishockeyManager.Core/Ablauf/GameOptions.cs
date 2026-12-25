@@ -52,7 +52,11 @@ public sealed class GameOptions
     /// Meldungsmatrix Index 0–8 (DGROUP 0x21D…0x225): Liga · 3 + Zeile <see cref="ReportKind"/>. [ORIGINAL] Schaltertabellen
     /// DGROUP 0x4C06 (x: 222, 222, 222, 252, …) und 0x4BE8 (y: 130, 144, 158, …): Index 0–2 bilden die Spalte „1.Liga“.
     /// </summary>
-    public bool[] Reports { get; init; } = new bool[3 * LeagueCount];
+    public IReadOnlyList<bool> Reports => WritableReports;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Reports"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Reports))]
+    internal bool[] WritableReports { get; init; } = new bool[3 * LeagueCount];
 
     /// <summary>
     /// Index 9 (DGROUP 0x226): Darstellung des Live-Spiels, 0–2; im Optionsbildschirm beschriftet mit „Torszenen“ (Loch,
@@ -93,7 +97,7 @@ public sealed class GameOptions
 
     /// <summary>[ORIGINAL] Klick auf ein Feld der Matrix: <c>xor 1</c> (Datei 0x2D32A ff.).</summary>
     internal void ToggleReport(ReportKind kind, League league) =>
-        Reports[ReportIndex(kind, league)] ^= true;
+        WritableReports[ReportIndex(kind, league)] ^= true;
 
     /// <summary>
     /// [ORIGINAL] Klick auf Index 9: <c>inc</c>, bei 3 → 0 (Datei 0x2D32A ff.). Das Original setzt 2 außerdem sofort auf 0

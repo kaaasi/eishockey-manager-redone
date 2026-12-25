@@ -67,7 +67,7 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>„Abbruch“ im Verhandlungsfenster nach einem Kauf: nichts ändert sich (Ergebnis 0, ohne Sperre, Datei 0x47874).</summary>
-    public static string[] NotTakingPlace => Message(TransferResult.Impossible);
+    public static IReadOnlyList<string> NotTakingPlace => Message(TransferResult.Impossible);
 }
 
 /// <summary>Werte der Kontoleiste im Transfermarkt (Kontostand, Schulden, Anlagen, Saldo) in DM.</summary>

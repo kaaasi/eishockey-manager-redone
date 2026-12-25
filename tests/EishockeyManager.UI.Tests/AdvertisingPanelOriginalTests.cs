@@ -48,7 +48,7 @@ public class AdvertisingPanelOriginalTests
         var ads = game.Finances.Ads(me);
         ads.Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 1, 3, 2_000);
         for (var b = 0; b < 5; b++)
-            ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 5, Boards = [b], MonthlyAmount = 100, MonthsLeft = 12 });
+            ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 5, Boards = [b], MonthlyAmount = 100, MonthsLeft = 12 });
         Click(d, AdvertisingScreen.BoardRect(6));
         Click(d, AdvertisingScreen.ArrowDown);
 
@@ -63,9 +63,9 @@ public class AdvertisingPanelOriginalTests
     {
         var (d, screen, game, me) = Open();
         var ads = game.Finances.Ads(me);
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 2, Boards = [1, 4], MonthlyAmount = 5_464, MonthsLeft = 7 });
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 2, Boards = [1, 4], MonthlyAmount = 5_464, MonthsLeft = 7 });
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 0, OptionMonths = 12 };
-        ads.Contracts.Add(tv);
+        ads.WritableContracts.Add(tv);
 
         Click(d, AdvertisingScreen.BoardRect(4));
         Assert.Equal(

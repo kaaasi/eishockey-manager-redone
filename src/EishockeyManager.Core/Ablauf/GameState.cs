@@ -21,7 +21,11 @@ public sealed partial class Club
     /// <summary>Liga, in der der Verein spielt, oder null (Nationalteam, Europapokal, ohne Liga).</summary>
     public League? League { get; internal set; }
 
-    public List<Player> Players { get; } = [];
+    public IReadOnlyList<Player> Players => WritablePlayers;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Players"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Players))]
+    internal List<Player> WritablePlayers { get; } = [];
 }
 
 public sealed partial class Manager
@@ -116,7 +120,7 @@ public sealed partial class GameState
                 var report = reports[i];
                 StatisticsModule.CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
-                Cups.Results.Add(new MatchResult(league, number, home, away, hg, ag));
+                Cups.WritableResults.Add(new MatchResult(league, number, home, away, hg, ag));
                 StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 Cups.RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
                 National.EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)

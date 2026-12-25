@@ -37,7 +37,7 @@ public class TransferTransactionRegressionTests
             case "decline": market.Decline(game, bid); break;
             case "forged": bid = new TransferBid(bid.Listing, bid.Buyer, bid.Amount); break;
             case "ownership": // A380: der Spieler steht nicht mehr im Kader; ein fremder Kader macht den Markt-Platz ungültig
-                game.Clubs.First(c => c != bid.Listing.From && c != bid.Buyer).Players.Add(bid.Listing.Player);
+                game.Clubs.First(c => c != bid.Listing.From && c != bid.Buyer).WritablePlayers.Add(bid.Listing.Player);
                 break;
         }
         var money = game.ActiveManager.Money;

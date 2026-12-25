@@ -203,7 +203,7 @@ internal static class WettbewerbeVideo
                 for (var leg = 0; leg < scores.Length; leg++)
                 {
                     var g = scores[leg].Split(':').Select(int.Parse).ToArray();
-                    group.Results.Add(leg == 0
+                    group.WritableResults.Add(leg == 0
                         ? new KnockoutMatch(dates[firstDate + round], home, away, g[0], g[1])
                         : new KnockoutMatch(dates[firstDate + round + 3], away, home, g[1], g[0]));
                 }

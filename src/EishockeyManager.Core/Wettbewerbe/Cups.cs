@@ -21,7 +21,11 @@ public sealed class CupTie(int first, int second)
     /// <summary>Verein mit Heimrecht im zweiten Spiel (in der Auslosung rechts).</summary>
     public int Second { get; } = second;
 
-    public List<KnockoutMatch> Games { get; } = [];
+    public IReadOnlyList<KnockoutMatch> Games => WritableGames;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Games"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Games))]
+    internal List<KnockoutMatch> WritableGames { get; } = [];
 
     /// <summary>
     /// Ergebnismarken je Spiel in <see cref="Games"/> (0 regulär, 1 Penaltyschießen, 2 Verlängerung; <see cref="CupMatch"/>).
@@ -38,7 +42,7 @@ public sealed class CupTie(int first, int second)
     {
         while (Marks.Count < Games.Count)
             Marks.Add(MarksOf(Marks.Count));
-        Games.Add(match);
+        WritableGames.Add(match);
         Marks.Add(marks);
     }
 

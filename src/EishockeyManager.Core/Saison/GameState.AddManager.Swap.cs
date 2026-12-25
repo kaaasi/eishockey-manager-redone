@@ -166,7 +166,7 @@ public sealed partial class Club
         (a._tableRank, b._tableRank) = (b._tableRank, a._tableRank);
         (a.LeaguePenaltyMinutes, b.LeaguePenaltyMinutes) = (b.LeaguePenaltyMinutes, a.LeaguePenaltyMinutes);
         SwapContents(a._rankSlots, b._rankSlots);
-        SwapContents(a.SeriesCurrent, b.SeriesCurrent);
+        SwapContents(a.WritableSeriesCurrent, b.WritableSeriesCurrent);
     }
 
     private static void SwapContents(int[] x, int[] y)

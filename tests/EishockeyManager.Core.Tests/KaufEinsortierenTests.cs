@@ -105,7 +105,7 @@ public class KaufEinsortierenTests
     public void Join_UnsortedSquad_InsertsBeforeFirstGreaterRole()
     {
         var club = new Club { Index = 2, Name = "Köln", Strength = 80 };
-        club.Players.AddRange([
+        club.WritablePlayers.AddRange([
             NewPlayer(PlayerRole.Goalkeeper, 60, "T1"), NewPlayer(PlayerRole.Forward, 60, "S1"),
             NewPlayer(PlayerRole.Defender, 60, "A1"), NewPlayer(PlayerRole.Goalkeeper, 60, "T2"),
         ]);
@@ -126,10 +126,10 @@ public class KaufEinsortierenTests
     public void AutoLineup_AfterGoalkeeperPurchase_TieWonByLaterSlot()
     {
         var club = new Club { Index = 2, Name = "Köln", Strength = 80 };
-        club.Players.Add(NewPlayer(PlayerRole.Goalkeeper, 70, "T1"));
-        club.Players.Add(NewPlayer(PlayerRole.Goalkeeper, 60, "T2"));
-        club.Players.AddRange(Enumerable.Range(0, 10).Select(i => NewPlayer(PlayerRole.Defender, 60, $"A{i}")));
-        club.Players.AddRange(Enumerable.Range(0, 13).Select(i => NewPlayer(PlayerRole.Forward, 60, $"S{i}")));
+        club.WritablePlayers.Add(NewPlayer(PlayerRole.Goalkeeper, 70, "T1"));
+        club.WritablePlayers.Add(NewPlayer(PlayerRole.Goalkeeper, 60, "T2"));
+        club.WritablePlayers.AddRange(Enumerable.Range(0, 10).Select(i => NewPlayer(PlayerRole.Defender, 60, $"A{i}")));
+        club.WritablePlayers.AddRange(Enumerable.Range(0, 13).Select(i => NewPlayer(PlayerRole.Forward, 60, $"S{i}")));
         club.RenumberPlayers();
         Assert.True(club.ApplyAutoLineup());
         Assert.Equal("T1", club.Lineup[LineupSlot.Goalkeeper]!.Name);

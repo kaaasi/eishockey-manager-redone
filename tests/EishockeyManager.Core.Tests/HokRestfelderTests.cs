@@ -108,8 +108,8 @@ public sealed class HokRestfelderTests
         var game = TestGames.Create();
         Assert.Equal(GameState.NoDebCupFinal, game.DebCupRunnerUp);
         var final = new CupTie(4, 9);
-        final.Games.Add(new KnockoutMatch(0, 9, 4, 1, 3));
-        final.Games.Add(new KnockoutMatch(0, 4, 9, 5, 2));
+        final.WritableGames.Add(new KnockoutMatch(0, 9, 4, 1, 3));
+        final.WritableGames.Add(new KnockoutMatch(0, 4, 9, 5, 2));
         game.RecordDebCupFinal(final);
         Assert.Equal(9, game.DebCupRunnerUp);
         Assert.Equal(9, SaveGame.Load(SaveGame.Save(game)).Game!.DebCupRunnerUp);

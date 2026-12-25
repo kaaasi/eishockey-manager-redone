@@ -72,7 +72,7 @@ public sealed partial class WorldCup : ISeasonCompetition
     public const int GroupDates = 5;
 
     /// <summary>[ORIGINAL] Spielnamen der K.-o.-Phase (Texte DGROUP 0x1D2A ff.).</summary>
-    public static readonly string[][] KnockoutNames =
+    public static readonly IReadOnlyList<IReadOnlyList<string>> KnockoutNames =
     [
         ["VIERTELFINALE", "VIERTELFINALE", "VIERTELFINALE", "VIERTELFINALE"],
         ["HALBFINALE", "HALBFINALE", "SPIELE 5.-8.", "SPIELE 5.-8."],
@@ -284,7 +284,7 @@ public sealed partial class WorldCup : ISeasonCompetition
                 reports.Add((home, away, report));
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
                 var match = new KnockoutMatch(day, home, away, hg, ag);
-                group.Results.Add(match);
+                group.WritableResults.Add(match);
                 played.Add(match);
                 // [ORIGINAL] 0x30852 trägt die Tore wie die Tabelle ein (Marke +30 abgezogen, CupGroup.TableGoals).
                 game.National.EnterNationalResult(home, away, CupGroup.TableGoals(hg), CupGroup.TableGoals(ag),

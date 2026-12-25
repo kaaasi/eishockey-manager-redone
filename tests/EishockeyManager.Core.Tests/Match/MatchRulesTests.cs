@@ -254,11 +254,11 @@ public class MatchRulesTests
         var round = playoffs.Rounds[0];
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[10], game.Clubs[17]));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));
-        round[0].Games.Add(new KnockoutMatch(1, 10, 17, 3, 1));
+        round[0].WritableGames.Add(new KnockoutMatch(1, 10, 17, 3, 1));
         Assert.False(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));
         Assert.False(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[13], game.Clubs[14]));
         foreach (var s in round.Skip(1))
-            s.Games.Add(new KnockoutMatch(1, s.HomeClub, s.AwayClub, 2, 1));
+            s.WritableGames.Add(new KnockoutMatch(1, s.HomeClub, s.AwayClub, 2, 1));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[17], game.Clubs[10]));
     }
 

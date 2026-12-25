@@ -115,7 +115,7 @@ public sealed class LiveTastenUiTests
         var match = Assert.Single(live.Session.Shown);
         var first = live.Session.Day!.Minute + 1;
         for (var m = first; m <= 60; m++)
-            match.Report.Events.Add(new MatchEvent(m, 0, MatchEventKind.Injury));
+            match.Report.WritableEvents.Add(new MatchEvent(m, 0, MatchEventKind.Injury));
         for (var i = 0; i < 200_000 && live.DisplayMinute < 30; i++)
             d.Frame();
         Assert.True(live.DisplayMinute >= 30);

@@ -24,7 +24,7 @@ public class CupResultMarksUiTests
     public void DebCupRow_OldGamesWithoutMarks_PenaltyWinnerGivesOneDot()
     {
         var tie = new CupTie(3, 7);
-        tie.Games.Add(new KnockoutMatch(10, 3, 7, 2, 2, PenaltyWinner: 7));
+        tie.WritableGames.Add(new KnockoutMatch(10, 3, 7, 2, 2, PenaltyWinner: 7));
         var row = DebCupOverview.Row(tie, [10, 12, 14], played: 1);
         Assert.Equal(1, row.Results[0]!.Value.Dots);
     }

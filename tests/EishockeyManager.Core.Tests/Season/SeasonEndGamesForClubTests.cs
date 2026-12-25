@@ -119,7 +119,7 @@ public class SeasonEndGamesForClubTests
                 // Verkauf an einen Computerverein: neuer Kaderplatz, Spiele beim Verein beginnen bei 0.
                 var buyer = game.Clubs.First(c => c.League == League.Bundesliga && c.Index != club.Index
                     && game.Managers.All(m => m.ClubIndex != c.Index));
-                club.Players.Remove(p);
+                club.WritablePlayers.Remove(p);
                 club.Lineup.Remove(p);
                 PlayerFactory.Join(buyer, p, 2, loan: false);
                 Assert.Equal(0, p.GamesForClub);
@@ -144,7 +144,7 @@ public class SeasonEndGamesForClubTests
         p.Games = 12;
         Assert.Equal(12, p.GamesForClub);
         var other = game.Clubs.First(c => c.Index != club.Index && game.Managers.All(m => m.ClubIndex != c.Index));
-        club.Players.Remove(p);
+        club.WritablePlayers.Remove(p);
         PlayerFactory.Join(other, p, 2, loan: false);
         Assert.Equal(12, p.Games); // Spalte SP behält die Spiele beim alten Verein (+0x06, FILE07)
         Assert.Equal(0, p.GamesForClub);

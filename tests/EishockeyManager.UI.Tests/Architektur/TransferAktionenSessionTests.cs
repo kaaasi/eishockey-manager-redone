@@ -125,7 +125,7 @@ public sealed class TransferAktionenSessionTests
         var game = host.View.Game;
         var player = Sellable(host);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
-        OwnClub(host).Players.Add(player); // Altstand: weiter im Kader
+        OwnClub(host).WritablePlayers.Add(player); // Altstand: weiter im Kader
         var listing = game.Transfers.TransferMarket.ListingOf(player);
         Assert.NotNull(listing);
 

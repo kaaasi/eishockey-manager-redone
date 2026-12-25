@@ -161,7 +161,7 @@ public class SeasonEndEventSymbolsScreenTests
         var (d, game) = AtSeasonEndSummary();
         var record = game.Seasons.History[^1];
         var result = record.Managers[0];
-        var managers = (IList<ManagerSeasonResult>)record.Managers;
+        var managers = (IList<ManagerSeasonResult>)record.WritableManagers;
         managers[0] = result with { Events = [.. result.Events.Where(e => e != SeasonEvent.YouthJoined), SeasonEvent.YouthJoined] };
         d.Frame();
         var icons = SeasonEndSummaryScreen.Icons(game, record, managers[0]);

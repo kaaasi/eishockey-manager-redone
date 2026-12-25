@@ -220,7 +220,7 @@ public sealed partial class EuropeanCup
             var r = results[p];
             if (r.Home >= clubOf.Length || r.Away >= clubOf.Length || (clubOf[r.Home], clubOf[r.Away]) != plan[p])
                 throw new InvalidDataException($"Gruppe {group.Number}, Termin {round + 1}: Paarung {r.Home}–{r.Away} nicht im Spielplan.");
-            group.Results.Add(new KnockoutMatch(day, plan[p].Home, plan[p].Away, r.HomeGoals, r.AwayGoals));
+            group.WritableResults.Add(new KnockoutMatch(day, plan[p].Home, plan[p].Away, r.HomeGoals, r.AwayGoals));
         }
     }
 }

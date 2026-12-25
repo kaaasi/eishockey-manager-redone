@@ -23,7 +23,7 @@ public class FinanceMonthlyTests
     private static void FixSquad(Club club, int[] salaries, int condition, int technique)
     {
         while (club.Players.Count > salaries.Length)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         Assert.Equal(salaries.Length, club.Players.Count);
         for (var i = 0; i < salaries.Length; i++)
         {
@@ -125,7 +125,7 @@ public class FinanceMonthlyTests
     {
         // [ORIGINAL] 0x3E8DC: Gehälter = Summe über die vorhandenen Spieler; ohne Kader 0 (Restlücke aus Integration A).
         var (game, me, club) = OberligaGame(level: 3);
-        club.Players.Clear();
+        club.WritablePlayers.Clear();
         Assert.Equal(0, FinanceRules.MonthlyWages(club));
         Assert.Equal(game.Finances.MonthlyBaseExpenses(me) + game.Finance(me).Stadium.MonthlyUpkeep, game.MonthlyExpenses(me));
     }

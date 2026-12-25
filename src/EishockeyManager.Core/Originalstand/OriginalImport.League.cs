@@ -94,7 +94,7 @@ public sealed partial class CompetitionModule
         foreach (var league in Enum.GetValues<League>())
         {
             var slots = Enumerable.Range((int)league * GameState.ClubsPerLeague, GameState.ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            Schedules[league] = Schedule.Rounds(Enumerable.Range(0, GameState.ClubsPerLeague).ToList(), rounds: 4)
+            WritableSchedules[league] = Schedule.Rounds(Enumerable.Range(0, GameState.ClubsPerLeague).ToList(), rounds: 4)
                 .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
                 .ToList();
         }
@@ -112,7 +112,7 @@ public sealed partial class CompetitionModule
         if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
                 .IndexOfAnyExcept((byte)0) < 0))
         {
-            Results.RemoveAll(r => r.MatchDay == matchDay);
+            WritableResults.RemoveAll(r => r.MatchDay == matchDay);
             return;
         }
         foreach (var (league, days) in Schedules)
@@ -127,7 +127,7 @@ public sealed partial class CompetitionModule
                 if (index < 0)
                     throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
                 var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Results[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
+                WritableResults[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
             }
         }
     }

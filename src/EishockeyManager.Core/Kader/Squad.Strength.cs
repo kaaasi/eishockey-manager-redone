@@ -43,7 +43,7 @@ public sealed partial class Club
     /// </summary>
     internal void RemovePlayer(Player player)
     {
-        Players.Remove(player);
+        WritablePlayers.Remove(player);
         Lineup.Remove(player);
         RenumberPlayers();
     }

@@ -20,7 +20,7 @@ public sealed class PlayoffSemifinalTests
         for (var g = 0; g < PlayoffSeries.WinsNeeded; g++)
         {
             var (home, away) = series.NextPairing;
-            series.Games.Add(new KnockoutMatch(g, home, away, home == winner ? 4 : 1, home == winner ? 1 : 4));
+            series.WritableGames.Add(new KnockoutMatch(g, home, away, home == winner ? 4 : 1, home == winner ? 1 : 4));
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class PlayoffSemifinalTests
             Assert.Equal(imported.Rounds[round].Select(s => (s.HomeClub, s.AwayClub)),
                 own.Rounds[round].Select(s => (s.HomeClub, s.AwayClub)));
             for (var k = 0; k < own.Rounds[round].Count; k++)
-                own.Rounds[round][k].Games.AddRange(imported.Rounds[round][k].Games);
+                own.Rounds[round][k].WritableGames.AddRange(imported.Rounds[round][k].Games);
         }
         Assert.Equal(imported.Champion, own.Champion);
     }

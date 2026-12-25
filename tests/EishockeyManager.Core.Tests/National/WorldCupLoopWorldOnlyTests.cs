@@ -47,7 +47,7 @@ public class WorldCupLoopWorldOnlyTests
     {
         var report = new MatchReport();
         foreach (var (minute, side) in penalties)
-            report.Events.Add(new MatchEvent(minute, side, MatchEventKind.Penalty, 2));
+            report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Penalty, 2));
         return report;
     }
 

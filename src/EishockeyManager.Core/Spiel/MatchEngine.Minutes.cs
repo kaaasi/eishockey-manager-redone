@@ -230,8 +230,8 @@ public static partial class OriginalMinutes
         }
         if (minute != 60 && minute != 70)
         {
-            Penalty(x, y, sx, minute, chained: false, report.Events, random);
-            Penalty(y, x, sy, minute, chained: false, report.Events, random);
+            Penalty(x, y, sx, minute, chained: false, report.WritableEvents, random);
+            Penalty(y, x, sy, minute, chained: false, report.WritableEvents, random);
         }
     }
 
@@ -295,7 +295,7 @@ public static partial class OriginalMinutes
             report.VacantGoals.Add(new VacantGoal(vacant, register.Slot));
         if (players is { } scoring)
             scoring.Scorer.MatchGoals++;
-        report.Events.Add(new MatchEvent(minute, side, MatchEventKind.Goal, Player: players?.Scorer.Player,
+        report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Goal, Player: players?.Scorer.Player,
             Assist: players?.Assist.Player));
     }
 

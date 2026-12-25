@@ -51,7 +51,7 @@ public class SeriesSkaterRecountTests
             Series.Enter(expected[r.Away], r.AwayGoals, r.HomeGoals, home: false);
         }
         foreach (var i in clubs)
-            Assert.True(expected[i].SequenceEqual(game.Clubs[i].SeriesCurrent), $"Serien Verein {i} weichen ab");
+            Assert.True(expected[i].SequenceEqual(game.Clubs[i].WritableSeriesCurrent), $"Serien Verein {i} weichen ab");
 
         // Nicht leer: Es gab Pokal- und Nachsaisonspiele deutscher Vereine, deren Ausgang die Serien geändert hätte.
         Assert.Contains(game.Cups.DebCup!.Matches, m => m.Home < MeetingHistory.FirstNation && m.Away < MeetingHistory.FirstNation);

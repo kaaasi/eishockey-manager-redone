@@ -99,7 +99,7 @@ public class KaderLigaGroesseTests
         var club = game.Clubs[manager.ClubIndex];
         Assert.Equal(25, club.Players.Count);
         while (club.Players.Count < squad)
-            club.Players.Add(new Player { Name = $"X{club.Players.Count}", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = $"X{club.Players.Count}", Role = PlayerRole.Forward });
         manager.Money = 10_000_000;
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
 

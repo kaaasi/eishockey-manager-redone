@@ -157,7 +157,7 @@ public static class SquadSetup
                     database.TryAdd(at, players[j]);
             }
         }
-        club.Players.Clear();
+        club.WritablePlayers.Clear();
 
         var slot = 0;
         Add(PlayerRole.Goalkeeper, size.G);
@@ -171,7 +171,7 @@ public static class SquadSetup
                 var player = database.TryGetValue(slot, out var p)
                     ? new Player { Name = p.Name, Role = role, IsForeigner = p.IsForeigner }
                     : name(role);
-                club.Players.Add(player);
+                club.WritablePlayers.Add(player);
                 seated?.Invoke(player);
             }
         }
@@ -217,12 +217,12 @@ public static class SquadSetup
         void Fill(PlayerRole role, int minimum)
         {
             while (club.Players.Count(p => p.Role == role) < minimum)
-                club.Players.Add(names.Placeholder(role));
+                club.WritablePlayers.Add(names.Placeholder(role));
         }
 
         var sorted = club.Players.OrderBy(p => p.Role).ToList();
-        club.Players.Clear();
-        club.Players.AddRange(sorted);
+        club.WritablePlayers.Clear();
+        club.WritablePlayers.AddRange(sorted);
     }
 
     /// <summary>

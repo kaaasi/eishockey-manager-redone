@@ -41,7 +41,7 @@ public sealed class KatalogFinanzenTests
         static GameState Asked()
         {
             var game = Game();
-            game.Finance(Me(game)).Inbox.Clear();
+            game.Finance(Me(game)).WritableInbox.Clear();
             game.Finances.Notify(Me(game), "Erste");
             Assert.NotNull(game.Finances.RequestLoan(borrower: 1, lender: 0, 9_000));
             game.Finances.Notify(Me(game), "Dritte");
@@ -109,7 +109,7 @@ public sealed class KatalogFinanzenTests
     private static GameState Expired(int rating)
     {
         var game = Game();
-        game.Finances.Ads(Me(game)).Contracts.Add(new SponsorContract
+        game.Finances.Ads(Me(game)).WritableContracts.Add(new SponsorContract
         {
             Kind = AdSlotKind.Trikot, Sponsor = 1, Boards = [], MonthlyAmount = 7_000, OptionMonths = 24, SignedRating = rating,
         });

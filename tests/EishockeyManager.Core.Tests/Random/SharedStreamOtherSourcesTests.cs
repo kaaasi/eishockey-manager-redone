@@ -270,7 +270,7 @@ public class SharedStreamOtherSourcesTests
         foreach (var kind in SponsorRules.OriginalKindOrder)
             for (var p = 0; p < 10; p++)
             {
-                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Length)
+                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Count)
                     continue;
                 if (SquadSetup.Between(sim, 0, 5 - w / 200) != 0 && SquadSetup.Between(sim, 0, 4) <= p)
                     continue;

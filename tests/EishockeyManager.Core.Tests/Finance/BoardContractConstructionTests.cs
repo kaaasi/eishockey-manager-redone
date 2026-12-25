@@ -26,8 +26,8 @@ public class BoardContractConstructionTests
     private static Sponsoring Boards(GameState game, Manager me, params SponsorContract[] contracts)
     {
         var ads = game.Finances.Ads(me);
-        ads.Contracts.Clear();
-        ads.Contracts.AddRange(contracts);
+        ads.WritableContracts.Clear();
+        ads.WritableContracts.AddRange(contracts);
         ads.Offers[AdSlotKind.Bande] = new() { [6] = new SponsorOffer(AdSlotKind.Bande, 6, 12, 1, 900) };
         return ads;
     }
@@ -51,7 +51,7 @@ public class BoardContractConstructionTests
         var game = TestGames.Create(3);
         var ads = Boards(game, game.ActiveManager, Board(1, 300, false, 0, 1));
         Assert.Equal(600, ads.MonthlyIncome);
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1_000 });
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1_000 });
         Assert.Equal(1_600, ads.MonthlyIncome);
     }
 
@@ -205,12 +205,12 @@ public class BoardContractConstructionTests
                 var ads = g.Finances.Ads(me);
                 if (active && ads.Offers.TryGetValue(AdSlotKind.Bande, out var offers))
                     foreach (var offer in offers.Values.ToArray())
-                        if (g.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), offer.Sponsor) is { Boards.Length: > 1 })
+                        if (g.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), offer.Sponsor) is { Boards.Count: > 1 })
                             multiField++;
                 var boards = ads.Contracts.Where(c => c.Kind == AdSlotKind.Bande).SelectMany(c => c.Boards).ToList();
                 Assert.Equal(boards.Count, boards.Distinct().Count());
                 Assert.All(boards, b => Assert.InRange(b, 0, Sponsoring.BoardCount - 1));
-                Assert.Equal(ads.Contracts.Sum(c => c.MonthlyAmountThirds * Math.Max(1, c.Boards.Length)), ads.MonthlyIncomeThirds);
+                Assert.Equal(ads.Contracts.Sum(c => c.MonthlyAmountThirds * Math.Max(1, c.Boards.Count)), ads.MonthlyIncomeThirds);
             }, beforeChange: g => sponsors += g.Finance(me).Book.Current(FinanceCategory.Sponsoren));
             return (print, sponsors, multiField);
         }

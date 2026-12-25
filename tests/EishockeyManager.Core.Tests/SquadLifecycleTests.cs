@@ -30,7 +30,7 @@ public class SquadLifecycleTests
     /// Poolschleife am 29. April (Datei 0x278AB–0x279D6), hat mit dem Vertrag nichts zu tun und steht am Bildschirm „Saisonende“ schon da.
     /// </summary>
     private static Message[] ContractMessages(GameState game, Player p) => game.Finances.Inbox(game.Managers[0])
-        .Where(m => m.Season == game.Season && m.Lines.Length > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal)
+        .Where(m => m.Season == game.Season && m.Lines.Count > 0 && m.Lines[0].StartsWith(p.Name + " ", StringComparison.Ordinal)
                     && !m.Lines[0].StartsWith(p.Name + " ist Sportinvalide", StringComparison.Ordinal))
         .ToArray();
 
@@ -118,7 +118,7 @@ public class SquadLifecycleTests
     {
         var game = TestGames.Create();
         var p = new Player { Name = "HUBER", Role = PlayerRole.Forward, Condition = 40, Technique = 40, Form = 40, ContractYears = 1, MonthlySalary = 900 };
-        game.Clubs[game.ActiveManager.ClubIndex].Players.Add(p);
+        game.Clubs[game.ActiveManager.ClubIndex].WritablePlayers.Add(p);
         p.Notice = ContractNotice.Refused;
         Assert.Equal(NegotiationResult.NotWilling, Contracts.Negotiate(game, game.ActiveManager, p, 3, 99_999, false, false));
         Assert.Equal(["HUBER", "ist im Moment", "nicht verhandlungs-", "bereit."], Contracts.Message(NegotiationResult.NotWilling, p));

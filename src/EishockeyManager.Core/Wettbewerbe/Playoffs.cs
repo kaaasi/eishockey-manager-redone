@@ -60,7 +60,11 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
 
     /// <summary>Zweiter Verein der Paarung (Platz 2k + 1), Heimrecht in Spiel 2 und 4. Bis Schema 43 <c>LowerSeed</c>.</summary>
     public int AwayClub { get; } = awayClub;
-    public List<KnockoutMatch> Games { get; } = [];
+    public IReadOnlyList<KnockoutMatch> Games => WritableGames;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Games"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Games))]
+    internal List<KnockoutMatch> WritableGames { get; } = [];
 
     /// <summary>
     /// Marken je Spiel in <see cref="Games"/> (A612): im Original + 30 je Marke in einem Torbyte des
@@ -85,7 +89,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     {
         while (Marks.Count < Games.Count)
             Marks.Add(MarksOf(Marks.Count));
-        Games.Add(match);
+        WritableGames.Add(match);
         Marks.Add(marks);
     }
 
@@ -238,7 +242,7 @@ public sealed partial class RelegationGroup
     /// (Datei 0x44B91–0x44BC2). Termine: 6.2., 10.2., 20.2., 25.2., 22.3., 29.3. – wie die Übersicht „Aufstieg 2.Liga“
     /// im Video (<c>folge07_03307</c>).
     /// </summary>
-    public static readonly int[] DateIndices = [0, 2, 5, 7, 10, 12];
+    public static readonly IReadOnlyList<int> DateIndices = [0, 2, 5, 7, 10, 12];
 
     /// <summary>
     /// [ORIGINAL] Paarungen: Vierergruppen-Tabelle DGROUP 0x324 („abcd“, „dabc“, „acbd“) über Datei 0x4E7C7 (Aufruf Datei
@@ -266,12 +270,16 @@ public sealed partial class RelegationGroup
     /// <summary>Teilnehmer: zuerst die beiden Letzten der oberen Liga, dann die beiden Ersten der unteren.</summary>
     public IReadOnlyList<int> Clubs { get; }
     public IReadOnlyList<MatchDay> Rounds { get; private set; }
-    public List<MatchResult> Results { get; } = [];
+    public IReadOnlyList<MatchResult> Results => WritableResults;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Results"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Results))]
+    internal List<MatchResult> WritableResults { get; } = [];
 
     public int PlayedRounds { get; private set; }
     public bool IsFinished => PlayedRounds >= Rounds.Count;
 
-    public static int RoundOn(int dateIndex) => Array.IndexOf(DateIndices, dateIndex);
+    public static int RoundOn(int dateIndex) => DateIndices.IndexOf(dateIndex);
 
     public (int Home, int Away)? MatchOn(int dateIndex, int club)
     {
@@ -297,7 +305,7 @@ public sealed partial class RelegationGroup
             new LiveFixture(clubs[m.Home], clubs[m.Away], MatchCompetition.Relegation, false, random))]);
         var played = matches.Select((m, i) =>
             new MatchResult(Upper, round + 1, m.Home, m.Away, reports[i].HomeGoals, reports[i].AwayGoals)).ToList();
-        Results.AddRange(played);
+        WritableResults.AddRange(played);
         PlayedRounds++;
         return played;
     }

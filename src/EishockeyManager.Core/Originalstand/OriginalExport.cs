@@ -281,7 +281,7 @@ public sealed partial class GameState
 
         // [ORIGINAL] Optionen DGROUP 0x21D–0x229 (Berichte 0–8, Livemodus 9, Pokalanzeigen 10–12) und Tempo 0x262.
         var switches = w.Block("021D");
-        for (var i = 0; i < Options.Reports.Length; i++)
+        for (var i = 0; i < Options.Reports.Count; i++)
             switches[i] = (byte)(Options.Reports[i] ? 1 : 0);
         switches[9] = (byte)Options.LiveMode;
         switches[10] = (byte)(Options.ShowDebCup ? 1 : 0);
@@ -349,7 +349,7 @@ public sealed partial class GameState
             var manager = Managers[m];
             var f = Finance(manager);
             var holdings = w.Block("D214");
-            for (var i = 0; i < f.Holdings.Length; i++)
+            for (var i = 0; i < f.Holdings.Count; i++)
             {
                 OriginalExport.Write32(holdings, 32 * m + 8 * i, f.Holdings[i].PurchaseCostThirds);
                 OriginalExport.Write32(holdings, 32 * m + 8 * i + 4, f.Holdings[i].Count);

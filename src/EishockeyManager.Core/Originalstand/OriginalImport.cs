@@ -320,7 +320,7 @@ public sealed partial class GameState
                 LogoGraphic = c.LogoGraphic,
                 League = leagueOf.TryGetValue(c.Index, out var league) ? league : null,
             };
-            club.Players.AddRange(c.Players.Select(p => new Player { Name = p.Name, Role = p.Role, IsForeigner = p.IsForeigner }));
+            club.WritablePlayers.AddRange(c.Players.Select(p => new Player { Name = p.Name, Role = p.Role, IsForeigner = p.IsForeigner }));
             return club;
         }).ToList();
 
@@ -356,8 +356,8 @@ public sealed partial class GameState
     private static void ApplyOptions(OriginalSaveGame save, GameOptions options)
     {
         var switches = save.Block("021D");
-        for (var i = 0; i < options.Reports.Length; i++)
-            options.Reports[i] = switches[i] != 0;
+        for (var i = 0; i < options.Reports.Count; i++)
+            options.WritableReports[i] = switches[i] != 0;
         options.LiveMode = Math.Clamp((int)switches[9], 0, GameOptions.LiveModeCount - 1);
         options.ShowDebCup = switches[10] != 0;
         options.ShowEuropeanCup = switches[11] != 0;

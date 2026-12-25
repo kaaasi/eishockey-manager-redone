@@ -28,7 +28,7 @@ internal static class BoerseStart
         var stocks = StockMarket.Defaults.Select((d, i) =>
         {
             var stock = new Stock { Name = d.Name, Base = d.Base, Price = Folge01History[i][^1] };
-            stock.History.AddRange(Folge01History[i]);
+            stock.WritableHistory.AddRange(Folge01History[i]);
             return stock;
         }).ToList();
         return new StockMarket { Stocks = stocks };

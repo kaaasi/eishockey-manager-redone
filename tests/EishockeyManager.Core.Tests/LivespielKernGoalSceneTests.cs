@@ -72,7 +72,7 @@ public sealed class LivespielKernGoalSceneTests
         Assert.Equal(5, GoalSceneSelection.PenaltyReason(5, r));
         Assert.Equal([(0, 12)], r.Calls);
         Assert.Equal("Übertr. Härte.", GoalSceneSelection.Reasons[5]);
-        Assert.Equal(GoalSceneSelection.ReasonCount, GoalSceneSelection.Reasons.Length);
+        Assert.Equal(GoalSceneSelection.ReasonCount, GoalSceneSelection.Reasons.Count);
     }
 
     private static (MatchReport Report, GameState Game, int Next) Play(int liveMode, int speed, int seed = 5)

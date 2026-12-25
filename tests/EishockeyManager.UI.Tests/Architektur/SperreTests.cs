@@ -105,6 +105,30 @@ public sealed class SperreTests(ITestOutputHelper output)
         Assert.False(Of(typeof(SaveGame), nameof(SaveGame.Save)));
     }
 
+    /// <summary>
+    /// Kein öffentliches Feld und keine Eigenschaft des Kerns gibt eine veränderbare Sammlung heraus (Liste, Zuordnung, Menge, Array), auch
+    /// nicht verschachtelt; Methoden höchstens eine, die sie selbst angelegt haben.
+    /// </summary>
+    [Fact]
+    public void SammlungenDesKerns_NurLesend()
+    {
+        var writes = new StateWrites(typeof(GameState).Assembly, CoreState.Types);
+        var open = typeof(GameState).Assembly.GetExportedTypes()
+            .Where(t => !IsSetup(t) && !t.IsEnum && !typeof(Delegate).IsAssignableFrom(t))
+            .SelectMany(t => t.GetProperties(PublicDeclared).Where(p => p.GetMethod is { IsPublic: true }).Select(p => (Member: (MemberInfo)p, Type: p.PropertyType))
+                .Concat(t.GetFields(PublicDeclared).Select(f => (Member: (MemberInfo)f, Type: f.FieldType)))
+                .Concat(t.GetMethods(PublicDeclared).Where(m => !m.IsSpecialName && writes.ReturnsShared(m)).Select(m => (Member: (MemberInfo)m, Type: m.ReturnType))))
+            .Where(m => IsMutableCollection(m.Type))
+            .Select(m => $"{m.Member.DeclaringType!.Name}.{m.Member.Name}: {m.Type}")
+            .Order(StringComparer.Ordinal).ToList();
+        Assert.True(open.Count == 0, string.Join("\n", open));
+    }
+
+    private static bool IsMutableCollection(Type type) =>
+        type.IsArray
+        || type.IsGenericType && (typeof(System.Collections.ICollection).IsAssignableFrom(type) || type.GetInterfaces().Append(type).Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>))
+            || type.GetGenericArguments().Any(IsMutableCollection));
+
     /// <summary>Kein öffentliches Feld des Kerns lässt sich beschreiben (Konstanten und <c>readonly</c> bleiben erlaubt).</summary>
     [Fact]
     public void FelderDesKerns_NichtOeffentlichBeschreibbar()

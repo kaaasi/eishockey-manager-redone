@@ -209,7 +209,7 @@ public class PurchasePriceInjuryKindTests
         manager.Money = 10_000_000;
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }

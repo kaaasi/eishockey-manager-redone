@@ -75,7 +75,7 @@ public class PixelWettbewerbeTests
         foreach (var (round, leg, left, right) in games)
         {
             var (home, away) = group.Pairings(round)[0];
-            group.Results.Add(leg == 0
+            group.WritableResults.Add(leg == 0
                 ? new KnockoutMatch(dates[round], home, away, left, right)
                 : new KnockoutMatch(dates[round + 3], away, home, right, left));
         }

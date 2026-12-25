@@ -154,7 +154,8 @@ public class GameModuleTests
         return NewGame.Create(TestGames.CreateDatabase(), setup, 1);
     }
 
-    private static string Name(FieldInfo field) => field.Name.StartsWith('<') ? field.Name[1..field.Name.IndexOf('>')] : field.Name;
+    private static string Name(FieldInfo field) => field.GetCustomAttribute<StateNameAttribute>()?.Name
+        ?? (field.Name.StartsWith('<') ? field.Name[1..field.Name.IndexOf('>')] : field.Name);
 
     private static string RepositoryRoot()
     {

@@ -76,7 +76,11 @@ public sealed class SeasonRecord
     public required IReadOnlyDictionary<League, IReadOnlyList<int>> FinalTables { get; init; }
 
     /// <summary>Titelträger; fehlt ein Titel (Wettbewerb nicht ausgetragen), zeigt das Original „Wer weiß...“.</summary>
-    public Dictionary<Title, int> Titles { get; } = [];
+    public IReadOnlyDictionary<Title, int> Titles => WritableTitles;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Titles"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Titles))]
+    internal Dictionary<Title, int> WritableTitles { get; } = [];
 
     /// <summary>Vereine, die in der nächsten Saison neu in dieser Liga spielen, weil sie aufgestiegen sind
     /// (für die Oberliga: neu aus der Regionalliga). Im Original grün mit Pfeil nach oben.</summary>
@@ -94,7 +98,11 @@ public sealed class SeasonRecord
     /// <summary>Vereine, die die Oberliga verlassen (ohne Liga in der nächsten Saison).</summary>
     internal List<int> LeftOberliga { get; } = [];
 
-    public List<ManagerSeasonResult> Managers { get; } = [];
+    public IReadOnlyList<ManagerSeasonResult> Managers => WritableManagers;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Managers"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Managers))]
+    internal List<ManagerSeasonResult> WritableManagers { get; } = [];
 
     /// <summary>
     /// Stand der Abschlusstabelle für Statusbit 0x40: Steht der Verein unter den ersten fünf der 1. Liga (Plätze 1–5 der Bundesliga)?

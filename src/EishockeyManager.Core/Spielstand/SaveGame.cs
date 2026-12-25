@@ -119,7 +119,8 @@ public static partial class SaveGame
 
     /// <summary>
     /// Alle Instanzfelder eines Zustandstyps (auch geerbte aus Core/Formats), nach Name sortiert.
-    /// Rückfelder automatischer Eigenschaften heißen in der Datei wie die Eigenschaft. Statt eines Moduls (<see cref="GameModule"/>)
+    /// Rückfelder automatischer Eigenschaften heißen in der Datei wie die Eigenschaft, Felder mit <see cref="StateNameAttribute"/> wie
+    /// dort angegeben. Statt eines Moduls (<see cref="GameModule"/>)
     /// stehen dessen Felder da; Namen müssen deshalb über alle Module eindeutig sein. Wert und Ziel eines Feldes: <see cref="GetValue"/>,
     /// <see cref="GameModule.Holder"/>.
     /// </summary>
@@ -166,7 +167,8 @@ public static partial class SaveGame
 
     private static string JsonFieldName(FieldInfo field, Type owner)
     {
-        var name = BackingField.Match(field.Name) is { Success: true } m ? m.Groups["name"].Value : field.Name;
+        var name = field.GetCustomAttribute<StateNameAttribute>()?.Name
+            ?? (BackingField.Match(field.Name) is { Success: true } m ? m.Groups["name"].Value : field.Name);
         return field.DeclaringType == owner || owner.IsValueType || typeof(GameModule).IsAssignableFrom(field.DeclaringType) ? name : $"{TypeName(field.DeclaringType!)}.{name}";
     }
 

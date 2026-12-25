@@ -46,18 +46,18 @@ public class PlayerIdentityTests
         var other = game.Clubs.First(c => c != own && c.Players.Count > 0);
 
         var twice = other.Players[0];
-        own.Players.Add(twice);
+        own.WritablePlayers.Add(twice);
         Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("mehrfach"));
-        own.Players.Remove(twice);
+        own.WritablePlayers.Remove(twice);
 
         var withoutId = PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1));
-        own.Players.Add(withoutId);
+        own.WritablePlayers.Add(withoutId);
         Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("ungültige ID 0"));
-        own.Players.Remove(withoutId);
+        own.WritablePlayers.Remove(withoutId);
         Assert.Empty(game.Squads.ValidatePlayerIdentity());
 
         var lineupPlayer = own.Lineup.Players.First();
-        own.Players.Remove(lineupPlayer);
+        own.WritablePlayers.Remove(lineupPlayer);
         Assert.Contains(game.Squads.ValidatePlayerIdentity(), m => m.Contains("gehört nicht zum Kader"));
     }
 

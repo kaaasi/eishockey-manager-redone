@@ -53,8 +53,8 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
         var table = record.FinalTables[league].Where(c => c != index).ToList();
         table.Insert(rank - 1, index);
         ((Dictionary<League, IReadOnlyList<int>>)record.FinalTables)[league] = table;
-        record.Titles.Clear();
-        if (champion) record.Titles[Title.GermanChampion] = index;
+        record.WritableTitles.Clear();
+        if (champion) record.WritableTitles[Title.GermanChampion] = index;
         foreach (var list in record.PromotedInto.Values) list.Clear();
         if (promoted) record.PromotedInto[(League)((int)league - 1)].Add(index);
         while (game.Seasons.Phase == SeasonPhase.ClubSeasonOver) game.Continue();

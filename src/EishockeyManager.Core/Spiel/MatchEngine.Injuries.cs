@@ -183,7 +183,7 @@ public static partial class OriginalMinutes
             // A071: [ORIGINAL] ohne Live-Anzeige setzt die Verletzung [0xA70E] = m (Datei 0x54197–0x5419A).
             if (turn is not null && !turn.LiveDisplay)
                 turn.Manager = team.InjuryManager!.Value;
-            report.Events.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
+            report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
         }
     }
 

@@ -99,7 +99,7 @@ public class A1050KaderlaufTests
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
-        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.Length == 2 && m.Lines[0] == invalid.Name + " ist invalide."
+        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.Count == 2 && m.Lines[0] == invalid.Name + " ist invalide."
                                                          && m.Lines[1].EndsWith("6.000 DM", StringComparison.Ordinal));
     }
 

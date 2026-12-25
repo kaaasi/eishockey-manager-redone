@@ -133,9 +133,9 @@ public class StatistikenVereinTests
         var game = NewGame1();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(0, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false));
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 1, club.Index, 1, 4, 1));
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 2, 2, club.Index, 2, 1));
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 3, club.Index, 3, 3, 3));
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 1, club.Index, 1, 4, 1));
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 2, 2, club.Index, 2, 1));
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 3, club.Index, 3, 3, 3));
         Assert.Equal(26, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Total, against: false)); // 8 / 3
         Assert.Equal(35, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Home, against: false));  // 7 / 2
         Assert.Equal(10, game.Statistics.GoalsPerGameTenths(club, SeriesColumn.Away, against: false));
@@ -244,7 +244,7 @@ public class StatistikenVereinTests
                 if (manager.Money < 2_000_000)
                     manager.Money = 2_000_000;
                 if (active && game.Seasons.Phase == SeasonPhase.Running)
-                    manager.PowerPlayCounts[(int)PowerPlayCounter.GoalsInPowerPlay]++; // früher CountPowerPlayGoal (5 gegen 4, Heimtor; K7)
+                    manager.WritablePowerPlayCounts[(int)PowerPlayCounter.GoalsInPowerPlay]++; // früher CountPowerPlayGoal (5 gegen 4, Heimtor; K7)
                 game.Continue();
                 foreach (var r in game.Cups.Results.Skip(counted))
                 {
@@ -254,7 +254,7 @@ public class StatistikenVereinTests
                 counted = game.Cups.Results.Count;
                 for (var i = 0; i < Series.Count; i++)
                     Assert.True(manager.SeriesRecords[i] >= lastRecords[i]);
-                manager.SeriesRecords.CopyTo(lastRecords, 0);
+                manager.WritableSeriesRecords.CopyTo(lastRecords, 0);
             }
             // [ORIGINAL] 0x50283 trägt auch WM-Gruppenspiele (Code 8) in die Serien ein – die Länder.
             foreach (var r in game.Cups.WorldCup?.Groups.SelectMany(g => g.Results) ?? [])

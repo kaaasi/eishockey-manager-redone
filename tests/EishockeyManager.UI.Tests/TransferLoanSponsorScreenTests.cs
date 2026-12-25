@@ -55,7 +55,7 @@ public class TransferLoanSponsorScreenTests
             var club = game.Clubs[manager.ClubIndex];
             if (club.Players.FirstOrDefault(p => p.OnLoan) is { } loaned)
             {
-                club.Players.Remove(loaned);
+                club.WritablePlayers.Remove(loaned);
                 club.Lineup.Remove(loaned);
             }
             if (screen.Dialog is { Kind: TransferDialog.DialogKind.Subsidy } question)

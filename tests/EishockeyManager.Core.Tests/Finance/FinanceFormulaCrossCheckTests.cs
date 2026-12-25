@@ -22,7 +22,7 @@ public class FinanceFormulaCrossCheckTests
     private static void FixSalaries(Club club, int[] salaries)
     {
         while (club.Players.Count > salaries.Length)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         Assert.Equal(salaries.Length, club.Players.Count);
         for (var i = 0; i < salaries.Length; i++)
         {

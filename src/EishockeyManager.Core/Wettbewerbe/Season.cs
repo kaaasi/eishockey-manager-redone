@@ -404,14 +404,22 @@ public sealed partial class CompetitionModule
     internal void BuildLeagueSchedules()
     {
         foreach (var league in Enum.GetValues<League>())
-            Schedules[league] = Schedule.ForSlots(_game.Seasons.LeagueSlots(league), rounds: 4);
+            WritableSchedules[league] = Schedule.ForSlots(_game.Seasons.LeagueSlots(league), rounds: 4);
     }
 
-    public Dictionary<League, IReadOnlyList<MatchDay>> Schedules { get; } = [];
+    public IReadOnlyDictionary<League, IReadOnlyList<MatchDay>> Schedules => WritableSchedules;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Schedules"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Schedules))]
+    internal Dictionary<League, IReadOnlyList<MatchDay>> WritableSchedules { get; } = [];
 
     /// <summary>Gespielte Ligaspieltage (0 = vor dem ersten Spieltag).</summary>
     public int PlayedMatchDays { get; internal set; }
 
     /// <summary>Alle Ergebnisse der laufenden Saison.</summary>
-    public List<MatchResult> Results { get; } = [];
+    public IReadOnlyList<MatchResult> Results => WritableResults;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Results"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Results))]
+    internal List<MatchResult> WritableResults { get; } = [];
 }

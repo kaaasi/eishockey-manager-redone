@@ -167,7 +167,11 @@ public sealed partial class Club
     /// Laufende Serien des Vereins (<see cref="Series"/>). [ORIGINAL] Keine Schreibstelle außer 0x50283 (Ligaergebnis) und
     /// dem Tausch der Vereinssätze 0x36554–0x36593: die Serien laufen über das Saisonende hinweg weiter.
     /// </summary>
-    public int[] SeriesCurrent { get; init; } = new int[Series.Count];
+    public IReadOnlyList<int> SeriesCurrent => WritableSeriesCurrent;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="SeriesCurrent"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(SeriesCurrent))]
+    internal int[] WritableSeriesCurrent { get; init; } = new int[Series.Count];
 }
 
 public sealed partial class Manager
@@ -176,12 +180,20 @@ public sealed partial class Manager
     /// Rekordserien des Managers (in Klammern hinter der laufenden Serie). [ORIGINAL] DGROUP 0xBABB + 0x15 · Manager;
     /// außer 0x50D4B keine Schreibstelle – die Rekorde gelten für das ganze Spiel, auch über einen Vereinswechsel.
     /// </summary>
-    public int[] SeriesRecords { get; init; } = new int[Series.Count];
+    public IReadOnlyList<int> SeriesRecords => WritableSeriesRecords;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="SeriesRecords"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(SeriesRecords))]
+    internal int[] WritableSeriesRecords { get; init; } = new int[Series.Count];
 
     /// <summary>
     /// Über-/Unterzahl der Saison (<see cref="PowerPlay"/>, Managerfelder DGROUP 0x97D2 + 2 · k, k = 0 … 5).
     /// </summary>
-    public int[] PowerPlayCounts { get; init; } = new int[PowerPlay.Count];
+    public IReadOnlyList<int> PowerPlayCounts => WritablePowerPlayCounts;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="PowerPlayCounts"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(PowerPlayCounts))]
+    internal int[] WritablePowerPlayCounts { get; init; } = new int[PowerPlay.Count];
 }
 
 /// <summary>Zähler der Über-/Unterzahl je Manager (Reihenfolge der Managerfelder 0x97D2 ff.).</summary>
@@ -274,22 +286,22 @@ public sealed partial class StatisticsModule
     /// </summary>
     internal static void CountSeries(Club home, Club away, int homeGoals, int awayGoals)
     {
-        Series.Enter(home.SeriesCurrent, homeGoals, awayGoals, home: true);
-        Series.Enter(away.SeriesCurrent, awayGoals, homeGoals, home: false);
+        Series.Enter(home.WritableSeriesCurrent, homeGoals, awayGoals, home: true);
+        Series.Enter(away.WritableSeriesCurrent, awayGoals, homeGoals, home: false);
     }
 
     /// <summary>Rekordserien aller Manager nach einem Ligaspieltag fortschreiben. [ORIGINAL] Datei 0x50CDB–0x50D65.</summary>
     internal void UpdateSeriesRecords()
     {
         foreach (var manager in _game.Managers)
-            Series.UpdateRecords(manager.SeriesRecords, _game.Clubs[manager.ClubIndex].SeriesCurrent);
+            Series.UpdateRecords(manager.WritableSeriesRecords, _game.Clubs[manager.ClubIndex].WritableSeriesCurrent);
     }
 
     /// <summary>[ORIGINAL] Saisonwechsel Datei 0x5588E–0x558B2: Über-/Unterzahl-Zähler aller Manager auf 0.</summary>
     internal void ResetPowerPlayStatistics()
     {
         foreach (var manager in _game.Managers)
-            Array.Clear(manager.PowerPlayCounts);
+            Array.Clear(manager.WritablePowerPlayCounts);
     }
 
     /// <summary>

@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 public sealed record ContractRenewal(Player Player, bool Stays, long Compensation)
 {
     /// <summary>Meldungen des Originals nach der Verhandlung (DGROUP 0x138D–0x13A1, Datei 0x27DDB, 0x27E8B, 0x27EDF).</summary>
-    public IReadOnlyList<string[]> Messages => Stays
+    public IReadOnlyList<IReadOnlyList<string>> Messages => Stays
         ? [[Player.Name, "bleibt Ihnen auch", "die nächste Saison erhalten"]]
         :
         [

@@ -68,8 +68,8 @@ public sealed partial class SquadModule
         club.ClearLineup();
         foreach (var p in old)
             club.RemovePlayer(p);
-        club.Players.Clear();
-        club.Players.AddRange(players.Select(p => p.Player));
+        club.WritablePlayers.Clear();
+        club.WritablePlayers.AddRange(players.Select(p => p.Player));
         club.RenumberPlayers(); // Nr. = Kaderplatz + 1 (Feldkarte „Player.Number“)
 
         // Aufstellung: Reihe 1–3 (+0x15, Bit 0x80 Sturm), Torhüter mit Reihe 1; Plätze in Kaderfolge.

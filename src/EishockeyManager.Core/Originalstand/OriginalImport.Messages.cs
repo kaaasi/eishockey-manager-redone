@@ -75,7 +75,7 @@ public sealed partial class FinanceModule
     internal void ApplyMessages(OriginalSaveGame save, Dictionary<int, Player> pool)
     {
         foreach (var manager in _game.Managers)
-            _game.Finance(manager).Inbox.Clear();
+            _game.Finance(manager).WritableInbox.Clear();
         var block = save.Block("D294");
         for (var k = 0; k < FinanceModule.MessageCapacity; k++)
         {
@@ -94,9 +94,9 @@ public sealed partial class FinanceModule
                 DaysLeft = r[0] >> 4,
                 Player = (r[0] & 8) == 0 ? pool.GetValueOrDefault(r[2]) : null,
             };
-            _game.Finance(_game.Managers[m]).Inbox.Add(message);
+            _game.Finance(_game.Managers[m]).WritableInbox.Add(message);
         }
         foreach (var manager in _game.Managers)
-            FinanceModule.SortInbox(_game.Finance(manager).Inbox);
+            FinanceModule.SortInbox(_game.Finance(manager).WritableInbox);
     }
 }

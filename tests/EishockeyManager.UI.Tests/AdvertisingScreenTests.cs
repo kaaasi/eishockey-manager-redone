@@ -45,7 +45,7 @@ public class AdvertisingScreenTests
         Assert.Equal(AdSlotKind.Fernsehen, screen.SelectedSlot?.Kind);
         Assert.Equal(-1, screen.Cursor);                         // eigener Zeiger für die Sender
         Click(d, AdvertisingScreen.ArrowUp);
-        Assert.Equal(Sponsor.Stations.Length - 1, screen.Cursor);
+        Assert.Equal(Sponsor.Stations.Count - 1, screen.Cursor);
 
         d.Press(Key.Escape);
         Assert.IsType<MainMenuScreen>(d.Host.Current);

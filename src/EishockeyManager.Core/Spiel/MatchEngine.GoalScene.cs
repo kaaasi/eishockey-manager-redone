@@ -43,7 +43,7 @@ public static class GoalSceneSelection
     public const int MajorPenaltyReason = 5;
 
     /// <summary>[ORIGINAL] Strafgründe (DGROUP 0x5CC; Umlaute nach DIN 66003 dort, hier als Text).</summary>
-    public static readonly string[] Reasons =
+    public static readonly IReadOnlyList<string> Reasons =
     [
         "Stockschlags.", "Ellbogenchecks.", "hohem Stocks.", "Haltens.", "Hakens.", "Übertr. Härte.", "Cross-Checks.",
         "Faustschlags.", "Bandenchecks.", "Reklamierens.", "Beinstellen.", "Torverschiebens.", "Stockstichs.",

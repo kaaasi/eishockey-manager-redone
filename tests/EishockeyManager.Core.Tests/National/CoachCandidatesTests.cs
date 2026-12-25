@@ -157,7 +157,7 @@ public class CoachCandidatesTests
             }
             // Eine Verletzung außerhalb des Spiels im Tageslauf von Manager 0 (0x07169, Datei 0x07462) trifft den Kaderplatz selbst;
             // nur die Verletzungen der WM-Spiele müssen am Platz des Satzes 5 bleiben.
-            var outside = log.All.Where(m => m.Lines.Length > 1 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
+            var outside = log.All.Where(m => m.Lines.Count > 1 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
                 .Select(m => m.Lines[1]).ToList();
             Assert.All(members.Where(m => !outside.Any(line => line.StartsWith(m.Source.Name + " ", StringComparison.Ordinal))),
                 m => Assert.Equal(0, m.Source.InjuredGames));

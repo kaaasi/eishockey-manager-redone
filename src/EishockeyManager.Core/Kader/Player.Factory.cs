@@ -224,7 +224,7 @@ public static class PlayerFactory
     internal static void InsertSlot(Club club, Player p, bool managerSquad)
     {
         var at = managerSquad ? club.Players.FindIndex(q => q.Role > p.Role) : -1;
-        club.Players.Insert(at < 0 ? club.Players.Count : at, p);
+        club.WritablePlayers.Insert(at < 0 ? club.Players.Count : at, p);
     }
 
     /// <summary>

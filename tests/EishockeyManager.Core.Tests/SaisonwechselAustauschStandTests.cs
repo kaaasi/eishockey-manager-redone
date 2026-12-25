@@ -81,7 +81,7 @@ public class SaisonwechselAustauschStandTests
                 game.Continue();
             else
                 TestSeason.PlayMatchDay(game);
-            WinAll(game.Cups.Results);
+            WinAll(game.Cups.WritableResults);
             foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 Arrange(group, order(group));
         }
@@ -101,7 +101,7 @@ public class SaisonwechselAustauschStandTests
         {
             var r = group.Results[i];
             var homeWins = Array.IndexOf(order, r.Home) < Array.IndexOf(order, r.Away);
-            group.Results[i] = r with { HomeGoals = homeWins ? 9 : 0, AwayGoals = homeWins ? 0 : 9 };
+            group.WritableResults[i] = r with { HomeGoals = homeWins ? 9 : 0, AwayGoals = homeWins ? 0 : 9 };
         }
     }
 }

@@ -130,7 +130,7 @@ public class MessageStoreTests
     {
         var game = TwoManagers();
         var a = game.Managers[0];
-        var inbox = game.Finance(a).Inbox;
+        var inbox = game.Finance(a).WritableInbox;
         Message Make(int day, string text) => new() { Kind = MessageKind.Info, Day = day, Lines = [text] };
         var (late, early1, early2) = (Make(50, "spät"), Make(10, "früh 1"), Make(10, "früh 2"));
         inbox.AddRange([late, early1, early2]);

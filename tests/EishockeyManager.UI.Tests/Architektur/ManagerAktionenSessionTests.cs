@@ -26,7 +26,7 @@ public sealed class ManagerAktionenSessionTests
     {
         var (host, screen) = Advertising();
         var tv = new AdSlot(AdSlotKind.Fernsehen);
-        Ads(host).Contracts.RemoveAll(c => c.Kind == AdSlotKind.Fernsehen);
+        Ads(host).WritableContracts.RemoveAll(c => c.Kind == AdSlotKind.Fernsehen);
         Ads(host).Offers[AdSlotKind.Fernsehen][0] = new SponsorOffer(AdSlotKind.Fernsehen, 0, 12, 1, 12_000);
 
         NoAction(host, Click(AdvertisingScreen.TvPanel));
@@ -49,8 +49,8 @@ public sealed class ManagerAktionenSessionTests
     {
         var (host, screen) = Advertising();
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
-        Ads(host).Contracts.RemoveAll(c => c.Kind == AdSlotKind.Fernsehen);
-        Ads(host).Contracts.Add(tv);
+        Ads(host).WritableContracts.RemoveAll(c => c.Kind == AdSlotKind.Fernsehen);
+        Ads(host).WritableContracts.Add(tv);
 
         OneAction(host, Click(AdvertisingScreen.TvPanel));
         Assert.Same(tv, screen.RenewalQuestion);
@@ -67,8 +67,8 @@ public sealed class ManagerAktionenSessionTests
     {
         var (host, screen) = Advertising();
         var shirt = new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 100 };
-        Ads(host).Contracts.RemoveAll(c => c.Kind == AdSlotKind.Trikot);
-        Ads(host).Contracts.Add(shirt);
+        Ads(host).WritableContracts.RemoveAll(c => c.Kind == AdSlotKind.Trikot);
+        Ads(host).WritableContracts.Add(shirt);
 
         OneAction(host, Click(AdvertisingScreen.JerseyPanel));
 

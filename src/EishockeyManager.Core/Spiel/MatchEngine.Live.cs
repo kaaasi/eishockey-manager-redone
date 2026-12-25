@@ -470,7 +470,7 @@ public static partial class MatchEngine
             ManagerValue = ownValue,
             ManagerSlot = managed && manager is not null ? game.Managers.ToList().IndexOf(manager) : null, // A071: 0x16 − 1
             // [ORIGINAL] Zähler des Managers (Vereinsfeld 0x16 = Manager + 1 → DGROUP 0x97D2 + 0x1AF · Manager).
-            PowerPlayCounts = managed ? manager?.PowerPlayCounts : null,
+            PowerPlayCounts = managed ? manager?.WritablePowerPlayCounts : null,
             Scorers = game.Matches.ScorerRegister,
             VacantRecord = managerMatch ? game.Matches.VacantScorerRecord(club) : null,
         };

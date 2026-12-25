@@ -90,7 +90,7 @@ public sealed class RuecksprungVerweiseTests
             var club = game.Clubs[game.ActiveManager.ClubIndex];
             var player = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
-            club.Players.Add(player);
+            club.WritablePlayers.Add(player);
             return game;
         }, TransferDialog.DialogKind.Sale,
         (host, _) => ClickSquad(host, host.View.Game.Transfers.TransferMarket.Listings.First(l => l.Seller is not null).Player), Cancel);
@@ -217,7 +217,7 @@ public sealed class RuecksprungVerweiseTests
         ClickSquad(host, player);
         var other = SaveGame.Load(SaveGame.Save(host.View.Game)).Game!;
         var club = other.Clubs[other.ActiveManager.ClubIndex];
-        club.Players.Remove(club.Players.Single(p => p.Id == player.Id));
+        club.WritablePlayers.Remove(club.Players.Single(p => p.Id == player.Id));
         host.Session!.Replace(other);
         NoAction(host, Press(Key.Enter));
         Assert.Null(screen.Dialog);

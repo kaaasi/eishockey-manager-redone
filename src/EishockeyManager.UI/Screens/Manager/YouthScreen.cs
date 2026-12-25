@@ -129,7 +129,7 @@ public sealed class YouthScreen : Screen
         }
         s.HLine(ChartLeft - 3, FirstLineY + LeaguePitch * 3 + 1, ChartRight - ChartLeft + 3, AxisColor);
 
-        for (var i = 0; i < teams.Length; i++)
+        for (var i = 0; i < teams.Count; i++)
         {
             var team = teams[i];
             var color = TeamColors[i];
@@ -146,7 +146,7 @@ public sealed class YouthScreen : Screen
         }
 
         Widgets.Frame(s, Assets, FundingWindow, FrameStyle.Orange, WindowFill);
-        for (var i = 0; i < teams.Length; i++)
+        for (var i = 0; i < teams.Count; i++)
         {
             var bar = Bar(i);
             s.Text(mini, bar.X, bar.Y - 6, teams[i].Label, LabelColor);

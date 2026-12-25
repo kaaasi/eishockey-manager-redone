@@ -133,8 +133,8 @@ public class StatistikenVereinScreenTests
         var game = NewGame1();
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        club.SeriesCurrent[Series.Index(SeriesKind.Won, SeriesColumn.Home)] = 2;
-        manager.SeriesRecords[Series.Index(SeriesKind.Won, SeriesColumn.Home)] = 3;
+        club.WritableSeriesCurrent[Series.Index(SeriesKind.Won, SeriesColumn.Home)] = 2;
+        manager.WritableSeriesRecords[Series.Index(SeriesKind.Won, SeriesColumn.Home)] = 3;
         var stats = game.Finance(manager).HomeStatistics;
         stats.Add(4335, 2);
         stats.Add(914, 3);

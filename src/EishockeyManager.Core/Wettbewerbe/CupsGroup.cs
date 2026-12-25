@@ -25,7 +25,11 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
     /// <summary>Vereine in Auslosungsreihenfolge (a, b, c, …).</summary>
     public IReadOnlyList<int> Teams { get; } = teams;
 
-    public List<KnockoutMatch> Results { get; } = [];
+    public IReadOnlyList<KnockoutMatch> Results => WritableResults;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Results"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Results))]
+    internal List<KnockoutMatch> WritableResults { get; } = [];
 
     private string[] BaseRounds => Teams.Count == 6 ? SixTeamRounds : FourTeamRounds;
 
@@ -131,7 +135,7 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
             new LiveFixture(clubs[p.Home], clubs[p.Away], MatchCompetition.EuropeanCup, false, random))]);
         var played = pairings.Select((p, i) => new KnockoutMatch(day, p.Home, p.Away, reports[i].HomeGoals, reports[i].AwayGoals))
             .ToList();
-        Results.AddRange(played);
+        WritableResults.AddRange(played);
         return played;
     }
 }

@@ -29,13 +29,17 @@ public sealed class Stock
     public int Countdown { get; internal set; }
 
     /// <summary>Kursverlauf in DM, ältester Wert zuerst (höchstens <see cref="HistoryLength"/> Einträge, letzter = Kurs).</summary>
-    public List<int> History { get; } = [];
+    public IReadOnlyList<int> History => WritableHistory;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="History"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(History))]
+    internal List<int> WritableHistory { get; } = [];
 
     internal void Record()
     {
-        History.Add(Price);
+        WritableHistory.Add(Price);
         if (History.Count > HistoryLength)
-            History.RemoveAt(0);
+            WritableHistory.RemoveAt(0);
     }
 }
 

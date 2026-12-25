@@ -34,8 +34,8 @@ public class ClubDressedTests
                     return;
                 }
                 donor.Lineup.Remove(p);
-                donor.Players.Remove(p);
-                club.Players.Add(p);
+                donor.WritablePlayers.Remove(p);
+                club.WritablePlayers.Add(p);
             }
         }
         club.ApplyAutoLineup();

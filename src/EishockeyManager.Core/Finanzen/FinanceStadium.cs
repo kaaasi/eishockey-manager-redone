@@ -53,7 +53,7 @@ public sealed class Stadium
     public static readonly int FeatureCount = Enum.GetValues<StadiumFeature>().Length;
 
     /// <summary>Bezeichnungen und Stufen wie in em.exe.</summary>
-    public static readonly (string Label, string[] Levels)[] Features =
+    public static readonly IReadOnlyList<(string Label, IReadOnlyList<string> Levels)> Features =
     [
         ("Überdachung", ["OHNE DACH", "HALBOFFEN", "HALLE"]),
         ("Anzeigetafel", ["MANUELL", "DIGITAL", "HIGH-TECH"]),
@@ -114,7 +114,7 @@ public sealed class Stadium
     public int Level(StadiumFeature feature) => _levels[(int)feature];
 
     internal void SetLevel(StadiumFeature feature, int level) =>
-        _levels[(int)feature] = Math.Clamp(level, 0, Features[(int)feature].Levels.Length - 1);
+        _levels[(int)feature] = Math.Clamp(level, 0, Features[(int)feature].Levels.Count - 1);
 
     public string LevelText(StadiumFeature feature) => Features[(int)feature].Levels[Level(feature)];
 
@@ -235,7 +235,7 @@ public sealed class Stadium
     public int MaxTarget(StadiumProject project, StadiumFeature feature)
     {
         if (project == StadiumProject.Feature)
-            return Features[(int)feature].Levels.Length - 1;
+            return Features[(int)feature].Levels.Count - 1;
         var seats = SeatsTarget != 0 ? SeatsTarget : Seats;
         var standing = StandingTarget != 0 ? StandingTarget : Standing;
         return Math.Max(0, (MaxPlaces - seats - standing) / PlaceStep);

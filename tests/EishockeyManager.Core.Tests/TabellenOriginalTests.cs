@@ -13,16 +13,16 @@ public class TabellenOriginalTests
     private static (GameState Game, List<int> C) Create()
     {
         var game = TestGames.Create();
-        game.Cups.Results.Clear();
+        game.Cups.WritableResults.Clear();
         var c = game.LeagueClubs(League.Bundesliga).Select(x => x.Index).ToList();
         return (game, c);
     }
 
     private static void Day(GameState game, List<int> c, int matchDay, (int Home, int Away, int HomeGoals, int AwayGoals) first)
     {
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, matchDay, c[first.Home], c[first.Away], first.HomeGoals, first.AwayGoals));
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, matchDay, c[first.Home], c[first.Away], first.HomeGoals, first.AwayGoals));
         foreach (var (h, a) in new[] { (1, 2), (3, 4), (6, 7), (8, 9), (10, 11) })
-            game.Cups.Results.Add(new MatchResult(League.Bundesliga, matchDay, c[h], c[a], 1, 1));
+            game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, matchDay, c[h], c[a], 1, 1));
     }
 
     private static (GameState Game, List<int> C) TwoDays()
@@ -84,7 +84,7 @@ public class TabellenOriginalTests
         var (game, c) = Create();
         Day(game, c, 1, (5, 0, 3, 1));
         // Spieltag 2: c[0] spielt nicht, c[5] verliert 0:1 gegen c[1]; die übrigen 1:1.
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 2, c[1], c[5], 1, 0));
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 2, c[1], c[5], 1, 0));
         var table = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, 2).ToDictionary(r => r.Club.Index);
         // c[1]: 3 Punkte; c[5]: 2 Punkte aus 2 Spielen, Tordifferenz +1; c[2], c[3] …: 1 Punkt aus 1 Spiel.
         Assert.True(table[c[1]].Rank < table[c[5]].Rank);
@@ -95,9 +95,9 @@ public class TabellenOriginalTests
     public void GoalDifferenceThenGoals()
     {
         var (game, c) = Create();
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 1, c[0], c[1], 5, 4)); // c[0]: +1, 5 Tore
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 1, c[2], c[3], 2, 0)); // c[2]: +2, 2 Tore
-        game.Cups.Results.Add(new MatchResult(League.Bundesliga, 1, c[4], c[5], 2, 1)); // c[4]: +1, 2 Tore
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 1, c[0], c[1], 5, 4)); // c[0]: +1, 5 Tore
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 1, c[2], c[3], 2, 0)); // c[2]: +2, 2 Tore
+        game.Cups.WritableResults.Add(new MatchResult(League.Bundesliga, 1, c[4], c[5], 2, 1)); // c[4]: +1, 2 Tore
         var t = LeagueTable.Compute(game, League.Bundesliga, TableView.Gesamt, 1).Select(r => r.Club.Index).Take(3).ToList();
         Assert.Equal([c[2], c[0], c[4]], t);
     }

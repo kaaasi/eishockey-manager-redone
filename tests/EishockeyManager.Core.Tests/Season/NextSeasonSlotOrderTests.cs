@@ -133,11 +133,11 @@ public class NextSeasonSlotOrderTests
                 TestSeason.PlayMatchDay(game);
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
-                    game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                    game.Cups.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
             foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
-                        group.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                        group.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
         }
         Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
     }
@@ -181,7 +181,7 @@ public class NextSeasonSlotOrderTests
             var n = 0;
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
-                    game.Cups.Results[i] = (r.Home == club) == (n++ % 2 == 0)
+                    game.Cups.WritableResults[i] = (r.Home == club) == (n++ % 2 == 0)
                         ? r with { HomeGoals = 5, AwayGoals = 0 }
                         : r with { HomeGoals = 0, AwayGoals = 5 };
         }

@@ -21,7 +21,7 @@ public class WerbeangebotBetragNullTests
         foreach (var kind in Enum.GetValues<AdSlotKind>())
         {
             Assert.Empty(game.Finances.Ads(me).Offers[kind]);
-            for (var p = 0; p < Sponsor.For(kind).Length; p++)
+            for (var p = 0; p < Sponsor.For(kind).Count; p++)
                 Assert.Null(game.Finances.Ads(me).OfferFrom(kind, p));
         }
     }
@@ -55,7 +55,7 @@ public class WerbeangebotBetragNullTests
         {
             for (var p = 0; p < 10; p++)
             {
-                if (SquadSetup.Between(r, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Length)
+                if (SquadSetup.Between(r, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Count)
                     continue;
                 if (SquadSetup.Between(r, 0, 5) != 0 && SquadSetup.Between(r, 0, 4) <= p)
                     continue;

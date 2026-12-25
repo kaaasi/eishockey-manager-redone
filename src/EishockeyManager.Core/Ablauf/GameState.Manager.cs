@@ -7,7 +7,11 @@ public sealed partial class ManagerFinance
     public BankAccount Bank { get; } = new();
 
     /// <summary>Aktienbesitz, Index wie <see cref="StockMarket.Stocks"/>.</summary>
-    public StockHolding[] Holdings { get; } = [new(), new(), new(), new()];
+    public IReadOnlyList<StockHolding> Holdings => WritableHoldings;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Holdings"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Holdings))]
+    internal StockHolding[] WritableHoldings { get; } = [new(), new(), new(), new()];
 
     public required Stadium Stadium { get; init; }
 
@@ -76,7 +80,7 @@ public sealed partial class GameState
         {
             Stadium = Stadium.ForLeague(Clubs[manager.ClubIndex].League, Setup.Duration == GameDuration.EineSaison),
             CostLeague = Clubs[manager.ClubIndex].League ?? League.Oberliga,
-            Youth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
+            WritableYouth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
         };
 
     /// <summary>

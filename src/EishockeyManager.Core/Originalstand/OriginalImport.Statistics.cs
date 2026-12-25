@@ -205,15 +205,15 @@ public sealed partial class StatisticsModule
     /// <summary>[ORIGINAL] Über-/Unterzahl 965B+0x177 (DGROUP 0x97D2 + 2 · k), Wörter.</summary>
     internal static void ApplyPowerPlayCounts(Manager manager, ReadOnlySpan<byte> record)
     {
-        for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
-            manager.PowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
+        for (var k = 0; k < manager.PowerPlayCounts.Count; k++)
+            manager.WritablePowerPlayCounts[k] = BinaryPrimitives.ReadInt16LittleEndian(record[(0x177 + 2 * k)..]);
     }
 
     /// <summary>Laufende Serien eines Vereins (Block 0xAB7B, <see cref="OriginalImport.SeriesOffset"/>).</summary>
     internal static void ApplySeries(Club club, byte[] block, int slot)
     {
         for (var k = 0; k < Series.Count; k++)
-            club.SeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
+            club.WritableSeriesCurrent[k] = block[OriginalImport.SeriesOffset + Series.Count * slot + k];
     }
 
     /// <summary>Strafminuten, Platzfelder und Tabellenfeld eines Vereins aus seinem Tabellensatz (Block 0x8257).</summary>
@@ -234,6 +234,6 @@ public sealed partial class StatisticsModule
     {
         for (var m = 0; m < Math.Min(_game.Managers.Count, OriginalImport.HeadToHeadManagers); m++)
             for (var k = 0; k < Series.Count; k++)
-                _game.Managers[m].SeriesRecords[k] = block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k];
+                _game.Managers[m].WritableSeriesRecords[k] = block[OriginalImport.ManagerSeriesOffset + Series.Count * m + k];
     }
 }

@@ -29,7 +29,7 @@ public class SaisonwechselDoppelwechselTests
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
-            Rewrite(game.Cups.Results, winner, loser);
+            Rewrite(game.Cups.WritableResults, winner, loser);
         }
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
@@ -39,7 +39,7 @@ public class SaisonwechselDoppelwechselTests
             game.Continue();
             if (winRound && winner is { } w)
                 foreach (var group in game.Seasons.RelegationGroups)
-                    Rewrite(group.Results, w, null);
+                    Rewrite(group.WritableResults, w, null);
         }
         return game.Seasons.History[^1];
     }

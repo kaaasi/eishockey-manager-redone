@@ -248,7 +248,7 @@ public sealed class AdvertisingScreen : Screen
     {
         if (_slot is not { } slot)
             return;
-        var count = Sponsor.For(slot.Kind).Length;
+        var count = Sponsor.For(slot.Kind).Count;
         // [ORIGINAL] 0x2BE0A–0x2BE3C: der Index klemmt bei 0 und 9 (Sender 4), kein Umbruch; [APPROX] vom Vertragsmodus (Cursor −1)
         // aus beginnt das Blättern wie bisher am jeweiligen Ende.
         var next = Cursor < 0 ? (delta > 0 ? 0 : count - 1) : Math.Clamp(Cursor + delta, 0, count - 1);
@@ -403,7 +403,7 @@ public sealed class AdvertisingScreen : Screen
             }
             name = contract.Partner.Name;
             // [ORIGINAL] 0x2AD15: im Vertrag die Zahl der Banden desselben Partners.
-            (months, option, boards, amount) = (contract.MonthsLeft, contract.OptionMonths, contract.Boards.Length, contract.MonthlyAmount);
+            (months, option, boards, amount) = (contract.MonthsLeft, contract.OptionMonths, contract.Boards.Count, contract.MonthlyAmount);
             cancellable = contract.Cancellable;
         }
 
@@ -510,7 +510,7 @@ public sealed class AdvertisingScreen : Screen
         var mini = Assets.Mini;
         s.Fill(InfoWindow, Colors.Black);
         s.TextCentered(mini, 160, InfoWindow.Y + 5, "Firmen-Info: " + company.InfoTitle, InfoTitle);
-        for (var i = 0; i < company.Info.Length; i++)
+        for (var i = 0; i < company.Info.Count; i++)
             s.TextCentered(mini, 160, InfoWindow.Y + 18 + 8 * i, company.Info[i], InfoText);
     }
 }

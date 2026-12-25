@@ -42,13 +42,21 @@ public sealed partial class SeasonModule
     public Playoffs? Playoffs { get; private set; }
 
     /// <summary>Aufstiegsrunden Bundesliga/2. Liga und 2. Liga/Oberliga (ab Ende der Hauptrunde).</summary>
-    public List<RelegationGroup> RelegationGroups { get; } = [];
+    public IReadOnlyList<RelegationGroup> RelegationGroups => WritableRelegationGroups;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="RelegationGroups"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(RelegationGroups))]
+    internal List<RelegationGroup> WritableRelegationGroups { get; } = [];
 
     /// <summary>Alle Spiele der Play-Offs dieser Saison.</summary>
     internal List<KnockoutMatch> PlayoffResults { get; } = [];
 
     /// <summary>Abgeschlossene Saisons, älteste zuerst.</summary>
-    public List<SeasonRecord> History { get; } = [];
+    public IReadOnlyList<SeasonRecord> History => WritableHistory;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="History"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(History))]
+    internal List<SeasonRecord> WritableHistory { get; } = [];
 
     /// <summary>Ergebnis der gerade beendeten Saison (ab Ende der Vereinssaison bis zum Start der nächsten).</summary>
     public SeasonRecord? CurrentRecord { get; private set; }
@@ -283,12 +291,12 @@ public sealed partial class SeasonModule
         var tables = FinalTables();
         Playoffs = new Playoffs(tables[League.Bundesliga].Take(Playoffs.Teams).ToList());
         _game.National.ClearFriendlyRow(); // 0x31934(0) → 0x30427 (NationalTeamResidue.cs)
-        RelegationGroups.Clear();
+        WritableRelegationGroups.Clear();
         foreach (var upper in new[] { League.Bundesliga, League.ZweiteLiga })
         {
             var top = tables[upper];
             var bottom = tables[upper + 1];
-            RelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], _game.OriginalRandom));
+            WritableRelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], _game.OriginalRandom));
         }
     }
 
@@ -339,7 +347,7 @@ public sealed partial class SeasonModule
         var tables = FinalTables();
         var record = new SeasonRecord { Season = _game.Season, FinalTables = tables };
         if (Playoffs?.Champion is { } champion)
-            record.Titles[Title.GermanChampion] = champion;
+            record.WritableTitles[Title.GermanChampion] = champion;
 
         // [ORIGINAL] Reihenfolge der Gruppentabelle (Datei 0x56157–0x5636D): em.exe paart den nächsten Aufsteiger unter
         // den ersten beiden mit dem nächsten Absteiger unter den Plätzen 3 und 4 (Tausch 0x36169) – Grundlage der

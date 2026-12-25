@@ -29,7 +29,7 @@ public sealed partial class DebCup : ISeasonCompetition
     public const int DrawSwaps = 20;
 
     /// <summary>[ORIGINAL] Rundennamen (Texte in em.exe, DGROUP 0x2576 ff.).</summary>
-    public static readonly string[] RoundNames = ["Erste Runde", "Achtelfinale", "Viertelfinale", "Halbfinale", "Endspiel"];
+    public static readonly IReadOnlyList<string> RoundNames = ["Erste Runde", "Achtelfinale", "Viertelfinale", "Halbfinale", "Endspiel"];
 
     private readonly List<List<CupTie>> _rounds = [];
     private readonly List<int> _draw = [];

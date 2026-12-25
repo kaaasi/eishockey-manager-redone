@@ -144,9 +144,9 @@ public class MeetingTableTests
             {
                 var r = game.Cups.Results[i];
                 if (winners.Contains(r.Home) && !winners.Contains(r.Away))
-                    game.Cups.Results[i] = r with { HomeGoals = 9, AwayGoals = 0 };
+                    game.Cups.WritableResults[i] = r with { HomeGoals = 9, AwayGoals = 0 };
                 else if (winners.Contains(r.Away) && !winners.Contains(r.Home))
-                    game.Cups.Results[i] = r with { HomeGoals = 0, AwayGoals = 9 };
+                    game.Cups.WritableResults[i] = r with { HomeGoals = 0, AwayGoals = 9 };
             }
         }
         // Begegnungstabelle der Hauptrunde aus den umgeschriebenen Ergebnissen neu aufbauen ist nicht nötig: verglichen wird

@@ -48,6 +48,9 @@ internal sealed class StateWrites : IlFlow
     /// <summary>Ändert die Methode Zustand, der ihr übergeben wurde oder der statisch gehalten wird?</summary>
     public bool Writes(MethodBase method) => (_writes.GetValueOrDefault(method) & (method.IsConstructor && !method.IsStatic ? ~1 : ~0)) != 0;
 
+    /// <summary>Gibt die Methode eine Sammlung heraus, die nicht sie selbst angelegt hat?</summary>
+    public bool ReturnsShared(MethodBase method) => _returnsShared.Contains(method);
+
     /// <summary>Weg zur ersten gefundenen Schreibstelle (für Fehlermeldungen).</summary>
     public string Cause(MethodBase method) => _causes.GetValueOrDefault(method, "");
 
@@ -89,7 +92,7 @@ internal sealed class StateWrites : IlFlow
         var known = _returns.GetValueOrDefault(_current);
         _changed |= (known | value.Roots) != known;
         _returns[_current] = known | value.Roots;
-        if (!value.Own && value.Roots != 0)
+        if (!value.Own && (value.Roots != 0 || value.Field is not null))
             _changed |= _returnsShared.Add(_current);
     }
 

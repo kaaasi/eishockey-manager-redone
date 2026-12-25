@@ -288,8 +288,8 @@ public class BoerseStartTests
         Assert.Equal(2, game.Managers.Count);
         foreach (var stock in game.Stocks.Stocks)
         {
-            stock.History.Clear();
-            stock.History.AddRange(Enumerable.Repeat(-1, Stock.HistoryLength));
+            stock.WritableHistory.Clear();
+            stock.WritableHistory.AddRange(Enumerable.Repeat(-1, Stock.HistoryLength));
         }
         for (var days = 1; days <= 5; days++)
         {

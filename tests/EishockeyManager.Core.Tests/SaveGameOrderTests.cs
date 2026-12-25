@@ -24,10 +24,10 @@ public class SaveGameOrderTests
         var game = TestGames.Create();
         var key = game.Cups.Schedules.Keys.ElementAt(removed);
         var schedule = game.Cups.Schedules[key];
-        game.Cups.Schedules.Remove(key);
+        game.Cups.WritableSchedules.Remove(key);
         var twin = SaveGame.Load(SaveGame.Save(game)).Game!;
-        game.Cups.Schedules.Add(key, schedule);
-        twin.Cups.Schedules.Add(key, schedule);
+        game.Cups.WritableSchedules.Add(key, schedule);
+        twin.Cups.WritableSchedules.Add(key, schedule);
 
         for (var day = 0; day < 3; day++)
         {
@@ -51,11 +51,11 @@ public class SaveGameOrderTests
         var game = TestGames.Create();
         var first = game.Cups.Schedules[League.Bundesliga];
         var second = game.Cups.Schedules[League.ZweiteLiga];
-        game.Cups.Schedules.Remove(League.Bundesliga);
-        game.Cups.Schedules.Remove(League.ZweiteLiga);
+        game.Cups.WritableSchedules.Remove(League.Bundesliga);
+        game.Cups.WritableSchedules.Remove(League.ZweiteLiga);
         // Der zuletzt freigegebene Platz wird zuerst wiederverwendet: Aufzählung jetzt Zweite, Erste, Dritte Liga.
-        game.Cups.Schedules.Add(League.Bundesliga, first);
-        game.Cups.Schedules.Add(League.ZweiteLiga, second);
+        game.Cups.WritableSchedules.Add(League.Bundesliga, first);
+        game.Cups.WritableSchedules.Add(League.ZweiteLiga, second);
 
         Assert.True(game.PlayNextMatchDay());
 

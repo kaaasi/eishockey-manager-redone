@@ -52,22 +52,29 @@ internal abstract class IlFlow
     {
         Core = core;
         Types = [.. core.GetTypes().Where(t => Outermost(t).Namespace?.StartsWith("EishockeyManager", StringComparison.Ordinal) == true)];
-        foreach (var property in Types.SelectMany(t => t.GetProperties(All)))
-        {
-            var field = property.DeclaringType!.GetField($"<{property.Name}>k__BackingField", All);
-            foreach (var accessor in property.GetAccessors(true))
-                if (field is not null && accessor.IsDefined(typeof(CompilerGeneratedAttribute), false))
-                    AutoFields[accessor] = field;
-                else if (ReturnedField(accessor) is { } returned)
-                    AutoFields[accessor] = returned;
-        }
+        var accessors = Types.SelectMany(t => t.GetProperties(All)).SelectMany(p => p.GetAccessors(true).Select(a => (Property: p, Accessor: a))).ToList();
+        foreach (var (property, accessor) in accessors.Where(a => a.Accessor.IsDefined(typeof(CompilerGeneratedAttribute), false)))
+            if (property.DeclaringType!.GetField($"<{property.Name}>k__BackingField", All) is { } field)
+                AutoFields[accessor] = field;
+        foreach (var (_, accessor) in accessors)
+            if (ReturnedField(accessor) is { } field)
+                AutoFields.TryAdd(accessor, field);
     }
 
-    /// <summary>Feld, wenn die Methode genau <c>return _feld;</c> ist.</summary>
-    private static FieldInfo? ReturnedField(MethodInfo getter) =>
-        getter is { IsStatic: false, IsVirtual: false } && getter.GetParameters().Length == 0 && getter.GetMethodBody()?.GetILAsByteArray() is [0x02, 0x7B, .., 0x2A] and { Length: 7 } il
-        && getter.DeclaringType is { IsGenericType: false }
-            ? getter.Module.ResolveField(BitConverter.ToInt32(il, 2)) : null;
+    /// <summary>Feld, wenn die Methode genau <c>return _feld;</c> oder <c>return AutomatischeEigenschaft;</c> ist (Lesesicht).</summary>
+    private FieldInfo? ReturnedField(MethodInfo getter)
+    {
+        if (getter is not { IsStatic: false, IsVirtual: false, DeclaringType.IsGenericType: false } || getter.GetParameters().Length != 0
+            || getter.GetMethodBody()?.GetILAsByteArray() is not [0x02, _, _, _, _, _, 0x2A] il)
+            return null;
+        var token = BitConverter.ToInt32(il, 2);
+        return il[1] switch
+        {
+            0x7B => getter.Module.ResolveField(token),
+            0x28 => AutoFields.GetValueOrDefault(getter.Module.ResolveMethod(token)!),
+            _ => null,
+        };
+    }
 
     protected static IEnumerable<MethodBase> Methods(Type type) => type.GetMethods(All).Cast<MethodBase>().Concat(type.GetConstructors(All));
 

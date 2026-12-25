@@ -86,7 +86,7 @@ public sealed class SeasonEndManagerLoopTests
         var values = (p.Strain, p.TrendScore, p.TrendControl);
         var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
 
-        club.Players.Remove(p);
+        club.WritablePlayers.Remove(p);
         game.Transfers.TransferMarket.ReturnListedPlayer(game, club, p);
 
         SquadSlotRules.Roll(twin);

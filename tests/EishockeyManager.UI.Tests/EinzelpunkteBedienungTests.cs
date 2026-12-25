@@ -67,7 +67,7 @@ public class EinzelpunkteBedienungTests
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
         var game = d.Host.View.Game;
         var ads = game.Finances.Ads(game.ActiveManager);
-        ads.Contracts.Add(new SponsorContract
+        ads.WritableContracts.Add(new SponsorContract
         {
             Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 5, Cancellable = true,
         });
@@ -95,7 +95,7 @@ public class EinzelpunkteBedienungTests
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
         var game = d.Host.View.Game;
         var ads = game.Finances.Ads(game.ActiveManager);
-        ads.Contracts.Add(new SponsorContract
+        ads.WritableContracts.Add(new SponsorContract
         {
             Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 0, OptionMonths = 12, Cancellable = true,
         });

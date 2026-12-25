@@ -34,7 +34,7 @@ public sealed partial class SeasonModule
         _game.Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
-                record.Titles[title] = winner;
+                record.WritableTitles[title] = winner;
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, _game);
         // [ORIGINAL] Kennungen bester Torhüter und Topscorer: 0xC8:0x20(1) = 0x25E30 für jeden Manager (Datei 0x5576B–0x55791,
         // Ergebnis in [bp-0x12 + 2 · Manager]) vor dem Saisonwechsel der Jugendteams, dem Austausch und dem Fenster
@@ -120,7 +120,7 @@ public sealed partial class SeasonModule
         if ((_game.National.WorldOnly || _game.Managers.Count == 0) && !lastSeason)
             _game.Squads.EndSquadSeason();
 
-        History.Add(record);
+        WritableHistory.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
     }
 
@@ -175,7 +175,7 @@ public sealed partial class SeasonModule
             _game.Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
         events.AddRange(SeasonEndYouthEvents(manager));
-        record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
+        record.WritableManagers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
     }
 
     /// <summary>
@@ -232,10 +232,10 @@ public sealed partial class SeasonModule
         _game.Season++;
         _game.National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
         _game.Cups.PlayedMatchDays = 0;
-        _game.Cups.Results.Clear();
+        _game.Cups.WritableResults.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
-        RelegationGroups.Clear();
+        WritableRelegationGroups.Clear();
         CurrentRecord = null;
         _game.CurrentDay = 0;
         Phase = SeasonPhase.Renewals;

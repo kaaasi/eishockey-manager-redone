@@ -155,13 +155,13 @@ public class SponsorBewertungTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var ads = game.Finances.Ads(me);
-        ads.Contracts.Clear();
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1000, MonthsLeft = 12 });
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 0, Boards = [0], MonthlyAmount = 1000, MonthsLeft = 12 });
+        ads.WritableContracts.Clear();
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1000, MonthsLeft = 12 });
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 0, Boards = [0], MonthlyAmount = 1000, MonthsLeft = 12 });
         game.Finances.RefreshSponsorOffers(me, noDice: true);
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Trikot, 2));
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Bande, 0));
-        Assert.Equal(Sponsor.For(AdSlotKind.Trikot).Length, ads.Offers[AdSlotKind.Trikot].Count);
+        Assert.Equal(Sponsor.For(AdSlotKind.Trikot).Count, ads.Offers[AdSlotKind.Trikot].Count);
     }
 
     // ---------- A035 ----------

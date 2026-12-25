@@ -12,8 +12,8 @@ public class StrengthTableTests
     {
         // A201: Form aus den Vereinsfeldern 0x1C/0x1D statt der Spielerform (0x514E3).
         var club = new Club { Index = index, Name = name ?? $"LAND {index}", Strength = 80, TeamValues = new ClubTeamValues(0, 0, 0, 0, form, form, 50) };
-        club.Players.Add(new Player { Name = "A", Role = PlayerRole.Defender, Form = form });
-        club.Players.Add(new Player { Name = "B", Role = PlayerRole.Forward, Form = form });
+        club.WritablePlayers.Add(new Player { Name = "A", Role = PlayerRole.Defender, Form = form });
+        club.WritablePlayers.Add(new Player { Name = "B", Role = PlayerRole.Forward, Form = form });
         return club;
     }
 

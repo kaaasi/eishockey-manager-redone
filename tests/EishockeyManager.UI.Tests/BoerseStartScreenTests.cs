@@ -28,7 +28,7 @@ public class BoerseStartScreenTests
         Stocks = StockMarket.Defaults.Select((d, i) =>
         {
             var stock = new Stock { Name = d.Name, Base = d.Base, Price = histories[i][^1] };
-            stock.History.AddRange(histories[i]);
+            stock.WritableHistory.AddRange(histories[i]);
             return stock;
         }).ToList(),
     };

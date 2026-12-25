@@ -114,8 +114,8 @@ public class SpieltagAbschlussZuegeTests
         var withoutSquad = TestGames.Create();
         var club = withSquad.Clubs.First(c => c.League is not null && !MatchEngine.IsManaged(withSquad, c) && c.Players.Count > 0);
         var opponent = withSquad.Clubs.First(c => c.League == club.League && c != club && !MatchEngine.IsManaged(withSquad, c));
-        withoutSquad.Clubs[club.Index].Players.Clear();
-        withoutSquad.Clubs[opponent.Index].Players.Clear();
+        withoutSquad.Clubs[club.Index].WritablePlayers.Clear();
+        withoutSquad.Clubs[opponent.Index].WritablePlayers.Clear();
 
         var report = new MatchReport { HomeGoals = 6, AwayGoals = 4 };
         MatchEngine.CreditPlayers(withSquad, club, opponent, MatchCompetition.League, report, withSquad.OriginalRandom);

@@ -340,7 +340,11 @@ public sealed class MatchReport
     /// </summary>
     public bool DecidedInOvertime { get; internal set; }
 
-    public List<MatchEvent> Events { get; } = [];
+    public IReadOnlyList<MatchEvent> Events => WritableEvents;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Events"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Events))]
+    internal List<MatchEvent> WritableEvents { get; } = [];
 
     /// <summary>Tore, die 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>
     internal List<VacantGoal> VacantGoals { get; } = [];

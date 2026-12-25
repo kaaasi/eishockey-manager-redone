@@ -17,7 +17,7 @@ public class NewsBarShownTests
         game.Finances.Notify(me, "Erste", "Nachricht");
         game.Finances.Notify(me, "Zweite", "Nachricht");
         game.Finances.Notify(me, "Dritte", "Nachricht");
-        var inbox = game.Finance(me).Inbox;
+        var inbox = game.Finance(me).WritableInbox;
         Assert.Equal(inbox.Count - 1, NewsBar.Shown(game));
         var wheel = new InputState { MouseX = NewsBar.Area.X + 5, MouseY = NewsBar.Area.Y + 5, Wheel = 1 };
         Assert.True(NewsBar.Update(d.Host, d.Host.Current!, wheel)); // Rad nach oben: eine Nachricht zurück

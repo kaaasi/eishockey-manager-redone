@@ -73,7 +73,7 @@ public class FinanceWerbungTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var me = game.ActiveManager;
         Assert.Equal(League.ZweiteLiga, game.Clubs[me.ClubIndex].League);
-        game.Clubs[me.ClubIndex].Players.Clear();
+        game.Clubs[me.ClubIndex].WritablePlayers.Clear();
         var plain = SponsorRating.Compute(game, me, OriginalRandom.FromSeed(1));
         // Ewige Tabelle hat keinen Setter: Eintrag wie nach drei Meisterschaften anlegen.
         var eternal = (Dictionary<int, EternalEntry>)typeof(StatisticsModule)
@@ -222,7 +222,7 @@ public class FinanceWerbungTests
         ads.Offers[AdSlotKind.Fernsehen] = new() { [1] = new SponsorOffer(AdSlotKind.Fernsehen, 1, 2, 1, 6_000, OptionMonths: 12) };
         var shirt = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 3)!;
         var tv = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
 
         var start = game.Finances.FinanceDay;
         // In Drittel-DM verglichen: Buchsumme und Grundeinnahme runden getrennt auf volle DM ab.
@@ -273,7 +273,7 @@ public class FinanceWerbungTests
         var me = game.ActiveManager;
         var ads = game.Finances.Ads(me);
         var contract = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 2, Boards = [], MonthlyAmount = 7_000, OptionMonths = 24, SignedRating = 0 };
-        ads.Contracts.Add(contract);
+        ads.WritableContracts.Add(contract);
         Assert.True(game.Finances.AwaitsRenewal(contract));
         var outcome = game.Finances.OpenRenewal(me, contract);
         Assert.Equal(RenewalOutcome.Question, outcome);
@@ -282,7 +282,7 @@ public class FinanceWerbungTests
         Assert.False(game.Finances.AwaitsRenewal(contract));
 
         var second = new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 1, Boards = [], MonthlyAmount = 7_000, OptionMonths = 12, SignedRating = 100 };
-        ads.Contracts.Add(second);
+        ads.WritableContracts.Add(second);
         Assert.Equal(RenewalOutcome.Declined, game.Finances.OpenRenewal(me, second));
         Assert.DoesNotContain(second, ads.Contracts);
     }

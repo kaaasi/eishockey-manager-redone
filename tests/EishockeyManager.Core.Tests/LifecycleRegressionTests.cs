@@ -80,7 +80,7 @@ public class LifecycleRegressionTests
         var injured = club.Lineup.Players.First();
         injured.InjuredGames = 2;
         var departed = club.Lineup.Players.Last();
-        club.Players.Remove(departed);
+        club.WritablePlayers.Remove(departed);
         game.Continue();
         Assert.DoesNotContain(injured, club.Lineup.Players);
         Assert.DoesNotContain(departed, club.Lineup.Players);

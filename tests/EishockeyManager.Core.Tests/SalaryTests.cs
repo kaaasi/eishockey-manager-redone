@@ -84,7 +84,7 @@ public class SalaryTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         Assert.Equal(club.Players.Sum(p => (long)p.MonthlySalary), FinanceRules.MonthlyWages(club));
 
-        club.Players.Clear();
+        club.WritablePlayers.Clear();
         Assert.Equal(0, FinanceRules.MonthlyWages(club));
         Assert.Equal(0, FinanceRules.MonthlyInsurance(club));
     }

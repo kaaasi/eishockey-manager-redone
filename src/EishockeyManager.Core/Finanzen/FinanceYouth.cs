@@ -114,7 +114,11 @@ public sealed class YouthTeam
 public sealed partial class ManagerFinance
 {
     /// <summary>Jugendmannschaften (Schüler, Jugend, Junioren); <see cref="GameState.Finance"/> setzt die Startliga.</summary>
-    public YouthTeam[] Youth { get; init; } = YouthTeam.StartTeams(League.Oberliga);
+    public IReadOnlyList<YouthTeam> Youth => WritableYouth;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Youth"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Youth))]
+    internal YouthTeam[] WritableYouth { get; init; } = YouthTeam.StartTeams(League.Oberliga);
 
     /// <summary>Gesamte Jugendförderung pro Monat.</summary>
     public long YouthFunding => Youth.Sum(t => t.Funding);
@@ -254,7 +258,7 @@ public sealed partial class FinanceModule
     internal void YouthSeasonChange(Manager manager)
     {
         var youth = _game.Finance(manager).Youth;
-        for (var t = youth.Length - 1; t >= 0; t--)
+        for (var t = youth.Count - 1; t >= 0; t--)
         {
             var team = youth[t];
             var p = team.Rank - 1;

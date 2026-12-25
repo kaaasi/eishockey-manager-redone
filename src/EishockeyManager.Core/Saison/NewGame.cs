@@ -64,7 +64,7 @@ public static class NewGame
                     _ => null,
                 },
             };
-            club.Players.AddRange(c.Players.Select(SquadSetup.FromDatabase)); // A394: Datenbankplatz merken
+            club.WritablePlayers.AddRange(c.Players.Select(SquadSetup.FromDatabase)); // A394: Datenbankplatz merken
             return club;
         }).ToList();
         // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
@@ -135,7 +135,7 @@ public static class NewGame
         observer?.Invoke(StartStep.Rest, game);
         // Der Plan richtet sich nach der Satzfolge (A113, Schedule.ForSlots); das Original mischt hier nicht.
         foreach (var league in Enum.GetValues<League>())
-            game.Cups.Schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
+            game.Cups.WritableSchedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.National.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)

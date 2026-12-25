@@ -126,7 +126,7 @@ public class JugendTeamsTests
             // A384/A670: Die Jugend eines Tages läuft nach dessen Menüs (Datei 0x55003–0x5502C), ein Fortsetzen rechnet also die
             // Ligaspieltage vom Halt (einschließlich) bis zum nächsten Halt (ausschließlich), dazu Tag 0 im ersten Schritt.
             var days = Enumerable.Range(from, game.CurrentDay - from).Count(leagueDays.Contains);
-            for (var t = 0; t < youth.Length; t++)
+            for (var t = 0; t < youth.Count; t++)
             {
                 Assert.InRange(youth[t].Strength, YouthTeam.MinStrength, YouthTeam.MaxStrength);
                 Assert.InRange(Math.Abs(youth[t].Strength - before[t].Strength), 0, days);

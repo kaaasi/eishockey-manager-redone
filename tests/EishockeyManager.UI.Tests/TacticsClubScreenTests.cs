@@ -58,8 +58,8 @@ public class TacticsClubScreenTests
                 if (club.Players.Count >= 27)
                     break;
                 donor.Lineup.Remove(p);
-                donor.Players.Remove(p);
-                club.Players.Add(p);
+                donor.WritablePlayers.Remove(p);
+                club.WritablePlayers.Add(p);
             }
         }
         // A068: neu aufstellen wie nach dem Transferbildschirm (Datei 0x465F1 ruft 0x426BC); die Eingesetzten

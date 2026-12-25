@@ -354,7 +354,7 @@ public sealed class TransferScreen : Screen
         _purchase = null;
         if (outcome == ContractDialog.Outcome.Cancel)
         {
-            Say(TransferMarket.NotTakingPlace); // 0x47874 → 0x47A3E
+            Say([.. TransferMarket.NotTakingPlace]); // 0x47874 → 0x47A3E
             return;
         }
         var (result, subsidy) = actions.Transfers.Sign(purchase, d.Years, d.Salary, d.Insured, d.DemandFilled);
@@ -364,7 +364,7 @@ public sealed class TransferScreen : Screen
             return;
         }
         Say(Contracts.Message(result, purchase.Player));
-        _messages.Enqueue(TransferMarket.NotTakingPlace);
+        _messages.Enqueue([.. TransferMarket.NotTakingPlace]);
     }
 
     private void Cancel(GameActions actions, TransferDialog d)
