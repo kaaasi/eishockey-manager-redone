@@ -28,9 +28,9 @@ public class AdvertisingPanelOriginalTests
     public void Offer_ShowsOptionRange_AtOriginalPositions()
     {
         var (d, screen, game, me) = Open();
+        game.Finances.Ads(me).Offers[AdSlotKind.Bande].Clear();
         game.Finances.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454, OptionMonths: 12);
         Click(d, AdvertisingScreen.BoardRect(3));
-        Click(d, AdvertisingScreen.ArrowDown);
 
         Assert.Equal(
         [
@@ -46,11 +46,11 @@ public class AdvertisingPanelOriginalTests
     {
         var (d, screen, game, me) = Open();
         var ads = game.Finances.Ads(me);
+        ads.Offers[AdSlotKind.Bande].Clear();
         ads.Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 1, 3, 2_000);
         for (var b = 0; b < 5; b++)
             ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 5, Boards = [b], MonthlyAmount = 100, MonthsLeft = 12 });
         Click(d, AdvertisingScreen.BoardRect(6));
-        Click(d, AdvertisingScreen.ArrowDown);
 
         // 0x2A9AD zeigt den Angebotssatz unabhängig von freien Banden; nur „Annehmen“ fehlt (0x2BF86).
         Assert.Contains(new AdvertisingScreen.PanelText(191, 189, ": 1 Monat"), Texts(screen));
@@ -67,7 +67,7 @@ public class AdvertisingPanelOriginalTests
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, MonthsLeft = 0, OptionMonths = 12 };
         ads.WritableContracts.Add(tv);
 
-        Click(d, AdvertisingScreen.BoardRect(4));
+        d.Move(AdvertisingScreen.BoardRect(4).X + 5, AdvertisingScreen.BoardRect(4).Y + 5);
         Assert.Equal(
         [
             new(156, 179, Sponsor.Companies[2].Name),
@@ -87,13 +87,13 @@ public class AdvertisingPanelOriginalTests
     }
 
     [GameDataFact]
-    public void SelectingSlot_ShowsContractView_NotLastBrowsedOffer()
+    public void PointingAtSlot_ShowsContractView_NotLastBrowsedOffer()
     {
         var (d, screen, game, me) = Open();
         game.Finances.Ads(me).Offers[AdSlotKind.Bande][0] = new SponsorOffer(AdSlotKind.Bande, 0, 12, 1, 3_454);
         Click(d, AdvertisingScreen.BoardRect(3));
-        Click(d, AdvertisingScreen.ArrowDown);
-        Click(d, AdvertisingScreen.BoardRect(5));
+        d.RightClick(170, 110); // aus den Angeboten zurück zum Zeigen (0x2C00C)
+        d.Move(AdvertisingScreen.BoardRect(5).X + 5, AdvertisingScreen.BoardRect(5).Y + 5);
         Assert.Equal(-1, screen.Cursor);
         Assert.Equal([new(156, 189, "Diese Werbefläche ist noch unbefleckt.")], Texts(screen));
     }
@@ -104,7 +104,7 @@ public class AdvertisingPanelOriginalTests
         var (d, screen, game, me) = Open();
         var s = d.Surface;
         var background = d.Host.Assets.Image(AdvertisingScreen.Background);
-        d.Frame();
+        d.Move(170, 110); // neben alle Flächen, sonst steht schon der Vertrag da (0x2B372)
 
         // Start: Kasten nur umrandet (Farbe 24), innen Hintergrund (Video 6:24).
         Assert.Equal(24, s.Pixels[178 * 320 + 110]);
@@ -127,26 +127,23 @@ public class AdvertisingPanelOriginalTests
         Assert.Equal(24, s.Pixels[200 * 320 + 148]);
 
         // Leere Fläche: schwarz (100|179) 35 × 25 innerhalb der Umrandung (Video 6:20), Auswahlrahmen Farbe 18.
-        Click(d, AdvertisingScreen.BoardRect(3));
-        d.Frame();
+        d.Move(AdvertisingScreen.BoardRect(3).X + 5, AdvertisingScreen.BoardRect(3).Y + 5);
         Assert.Equal(0, s.Pixels[179 * 320 + 100]);
         Assert.Equal(0, s.Pixels[203 * 320 + 134]);
         Assert.Equal(24, s.Pixels[204 * 320 + 134]);
         Assert.Equal(18, s.Pixels[AdvertisingScreen.BoardRect(3).Y * 320 + AdvertisingScreen.BoardRect(3).X + 5]);
 
-        // Beim Blättern: Logo 35 × 25 aus kb\11 bei (100|179), Umrandung weiß (7, 0x2B719; Video 6:40).
-        Click(d, AdvertisingScreen.ArrowDown);
-        d.Frame();
-        var logos = d.Host.Assets.Image(AdvertisingScreen.Logos);
-        Assert.Equal(logos.Pixels[0], s.Pixels[179 * 320 + 100]);
-        Assert.Equal(logos.Pixels[24 * logos.Width + 34], s.Pixels[203 * 320 + 134]);
-        Assert.Equal(7, s.Pixels[190 * 320 + 99]);
-        Click(d, AdvertisingScreen.BoardRect(3));
-        d.Frame();
-
         // Schrift Farbe 0 ab x = 156 („Diese …“, Grundlinie 189).
         var rows = Enumerable.Range(180, 12);
         Assert.Contains(rows, y => s.Pixels[y * 320 + 156] == 0);
         Assert.DoesNotContain(rows, y => s.Pixels[y * 320 + 155] == 0);
+
+        // Nach dem Klick: Logo 35 × 25 aus kb\11 bei (100|179), Umrandung weiß (7, 0x2B719; Video 6:40).
+        game.Finances.Ads(me).Offers[AdSlotKind.Bande].Clear();
+        Click(d, AdvertisingScreen.BoardRect(3));
+        var logos = d.Host.Assets.Image(AdvertisingScreen.Logos);
+        Assert.Equal(logos.Pixels[0], s.Pixels[179 * 320 + 100]);
+        Assert.Equal(logos.Pixels[24 * logos.Width + 34], s.Pixels[203 * 320 + 134]);
+        Assert.Equal(7, s.Pixels[190 * 320 + 99]);
     }
 }

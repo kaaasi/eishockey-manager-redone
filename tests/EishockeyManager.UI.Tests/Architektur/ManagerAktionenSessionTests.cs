@@ -27,10 +27,13 @@ public sealed class ManagerAktionenSessionTests
         var (host, screen) = Advertising();
         var tv = new AdSlot(AdSlotKind.Fernsehen);
         Ads(host).WritableContracts.RemoveAll(c => c.Kind == AdSlotKind.Fernsehen);
+        Ads(host).Offers[AdSlotKind.Fernsehen].Clear();
         Ads(host).Offers[AdSlotKind.Fernsehen][0] = new SponsorOffer(AdSlotKind.Fernsehen, 0, 12, 1, 12_000);
 
         NoAction(host, Click(AdvertisingScreen.TvPanel));
         NoAction(host, Click(AdvertisingScreen.ArrowDown));
+        Settle(host);
+        NoAction(host, Click(AdvertisingScreen.ArrowUp));
         Settle(host);
         Assert.NotNull(screen.CurrentOffer());
         OneAction(host, Click(AdvertisingScreen.AcceptButton));

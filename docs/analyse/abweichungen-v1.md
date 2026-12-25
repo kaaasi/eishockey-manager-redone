@@ -513,7 +513,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | WM-Gruppentabelle: Escape | Escape führt als Komfort des Remakes zurück, das Original prüft keine Tasten. | K | A762 |
 | WM-Paarungen: gemerkte Seite | Nach dem Laden beginnt die Seite mit dem Startwert statt mit dem zuletzt gezeigten Wert. | K | A760 |
 | Werbung Absage-Meldung | Die vier Texte der Absage-Meldung stehen je in einer Zeile, die Zeilenaufteilung ist nicht belegt. | K | A307 |
-| Werbung Blättern aus dem Vertragsmodus | Aus dem Vertragsmodus beginnt das Blättern am jeweiligen Ende der Liste; ob das Original so startet, ist nicht belegt. | K | A770 |
+| Werbung Blättern aus dem Vertragsmodus | Behoben: Der Klick auf eine Fläche zeigt gleich das letzte vorhandene Angebot (0x2B92E), von dort wird geblättert. | K | A770 |
 | Werbung Verlängerungsfrage | Zeilenaufteilung und Knopftexte der Verlängerungsfrage sind aus den Texten zusammengesetzt, nicht aus dem Video. | K | A771 |
 | Werbung Verlängerungsfrage Knöpfe | Die Knopftexte „Ja“/„Nein“ der Verlängerungsfrage sind angenommen. | K | A767 |
 

@@ -317,6 +317,8 @@ public class WerteRollenTests
     private static ScreenDriver Advertising(AdSlotKind kind, bool scrolling = true)
     {
         var d = Open("Werbung", scrolling);
+        var game = d.Host.View.Game;
+        game.Finances.Ads(game.ActiveManager).Offers[kind].Clear(); // ohne Angebot beginnt es bei Partner 0 (0x2B97D)
         var r = kind == AdSlotKind.Fernsehen ? AdvertisingScreen.TvPanel : AdvertisingScreen.BoardRect(3);
         d.Click(r.X + 5, r.Y + 5);
         return d;
@@ -337,8 +339,6 @@ public class WerteRollenTests
         var logos = d.Host.Assets.Image(AdvertisingScreen.Logos);
         var empty = d.Host.Assets.Image(AdvertisingScreen.Background);
         var count = Sponsor.For(kind).Count;
-        d.Click(AdvertisingScreen.ArrowDown.X + 3, AdvertisingScreen.ArrowDown.Y + 3);
-        d.Frames(AdvertisingScreen.LogoStrip + 1);
         Assert.Equal(0, Screen(d).Cursor);
         foreach (var delta in new[] { 1, -1 })
             for (var step = 1; step < count; step++)
@@ -379,13 +379,13 @@ public class WerteRollenTests
         for (var i = 0; i < 4 * (AdvertisingScreen.StepPauseFrames + 1); i++)
         {
             Hold(d, AdvertisingScreen.ArrowDown, first: i == 0);
-            var cursor = i / (AdvertisingScreen.StepPauseFrames + 1);
+            var cursor = 1 + i / (AdvertisingScreen.StepPauseFrames + 1);
             Assert.Equal(cursor, Screen(d).Cursor);
             byte[] expected = [.. Enumerable.Range(0, 35 * 25).Select(p => logos.Pixels[(25 * cursor + p / 35) * logos.Width + p % 35])];
             Assert.Equal(expected, Area(d, AdvertisingScreen.LogoArea));
         }
         d.Frames(3 * AdvertisingScreen.StepPauseFrames);
-        Assert.Equal(3, Screen(d).Cursor);
+        Assert.Equal(4, Screen(d).Cursor);
     }
 
     /// <summary>Kurzer Klick: ein Schritt, auch wenn die Taste erst während der Bewegung losgelassen wird.</summary>
@@ -398,7 +398,7 @@ public class WerteRollenTests
         for (var i = 0; i < 8; i++)
             Hold(d, AdvertisingScreen.ArrowDown, first: i == 0);
         d.Frames(60);
-        Assert.Equal(0, Screen(d).Cursor);
+        Assert.Equal(1, Screen(d).Cursor);
     }
 
     /// <summary>
@@ -410,7 +410,7 @@ public class WerteRollenTests
     {
         var d = Advertising(AdSlotKind.Bande);
         var (up, down) = (AdvertisingScreen.ArrowUp, AdvertisingScreen.ArrowDown);
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 3; i++)
         {
             d.Click(down.X + 3, down.Y + 3);
             d.Settle();
@@ -423,27 +423,5 @@ public class WerteRollenTests
         for (var i = 0; i < 3 * (AdvertisingScreen.LogoStrip + 1); i++)
             d.Move(up.X + 3, up.Y + 3);
         Assert.Equal(3, Screen(d).Cursor);
-    }
-
-    /// <summary>[APPROX] Der erste Schritt vom Vertrag aus rollt von der leeren, schwarzen Fläche, auch rückwärts vom Ende.</summary>
-    [GameDataTheory]
-    [InlineData(AdSlotKind.Bande, 1)]
-    [InlineData(AdSlotKind.Bande, -1)]
-    [InlineData(AdSlotKind.Fernsehen, 1)]
-    [InlineData(AdSlotKind.Fernsehen, -1)]
-    public void Werbung_ErsterSchritt_RolltAusDemSchwarzen(AdSlotKind kind, int delta)
-    {
-        var d = Advertising(kind);
-        var arrow = delta > 0 ? AdvertisingScreen.ArrowDown : AdvertisingScreen.ArrowUp;
-        d.Click(arrow.X + 3, arrow.Y + 3);
-        Assert.Equal(delta > 0 ? 0 : Sponsor.For(kind).Count - 1, Screen(d).Cursor);
-        for (var n = 0; n <= 25; n++, d.Frame())
-        {
-            var logo = Area(d, AdvertisingScreen.LogoArea);
-            var black = delta > 0 ? logo.Take(35 * (25 - n)) : logo.Skip(35 * n);
-            Assert.All(black, p => Assert.Equal(Colors.Black, p));
-        }
-        d.Frame();
-        Assert.Contains(Screen(d).PanelTexts(), t => t.Text == Sponsor.For(kind)[Screen(d).Cursor].Name);
     }
 }
