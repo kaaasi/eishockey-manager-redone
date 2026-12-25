@@ -5,7 +5,8 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// <summary>
 /// Welche Methoden des Kerns ändern Spielzustand, der vor dem Aufruf schon da war? Verfolgt Schreibstellen auf Zustandstypen des
 /// Spielstands über Aufrufe, Lambdas und Iteratoren hinweg bis zu dem Parameter, über den der Zustand hereinkam. Objekte, die eine Methode
-/// selbst anlegt, zählen nicht. Grenze: Reflexion und Umwege über Felder zustandsfremder Objekte sieht die Auswertung nicht.
+/// selbst anlegt, zählen nicht. Grenze: Reflexion, Umwege über Felder zustandsfremder Objekte und Schreiben durch Bibliotheksmethoden
+/// außer den in <see cref="IlFlow"/> genannten sieht die Auswertung nicht.
 /// </summary>
 internal sealed class StateWrites : IlFlow
 {
@@ -83,7 +84,8 @@ internal sealed class StateWrites : IlFlow
 
     protected override void OnMutate(Value container, int offset)
     {
-        if (!container.Own && (container.Field is null || _state.Contains(container.Field.DeclaringType!)))
+        // Was eine Lambda oder ein Iterator eingefangen hat, kommt vom Aufrufer; das Feld der erzeugten Klasse sagt darüber nichts.
+        if (!container.Own && (container.Field is null || IsGenerated(container.Field.DeclaringType!) || _state.Contains(container.Field.DeclaringType!)))
             Write(container.Roots, container.Field);
     }
 
@@ -125,6 +127,9 @@ internal sealed class StateWrites : IlFlow
                 if (!value.Own || index < offsetOfThis)
                     return value.Own && callee.DeclaringType!.IsValueType;
                 var type = parameters[index - offsetOfThis].ParameterType;
+                // Umgebung einer lokalen Funktion (Struktur als Verweis): hält, was die Methode hineinlegt.
+                if (type.IsByRef && IsGenerated(type.GetElementType()!))
+                    return false;
                 return type.IsByRef || IsContainer(type) || type.IsValueType;
             }
         }

@@ -89,7 +89,7 @@ public sealed class StockMarket
     /// 90 Börsentage. Danach ist der ganze Verlauf (36 Tage) gefüllt; die Startkurse sind ausgewürfelt (FILE01:
     /// 84 / 119 / 135 / 147 DM, folge01: 98 / 96 / 134 / 126 DM).
     /// </summary>
-    public static StockMarket Create(RandomSource random)
+    internal static StockMarket Create(RandomSource random)
     {
         var market = new StockMarket
         {

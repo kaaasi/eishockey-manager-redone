@@ -46,7 +46,7 @@ public static partial class MatchEngine
     /// 0x2C Bit 3 (<see cref="LiveTeam.GoaliePulled"/>) genau bei d + f = 6.
     /// [APPROX] f unter 0 (mehr als drei über der Grenze) hält das Remake bei 0; im Original ein Byte (nicht geprüft).
     /// </summary>
-    public static void RecountSkaters(LiveTeam team)
+    internal static void RecountSkaters(LiveTeam team)
     {
         // A840: [ORIGINAL] 0x38A36 prüft Vereinsfeld 0x16, nicht die Reihenliste – ohne Reihe zählt der Kader der Strafen.
         if (team.InjuryManager is null || team.PenaltyPlayers is not { } squad)
@@ -92,7 +92,7 @@ public static partial class MatchEngine
     /// <item>Im Spiel: Kondition − (100 − Einsatz · Kondition / 100) / 4; alles auf 0 … 100 (0x14CF:0x52).</item>
     /// </list>
     /// </summary>
-    public static PartValues ManagedLineValues(LiveSquad squad, int line, int part, int skaterAdvantage, int effort,
+    internal static PartValues ManagedLineValues(LiveSquad squad, int line, int part, int skaterAdvantage, int effort,
         int minute, bool inMatch, bool nationalCoach = false)
     {
         if (part == 0)
@@ -166,7 +166,7 @@ public static partial class MatchEngine
     /// clamp(d / 5 + 20, 0, 40) mit d = Summe über Teil und Reihe der laufenden Summen Kondition − Technik (so im Original:
     /// Reihe 0 zählt dreifach, Reihe 1 doppelt); bei weniger als neun Spielern 100 (Spielwertung, <c>StadiumStatistics</c>).
     /// </summary>
-    public static (PartValues Defense, PartValues Attack, int ManagerValue) ManagedTeamValues(LiveSquad squad, bool nineOrMore = true)
+    internal static (PartValues Defense, PartValues Attack, int ManagerValue) ManagedTeamValues(LiveSquad squad, bool nineOrMore = true)
     {
         var c = new int[2];
         var t = new int[2];

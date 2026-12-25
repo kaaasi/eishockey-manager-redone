@@ -253,7 +253,7 @@ public sealed partial class RelegationGroup
     /// [APPROX] Der Zufallszug des früheren Kreisverfahrens bleibt, damit die übrigen Spielverläufe unverändert bleiben;
     /// das Original würfelt hier nichts.
     /// </summary>
-    public RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
+    internal RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
     {
         Upper = upper;
         Clubs = clubs;

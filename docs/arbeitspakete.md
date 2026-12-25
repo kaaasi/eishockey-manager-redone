@@ -375,11 +375,12 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   (alle Felder außer Schemanummer und benannten gleich, Skript im PR), weil das Werkzeug das nicht kann; `SperreTests` um Methoden und
   Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen);
   Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status (25.12.2026):** fertig, PR #1451 zum Review. Schema 76 unverändert. Rund 330 ändernde Methoden, die neun Setter und `Do` sind
-  `internal`, sieben öffentliche Ausnahmen einzeln begründet (`SperreTests.AllowedWrites`); kein öffentliches Mitglied gibt eine
-  veränderbare Sammlung heraus; Setter von `Manager` und `Club` privat. Zugriffe zwischen Modulen 5.810 → 5.743, davon schreibend 653 → 593
-  (`ModulzugriffeTests`). P5O-02 und die schließbaren Mitglieder erledigt, `tools/umbau-modul/` entfernt. Für Runde 35: `Player`, statische
-  Felder, Unter-Namensräume; offen in #1414: P3-1 und P3-2 aus #1405, P5M1-03, P5A-01.
+- **Status (25.12.2026):** fertig, PR #1451, Erstreview „Nein“ (2× P2, 2× P3), Befunde P5S-01 bis P5S-04 behoben. Schema 76 unverändert.
+  Rund 360 ändernde Methoden, die neun Setter und `Do` sind `internal`, sieben öffentliche Ausnahmen einzeln begründet
+  (`SperreTests.AllowedWrites`); kein öffentliches Mitglied gibt eine veränderbare Sammlung heraus; Setter von `Manager` und `Club` privat;
+  die Oberfläche wandelt keine Lesesicht zurück, in `GameSetup` schreibt nur `SetupScreen` (beides Test). Zugriffe zwischen Modulen 5.810 →
+  5.743, davon schreibend 653 → 593 (`ModulzugriffeTests`). P5O-02 und die schließbaren Mitglieder erledigt, `tools/umbau-modul/` entfernt.
+  Für Runde 35: `Player`, statische Felder, Unter-Namensräume; offen in #1414: P3-1 und P3-2 aus #1405, P5M1-03, P5A-01.
 
 ### Spur `fehlerbericht` – Fehler im Spiel melden `[REMAKE]` (#1441, parallel zu P5; Ausnahme Nutzer 24.12.2026)
 

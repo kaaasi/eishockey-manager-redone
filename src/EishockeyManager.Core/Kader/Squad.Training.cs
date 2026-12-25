@@ -246,7 +246,7 @@ public static class TrainingRules
     /// Nach dem Spiel eines Managervereins: Belastung aller Kaderplätze auf 50 … 150. [ORIGINAL] Spielabrechnung 0x544C0,
     /// Schleife über die Kaderplätze ab Datei 0x548A8, Grenzen Datei 0x549A2–0x549BB (auch für nicht Eingesetzte).
     /// </summary>
-    public static void ClampStrain(IEnumerable<Player> players)
+    internal static void ClampStrain(IEnumerable<Player> players)
     {
         foreach (var p in players)
             p.Strain = Math.Clamp(p.Strain, MinStrain, MaxStrain);

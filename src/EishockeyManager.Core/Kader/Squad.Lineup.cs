@@ -324,7 +324,7 @@ public sealed partial class Lineup
     }
 
     /// <summary>Innerhalb eines Blocks stehen die Rückennummern aufsteigend (Video: „15 18 20 / 5 8“).</summary>
-    public void SortBlocksByNumber()
+    internal void SortBlocksByNumber()
     {
         for (var b = 0; b < Blocks; b++)
         {

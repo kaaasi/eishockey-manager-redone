@@ -129,7 +129,7 @@ public sealed partial class CompetitionModule
     /// (0x30852 mit Wettbewerb 1) über <see cref="RecordMeetings"/>. Europapokal nicht: 0x30852 ruft 0x50283 nur für
     /// Wettbewerb 0 und 1 (Datei 0x3091C–0x30942). Pokal- und Play-off-Ergebnisse ohne Marken (Endstand).</para>
     /// </summary>
-    public void RecordMeeting(int home, int away, int homeGoals, int awayGoals)
+    internal void RecordMeeting(int home, int away, int homeGoals, int awayGoals)
     {
         if (TableOwner(home) is { } h)
             MeetingHistory.Record(MeetingTable(h), away, home: true, homeGoals, awayGoals);
@@ -138,7 +138,7 @@ public sealed partial class CompetitionModule
     }
 
     /// <summary>Mehrere Spiele eintragen, je Spiel einmal <see cref="RecordMeeting"/> (Endstand ohne Marken).</summary>
-    public void RecordMeetings(IEnumerable<KnockoutMatch> games)
+    internal void RecordMeetings(IEnumerable<KnockoutMatch> games)
     {
         foreach (var g in games)
             RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
@@ -152,7 +152,7 @@ public sealed partial class CompetitionModule
         new(_game.National._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
 
     /// <summary>Begegnungstabelle eines Managers (<see cref="MeetingTable(int)"/>).</summary>
-    public ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
+    internal ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
 
     private int ManagerIndex(Manager manager)
     {

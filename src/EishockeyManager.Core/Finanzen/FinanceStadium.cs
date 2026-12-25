@@ -361,7 +361,7 @@ public static class SpectatorRules
     /// → 2, Code 5 Europapokal-Endrunde → 0 (<see cref="EuropeanCupImportance"/>); Code 7 Liga (0x35EC4), 8/10 WM
     /// (0x30F53/0x31017) → 0.
     /// </summary>
-    public static int Compute(Stadium stadium, int homeStrength, int awayStrength, int homeRank, int awayRank,
+    internal static int Compute(Stadium stadium, int homeStrength, int awayStrength, int homeRank, int awayRank,
         int homeLeague, int awayLeague, int importance, int levelSteps, RandomSource random)
     {
         // [ORIGINAL] Datei 0xC037 (0x38:0x847 in finanzen-rekonstruktion.md): random(a, b) mit b < a tauscht die Grenzen (finanzen-rekonstruktion.md „Zufall“; Fall negativer Preisfaktor K).
@@ -466,7 +466,7 @@ public sealed partial class FinanceModule
     /// <summary>
     /// Zuschauer eines Heimspiels nach der Formel des Originals (<see cref="SpectatorRules.Compute"/>).
     /// </summary>
-    public int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
+    internal int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
         SpectatorRules.Compute(stadium, SpectatorRules.Strength(_game, home), SpectatorRules.Strength(_game, away),
             TableRank(home, matchDay), TableRank(away, matchDay), LeagueCode(home), LeagueCode(away), importance,
             ManagerSetup.LevelCount - 1 - level, random);

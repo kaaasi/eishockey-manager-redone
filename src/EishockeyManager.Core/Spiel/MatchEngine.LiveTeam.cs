@@ -142,7 +142,7 @@ public sealed class PenaltyBox
     }
 
     /// <summary>[ORIGINAL] 0x35941–0x35963: Feldspieler − 1, Code auf Platz <paramref name="slot"/> (= belegte Plätze).</summary>
-    public void Add(int slot, int code)
+    internal void Add(int slot, int code)
     {
         Skaters--;
         State |= code << (4 * slot);
@@ -214,7 +214,7 @@ public sealed class LiveTeam
     /// <summary>Energie einer Reihe (Vereinsfeld 0x1E + 4 · Teil + Reihe); ändert sich nur in Managerpaarungen (0x87F7).</summary>
     public int LineEnergy(int part, int line) => _lineEnergy?[part, line] ?? Energy;
 
-    public void SetLineEnergy(int part, int line, int value)
+    internal void SetLineEnergy(int part, int line, int value)
     {
         if (_lineEnergy is null)
         {
@@ -229,7 +229,7 @@ public sealed class LiveTeam
     /// <summary>Reihe auf dem Eis eines Teils (0 Abwehr, 1 Sturm).</summary>
     public int Line(int part) => part == 0 ? DefenseLine : AttackLine;
 
-    public void SetLine(int part, int line)
+    internal void SetLine(int part, int line)
     {
         if (part == 0)
             DefenseLine = line;

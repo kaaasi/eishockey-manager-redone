@@ -30,7 +30,7 @@ public readonly record struct HighscoreEntry(string Name, string Club, byte Titl
         BitConverter.ToInt16(data.Slice(52, 2)),
         BitConverter.ToUInt32(data.Slice(54, 4)));
 
-    public void Write(Span<byte> data)
+    internal void Write(Span<byte> data)
     {
         data[..Size].Clear();
         WriteText(data[..NameLength], Name);

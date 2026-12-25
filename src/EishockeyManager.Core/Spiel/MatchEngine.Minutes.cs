@@ -242,7 +242,7 @@ public static partial class OriginalMinutes
     /// „MANUELL“ schreibt das Original keinen Einsatz (Datei 0x9516: DGROUP 0xA6FA + Manager = 2) und keinen Angriff
     /// (Datei 0x94E2: DGROUP 0xA706 + Manager ≥ 2); es bleibt der Wert vor dem Spiel.
     /// </summary>
-    public static void FollowTactics(LiveTeam team, int goalDifference)
+    internal static void FollowTactics(LiveTeam team, int goalDifference)
     {
         if (team.Tactics is not { } tactics)
             return;
@@ -418,7 +418,7 @@ public static partial class OriginalMinutes
     /// Stärken einer Mannschaft in dieser Minute: Gewichtung 1 (Torchancen 0x9F5C), 0 (Abwehr) und 2 (Angriff) für den
     /// Abschluss 0xA484 – alle aus denselben Reihenwerten (0xA484 ruft 0x368B1 mit „neu“ = 0, also aus dem Puffer).
     /// </summary>
-    public static (int Normal, int Defensive, int Offensive) Strengths(LiveTeam team, LiveTeam opponent, int minute)
+    internal static (int Normal, int Defensive, int Offensive) Strengths(LiveTeam team, LiveTeam opponent, int minute)
     {
         var advantage = team.Box.Skaters - opponent.Box.Skaters;
         PartValues defense, attack;

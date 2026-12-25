@@ -83,6 +83,11 @@ internal abstract class IlFlow
     protected static bool IsContainer(Type type) =>
         type.IsArray || type.IsGenericType && type.Namespace?.StartsWith("System.Collections", StringComparison.Ordinal) == true;
 
+    /// <summary>Ausschnitt, der in die Sammlung des Aufrufers schreibt, statt sie zu kopieren.</summary>
+    protected static bool IsWindow(Type type) =>
+        type.IsGenericType && type.GetGenericTypeDefinition() is var window
+        && (window == typeof(ArraySegment<>) || window == typeof(Span<>) || window == typeof(Memory<>));
+
     protected static Type Outermost(Type type)
     {
         while (type.DeclaringType is { } outer)
@@ -315,7 +320,10 @@ internal abstract class IlFlow
                 var inner = instance && (callee.DeclaringType.IsArray && callee.Name == "Address" || callee.Name == "get_Item" && IsContainer(type))
                     ? self.Field : callee.DeclaringType.FullName == "System.Runtime.InteropServices.CollectionsMarshal" ? arguments[0].Field : null;
                 var view = inner is not null || callee.Name is "get_Item" or "get_Values" or "get_Value" or "get_Current" or "AsSpan" or "Slice" or "AsReadOnly" or "op_Implicit" or "TryGetValue";
-                result = new(inner, all, -1, view ? self.Own : creates || IsContainer(type) || type is { IsInterface: true });
+                // Ein Element, das selbst ein Objekt ist, gehört nicht der Methode, auch wenn die Sammlung oder der Durchlauf ihr gehört.
+                var element = view && !type!.IsValueType && !type.IsByRef && callee.Name is "get_Item" or "get_Current" or "get_Value";
+                result = creates && IsWindow(type!) && arguments.Length > 0 ? arguments[0] with { Local = -1 }
+                    : new(inner, all, -1, view ? self.Own && !element : creates || IsContainer(type!) || type is { IsInterface: true });
                 if (callee.Name == "TryGetValue" && arguments.Length == 3)
                     Absorb(arguments[2], new(null, self.Roots, -1, false));
             }
@@ -337,13 +345,14 @@ internal abstract class IlFlow
                 var index = Number(name, argument);
                 var parameter = method.IsStatic ? parameters[index].ParameterType : index == 0 ? method.DeclaringType! : parameters[index - 1].ParameterType;
                 // Schreiben auf einen Verweisparameter ändert die Stelle des Aufrufers; ob sie Zustand ist, zeigt dessen Argument.
-                var address = parameter.IsByRef || name.StartsWith("ldarga", StringComparison.Ordinal);
+                // Ein Ausschnitt ist zwar eine Kopie, zeigt aber in die Sammlung des Aufrufers.
+                var address = parameter.IsByRef || name.StartsWith("ldarga", StringComparison.Ordinal) && !IsWindow(parameter);
                 stack.Add(new(null, Carries(parameter) ? 1 << Math.Min(index, 29) : 0, -1, address));
             }
             else if (name.StartsWith("ldloc", StringComparison.Ordinal))
             {
                 var index = Number(name, argument);
-                var address = name.StartsWith("ldloca", StringComparison.Ordinal);
+                var address = name.StartsWith("ldloca", StringComparison.Ordinal) && !IsWindow(body.LocalVariables[index].LocalType);
                 var value = locals.GetValueOrDefault(index, Value.None);
                 stack.Add(value with { Roots = localRoots.GetValueOrDefault(index), Local = index, Own = value.Own || address && value.Field is null });
             }

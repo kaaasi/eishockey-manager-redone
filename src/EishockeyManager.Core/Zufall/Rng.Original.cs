@@ -201,7 +201,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Die beiden Zufallsströme des Originals (<c>rand</c>/<c>random</c> und <c>lrandom</c>), im Spielstand gesichert.
     /// Ein neuer Spielstand beginnt mit den Anfangswerten des Programmbilds (rand 1, lrandom 0).
     /// </summary>
-    public OriginalRandom OriginalRandom { get; init; } = new();
+    internal OriginalRandom OriginalRandom { get; init; } = new();
 
     /// <summary>
     /// Ergebnis des Startpfads (<see cref="OriginalRandom.StartProgram"/>), nur während <see cref="InitializeManagerSystems"/> beim

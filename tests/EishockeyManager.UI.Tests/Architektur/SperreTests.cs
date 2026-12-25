@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EishockeyManager.Core;
+using EishockeyManager.UI.Screens;
 using Xunit.Abstractions;
 
 namespace EishockeyManager.UI.Tests.Architektur;
@@ -8,7 +9,7 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// <summary>
 /// Sperre der Schreibwege nach <c>docs/analyse/p8-session.md</c> F2 D: Setter und ändernde Methoden des Kerns sind höchstens
 /// <c>internal</c>; die Oberfläche (eigene Assembly ohne Werkzeugzugang) ändert den Spielstand nur über Session und Aktionskatalog.
-/// Öffentlich bleiben die Spielvorbereitung (<see cref="GameSetup"/>), die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>
+/// Öffentlich bleiben die Spielvorbereitung (<see cref="GameSetup"/>, siehe <see cref="Spielvorbereitung_SchreibtNurIhrBildschirm"/>), die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>
 /// und die Methoden der Liste <see cref="AllowedWrites"/>. Öffentliche Felder, die sich beschreiben lassen, gibt es nicht.
 /// </summary>
 public sealed class SperreTests(ITestOutputHelper output)
@@ -37,7 +38,7 @@ public sealed class SperreTests(ITestOutputHelper output)
         "TransferListing.Price", "PoolSlot.Player", "PoolSlot.Club", "TalentSearch.TicksLeft",
     ];
 
-    private static readonly Lazy<StateWrites> Flow = new(() => new(typeof(GameState).Assembly, CoreState.Types));
+    private static readonly Lazy<StateWrites> Flow = new(() => new(typeof(GameState).Assembly, CoreState.WithLiveMatch));
 
     private const BindingFlags PublicDeclared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
 
@@ -77,7 +78,7 @@ public sealed class SperreTests(ITestOutputHelper output)
         var core = typeof(GameState).Assembly;
         var open = core.GetExportedTypes()
             .Where(t => !IsSetup(t) && !IsWriteAccess(t))
-            .SelectMany(t => t.GetMethods(PublicDeclared))
+            .SelectMany(t => t.GetMethods(PublicDeclared).Cast<MethodBase>().Concat(t.GetConstructors(PublicDeclared)))
             .Where(m => !m.Name.StartsWith("set_", StringComparison.Ordinal) && Flow.Value.Writes(m))
             .ToLookup(m => $"{m.DeclaringType!.Name}.{m.Name}", Flow.Value.Cause);
         var unexpected = open.Where(m => !AllowedWrites.ContainsKey(m.Key)).Select(m => $"{m.Key} ({m.First()})").Order(StringComparer.Ordinal).ToList();
@@ -100,9 +101,38 @@ public sealed class SperreTests(ITestOutputHelper output)
         Assert.True(Of(typeof(TransferMarket), nameof(TransferMarket.Offer)));
         Assert.True(Of(typeof(TransferActions), nameof(TransferActions.Offer)));
         Assert.True(Of(typeof(OriginalRandom), nameof(OriginalRandom.Next)));
+        // Element eines Durchlaufs, Ausschnitt einer Liste, eingefangenes Feld, lokale Funktion mit eingefangenem Parameter.
+        Assert.True(Of(typeof(TrainingRules), nameof(TrainingRules.ClampStrain)));
+        Assert.True(Of(typeof(CompetitionModule), nameof(CompetitionModule.RecordMeeting)));
+        Assert.True(typeof(CompetitionModule).GetMethods(PublicDeclared | BindingFlags.NonPublic).Where(m => m.Name == nameof(CompetitionModule.MeetingTable)).All(Flow.Value.ReturnsShared));
+        Assert.True(Of(typeof(Lineup), nameof(Lineup.SortBlocksByNumber)));
+        Assert.True(Of(typeof(SpectatorRules), nameof(SpectatorRules.Compute)));
+        Assert.True(Of(typeof(StockMarket), nameof(StockMarket.Create)));
+        // Übergebener Ausschnitt, laufendes Spiel, Konstruktor.
+        Assert.True(Of(typeof(HighscoreEntry), nameof(HighscoreEntry.Write)));
+        Assert.True(Of(typeof(MatchIntervention), nameof(MatchIntervention.SetEffort)));
+        Assert.True(Of(typeof(PenaltyBox), nameof(PenaltyBox.Add)));
+        Assert.Contains(typeof(RelegationGroup).GetConstructors(PublicDeclared | BindingFlags.NonPublic), Flow.Value.Writes);
+        Assert.False(Of(typeof(LiveTeam), nameof(LiveTeam.LineEnergy)));
+        Assert.False(Of(typeof(LiveSquad), nameof(LiveSquad.HasFourthLine)));
+        Assert.False(Of(typeof(CompetitionModule), nameof(CompetitionModule.MeetingEntries)));
         Assert.False(Of(typeof(LeagueTable), nameof(LeagueTable.Compute)));
         Assert.False(Of(typeof(GameState), nameof(GameState.RankHistory)));
         Assert.False(Of(typeof(SaveGame), nameof(SaveGame.Save)));
+    }
+
+    /// <summary>
+    /// Ein laufendes Spiel gibt mit <see cref="GameState.Setup"/> dasselbe beschreibbare Objekt heraus wie die Spielvorbereitung; der
+    /// Compiler hält die Oberfläche hier nicht ab. Deshalb schreibt nur <see cref="SetupScreen"/> überhaupt in eine Spielvorbereitung.
+    /// </summary>
+    [Fact]
+    public void Spielvorbereitung_SchreibtNurIhrBildschirm()
+    {
+        var writers = typeof(Screen).Assembly.GetTypes()
+            .SelectMany(t => t.GetMethods(PublicDeclared | BindingFlags.NonPublic).Cast<MethodBase>().Concat(t.GetConstructors(PublicDeclared | BindingFlags.NonPublic)))
+            .Where(m => IlCalls.Of(m).Any(c => IsSetup(c.DeclaringType!) && (c.Name == "get_" + nameof(GameSetup.Managers) || Flow.Value.Writes(c))))
+            .Select(m => m.DeclaringType!.FullName!.Split('+')[0]).Distinct();
+        Assert.Equal([typeof(SetupScreen).FullName], writers);
     }
 
     /// <summary>
@@ -141,9 +171,39 @@ public sealed class SperreTests(ITestOutputHelper output)
     }
 
     private static bool IsMutableCollection(Type type) =>
-        type.IsArray
+        type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Span<>) || type.GetGenericTypeDefinition() == typeof(Memory<>))
         || type.IsGenericType && (typeof(System.Collections.ICollection).IsAssignableFrom(type) || type.GetInterfaces().Append(type).Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>))
             || type.GetGenericArguments().Any(IsMutableCollection));
+
+    /// <summary>
+    /// Die Lesesichten des Kerns sind dieselben Objekte wie seine Listen und Arrays; eine Umwandlung zurück gäbe der Oberfläche einen
+    /// Schreibweg. Sie wandelt deshalb nirgends einen Wert in eine veränderbare Sammlung um, gleich woher er kommt.
+    /// </summary>
+    [Fact]
+    public void Oberflaeche_WandeltLesesichtNichtZurueck()
+    {
+        var hits = Casts(typeof(Screen).Assembly.GetTypes());
+        // Kopie des eigenen Bildpuffers: (byte[])Pixels.Clone().
+        Assert.Equal(["EishockeyManager.UI.Surface.ToImage: System.Byte[]"], hits);
+    }
+
+    private static List<string> Casts(IEnumerable<Type> types) => types
+        .SelectMany(t => t.GetMethods(PublicDeclared | BindingFlags.NonPublic).Cast<MethodBase>().Concat(t.GetConstructors(PublicDeclared | BindingFlags.NonPublic)))
+        .SelectMany(m => IlCalls.Casts(m).Where(IsMutableCollection).Select(t => $"{m.DeclaringType!.FullName}.{m.Name}: {t}"))
+        .ToList();
+
+    private static class Sample
+    {
+        public static object List(IReadOnlyList<Player> players) => (List<Player>)players;
+        public static object? Array(IReadOnlyList<bool> values) => values as bool[];
+        public static bool Pattern(IReadOnlyList<Player> players) => players is IList<Player> { Count: > 0 };
+        public static object Elements(IEnumerable<object> values) => values.OfType<List<int>>();
+        public static object ReadOnly(object value) => (IReadOnlyList<Player>)value;
+    }
+
+    /// <summary>Gegenprobe der Suche: Umwandlung, <c>as</c>, Muster und <c>OfType</c> werden gefunden, die in eine Lesesicht nicht.</summary>
+    [Fact]
+    public void Suche_FindetUmwandlungen() => Assert.Equal(4, Casts([typeof(Sample)]).Count);
 
     /// <summary>Kein öffentliches Feld des Kerns lässt sich beschreiben (Konstanten und <c>readonly</c> bleiben erlaubt).</summary>
     [Fact]

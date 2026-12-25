@@ -114,7 +114,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>[ORIGINAL] Drittelpause 0x84D7(1): Energie aller Reihen und Kaderplätze + 20, höchstens 90.</summary>
-    public static void RecoverEnergy(LiveTeam team)
+    internal static void RecoverEnergy(LiveTeam team)
     {
         for (var part = 0; part < 2; part++)
             for (var line = 0; line < 4; line++)
@@ -137,7 +137,7 @@ public static partial class OriginalMinutes
     ///   Minuten, wirksam also 59 und 69.</item>
     /// </list>
     /// </summary>
-    public static void ComputerLineModes(LiveTeam a, LiveTeam b, int goalsA, int goalsB, int minute, int strengthA, int strengthB)
+    internal static void ComputerLineModes(LiveTeam a, LiveTeam b, int goalsA, int goalsB, int minute, int strengthA, int strengthB)
     {
         int modeA = 2, modeB = 2;
         var skA = a.Box.Skaters;
@@ -206,7 +206,7 @@ public static partial class OriginalMinutes
     /// Reihe also erst in Minute 4, im Modus 3 sofort (DOSBox `runde-19`: Spieltag 2 Köln aus FILE50 Abwehr 0, Sturm 2 bis
     /// Minute 3; Spieltag 3 Modus 3 gegen Kaufbeuren 0/0 ab Minute 1; <c>ReiheBeiSpielbeginnTests</c>).
     /// </summary>
-    public static void ChangeLines(LiveTeam team, LiveTeam opponent)
+    internal static void ChangeLines(LiveTeam team, LiveTeam opponent)
     {
         if (team.LineChange is { } managerMode)
         {

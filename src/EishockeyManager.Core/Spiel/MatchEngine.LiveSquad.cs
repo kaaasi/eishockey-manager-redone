@@ -99,7 +99,7 @@ public sealed class LiveSquad
     /// (+0x0A) sind die im Verein eingesetzten spielfähigen Spieler (<see cref="Club.IsDressed"/>; A168); die Energie im
     /// Spiel setzt die Spielvorbereitung (<see cref="MatchEngine.PreparedPlayerEnergy"/>).
     /// </summary>
-    public static LiveSquad Create(Club club, int difficulty, Tactics? tactics, int[,]? minuteCounters = null)
+    internal static LiveSquad Create(Club club, int difficulty, Tactics? tactics, int[,]? minuteCounters = null)
     {
         var squad = new LiveSquad { Difficulty = difficulty, Tactics = tactics, MinuteCounters = minuteCounters ?? new int[2, 4] };
         foreach (var p in club.Players)

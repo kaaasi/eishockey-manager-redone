@@ -390,7 +390,7 @@ public static partial class MatchEngine
     ///   beim Bundestrainer Kader, Taktik und Strafspieler – <see cref="NationalLiveTeam"/>.</item>
     /// </list>
     /// </summary>
-    public static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
+    internal static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
     {
         if (IsNation(club))
         {
