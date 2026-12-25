@@ -16,22 +16,21 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
 
     /// <summary>
     /// Obergrenze je Modulpaar: Zugriffe insgesamt (Aufrufe, Lese- und Schreibstellen auf Zustand) / davon Schreibstellen. Eine Schreibstelle,
-    /// die zur Methode des Besitzers wird, bleibt ein Zugriff und ist keine Schreibstelle mehr. Spielstand → Ablauf enthält das Ereignis
-    /// „Hauptmenü“ der Session (<see cref="GameSession.OnMainMenu"/>).
+    /// die zur Methode des Besitzers wird, bleibt ein Zugriff und ist keine Schreibstelle mehr.
     /// </summary>
     private const string Limits = """
         von / nach             Abl     Sai     Spi     Kad     Tra     Fin     Wet     Nat     Sta     Ori     Sps     Zuf
-        Ablauf                   -    30/0    21/0    33/5    42/2    69/9    54/7    47/5     5/0    14/0     8/0    23/0
-        Saison              260/35       -   23/11    35/4    36/4    18/2    61/3    26/0    10/2     7/0     5/0    40/1
-        Spiel                236/5    11/0       -  199/29    12/0    25/3    28/0    65/0     4/0    11/0     7/0    25/0
+        Ablauf                   -    30/0    20/0    27/2    42/2    62/5    39/2    37/0     5/0    13/0     8/0    22/0
+        Saison              252/23       -    17/6    33/3    36/4    17/0    61/3    26/0     7/0     7/0     5/0    40/1
+        Spiel                235/5    11/0       -  199/29    12/0    25/3    29/0    65/0     4/0    11/0     7/0    25/0
         Kader               211/17    10/0     8/0       -   114/0     2/0     8/0    25/0       -     5/4    20/0    11/0
-        Transfer             330/7    36/0    25/5  322/78       -    29/0    10/0    16/0     1/0    16/1    14/0    49/0
-        Finanzen             225/9    10/0     8/0    55/4    36/2       -    28/0       -     3/0     4/0    15/0    25/0
-        Wettbewerbe           85/0    45/3    10/0       -       -     2/0       -     8/0       -    16/0     1/0    18/0
-        Nationalmannschaft   108/7     9/0    35/6  123/36    38/1     2/1    51/1       -     1/0     9/1    13/0    15/0
+        Transfer             330/7    36/0    25/4  322/78       -    29/0    10/0    16/0     1/0    16/1    14/0    49/0
+        Finanzen             214/2    10/0     8/0    55/4    36/2       -    29/0       -     3/0     5/0    15/0    26/0
+        Wettbewerbe           85/0    45/3    11/0       -       -     2/0       -     8/0       -    16/0     1/0    18/0
+        Nationalmannschaft   107/6     9/0    35/4  123/36    38/1     2/1    51/1       -     1/0     9/1    13/0    15/0
         Statistik             60/0    12/0     4/0    26/0    19/0     9/0    27/0     4/0       -     4/0       -       -
-        Originalstand       491/37   81/17    17/2 309/106  130/27  223/64  291/28  200/35   72/22       -       -    22/1
-        Spielstand            31/3     2/0     7/0    10/0     1/0     1/0     1/0     6/0       -       -       -       -
+        Originalstand       475/31   81/17    17/0 311/105  130/27  228/62  297/29  203/36   72/21       -       -    22/1
+        Spielstand            30/3     2/0     7/0    10/0     1/0     2/0     1/0     6/0       -       -       -       -
         Zufall                   -       -       -       -     2/1       -       -       -       -       -       -       -
         """;
 
