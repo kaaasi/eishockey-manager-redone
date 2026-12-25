@@ -409,7 +409,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Taktik verlassen: nur nach Änderung | Das Verlassen schreibt Vereinsfeld 0x26 nur nach einer Änderung von Modus, Einsatz oder Angriff; das Original schreibt auch ohne. | E | A959 |
 | Werbung Blättern bei gehaltener Taste | Das Remake bremst das Blättern bei gehaltener Taste, das Original blättert so schnell, wie der Rechner läuft. | E | A768 |
 | Werbung Blättern bei gehaltener Taste | Wie A768: Bremse bei gehaltener Taste statt ungebremstem Blättern. | E | A769 |
-| 0x0AF8D Bildstreifen kopieren/einrollen | Das zeilenweise Einrollen von Bildstreifen ist nicht als eigene Funktion nachgebaut; die Bildschirme zeichnen selbst. | K | F019 |
+| 0x0AF8D Bildstreifen kopieren/einrollen | Die Regler der Spielvorbereitung rollen wie im Original; in Taktik und Bandenwerbung (Option „Scrolling“) springen sie. | K | F019 |
 | 0x0BE71 Zeichen auf darstellbar prüfen (Ersatzliste) | Nicht darstellbare Zeichen werden im Remake ausgelassen statt über die Ersatzliste ersetzt. | K | F033 |
 | 0x5E8B0 Text auf Höchstbreite kürzen (Speichern/Laden) | Das Original kürzt den Text hinten bis zur Höchstbreite, das Remake kürzt den Ordnerpfad vorn. | K | F166 |
 | Angebotsfenster: Lage | Die Lage des Angebotsfensters stammt nur aus dem Code, ohne Videobeleg. | K | A377 |

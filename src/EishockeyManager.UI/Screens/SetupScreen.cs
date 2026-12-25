@@ -82,6 +82,7 @@ public sealed class SetupScreen : Screen
     private int _mouseX = -1, _mouseY = -1;
     private int _frame;
     private string? _message;
+    private SetupRoll? _roll;
 
     /// <summary>
     /// Spielstart-Seed, fest ab dem Aufbau des Bildschirms: Er bestimmt die Startmischung der Vereinsauswahl (R-K5,
@@ -133,6 +134,13 @@ public sealed class SetupScreen : Screen
         _mouseX = input.MouseX;
         _mouseY = input.MouseY;
         _frame++;
+        if (_roll is { } roll)
+        {
+            if (roll.Advance(input))
+                return;
+            _roll = null;
+            input = roll.Release(input);
+        }
         if (input.LeftClick || input.Keys.Count > 0)
             _message = null;
 
@@ -225,7 +233,15 @@ public sealed class SetupScreen : Screen
     /// Regler verstellen: begrenzt, kein Umlauf, „eine Saison“ nur mit Start-Liga Bundesliga (U15-b, siehe
     /// <see cref="GameSetup.Step"/>; [ORIGINAL] Datei 0x2890E–0x2891C).
     /// </summary>
-    private void Step(int row, int delta) => _setup.Step((SetupSlider)row, delta, Selected);
+    private void Step(int row, int delta)
+    {
+        var slider = (SetupSlider)row;
+        var before = SetupSliders.Strip(slider, Values(_setup)[row]);
+        if (_setup.Step(slider, delta, Selected))
+            _roll = new SetupRoll(slider, before, delta);
+    }
+
+    private static int[] Values(GameSetup setup) => [setup.Level, (int)setup.Duration, (int)setup.StartLeague, (int)setup.StartStrength];
 
     private int FirstFreeHead()
     {
@@ -470,11 +486,12 @@ public sealed class SetupScreen : Screen
 
         // [ORIGINAL] Alle vier Regler sind ein Wert für das ganze Spiel (DGROUP 0x118–0x11B, A054/A518), auch im Hinzufügen-Modus.
         var setup = running?.Setup ?? _setup;
-        int[] values = [setup.Level, (int)setup.Duration, (int)setup.StartLeague, (int)setup.StartStrength];
+        var values = Values(setup);
         for (var row = 0; row < values.Length; row++)
         {
-            var strip = SetupSliders.Strip((SetupSlider)row, values[row]);
-            s.Blit(elements, new Rect(0, strip * 10, 110, 10), Field(row).X, Field(row).Y);
+            var slider = (SetupSlider)row;
+            var y = _roll is { } roll && roll.Slider == slider ? roll.SourceY : SetupSliders.Strip(slider, values[row]) * SetupRoll.StripHeight;
+            s.Blit(elements, new Rect(0, y, SetupRoll.StripWidth, SetupRoll.StripHeight), Field(row).X, Field(row).Y);
         }
 
         s.Blit(elements, new Rect(113, 38, 54, 38), NotebookArea.X, NotebookArea.Y);

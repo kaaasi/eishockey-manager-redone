@@ -41,9 +41,8 @@ internal static class PixelVerein
         // Spielmodus „nur Fahne“: in folge01 und im Duell sind die WM-Kacheln gesperrt (folge01_00526,
         // duell_s2a_01203), anders als in der Eisbären-Reihe mit beiden Knöpfen (eisbaeren_f01_01431).
         d.Click(SetupScreen.ModeGlobeHit.X + 20, SetupScreen.ModeGlobeHit.Y + 7);
-        var down = SetupScreen.ArrowDown(0);
-        d.Click(down.X + 3, down.Y + 3);
-        d.Click(down.X + 3, down.Y + 3);
+        d.StepSetup(Core.SetupSlider.Level, +1);
+        d.StepSetup(Core.SetupSlider.Level, +1);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         if (d.Host.Current is UI.Screens.Competitions.DebCupDrawLiveScreen)
             d.Press(Key.Escape); // „Kein Gedanke“

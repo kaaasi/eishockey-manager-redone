@@ -96,7 +96,7 @@ public sealed class ScreenDriver
             Click(c.X + 5, c.Y + 5);
             // Start-Liga = Liga des Vereins (ohne Liga: Oberliga), damit er dort bleibt (Datei 0x29C3B).
             for (var l = 0; l < (int)(Core.NewGame.DatabaseLeague(club) ?? Core.League.Oberliga); l++)
-                Click(SetupScreen.ArrowDown(2).X + 5, SetupScreen.ArrowDown(2).Y + 3);
+                StepSetup(Core.SetupSlider.StartLeague, 1);
         }
         Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // nach „Los jetzt!“ fragt das Spiel, ob die DEB-Pokal-Auslosung live gezeigt werden soll
@@ -108,6 +108,14 @@ public sealed class ScreenDriver
         }
         if (Host.Current is not MainMenuScreen)
             throw new InvalidOperationException("Spielstart fehlgeschlagen.");
+    }
+
+    /// <summary>Regler der Spielvorbereitung um einen Schritt verstellen und abwarten, bis er steht (<see cref="SetupRoll"/>).</summary>
+    public void StepSetup(Core.SetupSlider slider, int delta)
+    {
+        var arrow = delta < 0 ? SetupScreen.ArrowUp((int)slider) : SetupScreen.ArrowDown((int)slider);
+        Click(arrow.X + 5, arrow.Y + 3);
+        Frames(SetupRoll.Frames);
     }
 
     /// <summary>

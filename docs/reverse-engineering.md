@@ -109,6 +109,10 @@ Höchstwerte 0x11C–0x11F = **5, 3, 2, 2**. Belegt im Overlay „Spielstart“ 
   (`0, 6, 10, 13`), Bild kb\1, Streifenhöhe 10, Ziel (195 | 81 + 28 · Regler).
 * Verstellen (Datei 0x2890A): Wert ± 1; unter 0 → 0, über dem Höchstwert → Höchstwert (**kein Umlauf**).
   Zusätzlich: Ist danach Dauer = 0 (eine Saison) und Start-Liga ≠ 0, wird der Schritt zurückgenommen.
+  Geändert rollt das Feld (Datei 0x0AF8D, Aufruf 0x28987): elf Kopien 113 × 10, vor jeder ein Strahlrücklauf (60 Hz), je Kopie eine
+  Zeile weiter; ohne Änderung und bei den Spielmodus-Knöpfen keine Bewegung. Im Remake `SetupRoll`. Dieselbe Funktion benutzen die
+  Taktik (0x482E9 Aufbau, 0x48C88 Verstellen) und die Bandenwerbung (0x2AA6B); dort rollt sie nur mit der Option „Scrolling“
+  (DGROUP 0x120 + Manager).
 * Level umfasst damit **0–5** (sechs Figuren in kb\1, Streifen 0–5), Dauer 0–3 (Streifen 6–9), Start-Liga 0–2
   (10–12), Start-Stärke 0–2 (13–15). Im Remake: `SetupSliders` in `Core/Saison/GameSetup.cs`.
 * Spielstart (Datei 0x2988D): 0xED8 = 5 − [0x118]. Weitere Lesezugriffe auf [0x118] gibt es nicht; der Level ist im
