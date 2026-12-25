@@ -20,15 +20,18 @@ internal static class DebPokalAuslosung
         // Spielstart: Frage an alle (Video 3:40–3:46)
         d.Frame(); d.Save("01_frage_spielstart");
 
-        // „Aber klar“: erster Platz aufgedeckt (Video 3:50)
+        // „Aber klar“: der Streifen gleitet nach unten weg, dann ist der erste Platz aufgedeckt (Video 3:50)
         var yes = DebCupDrawLiveScreen.YesButton;
         d.Click(yes.X + 5, yes.Y + 3);
-        for (var i = 0; i < DebCupDrawLiveScreen.RevealFrames; i++)
-            d.Frame();
+        d.Frames(DebCupDrawLiveScreen.PauseFrames + 2);
+        d.Save("02a_streifen_gleitet");
+        d.Frames(4);
+        d.Save("02b_streifen_gleitet");
+        d.Frames(DebCupDrawLiveScreen.RevealFrames - DebCupDrawLiveScreen.PauseFrames - 6);
         d.Save("02_erster_platz");
 
         // Taste: alle übrigen Plätze, „TASTE DRÜCKEN“ (Video 3:55)
-        d.Advance();
+        RevealAll(d);
         d.Save("03_fertig");
 
         // Danach die Übersicht „DEB-Pokalspiele“ (Video 4:00)
@@ -43,7 +46,15 @@ internal static class DebPokalAuslosung
             throw new InvalidOperationException("Auslosung des Achtelfinales nicht erreicht.");
         d.Save("05_frage_achtelfinale");
         d.Advance();
-        d.Advance();
+        RevealAll(d);
         d.Save("06_achtelfinale");
+    }
+
+    /// <summary>Taste: Nach dem laufenden Platz kommt je Bild einer.</summary>
+    private static void RevealAll(ScreenDriver d)
+    {
+        d.Advance();
+        while (d.Host.Current is DebCupDrawLiveScreen { Current: DebCupDrawLiveScreen.Phase.Reveal })
+            d.Frame();
     }
 }
