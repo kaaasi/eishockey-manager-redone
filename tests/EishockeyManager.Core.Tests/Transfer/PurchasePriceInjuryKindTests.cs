@@ -173,7 +173,7 @@ public class PurchasePriceInjuryKindTests
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 if (active && !boughtThisSeason && game.Seasons.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
                     && game.Transfers.TransferMarket.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null
                         && l.From.Index != manager.ClubIndex) is { } listing)
@@ -206,10 +206,10 @@ public class PurchasePriceInjuryKindTests
     {
         var game = TestGames.Create(3);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }
@@ -271,10 +271,10 @@ public class PurchasePriceInjuryKindTests
 
     private sealed class NoDraw : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next(int minValue, int maxValue) => throw new InvalidOperationException("Zufall gezogen");
 
-        public override int Next() => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next() => throw new InvalidOperationException("Zufall gezogen");
 
-        public override int Next(int maxValue) => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next(int maxValue) => throw new InvalidOperationException("Zufall gezogen");
     }
 }

@@ -134,7 +134,7 @@ public class InsuranceNegotiationLockTests
             for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 if (active && day % 7 == 0
                     && club.Players.FirstOrDefault(p => !p.OnLoan && !p.Insured && Contracts.CanChangeInsurance(p)
                         && Contracts.Availability(game, p) is null) is { } candidate)
@@ -171,8 +171,8 @@ public class InsuranceNegotiationLockTests
 
     private sealed class NoDraw : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
-        public override int Next() => throw new InvalidOperationException();
-        public override int Next(int maxValue) => throw new InvalidOperationException();
+        internal override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
+        internal override int Next() => throw new InvalidOperationException();
+        internal override int Next(int maxValue) => throw new InvalidOperationException();
     }
 }

@@ -8,7 +8,14 @@ public sealed partial class Club
     /// Ligaspieltag (Wettbewerbscode DGROUP 0xD0C2 = 7); Datei 0x5647A–0x56497 setzt die Werte der Vereine 0–63 nach den
     /// Prämien des Saisonendes auf 0.
     /// </summary>
-    public int LeaguePenaltyMinutes { get; internal set; }
+    public int LeaguePenaltyMinutes { get; private set; }
+
+    internal void SetLeaguePenaltyMinutes(int minutes) => LeaguePenaltyMinutes = minutes;
+
+    internal void AddLeaguePenaltyMinutes(int minutes) => LeaguePenaltyMinutes += minutes;
+
+    private static void SwapLeaguePenaltyMinutes(Club a, Club b) =>
+        (a.LeaguePenaltyMinutes, b.LeaguePenaltyMinutes) = (b.LeaguePenaltyMinutes, a.LeaguePenaltyMinutes);
 }
 
 /// <summary>Zeile der Fair-Play-Tabelle: Platz, Verein, Strafminuten und Ligaspiele.</summary>
@@ -26,17 +33,17 @@ public sealed partial class StatisticsModule
     /// Strafminuten eines Ligaspiels gutschreiben (Aufruf aus <see cref="GameState.PlayNextMatchDay"/>). [ORIGINAL] Datei 0x35967:
     /// nur am Ligaspieltag; Pokale, Play-Offs, Relegation und WM zählen nicht.
     /// </summary>
-    public static void CountLeaguePenalties(Club home, Club away, MatchReport report)
+    internal static void CountLeaguePenalties(Club home, Club away, MatchReport report)
     {
-        home.LeaguePenaltyMinutes += report.HomePenaltyMinutes;
-        away.LeaguePenaltyMinutes += report.AwayPenaltyMinutes;
+        home.AddLeaguePenaltyMinutes(report.HomePenaltyMinutes);
+        away.AddLeaguePenaltyMinutes(report.AwayPenaltyMinutes);
     }
 
     /// <summary>[ORIGINAL] Neue Saison: Strafminuten aller Vereine auf 0 (Datei 0x5647A, nach den Prämien 0x5645D).</summary>
     internal void ResetLeaguePenalties()
     {
         foreach (var club in _game.Clubs)
-            club.LeaguePenaltyMinutes = 0;
+            club.SetLeaguePenaltyMinutes(0);
     }
 
     /// <summary>
@@ -127,7 +134,7 @@ public static class Series
     /// GEWONNEN und NICHT VERLOREN + 1, GEWONNEN und VERLOREN 0; kein Gegentor → OHNE GEGENTOR + 1 sonst 0; kein eigenes
     /// Tor → OHNE TORERFOLG + 1 sonst 0. Bytes: + 1 läuft wie im Original bei 255 auf 0.
     /// </summary>
-    public static void Enter(int[] series, int goalsFor, int goalsAgainst, bool home)
+    internal static void Enter(int[] series, int goalsFor, int goalsAgainst, bool home)
     {
         var side = home ? SeriesColumn.Home : SeriesColumn.Away;
         foreach (var column in new[] { SeriesColumn.Total, side })
@@ -153,7 +160,7 @@ public static class Series
     /// (Ende von 0x50B45, nach den Paarungen eines Ligaspieltags): für alle Manager 0 … [0x386] − 1 mit dem Verein aus
     /// Managerfeld 0x966F; übernommen wird nur ein echt größerer Wert.
     /// </summary>
-    public static void UpdateRecords(int[] records, int[] current)
+    internal static void UpdateRecords(int[] records, int[] current)
     {
         for (var i = 0; i < Count; i++)
             if (records[i] < current[i])
@@ -167,7 +174,11 @@ public sealed partial class Club
     /// Laufende Serien des Vereins (<see cref="Series"/>). [ORIGINAL] Keine Schreibstelle außer 0x50283 (Ligaergebnis) und
     /// dem Tausch der Vereinssätze 0x36554–0x36593: die Serien laufen über das Saisonende hinweg weiter.
     /// </summary>
-    public int[] SeriesCurrent { get; init; } = new int[Series.Count];
+    public IReadOnlyList<int> SeriesCurrent => WritableSeriesCurrent;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="SeriesCurrent"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(SeriesCurrent))]
+    internal int[] WritableSeriesCurrent { get; init; } = new int[Series.Count];
 }
 
 public sealed partial class Manager
@@ -176,12 +187,20 @@ public sealed partial class Manager
     /// Rekordserien des Managers (in Klammern hinter der laufenden Serie). [ORIGINAL] DGROUP 0xBABB + 0x15 · Manager;
     /// außer 0x50D4B keine Schreibstelle – die Rekorde gelten für das ganze Spiel, auch über einen Vereinswechsel.
     /// </summary>
-    public int[] SeriesRecords { get; init; } = new int[Series.Count];
+    public IReadOnlyList<int> SeriesRecords => WritableSeriesRecords;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="SeriesRecords"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(SeriesRecords))]
+    internal int[] WritableSeriesRecords { get; init; } = new int[Series.Count];
 
     /// <summary>
     /// Über-/Unterzahl der Saison (<see cref="PowerPlay"/>, Managerfelder DGROUP 0x97D2 + 2 · k, k = 0 … 5).
     /// </summary>
-    public int[] PowerPlayCounts { get; init; } = new int[PowerPlay.Count];
+    public IReadOnlyList<int> PowerPlayCounts => WritablePowerPlayCounts;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="PowerPlayCounts"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(PowerPlayCounts))]
+    internal int[] WritablePowerPlayCounts { get; init; } = new int[PowerPlay.Count];
 }
 
 /// <summary>Zähler der Über-/Unterzahl je Manager (Reihenfolge der Managerfelder 0x97D2 ff.).</summary>
@@ -274,22 +293,22 @@ public sealed partial class StatisticsModule
     /// </summary>
     internal static void CountSeries(Club home, Club away, int homeGoals, int awayGoals)
     {
-        Series.Enter(home.SeriesCurrent, homeGoals, awayGoals, home: true);
-        Series.Enter(away.SeriesCurrent, awayGoals, homeGoals, home: false);
+        Series.Enter(home.WritableSeriesCurrent, homeGoals, awayGoals, home: true);
+        Series.Enter(away.WritableSeriesCurrent, awayGoals, homeGoals, home: false);
     }
 
     /// <summary>Rekordserien aller Manager nach einem Ligaspieltag fortschreiben. [ORIGINAL] Datei 0x50CDB–0x50D65.</summary>
     internal void UpdateSeriesRecords()
     {
         foreach (var manager in _game.Managers)
-            Series.UpdateRecords(manager.SeriesRecords, _game.Clubs[manager.ClubIndex].SeriesCurrent);
+            Series.UpdateRecords(manager.WritableSeriesRecords, _game.Clubs[manager.ClubIndex].WritableSeriesCurrent);
     }
 
     /// <summary>[ORIGINAL] Saisonwechsel Datei 0x5588E–0x558B2: Über-/Unterzahl-Zähler aller Manager auf 0.</summary>
     internal void ResetPowerPlayStatistics()
     {
         foreach (var manager in _game.Managers)
-            Array.Clear(manager.PowerPlayCounts);
+            Array.Clear(manager.WritablePowerPlayCounts);
     }
 
     /// <summary>

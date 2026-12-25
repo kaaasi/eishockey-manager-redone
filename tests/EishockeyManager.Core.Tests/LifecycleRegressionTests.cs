@@ -80,7 +80,7 @@ public class LifecycleRegressionTests
         var injured = club.Lineup.Players.First();
         injured.InjuredGames = 2;
         var departed = club.Lineup.Players.Last();
-        club.Players.Remove(departed);
+        club.WritablePlayers.Remove(departed);
         game.Continue();
         Assert.DoesNotContain(injured, club.Lineup.Players);
         Assert.DoesNotContain(departed, club.Lineup.Players);
@@ -90,7 +90,7 @@ public class LifecycleRegressionTests
     {
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         foreach (var manager in game.Managers)
-            manager.Money = 10_000_000;
+            manager.SetMoney(10_000_000);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");

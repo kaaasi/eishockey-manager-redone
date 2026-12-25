@@ -17,7 +17,7 @@ public class SaisonendeVertragsablaufPoolTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         foreach (var m in game.Managers)
-            m.Money = 10_000_000;
+            m.SetMoney(10_000_000);
         PlayToSeasonOver(game);
         return game;
     }
@@ -84,7 +84,7 @@ public class SaisonendeVertragsablaufPoolTests
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", ClubIndex = club });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         foreach (var m in game.Managers)
-            m.Money = 10_000_000;
+            m.SetMoney(10_000_000);
         for (var season = 0; season < 4; season++)
         {
             PoolSlot slot = null!;

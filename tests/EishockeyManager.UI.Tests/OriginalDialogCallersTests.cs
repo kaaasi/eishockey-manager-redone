@@ -95,7 +95,7 @@ public class OriginalDialogCallersTests
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
-        game.Finances.Ads(me).Contracts.Add(tv);
+        game.Finances.Ads(me).WritableContracts.Add(tv);
         d.Click(AdvertisingScreen.TvPanel.X + 5, AdvertisingScreen.TvPanel.Y + 5);
         Assert.Same(tv, screen.RenewalQuestion);
 
@@ -176,7 +176,7 @@ public class OriginalDialogCallersTests
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
         var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = true;
+        club.SetAutoLineupEnabled(true);
         var b = LineupScreen.SlotButton(LineupSlot.Defender(0, 0));
         d.Click(b.X + 5, b.Y + 5); // Linksklick leert den Platz (Datei 0x40CF8; vorher Rechtsklick)
         Assert.Equal(["Auto-Aufstellung", "ist deaktiviert !"], screen.MessageLines);
@@ -198,7 +198,7 @@ public class OriginalDialogCallersTests
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
         var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         var rows = TeamUi.Rows(club).ToList();
         var forward = rows.First(p => p.Role == PlayerRole.Forward && p.Available && !club.Lineup.Contains(p));
         // Torhüterreihe wählen (Klick in den Kasten neben den Platz, Datei 0x40890), dann ein Stürmer: Datei 0x40E8F–0x40EB9.
@@ -223,7 +223,7 @@ public class OriginalDialogCallersTests
         var market = game.Transfers.TransferMarket;
         var index = market.Listings.ToList().FindIndex(l => l.Seller is null && !l.IsFreeAgent);
         var listing = market.Listings[index];
-        manager.Money = 50_000_000;
+        manager.SetMoney(50_000_000);
         Assert.Equal(TransferResult.Rejected, market.Buy(game, manager, listing, listing.Price / 2, false));
 
         var buy = TransferScreen.EntryBuy(index);
@@ -267,7 +267,7 @@ public class OriginalDialogCallersTests
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
         var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         var rows = TeamUi.Rows(club).ToList();
         var forward = rows.First(p => p.Role == PlayerRole.Forward && p.Available && !club.Lineup.Contains(p));
         forward.SuspendedGames = 2;

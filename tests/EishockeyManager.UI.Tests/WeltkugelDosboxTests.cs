@@ -298,7 +298,7 @@ public class WeltkugelDosboxTests
         {
             Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             if (game.National.NationalCoachMenu)
                 Assert.Equal(mode == GameMode.Full, NationalMenu.IsLocked(game, HighscoreTile));
             else
@@ -336,7 +336,7 @@ public class WeltkugelDosboxTests
         {
             Assert.True(guard < 20000, "Saisonwechsel nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             if (game.National.NationalCoach is { } coach && coach.Friendlies.Count == 0 && !seasonsWithFriendly.Contains(game.Season))
             {
                 game.National.AutoNominate();

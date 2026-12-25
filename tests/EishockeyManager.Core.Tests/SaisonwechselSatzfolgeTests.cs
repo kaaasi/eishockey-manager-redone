@@ -28,7 +28,7 @@ public class SaisonwechselSatzfolgeTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (active && game.Seasons.Phase == SeasonPhase.Running && !game.RegularSeasonOver)
@@ -68,12 +68,12 @@ public class SaisonwechselSatzfolgeTests
         var game = Create(seed: 3, 5);
         var slots = game.Seasons.LeagueSlots(League.Bundesliga);
         foreach (var club in game.LeagueClubs(League.Bundesliga))
-            club.LeaguePenaltyMinutes = 200;
+            club.SetLeaguePenaltyMinutes(200);
         // Zwei Vereine gleichauf vorn: der mit dem größeren Index steht in der Satzfolge vorn.
         var (first, second) = Enumerable.Range(0, slots.Count).SelectMany(i => Enumerable.Range(i + 1, slots.Count - i - 1), (i, j) => (slots[i], slots[j]))
             .First(p => p.Item1 > p.Item2);
-        game.Clubs[first].LeaguePenaltyMinutes = 50;
-        game.Clubs[second].LeaguePenaltyMinutes = 50;
+        game.Clubs[first].SetLeaguePenaltyMinutes(50);
+        game.Clubs[second].SetLeaguePenaltyMinutes(50);
 
         Assert.Equal(first, game.Statistics.FairPlayTable(League.Bundesliga)[0].Club.Index);
     }
@@ -134,7 +134,7 @@ public class SaisonwechselSatzfolgeTests
         var record = game.Seasons.CurrentRecord!;
         var moved = game.LeagueClubs(League.Oberliga).Select(c => c.Index)
             .First(c => c < NewGame.SelectableClubs && record.NextLeague(c, League.Oberliga) == League.Oberliga);
-        game.Clubs[moved].League = League.ZweiteLiga; // 2. Liga 13, Oberliga 11 Vereine
+        game.Clubs[moved].SetLeague(League.ZweiteLiga); // 2. Liga 13, Oberliga 11 Vereine
         game.Seasons.StartNextSeason();
         foreach (var league in Enum.GetValues<League>())
             Assert.Equal(Members(game, league), game.Seasons.LeagueSlots(league));

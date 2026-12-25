@@ -213,7 +213,7 @@ public sealed class FinanceScreen : Screen
     {
         // Rückkehr aus dem Finanzbuch mit gewählter Aktie: Ausschnitt der Aktie wie vorher (setzte ihn das
         // Überfahren in jedem Bild neu).
-        _offset = _selection.Kind == SelectionKind.Stock ? StockOffset(_selection.Index) : InitialChartOffset(Game.Stocks);
+        _offset = _selection.Kind == SelectionKind.Stock ? StockOffset(_selection.Index) : InitialChartOffset(Game.Finances.Stocks);
         _scale = ChartScale;
         _dragging = false;
         _markerX = -1;
@@ -244,7 +244,7 @@ public sealed class FinanceScreen : Screen
     private int _markerY;
 
     /// <summary>Höchster Wert aller Verläufe in Drittel-DM (em.exe 0x58BED–0x58C1A, <c>[bp-0x20]</c>).</summary>
-    private int HighestHistory() => Game.Stocks.Stocks.Max(st => st.History.Count == 0 ? 0 : st.History.Max()) * 3;
+    private int HighestHistory() => Game.Finances.Stocks.Stocks.Max(st => st.History.Count == 0 ? 0 : st.History.Max()) * 3;
 
     /// <summary>
     /// [ORIGINAL] Ziehen mit der linken Taste (0x58D1E–0x58F4D): Beim Drücken im Feld wird der Modus aus x festgelegt;
@@ -523,7 +523,7 @@ public sealed class FinanceScreen : Screen
     /// Der Ausschnitt springt sofort wie im Original, nicht langsam nach dem Video, und erst beim Klick,
     /// nicht schon beim Überfahren.
     /// </summary>
-    private int StockOffset(int stock) => Game.Stocks.Stocks[stock].Price * 3 - ChartCanvas.H;
+    private int StockOffset(int stock) => Game.Finances.Stocks.Stocks[stock].Price * 3 - ChartCanvas.H;
 
     /// <summary>Höchstbetrag der linken Buchung (holen, leihen, kaufen; em.exe Datei 0x596C2–0x598DC).</summary>
     public long MaxLeft() => _selection.Kind switch
@@ -608,8 +608,8 @@ public sealed class FinanceScreen : Screen
             [$"Geld von {game.Managers[_selection.Index].Name}", " leihen (2.5#)."],
             [$"Geld an {game.Managers[_selection.Index].Name}", " verleihen (2.5#)."]),
         SelectionKind.Stock => (
-            [$"Aktien von {game.Stocks.Stocks[_selection.Index].Name}", " kaufen."],
-            [$"Aktien von {game.Stocks.Stocks[_selection.Index].Name}", " verkaufen."]),
+            [$"Aktien von {game.Finances.Stocks.Stocks[_selection.Index].Name}", " kaufen."],
+            [$"Aktien von {game.Finances.Stocks.Stocks[_selection.Index].Name}", " verkaufen."]),
         _ => ([], []),
     };
 
@@ -687,7 +687,7 @@ public sealed class FinanceScreen : Screen
     private void DrawStock(Surface s, GameState game, int i)
     {
         var mini = Assets.Mini;
-        var stock = game.Stocks.Stocks[i];
+        var stock = game.Finances.Stocks.Stocks[i];
         var holding = game.Finance(game.ActiveManager).Holdings[i];
         var color = StockColors[i];
         var y = StockTextY(i);
@@ -719,7 +719,7 @@ public sealed class FinanceScreen : Screen
     {
         for (var i = 0; i < 4; i++)
         {
-            var history = game.Stocks.Stocks[i].History;
+            var history = game.Finances.Stocks.Stocks[i].History;
             for (var k = 1; k < history.Count; k++)
                 ChartSegment(s, k * ChartDayWidth, CanvasY(history[k - 1], _offset, _scale), CanvasY(history[k], _offset, _scale), i);
         }

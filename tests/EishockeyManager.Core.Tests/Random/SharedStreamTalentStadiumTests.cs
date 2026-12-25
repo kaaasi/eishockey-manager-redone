@@ -83,7 +83,7 @@ public class SharedStreamTalentStadiumTests
     {
         var game = Create(3);
         var manager = game.Managers[0];
-        manager.Money = 50_000_000;
+        manager.SetMoney(50_000_000);
         var sim = Copy(game.OriginalRandom);
         var (weeks, discount) = Stadium.DrawOffer(sim, StadiumProject.Feature, StadiumFeature.Kino);
 

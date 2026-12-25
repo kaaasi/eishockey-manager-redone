@@ -32,7 +32,7 @@ public class TransferLoanSponsorScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var manager = game.ActiveManager;
-        manager.Money = 100_000_000;
+        manager.SetMoney(100_000_000);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
 
@@ -55,7 +55,7 @@ public class TransferLoanSponsorScreenTests
             var club = game.Clubs[manager.ClubIndex];
             if (club.Players.FirstOrDefault(p => p.OnLoan) is { } loaned)
             {
-                club.Players.Remove(loaned);
+                club.WritablePlayers.Remove(loaned);
                 club.Lineup.Remove(loaned);
             }
             if (screen.Dialog is { Kind: TransferDialog.DialogKind.Subsidy } question)

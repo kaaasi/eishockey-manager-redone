@@ -16,7 +16,7 @@ public class ManagerPairingPenaltyTests
 
         public int Calls { get; private set; }
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls++;
             return _inner.Next(minValue, maxValue);
@@ -157,11 +157,11 @@ public class ManagerPairingPenaltyTests
             MatchEngine.EnsureTeamValues(game);
             var club = game.Clubs[game.Managers[0].ClubIndex];
             // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
-            club.AutoLineupEnabled = false;
+            club.SetAutoLineupEnabled(false);
             foreach (var p in club.Lineup.Players.Skip(8).ToList())
                 club.Lineup.Remove(p);
             foreach (var c in game.Clubs)
-                c.TeamValues = c.TeamValues!.Value with { DayForm = 50 };
+                c.SetTeamValues(c.TeamValues!.Value with { DayForm = 50 });
             TestSeason.PlayMatchDay(game);
             var result = game.Cups.Results.Single(r => r.Involves(club.Index));
             Assert.True(result.Home == club.Index ? result.HomeGoals < result.AwayGoals : result.AwayGoals < result.HomeGoals);

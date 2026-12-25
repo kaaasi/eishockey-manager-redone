@@ -123,7 +123,7 @@ public class RngTwinProbeTests
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = Math.Max(manager.Money, 10_000_000); // keine Entlassung
+                    manager.SetMoney(Math.Max(manager.Money, 10_000_000)); // keine Entlassung
                 if (active)
                     ExtendOffers(game);
                 game.Continue();

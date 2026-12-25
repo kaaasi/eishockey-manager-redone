@@ -128,8 +128,8 @@ public class DebCupGamesScreenTests
     public void Row_SwapsSidesAfterFirstDate_AndBackAfterSecond()
     {
         var tie = new CupTie(3, 20);
-        tie.Games.Add(Game(10, 3, 20, 3, 1));   // 3 gewinnt zu Hause
-        tie.Games.Add(Game(20, 20, 3, 1, 4));   // 3 gewinnt auswärts
+        tie.WritableGames.Add(Game(10, 3, 20, 3, 1));   // 3 gewinnt zu Hause
+        tie.WritableGames.Add(Game(20, 20, 3, 1, 4));   // 3 gewinnt auswärts
 
         var before = DebCupOverview.Row(tie, Dates, 0);
         Assert.Equal((3, 20), (before.LeftClub, before.RightClub));
@@ -149,8 +149,8 @@ public class DebCupGamesScreenTests
     public void Row_AfterSeries_KeepsOrientation_ThirdGameEmptyIfNotNeeded()
     {
         var tie = new CupTie(3, 20);
-        tie.Games.Add(Game(10, 3, 20, 3, 1));
-        tie.Games.Add(Game(20, 20, 3, 1, 4));
+        tie.WritableGames.Add(Game(10, 3, 20, 3, 1));
+        tie.WritableGames.Add(Game(20, 20, 3, 1, 4));
         var three = DebCupOverview.Row(tie, Dates, 3);
         Assert.Equal((3, 20), (three.LeftClub, three.RightClub));
         Assert.Equal(3, three.Results.Count);
@@ -162,7 +162,7 @@ public class DebCupGamesScreenTests
     public void Row_Penalty_ShowsOneDot()
     {
         var tie = new CupTie(3, 20);
-        tie.Games.Add(Game(10, 3, 20, 2, 2, penalty: 20));
+        tie.WritableGames.Add(Game(10, 3, 20, 2, 2, penalty: 20));
         Assert.Equal(new DebCupResult(2, 2, 1), DebCupOverview.Row(tie, Dates, 1).Results[0]);
     }
 }

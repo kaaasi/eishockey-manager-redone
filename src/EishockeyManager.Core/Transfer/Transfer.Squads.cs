@@ -56,7 +56,7 @@ public static class SquadRules
     /// Alter &gt; random(37, 42) (<c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 1). Gilt für Computerspieler und Vertragslose;
     /// der Managerkader folgt der Ruhestandsmeldung (<see cref="RetirementRoll"/>).
     /// </summary>
-    public static bool CareerEnds(int age, RandomSource random) => age > TransferRules.Random16(random, CareerEndMin, CareerEndMax);
+    internal static bool CareerEnds(int age, RandomSource random) => age > TransferRules.Random16(random, CareerEndMin, CareerEndMax);
 
     /// <summary>
     /// Wurf je Takt „kündigt an, daß er seinen Vertrag nicht mehr verlängern wird“ (Kaderplatz +0x18 Bit 0x80). [ORIGINAL]
@@ -65,7 +65,7 @@ public static class SquadRules
     /// random(350, 450) &lt; v. Feldspieler unter 36 nie, Torhüter unter 42 nie (<c>docs/archiv/analyse/re-nachtrag.md</c>, Abschnitt 1).
     /// Der Wurf fällt immer; die Bedingungen (kein Bit 0x80, kein offenes Verlängerungsangebot +0x18 ≥ 100) prüft der Aufrufer.
     /// </summary>
-    public static bool RetirementRoll(Player p, RandomSource random)
+    internal static bool RetirementRoll(Player p, RandomSource random)
     {
         var c = p.Role == PlayerRole.Goalkeeper ? 85 : 100;
         if (p.Technique - p.Condition > 0)
@@ -118,7 +118,7 @@ public sealed partial class TransferModule
     internal OriginalRandom? _contractRandom;
 
     /// <summary>Spieler, die ihre Laufbahn beendet haben, in der Reihenfolge ihres Abschieds.</summary>
-    public List<Player> RetiredPlayers { get; } = [];
+    internal List<Player> RetiredPlayers { get; } = [];
 
     /// <summary>
     /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene

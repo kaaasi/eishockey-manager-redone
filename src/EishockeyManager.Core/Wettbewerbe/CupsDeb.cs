@@ -29,7 +29,7 @@ public sealed partial class DebCup : ISeasonCompetition
     public const int DrawSwaps = 20;
 
     /// <summary>[ORIGINAL] Rundennamen (Texte in em.exe, DGROUP 0x2576 ff.).</summary>
-    public static readonly string[] RoundNames = ["Erste Runde", "Achtelfinale", "Viertelfinale", "Halbfinale", "Endspiel"];
+    public static readonly IReadOnlyList<string> RoundNames = ["Erste Runde", "Achtelfinale", "Viertelfinale", "Halbfinale", "Endspiel"];
 
     private readonly List<List<CupTie>> _rounds = [];
     private readonly List<int> _draw = [];
@@ -70,13 +70,15 @@ public sealed partial class DebCup : ISeasonCompetition
     /// <summary>Genug Ligavereine für eine Auslosung (synthetische Spielstände mit weniger Vereinen losen nicht).</summary>
     internal static bool CanDraw(GameState game) => game.Clubs.Count(c => c.League is not null) >= Teams;
 
-    public void StartSeason(GameState game)
+    internal void StartSeason(GameState game)
     {
         _rounds.Clear();
         _draw.Clear();
         Winner = null;
         DrawFirstRound(game);
     }
+
+    void ISeasonCompetition.StartSeason(GameState game) => StartSeason(game);
 
     /// <summary>Erste Runde: Manager-Vereine auf zufällige Plätze, Rest zufällig aus den Ligavereinen.</summary>
     private void DrawFirstRound(GameState game)
@@ -155,7 +157,7 @@ public sealed partial class DebCup : ISeasonCompetition
         return null;
     }
 
-    public void PlayDay(GameState game, int day, List<SeasonStep> steps)
+    internal void PlayDay(GameState game, int day, List<SeasonStep> steps)
     {
         if (DateOf(day) is not { } date || date.Round != CurrentRound || Winner is not null)
             return;
@@ -196,10 +198,12 @@ public sealed partial class DebCup : ISeasonCompetition
         else
         {
             Winner = _rounds[round][0].Winner;
-            game.RecordDebCupFinal(_rounds[round][0]); // DGROUP 0x38B (GameState.MatchDayFields.cs)
+            game.Cups.RecordDebCupFinal(_rounds[round][0]); // DGROUP 0x38B
             steps.Add(new TrophyStep(day, Core.Title.CupWinner, Winner!.Value));
         }
     }
+
+    void ISeasonCompetition.PlayDay(GameState game, int day, List<SeasonStep> steps) => PlayDay(game, day, steps);
 }
 
 /// <summary>
@@ -269,5 +273,22 @@ public sealed partial class CompetitionModule
         return kept + Math.Max(0, round - atImport);
     }
 
-    internal int _debCupRunnerUp = GameState.NoDebCupFinal;
+    /// <summary>Kein Endspiel seit dem Spielstart (Byte 0).</summary>
+    internal const int NoDebCupFinal = -1;
+
+    /// <summary>
+    /// Unterlegener des letzten DEB-Pokal-Endspiels (DGROUP 0x38B, Vereinsindex) oder <see cref="NoDebCupFinal"/>. [ORIGINAL] Die
+    /// Pokalrunde 0x34B76 schreibt nach dem Endspiel den Sieger nach DGROUP 0x387 und den anderen Verein der Paarung nach 0x38B
+    /// (Datei 0x34ED9/0x34EDF; Paarung aus 0x5CFB/0x5CFC). Sonst schreibt niemand 0x38B: vor dem ersten Endspiel 0, danach der Verein
+    /// bis zum nächsten Endspiel (FILE44A, FILE44B, FILE46: Satz 1).
+    /// </summary>
+    internal int DebCupRunnerUp => _debCupRunnerUp;
+
+    private int _debCupRunnerUp = NoDebCupFinal;
+
+    internal void RecordDebCupFinal(CupTie final)
+    {
+        if (final.Winner is { } winner)
+            _debCupRunnerUp = winner == final.First ? final.Second : final.First;
+    }
 }

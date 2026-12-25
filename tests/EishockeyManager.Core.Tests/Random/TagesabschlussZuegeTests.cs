@@ -65,7 +65,7 @@ public class TagesabschlussZuegeTests
             offers++;
             Assert.Equal((0, draws[i].Value - 15), (draws[i + 2].Low, draws[i + 2].High));
         }
-        Assert.True(offers > Sponsor.For(AdSlotKind.Bande).Length, $"{offers} Angebote");
+        Assert.True(offers > Sponsor.For(AdSlotKind.Bande).Count, $"{offers} Angebote");
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public class TagesabschlussZuegeTests
         var lastPartner = draws.Where((e, i) => e is { Low: 0, High: 6 } && !(i >= 2 && draws[i - 2] is { Low: 20, High: 22 }))
             .Count();
         Assert.Equal(Enum.GetValues<AdSlotKind>().Length, lastPartner);
-        Assert.DoesNotContain(game.Finances.Ads(game.Managers[0]).Offers[AdSlotKind.Fernsehen].Keys, p => p >= Sponsor.For(AdSlotKind.Fernsehen).Length);
+        Assert.DoesNotContain(game.Finances.Ads(game.Managers[0]).Offers[AdSlotKind.Fernsehen].Keys, p => p >= Sponsor.For(AdSlotKind.Fernsehen).Count);
     }
 
     /// <summary>

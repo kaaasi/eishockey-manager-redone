@@ -25,21 +25,21 @@ public class SaisonwechselDoppelwechselTests
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
-            Rewrite(game.Cups.Results, winner, loser);
+            Rewrite(game.Cups.WritableResults, winner, loser);
         }
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             for (var i = 0; i < game.Managers.Count; i++)
-                game.Managers[i].Money = game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
+                game.Managers[i].SetMoney(game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000);
             game.Continue();
             if (winRound && winner is { } w)
                 foreach (var group in game.Seasons.RelegationGroups)
-                    Rewrite(group.Results, w, null);
+                    Rewrite(group.WritableResults, w, null);
         }
         return game.Seasons.History[^1];
     }

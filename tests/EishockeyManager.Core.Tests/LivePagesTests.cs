@@ -16,7 +16,7 @@ public sealed class LivePagesTests
         {
             switch (i)
             {
-                case < 9: o.Reports[i] = true; break;
+                case < 9: o.WritableReports[i] = true; break;
                 case 10: o.ShowDebCup = true; break;
                 case 11: o.ShowEuropeanCup = true; break;
                 case 12: o.ShowWorldCup = true; break;

@@ -172,7 +172,7 @@ public class AddManagerTests
             {
                 Assert.True(guard < 5000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = 10_000_000; // keine Entlassung
+                    manager.SetMoney(10_000_000); // keine Entlassung
                 TestSeason.KeepSquad(game, added, extendExpired: true);
                 game.Continue();
             }

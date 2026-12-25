@@ -44,7 +44,7 @@ public class TransferOriginalTests
         {
             var game = TestGames.Create(seed);
             var manager = game.ActiveManager;
-            manager.Money = 10_000_000;
+            manager.SetMoney(10_000_000);
             var listing = game.Transfers.TransferMarket.Listings[0];
             var offer = listing.Price * 8 / 10;
             var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
@@ -115,7 +115,7 @@ public class TransferOriginalTests
         var game = TwoManagerGame();
         var seller = game.Managers[1];
         var buyer = game.Managers[0];
-        buyer.Money = 10_000_000;
+        buyer.SetMoney(10_000_000);
         var sellerClub = game.Clubs[seller.ClubIndex];
         var player = sellerClub.Players.First(p => TransferMarket.CanLeave(sellerClub, p));
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
@@ -292,7 +292,7 @@ public class TransferOriginalTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000; // keine Entlassung im Testlauf
+                    manager.SetMoney(2_000_000); // keine Entlassung im Testlauf
                 if (active && game.Seasons.Phase == SeasonPhase.Running)
                     Act();
                 // Computermarkt: Preise auf 1.000 DM; eigene Markt-Plätze tragen den Kaufpreis +0x2C (Datei 0x470C4).

@@ -17,7 +17,7 @@ public class FinanceStockPriceZeroScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Stocks.Stocks[1].Price = 0;
+        game.Finances.Stocks.Stocks[1].Price = 0;
         var money = me.Money;
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);

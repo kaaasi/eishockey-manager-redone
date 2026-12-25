@@ -124,7 +124,7 @@ public class ComputerClubTransferEffectsTests
         var club = game.Clubs[manager.ClubIndex];
         var buyer = game.Clubs.First(c => c.Index != manager.ClubIndex && c.Index < NationalTeams.First
             && game.Managers.All(m => m.ClubIndex != c.Index));
-        buyer.TeamValues = null; // Altstand (vor Schema 12)
+        buyer.SetTeamValues(null); // Altstand (vor Schema 12)
         var state = game.OriginalRandom.Capture();
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
         Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(new UnsolicitedOffer(manager, player, buyer, 10_000)));
@@ -146,7 +146,7 @@ public class ComputerClubTransferEffectsTests
         {
             var game = TestGames.Create(seed);
             var manager = game.ActiveManager;
-            manager.Money = 100_000_000;
+            manager.SetMoney(100_000_000);
             var market = game.Transfers.TransferMarket;
             foreach (var listing in market.Listings.Where(l => l.Seller is null && !l.IsFreeAgent && l.LoanFee > 0).ToList())
             {
@@ -186,7 +186,7 @@ public class ComputerClubTransferEffectsTests
         {
             var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
             var (a, b) = (game.Managers[0], game.Managers[1]);
-            b.Money = 100_000_000;
+            b.SetMoney(100_000_000);
             var market = game.Transfers.TransferMarket;
             var player = game.Clubs[a.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
             Assert.Equal(TransferResult.Accepted, market.Offer(game, a, player));
@@ -228,7 +228,7 @@ public class ComputerClubTransferEffectsTests
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 if (active && game.Seasons.Phase == SeasonPhase.Running)
                 {
                     if (!boughtThisSeason && club.Players.Count < TransferMarket.MaxSquad
@@ -303,7 +303,7 @@ public class ComputerClubTransferEffectsTests
 
         public List<(int, int)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             var v = values[_i++];

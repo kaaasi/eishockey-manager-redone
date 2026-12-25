@@ -21,7 +21,7 @@ public class NextSeasonSlotOrderTests
     {
         foreach (var m in game.Managers)
         {
-            m.Money = 10_000_000;
+            m.SetMoney(10_000_000);
             TestSeason.KeepSquad(game, m);
         }
     }
@@ -133,11 +133,11 @@ public class NextSeasonSlotOrderTests
                 TestSeason.PlayMatchDay(game);
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
-                    game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                    game.Cups.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
             foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
-                        group.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                        group.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
         }
         Assert.Equal(SeasonPhase.ClubSeasonOver, game.Seasons.Phase);
     }
@@ -153,12 +153,12 @@ public class NextSeasonSlotOrderTests
         var record = game.Seasons.CurrentRecord!;
         Assert.Equal(League.Bundesliga, record.NextLeague(club, League.ZweiteLiga)); // Vorbedingung Testaufbau
         foreach (var c in game.Clubs)
-            c.LeaguePenaltyMinutes = 50;
-        game.Clubs[club].LeaguePenaltyMinutes = 20;
+            c.SetLeaguePenaltyMinutes(50);
+        game.Clubs[club].SetLeaguePenaltyMinutes(20);
         var other = betterInBundesliga
             ? game.LeagueClubs(League.Bundesliga).First(c => record.NextLeague(c.Index, c.League) == League.Bundesliga)
             : game.LeagueClubs(League.ZweiteLiga).First(c => c.Index != club && record.NextLeague(c.Index, c.League) == League.ZweiteLiga);
-        other.LeaguePenaltyMinutes = 10;
+        other.SetLeaguePenaltyMinutes(10);
 
         PlayToSeasonEnd(game);
 
@@ -181,7 +181,7 @@ public class NextSeasonSlotOrderTests
             var n = 0;
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
-                    game.Cups.Results[i] = (r.Home == club) == (n++ % 2 == 0)
+                    game.Cups.WritableResults[i] = (r.Home == club) == (n++ % 2 == 0)
                         ? r with { HomeGoals = 5, AwayGoals = 0 }
                         : r with { HomeGoals = 0, AwayGoals = 5 };
         }
@@ -203,8 +203,8 @@ public class NextSeasonSlotOrderTests
             if (record.NextLeague(26, League.Oberliga) != League.Oberliga || record.PromotedInto[League.Oberliga].Contains(26))
                 continue;
             foreach (var c in game.Clubs)
-                c.LeaguePenaltyMinutes = c.League is null ? 0 : 30; // ligalose Vereine spielen keine Liga
-            game.Clubs[26].LeaguePenaltyMinutes = 0;
+                c.SetLeaguePenaltyMinutes(c.League is null ? 0 : 30); // ligalose Vereine spielen keine Liga
+            game.Clubs[26].SetLeaguePenaltyMinutes(0);
             Assert.All(record.PromotedInto[League.Oberliga], c => Assert.Equal(0, game.Clubs[c].LeaguePenaltyMinutes));
 
             PlayToSeasonEnd(game);

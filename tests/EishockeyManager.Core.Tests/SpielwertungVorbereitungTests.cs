@@ -34,7 +34,7 @@ public class SpielwertungVorbereitungTests
         var game = TwoManagers(2, 3);
         var (m0, m1) = (game.Managers[0], game.Managers[1]);
         var (home, away) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
-        away.ForfeitsMatch = true;
+        away.SetForfeitsMatch(true);
         foreach (var p in home.Players)
             p.PlayedLine = 0;
 
@@ -80,7 +80,7 @@ public class SpielwertungVorbereitungTests
         var game = TwoManagers(2, 3);
         var (m0, m1) = (game.Managers[0], game.Managers[1]);
         var (first, second) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
-        first.ForfeitsMatch = true;
+        first.SetForfeitsMatch(true);
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
         var state = game.OriginalRandom.Capture();
 
@@ -111,7 +111,7 @@ public class SpielwertungVorbereitungTests
         var game = TwoManagers(2, 3);
         var (m0, m1) = (game.Managers[0], game.Managers[1]);
         var (home, away) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
-        away.ForfeitsMatch = true;
+        away.SetForfeitsMatch(true);
         var lineup = home.Lineup.Players.ToHashSet();
         Assert.NotEmpty(lineup);
         var bench = home.Players.Where(p => !lineup.Contains(p)).ToList();
@@ -150,7 +150,7 @@ public class SpielwertungVorbereitungTests
         var game = TwoManagers(2, 3);
         var (m0, m1) = (game.Managers[0], game.Managers[1]);
         var (home, away) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
-        away.ForfeitsMatch = true;
+        away.SetForfeitsMatch(true);
         var lineup = home.Lineup.Players.ToHashSet();
         Assert.NotEmpty(lineup);
         var bench = home.Players.Where(p => !lineup.Contains(p)).ToList();
@@ -188,7 +188,7 @@ public class SpielwertungVorbereitungTests
     {
         var game = TwoManagers(2, 3);
         var (first, second) = (game.Clubs[game.Managers[0].ClubIndex], game.Clubs[game.Managers[1].ClubIndex]);
-        first.ForfeitsMatch = true;
+        first.SetForfeitsMatch(true);
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
         var players = home.Players.Concat(away.Players).ToList();
         foreach (var p in players)

@@ -203,7 +203,7 @@ public class SpielerwertTests
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
                     var m = game.Managers[0];
-                    m.Money = Math.Max(m.Money, 1_000_000); // keine Entlassung
+                    m.SetMoney(Math.Max(m.Money, 1_000_000)); // keine Entlassung
                     if (active)
                         TestSeason.KeepSquad(game, m);
                     game.Continue();

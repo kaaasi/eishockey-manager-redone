@@ -36,7 +36,7 @@ public static class PoolDistributionRules
     public const int LastForeign = 150;
 
     /// <summary>Drift eines Poolwerts. [ORIGINAL] Datei 0x054D9: Wert + random(1, 7) − 4, begrenzt auf 30 … 99.</summary>
-    public static int Drift(int value, RandomSource random) =>
+    internal static int Drift(int value, RandomSource random) =>
         Math.Clamp((byte)value + TransferRules.Random16(random, 1, 7) - 4, DriftMin, DriftMax);
 
     /// <summary>
@@ -224,7 +224,7 @@ public sealed partial class TransferMarket
     /// wieder 0); Managerverein → nächster Zählerwert. Platz in der Liga = Vereinssatz (<see cref="SeasonModule.LeagueSlots"/>).
     /// [APPROX] Verein 150 gibt es im Remake nicht (149). Ohne freien Verein (synthetisch) der erste.
     /// </summary>
-    public int NextPoolClub(GameState game, int league, RandomSource random)
+    internal int NextPoolClub(GameState game, int league, RandomSource random)
     {
         if (league > 2)
             return Math.Min(TransferRules.Random16(random, PoolDistributionRules.FirstForeign, PoolDistributionRules.LastForeign),

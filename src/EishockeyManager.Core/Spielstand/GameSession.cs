@@ -70,7 +70,7 @@ public sealed partial class GameSession
     /// „Tag weiter“ mit Live-Treiber (<see cref="MatchEngine.UseLiveDriver"/>) auf dem aufrufenden Thread, mit Rückfallpunkt. Wirft
     /// der Treiber (Abbruch mitten im Tageswechsel), springt die Session auf den Stand vor dem Tageswechsel zurück.
     /// </summary>
-    public IReadOnlyList<SeasonStep> ContinueLive(ILiveMatchDriver driver)
+    internal IReadOnlyList<SeasonStep> ContinueLive(ILiveMatchDriver driver)
     {
         ArgumentNullException.ThrowIfNull(driver);
         EnsureDayAccepted();
@@ -81,8 +81,14 @@ public sealed partial class GameSession
         });
     }
 
+    /// <summary>
+    /// Ereignis „Hauptmenü wird aufgebaut“ für den Manager am Zug (<see cref="GameState.OnMainMenu"/>). Das Original führt es beim
+    /// Aufbau des Menüs aus, nicht auf eine Eingabe; es ist deshalb keine Aktion und hat keinen Rückfallpunkt.
+    /// </summary>
+    public bool OnMainMenu(bool isReturn) => Game.OnMainMenu(Game.ActiveManager, isReturn);
+
     /// <summary>Aktion auf dem Spielstand mit Rückfallpunkt (alles oder nichts).</summary>
-    public void Do(Action<GameState> action)
+    internal void Do(Action<GameState> action)
     {
         ArgumentNullException.ThrowIfNull(action);
         Do(game =>
@@ -93,7 +99,7 @@ public sealed partial class GameSession
     }
 
     /// <summary>Aktion auf dem Spielstand mit Rückfallpunkt (alles oder nichts); liefert das Ergebnis der Aktion.</summary>
-    public T Do<T>(Func<GameState, T> action)
+    internal T Do<T>(Func<GameState, T> action)
     {
         ArgumentNullException.ThrowIfNull(action);
         var game = Game;

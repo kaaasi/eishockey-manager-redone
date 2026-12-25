@@ -188,7 +188,7 @@ public static partial class MatchEngine
     /// +0x0A wie in <see cref="NationalSquad"/>, Spieler auf der Strafbank und im Spiel Verletzte bleiben draußen wie beim Verein
     /// (<see cref="LiveLineup.Apply"/>, dort auch die Näherung zur Strafbank); Energie und Zähler des Spiels bleiben.
     /// </summary>
-    public static void ApplyNationalLineup(LiveTeam team, NationalCoach coach)
+    internal static void ApplyNationalLineup(LiveTeam team, NationalCoach coach)
     {
         if (!team.Managed || team.Squad is not { NationalCoach: true } squad)
             return;

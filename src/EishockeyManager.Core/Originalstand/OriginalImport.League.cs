@@ -5,32 +5,30 @@ namespace EishockeyManager.Core;
 public sealed partial class CompetitionModule
 {
     /// <summary>
-    /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in <c>MatchDayTables.cs</c>,
-    /// Regel in <c>GameState.MatchDayFields.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
+    /// [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (<c>MatchDayTables.cs</c>); 0xFF bleibt leer, 0 vor dem ersten Spieltagsablauf (Spielstart, Tageszähler 0x3B7 = 1 vor dem ersten Spiel) bleibt 0.
     /// </summary>
     internal void ApplyShownRows(OriginalSaveGame save, int[] clubOf)
     {
         var rows = save.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
-            _game.SetShownRowHome(p, rows[p] switch
+            SetShownRowHome(p, rows[p] switch
             {
-                0xFF => GameState.ShownRowEmpty,
+                0xFF => ShownRowEmpty,
                 var slot when slot < clubOf.Length => clubOf[slot],
-                _ => GameState.ShownRowEmpty,
+                _ => ShownRowEmpty,
             });
         if (rows.AsSpan().IndexOfAnyExcept((byte)0) < 0)
             for (var p = 0; p < rows.Length; p++)
-                _game.SetShownRowHome(p, GameState.ShownRowNeverSet);
+                SetShownRowHome(p, ShownRowNeverSet);
     }
 
     /// <summary>
-    /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (Feld in CupsDeb.cs, Regel in
-    /// GameState.MatchDayFields.cs).
+    /// [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels, 0 vor dem ersten (CupsDeb.cs).
     /// </summary>
     internal void ApplyDebCupRunnerUp(OriginalSaveGame save, int[] clubOf)
     {
         var runnerUp = save.Block("038B")[0];
-        _game.DebCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? GameState.NoDebCupFinal : clubOf[runnerUp];
+        _debCupRunnerUp = runnerUp == 0 || runnerUp >= clubOf.Length ? NoDebCupFinal : clubOf[runnerUp];
     }
 
     /// <summary>
@@ -94,7 +92,7 @@ public sealed partial class CompetitionModule
         foreach (var league in Enum.GetValues<League>())
         {
             var slots = Enumerable.Range((int)league * GameState.ClubsPerLeague, GameState.ClubsPerLeague).Select(s => clubOf[s]).ToArray();
-            Schedules[league] = Schedule.Rounds(Enumerable.Range(0, GameState.ClubsPerLeague).ToList(), rounds: 4)
+            WritableSchedules[league] = Schedule.Rounds(Enumerable.Range(0, GameState.ClubsPerLeague).ToList(), rounds: 4)
                 .Select(d => new MatchDay(d.Number, d.Matches.Select(p => (slots[p.Home], slots[p.Away])).ToList()))
                 .ToList();
         }
@@ -112,7 +110,7 @@ public sealed partial class CompetitionModule
         if (Enum.GetValues<League>().All(l => block.AsSpan(OriginalImport.ResultsPerLeague * (int)l + 12 * (matchDay - 1), 12)
                 .IndexOfAnyExcept((byte)0) < 0))
         {
-            Results.RemoveAll(r => r.MatchDay == matchDay);
+            WritableResults.RemoveAll(r => r.MatchDay == matchDay);
             return;
         }
         foreach (var (league, days) in Schedules)
@@ -127,7 +125,7 @@ public sealed partial class CompetitionModule
                 if (index < 0)
                     throw new InvalidOperationException($"Ergebnis {league} Spieltag {matchDay} Paarung {k} fehlt.");
                 var (hg, ag) = OriginalImport.LeagueResult(save, league, matchDay, k);
-                Results[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
+                WritableResults[index] = Results[index] with { HomeGoals = hg, AwayGoals = ag };
             }
         }
     }

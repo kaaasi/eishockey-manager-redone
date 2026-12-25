@@ -115,7 +115,7 @@ public class SeasonFlowTests
         for (var season = 0; season < 3; season++)
         {
             Assert.Equal(1993 + season, game.Season);
-            game.Managers[0].Money = 10_000_000; // Test prüft den Saisonablauf, nicht die Finanzen (keine Entlassung)
+            game.Managers[0].SetMoney(10_000_000); // Test prüft den Saisonablauf, nicht die Finanzen (keine Entlassung)
             var steps = PlaySeason(game);
             Assert.Equal(44, game.Cups.PlayedMatchDays);
             Assert.Single(steps.OfType<SeasonEndStep>());
@@ -205,7 +205,7 @@ public class SeasonFlowTests
         for (var guard = 0; game.CurrentDay < 100 && game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 300);
-            game.ActiveManager.Money = -2_000_000;
+            game.ActiveManager.SetMoney(-2_000_000);
             steps.AddRange(game.Continue());
         }
         Assert.Empty(steps.OfType<DismissalStep>());
@@ -221,7 +221,7 @@ public class SeasonFlowTests
         setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 14, StartLeague = League.ZweiteLiga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
         // Kein Weg des Spiels setzt das Kennzeichen mehr; ausgeschieden wie aus einem älteren Spielstand.
-        game.Managers[0].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
         game.Continue();
         Assert.False(game.Seasons.IsGameOver);
         Assert.Equal(1, game.CurrentManager);

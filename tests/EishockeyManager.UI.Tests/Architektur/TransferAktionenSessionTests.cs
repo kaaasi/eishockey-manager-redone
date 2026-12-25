@@ -14,7 +14,7 @@ public sealed class TransferAktionenSessionTests
 {
     private static (ScreenHost Host, TransferScreen Screen) Open(GameState game)
     {
-        game.ActiveManager.Money = 50_000_000;
+        game.ActiveManager.SetMoney(50_000_000);
         var (host, back) = Host(game);
         var screen = new TransferScreen(host, back);
         host.Show(screen);
@@ -125,7 +125,7 @@ public sealed class TransferAktionenSessionTests
         var game = host.View.Game;
         var player = Sellable(host);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
-        OwnClub(host).Players.Add(player); // Altstand: weiter im Kader
+        OwnClub(host).WritablePlayers.Add(player); // Altstand: weiter im Kader
         var listing = game.Transfers.TransferMarket.ListingOf(player);
         Assert.NotNull(listing);
 

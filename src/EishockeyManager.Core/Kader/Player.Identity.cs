@@ -23,7 +23,7 @@ public sealed partial class Player
 public sealed partial class SquadModule
 {
     /// <summary>Nächste freie Spieler-ID. Steigt nur; alle vergebenen IDs sind kleiner.</summary>
-    public int NextPlayerId { get; internal set; } = 1;
+    public int NextPlayerId { get; private set; } = 1;
 
     /// <summary>Vergibt die nächste ID an einen neuen Spieler. Ein Spieler mit ID ist ein Programmfehler.</summary>
     internal void AssignPlayerId(Player player)

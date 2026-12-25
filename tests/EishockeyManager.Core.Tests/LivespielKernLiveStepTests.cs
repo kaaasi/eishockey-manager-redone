@@ -73,9 +73,9 @@ public sealed class LivespielKernLiveStepTests
     {
         private readonly OriginalRandom _streams = OriginalRandom.FromSeed(seed);
 
-        public override int Next(int minValue, int maxValue) => _streams.Next(minValue, maxValue);
+        internal override int Next(int minValue, int maxValue) => _streams.Next(minValue, maxValue);
 
-        public override int LNext(int min, int max) => _streams.LNext(min, max);
+        internal override int LNext(int min, int max) => _streams.LNext(min, max);
     }
 
     /// <summary>

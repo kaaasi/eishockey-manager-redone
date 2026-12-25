@@ -29,7 +29,7 @@ public class TransferOfferToSellerScreenTests
         var seller = game.Managers[1];
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
-        game.Managers[0].Money = 50_000_000;
+        game.Managers[0].SetMoney(50_000_000);
         var host = _host = new ScreenHost(null!) { Session = new GameSession(game) };
         var screen = new TransferScreen(host, new MainMenuScreen(host));
         var index = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => l.Seller == seller);

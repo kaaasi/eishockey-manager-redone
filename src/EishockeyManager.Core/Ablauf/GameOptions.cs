@@ -52,7 +52,11 @@ public sealed class GameOptions
     /// Meldungsmatrix Index 0–8 (DGROUP 0x21D…0x225): Liga · 3 + Zeile <see cref="ReportKind"/>. [ORIGINAL] Schaltertabellen
     /// DGROUP 0x4C06 (x: 222, 222, 222, 252, …) und 0x4BE8 (y: 130, 144, 158, …): Index 0–2 bilden die Spalte „1.Liga“.
     /// </summary>
-    public bool[] Reports { get; init; } = new bool[3 * LeagueCount];
+    public IReadOnlyList<bool> Reports => WritableReports;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Reports"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Reports))]
+    internal bool[] WritableReports { get; init; } = new bool[3 * LeagueCount];
 
     /// <summary>
     /// Index 9 (DGROUP 0x226): Darstellung des Live-Spiels, 0–2; im Optionsbildschirm beschriftet mit „Torszenen“ (Loch,
@@ -63,10 +67,10 @@ public sealed class GameOptions
     public int LiveMode { get; internal set; }
 
     /// <summary>Index 10 (DGROUP 0x227): DEB-Pokal anzeigen. [ORIGINAL] Anfangswert an.</summary>
-    public bool ShowDebCup { get; set; } = true;
+    public bool ShowDebCup { get; internal set; } = true;
 
     /// <summary>Index 11 (DGROUP 0x228): Europapokal anzeigen.</summary>
-    public bool ShowEuropeanCup { get; set; }
+    public bool ShowEuropeanCup { get; internal set; }
 
     /// <summary>Index 12 (DGROUP 0x229): WM-Spiele anzeigen.</summary>
     public bool ShowWorldCup { get; internal set; }
@@ -80,7 +84,7 @@ public sealed class GameOptions
     /// entscheidet je Paarung (<see cref="CupMatchUsesMinuteLoop"/>); eingeschaltet ändern sich Ergebnisse und Zufallsverbrauch
     /// der Spiele ohne Manager. Kein Schalter des Originals (nicht in der Optionsmatrix 0x2CD1C).
     /// </summary>
-    public bool ManagerDayMinuteLoop { get; set; }
+    public bool ManagerDayMinuteLoop { get; internal set; }
 
     /// <summary>Spielgeschwindigkeit (DGROUP 0x262), 0–80 in Zehnerschritten.</summary>
     public int MatchSpeed { get; internal set; } = DefaultMatchSpeed;
@@ -92,15 +96,15 @@ public sealed class GameOptions
     public static int ReportIndex(ReportKind kind, League league) => (int)league * 3 + (int)kind;
 
     /// <summary>[ORIGINAL] Klick auf ein Feld der Matrix: <c>xor 1</c> (Datei 0x2D32A ff.).</summary>
-    public void ToggleReport(ReportKind kind, League league) =>
-        Reports[ReportIndex(kind, league)] ^= true;
+    internal void ToggleReport(ReportKind kind, League league) =>
+        WritableReports[ReportIndex(kind, league)] ^= true;
 
     /// <summary>
     /// [ORIGINAL] Klick auf Index 9: <c>inc</c>, bei 3 → 0 (Datei 0x2D32A ff.). Das Original setzt 2 außerdem sofort auf 0
     /// zurück, wenn DGROUP 0x5A56 ≠ 0 – dafür steht <paramref name="permanentRinkBlocked"/> ([ORIGINAL] Bedeutung von 0x5A56
     /// siehe re-livespiel.md §13 A1, Datei 0x54BF7–0x54C23, 0x54C63–0x54C94; 0x36B5D löscht).
     /// </summary>
-    public void NextLiveMode(bool permanentRinkBlocked = false)
+    internal void NextLiveMode(bool permanentRinkBlocked = false)
     {
         LiveMode = (LiveMode + 1) % LiveModeCount;
         if (LiveMode == PermanentRinkLiveMode && permanentRinkBlocked)
@@ -135,7 +139,7 @@ public sealed class GameOptions
     };
 
     /// <summary>Spielgeschwindigkeit setzen, auf 0–80 in Zehnerschritten gerundet.</summary>
-    public void SetMatchSpeed(int speed) => MatchSpeed = Math.Clamp(speed / 10 * 10, 0, MaxMatchSpeed);
+    internal void SetMatchSpeed(int speed) => MatchSpeed = Math.Clamp(speed / 10 * 10, 0, MaxMatchSpeed);
 }
 
 /// <summary>Spielstand – Zugriff auf die Spielstand-Optionen.</summary>

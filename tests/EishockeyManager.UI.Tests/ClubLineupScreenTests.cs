@@ -21,7 +21,7 @@ public class ClubLineupScreenTests
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
         var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return (d, screen, club);
     }
 

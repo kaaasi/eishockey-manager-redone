@@ -19,16 +19,41 @@ public sealed partial class Club
     public int? LogoGraphic { get; init; }
 
     /// <summary>Liga, in der der Verein spielt, oder null (Nationalteam, Europapokal, ohne Liga).</summary>
-    public League? League { get; internal set; }
+    public League? League
+    {
+        get => _league;
+        internal init => _league = value;
+    }
 
-    public List<Player> Players { get; } = [];
+    [StateName(nameof(League))]
+    private League? _league;
+
+    internal void SetLeague(League? league) => _league = league;
+
+    internal static void SwapLeagues(Club a, Club b) => (a._league, b._league) = (b._league, a._league);
+
+    public IReadOnlyList<Player> Players => WritablePlayers;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Players"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Players))]
+    internal List<Player> WritablePlayers { get; } = [];
 }
 
 public sealed partial class Manager
 {
     public required string Name { get; init; }
     public required int Head { get; init; }
-    public required int ClubIndex { get; set; }
+    public required int ClubIndex
+    {
+        get => _clubIndex;
+        init => _clubIndex = value;
+    }
+
+    [StateName(nameof(ClubIndex))]
+    private int _clubIndex;
+
+    internal void SetClubIndex(int club) => _clubIndex = club;
+
     public required int Level { get; init; }
 
     /// <summary>
@@ -36,17 +61,27 @@ public sealed partial class Manager
     /// teilt durch 3). Ein neues Spiel setzt das Startkonto je Level (<see cref="FinanceRules.StartMoneyThirds"/>); der
     /// Vorgabewert gilt nur für von Hand angelegte Manager.
     /// </summary>
-    public long MoneyThirds { get; internal set; } = GameState.StartMoney * FinanceRules.ThirdsPerMark;
+    public long MoneyThirds
+    {
+        get => _moneyThirds;
+        internal init => _moneyThirds = value;
+    }
+
+    [StateName(nameof(MoneyThirds))]
+    private long _moneyThirds = GameState.StartMoney * FinanceRules.ThirdsPerMark;
+
+    internal void SetMoneyThirds(long thirds) => _moneyThirds = thirds;
+
+    /// <summary>Ändert den Kontostand ohne Buchung; Einnahmen und Ausgaben laufen über <see cref="GameState.Book"/>.</summary>
+    internal void AddMoneyThirds(long thirds) => _moneyThirds += thirds;
+
+    /// <summary>Kontostand in DM wie die Anzeige des Originals (<see cref="MoneyThirds"/> / 3, gegen null abgeschnitten).</summary>
+    public long Money => FinanceRules.ToMarks(MoneyThirds);
 
     /// <summary>
-    /// Kontostand in DM wie die Anzeige des Originals (<see cref="MoneyThirds"/> / 3, gegen null abgeschnitten). Setzen
-    /// schreibt ganze DM; Rechnungen im Spielkern ändern <see cref="MoneyThirds"/>, damit kein Drittel-Rest verloren geht.
+    /// Setzt den Kontostand auf ganze DM. Rechnungen im Spielkern ändern <see cref="MoneyThirds"/>, damit kein Drittel-Rest verloren geht.
     /// </summary>
-    public long Money
-    {
-        get => FinanceRules.ToMarks(MoneyThirds);
-        internal set => MoneyThirds = value * FinanceRules.ThirdsPerMark;
-    }
+    internal void SetMoney(long marks) => _moneyThirds = marks * FinanceRules.ThirdsPerMark;
 }
 
 /// <summary>Ein Spieltag: Paarungen (Heim, Gast) als Vereinsindizes.</summary>
@@ -94,7 +129,7 @@ public sealed partial class GameState
     public string DateText => SeasonCalendar.Format(Day + LoadCounterOffset, Season);
 
     /// <summary>Spielt den nächsten Ligaspieltag in allen Ligen. Liefert false, wenn die Hauptrunde vorbei ist.</summary>
-    public bool PlayNextMatchDay()
+    internal bool PlayNextMatchDay()
     {
         if (RegularSeasonOver)
             return false;
@@ -116,7 +151,7 @@ public sealed partial class GameState
                 var report = reports[i];
                 StatisticsModule.CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
-                Cups.Results.Add(new MatchResult(league, number, home, away, hg, ag));
+                Cups.WritableResults.Add(new MatchResult(league, number, home, away, hg, ag));
                 StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 Cups.RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)
                 National.EnterLeagueRecords(home, away, hg, ag); // Rekorde 0x50283 Code 7 (CupsNational.TeamInfo.cs)

@@ -50,7 +50,7 @@ public static partial class SaveGame
             var game = new Reader(document.RootElement).Read();
             game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             game.CreateFinance(); // Finanzdaten fehlen nur in Ständen, die vor dem ersten Zugriff gesichert wurden; ohne Zufall
-            if (!game.HasStocks)
+            if (!game.Finances.HasStocks)
                 return Fail("Der Spielstand ist beschädigt: Die Börse fehlt.");
             var problems = game.Squads.ValidatePlayerIdentity();
             if (problems.Count > 0)

@@ -104,7 +104,8 @@ public class PoolSlotTests
         // Austausch wie beim Saisonwechsel: ein Oberligist steigt ab (Index < 36), ein Verein ohne Liga (Index 36 … 42) steigt auf.
         var down = game.Clubs.First(c => c.League == League.Oberliga && c.Index < NewGame.SelectableClubs && c.Index != 5);
         var up = game.Clubs.First(c => c.League is null && c.Index is >= 36 and <= 42);
-        (down.League, up.League) = (null, League.Oberliga);
+        down.SetLeague(null);
+        up.SetLeague(League.Oberliga);
         AssertFourthGroup(game, expectMovedGroup: true);
         Assert.Equal(3, TransferMarket.PoolGroup(game, down.Index));
         Assert.NotEqual(3, TransferMarket.PoolGroup(game, up.Index));
@@ -175,8 +176,8 @@ public class PoolSlotTests
         for (var run = 0; run < 3000; run++)
         {
             game.Transfers.AnnounceContractEnds(day, manager);
-            lines += game.Finances.Inbox(manager).Count(m => m.Lines.Length > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
-            game.Finance(manager).Inbox.Clear();
+            lines += game.Finances.Inbox(manager).Count(m => m.Lines.Count > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
+            game.Finance(manager).WritableInbox.Clear();
             foreach (var p in club.Players)
             {
                 if (p.InjuredGames == 0)
@@ -256,8 +257,8 @@ public class PoolSlotTests
             {
                 foreach (var m in g.Managers)
                 {
-                    outside += g.Finances.Inbox(m).Count(x => x.Lines.Length > 0 && x.Lines[0] == "Verletzung außerhalb des Spieles:");
-                    g.Finance(m).Inbox.Clear();
+                    outside += g.Finances.Inbox(m).Count(x => x.Lines.Count > 0 && x.Lines[0] == "Verletzung außerhalb des Spieles:");
+                    g.Finance(m).WritableInbox.Clear();
                 }
                 if (g.Season == season)
                     return;

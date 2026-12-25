@@ -21,7 +21,7 @@ public readonly struct SquadActions
     public void ApplyAutoLineup() => _session.Do(game => OwnClub(game).ApplyAutoLineup());
 
     /// <summary>„Automatisch aufstellen“ ausschalten, ohne die Aufstellung zu ändern (<see cref="Club.AutoLineupEnabled"/>).</summary>
-    public void SwitchOffAutoLineup() => _session.Do(game => OwnClub(game).AutoLineupEnabled = false);
+    public void SwitchOffAutoLineup() => _session.Do(game => OwnClub(game).SetAutoLineupEnabled(false));
 
     /// <summary>„Automatisch aufstellen“ im Taktikbildschirm schalten (<see cref="Club.SetAutoLineup"/>).</summary>
     public void SetAutoLineup(bool on) => _session.Do(game => OwnClub(game).SetAutoLineup(on));

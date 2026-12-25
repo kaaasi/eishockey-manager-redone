@@ -113,8 +113,8 @@ public static class MenuLamps
         long value = 0;
         if (finance.Holdings.All(h => h.Count == 0))
             return 0;
-        for (var i = 0; i < finance.Holdings.Length; i++)
-            value += (long)finance.Holdings[i].Count * game.Stocks.Stocks[i].Price;
+        for (var i = 0; i < finance.Holdings.Count; i++)
+            value += (long)finance.Holdings[i].Count * game.Finances.Stocks.Stocks[i].Price;
         return value;
     }
 }

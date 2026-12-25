@@ -22,7 +22,7 @@ public class TransferViewButtonsScreenTests
         // A380: Mindestbesetzung greift beim Aufsetzen; sechs Verteidiger erlauben zwei Markt-Plätze.
         foreach (var extra in club.Players.Where(p => p.Role == PlayerRole.Defender).Skip(6).ToArray())
         {
-            club.Players.Remove(extra);
+            club.WritablePlayers.Remove(extra);
             club.Lineup.Remove(extra);
         }
         Assert.Equal(6, club.Players.Count(p => p.Role == PlayerRole.Defender));

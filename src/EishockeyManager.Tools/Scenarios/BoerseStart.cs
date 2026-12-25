@@ -28,7 +28,7 @@ internal static class BoerseStart
         var stocks = StockMarket.Defaults.Select((d, i) =>
         {
             var stock = new Stock { Name = d.Name, Base = d.Base, Price = Folge01History[i][^1] };
-            stock.History.AddRange(Folge01History[i]);
+            stock.WritableHistory.AddRange(Folge01History[i]);
             return stock;
         }).ToList();
         return new StockMarket { Stocks = stocks };
@@ -44,8 +44,8 @@ internal static class BoerseStart
 
         // Kurse und Verlauf wie folge01_00510, Kontostand wie im Video (Spiel-Level 5: 400.000 DM).
         var game = d.Game;
-        game.ActiveManager.Money = 400_000;
-        game.Stocks = Folge01Market();
+        game.ActiveManager.SetMoney(400_000);
+        game.Finances.SetStocks(Folge01Market());
         d.OpenTile("Finanzen"); d.Move(319, 239); d.Save("02_finanzen_folge01_00510");
     }
 }

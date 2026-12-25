@@ -48,7 +48,7 @@ public class SquadSlotOrderTests
     private static Club File05Club()
     {
         var club = new Club { Index = 2, Name = "Köln", Strength = 80 };
-        club.Players.AddRange(File05.Select((v, i) => NewPlayer(v, $"P{i + 1}")));
+        club.WritablePlayers.AddRange(File05.Select((v, i) => NewPlayer(v, $"P{i + 1}")));
         club.RenumberPlayers();
         return club;
     }
@@ -170,10 +170,10 @@ public class SquadSlotOrderTests
         var forwards = Enumerable.Range(0, 6).Select(i => NewPlayer((PlayerRole.Forward, 80, 80, 80), $"RS{i}")).ToArray();
         var defenders = Enumerable.Range(0, 2).Select(i => NewPlayer((PlayerRole.Defender, 50, 50, 50), $"RA{i}")).ToArray();
         var reserveGoalie = NewPlayer((PlayerRole.Goalkeeper, 40, 40, 40), "RT");
-        club.Players.AddRange(lineup);
-        club.Players.AddRange(forwards);
-        club.Players.AddRange(defenders);
-        club.Players.Add(reserveGoalie);
+        club.WritablePlayers.AddRange(lineup);
+        club.WritablePlayers.AddRange(forwards);
+        club.WritablePlayers.AddRange(defenders);
+        club.WritablePlayers.Add(reserveGoalie);
         club.RenumberPlayers();
         Assert.True(club.Lineup.Assign(LineupSlot.Goalkeeper, lineup[0]));
         for (var b = 0; b < 3; b++)
@@ -223,7 +223,7 @@ public class SquadSlotOrderTests
                     || game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.From != own && !l.Player.OnLoan) is not { } listing)
                     return;
                 // Ein Kauf je Saison: nach Spielerart einsortiert (Datei 0x42D55).
-                game.Managers[0].Money = Math.Max(game.Managers[0].Money, listing.Price * 3);
+                game.Managers[0].SetMoney(Math.Max(game.Managers[0].Money, listing.Price * 3));
                 Assert.Equal(TransferResult.Accepted,
                     game.Transfers.TransferMarket.Buy(game, game.Managers[0], listing, listing.Price * 2, loan: false));
                 var at = own.Players.IndexOf(listing.Player);

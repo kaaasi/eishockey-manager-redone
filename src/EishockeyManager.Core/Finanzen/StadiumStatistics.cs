@@ -59,7 +59,7 @@ public sealed class StadiumStatistics
     public int? Average => Games == 0 ? null : (int)(Total / Games);
 
     /// <summary>Ein Ligaheimspiel eintragen. [ORIGINAL] 0x54664–0x54760.</summary>
-    public void Add(int spectators, int opponent)
+    internal void Add(int spectators, int opponent)
     {
         if (Games < _curve.Count)
             _curve[Games] = spectators / 1000;
@@ -96,7 +96,7 @@ public sealed class StadiumStatistics
     }
 
     /// <summary>Saisonwechsel. [ORIGINAL] 0x55A86–0x55ADB; die Gegner und die Verlaufswerte bleiben wie im Original stehen.</summary>
-    public void NewSeason()
+    internal void NewSeason()
     {
         Games = 0;
         Total = 0;
@@ -111,7 +111,7 @@ public sealed partial class ManagerFinance
     private StadiumStatistics? _homeStatistics;
 
     /// <summary>Zuschauerstatistik der laufenden Saison (<see cref="StadiumStatistics"/>).</summary>
-    public StadiumStatistics HomeStatistics => _homeStatistics ??= new StadiumStatistics();
+    internal StadiumStatistics HomeStatistics => _homeStatistics ??= new StadiumStatistics();
 }
 
 public sealed partial class FinanceModule
@@ -155,9 +155,9 @@ public sealed partial class FinanceModule
     {
         _game.Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in _game.Clubs)
-            club.ForfeitsMatch = false;
+            club.SetForfeitsMatch(false);
         foreach (var manager in _game.Seasons.ActiveManagers)
-            _game.Clubs[manager.ClubIndex].ForfeitsMatch = IsShortHanded(_game.Clubs[manager.ClubIndex]);
+            _game.Clubs[manager.ClubIndex].SetForfeitsMatch(IsShortHanded(_game.Clubs[manager.ClubIndex]));
     }
 
     /// <summary>
@@ -244,5 +244,7 @@ public sealed partial class Club
     /// 0:2 bzw. 2:0. Wird vor den Spielen jedes Tages neu gesetzt und im Spielstand mitgesichert (seit Schema 9; Kommentar
     /// berichtigt).
     /// </summary>
-    internal bool ForfeitsMatch { get; set; }
+    internal bool ForfeitsMatch { get; private set; }
+
+    internal void SetForfeitsMatch(bool value) => ForfeitsMatch = value;
 }

@@ -30,7 +30,7 @@ public readonly record struct HighscoreEntry(string Name, string Club, byte Titl
         BitConverter.ToInt16(data.Slice(52, 2)),
         BitConverter.ToUInt32(data.Slice(54, 4)));
 
-    public void Write(Span<byte> data)
+    internal void Write(Span<byte> data)
     {
         data[..Size].Clear();
         WriteText(data[..NameLength], Name);
@@ -184,7 +184,7 @@ public sealed class HighscoreInputs
     public int Rating { get; init; }
 
     /// <summary>Ausbaustufen der neun Stadionmerkmale.</summary>
-    public int[] StadiumLevels { get; init; } = new int[9];
+    internal int[] StadiumLevels { get; init; } = new int[9];
 
     public int Seats { get; init; }
     public int Standing { get; init; }
@@ -198,7 +198,7 @@ public sealed class HighscoreInputs
     public int LeagueOffset { get; init; }
 
     /// <summary>Laufender Pokalstand, vier Bytes ab Manager + 0xE6 (DEB-Pokal, Europapokal, 2 weitere); 1–6 zählt.</summary>
-    public int[] Cups { get; init; } = new int[4];
+    internal int[] Cups { get; init; } = new int[4];
 
     /// <summary>Verlauf der letzten Saisons (höchstens 50 werden gewertet).</summary>
     public IReadOnlyList<SeasonCodes> History { get; init; } = [];
@@ -275,7 +275,7 @@ public static class HighscoreRules
     public static string FileName(int key) => $"h.{key}";
 
     /// <summary>Eintrag, den der Manager <paramref name="manager"/> zum jetzigen Stand verdient (Anzeige, eigene Ströme).</summary>
-    public static HighscoreEntry Entry(GameState game, int manager, uint stamp) => Entry(game, manager, stamp, null);
+    internal static HighscoreEntry Entry(GameState game, int manager, uint stamp) => Entry(game, manager, stamp, null);
 
     /// <summary>
     /// Eintrag des Managers <paramref name="manager"/> ([ORIGINAL] 0x5D4C2); mit <paramref name="mover"/> aus dem gemeinsamen Strom
@@ -367,7 +367,7 @@ public static class HighscoreRules
     }
 
     /// <summary>Rohwerte des Managers im jetzigen Spielstand, mit eigenen Strömen (Anzeige, siehe <see cref="Inputs(GameState, int, Manager?)"/>).</summary>
-    public static HighscoreInputs Inputs(GameState game, int manager) => Inputs(game, manager, null);
+    internal static HighscoreInputs Inputs(GameState game, int manager) => Inputs(game, manager, null);
 
     /// <summary>
     /// Rohwerte des Managers <paramref name="manager"/>. Mit <paramref name="mover"/> wie beim Saisonwechsel des Originals: Bewertung
@@ -438,7 +438,7 @@ public static class HighscoreRules
     }
 
     /// <summary>Punkte ohne Titelzuschlag.</summary>
-    public static int Score(GameState game, int manager) => Points(Inputs(game, manager));
+    internal static int Score(GameState game, int manager) => Points(Inputs(game, manager));
 
     /// <summary>
     /// Trägt die aktuellen Einträge aller Manager ein ([ORIGINAL] Datei 0x5D90D: für jeden Manager Eintrag bauen, einfügen).

@@ -30,7 +30,7 @@ public sealed class SaisonwechselNeueSpielerTests
         {
             Assert.True(steps < 1000, "Saisonwechsel nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000); // keine Entlassung
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000)); // keine Entlassung
             if (game.Seasons.Phase == SeasonPhase.SeasonOver)
             {
                 beforeChange?.Invoke();

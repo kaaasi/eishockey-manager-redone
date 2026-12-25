@@ -24,7 +24,7 @@ public class WorldCupTests
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = Math.Max(manager.Money, 10_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 10_000_000));
             steps.AddRange(game.Continue());
         }
         return steps;
@@ -199,7 +199,7 @@ public class WorldCupTests
                 Assert.True((places.Seats, places.Standing) == (9, 0),
                     $"Vorbedingung verletzt: Stadionschaden in Saison {season + 1} (Sitz {places.Seats}, Steh {places.Standing})");
                 foreach (var manager in game.Managers)
-                    manager.Money = Math.Max(manager.Money, 10_000_000);
+                    manager.SetMoney(Math.Max(manager.Money, 10_000_000));
                 game.Finance(active).Stadium.TicketPrice = 5 + step++ % 7;
                 // beide Manager halten den Kader, sonst „Weniger als neun Spieler“ ohne Eintritt
                 foreach (var manager in game.Managers)

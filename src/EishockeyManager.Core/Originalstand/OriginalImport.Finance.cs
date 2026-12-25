@@ -66,11 +66,11 @@ public sealed partial class FinanceModule
                 Direction = save.Block("A895")[i],
             };
             for (var k = 0; k < Stock.HistoryLength; k++)
-                stock.History.Add(BinaryPrimitives.ReadUInt16LittleEndian(history.AsSpan(0x48 * i + 2 * k)) / 3);
+                stock.WritableHistory.Add(BinaryPrimitives.ReadUInt16LittleEndian(history.AsSpan(0x48 * i + 2 * k)) / 3);
             stock.Price = stock.History[^1];
             return stock;
         }).ToList();
-        _game.Stocks = new StockMarket { Stocks = stocks };
+        _stocks = new StockMarket { Stocks = stocks };
     }
 
     /// <summary>[ORIGINAL] Aktienbesitz DGROUP 0xD214 + 32 · Manager + 8 · Aktie: +0 Kaufpreis (Drittel-DM), +4 Stückzahl.</summary>
@@ -78,7 +78,7 @@ public sealed partial class FinanceModule
     {
         var block = save.Block("D214");
         var holdings = _game.Finance(_game.Managers[m]).Holdings;
-        for (var i = 0; i < holdings.Length; i++)
+        for (var i = 0; i < holdings.Count; i++)
         {
             holdings[i].PurchaseCostThirds = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i));
             holdings[i].Count = BinaryPrimitives.ReadInt32LittleEndian(block.AsSpan(32 * m + 8 * i + 4));
@@ -100,7 +100,7 @@ public sealed partial class FinanceModule
         var sponsoring = _game.Finance(_game.Managers[m]).Sponsoring;
         var block = save.Block("C15B");
         var contracts = block.AsSpan(0x6E * m, 0x6E);
-        sponsoring.Contracts.Clear();
+        sponsoring.WritableContracts.Clear();
         // Bandenflächen desselben Vertrags: Schlüssel aus dem Rohbetrag (Drittel-DM), nicht aus dem gerundeten Monatsbetrag –
         // 1.000.001 / 3 · 3 = 999.999 fand den Schlüssel nicht (KeyNotFoundException).
         var boards = new Dictionary<(int Number, int Sponsor, int Amount, int Months), List<int>>();
@@ -121,7 +121,7 @@ public sealed partial class FinanceModule
                     continue;
             }
             keys.Add(key);
-            sponsoring.Contracts.Add(new SponsorContract
+            sponsoring.WritableContracts.Add(new SponsorContract
             {
                 Kind = OriginalImport.AreaKind(area),
                 Sponsor = c[7],
@@ -139,7 +139,7 @@ public sealed partial class FinanceModule
             if (contract.Kind != AdSlotKind.Bande)
                 continue;
             var areas = boards[keys[i]];
-            sponsoring.Contracts[i] = new SponsorContract
+            sponsoring.WritableContracts[i] = new SponsorContract
             {
                 Kind = contract.Kind, Sponsor = contract.Sponsor, Boards = areas.ToArray(), MonthlyAmountThirds = contract.MonthlyAmountThirds,
                 MonthsLeft = contract.MonthsLeft, OptionMonths = contract.OptionMonths, SignedRating = contract.SignedRating,
@@ -160,7 +160,7 @@ public sealed partial class FinanceModule
                 // [ORIGINAL] Betrag 0 = kein Angebot, auch wenn +4…+8 gesetzt sind (0x3FB47 schreibt sie bei Bewertung 0,
                 // Löschen Datei 0x3FDB5 leert nur +0…+3; Werbebildschirm Datei 0x2B96A–0x2B972 prüft nur den Betrag). Diese Bytes
                 // und die Plätze hinter der Partnerliste bleiben als Rest (ManagerResidue.cs).
-                if (amount != 0 && p < Sponsor.For(kind).Length)
+                if (amount != 0 && p < Sponsor.For(kind).Count)
                     byPartner[p] = new SponsorOffer(kind, p, o[5], o[4], 0, o[6], o[8]) { MonthlyAmountThirds = amount };
                 else
                     sponsoring.SetOfferResidue(k, p, o);
@@ -182,15 +182,15 @@ public sealed partial class FinanceModule
         _game.Finance(manager).TalentSearch = ticks == 0 ? null : new TalentSearch { TicksLeft = ticks };
     }
 
-    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).</summary>
-    internal void ApplyDayRunMonth(OriginalSaveGame save) => _game.DayRunMonth = save.Block("A8A0")[0];
+    /// <summary>[ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (FinanceMonthly.cs).</summary>
+    internal void ApplyDayRunMonth(OriginalSaveGame save) => SetDayRunMonth(save.Block("A8A0")[0]);
 
     /// <summary>Konto, Eintritt, Stadion, Bankdarlehen, Liga-Stufe, Werbebewertung, Talentpreis, Zinsdrittel, Jugend (Feldkarte
     /// „Manager, ManagerFinance“, „Stadion …“).</summary>
     internal void ApplyManager(OriginalSaveGame save, int m, ReadOnlySpan<byte> record, int[] clubOf)
     {
         var manager = _game.Managers[m];
-        manager.MoneyThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..]); // Drittel-DM wie im Original
+        manager.SetMoneyThirds(BinaryPrimitives.ReadInt32LittleEndian(record[0x18F..])); // Drittel-DM wie im Original
         var finance = _game.Finance(manager);
         finance.LastIncomeThirds = BinaryPrimitives.ReadInt32LittleEndian(record[0x197..]); // FinanceMonthly.cs
         _game.Cups.KeepDebCupReached(m, record[0xE6]); // CupsDeb.cs

@@ -39,7 +39,7 @@ public sealed partial class Club
     /// Klick auf einen Spieler der Kaderliste im Spiel (siehe Klasse; ohne Spiel <see cref="ClickPlayer"/>, dort auch
     /// <paramref name="grid"/>).
     /// </summary>
-    public LineupResult ClickPlayerInMatch(Player player, ref int? line, bool right, LineupGrid? grid = null)
+    internal LineupResult ClickPlayerInMatch(Player player, ref int? line, bool right, LineupGrid? grid = null)
     {
         if (!Players.Contains(player))
             return LineupResult.NotInSquad;
@@ -116,7 +116,7 @@ public sealed partial class Club
     }
 
     /// <summary>Platz leeren im Spiel: der Spieler bleibt eingesetzt ([ORIGINAL] Datei 0x40CFD); Gitter wie <see cref="ClearLineupSlot"/>.</summary>
-    public void ClearLineupSlotInMatch(LineupSlot slot, LineupGrid? grid = null)
+    internal void ClearLineupSlotInMatch(LineupSlot slot, LineupGrid? grid = null)
     {
         if ((grid?.PlayerAt(Lineup, slot) ?? Lineup[slot]) is not { } player)
             return;

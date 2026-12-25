@@ -30,7 +30,7 @@ public class NationalTeamWorldCupUiTests
         {
             Assert.True(guard < 3000, "Kein Zug des Bundestrainers");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 10_000_000);
+                m.SetMoney(Math.Max(m.Money, 10_000_000));
             game.Continue();
         }
     }

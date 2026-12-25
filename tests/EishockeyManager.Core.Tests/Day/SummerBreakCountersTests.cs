@@ -190,7 +190,7 @@ public class SummerBreakCountersTests
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running && game.CurrentDay < 120; guard++)
         {
             Assert.True(guard < 500);
-            me.Money = -2_000_000;
+            me.SetMoney(-2_000_000);
             var steps = game.Continue();
             Assert.Empty(steps.OfType<DismissalStep>());
         }

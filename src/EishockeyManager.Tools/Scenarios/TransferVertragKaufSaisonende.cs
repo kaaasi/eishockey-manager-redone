@@ -23,7 +23,7 @@ internal static class TransferVertragKaufSaisonende
     {
         d.StartNewGame();
         var game = d.Game;
-        game.ActiveManager.Money = 5_000_000;
+        game.ActiveManager.SetMoney(5_000_000);
 
         // 1. Kauf: ein Spieler des Computermarkts, im Ablauf auf die Werte des Videos gesetzt
         var listings = (List<TransferListing>)typeof(TransferMarket)
@@ -58,7 +58,7 @@ internal static class TransferVertragKaufSaisonende
         // 2. Saisonende
         for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver && guard < 40000; guard++)
         {
-            game.ActiveManager.Money = Math.Max(game.ActiveManager.Money, 5_000_000);
+            game.ActiveManager.SetMoney(Math.Max(game.ActiveManager.Money, 5_000_000));
             d.Advance();
         }
         var club = game.Clubs[game.ActiveManager.ClubIndex];

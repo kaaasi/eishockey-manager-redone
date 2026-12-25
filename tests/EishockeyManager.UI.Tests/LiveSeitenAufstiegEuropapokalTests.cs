@@ -99,9 +99,9 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         // Saat 2: der Schritt endet vor dem ersten Spiel der Aufstiegsrunde (bei 1 seit der Verlängerung mit erstem Tor, Datei 0x383DF,
         // erst danach); die Probe hängt an der Saat.
         var game = Synthetic(2);
-        game.Options.Reports[3] = true;
-        game.Options.Reports[6] = true;
-        game.Options.Reports[7] = true;
+        game.Options.WritableReports[3] = true;
+        game.Options.WritableReports[6] = true;
+        game.Options.WritableReports[7] = true;
         var first = PromotionRoundScreen.DayOf(0);
         PassTo(game, first);
         var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
@@ -117,9 +117,9 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
 
         // -1: [ORIGINAL] Meldungsfilter der zweiten Gruppe Datei 0x3A8C5–0x3A8F5: Index 6 (Drittelpause Oberliga) bzw.
         // 7 (Ergebnisse Oberliga) – bei „Oberliga“ aus bleibt nur die Seite der Gruppe 0. Rot bei entfernter Bedingung in LivePageScreens.For.
-        game.Options.Reports[6] = false;
+        game.Options.WritableReports[6] = false;
         Assert.Equal([League.ZweiteLiga], LivePageScreens.For(game, day, 20).Select(LivePageScreens.PromotionLeague));
-        game.Options.Reports[6] = true;
+        game.Options.WritableReports[6] = true;
 
         var (host, menu) = Host(game);
         var screen = Assert.IsType<PromotionRoundScreen>(Assert.Single(LivePageScreens.Create(host, menu, day, pages[0], 20)));
@@ -148,9 +148,9 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         StepTo(day, 60);
         // nach 60: Index 4 aus, 7 an – nur die Seite der Gruppe 1
         Assert.Equal(League.Oberliga, LivePageScreens.PromotionLeague(Assert.Single(LivePageScreens.For(game, day, 60))));
-        game.Options.Reports[7] = false;
+        game.Options.WritableReports[7] = false;
         Assert.Empty(LivePageScreens.For(game, day, 60));
-        game.Options.Reports[7] = true;
+        game.Options.WritableReports[7] = true;
         var table = new PromotionRoundScreen(host, menu, League.ZweiteLiga, new GroupLive(60, game.CurrentDay,
             (l, r) => LivePageScreens.Score(day, l, r, 60, false))).Page!.Table;
         var goals = day.Matches.Sum(m => m.Report.HomeGoals + m.Report.AwayGoals);
@@ -172,7 +172,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         var group = new CupGroup(1, [64, 65, 66, 67]);
         for (var round = 0; round < 2; round++)
             foreach (var (home, away) in group.Pairings(round))
-                group.Results.Add(new KnockoutMatch(dates[round], home, away, 2, 1));
+                group.WritableResults.Add(new KnockoutMatch(dates[round], home, away, 2, 1));
         var today = group.Pairings(2);
         DebCupResult? Score(int left, int right) =>
             (left, right) == today[0] ? new DebCupResult(4, 3, 0) : (left, right) == today[1] ? new DebCupResult(0, 1, 0) : null;
@@ -245,7 +245,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     [GameDataFact]
     public void EuropeanCupDay_PagesWithRunningScore()
     {
-        var (d, live) = LiveDay(MatchCompetition.EuropeanCup, o => (o.ShowEuropeanCup, o.Reports[0]) = (true, true));
+        var (d, live) = LiveDay(MatchCompetition.EuropeanCup, o => (o.ShowEuropeanCup, o.WritableReports[0]) = (true, true));
         var game = d.Host.View.Game;
         var match = live.Session.Day!.MatchOf(game.Managers[0].ClubIndex)!;
         var seen = new List<int>();

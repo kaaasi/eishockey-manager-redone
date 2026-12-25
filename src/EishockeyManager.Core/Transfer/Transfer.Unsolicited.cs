@@ -20,20 +20,20 @@ public static class UnsolicitedOfferRules
     /// Tageswurf je Kaderplatz. [ORIGINAL] Datei 0x079DE–0x07A54 (Schalter DGROUP 0x4860 = 0): w = Wert(Preis) / 10000;
     /// random(0, 200) &lt; w, dann random(0, 450) = 0. Der zweite Wurf fällt nur nach dem ersten.
     /// </summary>
-    public static bool Roll(int valueThirds, RandomSource random) =>
+    internal static bool Roll(int valueThirds, RandomSource random) =>
         TransferRules.Random16(random, 0, 200) < valueThirds / 10000 && TransferRules.Random16(random, 0, 450) == 0;
 
     /// <summary>
     /// Bietet ein Europapokal-Gegner? [ORIGINAL] Datei 0x07A61–0x07A7E: w &gt; 90 und random(0, 10) = 0 (der Wurf nur bei w &gt; 90).
     /// </summary>
-    public static bool Foreign(int valueThirds, RandomSource random) =>
+    internal static bool Foreign(int valueThirds, RandomSource random) =>
         valueThirds / 10000 > 90 && TransferRules.Random16(random, 0, 10) == 0;
 
     /// <summary>
     /// Höhe des Angebots, gewürfelt beim Anklicken. [ORIGINAL] Datei 0x46E0E–0x46E84: V = Wert(Preis);
     /// V · random(87, 125) bzw. bei einem Verein &gt; 0x3F V · random(112, 155), / 30000 · 300 (also volle 100 DM).
     /// </summary>
-    public static int AmountThirds(int valueThirds, bool foreignBuyer, RandomSource random)
+    internal static int AmountThirds(int valueThirds, bool foreignBuyer, RandomSource random)
     {
         var factor = foreignBuyer ? TransferRules.Random16(random, 112, 155) : TransferRules.Random16(random, 87, 125);
         return unchecked(valueThirds * factor) / 30000 * 300;
@@ -61,7 +61,7 @@ public static class UnsolicitedOfferRules
     /// das nicht der Verein mit diesem Index (Mitschnitt FILE84 Tag 1 Nr 3700: Satz 3 = KÖLNER EC, Managerverein, kein zweiter
     /// Wurf). Ohne Liste gilt Satz = Vereinsindex.
     /// </summary>
-    public static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, RandomSource random,
+    internal static int Bidder(int playerStrength, bool foreign, Func<int, int?> clubStrength, RandomSource random,
         IReadOnlyList<int>? recordOrder = null)
     {
         var (lo, hi) = foreign ? (FirstForeignClub, 149) : (0, 42);
@@ -162,7 +162,7 @@ public sealed partial class TransferModule
     /// verfällt also auch bei „Behalten“. Liefert null ohne Angebot. [ORIGINAL]: Wert(Preis) und
     /// Faktor (Datei 0x46E0E–0x46E84) aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> (vorher ContractRandom).
     /// </summary>
-    public UnsolicitedOffer? OpenUnsolicitedOffer(Manager manager, Player player)
+    internal UnsolicitedOffer? OpenUnsolicitedOffer(Manager manager, Player player)
     {
         var club = _game.Clubs[manager.ClubIndex];
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
@@ -180,7 +180,7 @@ public sealed partial class TransferModule
     /// <see cref="StrengthenBuyer"/>); danach Besitzer 6 (Pool).
     /// [REMAKE] Ein voller Computerkader bzw. ein Europapokal-Gegner gibt den Spieler in den Pool der Vertragslosen.
     /// </summary>
-    public TransferResult AcceptUnsolicitedOffer(UnsolicitedOffer offer)
+    internal TransferResult AcceptUnsolicitedOffer(UnsolicitedOffer offer)
     {
         var club = _game.Clubs[offer.Manager.ClubIndex];
         var p = offer.Player;
@@ -223,7 +223,7 @@ public sealed partial class TransferMarket
     /// für den Bieter (0x47AC8–0x47ADD). [APPROX] Zwischen Frage und Antwort prüft das Remake Eintrag, Kader und Geld erneut (im
     /// Original ändert sich dazwischen nichts).
     /// </summary>
-    public TransferResult AnswerSeller(GameState game, SellerQuestion question, bool accept, out TransferPurchase? purchase,
+    internal TransferResult AnswerSeller(GameState game, SellerQuestion question, bool accept, out TransferPurchase? purchase,
         out SponsorSubsidyOffer? subsidy)
     {
         purchase = null;

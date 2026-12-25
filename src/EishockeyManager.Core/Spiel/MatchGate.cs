@@ -66,7 +66,7 @@ public sealed partial class MatchModule
     /// Play-Off/Aufstiegsrunde und DEB-Pokal 1, Europapokal nach Termin (<see cref="SpectatorRules.EuropeanCupImportance"/>),
     /// WM und Freundschaftsspiel 0.
     /// </summary>
-    internal int GateImportance(MatchCompetition competition) => competition switch
+    private int GateImportance(MatchCompetition competition) => competition switch
     {
         MatchCompetition.Playoff or MatchCompetition.Relegation or MatchCompetition.DebCup => 1,
         MatchCompetition.EuropeanCup => SpectatorRules.EuropeanCupImportance(EuropeanCup.DateIndex(_game.Day)),

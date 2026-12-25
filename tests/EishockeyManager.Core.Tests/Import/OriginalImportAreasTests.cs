@@ -18,13 +18,13 @@ public sealed class OriginalImportAreasTests
     public void Import_StocksFromOriginal()
     {
         var (save, game) = Import("FILE01.HOK");
-        Assert.Equal([84, 119, 135, 147], game.Stocks.Stocks.Select(s => s.Price));
-        Assert.Equal([10273L, 11283, 13864, 17443], game.Stocks.Stocks.Select(s => s.Base));
-        Assert.Equal([1, 7, 2, 2], game.Stocks.Stocks.Select(s => s.Countdown));
-        Assert.Equal([0, 2, 0, 0], game.Stocks.Stocks.Select(s => s.Direction));
-        Assert.All(game.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
-        Assert.Equal(219 / 3, game.Stocks.Stocks[0].History[0]);
-        Assert.Equal(StockMarket.Defaults.Select(d => d.Name), game.Stocks.Stocks.Select(s => s.Name));
+        Assert.Equal([84, 119, 135, 147], game.Finances.Stocks.Stocks.Select(s => s.Price));
+        Assert.Equal([10273L, 11283, 13864, 17443], game.Finances.Stocks.Stocks.Select(s => s.Base));
+        Assert.Equal([1, 7, 2, 2], game.Finances.Stocks.Stocks.Select(s => s.Countdown));
+        Assert.Equal([0, 2, 0, 0], game.Finances.Stocks.Stocks.Select(s => s.Direction));
+        Assert.All(game.Finances.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
+        Assert.Equal(219 / 3, game.Finances.Stocks.Stocks[0].History[0]);
+        Assert.Equal(StockMarket.Defaults.Select(d => d.Name), game.Finances.Stocks.Stocks.Select(s => s.Name));
         _ = save;
     }
 

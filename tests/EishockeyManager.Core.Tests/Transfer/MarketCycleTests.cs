@@ -131,7 +131,9 @@ public class MarketCycleTests
         setup.Managers.Add(new ManagerSetup { Name = "Drei", Head = 2, ClubIndex = 8 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var (me, two, three) = (game.Managers[0], game.Managers[1], game.Managers[2]);
-        me.Money = two.Money = three.Money = 1_000_000;
+        me.SetMoney(1_000_000);
+        two.SetMoney(1_000_000);
+        three.SetMoney(1_000_000);
 
         Assert.Equal(new TransferAccountBar(1_000_000, 0, 0), game.Transfers.TransferAccount(me));
 
@@ -178,7 +180,7 @@ public class MarketCycleTests
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 Assert.InRange(market.Listings.Count, 0, TransferMarket.MaxListings);
                 if (active && game.Seasons.Phase == SeasonPhase.Running)
                 {
@@ -209,9 +211,9 @@ public class MarketCycleTests
     /// <summary>random(a, b) liefert immer a.</summary>
     private sealed class Lowest : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
-        public override int Next(int maxValue) => 0;
-        public override int Next() => 0;
+        internal override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int maxValue) => 0;
+        internal override int Next() => 0;
     }
 
     /// <summary>random(a, b) liefert der Reihe nach die vorgegebenen Werte und merkt sich die Grenzen.</summary>
@@ -219,13 +221,13 @@ public class MarketCycleTests
     {
         private int _next;
         public List<(int Min, int Max)> Calls { get; } = [];
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             return values[_next++];
         }
-        public override int Next(int maxValue) => Next(0, maxValue);
-        public override int Next() => Next(0, int.MaxValue);
+        internal override int Next(int maxValue) => Next(0, maxValue);
+        internal override int Next() => Next(0, int.MaxValue);
     }
 
     /// <summary>
@@ -319,7 +321,7 @@ public class MarketCycleTests
         var player = game.Clubs[seller.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
         var listing = game.Transfers.TransferMarket.Listings.Single(l => l.Seller == seller);
-        buyer.Money = 50_000_000;
+        buyer.SetMoney(50_000_000);
         return (game, buyer, seller, listing);
     }
 
@@ -379,7 +381,7 @@ public class MarketCycleTests
         var market = game.Transfers.TransferMarket;
         Assert.Equal(TransferResult.Unfair, market.Bid(game, buyer, listing, 1, false, out _, out _, out var q1));
         Assert.Null(q1);
-        buyer.Money = 0;
+        buyer.SetMoney(0);
         Assert.Equal(TransferResult.NotEnoughMoney, market.Bid(game, buyer, listing, listing.Price, false, out _, out _, out var q2));
         Assert.Null(q2);
     }

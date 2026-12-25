@@ -91,10 +91,10 @@ public sealed class LiveClock
     }
 
     /// <summary>[ORIGINAL] Datei 0x37833–0x3783E: Geschwindigkeit und Darstellung aus der Sicherung zurück.</summary>
-    public void EndMatchDay() => Restore();
+    internal void EndMatchDay() => Restore();
 
     /// <summary>[ORIGINAL] Datei 0x38DBB–0x38E19: Lampe umschalten; an → 70 und Darstellung 0, aus → Sicherung.</summary>
-    public void ToggleLamp()
+    internal void ToggleLamp()
     {
         Lamp = !Lamp;
         if (Lamp)
@@ -109,7 +109,7 @@ public sealed class LiveClock
     }
 
     /// <summary>[ORIGINAL] Datei 0x37D29–0x37D34: vor den Spielmodus-Optionen die Sicherung zurückschreiben.</summary>
-    public void BeforeOptions() => Restore();
+    internal void BeforeOptions() => Restore();
 
     /// <summary>[ORIGINAL] Datei 0x37D41–0x37D5B: nach den Optionen neu sichern, Lampe aus.</summary>
     public void AfterOptions()
@@ -137,7 +137,7 @@ public sealed class LiveClock
     /// 0x52567–0x526DB). [APPROX] Im Original fällt der Zug innerhalb der Minutenrechnung; das Remake zeigt die Meldungen der
     /// Minute nach ihrer Rechnung, der Zug kommt also nach den Zügen dieser Minute.
     /// </summary>
-    public bool ReporterWinks() => WinkRandom.Next(0, 1) == 0;
+    internal bool ReporterWinks() => WinkRandom.Next(0, 1) == 0;
 
     /// <summary>[ORIGINAL] Datei 0x3855F–0x38587: nach dem Drittel bis 60 bzw. 70 mit Anzeige und unter 70 auf einen Klick warten.</summary>
     public bool WaitsForClick(int periodEnd, bool display) =>

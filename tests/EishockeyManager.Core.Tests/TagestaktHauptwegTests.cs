@@ -31,7 +31,7 @@ public class TagestaktHauptwegTests
     private static void TopUp(GameState game)
     {
         foreach (var m in game.Managers)
-            m.Money = Math.Max(m.Money, 10_000_000);
+            m.SetMoney(Math.Max(m.Money, 10_000_000));
     }
 
     /// <summary>Plan mit einer Einheit „Special“ (Art 0 kostet), damit jeder Trainingstag im Finanzbuch steht.</summary>
@@ -305,7 +305,7 @@ public class TagestaktHauptwegTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = 100_000_000;
+        me.SetMoney(100_000_000);
         var stadium = game.Finance(me).Stadium;
         var level = stadium.Level(StadiumFeature.Verkehrsanbindung);
         Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Verkehrsanbindung, level + 1));
@@ -314,7 +314,7 @@ public class TagestaktHauptwegTests
         for (var guard = 0; game.Finances.FinanceDay < 100; guard++)
         {
             Assert.True(guard < 200, "Tag 100 nicht erreicht");
-            me.Money = Math.Max(me.Money, 100_000_000);
+            me.SetMoney(Math.Max(me.Money, 100_000_000));
             game.Continue();
             var builds = Enumerable.Range(start + 1, game.Finances.FinanceDay - start).Count(e => DayCounter.Of(e) % 7 == 0);
             Assert.Equal(weeks - builds, stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Verkehrsanbindung));

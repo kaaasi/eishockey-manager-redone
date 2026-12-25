@@ -164,7 +164,7 @@ public class KaderVertragsloseTests
             {
                 if (active)
                 {
-                    manager.Money = Math.Max(manager.Money, 100_000_000);
+                    manager.SetMoney(Math.Max(manager.Money, 100_000_000));
                     game.Transfers.NegotiateRenewal(manager, p, 2, Contracts.DemandAfterYears(game, manager, p, 2) ?? 2 * p.MonthlySalary, false,
                         demandFilled: true);
                 }

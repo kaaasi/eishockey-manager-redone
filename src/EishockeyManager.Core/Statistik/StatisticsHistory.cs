@@ -11,7 +11,7 @@ public sealed class MatchBalance
     public int Losses { get; internal set; }
     public int Draws { get; internal set; }
 
-    public void Add(int goalsFor, int goalsAgainst)
+    internal void Add(int goalsFor, int goalsAgainst)
     {
         GoalsFor += goalsFor;
         GoalsAgainst += goalsAgainst;

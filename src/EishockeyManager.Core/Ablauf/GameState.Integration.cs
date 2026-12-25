@@ -22,7 +22,7 @@ public sealed partial class GameState
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
         if (!CompetitionModule.s_startDrawsAtOriginalPlace)
-            CreateStartStocks();
+            Finances.CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);
@@ -43,7 +43,7 @@ public sealed partial class GameState
         // Managervereine neu schreiben. Das Feld ist Teil des Spielstands, wird aber nicht mehr gelesen (Konzept K3).
         foreach (var club in Clubs)
             if (Seasons.IsClubManaged(club.Index))
-                club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+                club.UpdateReferenceRating();
     }
 
     /// <summary>

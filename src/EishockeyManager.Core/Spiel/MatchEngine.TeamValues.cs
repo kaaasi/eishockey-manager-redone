@@ -32,7 +32,18 @@ public sealed partial class Club
     /// <see cref="NewGame.Create"/>); <c>null</c> nur in Spielständen vor Schema 12, in Aufbauten ohne <see cref="NewGame.Create"/>
     /// und beim Managerverein im Modus „nur Weltkugel“ nach dem HOK-Import.
     /// </summary>
-    public ClubTeamValues? TeamValues { get; internal set; }
+    public ClubTeamValues? TeamValues
+    {
+        get => _teamValues;
+        internal init => _teamValues = value;
+    }
+
+    [StateName(nameof(TeamValues))]
+    private ClubTeamValues? _teamValues;
+
+    internal void SetTeamValues(ClubTeamValues? values) => _teamValues = values;
+
+    private static void SwapTeamValues(Club a, Club b) => (a._teamValues, b._teamValues) = (b._teamValues, a._teamValues);
 }
 
 public static partial class MatchEngine
@@ -64,13 +75,13 @@ public static partial class MatchEngine
     /// [REMAKE] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
     /// weiterhin beim ersten Bedarf (<see cref="EnsureTeamValues"/>).
     /// </summary>
-    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
+    internal static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
 
     /// <summary>Lader 0x2EF1B über eine Vereinsliste (siehe <see cref="LoadTeamValues(GameState)"/>), für den Programmstart vor
     /// dem Aufbau des Spielstands (<see cref="NewGame.Create"/>).</summary>
     /// <param name="attackBytes">Datenbankbyte 1 (Sturm) je Vereinsindex (A105/A836); ohne Eintrag Byte 0 (auch bei Byte 1 = 0, das
     /// in kb\23.vga bei keinem Verein vorkommt – nur in Testdatenbanken ohne Byte 1).</param>
-    public static void LoadTeamValues(IEnumerable<Club> clubs, RandomSource random, IReadOnlyDictionary<int, int>? attackBytes = null)
+    internal static void LoadTeamValues(IEnumerable<Club> clubs, RandomSource random, IReadOnlyDictionary<int, int>? attackBytes = null)
     {
         foreach (var club in clubs.OrderBy(c => c.Index))
         {
@@ -91,7 +102,7 @@ public static partial class MatchEngine
             var af = Form();
             if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
                 dc = dt = ac = at = 0;
-            club.TeamValues = new ClubTeamValues(dc, ac, dt, at, df, af, dayForm);
+            club.SetTeamValues(new ClubTeamValues(dc, ac, dt, at, df, af, dayForm));
         }
     }
 
@@ -129,7 +140,7 @@ public static partial class MatchEngine
     /// gelten für Datenbankwert + Abweichung. Nationalteams spielen als <c>RatedNation</c> mit eigenen Werten; ihre Form wird nur
     /// gezogen und gesetzt.
     /// </summary>
-    public static void DriftTeamValues(GameState game, TeamValueDrift drift) =>
+    internal static void DriftTeamValues(GameState game, TeamValueDrift drift) =>
         DriftTeamValues(game, drift, DriftOrder(game), c => c.League);
 
     /// <summary>
@@ -161,7 +172,7 @@ public static partial class MatchEngine
             var df = OriginalMatch.LRnd(random, 45, 55);
             var af = OriginalMatch.LRnd(random, 45, 55);
             club.SetStoredLineEnergy(0, OriginalMatch.LRnd(random, 45, 55)); // Feld 0x1E (siehe oben, Squad.Strength.cs)
-            club.TeamValues = v with { DefenseForm = df, AttackForm = af };
+            club.SetTeamValues(v with { DefenseForm = df, AttackForm = af });
         }
     }
 
@@ -227,7 +238,7 @@ public static partial class MatchEngine
     /// (FILE18 → FILE48: Teamwerte unverändert, gleicher Tag 218). Der Verein spielt in diesem Modus nicht; Anzeigen nutzen
     /// <see cref="TeamValuesOf"/>.
     /// </summary>
-    public static void EnsureTeamValues(GameState game)
+    internal static void EnsureTeamValues(GameState game)
     {
         if (!game.Clubs.Any(c => c.TeamValues is null && !(game.National.WorldOnly && game.Seasons.IsClubManaged(c.Index))))
             return;
@@ -260,12 +271,12 @@ public static partial class MatchEngine
     /// r = random(0, 2 · |d|), 0x17 + r bei d &gt; 0, sonst − r; begrenzt auf 47 … 53 (0x120:0x52). WM-Gruppe: nach allen Spielen
     /// des Termins (A109, <c>WorldCup.PlayDay</c>).
     /// </summary>
-    public static void UpdateDayForm(Club club, int goalDifference, RandomSource random)
+    internal static void UpdateDayForm(Club club, int goalDifference, RandomSource random)
     {
         if (club.TeamValues is not { } values)
             return;
         var r = OriginalMatch.Rnd(random, 0, 2 * Math.Abs(goalDifference));
         var form = goalDifference > 0 ? values.DayForm + r : values.DayForm - r;
-        club.TeamValues = values with { DayForm = Math.Clamp(form, DayFormMin, DayFormMax) };
+        club.SetTeamValues(values with { DayForm = Math.Clamp(form, DayFormMin, DayFormMax) });
     }
 }

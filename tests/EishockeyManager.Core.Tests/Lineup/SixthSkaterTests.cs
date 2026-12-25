@@ -25,12 +25,12 @@ public class SixthSkaterTests
     private static Club NewClubWithoutGoalie()
     {
         var club = new Club { Index = 3, Name = "Test", Strength = 70 };
-        for (var i = 0; i < 2; i++) club.Players.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
-        for (var i = 0; i < 8; i++) club.Players.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
-        for (var i = 0; i < 12; i++) club.Players.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
+        for (var i = 0; i < 2; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
+        for (var i = 0; i < 8; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
+        for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         return club;
     }
@@ -181,7 +181,7 @@ public class SixthSkaterTests
     {
         var game = TestGames.Create();
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         int? line = 0;
         for (var guard = 0; club.Lineup.SixthSkater is null; guard++)
@@ -214,7 +214,7 @@ public class SixthSkaterTests
         var database = ClubDatabase.Parse(raw);
         var game = OriginalExportTests.NewGameForExport(database);
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         int? line = 0;
         var sixth = club.Players.First(p => p.Role == PlayerRole.Defender && p.Available && !club.Lineup.Contains(p) && club.IsDressed(p));

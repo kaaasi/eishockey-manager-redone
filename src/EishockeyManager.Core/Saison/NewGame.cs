@@ -64,7 +64,7 @@ public static class NewGame
                     _ => null,
                 },
             };
-            club.Players.AddRange(c.Players.Select(SquadSetup.FromDatabase)); // A394: Datenbankplatz merken
+            club.WritablePlayers.AddRange(c.Players.Select(SquadSetup.FromDatabase)); // A394: Datenbankplatz merken
             return club;
         }).ToList();
         // A106: [ORIGINAL] Lader 0x2EF1B beim Programmstart vor der Spielvorbereitung (Datei 0x439BB).
@@ -74,7 +74,7 @@ public static class NewGame
         var places = startMix.Places.ToArray(); // R-K5: Ligamischung vor der Spielvorbereitung (Datei 0x43A17)
         var managers = AssignClubs(clubs, setup, random, places);
         foreach (var manager in managers)
-            manager.OneSeasonFlag = OneSeasonSingleManager(setup); // [ORIGINAL] A847: Datei 0x29D23
+            manager.SetOneSeasonFlag(OneSeasonSingleManager(setup)); // [ORIGINAL] A847: Datei 0x29D23
         var game = new GameState
         {
             Setup = setup,
@@ -135,7 +135,7 @@ public static class NewGame
         observer?.Invoke(StartStep.Rest, game);
         // Der Plan richtet sich nach der Satzfolge (A113, Schedule.ForSlots); das Original mischt hier nicht.
         foreach (var league in Enum.GetValues<League>())
-            game.Cups.Schedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
+            game.Cups.WritableSchedules[league] = Schedule.ForSlots(StartSlots(clubs, places, league), rounds: 4);
 
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.National.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)
@@ -166,7 +166,7 @@ public static class NewGame
             observer?.Invoke(StartStep.Listing, game);
         });
         observer?.Invoke(StartStep.Stocks, game);
-        game.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
+        game.Finances.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
         observer?.Invoke(StartStep.Turn, game);
         game.BeginFirstTurn(); // Faktor des ersten Managerzugs (0x44E3F)
         observer?.Invoke(StartStep.Done, game);
@@ -213,7 +213,7 @@ public static class NewGame
     /// </summary>
     /// <param name="places">Satzfolge Platz → Verein (48 Einträge, <see cref="StartOrder"/>). Ohne Angabe gilt die Indexfolge.</param>
     /// <exception cref="ArgumentException">Fester Verein außerhalb 0–47 oder von zwei Managern gewählt.</exception>
-    public static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, RandomSource random, int[]? places = null)
+    internal static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, RandomSource random, int[]? places = null)
     {
         places ??= Enumerable.Range(0, SelectableClubs).ToArray();
         var reserved = new HashSet<int>();
@@ -290,7 +290,7 @@ public static class NewGame
         if (partner == club)
             return partner;
         var other = clubs[partner];
-        (own.League, other.League) = (other.League, own.League);
+        Club.SwapLeagues(own, other);
         (places[ownPlace], places[partnerPlace]) = (partner, club);
         return partner;
     }
@@ -357,7 +357,7 @@ public static class NewGame
     /// Zufälliger Verein der Start-Liga aus dem gewählten Drittel (nach Stärke sortiert), ohne die vergebenen Vereine.
     /// Ist das Drittel voll vergeben, wird aus der ganzen Liga gewählt.
     /// </summary>
-    public static int PickRandomClub(IReadOnlyList<Club> clubs, League league, StartStrength strength,
+    internal static int PickRandomClub(IReadOnlyList<Club> clubs, League league, StartStrength strength,
         IReadOnlySet<int> taken, RandomSource random)
     {
         var sorted = clubs.Where(c => c.League == league).OrderByDescending(c => c.Strength).ToList();
@@ -379,7 +379,7 @@ public sealed partial class Club
     internal static void SwapStartSlot(Club a, Club b)
     {
         (StrengthField(a), StrengthField(b)) = (b.Strength, a.Strength);
-        (a.TeamValues, b.TeamValues) = (b.TeamValues, a.TeamValues);
+        SwapTeamValues(a, b);
         SwapLineEnergy(a, b);
     }
 }

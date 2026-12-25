@@ -164,7 +164,7 @@ public static class TransferPoolRules
     /// Form +0x17 = random(45, 55); +0x15 = b + 10 − random(0, 20); +0x19 = 0. Kondition = +0x15, Technik = +0x16
     /// (Kaderplatz +0x10/+0x11, kopiert in 0x42EC9–0x42EEB).
     /// </summary>
-    public static void RollStartValues(Player p, RandomSource random)
+    internal static void RollStartValues(Player p, RandomSource random)
     {
         p.Age = TransferRules.Random16(random, 18, 33);
         var b = TransferRules.Random16(random, 30, 89);
@@ -183,7 +183,7 @@ public static class TransferPoolRules
     /// Verteidiger 25 + random(0, 16), Stürmer 75 + random(0, 16); die Art folgt dem Index (<see cref="RoleOf"/>). Beleg
     /// <c>k11_rollenwert.py</c>. Gespeichert in <see cref="Player.RoleValue"/>.
     /// </summary>
-    public static int RollRoleValue(TransferPoolLayout layout, int index, RandomSource random) => layout.RoleOf(index) switch
+    internal static int RollRoleValue(TransferPoolLayout layout, int index, RandomSource random) => layout.RoleOf(index) switch
     {
         PlayerRole.Goalkeeper => 0,
         PlayerRole.Defender => DefenderRoleBase + TransferRules.Random16(random, 0, RoleValueSpread),
@@ -202,7 +202,7 @@ public static class TransferPoolRules
     /// (<see cref="MatchEngine.TeamValuesOf"/>, Speichermodell A842); ohne <paramref name="game"/> die Tabelle (A707,
     /// `docs/analyse/abgleich-dosbox-22b.md` Abschnitt A707, Nachbildung `a707_grundstaerken.py`).
     /// </summary>
-    public static void RollMarketStrengths(Player p, Club club, RandomSource random, GameState? game = null)
+    internal static void RollMarketStrengths(Player p, Club club, RandomSource random, GameState? game = null)
     {
         var national = club.Index is >= NationalTeams.First and <= NationalTeams.Last;
         var t = national ? 1 : 0;
@@ -233,7 +233,7 @@ public static class TransferPoolRules
     /// Der Markt-Platz ist ein neu angelegter Kaderplatz (<see cref="Player.ApplyNewSlot"/>):
     /// Strafen, Pokalzähler, Verletzung und +0x18 = 0, Liga-Tore/-Spiele aus dem Pool (A545).
     /// </summary>
-    public static void RollSlotFields(Player p, RandomSource random)
+    internal static void RollSlotFields(Player p, RandomSource random)
     {
         // [ORIGINAL] Belastung random(80, 120) (Datei 0x42E4C–0x42E5E; A184), dann 0x42E6B → 0x4907A (Tendenz);
         // A066: Kaderplatz +0x12 = Pool +0x17 (Datei 0x42EFF–0x42F06) – alles in 0x42CB1 (Squad.SlotValues.cs).
@@ -246,7 +246,7 @@ public static class TransferPoolRules
     /// (<see cref="RollSlotFields"/>, Datei 0x42EFF–0x42F06). Eine abweichende Poolform nach einer Verletzung
     /// (<see cref="Player.PoolForm"/>) wird dabei überschrieben.
     /// </summary>
-    public static void RollPoolForm(Player p, RandomSource random)
+    internal static void RollPoolForm(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
         p.Form = TransferRules.Random16(random, 45, 55);
@@ -257,7 +257,7 @@ public static class TransferPoolRules
     /// Index eines Poolspielers für den Listenwechsel. [ORIGINAL] Datei 0x495D8–0x9628: random(1, 179), mit random(0, 5) = 0
     /// stattdessen random(180, 199) (Nationalspieler); bei anderer Poolgröße die Bereiche von <paramref name="layout"/>.
     /// </summary>
-    public static int DrawIndex(TransferPoolLayout layout, RandomSource random)
+    internal static int DrawIndex(TransferPoolLayout layout, RandomSource random)
     {
         var index = TransferRules.Random16(random, 1, layout.LeagueLast);
         if (TransferRules.Random16(random, 0, 5) == 0)
@@ -266,7 +266,7 @@ public static class TransferPoolRules
     }
 
     /// <summary>Index im Pool des Originals (<see cref="TransferPoolLayout.Original"/>).</summary>
-    public static int DrawIndex(RandomSource random) => DrawIndex(TransferPoolLayout.Original, random);
+    internal static int DrawIndex(RandomSource random) => DrawIndex(TransferPoolLayout.Original, random);
 
     /// <summary>
     /// Ersatzverein für die Grundstärken, wenn der Poolverein ein Team mit Manager ist. [ORIGINAL] Datei 0x496BA–0x496EB:
@@ -275,7 +275,7 @@ public static class TransferPoolRules
     /// der Liga (<see cref="SeasonModule.LeagueSlots"/>).
     /// </summary>
     /// <param name="slots">Vereine der Liga in Satzfolge.</param>
-    public static int StandIn(int club, League league, IReadOnlyList<int> slots, Func<int, bool> managed, RandomSource random)
+    internal static int StandIn(int club, League league, IReadOnlyList<int> slots, Func<int, bool> managed, RandomSource random)
     {
         var first = 12 * (int)league;
         for (var attempt = 0; attempt < 10_000; attempt++)

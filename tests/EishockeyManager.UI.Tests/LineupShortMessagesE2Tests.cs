@@ -19,7 +19,7 @@ public class LineupShortMessagesE2Tests
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);
         var club = d.Host.View.Game.Clubs[d.Host.View.Game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return (d, screen, club);
     }
 
@@ -115,7 +115,7 @@ public class LineupShortMessagesE2Tests
         var slot = LineupSlot.Forward(0, 0);
         club.AssignToLineup(slot, p);
         p.SuspendedGames = 2;
-        club.AutoLineupEnabled = true;
+        club.SetAutoLineupEnabled(true);
         ClickSlot(d, slot);
         Assert.False(club.AutoLineupEnabled);
         Assert.Equal(["Auto-Aufstellung", "ist deaktiviert !"], screen.MessageLines);

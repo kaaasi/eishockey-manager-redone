@@ -22,7 +22,7 @@ public class NummerierungMigrationTests
         var game = Create();
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.Players[0].Number = 77;
         var before = SaveGame.Save(game);
 

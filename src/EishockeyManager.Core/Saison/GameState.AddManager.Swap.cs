@@ -127,7 +127,7 @@ public sealed partial class SeasonModule
     /// <para>Gleichstand v = r: wirkungslos wie im Original.</para>
     /// </summary>
     /// <param name="pending">Noch nicht angelegte Zeilen desselben „Los jetzt!“ (ihr gewählter Verein tauscht mit).</param>
-    internal void SwapClubPlaces(int v, int r, IEnumerable<ManagerSetup>? pending = null)
+    private void SwapClubPlaces(int v, int r, IEnumerable<ManagerSetup>? pending = null)
     {
         if (v == r)
             return;
@@ -140,7 +140,7 @@ public sealed partial class SeasonModule
         foreach (var slot in _game.Transfers.TransferMarket.Pool)
             slot.Club = slot.Club == v ? r : slot.Club == r ? v : slot.Club;
         foreach (var manager in _game.Managers)
-            manager.ClubIndex = manager.ClubIndex == v ? r : manager.ClubIndex == r ? v : manager.ClubIndex;
+            manager.SetClubIndex(manager.ClubIndex == v ? r : manager.ClubIndex == r ? v : manager.ClubIndex);
         foreach (var setup in _game.Setup.Managers.Concat(pending ?? []))
             setup.ClubIndex = setup.ClubIndex == v ? r : setup.ClubIndex == r ? v : setup.ClubIndex;
     }
@@ -160,13 +160,13 @@ public sealed partial class Club
     {
         (IndexField(a), IndexField(b)) = (b.Index, a.Index);
         (StrengthField(a), StrengthField(b)) = (b.Strength, a.Strength);
-        (a.League, b.League) = (b.League, a.League);
-        (a.TeamValues, b.TeamValues) = (b.TeamValues, a.TeamValues);
+        SwapLeagues(a, b);
+        SwapTeamValues(a, b);
         SwapLineEnergy(a, b);
-        (a._tableRank, b._tableRank) = (b._tableRank, a._tableRank);
-        (a.LeaguePenaltyMinutes, b.LeaguePenaltyMinutes) = (b.LeaguePenaltyMinutes, a.LeaguePenaltyMinutes);
+        SwapTableRanks(a, b);
+        SwapLeaguePenaltyMinutes(a, b);
         SwapContents(a._rankSlots, b._rankSlots);
-        SwapContents(a.SeriesCurrent, b.SeriesCurrent);
+        SwapContents(a.WritableSeriesCurrent, b.WritableSeriesCurrent);
     }
 
     private static void SwapContents(int[] x, int[] y)

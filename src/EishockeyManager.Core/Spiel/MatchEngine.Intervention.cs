@@ -41,7 +41,7 @@ public static class MatchIntervention
     public const int LineCount = 4;
 
     /// <summary>Einsatz setzen (0 … 100). Liefert false ohne Manager oder bei einem Wert außerhalb.</summary>
-    public static bool SetEffort(LiveTeam team, int effort)
+    internal static bool SetEffort(LiveTeam team, int effort)
     {
         if (!team.Managed || effort is < 0 or > MaxEffort)
             return false;
@@ -50,7 +50,7 @@ public static class MatchIntervention
     }
 
     /// <summary>Angriffsstufe setzen (0 … 7). Liefert false ohne Manager oder bei einem Wert außerhalb.</summary>
-    public static bool SetAttack(LiveTeam team, int attack)
+    internal static bool SetAttack(LiveTeam team, int attack)
     {
         if (!team.Managed || attack is < 0 or > MaxAttack)
             return false;
@@ -62,7 +62,7 @@ public static class MatchIntervention
     /// Reihe <paramref name="line"/> (0 … 3) des Teils <paramref name="part"/> (0 Abwehr, 1 Sturm) aufs Eis. Liefert false
     /// ohne Manager, bei ungültigen Werten und für die vierte Reihe ohne eingesetzten Spieler (Datei 0x38F80–0x38F99).
     /// </summary>
-    public static bool SetLine(LiveTeam team, int part, int line)
+    internal static bool SetLine(LiveTeam team, int part, int line)
     {
         if (!team.Managed || part is < 0 or > 1 || line is < 0 or >= LineCount)
             return false;
@@ -82,7 +82,7 @@ public static class MatchIntervention
     /// Nach Aufstellung/Taktik im Spiel (Datei 0x5438D–0x54419): Feldspieler des Managervereins neu zählen (0x38A36). Die
     /// geänderte Aufstellung selbst übernimmt der Aufrufer in <see cref="LiveTeam.Squad"/>.
     /// </summary>
-    public static void AfterLineup(LiveTeam team)
+    internal static void AfterLineup(LiveTeam team)
     {
         if (team.Managed)
             MatchEngine.RecountSkaters(team);
@@ -116,7 +116,7 @@ public static class MatchIntervention
 public static class LiveLineup
 {
     /// <summary>Aufstellung des Vereins in den Spielkader <paramref name="team"/> übernehmen und neu zählen.</summary>
-    public static void Apply(LiveTeam team, Club club)
+    internal static void Apply(LiveTeam team, Club club)
     {
         if (!team.Managed || team.Squad is not { } squad)
             return;

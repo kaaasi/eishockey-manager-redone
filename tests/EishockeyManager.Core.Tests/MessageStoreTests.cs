@@ -130,7 +130,7 @@ public class MessageStoreTests
     {
         var game = TwoManagers();
         var a = game.Managers[0];
-        var inbox = game.Finance(a).Inbox;
+        var inbox = game.Finance(a).WritableInbox;
         Message Make(int day, string text) => new() { Kind = MessageKind.Info, Day = day, Lines = [text] };
         var (late, early1, early2) = (Make(50, "spät"), Make(10, "früh 1"), Make(10, "früh 2"));
         inbox.AddRange([late, early1, early2]);
@@ -171,7 +171,7 @@ public class MessageStoreTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, active);
                 game.Continue();
                 MessageLog.For(game).Collect(game);

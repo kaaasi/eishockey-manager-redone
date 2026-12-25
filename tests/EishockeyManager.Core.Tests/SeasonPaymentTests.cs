@@ -42,7 +42,7 @@ public class SeasonPaymentTests
             for (var i = 0; i < game.Managers.Count; i++)
             {
                 var manager = game.Managers[i];
-                manager.Money = 10_000_000; // Keine Entlassung durch die absichtlich kleinen Teststadien.
+                manager.SetMoney(10_000_000); // Keine Entlassung durch die absichtlich kleinen Teststadien.
                 var stadium = game.Finance(manager).Stadium;
                 stadium.Seats = 11 + 6 * i;
                 stadium.Standing = 0;

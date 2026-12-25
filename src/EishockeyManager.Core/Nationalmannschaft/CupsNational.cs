@@ -78,7 +78,7 @@ public sealed partial class NationalCoach
     public const int MaxFriendlies = 8;
 
     /// <summary>[ORIGINAL] DGROUP 0x4EDE: Torhüter, Verteidiger, Stürmer bei „auto“.</summary>
-    public static readonly int[] AutoSquad = [3, 10, 16];
+    internal static readonly int[] AutoSquad = [3, 10, 16];
 
     /// <summary>
     /// [ORIGINAL] Belastung (Kaderplatz +0x13 = 0x5DD6 − 0x5DC3) der Kaderspieler zu Beginn der Freundschaftsspiele: Datei
@@ -166,7 +166,7 @@ public sealed partial class NationalCoach
     /// </summary>
     /// <param name="roll">random(0, 50), im Original vor dem Spiel gezogen.</param>
     /// <param name="random">Quelle für random(1, x) nach dem Spiel.</param>
-    public static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, RandomSource random)
+    internal static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, RandomSource random)
     {
         var x = (int)((costDm * 3 / 2000 + roll) / 50);
         var b = ownGoals - opponentGoals;
@@ -197,7 +197,7 @@ public sealed partial class NationalCoach
     /// Freundschaftsspiel mit x &gt; 2 FILE18 → FILE19 alle Kaderplätze +1/+2/+2; ZERWESZ und SCHINKO bleiben bei
     /// +0x10 = 99.
     /// </summary>
-    public static void ApplyBonus(Player player, int x, int bonus)
+    internal static void ApplyBonus(Player player, int x, int bonus)
     {
         if (bonus <= 0)
             return;
@@ -319,17 +319,45 @@ public sealed partial class NationalModule
     /// (<see cref="AppointNationalCoach"/>), beim Laden nie.
     /// </para>
     /// </remarks>
-    public void ReappointNationalCoachAfterLoad()
+    internal void ReappointNationalCoachAfterLoad()
     {
         if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(_game.CurrentDay))
             return;
-        _game.ImportWorldCupOptionBackup(null); // 0x5541F sichert ohne Bedingung neu
+        ImportWorldCupOptionBackup(null); // 0x5541F sichert ohne Bedingung neu
         _game.ShowWorldCupForNationalCoach();
         if (coach.Nation < _game.Clubs.Count)
             _game.SetWatchMode(_game.Clubs[coach.Nation], evict: true, GameState.WatchLive);
     }
 
-    internal bool _worldCupOptionSaved;
+    /// <summary>
+    /// Byte DGROUP 0x22C (Sicherung des Schalters „WM-Spiele“) über das Amt hinaus. [ORIGINAL] Datei 0x5541F schreibt 0x229 nach 0x22C,
+    /// Datei 0x55757 liest es zurück; gelöscht wird es nie, es steht also nach der WM weiter im Spielstand (FILE18–FILE21, FILE47,
+    /// FILE48: 1). Die offene Sicherung ist <see cref="WorldCupOptionBackup"/>; hier steht nur das Byte. Spielstart: 0.
+    /// </summary>
+    internal bool WorldCupOptionSaved => _worldCupOptionSaved;
+
+    private bool _worldCupOptionSaved;
+
+    /// <summary>Offene Sicherung des Schalters „WM-Spiele“ (DGROUP 0x22C) oder null.</summary>
+    public bool? WorldCupOptionBackup => _worldCupOptionBackup;
+
+    /// <summary>Sichert den Schalter, falls keine Sicherung offen ist (<see cref="GameState.ShowWorldCupForNationalCoach"/>).</summary>
+    internal void SaveWorldCupOption(bool shown)
+    {
+        _worldCupOptionBackup ??= shown;
+        _worldCupOptionSaved = _worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen
+    }
+
+    /// <summary>Beendet die Sicherung und liefert den gesicherten Schalter oder null (<see cref="GameState.RestoreWorldCupOption"/>).</summary>
+    internal bool? TakeWorldCupOptionBackup()
+    {
+        var saved = _worldCupOptionBackup;
+        _worldCupOptionBackup = null;
+        return saved;
+    }
+
+    /// <summary>Sicherung aus dem HOK übernehmen (A834, <c>OriginalImport.ManagerAreas.cs</c>); null = keine offen.</summary>
+    internal void ImportWorldCupOptionBackup(bool? backup) => _worldCupOptionBackup = backup;
 
     /// <summary>
     /// Sicherung des Schalters „WM-Spiele“ (Option 12, DGROUP 0x229) während der WM mit Bundestrainer: DGROUP 0x22C (Spur
@@ -345,5 +373,5 @@ public sealed partial class NationalModule
     /// [APPROX] Das Remake sichert erst bei der Ernennung (<see cref="AppointNationalCoach"/>): Ohne Ernennung gibt es in der
     /// Schleife kein Menü, in dem der Schalter sich ändern könnte – Sicherung und Rückstellung sind dann wirkungslos.
     /// </remarks>
-    internal bool? _worldCupOptionBackup;
+    private bool? _worldCupOptionBackup;
 }

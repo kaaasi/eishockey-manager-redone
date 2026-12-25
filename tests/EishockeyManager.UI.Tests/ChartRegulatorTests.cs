@@ -18,15 +18,15 @@ public class ChartRegulatorTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         int[] top = [100, 110, 120, 150];
-        game.Stocks = new StockMarket
+        game.Finances.SetStocks(new StockMarket
         {
             Stocks = StockMarket.Defaults.Select((def, i) =>
             {
                 var stock = new Stock { Name = def.Name, Base = def.Base, Price = top[i] };
-                stock.History.AddRange(Enumerable.Repeat(top[i], Stock.HistoryLength));
+                stock.WritableHistory.AddRange(Enumerable.Repeat(top[i], Stock.HistoryLength));
                 return stock;
             }).ToList(),
-        };
+        });
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);

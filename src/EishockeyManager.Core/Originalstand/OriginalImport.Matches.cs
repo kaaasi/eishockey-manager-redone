@@ -18,7 +18,7 @@ public sealed partial class MatchModule
             var r = records.AsSpan(slot * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
             var club = _game.Clubs[clubOf[slot]];
             var value = MatchEngine.ComputerTeamValue(club);
-            club.TeamValues = new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]);
+            club.SetTeamValues(new ClubTeamValues(r[0x18] - value, r[0x19] - value, r[0x1A] - value, r[0x1B] - value, r[0x1C], r[0x1D], r[0x17]));
             // [ORIGINAL] Energie der Reihen 0x1E–0x25 (am Vereinsplatz, Squad.Strength.cs).
             for (var i = 0; i < Club.LineEnergyFields; i++)
                 club.SetStoredLineEnergy(i, r[0x1E + i]);

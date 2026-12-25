@@ -49,14 +49,14 @@ public sealed class TrainingPlan
     public const int Kinds = 9;
 
     /// <summary>Spieltage des Originals (rot in kb\5): Mittwoch und Sonntag.</summary>
-    public static readonly int[] MatchDays = [2, 6];
+    internal static readonly int[] MatchDays = [2, 6];
 
     private readonly TrainingKind[] _units = new TrainingKind[Days * UnitsPerDay];
 
     public TrainingKind this[int day, int unit]
     {
         get => _units[day * UnitsPerDay + unit];
-        set => _units[day * UnitsPerDay + unit] = value;
+        internal set => _units[day * UnitsPerDay + unit] = value;
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public sealed class TrainingPlan
     /// </summary>
     public bool IsEmpty => _units.All(u => u == 0);
 
-    public void Fill(TrainingKind kind) => Array.Fill(_units, kind);
+    internal void Fill(TrainingKind kind) => Array.Fill(_units, kind);
 
     /// <summary>Wie oft eine Art im Plan steht.</summary>
     public int Count(TrainingKind kind) => _units.Count(u => u == kind);
@@ -99,7 +99,7 @@ public sealed class TrainingPlan
     /// Vorbereitung beim Zug eines Managers. [ORIGINAL] Funktion 46E:0653: bei Level 5 (Wert 5 − Level = 0) ist
     /// immer alles frei; sonst wird ein leerer Plan mit dem Standardplan gefüllt.
     /// </summary>
-    public void Prepare(int level)
+    internal void Prepare(int level)
     {
         if (TrainingRules.LevelValue(level) == 0)
         {
@@ -246,7 +246,7 @@ public static class TrainingRules
     /// Nach dem Spiel eines Managervereins: Belastung aller Kaderplätze auf 50 … 150. [ORIGINAL] Spielabrechnung 0x544C0,
     /// Schleife über die Kaderplätze ab Datei 0x548A8, Grenzen Datei 0x549A2–0x549BB (auch für nicht Eingesetzte).
     /// </summary>
-    public static void ClampStrain(IEnumerable<Player> players)
+    internal static void ClampStrain(IEnumerable<Player> players)
     {
         foreach (var p in players)
             p.Strain = Math.Clamp(p.Strain, MinStrain, MaxStrain);
@@ -255,7 +255,7 @@ public static class TrainingRules
     /// <summary>
     /// Ein Trainingstag für einen Spieler. Liefert die Änderungen (für Tests und Anzeige).
     /// </summary>
-    public static TrainingOutcome Apply(Player p, TrainingPlan plan, int level, RandomSource random)
+    internal static TrainingOutcome Apply(Player p, TrainingPlan plan, int level, RandomSource random)
     {
         var group = Group(p.Role);
         var fatigue = Fatigue(p);
@@ -356,7 +356,7 @@ public static class TrainingRules
     /// begrenzt, Ergebnis ±1 mit Wahrscheinlichkeit Abweichung/101 (unter 3 nie). Mit: Abweichung auf ±100 begrenzt,
     /// Ergebnis Abweichung/5 (unter 3 → 0).
     /// </summary>
-    public static int Round(int value, bool energy, RandomSource random)
+    internal static int Round(int value, bool energy, RandomSource random)
     {
         var sign = 1;
         if (!energy)
@@ -432,7 +432,7 @@ public sealed partial class SquadModule
     public static bool IsTrainingDay(int day) => GameState.IsDailyRunDay(day);
 
     /// <summary>Plan eines Managers vorbereiten (Preisstufe bei Spielbeginn, Standardplan bzw. Level 5).</summary>
-    public TrainingPlan PrepareTraining(Manager manager)
+    internal TrainingPlan PrepareTraining(Manager manager)
     {
         var plan = manager.Training;
         if (!plan.PriceTierSet)

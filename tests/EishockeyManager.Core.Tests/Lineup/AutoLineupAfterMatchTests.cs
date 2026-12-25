@@ -64,7 +64,7 @@ public class AutoLineupAfterMatchTests
         var (game, own, other) = ManagerMatch();
         var scorer = own.Lineup.Players.First(p => p.Role != Formats.PlayerRole.Goalkeeper);
         var report = new MatchReport { HomeGoals = 1 };
-        report.Events.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
+        report.WritableEvents.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
 
         MatchEngine.CreditPlayers(game, own, other, MatchCompetition.DebCup, report, OriginalRandom.FromSeed(1));
 
@@ -88,7 +88,7 @@ public class AutoLineupAfterMatchTests
         var (game, own, other) = ManagerMatch();
         var scorer = own.Lineup.Players.First(p => p.Role != Formats.PlayerRole.Goalkeeper);
         var report = new MatchReport { HomeGoals = 1 };
-        report.Events.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
+        report.WritableEvents.Add(new MatchEvent(10, 0, MatchEventKind.Goal, Player: scorer));
 
         MatchEngine.CreditPlayers(game, own, other, MatchCompetition.EuropeanCup, report, OriginalRandom.FromSeed(1));
 
@@ -117,7 +117,7 @@ public class AutoLineupAfterMatchTests
         p.CountGame(CompetitionSlot.League);
         p.CountGame(CompetitionSlot.Cup);
         p.CountGoal(CompetitionSlot.Cup);
-        other.Players.Remove(p);
+        other.WritablePlayers.Remove(p);
 
         PlayerFactory.Join(own, p, 2, loan: false);
 
@@ -167,7 +167,7 @@ public class AutoLineupAfterMatchTests
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (active && guard % 7 == 3)
                     game.Clubs[manager.ClubIndex].AutoLineup();

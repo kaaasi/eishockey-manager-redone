@@ -103,7 +103,7 @@ public sealed class YouthTeam
     /// <summary>Gesamtposition 0 (1. Platz 1. Liga) … 35 (12. Platz 3. Liga).</summary>
     public int Position => (League - 1) * TeamsPerLeague + Rank - 1;
 
-    public void MoveTo(int position)
+    internal void MoveTo(int position)
     {
         position = Math.Clamp(position, 0, Leagues * TeamsPerLeague - 1);
         League = position / TeamsPerLeague + 1;
@@ -114,7 +114,11 @@ public sealed class YouthTeam
 public sealed partial class ManagerFinance
 {
     /// <summary>Jugendmannschaften (Schüler, Jugend, Junioren); <see cref="GameState.Finance"/> setzt die Startliga.</summary>
-    public YouthTeam[] Youth { get; init; } = YouthTeam.StartTeams(League.Oberliga);
+    public IReadOnlyList<YouthTeam> Youth => WritableYouth;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Youth"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Youth))]
+    internal YouthTeam[] WritableYouth { get; init; } = YouthTeam.StartTeams(League.Oberliga);
 
     /// <summary>Gesamte Jugendförderung pro Monat.</summary>
     public long YouthFunding => Youth.Sum(t => t.Funding);
@@ -126,7 +130,7 @@ public sealed partial class FinanceModule
     /// Setzt die Förderung einer Jugendmannschaft: begrenzt auf 0 bis <see cref="YouthTeam.MaxFunding"/> und auf den
     /// Schritt der Mannschaft abgerundet (wie der Klick in den Balken, Datei 0x3A798).
     /// </summary>
-    public void SetYouthFunding(Manager manager, YouthTeamKind kind, long amount)
+    internal void SetYouthFunding(Manager manager, YouthTeamKind kind, long amount)
     {
         var step = YouthTeam.FundingStep(kind);
         _game.Finance(manager).Youth[(int)kind].Funding = Math.Clamp(amount, 0, YouthTeam.MaxFunding(kind)) / step * step;
@@ -136,7 +140,7 @@ public sealed partial class FinanceModule
     /// Pfeilklick neben dem Balken: einen Schritt mehr bis zum Deckel bzw. weniger bis 0.
     /// [ORIGINAL] Datei 0x3A713 (x &gt; 190, unter dem Deckel: + Schritt) und 0x3A755 (x &lt; 121, nicht 0: − Schritt).
     /// </summary>
-    public void StepYouthFunding(Manager manager, YouthTeamKind kind, bool up)
+    internal void StepYouthFunding(Manager manager, YouthTeamKind kind, bool up)
     {
         var team = _game.Finance(manager).Youth[(int)kind];
         var step = YouthTeam.FundingStep(kind);
@@ -195,7 +199,7 @@ public sealed partial class FinanceModule
     /// 0x7A1 = 1), F ist damit dieselbe Zahl.
     /// </summary>
     /// <param name="nextMatchDay">DGROUP 0x7A9: Nummer des anstehenden Bundesliga-Spieltags (1 am ersten).</param>
-    public void YouthMatchDay(Manager manager, int nextMatchDay)
+    private void YouthMatchDay(Manager manager, int nextMatchDay)
     {
         var random = _game.OriginalRandom;
         int R(int lo, int hi) => TransferRules.Random16(random, lo, hi);
@@ -251,10 +255,10 @@ public sealed partial class FinanceModule
     /// t &gt; 0: Stärke[t] = (2 · Stärke[t] + Stärke[t − 1]) / 3      (das jüngere Team rückt nach)
     /// </code>
     /// </summary>
-    public void YouthSeasonChange(Manager manager)
+    internal void YouthSeasonChange(Manager manager)
     {
         var youth = _game.Finance(manager).Youth;
-        for (var t = youth.Length - 1; t >= 0; t--)
+        for (var t = youth.Count - 1; t >= 0; t--)
         {
             var team = youth[t];
             var p = team.Rank - 1;

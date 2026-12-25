@@ -29,7 +29,7 @@ internal static class TransferVertrag
             Name = "SCHMEISSER", Role = PlayerRole.Goalkeeper, Age = 19, Condition = 33, Technique = 30, Form = 41,
             ContractYears = 2, MonthlySalary = 1500, Number = keeper.Number, Energy = 61,
         };
-        club.Players[club.Players.IndexOf(keeper)] = schmeisser;
+        club.WritablePlayers[club.Players.IndexOf(keeper)] = schmeisser;
         club.Lineup.Remove(keeper);
         d.OpenTile("Verträge");
         var rows = TeamUi.Rows(club);

@@ -46,7 +46,7 @@ public sealed class TurnManagerRegister
     public bool LiveDisplay { get; internal set; }
 
     /// <summary>Managerwert DGROUP 0x974B + 0x1AF · Manager (vor den Spielen des Tages gerechnet, im Spiel unverändert).</summary>
-    public int ManagerValue(int manager)
+    internal int ManagerValue(int manager)
     {
         if (!_values.TryGetValue(manager, out var value))
             _values[manager] = value = _managerValue(manager);

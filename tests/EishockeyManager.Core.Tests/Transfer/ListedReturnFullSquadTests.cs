@@ -148,7 +148,7 @@ public class ListedReturnFullSquadTests
             for (var guard = 0; game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
-                manager.Money = Math.Max(manager.Money, 5_000_000); // die Probe prüft den Kader, nicht das Konto
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000)); // die Probe prüft den Kader, nicht das Konto
                 game.Continue();
                 MessageLog.For(game).Collect(game);
                 TestSeason.KeepSquad(game, manager, extendExpired: true);

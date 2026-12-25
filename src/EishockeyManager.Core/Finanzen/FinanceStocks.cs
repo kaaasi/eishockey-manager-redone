@@ -29,13 +29,17 @@ public sealed class Stock
     public int Countdown { get; internal set; }
 
     /// <summary>Kursverlauf in DM, ältester Wert zuerst (höchstens <see cref="HistoryLength"/> Einträge, letzter = Kurs).</summary>
-    public List<int> History { get; } = [];
+    public IReadOnlyList<int> History => WritableHistory;
 
-    public void Record()
+    /// <summary>Schreibzugriff des Kerns auf <see cref="History"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(History))]
+    internal List<int> WritableHistory { get; } = [];
+
+    internal void Record()
     {
-        History.Add(Price);
+        WritableHistory.Add(Price);
         if (History.Count > HistoryLength)
-            History.RemoveAt(0);
+            WritableHistory.RemoveAt(0);
     }
 }
 
@@ -64,7 +68,7 @@ public sealed class StockMarket
     /// [ORIGINAL] Namen wie in em.exe (DGROUP 0x1DC5 ff.) und Basiswerte zu Programmstart (DGROUP 0x1FD:
     /// 10.000 / 11.000 / 13.500 / 17.000, also Zielkurse 100 / 110 / 135 / 170 DM).
     /// </summary>
-    public static readonly (string Name, long Base)[] Defaults =
+    internal static readonly (string Name, long Base)[] Defaults =
     [
         ("Herrenhäuser", 10_000),
         ("Play Time", 11_000),
@@ -85,7 +89,7 @@ public sealed class StockMarket
     /// 90 Börsentage. Danach ist der ganze Verlauf (36 Tage) gefüllt; die Startkurse sind ausgewürfelt (FILE01:
     /// 84 / 119 / 135 / 147 DM, folge01: 98 / 96 / 134 / 126 DM).
     /// </summary>
-    public static StockMarket Create(RandomSource random)
+    internal static StockMarket Create(RandomSource random)
     {
         var market = new StockMarket
         {
@@ -101,7 +105,7 @@ public sealed class StockMarket
     /// Zufallszahlen wie im Original. <paramref name="split"/> erhält den Index jeder Aktie, die geteilt wurde (der
     /// Aufrufer verdoppelt die Stückzahlen der Manager).
     /// </summary>
-    public void Advance(RandomSource random, Action<int>? split = null)
+    internal void Advance(RandomSource random, Action<int>? split = null)
     {
         int Between(int min, int max) => SquadSetup.Between(random, Math.Min(min, max), Math.Max(min, max));
         int Sign() => Between(0, 1) * 2 - 1;
@@ -180,8 +184,8 @@ public sealed partial class FinanceModule
     /// Ein Börsentag (Tagesabschluss 0x3ED4A): Kurse weiterrechnen; bei einer Aktienteilung verdoppelt das Original die
     /// Stückzahlen aller Manager (0x57BD7–0x57C2E, Kaufpreise bleiben).
     /// </summary>
-    public void AdvanceStocks() =>
-        _game.Stocks.Advance(_game.OriginalRandom, i =>
+    internal void AdvanceStocks() =>
+        Stocks.Advance(_game.OriginalRandom, i =>
         {
             foreach (var manager in _game.Managers)
                 _game.Finance(manager).Holdings[i].Count *= 2;
@@ -195,7 +199,7 @@ public sealed partial class FinanceModule
     /// </summary>
     public long MaxStockPurchase(Manager manager, int stockIndex)
     {
-        var price = _game.Stocks.Stocks[stockIndex].Price;
+        var price = Stocks.Stocks[stockIndex].Price;
         return price == 0 ? 0 : Math.Max(0, manager.Money) / price;
     }
 
@@ -205,9 +209,9 @@ public sealed partial class FinanceModule
     /// Der Höchstwert rechnet die Gebühr nicht ein, das Konto kann dadurch knapp ins Minus gehen.
     /// Liefert die Zahl der gekauften Stücke.
     /// </summary>
-    public int BuyStock(Manager manager, int stockIndex, int count)
+    internal int BuyStock(Manager manager, int stockIndex, int count)
     {
-        var stock = _game.Stocks.Stocks[stockIndex];
+        var stock = Stocks.Stocks[stockIndex];
         count = (int)Math.Min(count, MaxStockPurchase(manager, stockIndex));
         if (count <= 0)
             return 0;
@@ -216,7 +220,7 @@ public sealed partial class FinanceModule
         var holding = _game.Finance(manager).Holdings[stockIndex];
         holding.Count += count;
         holding.PurchaseCostThirds += cost;
-        manager.MoneyThirds -= cost;
+        manager.AddMoneyThirds(-cost);
         return count;
     }
 
@@ -225,9 +229,9 @@ public sealed partial class FinanceModule
     /// Kaufpreis · ⌊(Zahl − v) · 100 / Zahl⌋ / 100 (ganze Prozent). Erlös minus abgegangener Kaufpreis geht ins
     /// Finanzbuch „Aktien“ (Remake-Kategorie).
     /// </summary>
-    public int SellStock(Manager manager, int stockIndex, int count)
+    internal int SellStock(Manager manager, int stockIndex, int count)
     {
-        var stock = _game.Stocks.Stocks[stockIndex];
+        var stock = Stocks.Stocks[stockIndex];
         var holding = _game.Finance(manager).Holdings[stockIndex];
         count = Math.Min(count, holding.Count);
         if (count <= 0)
@@ -239,7 +243,7 @@ public sealed partial class FinanceModule
         var cost = holding.PurchaseCostThirds - rest;
         holding.Count -= count;
         holding.PurchaseCostThirds = rest;
-        manager.MoneyThirds += cost; // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
+        manager.AddMoneyThirds(cost); // neutrale Rückgabe des abgegangenen Kaufpreises; Gewinn/Verlust bucht BookThirds
         _game.BookThirds(manager, FinanceCategory.Aktien, revenue - cost);
         return count;
     }
@@ -249,7 +253,7 @@ public sealed partial class FinanceModule
 
     /// <summary>Aktueller Wert aller Aktien eines Managers.</summary>
     public long DepotValue(Manager manager) =>
-        _game.Finance(manager).Holdings.Select((h, i) => (long)h.Count * _game.Stocks.Stocks[i].Price).Sum();
+        _game.Finance(manager).Holdings.Select((h, i) => (long)h.Count * Stocks.Stocks[i].Price).Sum();
 
     // [REMAKE] Vergleichsschalter „Börsentag je Manager wie im Original“ für den Verlaufsvergleich mit dem Original
     // (Szenario verlauf-tag, Tests). Das Original ruft den Börsentag 0x5784A im Tagesabschluss 0x3ED01 jedes Managers
@@ -293,7 +297,26 @@ public sealed partial class FinanceModule
         public void Dispose() => s_stockDayPerManager.Value = _previous;
     }
 
-    internal StockMarket? _stocks;
+    /// <summary>
+    /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
+    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>. [ORIGINAL] Das
+    /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
+    /// <see cref="CreateStartStocks"/>); der Import eines Originalspielstands übernimmt die Kurse aus der Datei, Laden aus dem
+    /// Spielstand. [REMAKE] Die Abfrage legt nichts an (reine Lesesicht, <c>docs/analyse/p8-session.md</c> F4 A) und wirft, wenn
+    /// keiner dieser Wege die Börse gesetzt hat.
+    /// </summary>
+    public StockMarket Stocks =>
+        _stocks ?? throw new InvalidOperationException("Die Börse ist nicht angelegt (Spielstart, Import oder Laden).");
+
+    private StockMarket? _stocks;
+
+    internal void SetStocks(StockMarket stocks) => _stocks = stocks;
+
+    /// <summary>Ist die Börse angelegt? Laden lehnt einen Stand ohne Börse als beschädigt ab.</summary>
+    internal bool HasStocks => _stocks is not null;
+
+    /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
+    internal void CreateStartStocks() => _stocks = StockMarket.Create(_game.OriginalRandom);
 
     /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
     public int FinanceDay { get; internal set; } = -1;

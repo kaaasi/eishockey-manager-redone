@@ -20,8 +20,8 @@ public class SponsorTests
     [Fact]
     public void Partners_MatchTheOriginal()
     {
-        Assert.Equal(10, Sponsor.Companies.Length);
-        Assert.Equal(5, Sponsor.Stations.Length);
+        Assert.Equal(10, Sponsor.Companies.Count);
+        Assert.Equal(5, Sponsor.Stations.Count);
         Assert.Equal("JWE Service GmbH", Sponsor.Companies[0].Name);
         Assert.Equal("premium", Sponsor.Stations[4].Name);
         Assert.All(Sponsor.Companies, c => Assert.NotEmpty(c.Info));
@@ -113,7 +113,7 @@ public class SponsorTests
         Assert.Equal(Enum.GetValues<AdSlotKind>().Length, ads.Offers.Count);
         foreach (var kind in Enum.GetValues<AdSlotKind>())
         {
-            Assert.Equal(Sponsor.For(kind).Length, ads.Offers[kind].Count);
+            Assert.Equal(Sponsor.For(kind).Count, ads.Offers[kind].Count);
             foreach (var offer in ads.Offers[kind].Values)
             {
                 var low = FinanceRules.ToMarks(SponsorRules.OfferAmountThirds(rating, kind, offer.Sponsor, 20, new MinRandom()));
@@ -129,11 +129,11 @@ public class SponsorTests
 
     private sealed class MinRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int minValue, int maxValue) => minValue;
     }
 
     private sealed class MaxRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => maxValue - 1;
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
     }
 }

@@ -24,7 +24,7 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
         // [ORIGINAL] Terminzahl: im Hauptmenü die gespielten Spieltage (Argument 3 = 2 · DGROUP 0x7B0 + (0xCCA3 > 0) + (0xCCA3 > 2),
         // Datei 0x3AAA4–0x3AAD5), im Spielablauf die Spieltage vor dem laufenden (dieselbe Formel am Termin, 0xCCA3 = 0 bzw. 2).
         var played = live is null ? group.PlayedRounds
-            : Enumerable.Range(0, RelegationGroup.DateIndices.Length).Count(g => PromotionRoundScreen.DayOf(g) < live.Today);
+            : Enumerable.Range(0, RelegationGroup.DateIndices.Count).Count(g => PromotionRoundScreen.DayOf(g) < live.Today);
         var shown = EuropeanCupScreen.ShownGames(played, live?.Minute ?? 0);
         (int Left, int Right)? Result(int index, int home, int away, int leg)
         {

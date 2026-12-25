@@ -10,12 +10,12 @@ public class SponsorOfferTests
 {
     private sealed class MinRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int minValue, int maxValue) => minValue;
     }
 
     private sealed class MaxRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => maxValue - 1;
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class SponsorOfferTests
         setup.Managers.Add(new ManagerSetup { Name = "O", Head = 0, ClubIndex = 24, StartLeague = League.Oberliga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         var manager = game.Managers[0];
-        game.Clubs[manager.ClubIndex].Players.Clear();
+        game.Clubs[manager.ClubIndex].WritablePlayers.Clear();
         return (game, manager);
     }
 
@@ -167,7 +167,7 @@ public class SponsorOfferTests
         ads.Offers[AdSlotKind.Eisflaeche][2] = new SponsorOffer(AdSlotKind.Eisflaeche, 2, 1, 1, 5_000);
         Assert.NotNull(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Trikot), 1));
         Assert.NotNull(game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Eisflaeche), 2));
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
 
         var day = game.Finances.FinanceDay + 1;
         while (SeasonCalendar.LayoutDate(day).Day != 1)

@@ -152,7 +152,7 @@ public class LigapaarungenSeitenTests
     {
         var (home, away) = series.NextPairing;
         var match = new KnockoutMatch(0, home, away, homeGoals, awayGoals);
-        series.Games.Add(match);
+        series.WritableGames.Add(match);
         return match;
     }
 

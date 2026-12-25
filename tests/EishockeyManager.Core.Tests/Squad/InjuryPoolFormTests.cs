@@ -14,7 +14,7 @@ public class InjuryPoolFormTests
     {
         private readonly Queue<int> _values = new(values);
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             var v = _values.Count > 0 ? _values.Dequeue() : minValue;
             Assert.InRange(v, minValue, maxValue - 1);

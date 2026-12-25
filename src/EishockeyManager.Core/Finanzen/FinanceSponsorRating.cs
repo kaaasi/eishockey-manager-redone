@@ -63,14 +63,14 @@ public static class SponsorRating
     /// Anzahl der Star-Spieler, höchstens 4. [ORIGINAL] 0x3F9B8–0x3FAA9: Ø = Σ(Wert / 5500) / Spielerzahl; je Spieler
     /// (mit eigenem Zug random(35, 55)) Star, wenn Wert / 7000 > Ø · random(35, 55) / 10 (32 Bit ohne Vorzeichen).
     /// </summary>
-    public static int StarCount(IReadOnlyList<long> valuesThirds, RandomSource random) =>
+    internal static int StarCount(IReadOnlyList<long> valuesThirds, RandomSource random) =>
         StarCount(valuesThirds, i => valuesThirds[i], random);
 
     /// <summary>
     /// Wie <see cref="StarCount(IReadOnlyList{long}, RandomSource)"/>, der Wert der zweiten Schleife wird aber je Spieler neu bestimmt
     /// (<paramref name="secondPass"/>, vor random(35, 55) – Reihenfolge wie 0x3FA56/0x3FA76).
     /// </summary>
-    public static int StarCount(IReadOnlyList<long> firstPass, Func<int, long> secondPass, RandomSource random)
+    internal static int StarCount(IReadOnlyList<long> firstPass, Func<int, long> secondPass, RandomSource random)
     {
         if (firstPass.Count == 0)
             return 0;
@@ -129,7 +129,7 @@ public static class SponsorRating
 
     /// <param name="randomSource">Zufallsstrom; ohne Angabe der des Spielstands. Anzeigen (Highscore) übergeben einen eigenen Strom,
     /// damit das Öffnen eines Bildschirms den Spielzustand nicht verändert.</param>
-    public static int Compute(GameState game, Manager manager, RandomSource? randomSource = null)
+    internal static int Compute(GameState game, Manager manager, RandomSource? randomSource = null)
     {
         var club = game.Clubs[manager.ClubIndex];
         var finance = game.Finance(manager);
@@ -271,6 +271,8 @@ public sealed partial class Club
     public int StoredTableRank => _tableRank;
 
     internal void StoreTableRank(int place) => _tableRank = place;
+
+    private static void SwapTableRanks(Club a, Club b) => (a._tableRank, b._tableRank) = (b._tableRank, a._tableRank);
 }
 
 public sealed partial class FinanceModule
@@ -282,7 +284,7 @@ public sealed partial class FinanceModule
     /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
     /// <see cref="CompetitionModule.PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
-    public int RankSlotsRecorded { get; internal set; }
+    public int RankSlotsRecorded { get; private set; }
 
     /// <summary>
     /// Spieltagszähler einer Liga wie DGROUP 0x7A9 + Liga: gespielte Ligaspieltage + 1 (Ligen mit kürzerem Spielplan
@@ -327,7 +329,7 @@ public sealed partial class FinanceModule
     /// werden die Felder der laufenden Saison ohnehin aus der Tabelle (<see cref="RankSlot"/>), gespeichert bleiben sie
     /// für die nächste Saison stehen.
     /// </summary>
-    public void RecordRankSlots()
+    internal void RecordRankSlots()
     {
         if (RankSlotsRecorded > _game.Cups.PlayedMatchDays)
             RankSlotsRecorded = 0;

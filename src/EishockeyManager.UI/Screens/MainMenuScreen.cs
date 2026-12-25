@@ -84,7 +84,7 @@ public sealed class MainMenuScreen : Screen
     /// wird nur gezeichnet, wenn für den aktiven Manager das Kennzeichen „neue Nachricht“ (DGROUP 0x5A50 + Manager) gesetzt
     /// ist; es wird dabei gelöscht (Leistenfunktion Datei 0x4B5F4, Aufruf mit 0xFF). Ohne Nachricht bleibt der Hintergrund.
     /// Das Kennzeichen hält der Spielkern (<see cref="Manager.HasNewMessage"/>), gelöscht wird es im Ereignis
-    /// <see cref="GameState.OnMainMenu"/>; die Leiste bleibt, bis das Menü neu aufgebaut
+    /// <see cref="GameSession.OnMainMenu"/>; die Leiste bleibt, bis das Menü neu aufgebaut
     /// wird (Rückkehr aus einem Bildschirm, Tageswechsel, Managerwechsel) – das Original zeichnet das Menü dann ohne Leiste
     /// neu. Klick auf den Managerkopf als zweiter Auslöser: <see cref="ManagerHead"/>.
     /// </summary>
@@ -103,7 +103,7 @@ public sealed class MainMenuScreen : Screen
 
     /// <summary>
     /// Das Hauptmenü wird aufgebaut (erster Aufbau eines Zugs oder Rückkehr aus einem Unterbildschirm): Ereignis
-    /// <see cref="GameState.OnMainMenu"/> im Spielkern (Neuaufstellung, Kennzeichen „neue Nachricht“, Datei 0x44FBD ff.)
+    /// <see cref="GameSession.OnMainMenu"/> im Spielkern (Neuaufstellung, Kennzeichen „neue Nachricht“, Datei 0x44FBD ff.)
     /// und Zähler des automatischen Speicherns (<see cref="SaveLoad.AutoSave"/>, schreibt nur eine Datei).
     /// </summary>
     public override void Enter()
@@ -124,7 +124,7 @@ public sealed class MainMenuScreen : Screen
         var turn = (Host.GameKey, game.Season, game.Day, game.CurrentManager);
         var isReturn = _builtTurn == turn;
         _builtTurn = turn;
-        _newsBar = game.OnMainMenu(game.ActiveManager, isReturn);
+        _newsBar = Host.Session!.OnMainMenu(isReturn);
     }
 
     /// <summary>Info-Fenster der Infoleiste (<see cref="InfoBarWindows"/>).</summary>

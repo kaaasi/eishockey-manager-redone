@@ -24,7 +24,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         Assert.Equal(0, game.Finance(me).Stadium.Level(StadiumFeature.Kino));
         Assert.True(game.Finances.StartConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 2));
         AssertDiscounted(2 * 520_000, game.Finance(me).Book.Current(FinanceCategory.Bau));
@@ -36,7 +36,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         Assert.True(game.Finances.StartConstruction(me, StadiumProject.Sitzplaetze, default, 2));
         AssertDiscounted(2 * 180_000, game.Finance(me).Book.Current(FinanceCategory.Bau));
     }
@@ -54,7 +54,7 @@ public class StadiumAusbauTests
         // Saat 1 statt 2 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 2 kommt nur eine Fertigmeldung an, bei 1 drei. Die Probe hängt an der Saat.
         var game = TestGames.Create(1);
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         var seats = stadium.Seats;
         var standing = stadium.Standing;
@@ -76,7 +76,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         var level = stadium.Level(StadiumFeature.Verkehrsanbindung);
         var startDay = game.Finances.FinanceDay;
@@ -149,7 +149,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         Assert.True(game.Finances.StartConstruction(me, project, feature, stadium.FirstTarget(project, feature)));
         var weeks = stadium.WeeksLeft(project, feature);
@@ -173,7 +173,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
         Assert.InRange(quote.Weeks, 14, 18);
@@ -193,7 +193,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         var money = me.Money;
         var quote = game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1)!;
@@ -217,12 +217,12 @@ public class StadiumAusbauTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var stadium = game.Finance(me).Stadium;
-        me.Money = 519_999;
+        me.SetMoney(519_999);
         var rng = game.OriginalRandom.Capture(); // gemeinsamer Strom
         Assert.Null(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
         Assert.False(stadium.IsOffended(StadiumProject.Feature, StadiumFeature.Kino));
         Assert.Equal(rng, game.OriginalRandom.Capture());
-        me.Money = 520_000;
+        me.SetMoney(520_000);
         Assert.NotNull(game.Finances.QuoteConstruction(me, StadiumProject.Feature, StadiumFeature.Kino, 1));
     }
 
@@ -232,7 +232,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create();
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         stadium.Seats = 12_000;
         stadium.Standing = 12_000;
@@ -268,7 +268,7 @@ public class StadiumAusbauTests
     {
         var game = TestGames.Create(seed: 5);
         var me = game.ActiveManager;
-        me.Money = Rich;
+        me.SetMoney(Rich);
         var stadium = game.Finance(me).Stadium;
         long cumulative = 0;
         var started = 0;

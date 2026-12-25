@@ -50,7 +50,7 @@ public class PosteingangDatumTests
         d.StartNewGame();
         var game = d.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         var day = game.Day;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(back) });
         var message = game.Finances.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;
@@ -74,7 +74,7 @@ public class PosteingangDatumTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Game;
-        var inbox = game.Finance(game.ActiveManager).Inbox;
+        var inbox = game.Finance(game.ActiveManager).WritableInbox;
         inbox.Clear();
         var season = game.Season - 1;
         inbox.Add(new Message { Kind = MessageKind.Info, Day = 216, DateBack = 1, Season = season, Lines = ["Der Stadion-Ausbau (Kino)", "ist abgeschlossen."] });

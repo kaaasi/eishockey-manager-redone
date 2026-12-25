@@ -38,8 +38,8 @@ public sealed partial class SquadModule
         // (Manager 1: 0x375/0x376 = 0/1, Reihentausch) → FILE73 (0/0, Tausch bleibt) ist ohne Laden entstanden: Nach einem Laden
         // holte der Schleifenkopf 0x376 = 1 zurück und stellte neu auf (Datei 0x54D84–0x54D9E), der Spieltag sicherte dann 0x376 = 1
         // (Datei 0x54FDC). Beleg ZusehenRestAufstellungTests.
-        club.AutoLineupEnabled = save.Block("0375")[2 * m + 1] != 0;
-        _game.Managers[m].AutoLineupEnabled = club.AutoLineupEnabled; // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
+        club.SetAutoLineupEnabled(save.Block("0375")[2 * m + 1] != 0);
+        _game.Managers[m].SetAutoLineupEnabled(club.AutoLineupEnabled); // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
     }
 
     /// <summary>Modi, Werte und Minuten des Satzes <paramref name="m"/> (0–3 Manager, 5 Bundestrainer).</summary>
@@ -73,11 +73,11 @@ public sealed partial class SquadModule
         tactics.KeepSavedMinuteQuota(save.Block("CC73").AsSpan(8 * m, 8));
     }
 
-    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).</summary>
+    /// <summary>[ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Squad.Tactics.cs).</summary>
     internal void ApplyTacticsBlocks(OriginalSaveGame save)
     {
         var blocks = save.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
-            _game.SetTacticsBlockOfTurn(turn, blocks[turn]);
+            SetTacticsBlockOfTurn(turn, blocks[turn]);
     }
 }

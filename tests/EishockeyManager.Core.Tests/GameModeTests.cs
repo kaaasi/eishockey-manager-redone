@@ -240,7 +240,7 @@ public class GameModeTests
             // Sommerpause wie im Original: Mit den Monatsabschlüssen der Sommerpause rutscht der passive
             // Manager 0 (Bundesliga, ohne Werbung) sonst tief ins Minus (sonst Entlassung in Saison 2); die Probe hält sein Konto
             // bei mindestens 1 Mio. DM (ohne Buchung), der Abdruck enthält es weiter.
-            g.Managers[0].Money = Math.Max(g.Managers[0].Money, 1_000_000);
+            g.Managers[0].SetMoney(Math.Max(g.Managers[0].Money, 1_000_000));
             ActiveSecondManager(g);
             // Vorbedingung der Probe ausdrücklich: Manager 0 bleibt im Amt und spielfähig (sonst taugt sie nicht als Geldprobe).
             Assert.False(g.Managers[0].Dismissed, $"Manager 0 entlassen ({g.Season}, Tag {g.CurrentDay})");

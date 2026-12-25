@@ -338,7 +338,7 @@ public class OriginalPairsTests
         var book = start.Finance(manager).Book;
         var salaries = book.Previous(FinanceCategory.Gehaelter) - bookedBefore + book.Current(FinanceCategory.Gehaelter);
         Assert.True(salaries < -500_000, $"Gehälter FILE22→23: {salaries}");
-        manager.Money -= salaries;
+        manager.SetMoney(manager.Money - salaries);
         money = Row(HokCompare.Rows(target, start, crossesSeason: true, [], before));
         Assert.True(money.Deviation, money.ToString());
 

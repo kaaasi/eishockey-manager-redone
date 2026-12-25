@@ -55,7 +55,7 @@ public sealed class LivePlayer
 public sealed class LiveSquad
 {
     /// <summary>Kaderplätze in der Reihenfolge des Kaders.</summary>
-    public List<LivePlayer> Players { get; } = [];
+    internal List<LivePlayer> Players { get; } = [];
 
     /// <summary>„5 − Level“ des Managers (DGROUP 0xED8).</summary>
     public int Difficulty { get; init; } = 2;
@@ -84,13 +84,13 @@ public sealed class LiveSquad
     /// [APPROX] Startwert 2 und 3 (im Original der Stand der letzten Neuzählung, auch aus 0x952C außerhalb des Spiels).
     /// Sonderfall 4 Verteidiger (Datei 0x9B42–0x9B7B) siehe <see cref="MatchEngine.ManagedLineValues"/>: [ORIGINAL] A678 (<c>abgleich/a899_spiel.py</c>): erreichbar, wenn bei offenem sechstem Platz ein Verteidiger per Rechtsklick ins Tor kommt.
     /// </summary>
-    public int[] SkatersPerPart { get; } = [2, 3];
+    internal int[] SkatersPerPart { get; } = [2, 3];
 
     /// <summary>
     /// Minutenzähler der Minuten-Vorgabe je Teil und Reihe (DGROUP 0x4926 + 8 · Manager + 4 · Teil + Reihe). Im Spiel der Satz
     /// des Managers (<see cref="MatchEngine.MinuteCountersOf"/>, A549: läuft ins nächste Spiel weiter); ohne Manager neu.
     /// </summary>
-    public int[,] MinuteCounters { get; init; } = new int[2, 4];
+    internal int[,] MinuteCounters { get; init; } = new int[2, 4];
 
     /// <summary>
     /// Kader eines Managervereins für ein Spiel. [ORIGINAL] Reihenfolge der Kaderplätze (<see cref="Club.Players"/>, A091):
@@ -99,7 +99,7 @@ public sealed class LiveSquad
     /// (+0x0A) sind die im Verein eingesetzten spielfähigen Spieler (<see cref="Club.IsDressed"/>; A168); die Energie im
     /// Spiel setzt die Spielvorbereitung (<see cref="MatchEngine.PreparedPlayerEnergy"/>).
     /// </summary>
-    public static LiveSquad Create(Club club, int difficulty, Tactics? tactics, int[,]? minuteCounters = null)
+    internal static LiveSquad Create(Club club, int difficulty, Tactics? tactics, int[,]? minuteCounters = null)
     {
         var squad = new LiveSquad { Difficulty = difficulty, Tactics = tactics, MinuteCounters = minuteCounters ?? new int[2, 4] };
         foreach (var p in club.Players)

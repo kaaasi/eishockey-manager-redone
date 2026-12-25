@@ -22,7 +22,7 @@ public class AutoLineupTurnTests
         var game = TwoManagers();
         Assert.Equal(0, game.CurrentManager);
         var club = game.Clubs[5];
-        club.AutoLineupEnabled = true;
+        club.SetAutoLineupEnabled(true);
         club.Lineup.ClearAll();
 
         game.Continue(); // Anna gibt den Zug an Bernd weiter
@@ -35,7 +35,7 @@ public class AutoLineupTurnTests
     {
         var game = TwoManagers();
         var club = game.Clubs[5];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.Lineup.ClearAll();
 
         game.Continue();

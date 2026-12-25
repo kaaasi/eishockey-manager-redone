@@ -30,7 +30,7 @@ public sealed partial class TransferMarket
     /// Den Listenwechsel 0x494EF rufen nur Datei 0x437D5 und 0x54C9F (Hauptweg 0x54E7C), nicht 0x07169; im Original bleibt die
     /// Liste in der WM gleich (FILE19 → FILE20).
     /// </summary>
-    public void CatchUpManagerDay(GameState game, Manager manager)
+    internal void CatchUpManagerDay(GameState game, Manager manager)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
@@ -61,7 +61,7 @@ public sealed partial class TransferMarket
     {
         _ = SquadSlotRules.Roll(game.OriginalRandom); // Datei 0x42E54 und 0x4907A; die Kopie (Datei 0x275D2) überschreibt die Werte
         var at = club.Players.FindIndex(q => q.Role > p.Role);
-        club.Players.Insert(at is >= 0 and < MaxSquad ? at : Math.Min(club.Players.Count, MaxSquad), p);
+        club.WritablePlayers.Insert(at is >= 0 and < MaxSquad ? at : Math.Min(club.Players.Count, MaxSquad), p);
         if (club.Players.Count > SquadSlots)
         {
             var lost = club.Players[SquadSlots];

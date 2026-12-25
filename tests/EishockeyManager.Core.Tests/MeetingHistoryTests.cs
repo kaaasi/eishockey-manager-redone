@@ -159,7 +159,7 @@ public class MeetingHistoryTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = 10_000_000; // keine Entlassung im passiven Testlauf
+                m.SetMoney(10_000_000); // keine Entlassung im passiven Testlauf
             game.Continue();
         }
     }

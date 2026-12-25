@@ -12,9 +12,9 @@ public class PlayerAnnouncementsTests
     /// <summary>random(a, b) = a.</summary>
     private sealed class Lowest : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
-        public override int Next(int maxValue) => 0;
-        public override int Next() => 0;
+        internal override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int maxValue) => 0;
+        internal override int Next() => 0;
     }
 
     private static Player Skater(int age, int condition = 50, int technique = 50) =>
@@ -76,13 +76,13 @@ public class PlayerAnnouncementsTests
         while (game.CurrentDay < day && game.Seasons.Phase == SeasonPhase.Running)
         {
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
             game.Continue();
             MessageLog.For(game).Collect(game);
         }
     }
 
-    private static int Offers(GameState game, Player p) => MessageLog.For(game).All.Where(m => m.Lines.Length > 0)
+    private static int Offers(GameState game, Player p) => MessageLog.For(game).All.Where(m => m.Lines.Count > 0)
         .Count(m => m.Season == game.Season && string.Join(" ", m.Lines).StartsWith($"{p.Name} bietet Ihnen an, von 1 auf", StringComparison.Ordinal));
 
     /// <summary>
@@ -190,7 +190,7 @@ public class PlayerAnnouncementsTests
         var (game, club) = Game();
         var other = game.Clubs.First(c => c.Index != club.Index && c.League is not null);
         var loaned = other.Players.First(p => p.Role == PlayerRole.Forward);
-        other.Players.Remove(loaned);
+        other.WritablePlayers.Remove(loaned);
         PlayerFactory.Join(club, loaned, 1, loan: true, new PlayerLoan(other, 2, loaned.MonthlySalary, false));
         loaned.Age = 25;
         SeasonHelper.PlaySeason(game);
@@ -208,7 +208,7 @@ internal static class SeasonHelper
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
             game.Continue();
             MessageLog.For(game).Collect(game);
         }

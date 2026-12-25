@@ -74,7 +74,7 @@ public class SquadDetailRulesTests
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         Assert.True(game.Managers[0].OneSeasonFlag);
         var with = HighscoreRules.Points(HighscoreRules.Inputs(game, 0));
-        game.Managers[0].OneSeasonFlag = false;
+        game.Managers[0].SetOneSeasonFlag(false);
         var without = HighscoreRules.Points(HighscoreRules.Inputs(game, 0));
         Assert.InRange(with - without, 7, 8); // 150 Summenpunkte, geteilt (etwa 7 Punkte)
 
@@ -141,11 +141,11 @@ public class SquadDetailRulesTests
         const int club = 35; // letzter Platz der Oberliga in der Startordnung (im Modus ohne Vereinssaison werden keine Spiele gerechnet)
         var game = GameModeTests.Create(41, flag: false, globe: true, club);
         Assert.True(game.National.WorldOnly);
-        game.Managers[0].Money = 5_000_000;
+        game.Managers[0].SetMoney(5_000_000);
         for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = 5_000_000;
+            game.Managers[0].SetMoney(5_000_000);
             game.Continue();
         }
         Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
@@ -167,7 +167,7 @@ public class SquadDetailRulesTests
         for (var guard = 0; game.Seasons.History.Count == 0; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = -50_000_000;
+            game.Managers[0].SetMoney(-50_000_000);
             game.Continue();
         }
         Assert.Contains(club, game.Seasons.History[^1].LeftOberliga);
@@ -211,10 +211,10 @@ public class SquadDetailRulesTests
         var game = TestGames.Create();
         var manager = game.Managers[0];
         var ads = game.Finances.Ads(manager);
-        ads.Contracts.Clear();
-        ads.Contracts.Add(Contract(AdSlotKind.Trikot, 1, [], cancellable: true));
-        ads.Contracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], cancellable: true));
-        ads.Contracts.Add(Contract(AdSlotKind.Bande, 3, [2], cancellable: false));
+        ads.WritableContracts.Clear();
+        ads.WritableContracts.Add(Contract(AdSlotKind.Trikot, 1, [], cancellable: true));
+        ads.WritableContracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], cancellable: true));
+        ads.WritableContracts.Add(Contract(AdSlotKind.Bande, 3, [2], cancellable: false));
 
         Assert.True(ads.IsFree(new AdSlot(AdSlotKind.Trikot)));
         Assert.True(ads.IsFree(new AdSlot(AdSlotKind.Bande, 0)));
@@ -252,18 +252,18 @@ public class SquadDetailRulesTests
         setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = club, StartLeague = (League)(club / 12) });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 4);
         var ads = game.Finances.Ads(game.Managers[0]);
-        ads.Contracts.Clear();
+        ads.WritableContracts.Clear();
         // Mindestens 13 Restmonate: Verträge mit 6 Monaten laufen bis zum Saisonende aus, dann ist die Liste leer und der Test prüft nichts
         // (die Rückmutation MarkContractsCancellable → {} wird rot).
-        ads.Contracts.Add(Contract(AdSlotKind.Trikot, 1, [], monthsLeft: 60));
-        ads.Contracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], monthsLeft: 60));
+        ads.WritableContracts.Add(Contract(AdSlotKind.Trikot, 1, [], monthsLeft: 60));
+        ads.WritableContracts.Add(Contract(AdSlotKind.Bande, 2, [0, 1], monthsLeft: 60));
 
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (game.RegularSeasonOver)
@@ -274,11 +274,11 @@ public class SquadDetailRulesTests
                 continue;
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is var r && r.Involves(club))
-                    game.Cups.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                    game.Cups.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
             foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 for (var i = 0; i < group.Results.Count; i++)
                     if (group.Results[i] is var r && r.Involves(club))
-                        group.Results[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
+                        group.WritableResults[i] = r.Home == club ? r with { HomeGoals = 9, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 9 };
         }
 
         var events = game.Seasons.History[^1].Managers.Single().Events;

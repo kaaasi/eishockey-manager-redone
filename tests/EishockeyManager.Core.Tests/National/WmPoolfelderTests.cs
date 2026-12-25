@@ -93,6 +93,42 @@ public sealed class WmPoolfelderTests
     }
 
     /// <summary>
+    /// Weitere Wechsel ab TAG07: Auch ein Platz, der nur einen neuen Namen bekommt (kein Tausch mit einem Datenbankspieler), behält seinen
+    /// Zähler. [ORIGINAL] wie oben (Datei 0x5AED6–0x5AEFC).
+    /// </summary>
+    [GameDataFact]
+    public void Saisonwechsel_UmbenannterPlatz_BehaeltLaenderspiele()
+    {
+        using var poolNames = TransferMarket.OriginalPoolNames();
+        using var slotCounters = TransferMarket.OriginalSlotCounters();
+        var game = Import(Read("verlauf/file80-weltkugel/TAG07.HOK"));
+        var renamed = 0;
+        for (var change = 0; change < 3; change++)
+        {
+            Dictionary<int, (string Name, int Caps)> before;
+            var season = game.Season;
+            var steps = 0;
+            do
+            {
+                Assert.True(steps++ < 400, "Saisonwechsel nicht erreicht");
+                before = game.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => (s.Player.Name, s.Player.Caps));
+                if (game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    game.Seasons.StartNextSeason();
+                else
+                    game.Continue();
+            }
+            while (game.Season == season);
+            foreach (var slot in game.Transfers.TransferMarket.Pool.Where(s => before.ContainsKey(s.Index)))
+            {
+                Assert.Equal((slot.Index, before[slot.Index].Caps), (slot.Index, slot.Player.Caps));
+                if (slot.Player.Caps != 0 && slot.Player.Name != before[slot.Index].Name)
+                    renamed++;
+            }
+        }
+        Assert.True(renamed > 0, "kein umbenannter Platz mit Länderspielen");
+    }
+
+    /// <summary>
     /// [ORIGINAL] 0x5ACA0 überspringt freie Plätze, deren Verein (+0x1D) ein Manager führt (Datei 0x5AD3C–0x5AD6E): Name und Kennung
     /// bleiben. Probe: FILE77 Platz 48 PODLAHA, in der Datenbank Ausländer, im Stand +0x13 = 0.
     /// </summary>

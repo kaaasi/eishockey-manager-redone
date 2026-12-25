@@ -28,7 +28,7 @@ public static partial class MatchEngine
     /// nicht), bis 0x939A sie in der ersten geraden Minute nachführt (außer „MANUELL“). Länderspiele (WM und
     /// Freundschaftsspiel, Datei 0x36F27/0x36F5A) bereitet 0x8365 ebenso vor (A494, <see cref="PrepareNationalMatch"/>).
     /// </summary>
-    public static void PrepareMatch(GameState game, Club home, Club away, LiveTeam homeTeam, LiveTeam awayTeam)
+    internal static void PrepareMatch(GameState game, Club home, Club away, LiveTeam homeTeam, LiveTeam awayTeam)
     {
         if (IsNation(home) || IsNation(away))
         {

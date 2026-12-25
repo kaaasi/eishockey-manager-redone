@@ -36,7 +36,7 @@ public class SquadBoerseSeasonFlowTests : IDisposable
         var game = d.Host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
 
-        Assert.All(game.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
+        Assert.All(game.Finances.Stocks.Stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
 
         for (var guard = 0; (game.Seasons.History.Count < 1 || d.Host.Current is not MainMenuScreen) && guard < 40000; guard++)
         {

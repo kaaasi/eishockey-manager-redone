@@ -491,7 +491,7 @@ public class SaveGameTests
     {
         var game = TestGames.Create();
         var own = game.Clubs[game.Managers[0].ClubIndex];
-        own.Players.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1)));
+        own.WritablePlayers.Add(PlayerFactory.CreateTalent("OHNE ID", PlayerRole.Forward, 50, OriginalRandom.FromSeed(1)));
         Assert.Throws<InvalidOperationException>(() => SaveGame.Save(game));
     }
 

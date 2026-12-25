@@ -12,14 +12,14 @@ public class AttackBonusTests
     {
         public List<(int Min, int Max)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             return minValue;
         }
 
-        public override int Next(int maxValue) => Next(0, maxValue);
-        public override int Next() => 0;
+        internal override int Next(int maxValue) => Next(0, maxValue);
+        internal override int Next() => 0;
     }
 
     /// <summary>

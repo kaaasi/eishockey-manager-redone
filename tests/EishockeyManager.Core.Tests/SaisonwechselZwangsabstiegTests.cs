@@ -93,9 +93,9 @@ public class SaisonwechselZwangsabstiegTests
     public void Exempt_ChampionAndEuropeanCupWinner_NotCupWinner()
     {
         var record = new SeasonRecord { Season = 0, FinalTables = new Dictionary<League, IReadOnlyList<int>>() };
-        record.Titles[Title.GermanChampion] = 1;
-        record.Titles[Title.EuropeanCupWinner] = 2;
-        record.Titles[Title.CupWinner] = 3;
+        record.WritableTitles[Title.GermanChampion] = 1;
+        record.WritableTitles[Title.EuropeanCupWinner] = 2;
+        record.WritableTitles[Title.CupWinner] = 3;
         Assert.True(SeasonModule.ExemptFromForcedRelegation(record, 1));
         Assert.True(SeasonModule.ExemptFromForcedRelegation(record, 2));
         Assert.False(SeasonModule.ExemptFromForcedRelegation(record, 3));
@@ -126,7 +126,7 @@ public class SaisonwechselZwangsabstiegTests
         {
             if (game.Cups.Results[i] is not { } r || r.League != league || Level(r.Home) == Level(r.Away))
                 continue;
-            game.Cups.Results[i] = Level(r.Home) > Level(r.Away) ? r with { HomeGoals = 10, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 10 };
+            game.Cups.WritableResults[i] = Level(r.Home) > Level(r.Away) ? r with { HomeGoals = 10, AwayGoals = 0 } : r with { HomeGoals = 0, AwayGoals = 10 };
         }
     }
 
@@ -143,7 +143,7 @@ public class SaisonwechselZwangsabstiegTests
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
@@ -154,7 +154,7 @@ public class SaisonwechselZwangsabstiegTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             for (var i = 0; i < game.Managers.Count; i++)
-                game.Managers[i].Money = game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000;
+                game.Managers[i].SetMoney(game.Seasons.Phase == SeasonPhase.ClubSeasonOver ? money(i) : 10_000_000);
             game.Continue();
         }
         return game.Seasons.History[^1];
@@ -202,7 +202,7 @@ public class SaisonwechselZwangsabstiegTests
             Assert.True(guard < 3000);
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (!game.RegularSeasonOver)
@@ -213,10 +213,10 @@ public class SaisonwechselZwangsabstiegTests
             else
                 game.Continue();
         }
-        game.Seasons.CurrentRecord!.Titles[Title.GermanChampion] = 5; // Testaufbau: Meistertitel setzen
+        game.Seasons.CurrentRecord!.WritableTitles[Title.GermanChampion] = 5; // Testaufbau: Meistertitel setzen
         while (game.Seasons.Phase == SeasonPhase.ClubSeasonOver)
         {
-            game.Managers[0].Money = -700_000;
+            game.Managers[0].SetMoney(-700_000);
             game.Continue();
         }
         record = game.Seasons.History[^1];

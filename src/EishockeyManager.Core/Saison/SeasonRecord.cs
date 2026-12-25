@@ -76,25 +76,33 @@ public sealed class SeasonRecord
     public required IReadOnlyDictionary<League, IReadOnlyList<int>> FinalTables { get; init; }
 
     /// <summary>Titelträger; fehlt ein Titel (Wettbewerb nicht ausgetragen), zeigt das Original „Wer weiß...“.</summary>
-    public Dictionary<Title, int> Titles { get; } = [];
+    public IReadOnlyDictionary<Title, int> Titles => WritableTitles;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Titles"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Titles))]
+    internal Dictionary<Title, int> WritableTitles { get; } = [];
 
     /// <summary>Vereine, die in der nächsten Saison neu in dieser Liga spielen, weil sie aufgestiegen sind
     /// (für die Oberliga: neu aus der Regionalliga). Im Original grün mit Pfeil nach oben.</summary>
-    public Dictionary<League, List<int>> PromotedInto { get; } = Enum.GetValues<League>().ToDictionary(l => l, _ => new List<int>());
+    internal Dictionary<League, List<int>> PromotedInto { get; } = Enum.GetValues<League>().ToDictionary(l => l, _ => new List<int>());
 
     /// <summary>Vereine, die in der nächsten Saison neu in dieser Liga spielen, weil sie abgestiegen sind (rot, Pfeil nach unten).</summary>
-    public Dictionary<League, List<int>> RelegatedInto { get; } = Enum.GetValues<League>().ToDictionary(l => l, _ => new List<int>());
+    internal Dictionary<League, List<int>> RelegatedInto { get; } = Enum.GetValues<League>().ToDictionary(l => l, _ => new List<int>());
 
     /// <summary>
     /// Platzverschiebungen innerhalb der unteren Liga einer Aufstiegsrunde (A665, [ORIGINAL] Platztausch 0x36169, Datei 0x5636D);
     /// bestimmen die Startordnung und Satzfolge der Folgesaison (<c>LeagueTable.SuccessorOrder</c>). Meist leer.
     /// </summary>
-    public List<InnerMove> InnerMoves { get; } = [];
+    internal List<InnerMove> InnerMoves { get; } = [];
 
     /// <summary>Vereine, die die Oberliga verlassen (ohne Liga in der nächsten Saison).</summary>
-    public List<int> LeftOberliga { get; } = [];
+    internal List<int> LeftOberliga { get; } = [];
 
-    public List<ManagerSeasonResult> Managers { get; } = [];
+    public IReadOnlyList<ManagerSeasonResult> Managers => WritableManagers;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Managers"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Managers))]
+    internal List<ManagerSeasonResult> WritableManagers { get; } = [];
 
     /// <summary>
     /// Stand der Abschlusstabelle für Statusbit 0x40: Steht der Verein unter den ersten fünf der 1. Liga (Plätze 1–5 der Bundesliga)?
@@ -137,7 +145,7 @@ public sealed record SeasonEndStep(int Day) : SeasonStep(Day);
 /// Schnittstelle für weitere Wettbewerbe (DEB-Pokal, Europapokal, WM – Paket <c>wettbewerbe</c>).
 /// Registrierte Wettbewerbe (<see cref="SeasonModule.Competitions"/>) werden an ihren Kalendertagen aufgerufen.
 /// </summary>
-public interface ISeasonCompetition
+internal interface ISeasonCompetition
 {
     Competition Kind { get; }
 

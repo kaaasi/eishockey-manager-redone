@@ -88,7 +88,7 @@ public sealed class DebCupDrawLiveScreen : Screen
 
     private readonly IReadOnlyList<int> _slots;
     private readonly Screen _next;
-    private int[] _order = [];
+    private IReadOnlyList<int> _order = [];
     private int _frame;
 
     public DebCupDrawLiveScreen(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next) : base(host)

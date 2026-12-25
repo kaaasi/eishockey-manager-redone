@@ -84,10 +84,10 @@ public readonly struct GameActions
     public MatchActions Matches => new(Session);
 
     /// <summary>Aktion mit Rückfallpunkt (<see cref="GameSession.Do(Action{GameState})"/>).</summary>
-    public void Do(Action<GameState> action) => Session.Do(action);
+    internal void Do(Action<GameState> action) => Session.Do(action);
 
     /// <summary>Aktion mit Rückfallpunkt und Ergebnis (<see cref="GameSession.Do{T}(Func{GameState, T})"/>).</summary>
-    public T Do<T>(Func<GameState, T> action) => Session.Do(action);
+    internal T Do<T>(Func<GameState, T> action) => Session.Do(action);
 
     /// <summary>Darf „Tag weiter“ beginnen (<see cref="GameSession.RequestDay"/>)?</summary>
     public DayRequest RequestDay() => Session.RequestDay();

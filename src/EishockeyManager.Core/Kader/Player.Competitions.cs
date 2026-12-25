@@ -113,7 +113,7 @@ public sealed partial class Player
     });
 
     /// <summary>Ein Spiel in einem Wettbewerb zählen (Summe und Wettbewerbsfeld).</summary>
-    public void CountGame(CompetitionSlot slot)
+    internal void CountGame(CompetitionSlot slot)
     {
         Games++;
         if (slot == CompetitionSlot.Cup)
@@ -123,7 +123,7 @@ public sealed partial class Player
     }
 
     /// <summary>Ein Spiel zählen; Play-offs und Aufstiegsrunde zusätzlich in <see cref="PlayoffGames"/>.</summary>
-    public void CountGame(CompetitionSlot slot, MatchCompetition competition)
+    internal void CountGame(CompetitionSlot slot, MatchCompetition competition)
     {
         CountGame(slot);
         if (slot == CompetitionSlot.League && competition is MatchCompetition.Playoff or MatchCompetition.Relegation)
@@ -131,7 +131,7 @@ public sealed partial class Player
     }
 
     /// <summary>Ein Tor in einem Wettbewerb zählen (Summe und Wettbewerbsfeld).</summary>
-    public void CountGoal(CompetitionSlot slot)
+    internal void CountGoal(CompetitionSlot slot)
     {
         Goals++;
         if (slot == CompetitionSlot.Cup)

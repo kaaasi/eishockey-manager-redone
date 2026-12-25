@@ -87,7 +87,7 @@ public sealed partial class Lineup
     /// Zelle des Gitters leeren (Klick auf einen Platz, Datei 0x40B69–0x40C98; siehe <see cref="LineupGrid"/>). Ohne Gitter wie
     /// <see cref="Clear(LineupSlot)"/>.
     /// </summary>
-    public void Clear(LineupSlot cell, LineupGrid? grid)
+    internal void Clear(LineupSlot cell, LineupGrid? grid)
     {
         if (grid is null)
         {

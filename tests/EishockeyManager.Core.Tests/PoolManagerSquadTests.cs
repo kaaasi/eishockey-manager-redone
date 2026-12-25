@@ -212,7 +212,7 @@ public class PoolManagerSquadTests
             TestSeason.KeepSquad(game, manager, extendExpired: true);
             if (active)
             {
-                manager.Money += 5_000_000;
+                manager.SetMoney(manager.Money + 5_000_000);
                 if (game.Transfers.TransferMarket.Listings.FirstOrDefault(l => l.FromPool) is { } listing)
                     game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false);
                 if (club.Players.LastOrDefault(p => p.Role == PlayerRole.Forward) is { } offered)

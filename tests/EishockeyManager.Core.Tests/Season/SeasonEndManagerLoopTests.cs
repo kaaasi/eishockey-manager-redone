@@ -22,7 +22,7 @@ public sealed class SeasonEndManagerLoopTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = Math.Max(m.Money, 5_000_000);
+                m.SetMoney(Math.Max(m.Money, 5_000_000));
                 if (active)
                     TestSeason.KeepSquad(game, m, extendExpired: true);
             }
@@ -86,7 +86,7 @@ public sealed class SeasonEndManagerLoopTests
         var values = (p.Strain, p.TrendScore, p.TrendControl);
         var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
 
-        club.Players.Remove(p);
+        club.WritablePlayers.Remove(p);
         game.Transfers.TransferMarket.ReturnListedPlayer(game, club, p);
 
         SquadSlotRules.Roll(twin);

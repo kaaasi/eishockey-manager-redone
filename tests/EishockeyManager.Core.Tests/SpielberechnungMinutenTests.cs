@@ -14,7 +14,7 @@ public class SpielberechnungMinutenTests
         private readonly Queue<int> _values = new(values);
         public List<(int Min, int Max)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             Assert.True(_values.Count > 0, $"Kein Zug mehr vorgegeben für random({minValue}, {maxValue - 1}).");

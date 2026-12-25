@@ -22,12 +22,12 @@ public class ClubClickLineTests
     private static Club NewClub()
     {
         var club = new Club { Index = 3, Name = "Test", Strength = 70 };
-        for (var i = 0; i < 2; i++) club.Players.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
-        for (var i = 0; i < 8; i++) club.Players.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
-        for (var i = 0; i < 12; i++) club.Players.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
+        for (var i = 0; i < 2; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
+        for (var i = 0; i < 8; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
+        for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return club;
     }
 
@@ -84,8 +84,8 @@ public class ClubClickLineTests
     public void RightClick_TogglesDressed_TwentyThirdRefused_AutoLineupOff()
     {
         var club = NewClub();
-        club.Players.Add(NewPlayer(PlayerRole.Forward, "S12"));
-        club.AutoLineupEnabled = true;
+        club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, "S12"));
+        club.SetAutoLineupEnabled(true);
         var extra = club.Players[^1];
         int? line = null;
         Assert.Equal(22, club.DressedCount);

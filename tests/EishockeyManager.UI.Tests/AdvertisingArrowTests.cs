@@ -44,10 +44,10 @@ public class AdvertisingArrowTests
         Assert.Equal(1, screen.Cursor);
         for (var f = 0; f < 20 * AdvertisingScreen.RepeatEveryFrames; f++)
             d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
-        Assert.Equal(Sponsor.Companies.Length - 1, screen.Cursor); // [ORIGINAL] 0x2BE0A: kein Umbruch
+        Assert.Equal(Sponsor.Companies.Count - 1, screen.Cursor); // [ORIGINAL] 0x2BE0A: kein Umbruch
         d.Frame(); // losgelassen
         d.Click(142, 187);
-        Assert.Equal(Sponsor.Companies.Length - 2, screen.Cursor);
+        Assert.Equal(Sponsor.Companies.Count - 2, screen.Cursor);
     }
 
     [GameDataFact]

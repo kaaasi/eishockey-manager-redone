@@ -102,6 +102,9 @@ hinzu, 2 in `p5-module-1`, 461 in `p5-module-2`. Zielmodul je Feld: CSV, Spalte 
 - **Private Mitglieder** mit Zugriff aus anderen Modulen: 132 (94 in `GameState`), 307 Stellen; 54 davon nutzt nur Import/Export.
 - **Statischer veränderlicher Zustand** außerhalb des Spielstands: 11 Felder (Spiel 6, Saison 2, Transfer, Wettbewerbe, Zufall je 1).
 
+- **Stand nach `p5-sperre`** (Zählung `ModulzugriffeTests`, gleiche Regel; Module sind jetzt Klassen, deshalb nicht direkt mit der Tabelle
+  vergleichbar): vorher 1.886 Aufrufe, 3.271 Lese- und 653 Schreibstellen, nachher 1.918, 3.232 und 593. Obergrenzen je Paar im Test.
+
 ## 2. Varianten
 ### F1 – Form einer Modulklasse (Entscheidung Nutzer 22.12.2026: A)
 - **A) Klasse mit eigenem Zustand und Rückverweis auf den Rahmen** (`game.Statistics.EternalTable`, im Modul `_game.Transfers…`). +

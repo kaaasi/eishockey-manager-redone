@@ -53,7 +53,7 @@ public sealed class Stadium
     public static readonly int FeatureCount = Enum.GetValues<StadiumFeature>().Length;
 
     /// <summary>Bezeichnungen und Stufen wie in em.exe.</summary>
-    public static readonly (string Label, string[] Levels)[] Features =
+    public static readonly IReadOnlyList<(string Label, IReadOnlyList<string> Levels)> Features =
     [
         ("Überdachung", ["OHNE DACH", "HALBOFFEN", "HALLE"]),
         ("Anzeigetafel", ["MANUELL", "DIGITAL", "HIGH-TECH"]),
@@ -105,7 +105,7 @@ public sealed class Stadium
     /// Eintritt in DM, mit ▲▼ in 1-DM-Schritten. [ORIGINAL] Spielstart em.exe 0x29F2E: (40 − 4 × Start-Liga) / 3,
     /// also 13 / 12 / 10 DM für Bundesliga / 2. Liga / Oberliga (Video: 10 DM in der Oberliga).
     /// </summary>
-    public int TicketPrice { get; set; } = 10;
+    public int TicketPrice { get; internal set; } = 10;
 
     /// <summary>Sitz- bzw. Stehplätze nach dem Bau, 0 = kein Bau. [ORIGINAL] Stadion-Datensatz +0x1F + 4·j.</summary>
     public int SeatsTarget { get; internal set; }
@@ -113,8 +113,8 @@ public sealed class Stadium
 
     public int Level(StadiumFeature feature) => _levels[(int)feature];
 
-    public void SetLevel(StadiumFeature feature, int level) =>
-        _levels[(int)feature] = Math.Clamp(level, 0, Features[(int)feature].Levels.Length - 1);
+    internal void SetLevel(StadiumFeature feature, int level) =>
+        _levels[(int)feature] = Math.Clamp(level, 0, Features[(int)feature].Levels.Count - 1);
 
     public string LevelText(StadiumFeature feature) => Features[(int)feature].Levels[Level(feature)];
 
@@ -166,7 +166,7 @@ public sealed class Stadium
     /// Ziehungen des Angebots in der Reihenfolge des Originals: Bauzeit w = random(lo, hi), Rabatt r = random(0, 10), mit
     /// random(0, 2) = 0 dagegen 0 (Rabatt 0 in 1/3 + 2/3 · 1/11 der Fälle). [ORIGINAL] Datei 0x3E252–0x3E30B.
     /// </summary>
-    public static (int Weeks, int Discount) DrawOffer(RandomSource random, StadiumProject project, StadiumFeature feature)
+    internal static (int Weeks, int Discount) DrawOffer(RandomSource random, StadiumProject project, StadiumFeature feature)
     {
         var (lo, hi) = BuildTime(project, feature);
         var weeks = SquadSetup.Between(random, lo, hi);
@@ -177,7 +177,7 @@ public sealed class Stadium
     }
 
     /// <summary>Restwochen nach „Ja“: w + random(0, 4) − 2 (die angezeigte Zeit ist „ca.“). [ORIGINAL] Datei 0x3E3F4–0x3E3FB.</summary>
-    public static int DrawWeeksLeft(RandomSource random, int weeks) => weeks + SquadSetup.Between(random, 0, 4) - 2;
+    internal static int DrawWeeksLeft(RandomSource random, int weeks) => weeks + SquadSetup.Between(random, 0, 4) - 2;
 
     /// <summary>Projektnummer 0–10 wie im Original.</summary>
     public static int ProjectIndex(StadiumProject project, StadiumFeature feature) => project switch
@@ -235,7 +235,7 @@ public sealed class Stadium
     public int MaxTarget(StadiumProject project, StadiumFeature feature)
     {
         if (project == StadiumProject.Feature)
-            return Features[(int)feature].Levels.Length - 1;
+            return Features[(int)feature].Levels.Count - 1;
         var seats = SeatsTarget != 0 ? SeatsTarget : Seats;
         var standing = StandingTarget != 0 ? StandingTarget : Standing;
         return Math.Max(0, (MaxPlaces - seats - standing) / PlaceStep);
@@ -295,7 +295,7 @@ public sealed class Stadium
     /// Eine Bauwoche: Restwochen − 1 je Baustelle; bei 0 Stufe = Zielstufe bzw. Plätze = Zielplätze. Liefert die fertigen
     /// Projekte in Projektreihenfolge. [ORIGINAL] Datei 0x3D316.
     /// </summary>
-    public IReadOnlyList<StadiumConstruction> AdvanceWeek()
+    internal IReadOnlyList<StadiumConstruction> AdvanceWeek()
     {
         var done = new List<StadiumConstruction>();
         for (var p = 0; p < ProjectCount; p++)
@@ -361,7 +361,7 @@ public static class SpectatorRules
     /// → 2, Code 5 Europapokal-Endrunde → 0 (<see cref="EuropeanCupImportance"/>); Code 7 Liga (0x35EC4), 8/10 WM
     /// (0x30F53/0x31017) → 0.
     /// </summary>
-    public static int Compute(Stadium stadium, int homeStrength, int awayStrength, int homeRank, int awayRank,
+    internal static int Compute(Stadium stadium, int homeStrength, int awayStrength, int homeRank, int awayRank,
         int homeLeague, int awayLeague, int importance, int levelSteps, RandomSource random)
     {
         // [ORIGINAL] Datei 0xC037 (0x38:0x847 in finanzen-rekonstruktion.md): random(a, b) mit b < a tauscht die Grenzen (finanzen-rekonstruktion.md „Zufall“; Fall negativer Preisfaktor K).
@@ -466,7 +466,7 @@ public sealed partial class FinanceModule
     /// <summary>
     /// Zuschauer eines Heimspiels nach der Formel des Originals (<see cref="SpectatorRules.Compute"/>).
     /// </summary>
-    public int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
+    internal int Spectators(Club home, Club away, Stadium stadium, int matchDay, RandomSource random, int importance = 0, int level = 3) =>
         SpectatorRules.Compute(stadium, SpectatorRules.Strength(_game, home), SpectatorRules.Strength(_game, away),
             TableRank(home, matchDay), TableRank(away, matchDay), LeagueCode(home), LeagueCode(away), importance,
             ManagerSetup.LevelCount - 1 - level, random);
@@ -482,7 +482,7 @@ public sealed partial class FinanceModule
     /// A510: Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
     /// aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
     /// </summary>
-    public StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)
+    internal StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)
     {
         var stadium = _game.Finance(manager).Stadium;
         if (!stadium.CanSelect(project, feature) || stadium.Cost(project, feature, target) is not { } cost || manager.Money < cost)
@@ -500,7 +500,7 @@ public sealed partial class FinanceModule
     /// das Konto wird hier nicht mehr geprüft. [ORIGINAL] Datei 0x3E389 ff. zieht bei „Ja“ ohne erneute Kontoprüfung ab (die
     /// Prüfung steht nur am Angebot, 0x3E107); im Bildschirm ist die Rückfrage modal, das Konto ändert sich dazwischen nicht.
     /// </summary>
-    public bool AnswerConstruction(Manager manager, StadiumQuote quote, bool accept)
+    internal bool AnswerConstruction(Manager manager, StadiumQuote quote, bool accept)
     {
         if (!accept)
             return false;
@@ -515,7 +515,7 @@ public sealed partial class FinanceModule
     }
 
     /// <summary>Angebot einholen und sofort annehmen (Abläufe, Tests). Liefert false, wenn kein Angebot zustande kommt.</summary>
-    public bool StartConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target) =>
+    internal bool StartConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target) =>
         QuoteConstruction(manager, project, feature, target) is { } quote && AnswerConstruction(manager, quote, accept: true);
 
     /// <summary>

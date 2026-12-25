@@ -92,7 +92,7 @@ public sealed partial class FinanceModule
             OriginalExport.Write16(rec, F(0x139), stadium.StandingTarget);
 
             OriginalExport.Write16(rec, F(0x173), f.SponsorRating);
-            for (var k = 0; k < manager.PowerPlayCounts.Length; k++)
+            for (var k = 0; k < manager.PowerPlayCounts.Count; k++)
                 OriginalExport.Write16(rec, F(0x177 + 2 * k), manager.PowerPlayCounts[k]);
             OriginalExport.Write32(rec, F(OriginalSaveGame.ManagerAccountField), manager.MoneyThirds);
             OriginalExport.Write32(rec, F(0x197), Math.Clamp(f.LastIncomeThirds, 0, int.MaxValue)); // FinanceMonthly.cs

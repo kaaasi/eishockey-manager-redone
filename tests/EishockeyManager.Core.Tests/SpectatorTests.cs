@@ -11,13 +11,13 @@ public class SpectatorTests
     /// <summary>random(a, b) liefert immer die untere Grenze – macht die Formel von Hand nachrechenbar.</summary>
     private sealed class MinRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int minValue, int maxValue) => minValue;
     }
 
     /// <summary>random(a, b) liefert immer die obere Grenze.</summary>
     private sealed class MaxRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => maxValue - 1;
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
     }
 
     [Fact]

@@ -25,7 +25,7 @@ public sealed partial class MatchModule
         {
             _game.OriginalRandom.Restore(random);
             for (var i = 0; i < _game.Clubs.Count; i++)
-                _game.Clubs[i].TeamValues = before[i];
+                _game.Clubs[i].SetTeamValues(before[i]);
         }
     }
 }

@@ -23,7 +23,7 @@ internal static class LiveRechtsklick
         var game = result.Game ?? throw new InvalidOperationException(result.Error);
         d.Host.Start(game);
         var club = game.Clubs.Single(c => c.Name == "KÖLNER EC");
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.Undress(club.Players.Single(p => p.Name == "HEISS"));
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(club, opponent, MatchCompetition.DebCup, KnockOut: true, game.OriginalRandom)]);

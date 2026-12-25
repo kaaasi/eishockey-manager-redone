@@ -61,7 +61,7 @@ public static class TeamRecords
     /// t &lt; 0, sonst t, und Gegner = <paramref name="opponent"/>. Weil ein leerer Eintrag 0 ist und jede Niederlagen-Differenz
     /// vorzeichenlos größer, bleiben die Arten mit Modus ≠ 0 (H-Niederlage, A-Sieg) im Original immer leer.
     /// </summary>
-    public static void Update(int[] words, int[] opponents, int club, TeamRecordKind kind, int a, int b, bool lowest, int s, int t, int opponent)
+    internal static void Update(int[] words, int[] opponents, int club, TeamRecordKind kind, int a, int b, bool lowest, int s, int t, int opponent)
     {
         var i = Index(club, kind);
         var old = words[i];
@@ -82,7 +82,7 @@ public static class TeamRecords
     /// A-Niederlage des Gastes (Modus 0, s = t = 1); bei Auswärtssieg H-Niederlage des Heimteams und A-Sieg des Gastes
     /// (Modus 1). Unentschieden zählt nur bei den Toren.
     /// </summary>
-    public static void Enter(int[] words, int[] opponents, int home, int away, int hg, int ag)
+    internal static void Enter(int[] words, int[] opponents, int home, int away, int hg, int ag)
     {
         Update(words, opponents, home, TeamRecordKind.HomeGoalsFor, hg, ag, false, 1, 0, away);
         Update(words, opponents, away, TeamRecordKind.AwayGoalsAgainst, hg, ag, false, 1, 0, home);
@@ -177,7 +177,7 @@ public sealed partial class NationalModule
     /// nur bei WM-Gruppenspielen Rekorde, Serien und Bilanz.
     /// [ORIGINAL] Länder haben keinen Manager (Vereinsfeld 0x16 = 0, Datei 0x842B, 0x55494), es zählt nur Deutschland (DGROUP 0x6AC schreibt in die Tabelle von Manager 0, Datei 0x502B4–0x502C8).
     /// </summary>
-    public void EnterNationalResult(int home, int away, int hg, int ag, NationalMatchKind kind)
+    internal void EnterNationalResult(int home, int away, int hg, int ag, NationalMatchKind kind)
     {
         _game.Cups.RecordMeeting(home, away, hg, ag); // ein Schreiber 0x50283 → 0x4F5A8 für alle Wettbewerbe
         if (kind != NationalMatchKind.WorldCupGroup)

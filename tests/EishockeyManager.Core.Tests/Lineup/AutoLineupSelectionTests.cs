@@ -171,7 +171,7 @@ public class AutoLineupSelectionTests
             {
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = 10_000_000;
+                    m.SetMoney(10_000_000);
                 TestSquadKeeper.KeepPlayable(game, manager); // Vorbedingung: Kader bleibt (synthetische Datenbank)
                 game.Continue();
                 club = game.Clubs[manager.ClubIndex];

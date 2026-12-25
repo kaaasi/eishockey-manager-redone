@@ -98,8 +98,8 @@ public class HotSeatTests
     public void DismissedManagers_AreSkipped()
     {
         var game = Create(4);
-        game.Managers[0].Dismissed = true;
-        game.Managers[2].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
+        game.Managers[2].SetDismissed(true);
         game.StartTurns();
         for (var day = 0; day < 5; day++)
         {
@@ -121,7 +121,7 @@ public class HotSeatTests
         Assert.Equal([0, 1, 2], first);
         game.Continue(); // Manager 0 bestätigt, Manager 1 am Zug
         game.Continue(); // Manager 1 bestätigt, Manager 2 am Zug
-        game.Managers[1].Dismissed = true;
+        game.Managers[1].SetDismissed(true);
         game.Continue(); // Manager 2 bestätigt: Tag läuft, CheckDismissed überspringt Manager 1 fortan
         Assert.False(game.Seasons.IsGameOver);
         for (var day = 0; day < 3; day++)

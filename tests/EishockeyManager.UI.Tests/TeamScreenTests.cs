@@ -149,7 +149,7 @@ public class TeamScreenTests
 
         // Kaufen: Betrag eingeben. Über 130 % des Preises nimmt der Computermarkt immer an (em.exe 0x4991D;
         // zum geforderten Preis nur mit Wahrscheinlichkeit).
-        manager.Money = 2_000_000;
+        manager.SetMoney(2_000_000);
         var buy = TransferScreen.EntryBuy(0);
         d.Click(buy.X + 5, buy.Y + 2);
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog!.Kind);

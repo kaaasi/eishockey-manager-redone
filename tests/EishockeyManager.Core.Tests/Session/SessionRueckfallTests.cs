@@ -166,7 +166,7 @@ public sealed class SessionRueckfallTests
         var error = Assert.Throws<InvalidOperationException>(() => session.Do(game =>
         {
             game.Continue();
-            game.Clubs[ManagedClub].AutoLineupEnabled = !game.Clubs[ManagedClub].AutoLineupEnabled;
+            game.Clubs[ManagedClub].SetAutoLineupEnabled(!game.Clubs[ManagedClub].AutoLineupEnabled);
             throw new InvalidOperationException("Fehler in der Aktion");
         }));
 
@@ -219,7 +219,7 @@ public sealed class SessionRueckfallTests
             {
                 session.Do(g =>
                 {
-                    g.Clubs[ManagedClub].AutoLineupEnabled = !flag;
+                    g.Clubs[ManagedClub].SetAutoLineupEnabled(!flag);
                     throw new InvalidOperationException("innen");
                 });
             }
@@ -231,11 +231,11 @@ public sealed class SessionRueckfallTests
         Assert.Equal(!flag, club.AutoLineupEnabled);
         Assert.Equal(0, session.Rollbacks);
 
-        club.AutoLineupEnabled = flag;
+        club.SetAutoLineupEnabled(flag);
         Assert.Equal(before, SaveGame.Save(session.Game));
         Assert.Throws<InvalidOperationException>(() => session.Do(_ =>
         {
-            session.Do(g => g.Clubs[ManagedClub].AutoLineupEnabled = !flag);
+            session.Do(g => g.Clubs[ManagedClub].SetAutoLineupEnabled(!flag));
             throw new InvalidOperationException("außen");
         }));
         Assert.Equal(before, SaveGame.Save(session.Game));

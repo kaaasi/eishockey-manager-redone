@@ -7,7 +7,11 @@ public sealed partial class ManagerFinance
     public BankAccount Bank { get; } = new();
 
     /// <summary>Aktienbesitz, Index wie <see cref="StockMarket.Stocks"/>.</summary>
-    public StockHolding[] Holdings { get; } = [new(), new(), new(), new()];
+    public IReadOnlyList<StockHolding> Holdings => WritableHoldings;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Holdings"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Holdings))]
+    internal StockHolding[] WritableHoldings { get; } = [new(), new(), new(), new()];
 
     public required Stadium Stadium { get; init; }
 
@@ -18,14 +22,19 @@ public sealed partial class ManagerFinance
 public sealed partial class Manager
 {
     /// <summary>Finanzdaten; über <see cref="GameState.Finance"/> angelegt.</summary>
-    public ManagerFinance? FinanceData { get; internal set; }
+    public ManagerFinance? FinanceData { get; private set; }
+
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(finance))]
+    internal ManagerFinance? SetFinanceData(ManagerFinance? finance) => FinanceData = finance;
 
     /// <summary>
     /// Managerbyte DGROUP 0x9744 + 0x1AF · m („eine Saison, ein Manager“). [ORIGINAL] A847: Datei 0x29D23 setzt es beim Spielstart
     /// auf 1, wenn das Spielende 1994 und genau ein Manager ist (einziger Schreiber); die Bestenliste liest es als viertes Pokalbyte
     /// (Datei 0x5D351, 4 Bytes ab 0x9741) und zählt 150 Summenpunkte. [REMAKE] Ältere Spielstände kennen es nicht: false.
     /// </summary>
-    public bool OneSeasonFlag { get; internal set; }
+    public bool OneSeasonFlag { get; private set; }
+
+    internal void SetOneSeasonFlag(bool value) => OneSeasonFlag = value;
 }
 
 /// <summary>
@@ -33,26 +42,6 @@ public sealed partial class Manager
 /// </summary>
 public sealed partial class GameState
 {
-    /// <summary>
-    /// Börse. Die eigene Quelle <c>FinanceRandom</c> ist entfernt – Werbeangebote, Bewertung,
-    /// Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom <see cref="OriginalRandom"/>. [ORIGINAL] Das
-    /// neue Spiel rechnet die 90 Börsentage des Spielstarts nach dem ersten Listenwechsel (Datei 0x43AD5–0x43AE0 nach 0x43A9F;
-    /// <see cref="CreateStartStocks"/>); der Import eines Originalspielstands übernimmt die Kurse aus der Datei, Laden aus dem
-    /// Spielstand. [REMAKE] Die Abfrage legt nichts an (reine Lesesicht, <c>docs/analyse/p8-session.md</c> F4 A) und wirft, wenn
-    /// keiner dieser Wege die Börse gesetzt hat.
-    /// </summary>
-    public StockMarket Stocks
-    {
-        get => Finances._stocks ?? throw new InvalidOperationException("Die Börse ist nicht angelegt (Spielstart, Import oder Laden).");
-        internal set => Finances._stocks = value ?? throw new ArgumentNullException(nameof(value));
-    }
-
-    /// <summary>Ist die Börse angelegt? Laden lehnt einen Stand ohne Börse als beschädigt ab.</summary>
-    internal bool HasStocks => Finances._stocks is not null;
-
-    /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
-    internal void CreateStartStocks() => Finances._stocks = StockMarket.Create(OriginalRandom);
-
     /// <summary>
     /// Finanzdaten eines Managers. [REMAKE] Die Abfrage legt nichts an (reine Lesesicht, <c>docs/analyse/p8-session.md</c> F4 A);
     /// angelegt werden sie an festen Stellen (<see cref="CreateFinance"/>): Spielstart, neuer Manager, Import, Laden.
@@ -72,12 +61,12 @@ public sealed partial class GameState
     /// Start-Liga (<see cref="StartLeagueOf"/>). Ohne Zufall.
     /// </summary>
     internal ManagerFinance CreateFinance(Manager manager) =>
-        manager.FinanceData ??= new ManagerFinance
+        manager.FinanceData ?? manager.SetFinanceData(new ManagerFinance
         {
             Stadium = Stadium.ForLeague(Clubs[manager.ClubIndex].League, Setup.Duration == GameDuration.EineSaison),
             CostLeague = Clubs[manager.ClubIndex].League ?? League.Oberliga,
-            Youth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
-        };
+            WritableYouth = YouthTeam.StartTeams(StartLeagueOf(manager)), // (FinanceYouth.cs)
+        });
 
     /// <summary>
     /// Start-Liga eines Managers aus der Spielvorbereitung ([ORIGINAL] DGROUP 0x11A; im Remake je Manager,
@@ -93,13 +82,13 @@ public sealed partial class GameState
     }
 
     /// <summary>Bucht einen Betrag in ganzen DM auf das Konto und ins Finanzbuch.</summary>
-    public void Book(Manager manager, FinanceCategory category, long amount) =>
+    internal void Book(Manager manager, FinanceCategory category, long amount) =>
         BookThirds(manager, category, amount * FinanceRules.ThirdsPerMark);
 
     /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
-    public void BookThirds(Manager manager, FinanceCategory category, long thirds)
+    internal void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {
-        manager.MoneyThirds += thirds;
+        manager.AddMoneyThirds(thirds);
         Finance(manager).Book.AddThirds(category, thirds);
     }
 
@@ -131,7 +120,7 @@ public sealed partial class GameState
     /// Nach einem Ligaspieltag: alle Tage seit der letzten Abrechnung bis heute abrechnen und die Heimspiele
     /// der Managervereine auswerten. Wird von <see cref="PlayNextMatchDay"/> aufgerufen.
     /// </summary>
-    public void SettleFinances(IEnumerable<MatchResult> results)
+    private void SettleFinances(IEnumerable<MatchResult> results)
     {
         AdvanceFinanceTo(Day);
         foreach (var result in results)
@@ -148,18 +137,18 @@ public sealed partial class GameState
     /// „Weniger als neun Spieler“ für beide Vereine und die Zuschauerstatistik der
     /// Ligaheimspiele (<paramref name="leagueMatch"/>) in <see cref="FinanceModule.SettleMatchGate"/>.
     /// </summary>
-    public void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
+    internal void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
         Finances.SettleMatchGate(home, away, tableMatchDay, importance, leagueMatch);
 
     /// <summary>Spiele der Play-Offs und Aufstiegsrunden eines Termins abrechnen (nach der Hauptrunde, Bonus 1).</summary>
-    public void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
+    internal void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
     {
         foreach (var (home, away) in matches)
             SettleHomeMatch(home, away, Cups.PlayedMatchDays + 1, importance: 1);
     }
 
     /// <summary>Rechnet alle Tage bis einschließlich <paramref name="day"/> ab (Monats-, Wochen- und Tageswechsel).</summary>
-    public void AdvanceFinanceTo(int day) => AdvanceFinance(day, clubDay: true);
+    internal void AdvanceFinanceTo(int day) => AdvanceFinance(day, clubDay: true);
 
     /// <summary>
     /// Gemeinsamer Kern des Tageswechsels der Finanzen. <paramref name="clubDay"/>: Tageslauf des Hauptwegs mit Talentsuche
@@ -173,7 +162,7 @@ public sealed partial class GameState
     /// Tageslauf 0x07169. [ORIGINAL] Datei 0x55298–0x552D3 (tagesabschluss/hauptweg.py): je Manager 0x07169 (Datei 0x552A6), dann am
     /// Zähler ≡ 0 sein Stadionbau 0x3D316 (Datei 0x552C3), hinter Talentsuche und kleiner Wanderung.
     /// </summary>
-    internal bool AdvanceMainPathFinance(int day) => AdvanceFinance(day, clubDay: true, deferLastStadiumWeek: true);
+    private bool AdvanceMainPathFinance(int day) => AdvanceFinance(day, clubDay: true, deferLastStadiumWeek: true);
 
     private bool AdvanceFinance(int day, bool clubDay, bool deferLastStadiumWeek)
     {
@@ -226,7 +215,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Saisonwechsel für die neue Saison: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
-    public void StartFinanceSeason()
+    private void StartFinanceSeason()
     {
         foreach (var manager in Managers)
         {
@@ -245,7 +234,7 @@ public sealed partial class GameState
     /// Manager in die Bestenliste ein (<see cref="HighscoreRules.AddSeasonChangeEntries"/>); die Bewertung, die das dabei
     /// speichert, nehmen die Angebote dieses Managers.
     /// </summary>
-    internal void StartSponsorSeason()
+    private void StartSponsorSeason()
     {
         using var scope = Draws.Scope(DrawScopes.HighscoreSponsors);
         var entries = new List<HighscoreEntry>();
@@ -270,7 +259,7 @@ public sealed partial class GameState
     public IReadOnlyList<HighscoreEntry> SeasonChangeHighscoreEntries =>
         s_seasonChangeHighscore.TryGetValue(this, out var entries) ? entries : [];
 
-    internal void WeeklyFinances()
+    private void WeeklyFinances()
     {
         foreach (var manager in Managers)
             WeeklyManagerFinances(manager);

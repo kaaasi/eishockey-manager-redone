@@ -36,7 +36,7 @@ public static class MeetingHistory
     /// Einträge um einen Platz nach vorn und das neue Ergebnis kommt auf Platz 4. Ein Byte fasst je Zahl nur vier Bit
     /// (<c>eigene + Gegentore &lt;&lt; 4</c>, ohne Begrenzung – so auch im Original).
     /// </summary>
-    public static void Record(IList<int> table, int opponent, bool home, int goalsFor, int goalsAgainst)
+    internal static void Record(IList<int> table, int opponent, bool home, int goalsFor, int goalsAgainst)
     {
         if (opponent is < 0 or >= Opponents)
             return;
@@ -50,7 +50,7 @@ public static class MeetingHistory
     /// rückt die Folge 0, 2, 4, 6, 8, 1, 3, 5, 7, 9 um eins nach vorn und der neue Wert steht auf Platz 9. Vereine haben je Seite
     /// fünf Plätze (gerade = Seite 0, ungerade = Seite 1), voll → nach vorn. Einziger Schreiber für Liga und Länder.
     /// </summary>
-    public static void RecordAt(IList<int> table, int offset, bool nation, int side, int goalsFor, int goalsAgainst)
+    internal static void RecordAt(IList<int> table, int offset, bool nation, int side, int goalsFor, int goalsAgainst)
     {
         if (nation)
             side = 0;
@@ -129,7 +129,7 @@ public sealed partial class CompetitionModule
     /// (0x30852 mit Wettbewerb 1) über <see cref="RecordMeetings"/>. Europapokal nicht: 0x30852 ruft 0x50283 nur für
     /// Wettbewerb 0 und 1 (Datei 0x3091C–0x30942). Pokal- und Play-off-Ergebnisse ohne Marken (Endstand).</para>
     /// </summary>
-    public void RecordMeeting(int home, int away, int homeGoals, int awayGoals)
+    internal void RecordMeeting(int home, int away, int homeGoals, int awayGoals)
     {
         if (TableOwner(home) is { } h)
             MeetingHistory.Record(MeetingTable(h), away, home: true, homeGoals, awayGoals);
@@ -138,7 +138,7 @@ public sealed partial class CompetitionModule
     }
 
     /// <summary>Mehrere Spiele eintragen, je Spiel einmal <see cref="RecordMeeting"/> (Endstand ohne Marken).</summary>
-    public void RecordMeetings(IEnumerable<KnockoutMatch> games)
+    internal void RecordMeetings(IEnumerable<KnockoutMatch> games)
     {
         foreach (var g in games)
             RecordMeeting(g.Home, g.Away, g.HomeGoals, g.AwayGoals);
@@ -148,11 +148,11 @@ public sealed partial class CompetitionModule
     /// Begegnungstabelle eines Managers: 0x280 Bytes wie DGROUP 0xAB7B + 0x280 · Manager, im gemeinsamen Speicher der
     /// Kopf-an-Kopf-Liste.
     /// </summary>
-    public ArraySegment<int> MeetingTable(int manager) =>
+    internal ArraySegment<int> MeetingTable(int manager) =>
         new(_game.National._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
 
     /// <summary>Begegnungstabelle eines Managers (<see cref="MeetingTable(int)"/>).</summary>
-    public ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
+    internal ArraySegment<int> MeetingTable(Manager manager) => MeetingTable(ManagerIndex(manager));
 
     private int ManagerIndex(Manager manager)
     {

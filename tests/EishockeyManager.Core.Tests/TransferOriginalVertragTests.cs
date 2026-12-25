@@ -253,7 +253,7 @@ public class TransferOriginalVertragTests
     public void RejectedBid_LocksListing()
     {
         var (game, manager, _, _) = Setup();
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         Assert.Equal(TransferResult.Rejected, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price / 2, false));
         Assert.Equal(0x81, listing.RejectedBy);
@@ -304,9 +304,9 @@ public class TransferOriginalVertragTests
         var player = game.Clubs[b.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, b, player));
         var listing = game.Transfers.TransferMarket.ListingOf(player)!;
-        a.Money = 1_000;
+        a.SetMoney(1_000);
         Assert.Equal(TransferResult.NotEnoughMoney, game.Transfers.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
-        a.Money = 100_000_000;
+        a.SetMoney(100_000_000);
         Assert.Equal(TransferResult.Unfair, game.Transfers.TransferMarket.Buy(game, a, listing, listing.Price * 3, false));
     }
 
@@ -380,7 +380,7 @@ public class TransferOriginalVertragTests
                     // keine Entlassung – die Probe prüft Sperren und Wiederholbarkeit, nicht das
                     // Konto. Auf dem integrierten Stand kauft der aktive Manager sich bis 1996 über die Entlassungsgrenze
                     // (Phase GameOver am letzten Tag, StartNextSeason scheiterte).
-                    manager.Money = Math.Max(manager.Money, 10_000_000);
+                    manager.SetMoney(Math.Max(manager.Money, 10_000_000));
                     var club = game.Clubs[manager.ClubIndex];
                     TestSeason.KeepSquad(game, manager, extendExpired: false); // die Probe verhandelt selbst mit dem Kader
                     if (active)

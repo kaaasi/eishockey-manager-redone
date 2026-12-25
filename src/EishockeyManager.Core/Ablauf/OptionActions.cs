@@ -14,7 +14,7 @@ public readonly struct OptionActions
     public void SetMatchSpeed(int speed) => _session.Do(game => game.Options.SetMatchSpeed(speed));
 
     /// <summary>Feld der Meldungsmatrix umschalten (<see cref="GameOptions.Reports"/>).</summary>
-    public void ToggleReport(int index) => _session.Do(game => game.Options.Reports[index] ^= true);
+    public void ToggleReport(int index) => _session.Do(game => game.Options.WritableReports[index] ^= true);
 
     /// <summary>Nächste Darstellung der Torszenen (<see cref="GameOptions.NextLiveMode"/>); liefert die neue.</summary>
     public int NextLiveMode(bool permanentRinkBlocked) => _session.Do(game =>

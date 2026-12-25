@@ -92,7 +92,7 @@ public class StadiumPartsTests
         var screen = Assert.IsType<StadiumScreen>(d.Host.Current);
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        me.Money = 20_000_000;
+        me.SetMoney(20_000_000);
 
         var row = StadiumScreen.FeatureRow((int)StadiumFeature.Kuehlanlage);
         d.Click(row.X + 5, row.Y + 3);

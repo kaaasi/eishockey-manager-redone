@@ -30,7 +30,7 @@ internal static class LiveSeitenAufstiegEuropapokal
                 for (var leg = 0; leg < scores.Length; leg++)
                 {
                     var g = scores[leg].Split(':').Select(int.Parse).ToArray();
-                    group.Results.Add(leg == 0
+                    group.WritableResults.Add(leg == 0
                         ? new KnockoutMatch(dates[firstDate + round], home, away, g[0], g[1])
                         : new KnockoutMatch(dates[firstDate + round + 3], away, home, g[1], g[0]));
                 }
@@ -47,7 +47,7 @@ internal static class LiveSeitenAufstiegEuropapokal
         var back = new MainMenuScreen(d.Host);
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
         var own = game.Managers[0].ClubIndex;
-        game.Managers[0].ClubIndex = WettbewerbeVideo.Club(game, "EISB"); // nur für die Farbe der Europapokal-Bilder
+        game.Managers[0].SetClubIndex(WettbewerbeVideo.Club(game, "EISB")); // nur für die Farbe der Europapokal-Bilder
         void Show(string name, UI.Screen screen)
         {
             d.Host.Show(screen);
@@ -64,7 +64,7 @@ internal static class LiveSeitenAufstiegEuropapokal
                 "3:2/2:0|3:4/0:5", "3:2|4:3", "3:0|6:3"),
             new GroupLive(60, dates[EuropeanCup.GroupDates + 3], (_, _) => null)));
 
-        game.Managers[0].ClubIndex = own;
+        game.Managers[0].SetClubIndex(own);
 
         // Aufstiegsrunde: erster Gruppenspieltag nach Minute 20 (Gruppe 0 und 1). Ohne Managerverein in den Play-offs springt die
         // Zeitleiste bis zum Saisonende; daher ein zweites Spiel mit einem Verein der Gruppe 0 aus dem ersten Durchlauf.

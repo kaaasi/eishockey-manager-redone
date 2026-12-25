@@ -68,9 +68,9 @@ public class YouthInboxScreenTests
         // Frage: Vertragsverlängerung
         game.Finances.Ads(me).Offers[AdSlotKind.Fernsehen][1] = new SponsorOffer(AdSlotKind.Fernsehen, 1, 1, 1, 12_000);
         var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Fernsehen), 1)!;
-        game.Finances.Ads(me).Contracts.Remove(contract);
+        game.Finances.Ads(me).WritableContracts.Remove(contract);
         var question = new Message { Kind = MessageKind.SponsorRenewal, Day = game.Day, Lines = ["Möchten Sie den Vertrag mit", "4 SAT verlängern ?"], Contract = contract };
-        game.Finance(me).Inbox.Add(question);
+        game.Finance(me).WritableInbox.Add(question);
 
         // Die Kachel „Neuer“ öffnet die Spielvorbereitung; der Posteingang kommt über die Nachrichtenleiste (oben belegt).
         d.Host.Show(new InboxScreen(d.Host, d.Host.Current!));

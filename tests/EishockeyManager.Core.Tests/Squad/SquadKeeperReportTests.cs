@@ -30,7 +30,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
         foreach (var p in club.Players.Skip(10).ToArray())
         {
             club.Lineup.Remove(p);
-            club.Players.Remove(p);
+            club.WritablePlayers.Remove(p);
         }
         var before = club.Players.Count;
         var report = TestSquadKeeper.KeepPlayable(game, manager, allowFallback: false);
@@ -50,7 +50,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
         foreach (var p in club.Players.Skip(10).ToArray())
         {
             club.Lineup.Remove(p);
-            club.Players.Remove(p);
+            club.WritablePlayers.Remove(p);
         }
         // Spender mit mehr als MinSquad + 2 Spielern sicherstellen (die synthetischen Kader haben genau 20).
         var others = game.Clubs.Where(c => c != club && c.League is not null && game.Managers.All(m => m.ClubIndex != c.Index)).ToList();
@@ -58,9 +58,9 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
         foreach (var p in from.Players.Take(8).ToArray())
         {
             from.Lineup.Remove(p);
-            from.Players.Remove(p);
+            from.WritablePlayers.Remove(p);
             p.Number = PlayerFactory.FreeNumber(others[0], p);
-            others[0].Players.Add(p);
+            others[0].WritablePlayers.Add(p);
         }
         var report = TestSquadKeeper.KeepPlayable(game, manager);
         Assert.True(report.MarketEmpty);
@@ -110,7 +110,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
                 if (report.Moved > 0)
                     Assert.True(report.MarketEmpty, "Rückfallweg genutzt, obwohl Vertragslose auf der Liste standen");
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000;
+                    manager.SetMoney(2_000_000);
                 game.Continue();
             }
             output.WriteLine($"{source} seed={seed} active={active} Saison {change + 1}: gekauft={bought} umgesetzt={moved} Markt-leer-Tage={empty}");

@@ -155,7 +155,7 @@ public sealed class HokPlayOffMarkenTests
         var game = OpenQuarterFinal(database);
         var series = game.Seasons.Playoffs!.Rounds[0][0];
         var (h, a) = (series.HomeClub, series.AwayClub);
-        series.Games.Clear();
+        series.WritableGames.Clear();
         series.Marks.Clear();
         // Spiel 1 H, 2 A, 3 A, 4 H gewonnen (2:2), Spiel 5 (Heimrecht H) gewinnt H.
         int[] winners = [h, a, a, h, h];
@@ -163,7 +163,7 @@ public sealed class HokPlayOffMarkenTests
         {
             var (home, away) = g % 2 == 0 ? (h, a) : (a, h);
             var homeWins = winners[g] == home;
-            series.Games.Add(new KnockoutMatch(g, home, away, homeWins ? 2 : 1, homeWins ? 1 : 2));
+            series.WritableGames.Add(new KnockoutMatch(g, home, away, homeWins ? 2 : 1, homeWins ? 1 : 2));
             series.Marks.Add(g == 4 ? PlayoffSeries.TieMarks : 0);
         }
         Assert.Equal(3, series.Wins(h));

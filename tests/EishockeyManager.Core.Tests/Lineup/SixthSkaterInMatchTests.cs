@@ -24,12 +24,12 @@ public class SixthSkaterInMatchTests
     private static Club NewClub(bool withGoalie)
     {
         var club = new Club { Index = 3, Name = "Test", Strength = 70 };
-        for (var i = 0; i < 2; i++) club.Players.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
-        for (var i = 0; i < 8; i++) club.Players.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
-        for (var i = 0; i < 12; i++) club.Players.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
+        for (var i = 0; i < 2; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Goalkeeper, $"T{i}"));
+        for (var i = 0; i < 8; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Defender, $"V{i}"));
+        for (var i = 0; i < 12; i++) club.WritablePlayers.Add(NewPlayer(PlayerRole.Forward, $"S{i}"));
         club.RenumberPlayers();
         club.AutoLineup();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         if (!withGoalie)
             club.ClearLineupSlot(LineupSlot.Goalkeeper);
         return club;

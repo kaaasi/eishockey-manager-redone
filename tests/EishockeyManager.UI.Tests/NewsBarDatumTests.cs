@@ -42,7 +42,7 @@ public class NewsBarDatumTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         var day = game.Day;
         game.OriginalRandom.Restore(game.OriginalRandom.Capture() with { Rand = StateFor(back) });
         var message = game.Finances.Notify(me, "Ihre Talentsuche war ein Erfolg.", "Ein junger Spieler stößt zu Ihrem Kader.")!;

@@ -25,7 +25,7 @@ public class HeimspielStatistikTests
     private static void KeepInLineup(Club club, int count)
     {
         // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         foreach (var player in club.Lineup.Players.Skip(count).ToList())
             club.Lineup.Remove(player);
         Assert.Equal(count, club.Lineup.Count);
@@ -127,7 +127,7 @@ public class HeimspielStatistikTests
         // Entlassung je Spiel weiter, Mehrsaisonprobe Modus 4). Eintritt wie bisher.
         var (game, me, club) = Game();
         KeepInLineup(club, 8);
-        me.Dismissed = true;
+        me.SetDismissed(true);
         var before = me.Money;
         game.SettleHomeMatch(club.Index + 1, club.Index, 1);
         game.SettleHomeMatch(club.Index, club.Index + 1, 1);
@@ -209,7 +209,7 @@ public class HeimspielStatistikTests
         var (game, me, club) = Game();
         while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
         {
-            me.Money = 10_000_000;
+            me.SetMoney(10_000_000);
             game.Continue();
         }
         Assert.True(game.Finance(me).HomeStatistics.Games > 0);
@@ -264,7 +264,7 @@ public class HeimspielStatistikTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = 10_000_000; // keine Entlassung
+                    manager.SetMoney(10_000_000); // keine Entlassung
                 var reduce = game.Cups.PlayedMatchDays == 4 && !game.RegularSeasonOver;
                 if (reduce)
                     KeepInLineup(activeClub, 8);
@@ -379,7 +379,7 @@ public class HeimspielStatistikTests
         game.Finance(me).Stadium.TicketPrice = 11;
         while (!game.RegularSeasonOver)
         {
-            me.Money = 10_000_000;
+            me.SetMoney(10_000_000);
             game.Continue();
         }
 

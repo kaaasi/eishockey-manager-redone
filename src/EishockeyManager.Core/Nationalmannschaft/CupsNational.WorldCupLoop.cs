@@ -184,7 +184,7 @@ public sealed partial class NationalModule
     /// der Satz 5 ein eigener Kaderplatz, den keine Heilschleife erreicht; der Spieler im Verein heilt wie jeder Kaderplatz. Die
     /// Prüfung trifft nur noch einen Kaderplatz des Satzes 5 (Schutz, falls ein Ablauf ihn heilen will).
     /// </summary>
-    internal bool HoldsWorldCupInjury(Player player) =>
+    private bool HoldsWorldCupInjury(Player player) =>
         NationalCoach is { } coach && coach.Squad.Any(m => m.Player == player && m.Player != m.Source);
 
     /// <summary>Heilung eines Kaderplatzes (<see cref="PlayerInjuries.Heal"/>) außer im WM-Kader (<see cref="HoldsWorldCupInjury"/>).</summary>

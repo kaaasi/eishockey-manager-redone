@@ -55,9 +55,9 @@ internal static class TestSquadKeeper
             var player = donor.Players.Where(p => p.Role == role && p.Available).OrderBy(p => p.Name, StringComparer.Ordinal).FirstOrDefault()
                          ?? donor.Players.Where(p => p.Available).OrderBy(p => p.Name, StringComparer.Ordinal).First();
             donor.Lineup.Remove(player);
-            donor.Players.Remove(player);
+            donor.WritablePlayers.Remove(player);
             player.Number = PlayerFactory.FreeNumber(club, player);
-            club.Players.Add(player);
+            club.WritablePlayers.Add(player);
             moved++;
         }
         club.Lineup.FillGaps(club.Players);

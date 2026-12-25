@@ -24,7 +24,7 @@ public sealed partial class NationalCoach
     public const int ManagerRecord = 5;
 
     /// <summary>Über-/Unterzahl-Zähler des Satzes 5 (DGROUP 0x97D2 + 5 · 0x1AF, je Art ein Wort; <see cref="PowerPlay"/>).</summary>
-    public int[] PowerPlayCounts { get; private set; } = new int[PowerPlay.Count];
+    internal int[] PowerPlayCounts { get; private set; } = new int[PowerPlay.Count];
 }
 
 /// <summary>Über-/Unterzahl-Zähler des Satzes 5 (DGROUP 0x97D2 + 5 · 0x1AF) zwischen zwei Ämtern des Bundestrainers.</summary>
@@ -42,11 +42,11 @@ public sealed partial class NationalModule
     internal int[] NationalPowerPlayCounts => NationalCoach?.PowerPlayCounts ?? _nationalPowerPlayResidue;
 
     /// <summary>[ORIGINAL] Amtsende: die Zähler bleiben im Satz 5 stehen (siehe Klasse).</summary>
-    internal void KeepNationalPowerPlay(NationalCoach coach) =>
+    private void KeepNationalPowerPlay(NationalCoach coach) =>
         Array.Copy(coach.PowerPlayCounts, _nationalPowerPlayResidue, _nationalPowerPlayResidue.Length);
 
     /// <summary>[ORIGINAL] Ernennung: das neue Amt zählt im Satz 5 weiter (siehe Klasse).</summary>
-    internal void HandNationalPowerPlayToCoach(NationalCoach coach) =>
+    private void HandNationalPowerPlayToCoach(NationalCoach coach) =>
         Array.Copy(_nationalPowerPlayResidue, coach.PowerPlayCounts, _nationalPowerPlayResidue.Length);
 
     /// <summary>Import: Zähler des Satzes 5 aus dem Spielstand (für das laufende und jedes spätere Amt).</summary>

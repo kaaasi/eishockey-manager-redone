@@ -52,7 +52,7 @@ public class FinanceTests
     {
         var game = TestGames.Create();
         var m = game.ActiveManager;
-        var stock = game.Stocks.Stocks[0];
+        var stock = game.Finances.Stocks.Stocks[0];
         stock.Price = 100;
 
         // Gebühr 1,5 % (em.exe Datei 0x5915F ff.): 1.000 DM Kurswert kosten 1.015 DM.
@@ -117,7 +117,7 @@ public class FinanceTests
     {
         var a = TestGames.Create(seed: 9);
         var b = TestGames.Create(seed: 9);
-        _ = b.Stocks;
+        _ = b.Finances.Stocks;
         b.Finances.BuyStock(b.ActiveManager, 2, 5);
         for (var i = 0; i < 10; i++)
         {

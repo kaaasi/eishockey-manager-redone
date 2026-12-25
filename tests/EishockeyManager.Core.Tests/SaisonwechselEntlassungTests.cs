@@ -15,7 +15,7 @@ public class SaisonwechselEntlassungTests
     public void OneManagerDismissed_OtherFinishesSeason_RecordWithoutDismissed()
     {
         var game = PlayToClubSeasonOver(seed: 73, clubs: [2, 14]);
-        game.Managers[0].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
         var steps = new List<SeasonStep>();
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
@@ -36,7 +36,7 @@ public class SaisonwechselEntlassungTests
     public void AllManagersDismissed_GameOverAtNextDay()
     {
         var game = PlayToClubSeasonOver(seed: 71, clubs: [2]);
-        game.Managers[0].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
         var steps = game.Continue();
         Assert.Empty(steps.OfType<DismissalStep>());
         Assert.True(game.Seasons.IsGameOver);
@@ -52,7 +52,7 @@ public class SaisonwechselEntlassungTests
             Assert.True(guard < 3000, "Vereinssaison nicht beendet");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             game.Continue();

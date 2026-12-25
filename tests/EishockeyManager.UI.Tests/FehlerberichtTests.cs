@@ -437,7 +437,7 @@ public sealed class FehlerberichtTests : IDisposable
         var game = host.View.Game;
         Assert.NotEqual(firstDay, game.Day);
         var today = SaveGame.Save(game);
-        host.Actions.Do(g => g.ActiveManager.Money += 5);
+        host.Actions.Do(g => g.ActiveManager.SetMoney(g.ActiveManager.Money + 5));
         loop.Click(123, 45);
         loop.Frame();
         var shown = (byte[])loop.Surface.Pixels.Clone();

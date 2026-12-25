@@ -81,7 +81,7 @@ public sealed partial class SeasonModule
     /// </summary>
     /// <exception cref="InvalidOperationException">Kein Platz für einen weiteren Manager oder Modus „nur Weltkugel“.</exception>
     /// <exception cref="ArgumentException">Name leer, Verein nicht wählbar oder schon vergeben.</exception>
-    public Manager AddManager(ManagerSetup setup) => AddManagers([setup])[0];
+    internal Manager AddManager(ManagerSetup setup) => AddManagers([setup])[0];
 
     /// <summary>
     /// Mehrere Manager auf einmal („Los jetzt!“ mit mehreren neuen Zeilen, [ORIGINAL] Datei 0x29696–0x297BA zählt alle neu):
@@ -90,7 +90,7 @@ public sealed partial class SeasonModule
     /// </summary>
     /// <exception cref="InvalidOperationException">Kein Platz für alle oder Modus „nur Weltkugel“.</exception>
     /// <exception cref="ArgumentException">Name leer, Verein nicht wählbar, vergeben oder doppelt gewählt.</exception>
-    public IReadOnlyList<Manager> AddManagers(IReadOnlyList<ManagerSetup> setups)
+    internal IReadOnlyList<Manager> AddManagers(IReadOnlyList<ManagerSetup> setups)
     {
         ArgumentNullException.ThrowIfNull(setups);
         var managers = _game.Managers as List<Manager>
@@ -168,7 +168,7 @@ public sealed partial class SeasonModule
         _game.Squads.PrepareTraining(manager);
         _game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
         club.ApplyAutoLineup();
-        club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+        club.UpdateReferenceRating();
         WriteLineupTeamValues(club);
         return manager;
     }
@@ -191,12 +191,12 @@ public sealed partial class SeasonModule
             return;
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(club);
         var b = MatchEngine.ComputerTeamValue(club);
-        club.TeamValues = MatchEngine.TeamValuesOf(club) with
+        club.SetTeamValues(MatchEngine.TeamValuesOf(club) with
         {
             DefenseCondition = defense.Condition - b, AttackCondition = attack.Condition - b,
             DefenseTechnique = defense.Technique - b, AttackTechnique = attack.Technique - b,
             DefenseForm = defense.Form, AttackForm = attack.Form,
-        };
+        });
     }
 
     /// <summary>

@@ -22,7 +22,7 @@ public sealed class PenaltyBox
     /// Spieler frei (0x35691 mit Zwang). Ist Platz 0 frei und läuft Platz 1 weiter, rückt Platz 1 nach Platz 0 (mit Marke).
     /// </summary>
     /// <returns>Danach noch belegte Plätze (so zählt das Original: ein in dieser Minute nachgerückter Platz zählt mit).</returns>
-    public int Tick()
+    internal int Tick()
     {
         var count = 0;
         var slot0Free = true;
@@ -66,7 +66,7 @@ public sealed class PenaltyBox
     /// Spieler von Platz 1 bleibt mit der Restzeit von Platz 0 draußen (Mitschnitt FILE52 Tag 6, Nr 2342: nach dem Gegentor
     /// steht der zuerst bestrafte Verteidiger wieder auf dem Eis).
     /// </summary>
-    public void Release(int slot, bool force)
+    internal void Release(int slot, bool force)
     {
         var before = Skaters;
         ReleaseCore(slot, force);
@@ -121,7 +121,7 @@ public sealed class PenaltyBox
     /// Spieler eines Managervereins auf den Plätzen (DGROUP 0xD095 + 6 · Manager + 3 · Platz: Kaderplatz + 1, +0x0A,
     /// Art). [ORIGINAL] 0x35691 setzt ihn beim Freiwerden wieder ein (+0x0A aus dem Satz).
     /// </summary>
-    public LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
+    internal LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
 
     /// <summary>Satz DGROUP 0xD095 des Managervereins für Freigaben ohne Eintrag (SquadResidue.cs); sonst null.</summary>
     internal PenaltyBoxRecord? Record { get; set; }
@@ -142,7 +142,7 @@ public sealed class PenaltyBox
     }
 
     /// <summary>[ORIGINAL] 0x35941–0x35963: Feldspieler − 1, Code auf Platz <paramref name="slot"/> (= belegte Plätze).</summary>
-    public void Add(int slot, int code)
+    internal void Add(int slot, int code)
     {
         Skaters--;
         State |= code << (4 * slot);
@@ -214,7 +214,7 @@ public sealed class LiveTeam
     /// <summary>Energie einer Reihe (Vereinsfeld 0x1E + 4 · Teil + Reihe); ändert sich nur in Managerpaarungen (0x87F7).</summary>
     public int LineEnergy(int part, int line) => _lineEnergy?[part, line] ?? Energy;
 
-    public void SetLineEnergy(int part, int line, int value)
+    internal void SetLineEnergy(int part, int line, int value)
     {
         if (_lineEnergy is null)
         {
@@ -229,7 +229,7 @@ public sealed class LiveTeam
     /// <summary>Reihe auf dem Eis eines Teils (0 Abwehr, 1 Sturm).</summary>
     public int Line(int part) => part == 0 ? DefenseLine : AttackLine;
 
-    public void SetLine(int part, int line)
+    internal void SetLine(int part, int line)
     {
         if (part == 0)
             DefenseLine = line;
@@ -238,7 +238,7 @@ public sealed class LiveTeam
     }
 
     /// <summary>Minuten der Reihe auf dem Eis je Teil (Vereinsfelder 0x2F/0x31).</summary>
-    public int[] OnIceMinutes { get; } = new int[2];
+    internal int[] OnIceMinutes { get; } = new int[2];
 
     /// <summary>Linienwechsel-Modus (Vereinsfeld 0x2C Bits 0–2): 0 kein Wechsel (Spielvorbereitung 0x84D7), sonst 1–4.</summary>
     public int LineMode { get; internal set; }
@@ -317,7 +317,7 @@ public sealed class LiveTeam
     /// null bei Computervereinen. [ORIGINAL] Land des Bundestrainers (Vereinsfeld 0x16 = 6): Satz 5
     /// (<see cref="NationalCoach.PowerPlayCounts"/>, A097); andere Länder null.
     /// </summary>
-    public int[]? PowerPlayCounts { get; init; }
+    internal int[]? PowerPlayCounts { get; init; }
 }
 
 /// <summary>Rahmen eines Spiels für die Minutenrechnung.</summary>
@@ -340,10 +340,14 @@ public sealed class MatchReport
     /// </summary>
     public bool DecidedInOvertime { get; internal set; }
 
-    public List<MatchEvent> Events { get; } = [];
+    public IReadOnlyList<MatchEvent> Events => WritableEvents;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Events"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Events))]
+    internal List<MatchEvent> WritableEvents { get; } = [];
 
     /// <summary>Tore, die 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>
-    public List<VacantGoal> VacantGoals { get; } = [];
+    internal List<VacantGoal> VacantGoals { get; } = [];
     public int HomePenaltyMinutes { get; internal set; }
     public int AwayPenaltyMinutes { get; internal set; }
 

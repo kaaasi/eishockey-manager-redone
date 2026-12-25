@@ -32,11 +32,11 @@ public static partial class OriginalExport
     ///   Vereinssätze); null → Namen aus dem Spielstand, Farbe und Logo 0 <c>[APPROX]</c>.</param>
     /// <remarks>Spielstand-ID, Füllbyte und Startschlüssel folgen aus dem Inhalt (<see cref="OriginalSaveWriter.DeriveFromContent"/>):
     ///   gleicher Spielstand → gleiche Datei, verschiedene Stände → verschiedene IDs.</remarks>
-    public static byte[] Export(GameState game, byte[]? clubDatabase) =>
+    internal static byte[] Export(GameState game, byte[]? clubDatabase) =>
         Build(game, clubDatabase).ToArray();
 
     /// <summary>Wie <see cref="Export"/>, aber der Schreiber mit allen Blöcken im Klartext (Tests, Rundreise).</summary>
-    public static OriginalSaveWriter Build(GameState game, byte[]? clubDatabase)
+    internal static OriginalSaveWriter Build(GameState game, byte[]? clubDatabase)
     {
         ArgumentNullException.ThrowIfNull(game);
         if (game.Managers.Count is < 1 or > GameSetup.MaxManagers)
@@ -276,12 +276,12 @@ public sealed partial class GameState
         OriginalExport.Write16(w.Block("A969"), 0, DayCounter.Of(CurrentDay) - (LoadCounterOffset > 0 || InMarkerDayMenu ? 1 : 0));
         OriginalExport.Write16(w.Block("03BD"), 0, Season - FirstSeason);
         OriginalExport.Write16(w.Block("03BB"), 0, Season);
-        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (Feld in FinanceMonthly.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("A8A0")[0] = (byte)DayRunMonth;
+        // [ORIGINAL] DGROUP 0xA8A0: Monat des letzten Tageslaufs (FinanceMonthly.cs).
+        w.Block("A8A0")[0] = (byte)Finances.DayRunMonth;
 
         // [ORIGINAL] Optionen DGROUP 0x21D–0x229 (Berichte 0–8, Livemodus 9, Pokalanzeigen 10–12) und Tempo 0x262.
         var switches = w.Block("021D");
-        for (var i = 0; i < Options.Reports.Length; i++)
+        for (var i = 0; i < Options.Reports.Count; i++)
             switches[i] = (byte)(Options.Reports[i] ? 1 : 0);
         switches[9] = (byte)Options.LiveMode;
         switches[10] = (byte)(Options.ShowDebCup ? 1 : 0);
@@ -314,23 +314,23 @@ public sealed partial class GameState
 
     private void WriteInterpretedFields(OriginalSaveWriter w, int[] slotOf)
     {
-        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (Feld in MatchDayTables.cs, Regel in GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0xA88D + p: Heimverein der gezeichneten Anzeigereihe (MatchDayTables.cs).
         var rows = w.Block("A88D");
         for (var p = 0; p < rows.Length; p++)
-            rows[p] = ShownRowHome(p) switch
+            rows[p] = Cups.ShownRowHome(p) switch
             {
-                ShownRowNeverSet => 0,
-                ShownRowEmpty => 0xFF,
+                CompetitionModule.ShownRowNeverSet => 0,
+                CompetitionModule.ShownRowEmpty => 0xFF,
                 var club => (byte)slotOf[club],
             };
-        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("021D")[0x22C - 0x21D] = (byte)(WorldCupOptionSaved ? 1 : 0);
-        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (Feld in CupsDeb.cs, Regel in GameState.MatchDayFields.cs).
-        w.Block("038B")[0] = DebCupRunnerUp == NoDebCupFinal ? (byte)0 : (byte)slotOf[DebCupRunnerUp];
-        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Feld in Squad.Tactics.cs, Regel in GameState.MatchDayFields.cs).
+        // [ORIGINAL] DGROUP 0x22C: Sicherung des Schalters „WM-Spiele“ (CupsNational.cs).
+        w.Block("021D")[0x22C - 0x21D] = (byte)(National.WorldCupOptionSaved ? 1 : 0);
+        // [ORIGINAL] DGROUP 0x38B: Unterlegener des letzten DEB-Pokal-Endspiels (CupsDeb.cs).
+        w.Block("038B")[0] = Cups.DebCupRunnerUp == CompetitionModule.NoDebCupFinal ? (byte)0 : (byte)slotOf[Cups.DebCupRunnerUp];
+        // [ORIGINAL] DGROUP 0xCAE3 + Zug: gewählter Block des Taktikbildschirms (Squad.Tactics.cs).
         var blocks = w.Block("CAE3");
         for (var turn = 0; turn < blocks.Length; turn++)
-            blocks[turn] = (byte)TacticsBlockOfTurn(turn);
+            blocks[turn] = (byte)Squads.TacticsBlockOfTurn(turn);
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         for (var m = 0; m < Managers.Count; m++)
             w.Block("965B")[m * OriginalSaveGame.ManagerRecordLength + Manager.StoredManagerValueField] = (byte)Managers[m].StoredManagerValue;
@@ -349,7 +349,7 @@ public sealed partial class GameState
             var manager = Managers[m];
             var f = Finance(manager);
             var holdings = w.Block("D214");
-            for (var i = 0; i < f.Holdings.Length; i++)
+            for (var i = 0; i < f.Holdings.Count; i++)
             {
                 OriginalExport.Write32(holdings, 32 * m + 8 * i, f.Holdings[i].PurchaseCostThirds);
                 OriginalExport.Write32(holdings, 32 * m + 8 * i + 4, f.Holdings[i].Count);

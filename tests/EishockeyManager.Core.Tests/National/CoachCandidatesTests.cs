@@ -69,7 +69,7 @@ public class CoachCandidatesTests
         var game = GameModeTests.Create(5, true, true, 2);
         var germany = game.Clubs[NationalTeams.Germany];
         MatchEngine.EnsureTeamValues(game);
-        germany.TeamValues = MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 };
+        germany.SetTeamValues(MatchEngine.TeamValuesOf(germany) with { DefenseForm = 0, AttackForm = 0 });
         var copy = OriginalRandom.FromState(game.OriginalRandom.Capture());
         game.National.RerollNationalRatings();
         int[] form = new int[2];
@@ -157,7 +157,7 @@ public class CoachCandidatesTests
             }
             // Eine Verletzung außerhalb des Spiels im Tageslauf von Manager 0 (0x07169, Datei 0x07462) trifft den Kaderplatz selbst;
             // nur die Verletzungen der WM-Spiele müssen am Platz des Satzes 5 bleiben.
-            var outside = log.All.Where(m => m.Lines.Length > 1 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
+            var outside = log.All.Where(m => m.Lines.Count > 1 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
                 .Select(m => m.Lines[1]).ToList();
             Assert.All(members.Where(m => !outside.Any(line => line.StartsWith(m.Source.Name + " ", StringComparison.Ordinal))),
                 m => Assert.Equal(0, m.Source.InjuredGames));
@@ -214,7 +214,7 @@ public class CoachCandidatesTests
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 if (flag && active && game.CurrentDay <= SeasonCalendar.ClubSeasonEnd)
                 {
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true);

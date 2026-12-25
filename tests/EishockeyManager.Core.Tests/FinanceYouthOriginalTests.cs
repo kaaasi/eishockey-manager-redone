@@ -80,7 +80,7 @@ public class FinanceYouthOriginalTests
                 for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                    me.Money = Math.Max(me.Money, 1_000_000); // keine Entlassung
+                    me.SetMoney(Math.Max(me.Money, 1_000_000)); // keine Entlassung
                     if (active)
                         TestSeason.KeepSquad(game, me);
                     var before = game.Finance(me).Book.Current(FinanceCategory.Jugend);

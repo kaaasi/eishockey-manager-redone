@@ -28,7 +28,7 @@ public class BoerseStartScreenTests
         Stocks = StockMarket.Defaults.Select((d, i) =>
         {
             var stock = new Stock { Name = d.Name, Base = d.Base, Price = histories[i][^1] };
-            stock.History.AddRange(histories[i]);
+            stock.WritableHistory.AddRange(histories[i]);
             return stock;
         }).ToList(),
     };
@@ -72,11 +72,11 @@ public class BoerseStartScreenTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         int[] prices = [90, 100, 110, 120];
-        game.Stocks = Market(prices.Select(Flat).ToArray());
+        game.Finances.SetStocks(Market(prices.Select(Flat).ToArray()));
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);
-        Assert.Equal(FinanceScreen.InitialChartOffset(game.Stocks), screen.ChartOffset);
+        Assert.Equal(FinanceScreen.InitialChartOffset(game.Finances.Stocks), screen.ChartOffset);
 
         byte At(int x, int y) => d.Surface.Pixels[y * 320 + x];
         var canvas = FinanceScreen.ChartCanvas;
@@ -105,7 +105,7 @@ public class BoerseStartScreenTests
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);
-        var stocks = d.Host.View.Game.Stocks.Stocks;
+        var stocks = d.Host.View.Game.Finances.Stocks.Stocks;
         Assert.All(stocks, s => Assert.Equal(Stock.HistoryLength, s.History.Count));
         var visible = stocks.Count(s => screen.ChartY(s.History[0]) is var y && FinanceScreen.ChartCanvas.Contains(FinanceScreen.ChartCanvas.X, y));
         var leftColumn = Enumerable.Range(FinanceScreen.ChartCanvas.Y, FinanceScreen.ChartCanvas.H)
@@ -140,7 +140,7 @@ public class BoerseStartScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        game.Stocks = Market(Folge01History);
+        game.Finances.SetStocks(Market(Folge01History));
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);
@@ -167,7 +167,7 @@ public class BoerseStartScreenTests
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
         var game = d.Host.View.Game;
-        game.Stocks = Market(Folge01History);
+        game.Finances.SetStocks(Market(Folge01History));
         d.OpenTile("Finanzen");
         var screen = Assert.IsType<FinanceScreen>(d.Host.Current);
         d.Move(319, 239);

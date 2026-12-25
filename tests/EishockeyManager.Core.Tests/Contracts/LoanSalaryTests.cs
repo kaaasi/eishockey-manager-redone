@@ -14,10 +14,10 @@ public class LoanSalaryTests
     {
         var game = TestGames.Create(seed);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count >= TransferMarket.MaxSquad)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         var listing = game.Transfers.TransferMarket.Listings.First(l => !l.IsFreeAgent && l.Seller is null && l.From != club);
         return (game, manager, club, listing);
     }
@@ -136,7 +136,7 @@ public class LoanSalaryTests
             {
                 Assert.True(day < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager);
-                manager.Money = Math.Max(manager.Money, 5_000_000);
+                manager.SetMoney(Math.Max(manager.Money, 5_000_000));
                 if (active && !loanedThisSeason && game.Seasons.Phase == SeasonPhase.Running && club.Players.Count < TransferMarket.MaxSquad
                     && market.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null && l.From.Index != manager.ClubIndex) is { } listing)
                 {

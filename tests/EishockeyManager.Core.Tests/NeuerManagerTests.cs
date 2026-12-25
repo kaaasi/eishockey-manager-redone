@@ -86,10 +86,10 @@ public class NeuerManagerTests
         // Die Teamwerte 0x18–0x1D des Managerplatzes r schreibt danach 0x952C(m, 0) aus der
         // Aufstellung ([ORIGINAL] Datei 0x2A073, Gegenprobe FILE64 → FILE65); alles andere bleibt am Platz.
         var teamValues = game.Clubs[r].TeamValues;
-        game.Clubs[r].TeamValues = before[r];
+        game.Clubs[r].SetTeamValues(before[r]);
         for (var i = 0; i < game.Clubs.Count; i++)
             Assert.Equal(places[i], PlaceState(game, i));
-        game.Clubs[r].TeamValues = teamValues;
+        game.Clubs[r].SetTeamValues(teamValues);
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(game.Clubs[r]);
         Assert.Equal(defense.Condition, MatchEngine.ComputerTeamValue(game.Clubs[r]) + teamValues!.Value.DefenseCondition);
         Assert.Equal(attack.Form, teamValues.Value.AttackForm);
@@ -319,7 +319,7 @@ public class NeuerManagerTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             if (money)
                 foreach (var manager in game.Managers)
-                    manager.Money = 10_000_000; // keine Entlassung
+                    manager.SetMoney(10_000_000); // keine Entlassung
             TestSeason.KeepSquad(game, game.Managers[1], extendExpired: true);
             game.Continue();
         }

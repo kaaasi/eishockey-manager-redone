@@ -39,7 +39,7 @@ public sealed partial class FinanceModule
     /// [ABWEICHUNG] Das Original zieht den Preis direkt vom Konto ab (Datei 0x469CA); das Remake bucht ihn als Ausgabe
     /// („Talentsuche“), weil echte Ausgaben nur über <see cref="GameState.Book"/> laufen (AGENTS.md).
     /// </summary>
-    public TalentSearchStart StartTalentSearch(Manager manager)
+    internal TalentSearchStart StartTalentSearch(Manager manager)
     {
         var finance = _game.Finance(manager);
         if (finance.TalentSearch is not null)
@@ -131,13 +131,13 @@ public sealed partial class FinanceModule
     /// keinen Pool (Spielstände vor Schema 22), erzeugt das Remake einen neuen Spieler (<see cref="PlayerFactory.TalentName"/>,
     /// Rolle zufällig).
     /// </summary>
-    public Player? JoinScoutedTalent(Manager manager, int s) => JoinScoutedTalent(manager, s, TalentScout.SalaryPercent);
+    internal Player? JoinScoutedTalent(Manager manager, int s) => JoinScoutedTalent(manager, s, TalentScout.SalaryPercent);
 
     /// <summary>
     /// Wie <see cref="JoinScoutedTalent(Manager, int)"/> mit dem dritten Argument von 0x06D7F: Gehalt = Wert(Gehalt) ·
     /// <paramref name="salaryPercent"/> / 100 (Talentsuche 80, Jugend am Saisonende 60; Datei 0x06F27–0x06F5A).
     /// </summary>
-    public Player? JoinScoutedTalent(Manager manager, int s, int salaryPercent)
+    private Player? JoinScoutedTalent(Manager manager, int s, int salaryPercent)
     {
         if (OwnedPlayers(manager) >= TalentScout.MaxOwned)
             return null;
@@ -186,7 +186,7 @@ public sealed partial class FinanceModule
     /// <param name="manager">Manager, dessen Kader die Jugend bekommt.</param>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
     /// <returns>Die neuen Spieler.</returns>
-    public List<Player> JoinSeasonEndYouth(Manager manager, int aprilYear)
+    internal List<Player> JoinSeasonEndYouth(Manager manager, int aprilYear)
     {
         var joined = new List<Player>();
         var random = _game.OriginalRandom;
@@ -205,7 +205,7 @@ public sealed partial class FinanceModule
     /// <summary>Jugend am Saisonende für alle aktiven Manager in Managerreihenfolge (<see cref="JoinSeasonEndYouth(Manager, int)"/>).</summary>
     /// <param name="aprilYear">Jahr des 29. April der abgelaufenen Saison (DGROUP 0x5A18).</param>
     /// <returns>Die neuen Spieler in Managerreihenfolge.</returns>
-    public List<Player> JoinSeasonEndYouth(int aprilYear) =>
+    internal List<Player> JoinSeasonEndYouth(int aprilYear) =>
         _game.Seasons.ActiveManagers.SelectMany(m => JoinSeasonEndYouth(m, aprilYear)).ToList();
 
     private PoolSlot? DrawFreePoolSlot(RandomSource random)

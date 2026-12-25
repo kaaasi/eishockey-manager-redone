@@ -53,7 +53,7 @@ public class FinanceWerbungScreenTests
         var (d, screen, game, me) = Open();
         var ads = game.Finances.Ads(me);
         var tv = new SponsorContract { Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 0 };
-        ads.Contracts.Add(tv);
+        ads.WritableContracts.Add(tv);
 
         Click(d, AdvertisingScreen.TvPanel);
         Assert.Same(tv, screen.RenewalQuestion);
@@ -62,7 +62,7 @@ public class FinanceWerbungScreenTests
         Assert.Equal((12, 0), (tv.MonthsLeft, tv.OptionMonths));
 
         var shirt = new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = 100 };
-        ads.Contracts.Add(shirt);
+        ads.WritableContracts.Add(shirt);
         Click(d, AdvertisingScreen.JerseyPanel);
         Assert.Null(screen.RenewalQuestion);
         Assert.Equal(["Die Firma", "Korona Soft", "wird den Vertrag", "nicht verlängern."], screen.MessageLines);

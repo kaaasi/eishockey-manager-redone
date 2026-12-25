@@ -59,7 +59,7 @@ public static partial class MatchEngine
     /// <see cref="OriginalMinutes.Shootout"/>); <see cref="KnockoutMatch.Play(GameState, int, Club, Club, MatchCompetition, RandomSource)"/>
     /// übernimmt ihn.
     /// </summary>
-    public static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
+    internal static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
         bool knockOut, RandomSource random)
     {
         // Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),
@@ -390,7 +390,7 @@ public static partial class MatchEngine
     ///   beim Bundestrainer Kader, Taktik und Strafspieler – <see cref="NationalLiveTeam"/>.</item>
     /// </list>
     /// </summary>
-    public static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
+    internal static LiveTeam LiveTeamOf(GameState game, Club club, Club opponent, bool managed, bool managerMatch)
     {
         if (IsNation(club))
         {
@@ -470,7 +470,7 @@ public static partial class MatchEngine
             ManagerValue = ownValue,
             ManagerSlot = managed && manager is not null ? game.Managers.ToList().IndexOf(manager) : null, // A071: 0x16 − 1
             // [ORIGINAL] Zähler des Managers (Vereinsfeld 0x16 = Manager + 1 → DGROUP 0x97D2 + 0x1AF · Manager).
-            PowerPlayCounts = managed ? manager?.PowerPlayCounts : null,
+            PowerPlayCounts = managed ? manager?.WritablePowerPlayCounts : null,
             Scorers = game.Matches.ScorerRegister,
             VacantRecord = managerMatch ? game.Matches.VacantScorerRecord(club) : null,
         };

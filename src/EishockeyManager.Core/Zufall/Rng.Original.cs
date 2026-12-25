@@ -20,13 +20,13 @@ public sealed class BorlandRandom
     public uint State { get; private set; }
 
     /// <summary>[ORIGINAL] <c>srand(s)</c> (Datei 0x24CE): Zustand = s, nur die unteren 16 Bit, oberes Wort 0.</summary>
-    public void Seed(int seed) => State = (ushort)seed;
+    internal void Seed(int seed) => State = (ushort)seed;
 
     /// <summary>Setzt den Zustand (Spielstand, Abbild); zieht nicht.</summary>
-    public void Restore(uint state) => State = state;
+    internal void Restore(uint state) => State = state;
 
     /// <summary>[ORIGINAL] <c>rand()</c>: Zustand = Zustand · 0x015A4E35 + 1 (mod 2³²), Ergebnis Bits 16–30 (0 … 32.767).</summary>
-    public int Rand()
+    internal int Rand()
     {
         var value = Step();
         Draws.Note(DrawSource.Rand, 0, 0x7FFF, value);
@@ -39,7 +39,7 @@ public sealed class BorlandRandom
     /// vertauscht; Ergebnis <c>rand() % (hi − lo + 1) + lo</c> mit 16-Bit-<c>idiv</c> (Rest mit dem Vorzeichen von
     /// <c>rand()</c>, also ≥ 0; Divisor als Betrag).
     /// </summary>
-    public int Next(int low, int high)
+    internal int Next(int low, int high)
     {
         var lo = (short)low;
         var hi = (short)high;
@@ -82,7 +82,7 @@ public sealed class LRandom
     public int State { get; private set; }
 
     /// <summary>Setzt den Zustand (Spielstand, Abbild); zieht nicht.</summary>
-    public void Restore(int state) => State = state;
+    internal void Restore(int state) => State = state;
 
     /// <summary>[ORIGINAL] Ein Zug, <paramref name="min"/> … <paramref name="max"/> (Langwörter) einschließlich.</summary>
     public int Next(int min, int max)
@@ -120,7 +120,7 @@ public sealed partial class OriginalRandom : RandomSource
     /// Kopplung der beiden Ströme (Aufrufer: Startfunktion 0x439FA nach <c>srand</c> Nr. 2, Minutenschleife 0x37A92).
     /// Liefert k.
     /// </summary>
-    public int WarmUp()
+    internal int WarmUp()
     {
         using var scope = Draws.Scope("Aufwärmen");
         var count = Rand.Next(WarmUpMin, WarmUpMax);
@@ -158,13 +158,13 @@ public sealed partial class OriginalRandom : RandomSource
     public static OriginalRandom FromState(OriginalRandomState state) => FromState(state.Rand, state.LRandom);
 
     /// <summary>[ORIGINAL] <c>rand()</c> (0 … 32.767) aus dem rand-Strom.</summary>
-    public override int Next() => Rand.Rand();
+    internal override int Next() => Rand.Rand();
 
     /// <summary>
     /// <c>random(min, max − 1)</c> aus dem rand-Strom (<see cref="BorlandRandom.Next"/>). Ein leerer Bereich (<c>max ≤ min</c>)
     /// zieht wie <c>random(min, min)</c> einen Zug und liefert <c>min</c>.
     /// </summary>
-    public override int Next(int minValue, int maxValue)
+    internal override int Next(int minValue, int maxValue)
     {
         // [ORIGINAL] random(lo, hi) rechnet mit 16-Bit-Argumenten; Grenzen außerhalb von short würde BorlandRandom.Next stumm abschneiden.
         // Aufrufer des Remakes bleiben im short-Bereich, sonst ziehen sie eine andere Zahl als das Original.
@@ -174,13 +174,13 @@ public sealed partial class OriginalRandom : RandomSource
     }
 
     /// <summary><c>lrandom(min, max)</c> aus dem lrandom-Strom (<see cref="LRandom"/>).</summary>
-    public override int LNext(int min, int max) => LRandom.Next(min, max);
+    internal override int LNext(int min, int max) => LRandom.Next(min, max);
 
     /// <summary>Kopie des Zustands beider Ströme (zieht nicht).</summary>
     public OriginalRandomState Capture() => new(Rand.State, LRandom.State);
 
     /// <summary>Setzt beide Ströme auf den gesicherten Zustand.</summary>
-    public void Restore(OriginalRandomState state)
+    internal void Restore(OriginalRandomState state)
     {
         Rand.Restore(state.Rand);
         LRandom.Restore(state.LRandom);
@@ -201,7 +201,7 @@ public sealed partial class GameState
     /// [ORIGINAL] Die beiden Zufallsströme des Originals (<c>rand</c>/<c>random</c> und <c>lrandom</c>), im Spielstand gesichert.
     /// Ein neuer Spielstand beginnt mit den Anfangswerten des Programmbilds (rand 1, lrandom 0).
     /// </summary>
-    public OriginalRandom OriginalRandom { get; init; } = new();
+    internal OriginalRandom OriginalRandom { get; init; } = new();
 
     /// <summary>
     /// Ergebnis des Startpfads (<see cref="OriginalRandom.StartProgram"/>), nur während <see cref="InitializeManagerSystems"/> beim
@@ -219,7 +219,7 @@ public sealed partial class GameState
     /// Setzt alle Zufallsquellen auf den gesicherten Zustand. <see cref="OriginalRandom"/> wird an Ort und Stelle
     /// zurückgesetzt (gleiche Instanz); eine im Abbild fehlende Quelle gilt danach wieder als „noch nicht erzeugt“.
     /// </summary>
-    public void RestoreRng(RngSnapshot snapshot)
+    internal void RestoreRng(RngSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         Transfers._contractRandom = snapshot.ComputerSquads is { } contract ? OriginalRandom.FromState(contract) : null;

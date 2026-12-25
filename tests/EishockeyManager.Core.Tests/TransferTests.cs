@@ -52,7 +52,8 @@ public class TransferTests
         var club = game.Clubs[manager.ClubIndex];
         var listing = game.Transfers.TransferMarket.Listings[0];
         var from = listing.From;
-        var money = manager.Money = 1_000_000;
+        manager.SetMoney(1_000_000);
+        var money = manager.Money;
         var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
 
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: false));
@@ -71,7 +72,7 @@ public class TransferTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var listing = game.Transfers.TransferMarket.Listings[1];
-        manager.Money = 1_000_000;
+        manager.SetMoney(1_000_000);
         var offer = listing.LoanFee * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan: true));
         Assert.True(listing.Player.OnLoan);
@@ -87,15 +88,15 @@ public class TransferTests
         var listing = market.Listings[0];
 
         var offer = listing.Price * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
-        manager.Money = offer - 1;
+        manager.SetMoney(offer - 1);
         Assert.Equal(TransferResult.NotEnoughMoney, market.Buy(game, manager, listing, offer, false));
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         Assert.Equal(TransferResult.Rejected, market.Buy(game, manager, listing, listing.Price / 2, false));
         Assert.Equal(TransferResult.Unfair, market.Buy(game, manager, listing, 0, false));
 
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count < TransferMarket.MaxSquad)
-            club.Players.Add(new Player { Name = "X", Role = PlayerRole.Forward });
+            club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
         Assert.Equal(TransferResult.SquadFull, market.Buy(game, manager, listing, listing.Price, false));
     }
 

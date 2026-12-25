@@ -67,7 +67,7 @@ public static class ContractRules
     /// </list>
     /// Den Wert ruft das Original vor dem ersten Zug (0x49C0F); er zieht hier keinen Zufall (Art 1).
     /// </summary>
-    public static bool Accepts(int currentYears, int currentSalaryThirds, int years, int salaryThirds, int salaryValueThirds,
+    internal static bool Accepts(int currentYears, int currentSalaryThirds, int years, int salaryThirds, int salaryValueThirds,
         int remaining, bool afterSeason, int age, RandomSource random)
     {
         if (years == 0)
@@ -105,10 +105,10 @@ public static class ContractRules
     /// der Tagesablauf zählt sie herunter (0x76F6), solange sie gilt und das Saisonende nicht erreicht ist, antwortet der
     /// Spieler „ist im Moment nicht verhandlungsbereit.“ (0x4A704).
     /// </summary>
-    public static int LockDays(RandomSource random) => TransferRules.Random16(random, 10, 18);
+    internal static int LockDays(RandomSource random) => TransferRules.Random16(random, 10, 18);
 
     /// <summary>Faktor DGROUP 0xE1A4: random(85, 115), gezogen zu Beginn jedes Managerzugs (Datei 0x44E3F).</summary>
-    public static int TurnFactor(RandomSource random) => TransferRules.Random16(random, 85, 115);
+    internal static int TurnFactor(RandomSource random) => TransferRules.Random16(random, 85, 115);
 
     /// <summary>[REMAKE] Mitte von <see cref="TurnFactor"/> für einen noch nicht gezogenen Faktor (kein Gegenstück im Original).</summary>
     public const int NeutralTurnFactor = 100;
@@ -167,7 +167,7 @@ public sealed partial class TransferModule
     /// Anschluss im Original: Spiel 0x38D6A, Tagesablauf 0x7542.
     /// </summary>
     /// <returns>gezahlter Betrag in DM, 0 ohne Versicherung.</returns>
-    public long PayInsurance(Manager manager, Player p, bool careerEnd)
+    internal long PayInsurance(Manager manager, Player p, bool careerEnd)
     {
         ArgumentNullException.ThrowIfNull(manager);
         ArgumentNullException.ThrowIfNull(p);

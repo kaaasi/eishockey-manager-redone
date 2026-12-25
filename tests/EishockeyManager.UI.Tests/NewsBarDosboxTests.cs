@@ -41,7 +41,7 @@ public class NewsBarDosboxTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         // B07: Text wie die Meldung des Originals („$ ist an $^interessiert.^“, Datei 0x19787), ohne Umbruch des Remakes.
         game.Finances.Notify(me, UnsolicitedOfferRules.MessageText(game.Clubs.First(c => c.Name == "EC HEDOS MÜNCHEN"), new Player { Name = "SCHIFFL", Role = Formats.PlayerRole.Forward }));
         var s = new Surface();
@@ -67,7 +67,7 @@ public class NewsBarDosboxTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         var empty = new Surface();
         empty.Palette = d.Host.Assets.Palette;
         NewsBar.Draw(empty, d.Host.Assets, game); // Leiste ohne Nachricht: Hintergrund der unteren Zeilen
@@ -102,7 +102,7 @@ public class NewsBarDosboxTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         game.Finances.Notify(me, "EC HEDOS MÜNCHEN ist an SCHIFFL interessiert.");
         var s = Draw(d);
         var mini = d.Host.Assets.Mini;
@@ -124,10 +124,10 @@ public class NewsBarDosboxTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var me = game.ActiveManager;
-        game.Finance(me).Inbox.Clear();
+        game.Finance(me).WritableInbox.Clear();
         var empty = Draw(d);
         game.Finances.Notify(me, "Kurz.");
-        game.Finance(me).Inbox.Add(new Message
+        game.Finance(me).WritableInbox.Add(new Message
         {
             Kind = MessageKind.LoanRequest, Day = game.Day, Lines = ["Kurz.", "Frage ?"], Borrower = 0, Amount = 10_000,
         });

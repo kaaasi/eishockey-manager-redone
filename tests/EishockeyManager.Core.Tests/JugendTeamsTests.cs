@@ -48,7 +48,7 @@ public class JugendTeamsTests
         for (var guard = 0; game.Finances.FinanceDay <= LastLeagueDay; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             game.Continue();
         }
         var youth = game.Finance(me).Youth;
@@ -58,7 +58,7 @@ public class JugendTeamsTests
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             game.Continue();
         }
         // [ORIGINAL] Der Jugendwechsel 0x3A13B läuft am 29. April (Datei 0x55889, Saisonwechsel
@@ -119,14 +119,14 @@ public class JugendTeamsTests
         for (var guard = 0; game.Finances.FinanceDay <= LastLeagueDay + 20; guard++)
         {
             Assert.True(guard < 1000);
-            me.Money = Math.Max(me.Money, 1_000_000);
+            me.SetMoney(Math.Max(me.Money, 1_000_000));
             var before = youth.Select(t => (t.Strength, t.Position)).ToArray();
             var from = game.CurrentDay;
             game.Continue();
             // A384/A670: Die Jugend eines Tages läuft nach dessen Menüs (Datei 0x55003–0x5502C), ein Fortsetzen rechnet also die
             // Ligaspieltage vom Halt (einschließlich) bis zum nächsten Halt (ausschließlich), dazu Tag 0 im ersten Schritt.
             var days = Enumerable.Range(from, game.CurrentDay - from).Count(leagueDays.Contains);
-            for (var t = 0; t < youth.Length; t++)
+            for (var t = 0; t < youth.Count; t++)
             {
                 Assert.InRange(youth[t].Strength, YouthTeam.MinStrength, YouthTeam.MaxStrength);
                 Assert.InRange(Math.Abs(youth[t].Strength - before[t].Strength), 0, days);
@@ -164,7 +164,7 @@ public class JugendTeamsTests
                 for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
                 {
                     Assert.True(guard < 1000, "Saisonende nicht erreicht");
-                    me.Money = Math.Max(me.Money, 1_000_000);
+                    me.SetMoney(Math.Max(me.Money, 1_000_000));
                     if (active)
                         TestSeason.KeepSquad(game, me, extendExpired: true); // Abdruck mit gehaltenem Kader
                     game.Continue();

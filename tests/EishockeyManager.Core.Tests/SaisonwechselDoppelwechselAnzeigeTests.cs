@@ -43,7 +43,7 @@ public class SaisonwechselDoppelwechselAnzeigeTests
         record.RelegatedInto[League.Oberliga].AddRange(down2);
         SeasonModule.ResolveDoubleMoves(record, upper, c => Level(c) == League.Bundesliga);
         if (withManagerEvent)
-            record.Managers.Add(new ManagerSeasonResult(0, Bayreuth, League.ZweiteLiga, 1, 200_000, [SeasonEvent.ForcedRelegation, SeasonEvent.TopScorer]));
+            record.WritableManagers.Add(new ManagerSeasonResult(0, Bayreuth, League.ZweiteLiga, 1, 200_000, [SeasonEvent.ForcedRelegation, SeasonEvent.TopScorer]));
         return record;
     }
 

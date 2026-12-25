@@ -209,7 +209,7 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                     Assert.True(guard < 3000, $"{Path.GetFileName(path)}: Saisonende nicht erreicht");
                     foreach (var m in game.Managers)
                     {
-                        m.Money = Math.Max(m.Money, 2_000_000);
+                        m.SetMoney(Math.Max(m.Money, 2_000_000));
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                     }
                     game.Continue();

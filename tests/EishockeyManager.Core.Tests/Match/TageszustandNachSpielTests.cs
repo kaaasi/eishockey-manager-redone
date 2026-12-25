@@ -74,14 +74,14 @@ public sealed class TageszustandNachSpielTests
         var club = game.Clubs[ManagerClub];
         for (var f = 0; f < Club.LineEnergyFields; f++)
             club.SetStoredLineEnergy(f, 40 + f);
-        game.SetShownRowHome(0, 5);
+        game.Cups.SetShownRowHome(0, 5);
 
         var reports = MatchEngine.PlayDate(game, []);
 
         Assert.Empty(reports);
         for (var f = 0; f < Club.LineEnergyFields; f++)
             Assert.Equal(40 + f, club.StoredLineEnergy(f));
-        Assert.Equal(5, game.ShownRowHome(0));
+        Assert.Equal(5, game.Cups.ShownRowHome(0));
     }
 
     /// <summary>

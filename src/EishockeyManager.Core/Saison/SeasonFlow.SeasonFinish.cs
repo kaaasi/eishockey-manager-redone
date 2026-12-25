@@ -34,7 +34,7 @@ public sealed partial class SeasonModule
         _game.Squads.ValidateSeasonSquads(); // vor jeder Änderung des Saisonendes
         foreach (var competition in Competitions)
             if (competition is { Title: { } title, Winner: { } winner })
-                record.Titles[title] = winner;
+                record.WritableTitles[title] = winner;
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.SinglePremiums, _game);
         // [ORIGINAL] Kennungen bester Torhüter und Topscorer: 0xC8:0x20(1) = 0x25E30 für jeden Manager (Datei 0x5576B–0x55791,
         // Ergebnis in [bp-0x12 + 2 · Manager]) vor dem Saisonwechsel der Jugendteams, dem Austausch und dem Fenster
@@ -100,7 +100,7 @@ public sealed partial class SeasonModule
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
-            _game.Managers[0].Money = OberligaKeptMoney;
+            _game.Managers[0].SetMoney(OberligaKeptMoney);
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
@@ -120,7 +120,7 @@ public sealed partial class SeasonModule
         if ((_game.National.WorldOnly || _game.Managers.Count == 0) && !lastSeason)
             _game.Squads.EndSquadSeason();
 
-        History.Add(record);
+        WritableHistory.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
     }
 
@@ -148,7 +148,7 @@ public sealed partial class SeasonModule
         if (KeptInOberliga(record, club.Index))
         {
             events.Add(SeasonEvent.Relegation);
-            manager.Money = OberligaKeptMoney;
+            manager.SetMoney(OberligaKeptMoney);
         }
         foreach (var (title, winner) in record.Titles)
         {
@@ -175,7 +175,7 @@ public sealed partial class SeasonModule
             _game.Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
         events.AddRange(SeasonEndYouthEvents(manager));
-        record.Managers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
+        record.WritableManagers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public sealed partial class SeasonModule
     /// Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September. Ohne Oberfläche: Die
     /// Verhandlungen der ausgelaufenen Verträge enden wie „Abbruch“.
     /// </summary>
-    public void StartNextSeason()
+    internal void StartNextSeason()
     {
         StartNextSeasonWithRenewals();
         CompleteSeasonStart();
@@ -212,7 +212,7 @@ public sealed partial class SeasonModule
     /// Manager an (<see cref="TransferModule.PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
     /// <see cref="ReturnToFirstActiveManager"/> den Rest rechnet.
     /// </summary>
-    public void StartNextSeasonWithRenewals()
+    internal void StartNextSeasonWithRenewals()
     {
         if (Phase != SeasonPhase.SeasonOver || CurrentRecord is not { } record)
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");
@@ -224,7 +224,7 @@ public sealed partial class SeasonModule
 
         foreach (var club in _game.Clubs)
             if (club.Index < NewGame.SelectableClubs)
-                club.League = record.NextLeague(club.Index, club.League);
+                club.SetLeague(record.NextLeague(club.Index, club.League));
         AdvanceLeagueSlots(record); // S-K6: am 29. April gebildete Satzfolge übernehmen, Datei 0x5644E (SeasonFlow.LeagueSlots.cs)
 
         _game.Cups.BuildLeagueSchedules(); // A113: Spielplan über die neue Satzfolge (Season.cs)
@@ -232,10 +232,10 @@ public sealed partial class SeasonModule
         _game.Season++;
         _game.National.ClearNationalForm(); // Bilanzzeichen leeren, em.exe 0x55EBA (CupsNational.TeamInfo.cs)
         _game.Cups.PlayedMatchDays = 0;
-        _game.Cups.Results.Clear();
+        _game.Cups.WritableResults.Clear();
         PlayoffResults.Clear();
         Playoffs = null;
-        RelegationGroups.Clear();
+        WritableRelegationGroups.Clear();
         CurrentRecord = null;
         _game.CurrentDay = 0;
         Phase = SeasonPhase.Renewals;

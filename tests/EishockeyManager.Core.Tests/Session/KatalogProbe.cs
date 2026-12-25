@@ -25,7 +25,7 @@ internal static class KatalogProbe
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 5 });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         foreach (var manager in game.Managers)
-            manager.Money = 50_000_000;
+            manager.SetMoney(50_000_000);
         return game;
     }
 

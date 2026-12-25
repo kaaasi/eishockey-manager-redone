@@ -34,7 +34,7 @@ public static class SquadSlotRules
     /// Zieht Belastung und Tendenz eines neuen Kaderplatzes. [ORIGINAL] Datei 0x42E4C–0x42E5E: random(80, 120); Datei 0x4907A:
     /// +0x0E = random(35, 65), +0x14 = random(1, 13) | random(1, 3) &lt;&lt; 4 | random(0, 1) &lt;&lt; 7 (<see cref="Player.RollTrend"/>).
     /// </summary>
-    public static SlotStart Roll(RandomSource random)
+    internal static SlotStart Roll(RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         var strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
@@ -47,7 +47,7 @@ public static class SquadSlotRules
     /// (Zwillingsströme in Tests). Das Gehalt selbst bleibt nach der Kopie des Markt-Platzes erhalten (Datei 0x4783A, 0x47929) und
     /// entsteht in <see cref="Contracts.LoanSalary"/> (A118).
     /// </summary>
-    public static void ConsumeLoanSalary(RandomSource random) => _ = TransferRules.Random16(random, 90, 115);
+    internal static void ConsumeLoanSalary(RandomSource random) => _ = TransferRules.Random16(random, 90, 115);
 
     /// <summary>
     /// Eingespielte Reihe (Kaderplatz +0x02, A093) aller Kaderplätze eines Managers vor dem Spiel. [ORIGINAL] Spielabrechnung 0x544C0
@@ -58,7 +58,7 @@ public static class SquadSlotRules
     /// Fünftel der Plätze. [ORIGINAL] A939: Gelesen wird +0x15 jedes Platzes (<see cref="Club.SlotLine"/>): ein Verletzter, den das
     /// Remake aus der Aufstellung nimmt, spielt wie im Original seine alte Reihe ein (<see cref="Player.LastLine"/>).
     /// </summary>
-    public static void RollPlayedLines(Club club, RandomSource random)
+    internal static void RollPlayedLines(Club club, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(club);
         ArgumentNullException.ThrowIfNull(random);
@@ -102,7 +102,7 @@ public sealed partial class Player
     /// Poolwerte stehen abweichend in <see cref="PoolCondition"/>/<see cref="PoolTechnique"/>; ohne Kaderplatz sind sie die Werte des
     /// Spielers.
     /// </summary>
-    public void SetPoolStrengths(int condition, int technique, bool hasSlot)
+    internal void SetPoolStrengths(int condition, int technique, bool hasSlot)
     {
         if (!hasSlot)
         {
@@ -120,7 +120,7 @@ public sealed partial class Player
     /// ändert sich Pool +0x15/+0x16 nie, auch nicht bei vorher gleichen Werten (FILE50→FILE63, FILE02→FILE03, FILE71→FILE74;
     /// -01). War der Poolwert gleich dem Kaderplatz (null), wird er vor dem Schreiben festgehalten.
     /// </summary>
-    public void SetSlotStrengths(int condition, int technique)
+    internal void SetSlotStrengths(int condition, int technique)
     {
         if (condition != Condition)
             PoolCondition ??= Condition;
@@ -134,7 +134,7 @@ public sealed partial class Player
     /// Spieler einen Managerkader verlässt (Verkauf an einen Computerverein, Datei 0x46F3C–0x46FCF; Abgabe vom Markt 0x474B1): der
     /// Kaderplatz entfällt, es bleiben die Poolwerte. [REMAKE] Computervereine haben keine Kaderplätze; ihr Spieler trägt die Poolwerte.
     /// </summary>
-    public void AdoptPoolValues()
+    internal void AdoptPoolValues()
     {
         (Condition, Technique) = PoolStrengths;
         PoolCondition = PoolTechnique = null;
@@ -148,7 +148,7 @@ public sealed partial class Player
     /// Sperre +0x18 = 0, Stärken aus dem Pool (<see cref="AdoptPoolValues"/>). Strafen, Verletzung und eingespielte Reihe (+0x00, +0x01, +0x09, +0x0D,
     /// +0x17, +0x02) übernimmt nur der Kauf von einem Manager (<paramref name="fromManager"/>, Datei 0x4787D–0x478CB).
     /// </summary>
-    public void ApplyNewSlot(SlotStart start, bool fromManager)
+    internal void ApplyNewSlot(SlotStart start, bool fromManager)
     {
         // [ORIGINAL] Der neue Platz übernimmt Pool +0x1C (0x42CB1), also ohne Play-offs und Aufstiegsrunde.
         var leagueGames = Math.Min(SquadSlotRules.CounterMax, PoolLeagueGames);
@@ -211,7 +211,7 @@ public static class HiddenSkills
     /// <summary>
     /// Startwurf eines Kaderplatzes: erst Überzahl (oberes Halbbyte), dann Unterzahl. [ORIGINAL] Datei 0x299B7–0x299F4.
     /// </summary>
-    public static void Roll(Player p, RandomSource random)
+    internal static void Roll(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
         p.HiddenSkill2 = TransferRules.Random16(random, StartMin, StartMax);

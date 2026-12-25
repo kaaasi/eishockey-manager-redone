@@ -224,7 +224,7 @@ public class FriendlyMatchRulesTests
             for (var c = EuropeanCup.FirstOpponent; c <= Math.Min(EuropeanCup.LastOpponent, game.Clubs.Count - 1); c++)
             {
                 var d = (c % 8 == 0 ? 95 : 40) - MatchEngine.ComputerTeamValue(game.Clubs[c]); // Felder 95 bzw. 40
-                game.Clubs[c].TeamValues = new ClubTeamValues(d, d, d, d, 50, 50, 50);
+                game.Clubs[c].SetTeamValues(new ClubTeamValues(d, d, d, d, 50, 50, 50));
             }
             var cup = game.Cups.EuropeanCup!;
             cup.StartSeason(game);

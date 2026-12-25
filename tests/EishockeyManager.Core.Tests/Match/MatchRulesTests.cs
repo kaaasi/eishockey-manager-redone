@@ -82,7 +82,8 @@ public class MatchRulesTests
         var game = TwoManagers(2, 3);
         MatchEngine.EnsureTeamValues(game);
         var (first, second) = (game.Clubs[game.Managers[0].ClubIndex], game.Clubs[game.Managers[1].ClubIndex]);
-        first.ForfeitsMatch = second.ForfeitsMatch = true;
+        first.SetForfeitsMatch(true);
+        second.SetForfeitsMatch(true);
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
         var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));
         Assert.True(report.Forfeit);
@@ -254,11 +255,11 @@ public class MatchRulesTests
         var round = playoffs.Rounds[0];
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[10], game.Clubs[17]));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));
-        round[0].Games.Add(new KnockoutMatch(1, 10, 17, 3, 1));
+        round[0].WritableGames.Add(new KnockoutMatch(1, 10, 17, 3, 1));
         Assert.False(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[11], game.Clubs[16]));
         Assert.False(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[13], game.Clubs[14]));
         foreach (var s in round.Skip(1))
-            s.Games.Add(new KnockoutMatch(1, s.HomeClub, s.AwayClub, 2, 1));
+            s.WritableGames.Add(new KnockoutMatch(1, s.HomeClub, s.AwayClub, 2, 1));
         Assert.True(MatchEngine.FirstPlayoffPairingOfDate(game, game.Clubs[17], game.Clubs[10]));
     }
 
@@ -352,7 +353,7 @@ public class MatchRulesTests
         for (var guard = 0; ; guard++)
         {
             Assert.True(guard < 400);
-            me.Money = Math.Max(me.Money, 5_000_000);
+            me.SetMoney(Math.Max(me.Money, 5_000_000));
             game.Continue();
             var at = leagueDays.IndexOf(game.CurrentDay);
             if (game.CurrentDay <= 5 || at < 0 || at + 1 >= leagueDays.Count)

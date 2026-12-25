@@ -23,8 +23,8 @@ public class FinanceOperationLimitsTests
     {
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
-        a.Money = 100_000;
-        b.Money = 500_000;
+        a.SetMoney(100_000);
+        b.SetMoney(500_000);
 
         Assert.Equal(300_000, game.Finances.BorrowFromManager(0, 1, 300_000));
         Assert.Equal(400_000, a.Money);
@@ -48,9 +48,9 @@ public class FinanceOperationLimitsTests
     {
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
-        a.Money = 1_000_000;
+        a.SetMoney(1_000_000);
         Assert.Equal(400_000, game.Finances.PayToManager(from: 0, to: 1, 400_000));
-        b.Money = -50_000;
+        b.SetMoney(-50_000);
 
         Assert.Equal(400_000, game.Finances.BorrowDefault(0, 1));
         Assert.Equal(400_000, game.Finances.MaxBorrowFromManager(0, 1));
@@ -66,8 +66,8 @@ public class FinanceOperationLimitsTests
     {
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
-        a.Money = 5_000_000;
-        b.Money = 5_000_000;
+        a.SetMoney(5_000_000);
+        b.SetMoney(5_000_000);
         game.Finances.BorrowFromManager(0, 1, 800_000); // Anna schuldet Bernd 800.000
 
         Assert.Equal(1_000_000, game.Finances.MaxLendToManager(0, 1));
@@ -77,7 +77,7 @@ public class FinanceOperationLimitsTests
         Assert.Equal(800_000, game.Finances.MaxLendToManager(0, 1));
         Assert.Null(game.Finances.LendDefault(0, 1));
 
-        a.Money = 0;
+        a.SetMoney(0);
         Assert.Equal(0, game.Finances.MaxLendToManager(0, 1));
     }
 
@@ -88,7 +88,7 @@ public class FinanceOperationLimitsTests
         var game = TestGames.Create();
         var m = game.ActiveManager;
         var bank = game.Finance(m).Bank;
-        m.Money = 3_000_000;
+        m.SetMoney(3_000_000);
 
         Assert.Null(game.Finances.WithdrawalDefault(m));
         Assert.Null(game.Finances.DepositDefault(m));
@@ -106,9 +106,9 @@ public class FinanceOperationLimitsTests
         Assert.Equal(1_600_000, bank.Credit);
         Assert.Equal(400_000, game.Finances.MaxWithdrawal(m));
 
-        m.Money = 300_000;
+        m.SetMoney(300_000);
         Assert.Equal(300_000, game.Finances.DepositDefault(m));
-        m.Money = -1;
+        m.SetMoney(-1);
         Assert.Null(game.Finances.DepositDefault(m));
     }
 
@@ -128,7 +128,7 @@ public class FinanceOperationLimitsTests
         {
             TestSeason.KeepSquad(game, passive);
             TestSeason.KeepSquad(game, active);
-            passive.Money = Math.Max(passive.Money, 2_000_000);
+            passive.SetMoney(Math.Max(passive.Money, 2_000_000));
             var before = (Active: active.Money, Passive: passive.Money);
             Assert.Equal(FinanceRules.ManagerLoanLimit, game.Finances.BorrowFromManager(1, 0, 5_000_000));
             Assert.Equal(before.Active + FinanceRules.ManagerLoanLimit, active.Money);
@@ -139,7 +139,7 @@ public class FinanceOperationLimitsTests
             {
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var manager in game.Managers)
-                    manager.Money = Math.Max(manager.Money, 5_000_000); // keine Entlassung
+                    manager.SetMoney(Math.Max(manager.Money, 5_000_000)); // keine Entlassung
                 game.Continue();
                 Assert.InRange(game.Finances.ManagerLoanNet(0, 1), 0, FinanceRules.ManagerLoanLimit);
             }
@@ -147,7 +147,7 @@ public class FinanceOperationLimitsTests
             // (geld + saisonwechsel): Der aktive Manager (Verein 30, Oberliga) endet unter den letzten
             // zwei und bekommt am 29. April 400.000 DM gesetzt (S-K1, Datei 0x562D8). Die Probe prüft die Rückzahlung des
             // vollen Kredits, deshalb erst danach wieder genug Geld geben.
-            active.Money = Math.Max(active.Money, 5_000_000);
+            active.SetMoney(Math.Max(active.Money, 5_000_000));
             Assert.Equal(FinanceRules.ManagerLoanLimit, game.Finances.LendDefault(1, 0));
             Assert.Equal(FinanceRules.ManagerLoanLimit, game.Finances.PayToManager(from: 1, to: 0, game.Finances.LendDefault(1, 0)!.Value));
             Assert.Equal(0, game.Finances.ManagerLoanNet(1, 0));

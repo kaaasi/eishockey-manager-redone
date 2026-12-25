@@ -30,9 +30,9 @@ public sealed class TeamAktionenSessionTests
     {
         var (host, back) = Host();
         var club = OwnClub(host);
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ApplyAutoLineup();
-        club.AutoLineupEnabled = auto;
+        club.SetAutoLineupEnabled(auto);
         var screen = new LineupScreen(host, back);
         host.Show(screen);
         return (host, screen);

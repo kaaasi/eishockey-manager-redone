@@ -109,7 +109,7 @@ public sealed partial class OriginalRandom
     /// beim Programmstart: vor Nr. 2 zieht lrandom nicht).
     /// </summary>
     /// <param name="time">Wert von <c>time(0)</c> bei <c>srand</c> Nr. 2 (<see cref="OriginalClock"/>).</param>
-    public OriginalStartMix StartProgram(int time)
+    internal OriginalStartMix StartProgram(int time)
     {
         using var scope = Draws.Scope("Programmstart");
         Rand.Seed(time);

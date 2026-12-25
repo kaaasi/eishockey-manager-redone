@@ -62,7 +62,7 @@ public static class SquadSetup
     /// gemeinsamen Strom (<see cref="BuildStartPool"/>, <see cref="FinishStartSquads"/>).
     /// Ergänzte Plätze ziehen beim Import keine Spieler aus Computervereinen (Platzhalter, wie vor).
     /// </summary>
-    public static void Initialize(GameState game, int seed, bool forImport = false)
+    internal static void Initialize(GameState game, int seed, bool forImport = false)
     {
         var random = ComputerSquadSource(seed);
         // Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
@@ -85,7 +85,7 @@ public static class SquadSetup
             club.RenumberPlayers(); // A091: Nr. = Kaderplatz + 1
             RollValues(club, startBase.TryGetValue(club.Index, out var b) ? b : null, random);
             club.Lineup.AutoFill(club.Players);
-            club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+            club.UpdateReferenceRating();
         }
 
         game.Transfers.TransferMarket.Initialize(game, random);
@@ -126,7 +126,7 @@ public static class SquadSetup
             if (!own)
                 RollValues(club, null, random);
             club.Lineup.AutoFill(club.Players);
-            club.ReferenceRating = TeamStrength.Rating(club.Lineup);
+            club.UpdateReferenceRating();
         }
         game.Transfers.TransferMarket.SeatManagerSquads(game);
     }
@@ -157,7 +157,7 @@ public static class SquadSetup
                     database.TryAdd(at, players[j]);
             }
         }
-        club.Players.Clear();
+        club.WritablePlayers.Clear();
 
         var slot = 0;
         Add(PlayerRole.Goalkeeper, size.G);
@@ -171,7 +171,7 @@ public static class SquadSetup
                 var player = database.TryGetValue(slot, out var p)
                     ? new Player { Name = p.Name, Role = role, IsForeigner = p.IsForeigner }
                     : name(role);
-                club.Players.Add(player);
+                club.WritablePlayers.Add(player);
                 seated?.Invoke(player);
             }
         }
@@ -217,12 +217,12 @@ public static class SquadSetup
         void Fill(PlayerRole role, int minimum)
         {
             while (club.Players.Count(p => p.Role == role) < minimum)
-                club.Players.Add(names.Placeholder(role));
+                club.WritablePlayers.Add(names.Placeholder(role));
         }
 
         var sorted = club.Players.OrderBy(p => p.Role).ToList();
-        club.Players.Clear();
-        club.Players.AddRange(sorted);
+        club.WritablePlayers.Clear();
+        club.WritablePlayers.AddRange(sorted);
     }
 
     /// <summary>
@@ -294,5 +294,5 @@ public static class SquadSetup
     }
 
     /// <summary>random(a, b) wie im Original: beide Grenzen inklusive. [ORIGINAL] 1058:0647</summary>
-    public static int Between(RandomSource random, int min, int max) => random.Next(min, max + 1);
+    internal static int Between(RandomSource random, int min, int max) => random.Next(min, max + 1);
 }

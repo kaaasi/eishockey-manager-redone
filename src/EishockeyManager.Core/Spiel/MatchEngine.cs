@@ -41,10 +41,10 @@ public static class OriginalMatch
     public const int FullStrength = 5;
 
     /// <summary>[ORIGINAL] Höchstgrenze der Torchancen aus der Stärkedifferenz 1 … 19 (DGROUP 0x4948, Index 0 … 19).</summary>
-    public static readonly int[] ChanceLimit = [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+    internal static readonly int[] ChanceLimit = [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
 
     /// <summary>[ORIGINAL] Gewichte Abwehr/Sturm in Prozent je Modus 0–2 (DGROUP 0x4E99: 85/15, 50/50, 25/75).</summary>
-    public static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
+    internal static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
 
     /// <summary>Original-<c>random(a, b)</c> (Datei 0xC037) mit beiden Grenzen inklusive.</summary>
     internal static int Rnd(RandomSource random, int min, int max) => random.Next(min, max + 1);
@@ -105,7 +105,7 @@ public static class OriginalMatch
     }
 
     /// <summary>Endergebnis in einem Zug (schneller Weg des Spieltagsablaufs, Datei 0x3731F → 0x9F5C(…, 0, 60)).</summary>
-    public static (int Home, int Away) FullResult(MatchSide home, MatchSide away, bool worldCup, bool playoff, RandomSource random)
+    internal static (int Home, int Away) FullResult(MatchSide home, MatchSide away, bool worldCup, bool playoff, RandomSource random)
     {
         var (h, a) = Budget(home, away, 0, 60, worldCup, playoff, random);
         return (h, a);
@@ -116,7 +116,7 @@ public static class OriginalMatch
     /// <paramref name="periodEnd"/> ≠ 60: je Torbudget-Punkt mit 1/20 eine Chance. Beim Gast wird der Zähler je Treffer
     /// um 2 erhöht (Datei 0xA3E2) – zwei Treffer ergeben 4, das Bit 1 ist dann aus; übernommen wie im Original.
     /// </summary>
-    public static int MinuteChances(MatchSide home, MatchSide away, int minute, int periodEnd, bool worldCup, bool playoff, RandomSource random)
+    internal static int MinuteChances(MatchSide home, MatchSide away, int minute, int periodEnd, bool worldCup, bool playoff, RandomSource random)
     {
         var (h, a) = Budget(home, away, minute, periodEnd, worldCup, playoff, random);
         if (playoff || periodEnd > 60)
@@ -236,7 +236,7 @@ public static class OriginalMatch
     /// Strafen statt 1/16) – das ergibt sich aus dem Strom selbst.
     /// </summary>
     /// <returns>0 (keine Strafe), 2 oder 5 Minuten.</returns>
-    public static int PenaltyMinutes(int effort, bool firstBoxSlotFree, RandomSource random)
+    internal static int PenaltyMinutes(int effort, bool firstBoxSlotFree, RandomSource random)
     {
         effort = Math.Clamp(effort, 0, 100);
         if (LRnd(random, 0, 12) != 0 && LRnd(random, 0, 110 - effort) != 0)

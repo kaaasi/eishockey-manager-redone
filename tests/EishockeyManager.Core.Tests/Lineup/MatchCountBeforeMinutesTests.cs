@@ -23,7 +23,7 @@ public class MatchCountBeforeMinutesTests
             KnockOut: false, OriginalRandom.FromSeed(7))]);
         for (var i = 0; i < 10; i++)
             day.Step();
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         return (club, day, day.MatchOf(managed)!.TeamOf(managed)!, before);
     }
 

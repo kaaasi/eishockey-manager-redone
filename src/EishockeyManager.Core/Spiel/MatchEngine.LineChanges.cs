@@ -24,7 +24,7 @@ public static partial class OriginalMinutes
     /// kleinere Rate (<c>AbgleichDosboxStrainHitsTests</c>). Gelesene Stellen wie hier (Datei 0x8B31–0x8C82, 0x8DF8,
     /// 0x37E03–0x37FB7, lrandom 0xBFD5).
     /// </remarks>
-    public static void DrainEnergy(LiveTeam team, RandomSource random)
+    internal static void DrainEnergy(LiveTeam team, RandomSource random)
     {
         // A071: [ORIGINAL] Datei 0x08830–0x08A3E: [0xA70E] = Vereinsfeld 0x16 (− 1 bei einem Manager).
         if (team.TurnManager is { } turn)
@@ -114,7 +114,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>[ORIGINAL] Drittelpause 0x84D7(1): Energie aller Reihen und Kaderplätze + 20, höchstens 90.</summary>
-    public static void RecoverEnergy(LiveTeam team)
+    internal static void RecoverEnergy(LiveTeam team)
     {
         for (var part = 0; part < 2; part++)
             for (var line = 0; line < 4; line++)
@@ -137,7 +137,7 @@ public static partial class OriginalMinutes
     ///   Minuten, wirksam also 59 und 69.</item>
     /// </list>
     /// </summary>
-    public static void ComputerLineModes(LiveTeam a, LiveTeam b, int goalsA, int goalsB, int minute, int strengthA, int strengthB)
+    internal static void ComputerLineModes(LiveTeam a, LiveTeam b, int goalsA, int goalsB, int minute, int strengthA, int strengthB)
     {
         int modeA = 2, modeB = 2;
         var skA = a.Box.Skaters;
@@ -206,7 +206,7 @@ public static partial class OriginalMinutes
     /// Reihe also erst in Minute 4, im Modus 3 sofort (DOSBox `runde-19`: Spieltag 2 Köln aus FILE50 Abwehr 0, Sturm 2 bis
     /// Minute 3; Spieltag 3 Modus 3 gegen Kaufbeuren 0/0 ab Minute 1; <c>ReiheBeiSpielbeginnTests</c>).
     /// </summary>
-    public static void ChangeLines(LiveTeam team, LiveTeam opponent)
+    internal static void ChangeLines(LiveTeam team, LiveTeam opponent)
     {
         if (team.LineChange is { } managerMode)
         {
@@ -289,7 +289,7 @@ public static partial class OriginalMinutes
     /// random(0, 2) ≠ 0 verschont.
     /// </summary>
     /// <returns>Der Kaderplatz oder null (Original 100).</returns>
-    public static LivePlayer? PenalizedPlayer(LiveTeam team, RandomSource random)
+    internal static LivePlayer? PenalizedPlayer(LiveTeam team, RandomSource random)
     {
         if (team.PenaltyPlayers is not { } squad)
             return null;

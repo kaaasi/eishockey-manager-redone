@@ -56,13 +56,13 @@ public sealed class FinanceBook
     public long PreviousTotalThirds => _previous.Sum();
 
     /// <summary>Bucht <paramref name="thirds"/> Drittel-DM in die laufende Saison.</summary>
-    public void AddThirds(FinanceCategory category, long thirds) => _current[(int)category] += thirds;
+    internal void AddThirds(FinanceCategory category, long thirds) => _current[(int)category] += thirds;
 
     /// <summary>Bucht ganze DM in die laufende Saison.</summary>
-    public void Add(FinanceCategory category, long amount) => AddThirds(category, amount * FinanceRules.ThirdsPerMark);
+    internal void Add(FinanceCategory category, long amount) => AddThirds(category, amount * FinanceRules.ThirdsPerMark);
 
     /// <summary>Saisonwechsel: laufende Saison wird zur vorigen.</summary>
-    public void NewSeason()
+    internal void NewSeason()
     {
         _previous = _current;
         _current = new long[CategoryCount];

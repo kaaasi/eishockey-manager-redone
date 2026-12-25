@@ -375,6 +375,12 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   (alle Felder außer Schemanummer und benannten gleich, Skript im PR), weil das Werkzeug das nicht kann; `SperreTests` um Methoden und
   Listen erweitert, `Allowed` leer; kein Setter von `Manager` und `Club` von außen erreichbar (`init` ausgenommen);
   Gegenprobe: Aufruf einer gesperrten Methode aus der UI baut nicht; alle drei Läufe von `tools/pruefen.sh`.
+- **Status (25.12.2026):** fertig, PR #1451, Erstreview „Nein“ (2× P2, 2× P3), Befunde P5S-01 bis P5S-04 behoben. Schema 76 unverändert.
+  Rund 360 ändernde Methoden, die neun Setter und `Do` sind `internal`, sieben öffentliche Ausnahmen einzeln begründet
+  (`SperreTests.AllowedWrites`); kein öffentliches Mitglied gibt eine veränderbare Sammlung heraus; Setter von `Manager` und `Club` privat;
+  die Oberfläche wandelt keine Lesesicht zurück, in `GameSetup` schreibt nur `SetupScreen` (beides Test). Zugriffe zwischen Modulen 5.810 →
+  5.743, davon schreibend 653 → 593 (`ModulzugriffeTests`). P5O-02 und die schließbaren Mitglieder erledigt, `tools/umbau-modul/` entfernt.
+  Für Runde 35: `Player`, statische Felder, Unter-Namensräume; offen in #1414: P3-1 und P3-2 aus #1405, P5M1-03, P5A-01.
 
 ### Spur `fehlerbericht` – Fehler im Spiel melden `[REMAKE]` (#1441, parallel zu P5; Ausnahme Nutzer 24.12.2026)
 
@@ -391,8 +397,7 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Abnahme:** Tests für Bedienung, Abbruch ohne Datei, Inhalt, Ausweichordner, Schreibfehler, Namensgleichheit; `spielstand.ems` lädt und ist bytegleich mit einem direkt gesicherten Stand; Abdruck des Spielstands und Folge des Zufalls vor und nach dem Fenster gleich, mitten im Live-Spiel; Nachstellprobe: `tagesanfang.ems` laden und `eingaben.txt` von Hand oder im Test abspielen führt zum selben Bildschirm; Dauer der Sicherung am Tageswechsel gemessen (Ziel höchstens 50 ms). Bildschirmfoto-Ablauf für das Fenster; Umbau-Nachweis ohne Unterschied im Spielkern.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
 - **Regel:** Berichte enthalten Originalgrafik und Spielstände: nie in dieses Repo, nur ins private Referenz-Repo.
-- **Status (24.12.2026):** Erstreview „nein“ (`docs/reviews/2026-12-24-fehlerbericht.md`), FB-01 bis FB-07 behoben, PR #1442 wartet auf die
-  Prüfung des Deltas. Kein Eingriff in `src/EishockeyManager.Core/**`. Ein Tag beginnt im Bericht mit seinem ersten Hauptmenü, weil auch das
+- **Status:** gemergt (#1442). Kein Eingriff in `src/EishockeyManager.Core/**`. Ein Tag beginnt im Bericht mit seinem ersten Hauptmenü, weil auch das
   Laden dort endet; gesichert wird unmittelbar vor dessen Aufbau.
 
 ### Spur `absturzbericht` – Bericht nach einem Absturz `[REMAKE]` (#1450, parallel zu P5; Ausnahme und Go Nutzer 25.12.2026)

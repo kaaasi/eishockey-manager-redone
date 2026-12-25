@@ -155,13 +155,13 @@ public class SponsorBewertungTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var ads = game.Finances.Ads(me);
-        ads.Contracts.Clear();
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1000, MonthsLeft = 12 });
-        ads.Contracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 0, Boards = [0], MonthlyAmount = 1000, MonthsLeft = 12 });
+        ads.WritableContracts.Clear();
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Trikot, Sponsor = 2, Boards = [], MonthlyAmount = 1000, MonthsLeft = 12 });
+        ads.WritableContracts.Add(new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 0, Boards = [0], MonthlyAmount = 1000, MonthsLeft = 12 });
         game.Finances.RefreshSponsorOffers(me, noDice: true);
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Trikot, 2));
         Assert.NotNull(ads.OfferFrom(AdSlotKind.Bande, 0));
-        Assert.Equal(Sponsor.For(AdSlotKind.Trikot).Length, ads.Offers[AdSlotKind.Trikot].Count);
+        Assert.Equal(Sponsor.For(AdSlotKind.Trikot).Count, ads.Offers[AdSlotKind.Trikot].Count);
     }
 
     // ---------- A035 ----------
@@ -176,12 +176,12 @@ public class SponsorBewertungTests
         var game = TestGames.Create();
         var me = game.ActiveManager;
         var club = game.Clubs[me.ClubIndex];
-        club.TeamValues = new ClubTeamValues(2, -3, 5, 1, 50, 50, 50);
+        club.SetTeamValues(new ClubTeamValues(2, -3, 5, 1, 50, 50, 50));
         var sum = 4 * club.Strength + 2 - 3 + 5 + 1;
         Assert.Equal(sum, FinanceRules.TeamValueSum(game, club));
         Assert.Equal(5L * club.Players.Count * sum / FinanceRules.ThirdsPerMark, game.Finances.MonthlyBaseIncome(me));
 
-        club.TeamValues = club.TeamValues.Value with { AttackTechnique = 11 };
+        club.SetTeamValues(club.TeamValues!.Value with { AttackTechnique = 11 });
         Assert.Equal(sum + 10, FinanceRules.TeamValueSum(game, club));
         foreach (var p in club.Players)
             p.Condition = Math.Max(1, p.Condition - 20);
@@ -194,7 +194,7 @@ public class SponsorBewertungTests
     {
         var game = TestGames.Create();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        club.TeamValues = null;
+        club.SetTeamValues(null);
         Assert.Equal(4 * club.Strength, FinanceRules.TeamValueSum(game, club));
     }
 
@@ -213,7 +213,7 @@ public class SponsorBewertungTests
     {
         var game = TestGames.Create(seed: 6);
         var me = game.ActiveManager;
-        me.Money = 20_000_000;
+        me.SetMoney(20_000_000);
         var startMoney = me.MoneyThirds; // Drittel-DM wie cumulative und neutral
         long cumulative = 0;
         long neutral = 0;
@@ -231,7 +231,7 @@ public class SponsorBewertungTests
                 // Sommerpause wie im Original: fünf Monatsabschlüsse ohne Spiele je Sommer; die Probe prüft Bewertung und
                 // Einnahmen – Konto halten (neutral, ohne Buchung), sonst Entlassung nach der Schuldenregel.
                 var topUp = Math.Max(0, 5_000_000 * 3 - me.MoneyThirds);
-                me.MoneyThirds += topUp;
+                me.AddMoneyThirds(topUp);
                 neutral += topUp;
                 game.Continue();
                 // Bleibt der Verein als Letzter oder Vorletzter in

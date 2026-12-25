@@ -11,14 +11,14 @@ public sealed record KnockoutMatch(int Day, int Home, int Away, int HomeGoals, i
     /// Spiel mit Sieger nach der Berechnung des Originals (<see cref="MatchEngine.PlayWithEvents"/>, mit Verlängerung und
     /// Penaltyschießen: Minutenweg [ORIGINAL] 0x3901B, schneller Weg der Pokale [ORIGINAL] 0x376F0).
     /// </summary>
-    public static KnockoutMatch Play(GameState game, int day, Club home, Club away, MatchCompetition competition, RandomSource random) =>
+    internal static KnockoutMatch Play(GameState game, int day, Club home, Club away, MatchCompetition competition, RandomSource random) =>
         PlayWithMarks(game, day, home, away, competition, random).Match;
 
     /// <summary>
     /// Wie <see cref="Play(GameState, int, Club, Club, MatchCompetition, RandomSource)"/>, dazu die Marken des Spiels für
     /// <see cref="PlayoffSeries.Marks"/> (<see cref="PlayoffSeries.MarksFromReport"/>).
     /// </summary>
-    public static (KnockoutMatch Match, int Marks) PlayWithMarks(GameState game, int day, Club home, Club away,
+    internal static (KnockoutMatch Match, int Marks) PlayWithMarks(GameState game, int day, Club home, Club away,
         MatchCompetition competition, RandomSource random)
     {
         var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: true, random);
@@ -60,7 +60,11 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
 
     /// <summary>Zweiter Verein der Paarung (Platz 2k + 1), Heimrecht in Spiel 2 und 4. Bis Schema 43 <c>LowerSeed</c>.</summary>
     public int AwayClub { get; } = awayClub;
-    public List<KnockoutMatch> Games { get; } = [];
+    public IReadOnlyList<KnockoutMatch> Games => WritableGames;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Games"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Games))]
+    internal List<KnockoutMatch> WritableGames { get; } = [];
 
     /// <summary>
     /// Marken je Spiel in <see cref="Games"/> (A612): im Original + 30 je Marke in einem Torbyte des
@@ -71,7 +75,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     /// random(0, 2) je Seite dazu. Zwei Marken = nach 60 Minuten unentschieden; eine Marke im schnellen Weg = Zusatzwurf, den der
     /// Gleichstand einer noch nicht gerechneten Paarung desselben Termins auslöste (die erste offene Paarung der Runde, FILE22/FILE44).
     /// </summary>
-    public List<int> Marks { get; } = [];
+    internal List<int> Marks { get; } = [];
 
     /// <summary>
     /// Marken des Spiels <paramref name="index"/>; fehlt der Eintrag (Spielstand vor Schema 55), 2 bei Penaltysieger
@@ -81,11 +85,11 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
         index < Marks.Count ? Marks[index] : Games[index].PenaltyWinner is null ? 0 : TieMarks;
 
     /// <summary>Trägt ein gespieltes Spiel mit seinen Marken ein.</summary>
-    public void Add(KnockoutMatch match, int marks)
+    internal void Add(KnockoutMatch match, int marks)
     {
         while (Marks.Count < Games.Count)
             Marks.Add(MarksOf(Marks.Count));
-        Games.Add(match);
+        WritableGames.Add(match);
         Marks.Add(marks);
     }
 
@@ -140,7 +144,7 @@ public sealed partial class Playoffs
 {
     public const int Teams = 8;
     public const int DatesPerRound = 5;
-    public static readonly string[] RoundNames = ["Viertelfinale", "Halbfinale", "Endspiel"];
+    internal static readonly string[] RoundNames = ["Viertelfinale", "Halbfinale", "Endspiel"];
 
     private readonly List<List<PlayoffSeries>> _rounds = [];
 
@@ -196,7 +200,7 @@ public sealed partial class Playoffs
     }
 
     /// <summary>Spielt alle offenen Serien der Runde dieses Termins je ein Spiel weiter.</summary>
-    public IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, RandomSource random)
+    internal IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, RandomSource random)
     {
         var clubs = game.Clubs;
         var round = dateIndex / DatesPerRound;
@@ -238,7 +242,7 @@ public sealed partial class RelegationGroup
     /// (Datei 0x44B91–0x44BC2). Termine: 6.2., 10.2., 20.2., 25.2., 22.3., 29.3. – wie die Übersicht „Aufstieg 2.Liga“
     /// im Video (<c>folge07_03307</c>).
     /// </summary>
-    public static readonly int[] DateIndices = [0, 2, 5, 7, 10, 12];
+    public static readonly IReadOnlyList<int> DateIndices = [0, 2, 5, 7, 10, 12];
 
     /// <summary>
     /// [ORIGINAL] Paarungen: Vierergruppen-Tabelle DGROUP 0x324 („abcd“, „dabc“, „acbd“) über Datei 0x4E7C7 (Aufruf Datei
@@ -249,7 +253,7 @@ public sealed partial class RelegationGroup
     /// [APPROX] Der Zufallszug des früheren Kreisverfahrens bleibt, damit die übrigen Spielverläufe unverändert bleiben;
     /// das Original würfelt hier nichts.
     /// </summary>
-    public RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
+    internal RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
     {
         Upper = upper;
         Clubs = clubs;
@@ -266,12 +270,16 @@ public sealed partial class RelegationGroup
     /// <summary>Teilnehmer: zuerst die beiden Letzten der oberen Liga, dann die beiden Ersten der unteren.</summary>
     public IReadOnlyList<int> Clubs { get; }
     public IReadOnlyList<MatchDay> Rounds { get; private set; }
-    public List<MatchResult> Results { get; } = [];
+    public IReadOnlyList<MatchResult> Results => WritableResults;
+
+    /// <summary>Schreibzugriff des Kerns auf <see cref="Results"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
+    [field: StateName(nameof(Results))]
+    internal List<MatchResult> WritableResults { get; } = [];
 
     public int PlayedRounds { get; private set; }
     public bool IsFinished => PlayedRounds >= Rounds.Count;
 
-    public static int RoundOn(int dateIndex) => Array.IndexOf(DateIndices, dateIndex);
+    public static int RoundOn(int dateIndex) => DateIndices.IndexOf(dateIndex);
 
     public (int Home, int Away)? MatchOn(int dateIndex, int club)
     {
@@ -284,7 +292,7 @@ public sealed partial class RelegationGroup
         return null;
     }
 
-    public IReadOnlyList<MatchResult> PlayDate(int dateIndex, GameState game, RandomSource random)
+    internal IReadOnlyList<MatchResult> PlayDate(int dateIndex, GameState game, RandomSource random)
     {
         var clubs = game.Clubs;
         var round = RoundOn(dateIndex);
@@ -297,7 +305,7 @@ public sealed partial class RelegationGroup
             new LiveFixture(clubs[m.Home], clubs[m.Away], MatchCompetition.Relegation, false, random))]);
         var played = matches.Select((m, i) =>
             new MatchResult(Upper, round + 1, m.Home, m.Away, reports[i].HomeGoals, reports[i].AwayGoals)).ToList();
-        Results.AddRange(played);
+        WritableResults.AddRange(played);
         PlayedRounds++;
         return played;
     }

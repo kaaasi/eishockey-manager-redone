@@ -47,7 +47,7 @@ public class PlayerFactoryTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
-        manager.Money = 5_000_000;
+        manager.SetMoney(5_000_000);
         var listing = game.Transfers.TransferMarket.Listings[0];
         listing.Player.Number = club.Players[0].Number; // gleiche Nummer wie ein eigener Spieler
 
@@ -104,7 +104,7 @@ public class PlayerFactoryTests
                 else
                     game.Continue();
             }
-            manager.Money = 1_000_000;
+            manager.SetMoney(1_000_000);
             TestSeason.KeepSquad(game, manager);
             var before = club.Players.ToList();
             Assert.Equal(TalentSearchStart.Started, search % 2 == 0

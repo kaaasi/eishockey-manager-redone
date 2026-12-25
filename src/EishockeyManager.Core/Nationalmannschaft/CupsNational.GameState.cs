@@ -24,7 +24,7 @@ public sealed partial class NationalModule
     /// Buchungen auf dem <see cref="NationalAccount"/> (Etat, Freundschaftsspiele), älteste zuerst. Die Summe ist der
     /// Kontostand, solange niemand das Konto direkt setzt (nur Tests)..
     /// </summary>
-    public List<NationalBooking> NationalBookings { get; } = [];
+    internal List<NationalBooking> NationalBookings { get; } = [];
 
     /// <summary>Bucht einen Betrag auf das Nationalkonto und in <see cref="NationalBookings"/>.</summary>
     private void BookNational(NationalBookingKind kind, long amount)
@@ -66,7 +66,7 @@ public sealed partial class NationalModule
             var club = _game.Clubs[NationalTeams.Germany];
             if (club.TeamValues is null)
                 MatchEngine.EnsureTeamValues(_game);
-            club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = form[0], AttackForm = form[1] };
+            club.SetTeamValues(MatchEngine.TeamValuesOf(club) with { DefenseForm = form[0], AttackForm = form[1] });
         }
     }
 
@@ -107,7 +107,7 @@ public sealed partial class NationalModule
             MatchEngine.EnsureTeamValues(_game);
         var (defense, attack, _) = MatchEngine.LineupTeamValues(lineup);
         _germanyRatings = (defense.Condition, defense.Technique, attack.Condition, attack.Technique);
-        club.TeamValues = MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form };
+        club.SetTeamValues(MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form });
     }
 
     /// <summary>
@@ -136,14 +136,14 @@ public sealed partial class NationalModule
     /// Bedingung; der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung. Das bloße
     /// Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
-    public void OnNationalLineupLeft() => UpdateNationalTeamValues();
+    internal void OnNationalLineupLeft() => UpdateNationalTeamValues();
 
     /// <summary>
     /// Ein Manager wird Bundestrainer des eigenen Landes (Datei 0x55440 ff.): Der Etat <see cref="NationalBudget"/>
     /// geht auf das <see cref="NationalAccount"/>, der Kader beginnt leer. Ist er in dieser Saison schon
     /// ernannt, bleibt alles unverändert (kein zweiter Etat, Kader bleibt).
     /// </summary>
-    public NationalCoach AppointNationalCoach(Manager manager)
+    internal NationalCoach AppointNationalCoach(Manager manager)
     {
         var index = _game.Managers.ToList().IndexOf(manager);
         if (index < 0)
@@ -256,7 +256,7 @@ public sealed partial class NationalModule
     ///   durch die Neuaufstellung beim nächsten Menüaufbau, wenn „automatisch aufstellen“ an ist (A009).</item>
     /// </list>
     /// </summary>
-    public NominationResult ToggleNomination(Player player)
+    internal NominationResult ToggleNomination(Player player)
     {
         var coach = NationalCoach ?? throw new InvalidOperationException("Kein Bundestrainer.");
         if (coach.Contains(player))
@@ -290,7 +290,7 @@ public sealed partial class NationalModule
     ///   (<see cref="NewNationalSlot"/>); die Verletzung des Vereinsplatzes bleibt dort.</item>
     /// </list>
     /// </summary>
-    public void AutoNominate()
+    internal void AutoNominate()
     {
         var coach = NationalCoach ?? throw new InvalidOperationException("Kein Bundestrainer.");
         ReturnNominatedClubs(coach.Squad);
@@ -313,7 +313,7 @@ public sealed partial class NationalModule
     /// Abweichung: Im Original setzt jedes erneute Öffnen wieder auf 70, im Remake nur das erste Spiel. Den
     /// Abzug je Spiel (DOSBox: 46 nach drei Spielen) führt der Code nicht.
     /// </summary>
-    public FriendlyResult PlayFriendly(int opponent, bool home)
+    internal FriendlyResult PlayFriendly(int opponent, bool home)
     {
         var coach = NationalCoach ?? throw new InvalidOperationException("Kein Bundestrainer.");
         if (opponent == coach.Nation)

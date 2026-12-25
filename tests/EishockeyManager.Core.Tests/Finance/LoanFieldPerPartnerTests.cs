@@ -84,7 +84,8 @@ public class LoanFieldPerPartnerTests
     {
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
-        a.Money = b.Money = 500_000;
+        a.SetMoney(500_000);
+        b.SetMoney(500_000);
         Assert.Equal(80_000, game.Finances.BorrowFromManager(0, 1, 80_000));
         Assert.Equal(30_000, game.Finances.PayToManager(0, 1, 30_000));
         Assert.Equal(100_000, game.Finances.PayToManager(0, 1, 100_000));

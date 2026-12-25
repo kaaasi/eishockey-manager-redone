@@ -26,7 +26,7 @@ public sealed partial class NationalCoach
     /// Klick auf einen Spieler der Kaderliste im Spiel (siehe Klasse; ohne Spiel <see cref="ClickPlayer"/>).
     /// <paramref name="nationClub"/>: Vereinsplatz des Landes (laufende Paarung) für die Strafbank-Abfrage.
     /// </summary>
-    public LineupResult ClickPlayerInMatch(Player player, ref int? line, bool right, Club? nationClub = null)
+    internal LineupResult ClickPlayerInMatch(Player player, ref int? line, bool right, Club? nationClub = null)
     {
         player = SlotOf(player);
         if (!Contains(player))
@@ -99,7 +99,7 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>Platz leeren im Spiel: der Spieler bleibt eingesetzt ([ORIGINAL] Datei 0x40CFD).</summary>
-    public void ClearSlotInMatch(LineupSlot slot)
+    internal void ClearSlotInMatch(LineupSlot slot)
     {
         if (Formation[slot] is not { } player)
             return;

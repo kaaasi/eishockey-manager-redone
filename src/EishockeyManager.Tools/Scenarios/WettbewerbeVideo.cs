@@ -99,7 +99,7 @@ internal static class WettbewerbeVideo
         entries.Select(e =>
         {
             var club = game.Clubs[Club(game, e[..^3])];
-            club.League = e[^2] switch { '1' => League.Bundesliga, '2' => League.ZweiteLiga, _ => League.Oberliga };
+            club.SetLeague(e[^2] switch { '1' => League.Bundesliga, '2' => League.ZweiteLiga, _ => League.Oberliga });
             return (int?)club.Index;
         }).ToList();
 
@@ -117,7 +117,7 @@ internal static class WettbewerbeVideo
         d.Host.Show(new DebCupDrawLiveScreen(d.Host, 1, game.Cups.DebCup!.Draw.Take(16).ToList(), back));
         d.Move(0, 239); d.Save("duell_s2a_02651");
 
-        game.Managers[0].ClubIndex = Club(game, "EISB");
+        game.Managers[0].SetClubIndex(Club(game, "EISB"));
 
         // eisbaeren_f30_01719: Achtelfinale aufgedeckt, „TASTE DRÜCKEN“
         var f30 = Slots(game,
@@ -203,7 +203,7 @@ internal static class WettbewerbeVideo
                 for (var leg = 0; leg < scores.Length; leg++)
                 {
                     var g = scores[leg].Split(':').Select(int.Parse).ToArray();
-                    group.Results.Add(leg == 0
+                    group.WritableResults.Add(leg == 0
                         ? new KnockoutMatch(dates[firstDate + round], home, away, g[0], g[1])
                         : new KnockoutMatch(dates[firstDate + round + 3], away, home, g[1], g[0]));
                 }
@@ -239,7 +239,7 @@ internal static class WettbewerbeVideo
         // docs/analyse/live-spieltag.md §11: Live-Eis davor und danach, keine Termine offener Spiele), nicht das Hauptmenü – daher
         // die Live-Ansicht (GroupLive, Spielstände stehen schon als Ergebnis in der Gruppe), wie im Ablauf live-aufstieg-europapokal.
         var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
-        game.Managers[0].ClubIndex = Club(game, "EISB");
+        game.Managers[0].SetClubIndex(Club(game, "EISB"));
         void ShowLive(string name, int view, CupGroup group, int date)
         {
             d.Host.Show(new EuropeanCupScreen(d.Host, back, view, group, new GroupLive(60, dates[date], (_, _) => null)));

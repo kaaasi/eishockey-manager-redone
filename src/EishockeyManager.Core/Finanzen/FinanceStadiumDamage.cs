@@ -12,7 +12,7 @@ public sealed record StadiumDamage(int Project, int Places)
     /// (tools/reverse-engineering/tagesabschluss/stadionschaeden.py Fall 8). [APPROX] Die Mindestbreite DGROUP 0x374 der Zahlenausgabe
     /// (fehlende Stellen als „%“) hängt vom zuletzt gezeichneten Bildschirm ab und ist hier nicht nachgelesen; die Zahl steht ohne Auffüllen.
     /// </summary>
-    public string[] Lines => Project switch
+    internal string[] Lines => Project switch
     {
         Stadium.SeatsProject or Stadium.StandingProject =>
         [
@@ -53,7 +53,7 @@ public static class StadiumDamageRules
     /// </list>
     /// Kosten bucht der Schaden nicht; eine laufende Baustelle setzt bei Fertigstellung die Zielstufe bzw. Zielplätze (0x3D316).
     /// </remarks>
-    public static StadiumDamage? Draw(Stadium stadium, RandomSource random, int levelValue, int league)
+    internal static StadiumDamage? Draw(Stadium stadium, RandomSource random, int levelValue, int league)
     {
         ArgumentNullException.ThrowIfNull(stadium);
         if (SquadSetup.Between(random, 0, 2 * levelValue + 8) != 0)

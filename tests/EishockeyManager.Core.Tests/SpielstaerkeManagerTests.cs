@@ -87,7 +87,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
         var game = Game();
         var club = game.Clubs.First(c => c.Index != game.Managers[0].ClubIndex && c.Players.Count > 0 && MatchEngine.TeamValue(game, c) is > 10 and < 90);
         var opponent = game.Clubs.First(c => c != club && c.Players.Count > 0);
-        club.TeamValues = new ClubTeamValues(-3, 2, 1, -4, 46, 54, 52);
+        club.SetTeamValues(new ClubTeamValues(-3, 2, 1, -4, 46, 54, 52));
         var value = MatchEngine.TeamValue(game, club);
         var team = MatchEngine.LiveTeamOf(game, club, opponent, managed: false, managerMatch: false);
         Assert.Equal(new PartValues(value - 3, value + 1, 46), team.Defense);
@@ -108,7 +108,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
         var game = Game();
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var opponent = game.Clubs.First(c => c != club && c.Players.Count > 0);
-        club.TeamValues = new ClubTeamValues(-3, 2, 1, -4, 46, 54, 52);
+        club.SetTeamValues(new ClubTeamValues(-3, 2, 1, -4, 46, 54, 52));
         var value = MatchEngine.ComputerTeamValue(club);
         var team = MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch: true);
         Assert.Equal(new PartValues(value - 3, value + 1, 46), team.Defense);
@@ -130,7 +130,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
         var random = OriginalRandom.FromSeed(1);
         for (var i = 0; i < 200; i++)
         {
-            club.TeamValues = club.TeamValues!.Value with { DayForm = start };
+            club.SetTeamValues(club.TeamValues!.Value with { DayForm = start });
             MatchEngine.UpdateDayForm(club, difference, random);
             seen.Add(club.TeamValues!.Value.DayForm);
         }
@@ -228,7 +228,7 @@ public class SpielstaerkeManagerTests(ITestOutputHelper output)
             {
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 if (active)
                     TestSeason.KeepSquad(game, game.Managers[0]);
                 game.Continue();

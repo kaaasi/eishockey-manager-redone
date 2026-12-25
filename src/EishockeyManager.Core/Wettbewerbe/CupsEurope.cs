@@ -94,7 +94,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
     /// <summary>Genug Gegner für eine Auslosung (synthetische Spielstände ohne Europapokal-Gegner losen nicht).</summary>
     internal static bool CanDraw(GameState game) => game.Clubs.Count >= FirstOpponent + Teams;
 
-    public void StartSeason(GameState game)
+    internal void StartSeason(GameState game)
     {
         _draw.Clear();
         _groups.Clear();
@@ -131,6 +131,8 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         _groups.Add(new CupGroup(2, _draw.Skip(GroupSize).Take(GroupSize).ToList()));
     }
 
+    void ISeasonCompetition.StartSeason(GameState game) => StartSeason(game);
+
     public (int Opponent, bool Home)? MatchOn(GameState game, int day, int club)
     {
         var date = DateIndex(day);
@@ -143,7 +145,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         return null;
     }
 
-    public void PlayDay(GameState game, int day, List<SeasonStep> steps)
+    internal void PlayDay(GameState game, int day, List<SeasonStep> steps)
     {
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
@@ -167,4 +169,6 @@ public sealed partial class EuropeanCup : ISeasonCompetition
                 steps.Add(new TrophyStep(day, Core.Title.EuropeanCupWinner, Winner.Value));
         }
     }
+
+    void ISeasonCompetition.PlayDay(GameState game, int day, List<SeasonStep> steps) => PlayDay(game, day, steps);
 }

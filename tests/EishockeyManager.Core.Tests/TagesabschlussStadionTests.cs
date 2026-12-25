@@ -18,7 +18,7 @@ public class TagesabschlussStadionTests
         private readonly Queue<int> _answers = new(answers);
         public List<(int Lo, int Hi)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             var hi = maxValue - 1;
             Calls.Add((minValue, hi));

@@ -30,7 +30,7 @@ public static partial class OriginalImport
     public const int ResultsPerLeague = 0x210;
 
     /// <summary>Liest und importiert eine Datei. Prüfsummenfehler brechen nicht ab (Hinweis wie „Der kleine Mogelguru“:).</summary>
-    public static GameState Load(string path, ClubDatabase database, int seed) =>
+    internal static GameState Load(string path, ClubDatabase database, int seed) =>
         GameState.ImportOriginal(OriginalSaveGame.Read(File.ReadAllBytes(path)), database, seed);
 
     /// <summary>
@@ -38,7 +38,7 @@ public static partial class OriginalImport
     /// Managervereins den Namen des Landes (FILE11); er bekommt den einzigen Datenbanknamen, der im Satzbestand fehlt.
     /// </summary>
     /// <exception cref="InvalidDataException">Name unbekannt oder mehrdeutig.</exception>
-    public static int[] ClubIndices(OriginalSaveGame save, ClubDatabase database)
+    internal static int[] ClubIndices(OriginalSaveGame save, ClubDatabase database)
     {
         var records = save.Block("far:9657");
         var names = Enumerable.Range(0, ClubDatabase.TotalClubs).Select(slot => ClubName(records, slot)).ToArray();
@@ -159,7 +159,7 @@ public sealed partial class GameState
     /// Listenwechsels und Faktor der Gehaltsforderung) bzw. Tageswechsel nach dem Laden eines im Menü des Markierungstags gesicherten
     /// Stands (<see cref="ReopenMarkerDayAfterLoad"/>). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
     /// und Feldvergleiche, die den gesicherten Stand selbst prüfen.</param>
-    public static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
+    internal static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
     {
         ArgumentNullException.ThrowIfNull(save);
         ArgumentNullException.ThrowIfNull(database);
@@ -320,7 +320,7 @@ public sealed partial class GameState
                 LogoGraphic = c.LogoGraphic,
                 League = leagueOf.TryGetValue(c.Index, out var league) ? league : null,
             };
-            club.Players.AddRange(c.Players.Select(p => new Player { Name = p.Name, Role = p.Role, IsForeigner = p.IsForeigner }));
+            club.WritablePlayers.AddRange(c.Players.Select(p => new Player { Name = p.Name, Role = p.Role, IsForeigner = p.IsForeigner }));
             return club;
         }).ToList();
 
@@ -356,8 +356,8 @@ public sealed partial class GameState
     private static void ApplyOptions(OriginalSaveGame save, GameOptions options)
     {
         var switches = save.Block("021D");
-        for (var i = 0; i < options.Reports.Length; i++)
-            options.Reports[i] = switches[i] != 0;
+        for (var i = 0; i < options.Reports.Count; i++)
+            options.WritableReports[i] = switches[i] != 0;
         options.LiveMode = Math.Clamp((int)switches[9], 0, GameOptions.LiveModeCount - 1);
         options.ShowDebCup = switches[10] != 0;
         options.ShowEuropeanCup = switches[11] != 0;

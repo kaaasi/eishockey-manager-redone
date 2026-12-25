@@ -26,7 +26,16 @@ namespace EishockeyManager.Core;
 public sealed partial class Club
 {
     /// <summary>Modus der Markierung zum Zusehen (0, 1, 2), Vereinsfeld 0x34 Bits 6–7.</summary>
-    public int WatchMode { get; internal set; }
+    public int WatchMode
+    {
+        get => _watchMode;
+        internal init => _watchMode = value;
+    }
+
+    [StateName(nameof(WatchMode))]
+    private int _watchMode;
+
+    internal void SetWatchMode(int mode) => _watchMode = mode;
 
     /// <summary>[ORIGINAL] Bit 7 (Modus 2): Die Paarungen des Vereins bekommen eine Reihe der Live-Anzeige (Datei 0x54C07/0x54C1E).</summary>
     public bool WatchedLive => (WatchMode & 2) != 0;
@@ -60,7 +69,7 @@ public sealed partial class GameState
     /// <c>CupsNational.WorldCupLoop.cs</c>), das bleibt hier unberücksichtigt. Vereinssätze über die Vereinsliste hinaus
     /// (Europapokal-Gegner, die das Remake nicht führt) zählen nicht.
     /// </summary>
-    public int SetWatchMode(Club club, bool evict, int mode)
+    internal int SetWatchMode(Club club, bool evict, int mode)
     {
         ArgumentNullException.ThrowIfNull(club);
         if (mode is < WatchOff or > 3)
@@ -87,14 +96,14 @@ public sealed partial class GameState
                     var other = Clubs[d];
                     if (other.WatchMode == WatchLive && !MatchEngine.IsManaged(this, other))
                     {
-                        other.WatchMode = WatchGoals;
+                        other.SetWatchMode(WatchGoals);
                         count--;
                         break;
                     }
                 }
             }
         }
-        club.WatchMode = mode;
+        club.SetWatchMode(mode);
         return mode;
     }
 
@@ -102,7 +111,7 @@ public sealed partial class GameState
     /// Dritter Knopf des Gegner-/Vereinsfensters: [ORIGINAL] Datei 0x4E440–0x4E46F schaltet 0 → 1 → 2 → 0 und ruft 0x0AE2B mit
     /// Verdrängen = Vereinsfeld 0x16 (nur Vereine mit Manager verdrängen). Rückgabe ist der neue Modus.
     /// </summary>
-    public int ToggleWatch(Club club)
+    internal int ToggleWatch(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
         var next = (club.WatchMode + 1) % 3;
@@ -113,7 +122,7 @@ public sealed partial class GameState
     /// Spielstart (Datei 0x298EA/0x29C1C: 0x0AE2B(Verein des Managers, 1, 2) je Manager in Managerfolge). Beim Import eines
     /// Original-Spielstands ersetzt danach Vereinsfeld 0x34 Bits 6–7 die Markierungen (A834, <c>OriginalImport.ManagerAreas.cs</c>).
     /// </summary>
-    internal void MarkStartWatches()
+    private void MarkStartWatches()
     {
         foreach (var manager in Managers)
             if (manager.ClubIndex >= 0 && manager.ClubIndex < Clubs.Count)
@@ -125,23 +134,15 @@ public sealed partial class GameState
     /// <summary>[ORIGINAL] Datei 0x5541F + 0x5545F: Schalter sichern und für die WM des Bundestrainers einschalten.</summary>
     internal void ShowWorldCupForNationalCoach()
     {
-        National._worldCupOptionBackup ??= Options.ShowWorldCup;
-        National._worldCupOptionSaved = National._worldCupOptionBackup.Value; // DGROUP 0x22C bleibt nach der Rückstellung stehen (Feld in CupsNational.cs, Regel in GameState.MatchDayFields.cs)
+        National.SaveWorldCupOption(Options.ShowWorldCup);
         Options.ShowWorldCup = true;
     }
-
-    /// <summary>Sicherung aus dem HOK übernehmen (A834, <c>OriginalImport.ManagerAreas.cs</c>); null = keine offen.</summary>
-    internal void ImportWorldCupOptionBackup(bool? backup) => National._worldCupOptionBackup = backup;
-
-    /// <summary>Offene Sicherung des Schalters „WM-Spiele“ (DGROUP 0x22C) oder null.</summary>
-    public bool? WorldCupOptionBackup => National._worldCupOptionBackup;
 
     /// <summary>[ORIGINAL] Datei 0x55757–0x5575A: Schalter nach der WM zurückstellen (vor dem Amtsende 0x5580E).</summary>
     internal void RestoreWorldCupOption()
     {
-        if (National._worldCupOptionBackup is { } saved)
+        if (National.TakeWorldCupOptionBackup() is { } saved)
             Options.ShowWorldCup = saved;
-        National._worldCupOptionBackup = null;
     }
 
     /// <summary>
@@ -151,7 +152,7 @@ public sealed partial class GameState
     /// Deutschland für die Live-Anzeige (mit Verdrängen), Ausschalten nimmt die Markierung weg. Der Bundestrainer an seinem Zug
     /// (Verein = Deutschland) schaltet nur den Schalter. Rückgabe ist der neue Wert.
     /// </summary>
-    public bool ToggleWorldCupOption()
+    internal bool ToggleWorldCupOption()
     {
         Options.ShowWorldCup = !Options.ShowWorldCup;
         var turn = National.NationalCoachMenu ? National.NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;

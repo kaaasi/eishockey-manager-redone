@@ -43,7 +43,7 @@ public static class GoalSceneSelection
     public const int MajorPenaltyReason = 5;
 
     /// <summary>[ORIGINAL] Strafgründe (DGROUP 0x5CC; Umlaute nach DIN 66003 dort, hier als Text).</summary>
-    public static readonly string[] Reasons =
+    public static readonly IReadOnlyList<string> Reasons =
     [
         "Stockschlags.", "Ellbogenchecks.", "hohem Stocks.", "Haltens.", "Hakens.", "Übertr. Härte.", "Cross-Checks.",
         "Faustschlags.", "Bandenchecks.", "Reklamierens.", "Beinstellen.", "Torverschiebens.", "Stockstichs.",
@@ -57,7 +57,7 @@ public static class GoalSceneSelection
     /// <param name="penalty">Kennzeichen der Torszene (aus dem Abschluss 0xAB69 immer 0, nur das Penaltyschießen setzt es).</param>
     /// <param name="side">Seite der Chance (0 Heim, 1 Gast).</param>
     /// <param name="sixSkaters">Verein dieser Seite mit Feldspielern + belegten Strafbankplätzen = 6 (Datei 0x56B4D–0x56BA8).</param>
-    public static GoalSceneChoice Choose(bool goal, bool penalty, int side, bool sixSkaters, GoalSceneCounts counts, RandomSource random)
+    internal static GoalSceneChoice Choose(bool goal, bool penalty, int side, bool sixSkaters, GoalSceneCounts counts, RandomSource random)
     {
         var n = OriginalMatch.Rnd(random, 2, counts.Normal);
         if (OriginalMatch.Rnd(random, 0, goal ? GoalPenaltyRange : MissPenaltyRange) == 0)
@@ -77,7 +77,7 @@ public static class GoalSceneSelection
     }
 
     /// <summary>Strafgrund ([ORIGINAL] Datei 0x52A8E–0x52AA8): 5 Minuten → Index 5 ohne Zug, sonst random(0, 12).</summary>
-    public static int PenaltyReason(int minutes, RandomSource random) =>
+    internal static int PenaltyReason(int minutes, RandomSource random) =>
         minutes == 5 ? MajorPenaltyReason : OriginalMatch.Rnd(random, 0, ReasonCount - 1);
 }
 

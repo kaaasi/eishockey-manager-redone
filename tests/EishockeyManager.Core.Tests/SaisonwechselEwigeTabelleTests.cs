@@ -84,7 +84,7 @@ public class SaisonwechselEwigeTabelleTests
             Assert.True(guard < 3000);
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             if (game.RegularSeasonOver)
@@ -93,7 +93,7 @@ public class SaisonwechselEwigeTabelleTests
                 TestSeason.PlayMatchDay(game);
             for (var i = 0; i < game.Cups.Results.Count; i++)
                 if (game.Cups.Results[i] is { League: League.Oberliga } r && r.Involves(30))
-                    game.Cups.Results[i] = r.Home == 30 ? r with { HomeGoals = 0, AwayGoals = 10 } : r with { HomeGoals = 10, AwayGoals = 0 };
+                    game.Cups.WritableResults[i] = r.Home == 30 ? r with { HomeGoals = 0, AwayGoals = 10 } : r with { HomeGoals = 10, AwayGoals = 0 };
         }
         return game.Seasons.History[^1];
     }

@@ -3,12 +3,6 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-public sealed partial class Manager
-{
-    /// <summary>Kennzeichen „neue Nachricht“ aus dem Import (DGROUP 0x5A50 + Manager).</summary>
-    internal void SetNewMessage(bool value) => _newMessage = value;
-}
-
 /// <summary>
 /// Import eines Original-Spielstands: Reihenfolge der Bereiche, die nicht aus dem Nachspielen stammen; die Werte übernimmt je Bereich
 /// sein Modul. Hier selbst nur Markierungen zum Zusehen, Managerwert und Kennzeichen „neue Nachricht“. Fundstellen je Feld in der
@@ -60,10 +54,10 @@ public sealed partial class GameState
         var records = save.Block("far:9657");
         for (var slot = 0; slot < clubOf.Length; slot++)
             if (clubOf[slot] < Clubs.Count)
-                Clubs[clubOf[slot]].WatchMode = records[slot * OriginalSaveGame.ClubRecordLength + 0x34] >> 6;
+                Clubs[clubOf[slot]].SetWatchMode(records[slot * OriginalSaveGame.ClubRecordLength + 0x34] >> 6);
         var nation = save.Block("06AC")[0];
         var inOffice = records[nation * OriginalSaveGame.ClubRecordLength + 0x16] == 6;
-        ImportWorldCupOptionBackup(inOffice ? save.Block("021D")[0x22C - 0x21D] != 0 : null);
+        National.ImportWorldCupOptionBackup(inOffice ? save.Block("021D")[0x22C - 0x21D] != 0 : null);
     }
 
     // Import der in em.exe gedeuteten Restfelder (Gegenstück OriginalExport.cs).
@@ -80,6 +74,6 @@ public sealed partial class GameState
         // [ORIGINAL] Managersatz +0xF0 (DGROUP 0x974B + 0x1AF · m): gespeicherter Managerwert (ManagerResidue.cs).
         var records = save.Block("965B");
         for (var m = 0; m < Managers.Count; m++)
-            Managers[m].StoredManagerValue = records[m * OriginalSaveGame.ManagerRecordLength + 0xF0];
+            Managers[m].SetStoredManagerValue(records[m * OriginalSaveGame.ManagerRecordLength + 0xF0]);
     }
 }

@@ -60,7 +60,7 @@ public class TacticsLeaveWritesUiTests
         var side = shown.HomeTeam!.Managed ? 0 : 1;
         var team = side == 0 ? shown.HomeTeam! : shown.AwayTeam!;
         var club = side == 0 ? shown.Home : shown.Away;
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         // Strafe wie MatchEngine.Penalty (0x35941–0x35963, 0x35BFD–0x35C0C) für einen aufgestellten Stürmer, falls keiner sitzt.
         var slot = LineupSlot.Forward(0, 0);
         var boxed = team.Squad!.Players.Single(p => p.Player == club.Lineup[slot]);

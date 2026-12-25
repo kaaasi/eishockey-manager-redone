@@ -79,21 +79,21 @@ public sealed partial class SeasonModule
         PlayoffResults.Clear();
         PlayoffResults.AddRange(Playoffs.Rounds.SelectMany(r => r).SelectMany(s => s.Games).OrderBy(g => g.Day));
 
-        RelegationGroups.Clear();
+        WritableRelegationGroups.Clear();
         var teams = OriginalImport.GroupTeams(save, 1).ToArray();
         if (teams.Any(t => t >= 3 * GameState.ClubsPerLeague) || teams.Distinct().Count() != teams.Length)
             throw new InvalidDataException("Aufstiegsrunden (DGROUP 0xCFFC) ohne gültige Teilnehmer nach dem Ende der Hauptrunde.");
         for (var g = 0; g < 2; g++)
-            RelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
+            WritableRelegationGroups.Add(RelegationGroup.ImportOriginal(save, clubOf, g == 0 ? League.Bundesliga : League.ZweiteLiga, g));
 
         // Vereinssaison schon beendet (13. April im Nachspielen): Titel und Auf-/Absteiger im Saisonrückblick aus den übernommenen
         // Wettbewerben neu eintragen (SeasonFlow.FinishClubSeason hatte die des Nachspielens eingetragen).
         if (CurrentRecord is { } record)
         {
             if (Playoffs.Champion is { } champion)
-                record.Titles[Title.GermanChampion] = champion;
+                record.WritableTitles[Title.GermanChampion] = champion;
             else
-                record.Titles.Remove(Title.GermanChampion);
+                record.WritableTitles.Remove(Title.GermanChampion);
             foreach (var group in RelegationGroups)
                 RecordRelegationGroup(record, group, group.Table(_game.Clubs).Select(r => r.Club.Index).ToList());
         }
@@ -193,7 +193,7 @@ public sealed partial class RelegationGroup
             rounds.Add(new MatchDay(d + 1, pairs));
         }
         var imported = new RelegationGroup(upper, teams, rounds);
-        imported.Results.AddRange(results);
+        imported.WritableResults.AddRange(results);
         imported.PlayedRounds = played;
         return imported;
     }

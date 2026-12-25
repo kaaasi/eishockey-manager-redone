@@ -103,7 +103,7 @@ public sealed class LiveSeitenUiTests
     [GameDataFact]
     public void DebCupDay_Intermission_PagesAfter20And40()
     {
-        var (d, live) = LiveDay(MatchCompetition.DebCup, o => o.Reports[0] = true);
+        var (d, live) = LiveDay(MatchCompetition.DebCup, o => o.WritableReports[0] = true);
         var minutes = Play(d, live).Where(p => p.Page is DebCupGamesScreen).Select(p => p.Minute).ToList();
         Assert.Equal([20, 40, 60], minutes.Take(3));
     }
@@ -116,7 +116,7 @@ public sealed class LiveSeitenUiTests
     [GameDataFact]
     public void LeagueDay_Reports_PairingsPageWithMinute()
     {
-        var (d, live) = LiveDay(MatchCompetition.League, o => (o.Reports[0], o.Reports[1]) = (true, true));
+        var (d, live) = LiveDay(MatchCompetition.League, o => (o.WritableReports[0], o.WritableReports[1]) = (true, true));
         var match = Assert.Single(live.Session.Shown);
         var seen = new List<int>();
         for (var i = 0; i < 200000 && !live.Done; i++)

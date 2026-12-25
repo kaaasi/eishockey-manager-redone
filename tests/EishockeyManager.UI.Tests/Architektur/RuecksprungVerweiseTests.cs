@@ -27,7 +27,7 @@ public sealed class RuecksprungVerweiseTests
 
     private static (ScreenHost Host, TransferScreen Screen) Open(GameState game)
     {
-        game.ActiveManager.Money = 50_000_000;
+        game.ActiveManager.SetMoney(50_000_000);
         var (host, back) = Host(game);
         var screen = new TransferScreen(host, back);
         host.Show(screen);
@@ -90,7 +90,7 @@ public sealed class RuecksprungVerweiseTests
             var club = game.Clubs[game.ActiveManager.ClubIndex];
             var player = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
-            club.Players.Add(player);
+            club.WritablePlayers.Add(player);
             return game;
         }, TransferDialog.DialogKind.Sale,
         (host, _) => ClickSquad(host, host.View.Game.Transfers.TransferMarket.Listings.First(l => l.Seller is not null).Player), Cancel);
@@ -128,6 +128,35 @@ public sealed class RuecksprungVerweiseTests
             return SaveGame.Save(host.View.Game);
         }
         Assert.Equal(Run(false, false), Run(atBid, atContract));
+    }
+
+    /// <summary>
+    /// Rücksprung bei offener Verhandlung: Der Dialog fragt Versicherung und Forderung zum neu aufgelösten Kauf, nicht zum Kauf des alten
+    /// Stands. Der Spieler des neuen Stands wird danach stärker; nur er bestimmt den Preis.
+    /// </summary>
+    [Fact]
+    public void Kauf_AbfragenDesDialogsAmNeuenStand()
+    {
+        var (host, screen) = Open(NewGame());
+        var i = ComputerListing(host.View.Game);
+        var old = host.View.Game.Transfers.TransferMarket.Listings[i].Player;
+        host.Update(Click(TransferScreen.EntryBuy(i)));
+        host.Update(Press(Key.Enter));
+        var dialog = screen.Contract;
+        Assert.NotNull(dialog);
+        host.Update(Click(dialog.InsuranceField));
+        var before = dialog.Insurance;
+        Assert.True(before > 0);
+        host.Update(Click(dialog.InsuranceField));
+        Assert.Equal(0, dialog.Insurance);
+
+        Rollback(host);
+        var player = host.View.Game.Squads.FindPlayer(old.Id)!;
+        Assert.NotSame(old, player);
+        (player.Condition, player.Technique) = (player.Condition + 20, player.Technique + 20);
+        host.Update(Click(dialog.InsuranceField));
+        Assert.Same(dialog, screen.Contract);
+        Assert.True(dialog.Insurance > before, $"Versicherung {dialog.Insurance}, vor dem Rücksprung {before}");
     }
 
     /// <summary>
@@ -217,7 +246,7 @@ public sealed class RuecksprungVerweiseTests
         ClickSquad(host, player);
         var other = SaveGame.Load(SaveGame.Save(host.View.Game)).Game!;
         var club = other.Clubs[other.ActiveManager.ClubIndex];
-        club.Players.Remove(club.Players.Single(p => p.Id == player.Id));
+        club.WritablePlayers.Remove(club.Players.Single(p => p.Id == player.Id));
         host.Session!.Replace(other);
         NoAction(host, Press(Key.Enter));
         Assert.Null(screen.Dialog);
@@ -338,7 +367,6 @@ public sealed class RuecksprungVerweiseTests
         ["Team.ContractsScreen._picture"] = DisplayOnly,
         ["Team.PlayerInfoPopup._player"] = DisplayOnly,
         ["Team.TransferScreen._drawnListings"] = DisplayOnly,
-        ["Team.LineupScreen._grid"] = DisplayOnly, // fremder Spieler in der Torzelle: Gitter wie beim Aufbau
         ["Competitions.EuropeanCupScreen._fixed"] = DisplayOnly,
         ["Competitions.WorldCupScreen._fixed"] = DisplayOnly,
         ["Competitions.PromotionRoundPage.Table"] = DisplayOnly,
@@ -357,6 +385,8 @@ public sealed class RuecksprungVerweiseTests
         ["Live.LiveMatchScreen._view"] = ValueOnly,
         ["Live.LiveSession._view"] = ValueOnly,
         // Live-Tag: ein Rücksprung bricht den Tag ab (LiveRun.Abort), danach rechnet der Bildschirm nicht mehr
+        // Gitter wie beim Aufbau: geht in Aktionen; einen Spieler hält es nur nach Rechtsklick im Live-Spiel (fremder in der Torzelle)
+        ["Team.LineupScreen._grid"] = LiveDay,
         ["Live.LiveGoalNotice.Current"] = LiveDay,
         ["Live.LiveMatchScreen._clock"] = LiveDay,
         ["Live.LiveMatchScreen._shootoutMatch"] = LiveDay,

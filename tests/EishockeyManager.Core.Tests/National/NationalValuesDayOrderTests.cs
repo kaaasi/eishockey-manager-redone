@@ -114,7 +114,7 @@ public class NationalValuesDayOrderTests
             var previous = game.CurrentDay;
             var sentinels = new[] { nation, computer }.Where(c => c.TeamValues is not null).ToList();
             foreach (var club in sentinels)
-                club.TeamValues = club.TeamValues!.Value with { DefenseForm = 1, AttackForm = 1 };
+                club.SetTeamValues(club.TeamValues!.Value with { DefenseForm = 1, AttackForm = 1 });
             game.Continue();
             var halt = game.CurrentDay;
             if (game.Seasons.Phase != SeasonPhase.Running || halt > SeasonCalendar.ClubSeasonEnd || sentinels.Count < 2)
@@ -323,7 +323,7 @@ public class NationalValuesDayOrderTests
                 appointed |= game.National.NationalCoach?.Manager == 0 && game.CurrentDay > SeasonCalendar.ClubSeasonEnd;
                 Assert.True(guard < 3000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
-                    m.Money = Math.Max(m.Money, 10_000_000);
+                    m.SetMoney(Math.Max(m.Money, 10_000_000));
                 if (game.Seasons.Phase == SeasonPhase.Running)
                 {
                     TestSeason.KeepSquad(game, game.Managers[0], extendExpired: true); // Vorbedingung Ernennung über die Saisons

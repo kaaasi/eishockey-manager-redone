@@ -24,7 +24,7 @@ public class SaisonendeManagerZugTests
             Assert.True(guard < 5000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             game.Continue();
@@ -59,7 +59,7 @@ public class SaisonendeManagerZugTests
     {
         // [APPROX] Entlassung (SeasonFlow.Zwangsabstieg.cs): Ein entlassener Manager hat keine Seite und ist danach nicht am Zug.
         var game = Create(seed: 4, 5, 30);
-        game.Managers[0].Dismissed = true;
+        game.Managers[0].SetDismissed(true);
         PlayToSeasonEnd(game);
         var record = game.Seasons.History[^1];
         Assert.Equal([1], record.Managers.Select(m => m.Manager));

@@ -86,7 +86,7 @@ public sealed partial class NationalModule
     /// (A494; <see cref="NationFieldTactics"/>, Schreiber 0x8365 und 0x939A), beim Spielstart 0 (FILE02).
     /// Vorher nahm das Remake den Einsatz der Taktik beim Stand 0:0 gegen einen gleich starken Gegner.
     /// </summary>
-    public int NationalMatchStrength(int nation) => NationalMatchStrength(nation, NationFieldTactics(nation).MatchEffort);
+    internal int NationalMatchStrength(int nation) => NationalMatchStrength(nation, NationFieldTactics(nation).MatchEffort);
 
     /// <summary>Stärke wie <see cref="NationalMatchStrength(int)"/> mit vorgegebenem Einsatz 0x26 (zweiter Vergleich in 0x8365).</summary>
     internal int NationalMatchStrength(int nation, int fieldEffort)

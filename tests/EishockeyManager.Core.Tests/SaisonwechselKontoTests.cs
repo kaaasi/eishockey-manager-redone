@@ -25,7 +25,7 @@ public class SaisonwechselKontoTests
             club == last ? 0 : club == secondLast ? (other == last ? 1 : 0) : other == last || other == secondLast ? 10 : original;
         for (var i = 0; i < game.Cups.Results.Count; i++)
             if (game.Cups.Results[i] is { } r && r.League == league && (r.Involves(last) || r.Involves(secondLast)))
-                game.Cups.Results[i] = r with { HomeGoals = Goals(r.Home, r.Away, r.HomeGoals), AwayGoals = Goals(r.Away, r.Home, r.AwayGoals) };
+                game.Cups.WritableResults[i] = r with { HomeGoals = Goals(r.Home, r.Away, r.HomeGoals), AwayGoals = Goals(r.Away, r.Home, r.AwayGoals) };
     }
 
     private static SeasonRecord PlaySeason(GameState game, League league, int last, int secondLast, long money)
@@ -35,7 +35,7 @@ public class SaisonwechselKontoTests
             Assert.True(guard < 2000, "Hauptrunde nicht beendet");
             foreach (var m in game.Managers)
             {
-                m.Money = 10_000_000;
+                m.SetMoney(10_000_000);
                 TestSeason.KeepSquad(game, m);
             }
             TestSeason.PlayMatchDay(game);
@@ -45,7 +45,7 @@ public class SaisonwechselKontoTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var m in game.Managers)
-                m.Money = money;
+                m.SetMoney(money);
             game.Continue();
         }
         return game.Seasons.History[^1];

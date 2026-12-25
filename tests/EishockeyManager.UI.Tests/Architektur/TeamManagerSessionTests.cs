@@ -173,7 +173,7 @@ public sealed class TeamManagerSessionTests
         var (host, back) = Host();
         var game = host.View.Game;
         var club = game.Clubs[game.ActiveManager.ClubIndex];
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         club.ApplyAutoLineup();
         Assert.Contains(LineupSlot.All, slot => club.Lineup[slot] is not null);
         host.Show(new LineupScreen(host, back));

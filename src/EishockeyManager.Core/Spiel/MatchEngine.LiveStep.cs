@@ -188,7 +188,7 @@ public sealed class LiveMatchDay
     public LiveMatch? MatchOf(int club) => matches.FirstOrDefault(m => m.Home.Index == club || m.Away.Index == club);
 
     /// <summary>Bereitet alle Paarungen in der gegebenen Reihenfolge vor (siehe Klassenbeschreibung, Punkt 1).</summary>
-    public static LiveMatchDay Begin(GameState game, IEnumerable<LiveFixture> fixtures)
+    internal static LiveMatchDay Begin(GameState game, IEnumerable<LiveFixture> fixtures)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
@@ -226,7 +226,7 @@ public sealed class LiveMatchDay
     /// Rechnet die nächste Minute aller laufenden Paarungen. Liefert false, wenn keine Paarung mehr läuft (dann rechnet der
     /// Schritt nichts). Paarungen ohne Verlängerung enden mit Minute 60 (<see cref="LiveMatch.Running"/> = false).
     /// </summary>
-    public bool Step()
+    internal bool Step()
     {
         if (ended || !Running || Minute >= LastMinute)
             return false;
@@ -255,7 +255,7 @@ public sealed class LiveMatchDay
     /// Minutenende – ohne Rechnung und ohne Tafel; die Schleife zählt weiter, Drittelpause (0x37A86) und Ende der Schleife
     /// (0x32AA3, Verlängerung bei Gleichstand nach 60) bleiben. Liefert false wie <see cref="Step"/>, wenn nichts mehr läuft.
     /// </summary>
-    public bool Skip()
+    internal bool Skip()
     {
         if (ended || !Running || Minute >= LastMinute)
             return false;
@@ -311,7 +311,7 @@ public sealed class LiveMatchDay
     /// Rechnet die restlichen Minuten und schließt alle Paarungen in ihrer Reihenfolge ab (wie
     /// <see cref="MatchEngine.PlayWithEvents"/>). Nur einmal aufrufbar; danach ist der Spieltag gerechnet.
     /// </summary>
-    public IReadOnlyList<MatchReport> Finish()
+    internal IReadOnlyList<MatchReport> Finish()
     {
         if (ended)
             throw new InvalidOperationException("Der Spieltag ist schon abgeschlossen.");

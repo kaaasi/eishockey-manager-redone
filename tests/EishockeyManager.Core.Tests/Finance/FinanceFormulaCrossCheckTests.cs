@@ -22,7 +22,7 @@ public class FinanceFormulaCrossCheckTests
     private static void FixSalaries(Club club, int[] salaries)
     {
         while (club.Players.Count > salaries.Length)
-            club.Players.RemoveAt(club.Players.Count - 1);
+            club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         Assert.Equal(salaries.Length, club.Players.Count);
         for (var i = 0; i < salaries.Length; i++)
         {
@@ -90,7 +90,7 @@ public class FinanceFormulaCrossCheckTests
     public void MonthEnd_ClampsBalance_ToFiveHundredMillionThirds(long start, long expected)
     {
         var (game, me, _) = Game(level: 3, League.Oberliga);
-        me.Money = start;
+        me.SetMoney(start);
         var book = game.Finance(me).Book;
         for (var i = 0; i < 60 && book.Current(FinanceCategory.Unterhalt) == 0; i++)
             game.Continue();

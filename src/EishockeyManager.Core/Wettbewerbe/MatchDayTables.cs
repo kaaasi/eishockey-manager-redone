@@ -78,6 +78,37 @@ public sealed partial class CompetitionModule
         _tableBackupCurrentSeason = _game.Season;
     }
 
+    /// <summary>Eintrag von <see cref="ShownRowHome"/>: Byte 0 seit dem Spielstart (noch kein Spieltagsablauf).</summary>
+    internal const int ShownRowNeverSet = -2;
+
+    /// <summary>Eintrag von <see cref="ShownRowHome"/>: 0xFF (zurückgesetzt, keine Reihe gezeichnet).</summary>
+    internal const int ShownRowEmpty = -1;
+
     /// <summary>DGROUP 0xA88D + p: Heimverein (Vereinsindex) der gezeichneten Anzeigereihe p bzw. eine der Marken oben.</summary>
-    internal readonly int[] _shownRowHome = [GameState.ShownRowNeverSet, GameState.ShownRowNeverSet, GameState.ShownRowNeverSet, GameState.ShownRowNeverSet];
+    /// <remarks>
+    /// [ORIGINAL] Der Spieltagsablauf 0x36B5D setzt die vier Bytes zu Beginn auf 0xFF (Datei 0x36B8E–0x36BBD). Der Aufbau der
+    /// Live-Anzeige 0x5353C trägt je gezeichneter Reihe den Heimverein in 0xA88D + p ein (Datei 0x53718–0x53722, 0x53830 über
+    /// <c>[di − 0x5774]</c> mit di = p + 1) – nur mit Live-Anzeige (DGROUP 0x5A56 ≠ 0, Datei 0x53C95; mit Dauer-Eisfeld in den
+    /// Minuten 0). Beim Spielstart stehen alle vier Bytes auf 0 (FILE01, FILE09), danach 0xFF oder ein Vereinsplatz (FILE03: Satz 2,
+    /// FILE76: Sätze 12 und 17 für zwei Reihen). Leser: die Torszene 0x53C57 sucht dort die Reihe eines Vereins (Datei 0x53CA3).
+    /// </remarks>
+    private readonly int[] _shownRowHome = [ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet, ShownRowNeverSet];
+
+    /// <summary>Eintrag p (0–3) von DGROUP 0xA88D (Vereinsindex, <see cref="ShownRowEmpty"/> oder <see cref="ShownRowNeverSet"/>).</summary>
+    internal int ShownRowHome(int row) => _shownRowHome[row];
+
+    internal void SetShownRowHome(int row, int value) => _shownRowHome[row] = value;
+
+    /// <summary>Beginn des Spieltagsablaufs (<see cref="GameState.BeginMatchDayFields"/>).</summary>
+    internal void ResetShownRows() => Array.Fill(_shownRowHome, ShownRowEmpty);
+
+    /// <summary>
+    /// [ORIGINAL] 0x5353C zeichnet die Reihe <paramref name="row"/> mit dem Heimverein <paramref name="home"/> (siehe Feld); mit
+    /// Dauer-Eisfeld bleibt die Live-Anzeige in den Minuten aus und nichts wird eingetragen.
+    /// </summary>
+    internal void RecordShownRow(int row, int home)
+    {
+        if (row < _shownRowHome.Length && !OriginalMinutes.PermanentRink(_game.Options))
+            _shownRowHome[row] = home;
+    }
 }

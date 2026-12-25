@@ -14,7 +14,7 @@ public class MultiSeasonSquadTests
         {
             Assert.True(guard < 1000, "Saisonende nicht erreicht");
             foreach (var manager in game.Managers)
-                manager.Money = 10_000_000; // keine Entlassung im passiven Testlauf
+                manager.SetMoney(10_000_000); // keine Entlassung im passiven Testlauf
             game.Continue();
         }
         Assert.Equal(SeasonPhase.SeasonOver, game.Seasons.Phase);

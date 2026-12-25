@@ -49,7 +49,7 @@ public class SaisonwechselAustauschStandTests
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 100, "29. April nicht erreicht");
-            game.Managers[0].Money = -700_000;
+            game.Managers[0].SetMoney(-700_000);
             game.Continue();
         }
         var record = game.Seasons.History[^1];
@@ -75,13 +75,13 @@ public class SaisonwechselAustauschStandTests
         for (var guard = 0; game.Seasons.Phase != SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 2000, "Saisonende nicht erreicht");
-            game.Managers[0].Money = 10_000_000;
+            game.Managers[0].SetMoney(10_000_000);
             TestSeason.KeepSquad(game, game.Managers[0]);
             if (game.RegularSeasonOver)
                 game.Continue();
             else
                 TestSeason.PlayMatchDay(game);
-            WinAll(game.Cups.Results);
+            WinAll(game.Cups.WritableResults);
             foreach (var group in game.Seasons.RelegationGroups.Where(g => g.Upper == League.Bundesliga))
                 Arrange(group, order(group));
         }
@@ -101,7 +101,7 @@ public class SaisonwechselAustauschStandTests
         {
             var r = group.Results[i];
             var homeWins = Array.IndexOf(order, r.Home) < Array.IndexOf(order, r.Away);
-            group.Results[i] = r with { HomeGoals = homeWins ? 9 : 0, AwayGoals = homeWins ? 0 : 9 };
+            group.WritableResults[i] = r with { HomeGoals = homeWins ? 9 : 0, AwayGoals = homeWins ? 0 : 9 };
         }
     }
 }

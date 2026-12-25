@@ -38,7 +38,7 @@ public sealed class ContractsScreen : Screen
 
     private readonly Screen? _back;
     private readonly MessageBox _message;
-    private readonly Queue<string[]> _messages = new();
+    private readonly Queue<IReadOnlyList<string>> _messages = new();
     private ContractDialog? _dialog;
     private int _row;
     private int _mouseX = -1, _mouseY = -1;
@@ -137,7 +137,7 @@ public sealed class ContractsScreen : Screen
         if (_message.Update(input))
         {
             if (!_message.Visible && _messages.TryDequeue(out var lines))
-                _message.Show(lines);
+                _message.Show([.. lines]);
             if (!_message.Visible && _renewals is not null)
                 NextRenewal(actions);
             return;
@@ -266,7 +266,7 @@ public sealed class ContractsScreen : Screen
             if (actions.Transfers.NegotiateRenewal(r.Manager, p, years, salary, insured, demandFilled) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;
-            var lines = new List<string[]>();
+            var lines = new List<IReadOnlyList<string>>();
             if (result != NegotiationResult.Accepted)
                 lines.Add(Contracts.Message(result, p));
             lines.AddRange(outcome.Messages);
@@ -278,12 +278,12 @@ public sealed class ContractsScreen : Screen
             _message.Show(Contracts.Message(answer, p));
     }
 
-    private void Show(IReadOnlyList<string[]> messages, GameActions actions)
+    private void Show(IReadOnlyList<IReadOnlyList<string>> messages, GameActions actions)
     {
         foreach (var lines in messages)
             _messages.Enqueue(lines);
         if (!_message.Visible && _messages.TryDequeue(out var first))
-            _message.Show(first);
+            _message.Show([.. first]);
         else if (_renewals is not null)
             NextRenewal(actions);
     }

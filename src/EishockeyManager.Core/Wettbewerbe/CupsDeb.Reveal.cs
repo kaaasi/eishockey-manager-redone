@@ -27,7 +27,7 @@ public sealed partial class DebCup
     /// Reihenfolge, in der die <paramref name="count"/> Plätze aufgedeckt werden: je Platz <c>random(0, n − 1)</c>, bis ein noch
     /// verdeckter Platz kommt (Datei 0x3452C–0x3454A bzw. 0x34A20–0x34A41).
     /// </summary>
-    public static int[] RevealOrder(RandomSource random, int count)
+    internal static int[] RevealOrder(RandomSource random, int count)
     {
         ArgumentNullException.ThrowIfNull(random);
         var shown = new bool[count];
@@ -58,5 +58,5 @@ public sealed partial class CompetitionModule
     /// <paramref name="slotCount"/> Plätze aus dem gemeinsamen rand-Strom (<see cref="DebCup.RevealOrder"/>). Nur der Bildschirm
     /// der Auslosung ruft es auf, genau einmal je bejahter Frage; „Kein Gedanke“ zieht nicht.
     /// </summary>
-    public int[] OnDebCupDrawLive(int slotCount) => DebCup.RevealOrder(_game.OriginalRandom, slotCount);
+    internal int[] OnDebCupDrawLive(int slotCount) => DebCup.RevealOrder(_game.OriginalRandom, slotCount);
 }

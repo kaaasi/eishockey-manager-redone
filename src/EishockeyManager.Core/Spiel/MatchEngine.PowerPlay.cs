@@ -22,7 +22,7 @@ public static partial class OriginalMinutes
     /// </list>
     /// </summary>
     /// <param name="side">Seite des Schützen (0 Heim, 1 Gast).</param>
-    public static void GoalScored(LiveTeam home, LiveTeam away, int side, int homeSkaters, int awaySkaters)
+    internal static void GoalScored(LiveTeam home, LiveTeam away, int side, int homeSkaters, int awaySkaters)
     {
         var defender = side == 0 ? away : home;
         var shooter = side == 0 ? home : away;

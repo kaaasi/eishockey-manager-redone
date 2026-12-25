@@ -140,7 +140,7 @@ public class SixthSkaterNationalTests
                 Assert.True(guard < 1000, "Saisonende nicht erreicht");
                 TestSeason.KeepSquad(game, manager, extendExpired: true);
                 if (manager.Money < 2_000_000)
-                    manager.Money = 2_000_000; // keine Entlassung im Testlauf
+                    manager.SetMoney(2_000_000); // keine Entlassung im Testlauf
                 if (active)
                     Open(club);
                 var before = club.Lineup.SixthSkater;
@@ -163,7 +163,7 @@ public class SixthSkaterNationalTests
     /// <summary>Torhüter heraus, Automatik aus, Reihe 1 auffüllen und den sechsten Platz öffnen (Club.ClickPlayer).</summary>
     private static bool Open(Club club)
     {
-        club.AutoLineupEnabled = false;
+        club.SetAutoLineupEnabled(false);
         if (club.Lineup[LineupSlot.Goalkeeper] is not null)
             club.ClearLineupSlot(LineupSlot.Goalkeeper);
         if (club.Lineup.SixthSkaterOpen)

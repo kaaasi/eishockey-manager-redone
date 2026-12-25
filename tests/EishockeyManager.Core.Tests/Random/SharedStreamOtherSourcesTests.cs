@@ -270,7 +270,7 @@ public class SharedStreamOtherSourcesTests
         foreach (var kind in SponsorRules.OriginalKindOrder)
             for (var p = 0; p < 10; p++)
             {
-                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Length)
+                if (SquadSetup.Between(sim, 0, 2 * p / 3) != 0 || p >= Sponsor.For(kind).Count)
                     continue;
                 if (SquadSetup.Between(sim, 0, 5 - w / 200) != 0 && SquadSetup.Between(sim, 0, 4) <= p)
                     continue;
@@ -338,7 +338,7 @@ public class SharedStreamOtherSourcesTests
             else if (step == NewGame.StartStep.Turn)
             {
                 atTurn = g.OriginalRandom.Capture();
-                actual = g.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
+                actual = g.Finances.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
             }
         });
         var sim = OriginalRandom.FromState(before!.Value);
@@ -358,7 +358,7 @@ public class SharedStreamOtherSourcesTests
     {
         var (game, _) = Create(3, null, 2);
         var manager = game.ActiveManager;
-        manager.Money = 10_000_000;
+        manager.SetMoney(10_000_000);
         var sim = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var ticks = R(sim, TalentScout.MinTicks, TalentScout.MaxTicks);
         if (R(sim, 0, 3) == 0)
@@ -380,11 +380,11 @@ public class SharedStreamOtherSourcesTests
         var (a, _) = Create(3, null, 2);
         var (b, _) = Create(3, null, 2);
         var sim = OriginalRandom.FromState(b.OriginalRandom.Capture());
-        b.Stocks.Advance(sim);
+        b.Finances.Stocks.Advance(sim);
 
         a.Finances.AdvanceStocks();
 
-        Assert.Equal(b.Stocks.Stocks.Select(k => k.Price), a.Stocks.Stocks.Select(k => k.Price));
+        Assert.Equal(b.Finances.Stocks.Stocks.Select(k => k.Price), a.Finances.Stocks.Stocks.Select(k => k.Price));
         Assert.Equal(sim.Capture(), a.OriginalRandom.Capture());
         Assert.NotEqual(b.OriginalRandom.Capture(), a.OriginalRandom.Capture());
     }

@@ -81,7 +81,7 @@ public sealed class DayZeroAndTurnTests
         finance.Bank.Savings = 3_000_000;
         finance.Bank.Credit = 0;
         game.Finances.ManagerLoans.Clear();
-        manager.Money = 50_000_000;
+        manager.SetMoney(50_000_000);
 
         game.Seasons.StartNextSeason();
 
@@ -109,7 +109,7 @@ public sealed class DayZeroAndTurnTests
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                 {
-                    m.Money = Math.Max(m.Money, 100_000_000);
+                    m.SetMoney(Math.Max(m.Money, 100_000_000));
                     if (active)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                 }
@@ -165,7 +165,7 @@ public sealed class DayZeroAndTurnTests
                 Assert.True(guard < 2000, "Saisonende nicht erreicht");
                 foreach (var m in game.Managers)
                 {
-                    m.Money = Math.Max(m.Money, 100_000_000);
+                    m.SetMoney(Math.Max(m.Money, 100_000_000));
                     if (active)
                         TestSeason.KeepSquad(game, m, extendExpired: true);
                 }
