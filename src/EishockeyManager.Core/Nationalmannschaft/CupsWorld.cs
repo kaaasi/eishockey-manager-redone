@@ -126,7 +126,7 @@ public sealed partial class WorldCup : ISeasonCompetition
     /// rand-Strom; das Original mischt nur am 29. April (Datei 0x5644E). Ob ein solcher Stand die schon gemischte Folge trägt, ist
     /// nicht belegt.
     /// </summary>
-    public void StartSeason(GameState game)
+    internal void StartSeason(GameState game)
     {
         if (_nextOrder is { Count: Teams } next)
         {
@@ -138,6 +138,8 @@ public sealed partial class WorldCup : ISeasonCompetition
         else
             StartSeason(game, order => Mix(order, game.OriginalRandom));
     }
+
+    void ISeasonCompetition.StartSeason(GameState game) => StartSeason(game);
 
     /// <summary>
     /// Am 29. April gemischte Länderreihenfolge der nächsten Saison (<see cref="MixForNextSeason"/>), bis zum Saisonwechsel; sonst
@@ -156,14 +158,14 @@ public sealed partial class WorldCup : ISeasonCompetition
     /// (<see cref="OriginalRandom.StartProgram"/>). Ohne WM (Modus „nur Verein“) zieht <see cref="GameState"/> dieselben 40 Würfe
     /// (<see cref="MixThrows"/>).
     /// </summary>
-    public void MixForNextSeason(LRandom random)
+    internal void MixForNextSeason(LRandom random)
     {
         _nextOrder = [.. _order];
         Mix(_nextOrder, random);
     }
 
     /// <summary>Die 40 Würfe von 0x35EDD ohne WM (siehe <see cref="MixForNextSeason"/>).</summary>
-    public static void MixThrows(LRandom random) => Mix(Enumerable.Range(0, Teams).ToList(), random);
+    internal static void MixThrows(LRandom random) => Mix(Enumerable.Range(0, Teams).ToList(), random);
 
     /// <summary>
     /// [ORIGINAL] Datei 0x35EE3–0x35FC9: 20-mal zwei Plätze lrandom([0x6AD], [0x6AD] + 11) − [0x6AD] tauschen (auch denselben
@@ -227,7 +229,7 @@ public sealed partial class WorldCup : ISeasonCompetition
     /// Wie <see cref="Mix(IList{int}, LRandom)"/> mit festgehaltenen Zügen des Startpfads (<see cref="OriginalStartMix.CountryDraws"/>,
     /// schon um den ersten Ländersatz verschoben): je Tausch zwei Plätze; zieht nichts.
     /// </summary>
-    public static void Mix(IList<int> order, IReadOnlyList<int> draws)
+    internal static void Mix(IList<int> order, IReadOnlyList<int> draws)
     {
         if (draws.Count < Swaps * 2)
             throw new ArgumentException($"Die Mischung braucht {Swaps * 2} Züge, nicht {draws.Count}.", nameof(draws));
@@ -255,7 +257,7 @@ public sealed partial class WorldCup : ISeasonCompetition
     /// <summary>Reihenfolge der Länder nach den bisherigen Tauschen (Plätze 1–6 = Gruppe 1).</summary>
     public IReadOnlyList<int> Order => _order;
 
-    public void PlayDay(GameState game, int day, List<SeasonStep> steps)
+    internal void PlayDay(GameState game, int day, List<SeasonStep> steps)
     {
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
@@ -355,6 +357,8 @@ public sealed partial class WorldCup : ISeasonCompetition
         var managerTeams = game.National.ManagerTeams();
         steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away))));
     }
+
+    void ISeasonCompetition.PlayDay(GameState game, int day, List<SeasonStep> steps) => PlayDay(game, day, steps);
 }
 
 /// <summary>

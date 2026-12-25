@@ -59,7 +59,7 @@ public sealed partial class Player
     public static PlayerTrend TrendOf(int score) => (PlayerTrend)Math.Clamp((score - 30) / 13, 0, 2);
 
     /// <summary>Setzt Tendenzwert und Steuerbyte und die passende Stufe.</summary>
-    public void SetTrendScore(int score, int control)
+    internal void SetTrendScore(int score, int control)
     {
         TrendScore = score;
         TrendControl = control;
@@ -71,14 +71,14 @@ public sealed partial class Player
     /// 0x42CB1 an 0x42E6B nach der Energie): +0x0E = random(35, 65); +0x14 = random(1, 13), dann | random(1, 3) &lt;&lt; 4, dann
     /// | random(0, 1) &lt;&lt; 7.
     /// </summary>
-    public void RollTrend(RandomSource random)
+    internal void RollTrend(RandomSource random)
     {
         var (score, control) = DrawTrend(random);
         SetTrendScore(score, control);
     }
 
     /// <summary>Zieht Tendenzwert und Steuerbyte wie <see cref="RollTrend"/>, ohne sie zu setzen (Kauf).</summary>
-    public static (int Score, int Control) DrawTrend(RandomSource random)
+    internal static (int Score, int Control) DrawTrend(RandomSource random)
     {
         var score = TransferRules.Random16(random, 35, 65);
         var control = TransferRules.Random16(random, 1, 13);
@@ -111,7 +111,7 @@ public sealed partial class Player
     internal bool PlayedLastMatch => _playedLastMatch;
 
     /// <summary>Hält Energie und Kennzeichen vom Ende eines Spiels bzw. aus dem Kaderplatz eines Original-Stands fest.</summary>
-    public void RecordMatchSlot(bool played, int energy)
+    internal void RecordMatchSlot(bool played, int energy)
     {
         _playedLastMatch = played;
         _matchEnergy = Math.Clamp(energy, 0, byte.MaxValue);

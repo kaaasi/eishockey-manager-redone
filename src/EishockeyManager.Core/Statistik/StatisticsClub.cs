@@ -26,7 +26,7 @@ public sealed partial class StatisticsModule
     /// Strafminuten eines Ligaspiels gutschreiben (Aufruf aus <see cref="GameState.PlayNextMatchDay"/>). [ORIGINAL] Datei 0x35967:
     /// nur am Ligaspieltag; Pokale, Play-Offs, Relegation und WM zählen nicht.
     /// </summary>
-    public static void CountLeaguePenalties(Club home, Club away, MatchReport report)
+    internal static void CountLeaguePenalties(Club home, Club away, MatchReport report)
     {
         home.LeaguePenaltyMinutes += report.HomePenaltyMinutes;
         away.LeaguePenaltyMinutes += report.AwayPenaltyMinutes;
@@ -127,7 +127,7 @@ public static class Series
     /// GEWONNEN und NICHT VERLOREN + 1, GEWONNEN und VERLOREN 0; kein Gegentor → OHNE GEGENTOR + 1 sonst 0; kein eigenes
     /// Tor → OHNE TORERFOLG + 1 sonst 0. Bytes: + 1 läuft wie im Original bei 255 auf 0.
     /// </summary>
-    public static void Enter(int[] series, int goalsFor, int goalsAgainst, bool home)
+    internal static void Enter(int[] series, int goalsFor, int goalsAgainst, bool home)
     {
         var side = home ? SeriesColumn.Home : SeriesColumn.Away;
         foreach (var column in new[] { SeriesColumn.Total, side })
@@ -153,7 +153,7 @@ public static class Series
     /// (Ende von 0x50B45, nach den Paarungen eines Ligaspieltags): für alle Manager 0 … [0x386] − 1 mit dem Verein aus
     /// Managerfeld 0x966F; übernommen wird nur ein echt größerer Wert.
     /// </summary>
-    public static void UpdateRecords(int[] records, int[] current)
+    internal static void UpdateRecords(int[] records, int[] current)
     {
         for (var i = 0; i < Count; i++)
             if (records[i] < current[i])

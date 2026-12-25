@@ -16,7 +16,7 @@ public class ManagerPairingPenaltyTests
 
         public int Calls { get; private set; }
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls++;
             return _inner.Next(minValue, maxValue);

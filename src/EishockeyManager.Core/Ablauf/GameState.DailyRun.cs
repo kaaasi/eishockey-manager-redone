@@ -206,7 +206,7 @@ public sealed partial class GameState
     /// bekannten Wert oder ohne Steuerbyte (0: ältere Spielstände) behalten ihre Stufe und ziehen nicht – im Original hat jeder
     /// Kaderplatz beide Werte (0x4907A).
     /// </summary>
-    public static void AdvanceTrend(Player p, RandomSource random)
+    internal static void AdvanceTrend(Player p, RandomSource random)
     {
         if (p.TrendScore == 0 || p.TrendControl == 0)
             return;
@@ -290,7 +290,7 @@ public sealed partial class GameState
     /// (<c>ZusehenRestAufstellungTests</c>). Der Bildschirm meldet es bei jedem Verlassen, auch ohne Änderung; hat die Wanderung 0x9D1B die Felder seit dem letzten Tag mit Ereignis bewegt, setzt das Verlassen sie zurück.
     /// Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
-    public void OnLineupLeft(Club club)
+    internal void OnLineupLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
         if (National.WorldOnly || club.Index >= NationalTeams.First || !Seasons.IsClubActivelyManaged(club.Index))
@@ -442,7 +442,7 @@ public sealed partial class TransferMarket
     /// Wurf des Listenwechsels im Zug eines Managers. [ORIGINAL] Datei 0x54E65–0x54E7C: random(0, Zahl der Manager + 2) = 0 →
     /// 0x494EF (<see cref="ChangeList"/>).
     /// </summary>
-    public void ListChangeTurn(GameState game)
+    internal void ListChangeTurn(GameState game)
     {
         ArgumentNullException.ThrowIfNull(game);
         UpdatedDay = game.Cups.PlayedMatchDays;

@@ -40,7 +40,7 @@ public static class PlayerInjuries
     /// </summary>
     /// <param name="difficulty">„5 − Level“ des Managers (DGROUP 0xED8).</param>
     /// <returns>Gezogene Art 0 … 27.</returns>
-    public static int Inflict(Player player, bool inMatch, int difficulty, RandomSource random)
+    internal static int Inflict(Player player, bool inMatch, int difficulty, RandomSource random)
     {
         var poolForm = player.PoolForm ?? player.Form;
         if (poolForm > 20)
@@ -68,7 +68,7 @@ public static class PlayerInjuries
     public static bool IsHealingDay(int dayCounter) => dayCounter % 7 == 0;
 
     /// <returns>Ist der Spieler jetzt geheilt?</returns>
-    public static bool Heal(Player player)
+    internal static bool Heal(Player player)
     {
         if (player.InjuredGames is not (> 0 and < Permanent))
             return false;
@@ -84,7 +84,7 @@ public static class PlayerInjuries
     /// heraus und lässt die Lücke wie das Original ([ORIGINAL] 0x426BC endet sofort, Datei 0x426C4–0x426E4). Eingesetzt (+0x0A) und die
     /// Grenze von 22: <see cref="Club.RefillLineup"/>. Nach einem Spiel: <see cref="AfterMatch"/>.
     /// </summary>
-    public static void RefillLineup(Club club) => club.RefillLineup();
+    internal static void RefillLineup(Club club) => club.RefillLineup();
 
     /// <summary>
     /// Aufstellung eines Managervereins nach seinem Spiel (Taktik-Befund DGROUP 375h, <c>docs/archiv/analyse/re-runde-14.md</c>).
@@ -102,7 +102,7 @@ public static class PlayerInjuries
     /// der Import liest deshalb 0x376 (<c>OriginalImport.ApplyTactics</c>, HOK 0x00844).
     /// Mit Live-Anzeige ruft das Original statt 0x426BC das Fenster 0x5434C (Datei 0x5416D–0x54192; Remake ohne Live-Anzeige).
     /// </summary>
-    public static void AfterMatch(Club club, bool injured)
+    internal static void AfterMatch(Club club, bool injured)
     {
         if (club.AutoLineupEnabled || injured)
             club.RefillLineup();
@@ -156,7 +156,7 @@ public static partial class OriginalMinutes
     /// (Kaderplatz +0x30 · 4 an den Manager) – nicht Teil dieser Methode.</item>
     /// </list>
     /// </summary>
-    public static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, RandomSource random)
+    internal static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, RandomSource random)
     {
         MatchEngine.RecountSkaters(home);
         MatchEngine.RecountSkaters(away);
@@ -197,7 +197,7 @@ public static partial class OriginalMinutes
     /// 0x1B in Wettbewerb 0, Kaderplatz +0x22/+0x03 je Wettbewerb DGROUP 0xD0BF).
     /// </summary>
     /// <returns>Schütze und Vorlage oder null (kein Kader, zu wenige Spieler).</returns>
-    public static (LivePlayer Scorer, LivePlayer Assist)? ScoringPlayers(LiveTeam team, bool goal, RandomSource random)
+    internal static (LivePlayer Scorer, LivePlayer Assist)? ScoringPlayers(LiveTeam team, bool goal, RandomSource random)
     {
         if (team.PenaltyPlayers is not { } squad || LineupPlayers(squad) < MinimumLineupForScorers)
             return null;
@@ -226,7 +226,7 @@ public static partial class OriginalMinutes
     /// [ORIGINAL] Tore (+0x03) = Ligatore der Saison (<see cref="Player.Goals"/> ohne Pokal und Europapokal) samt den Toren dieses
     /// Spiels, wenn es in der Liga zählt; Zähler je Wettbewerb DGROUP 0xD0BF (A135).
     /// </summary>
-    public static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random)
+    internal static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random)
     {
         var n = squad.Players.Count - 1;
         var v = assist ? 1 : 0;

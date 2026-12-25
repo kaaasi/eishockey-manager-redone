@@ -115,7 +115,7 @@ public static partial class MatchEngine
     /// <param name="homeTeam">Spielkader des Spiels (A677: Kennzeichen „hat gespielt“, <see cref="LivePlayer.Played"/>); ohne
     /// ihn zählt die Aufstellung am Spielende.</param>
     /// <param name="awayTeam">wie <paramref name="homeTeam"/>.</param>
-    public static void CreditPlayers(GameState game, Club home, Club away, MatchCompetition competition, MatchReport report, RandomSource random,
+    internal static void CreditPlayers(GameState game, Club home, Club away, MatchCompetition competition, MatchReport report, RandomSource random,
         LiveTeam? homeTeam = null, LiveTeam? awayTeam = null)
     {
         Credit(game, home, report.HomeGoals, report.AwayGoals, 0, competition, report, random, homeTeam);

@@ -93,11 +93,11 @@ public sealed partial class GameState
     }
 
     /// <summary>Bucht einen Betrag in ganzen DM auf das Konto und ins Finanzbuch.</summary>
-    public void Book(Manager manager, FinanceCategory category, long amount) =>
+    internal void Book(Manager manager, FinanceCategory category, long amount) =>
         BookThirds(manager, category, amount * FinanceRules.ThirdsPerMark);
 
     /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
-    public void BookThirds(Manager manager, FinanceCategory category, long thirds)
+    internal void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {
         manager.MoneyThirds += thirds;
         Finance(manager).Book.AddThirds(category, thirds);
@@ -131,7 +131,7 @@ public sealed partial class GameState
     /// Nach einem Ligaspieltag: alle Tage seit der letzten Abrechnung bis heute abrechnen und die Heimspiele
     /// der Managervereine auswerten. Wird von <see cref="PlayNextMatchDay"/> aufgerufen.
     /// </summary>
-    public void SettleFinances(IEnumerable<MatchResult> results)
+    internal void SettleFinances(IEnumerable<MatchResult> results)
     {
         AdvanceFinanceTo(Day);
         foreach (var result in results)
@@ -148,18 +148,18 @@ public sealed partial class GameState
     /// „Weniger als neun Spieler“ für beide Vereine und die Zuschauerstatistik der
     /// Ligaheimspiele (<paramref name="leagueMatch"/>) in <see cref="FinanceModule.SettleMatchGate"/>.
     /// </summary>
-    public void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
+    internal void SettleHomeMatch(int home, int away, int tableMatchDay, int importance = 0, bool leagueMatch = false) =>
         Finances.SettleMatchGate(home, away, tableMatchDay, importance, leagueMatch);
 
     /// <summary>Spiele der Play-Offs und Aufstiegsrunden eines Termins abrechnen (nach der Hauptrunde, Bonus 1).</summary>
-    public void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
+    internal void SettlePostseasonMatches(IEnumerable<(int Home, int Away)> matches)
     {
         foreach (var (home, away) in matches)
             SettleHomeMatch(home, away, Cups.PlayedMatchDays + 1, importance: 1);
     }
 
     /// <summary>Rechnet alle Tage bis einschließlich <paramref name="day"/> ab (Monats-, Wochen- und Tageswechsel).</summary>
-    public void AdvanceFinanceTo(int day) => AdvanceFinance(day, clubDay: true);
+    internal void AdvanceFinanceTo(int day) => AdvanceFinance(day, clubDay: true);
 
     /// <summary>
     /// Gemeinsamer Kern des Tageswechsels der Finanzen. <paramref name="clubDay"/>: Tageslauf des Hauptwegs mit Talentsuche
@@ -226,7 +226,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Saisonwechsel für die neue Saison: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
-    public void StartFinanceSeason()
+    internal void StartFinanceSeason()
     {
         foreach (var manager in Managers)
         {

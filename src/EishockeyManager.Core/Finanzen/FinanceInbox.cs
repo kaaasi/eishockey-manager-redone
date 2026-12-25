@@ -94,11 +94,11 @@ public sealed partial class FinanceModule
     /// Legt eine Meldung ab (Nachricht anlegen 0x4B2F6 mit Datumswurf, <see cref="RollMessageDate"/>); null, wenn der
     /// Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).
     /// </summary>
-    public Message? Notify(Manager manager, params string[] lines) =>
+    internal Message? Notify(Manager manager, params string[] lines) =>
         Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true);
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
-    public Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
+    internal Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
         Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines, Player = player }, dated: true);
 
     /// <summary>
@@ -132,7 +132,7 @@ public sealed partial class FinanceModule
     /// [ORIGINAL] Datei 0x4B270 (Aufrufer 0x07169, 0x26F20, 0x425B6, 0x465F1, 0x4A1DB): löscht die offene Meldung eines
     /// Spielers (Verkauf, Vertrag, Saisonende, Verfall des Angebots).
     /// </summary>
-    public void RemoveMessagesOf(Player player)
+    internal void RemoveMessagesOf(Player player)
     {
         foreach (var manager in _game.Managers)
             _game.Finance(manager).Inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
@@ -147,7 +147,7 @@ public sealed partial class FinanceModule
     /// Nur für den späteren Netzwerkmodus (docs/archiv/analyse/re-geld.md); im lokalen Spiel holt der
     /// Bildschirm Finanzen das Geld wie im Original sofort (<see cref="BorrowFromManager"/>, em.exe Datei 0x59269 ff.).
     /// </summary>
-    public Message? RequestLoan(int borrower, int lender, long amount)
+    internal Message? RequestLoan(int borrower, int lender, long amount)
     {
         if (amount <= 0 || borrower == lender)
             return null;
@@ -163,7 +163,7 @@ public sealed partial class FinanceModule
     }
 
     /// <summary>Beantwortet eine Frage im Posteingang. Liefert false, wenn es nichts (mehr) zu beantworten gibt.</summary>
-    public bool Answer(Manager manager, Message message, bool yes)
+    internal bool Answer(Manager manager, Message message, bool yes)
     {
         if (!_game.Managers.Contains(manager) || !_game.Finance(manager).Inbox.Contains(message) || !message.IsQuestion)
             return false;

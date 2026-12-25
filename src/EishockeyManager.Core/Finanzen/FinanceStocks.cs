@@ -31,7 +31,7 @@ public sealed class Stock
     /// <summary>Kursverlauf in DM, ältester Wert zuerst (höchstens <see cref="HistoryLength"/> Einträge, letzter = Kurs).</summary>
     public List<int> History { get; } = [];
 
-    public void Record()
+    internal void Record()
     {
         History.Add(Price);
         if (History.Count > HistoryLength)
@@ -101,7 +101,7 @@ public sealed class StockMarket
     /// Zufallszahlen wie im Original. <paramref name="split"/> erhält den Index jeder Aktie, die geteilt wurde (der
     /// Aufrufer verdoppelt die Stückzahlen der Manager).
     /// </summary>
-    public void Advance(RandomSource random, Action<int>? split = null)
+    internal void Advance(RandomSource random, Action<int>? split = null)
     {
         int Between(int min, int max) => SquadSetup.Between(random, Math.Min(min, max), Math.Max(min, max));
         int Sign() => Between(0, 1) * 2 - 1;
@@ -180,7 +180,7 @@ public sealed partial class FinanceModule
     /// Ein Börsentag (Tagesabschluss 0x3ED4A): Kurse weiterrechnen; bei einer Aktienteilung verdoppelt das Original die
     /// Stückzahlen aller Manager (0x57BD7–0x57C2E, Kaufpreise bleiben).
     /// </summary>
-    public void AdvanceStocks() =>
+    internal void AdvanceStocks() =>
         _game.Stocks.Advance(_game.OriginalRandom, i =>
         {
             foreach (var manager in _game.Managers)
@@ -205,7 +205,7 @@ public sealed partial class FinanceModule
     /// Der Höchstwert rechnet die Gebühr nicht ein, das Konto kann dadurch knapp ins Minus gehen.
     /// Liefert die Zahl der gekauften Stücke.
     /// </summary>
-    public int BuyStock(Manager manager, int stockIndex, int count)
+    internal int BuyStock(Manager manager, int stockIndex, int count)
     {
         var stock = _game.Stocks.Stocks[stockIndex];
         count = (int)Math.Min(count, MaxStockPurchase(manager, stockIndex));
@@ -225,7 +225,7 @@ public sealed partial class FinanceModule
     /// Kaufpreis · ⌊(Zahl − v) · 100 / Zahl⌋ / 100 (ganze Prozent). Erlös minus abgegangener Kaufpreis geht ins
     /// Finanzbuch „Aktien“ (Remake-Kategorie).
     /// </summary>
-    public int SellStock(Manager manager, int stockIndex, int count)
+    internal int SellStock(Manager manager, int stockIndex, int count)
     {
         var stock = _game.Stocks.Stocks[stockIndex];
         var holding = _game.Finance(manager).Holdings[stockIndex];

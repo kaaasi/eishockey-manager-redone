@@ -24,7 +24,7 @@ public static class ComputerClubTransferRules
     /// <param name="values">Teamwerte des Käufers (Abweichungen vom Datenbankwert).</param>
     /// <param name="clubStrength">Datenbankwert des Käufers (<see cref="Club.Strength"/>).</param>
     /// <param name="playerStrength">Stärke des Spielers (<see cref="Player.Strength"/>).</param>
-    public static ClubTeamValues StrengthenBuyer(ClubTeamValues values, int clubStrength, int playerStrength, RandomSource random)
+    internal static ClubTeamValues StrengthenBuyer(ClubTeamValues values, int clubStrength, int playerStrength, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         var sum = 4 * clubStrength + values.DefenseCondition + values.AttackCondition
@@ -55,7 +55,7 @@ public static class ComputerClubTransferRules
     /// mit „Aber immer!“ / „Lieber nicht.“ (0x4C246), bei Ja Konto + Z. Liefert den Zuschuss in DM oder null.
     /// </summary>
     /// <param name="paid">Gezahlter Betrag in DM.</param>
-    public static long? SponsorSubsidy(long paid, RandomSource random)
+    internal static long? SponsorSubsidy(long paid, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
         if (TransferRules.Random16(random, 0, 6) != 0)
@@ -94,7 +94,7 @@ public sealed partial class TransferModule
     /// [ABWEICHUNG] Gebucht als Transfereinnahme (das Original schreibt den Betrag ohne Buchungsaufruf aufs Konto; wie die
     /// Ablöse am Saisonende, <c>docs/transfer.md</c>).
     /// </summary>
-    public void AcceptSponsorSubsidy(SponsorSubsidyOffer offer)
+    internal void AcceptSponsorSubsidy(SponsorSubsidyOffer offer)
     {
         ArgumentNullException.ThrowIfNull(offer);
         if (_game.Managers.Contains(offer.Manager) && offer.Amount > 0)

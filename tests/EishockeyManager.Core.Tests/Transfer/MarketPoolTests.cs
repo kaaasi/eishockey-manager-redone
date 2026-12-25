@@ -14,9 +14,9 @@ public class MarketPoolTests
     /// <summary>random(a, b) liefert immer a (Next(min, max) = min).</summary>
     private sealed class Lowest : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
-        public override int Next(int maxValue) => 0;
-        public override int Next() => 0;
+        internal override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int maxValue) => 0;
+        internal override int Next() => 0;
     }
 
     /// <summary>

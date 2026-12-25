@@ -15,15 +15,15 @@ public class NegotiationEdgeCaseTests
         private readonly OriginalRandom _inner = OriginalRandom.FromSeed(seed);
         public List<(int Min, int Max)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue));
             return _inner.Next(minValue, maxValue);
         }
 
-        public override int Next(int maxValue) => Next(0, maxValue);
+        internal override int Next(int maxValue) => Next(0, maxValue);
 
-        public override int Next()
+        internal override int Next()
         {
             Calls.Add((0, int.MaxValue));
             return _inner.Next();

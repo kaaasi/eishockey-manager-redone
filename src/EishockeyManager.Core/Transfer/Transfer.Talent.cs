@@ -91,5 +91,5 @@ public static class TalentScout
     };
 
     /// <summary>Knopf „Talent“ in der Transferliste (Datei 0x465F1).</summary>
-    public static TalentSearchStart Search(GameState game, Manager manager) => game.Finances.StartTalentSearch(manager);
+    internal static TalentSearchStart Search(GameState game, Manager manager) => game.Finances.StartTalentSearch(manager);
 }

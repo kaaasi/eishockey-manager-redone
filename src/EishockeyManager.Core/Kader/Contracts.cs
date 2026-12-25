@@ -131,7 +131,7 @@ public static class Contracts
     /// Gehalt zurück. Zieht genau einen Wurf aus <paramref name="random"/>. [APPROX] Ganze DM (Drittel abgerundet, mindestens
     /// <see cref="MinSalary"/>); Eingänge von Wert(Gehalt) wie bei <see cref="ValueSalary"/>.
     /// </summary>
-    public static int LoanSalary(GameState game, Manager manager, Player p, RandomSource random)
+    internal static int LoanSalary(GameState game, Manager manager, Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
@@ -152,7 +152,7 @@ public static class Contracts
     /// [ORIGINAL] Spielstart Datei 0x29EB4 (Kaderplatz +0x2C). Ohne Angebot eines Vereins (+0x09 Bit 0x80) zieht Art 0 keinen
     /// Zufall (0x4A0F9); mit Angebot wirft die Berechnung (bei Spielbeginn gibt es keine Angebote).
     /// </summary>
-    public static long ValuePrice(GameState game, Manager manager, Player p)
+    internal static long ValuePrice(GameState game, Manager manager, Player p)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
@@ -291,7 +291,7 @@ public static class Contracts
     /// </summary>
     /// <param name="years">eingegebene Laufzeit, 0 = nicht eingegeben.</param>
     /// <param name="salary">Gehalt im Feld in DM, 0 = nicht eingegeben.</param>
-    public static NegotiationResult Negotiate(GameState game, Manager manager, Player p, int years, int salary, bool insured,
+    internal static NegotiationResult Negotiate(GameState game, Manager manager, Player p, int years, int salary, bool insured,
         bool demandFilled)
     {
         ArgumentNullException.ThrowIfNull(game);

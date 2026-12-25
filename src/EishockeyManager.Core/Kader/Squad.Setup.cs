@@ -62,7 +62,7 @@ public static class SquadSetup
     /// gemeinsamen Strom (<see cref="BuildStartPool"/>, <see cref="FinishStartSquads"/>).
     /// Ergänzte Plätze ziehen beim Import keine Spieler aus Computervereinen (Platzhalter, wie vor).
     /// </summary>
-    public static void Initialize(GameState game, int seed, bool forImport = false)
+    internal static void Initialize(GameState game, int seed, bool forImport = false)
     {
         var random = ComputerSquadSource(seed);
         // Spielerpool vor den Kadern; seine Datenbankspieler fehlen dann den
@@ -294,5 +294,5 @@ public static class SquadSetup
     }
 
     /// <summary>random(a, b) wie im Original: beide Grenzen inklusive. [ORIGINAL] 1058:0647</summary>
-    public static int Between(RandomSource random, int min, int max) => random.Next(min, max + 1);
+    internal static int Between(RandomSource random, int min, int max) => random.Next(min, max + 1);
 }

@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 /// <see cref="LiveMatchDay.Step"/> und die Befehle aus <see cref="MatchIntervention"/> aufrufen; den Abschluss
 /// (<see cref="LiveMatchDay.Finish"/>, restliche Minuten) macht der Spielkern nach der Rückkehr.
 /// </summary>
-public interface ILiveMatchDriver
+internal interface ILiveMatchDriver
 {
     void Run(LiveMatchDay day);
 }
@@ -33,10 +33,10 @@ public static partial class MatchEngine
     private static ILiveMatchDriver? liveDriver;
 
     /// <summary>Eingesetzter Treiber des laufenden Threads oder null.</summary>
-    public static ILiveMatchDriver? LiveDriver => liveDriver;
+    internal static ILiveMatchDriver? LiveDriver => liveDriver;
 
     /// <summary>Setzt den Treiber für den laufenden Thread, bis das Ergebnis freigegeben wird (der vorige gilt wieder).</summary>
-    public static IDisposable UseLiveDriver(ILiveMatchDriver driver)
+    internal static IDisposable UseLiveDriver(ILiveMatchDriver driver)
     {
         ArgumentNullException.ThrowIfNull(driver);
         var previous = liveDriver;
@@ -80,7 +80,7 @@ public static partial class MatchEngine
     /// und mindestens einer Paarung mit Reihe bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
     /// ohne Eingriff ist das Ergebnis dasselbe wie ohne Treiber. Liefert die Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
-    public static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
+    internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
@@ -116,7 +116,7 @@ public static partial class MatchEngine
     /// <paramref name="played"/> bekommt Index (Vorgabe) und Bericht jeder Paarung, sobald sie gerechnet ist; das Ergebnis hält die
     /// Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
-    public static IReadOnlyList<MatchReport> PlayDate(GameState game, IReadOnlyList<LiveFixture> fixtures,
+    internal static IReadOnlyList<MatchReport> PlayDate(GameState game, IReadOnlyList<LiveFixture> fixtures,
         Action<int, MatchReport>? played = null)
     {
         ArgumentNullException.ThrowIfNull(game);

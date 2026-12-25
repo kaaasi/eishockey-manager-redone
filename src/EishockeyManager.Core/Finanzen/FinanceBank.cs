@@ -66,7 +66,7 @@ public sealed partial class FinanceModule
     /// Geld von der Bank holen: zuerst vom Sparbuch abheben, den Rest als Kredit (höchstens <see cref="MaxWithdrawal"/>).
     /// Liefert den tatsächlich gutgeschriebenen Betrag.
     /// </summary>
-    public long WithdrawFromBank(Manager manager, long amount)
+    internal long WithdrawFromBank(Manager manager, long amount)
     {
         amount = Math.Min(amount, MaxWithdrawal(manager));
         if (amount <= 0)
@@ -87,7 +87,7 @@ public sealed partial class FinanceModule
     /// Geld zur Bank bringen: zuerst den Kredit tilgen, den Rest aufs Sparbuch. Nur vorhandenes Geld (kein Dispo).
     /// Liefert den tatsächlich eingezahlten Betrag.
     /// </summary>
-    public long DepositToBank(Manager manager, long amount)
+    internal long DepositToBank(Manager manager, long amount)
     {
         amount = Math.Min(amount, Math.Max(0, manager.Money));
         if (amount <= 0)
@@ -218,7 +218,7 @@ public sealed partial class FinanceModule
     /// Liefert den bewegten Betrag. [ORIGINAL] em.exe Datei 0x59184–0x59266 (rechts): Konto −= v, Konto des anderen += v,
     /// eigenes Darlehensfeld += v, seines −= v.
     /// </summary>
-    public long PayToManager(int from, int to, long amount)
+    internal long PayToManager(int from, int to, long amount)
     {
         amount = Math.Min(amount, MaxLendToManager(from, to));
         if (amount <= 0)
@@ -233,7 +233,7 @@ public sealed partial class FinanceModule
     /// [ORIGINAL] em.exe Datei 0x59269–0x5932B (links): Konto += v, Konto des anderen −= v (darf negativ werden),
     /// eigenes Darlehensfeld −= v, seines += v; der Mitmanager wird nicht gefragt.
     /// </summary>
-    public long BorrowFromManager(int self, int other, long amount)
+    internal long BorrowFromManager(int self, int other, long amount)
     {
         amount = Math.Min(amount, MaxBorrowFromManager(self, other));
         if (amount <= 0)
@@ -284,7 +284,7 @@ public sealed partial class FinanceModule
     /// Verleiht Geld nach Annahme einer Kreditanfrage (<see cref="RequestLoan"/>; nur noch für den späteren Netzwerkmodus,
     /// Entscheidung E2). Wie <see cref="PayToManager"/>: eine Schuld des Verleihers beim anderen wird zuerst getilgt.
     /// </summary>
-    public long LendBetweenManagers(int lender, int borrower, long amount) => PayToManager(lender, borrower, amount);
+    internal long LendBetweenManagers(int lender, int borrower, long amount) => PayToManager(lender, borrower, amount);
 
     public int IndexOf(Manager manager)
     {

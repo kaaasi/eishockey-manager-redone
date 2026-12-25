@@ -36,7 +36,7 @@ public static class MeetingHistory
     /// Einträge um einen Platz nach vorn und das neue Ergebnis kommt auf Platz 4. Ein Byte fasst je Zahl nur vier Bit
     /// (<c>eigene + Gegentore &lt;&lt; 4</c>, ohne Begrenzung – so auch im Original).
     /// </summary>
-    public static void Record(IList<int> table, int opponent, bool home, int goalsFor, int goalsAgainst)
+    internal static void Record(IList<int> table, int opponent, bool home, int goalsFor, int goalsAgainst)
     {
         if (opponent is < 0 or >= Opponents)
             return;
@@ -50,7 +50,7 @@ public static class MeetingHistory
     /// rückt die Folge 0, 2, 4, 6, 8, 1, 3, 5, 7, 9 um eins nach vorn und der neue Wert steht auf Platz 9. Vereine haben je Seite
     /// fünf Plätze (gerade = Seite 0, ungerade = Seite 1), voll → nach vorn. Einziger Schreiber für Liga und Länder.
     /// </summary>
-    public static void RecordAt(IList<int> table, int offset, bool nation, int side, int goalsFor, int goalsAgainst)
+    internal static void RecordAt(IList<int> table, int offset, bool nation, int side, int goalsFor, int goalsAgainst)
     {
         if (nation)
             side = 0;

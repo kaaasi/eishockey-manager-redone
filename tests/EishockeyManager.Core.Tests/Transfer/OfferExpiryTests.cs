@@ -15,17 +15,17 @@ public class OfferExpiryTests
     /// <summary>random(a, b) = a.</summary>
     private sealed class Lowest : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
-        public override int Next(int maxValue) => 0;
-        public override int Next() => 0;
+        internal override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int maxValue) => 0;
+        internal override int Next() => 0;
     }
 
     /// <summary>random(a, b) = b (obere Grenze eingeschlossen, wie bei <see cref="TransferRules.Random16"/>).</summary>
     private sealed class Highest : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => maxValue - 1;
-        public override int Next(int maxValue) => maxValue - 1;
-        public override int Next() => int.MaxValue - 1;
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
+        internal override int Next(int maxValue) => maxValue - 1;
+        internal override int Next() => int.MaxValue - 1;
     }
 
     private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];

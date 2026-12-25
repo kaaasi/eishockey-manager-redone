@@ -197,7 +197,7 @@ public static class SponsorRules
     /// Monatsbetrag eines Angebots in Drittel-DM (0x3FC1A ff.): random(W·m, 13·(W·m/10)) × Faktor/10
     /// × (65 + 8·(p + 3·[Fernsehen])) × 6 / 100 × (110 − 20) / 100 mit W = 10 × Bewertung und m = random(20, 22).
     /// </summary>
-    public static long OfferAmountThirds(int rating, AdSlotKind kind, int partner, int m, RandomSource random)
+    internal static long OfferAmountThirds(int rating, AdSlotKind kind, int partner, int m, RandomSource random)
     {
         var wm = 10L * rating * m;
         long amount = SquadSetup.Between(random, (int)wm, (int)(13 * (wm / 10)));
@@ -208,7 +208,7 @@ public static class SponsorRules
     }
 
     /// <summary>Laufzeit 12 oder 24 Monate (0x3FD3C), Option mit 1/8: 12 × random(1, 3 − Laufzeit/12) Monate (0x3FD52).</summary>
-    public static (int Months, int OptionMonths) Duration(RandomSource random)
+    internal static (int Months, int OptionMonths) Duration(RandomSource random)
     {
         var years = SquadSetup.Between(random, 1, 2);
         var option = SquadSetup.Between(random, 0, 7) == 0 ? 12 * SquadSetup.Between(random, 1, 3 - years) : 0;
@@ -216,7 +216,7 @@ public static class SponsorRules
     }
 
     /// <summary>Bandenfelder: random(2, 3) mit Wahrscheinlichkeit 1/(m − 14), sonst 1 (0x3FD07).</summary>
-    public static int Boards(int m, RandomSource random) =>
+    internal static int Boards(int m, RandomSource random) =>
         SquadSetup.Between(random, 0, m - 15) == 0 ? SquadSetup.Between(random, 2, 3) : 1;
 
     /// <summary>
@@ -233,7 +233,7 @@ public static class SponsorRules
     /// Verlängerung eines Vertrags mit Option. [ORIGINAL] 0x2B773–0x2B7C3, beim Klick im Werbebildschirm:
     /// Frage nur bei random(90, 120) · Bewertung_alt / 100 &lt; Bewertung_neu, sonst Absage.
     /// </summary>
-    public static bool RenewalOffered(int signedRating, int currentRating, RandomSource random) =>
+    internal static bool RenewalOffered(int signedRating, int currentRating, RandomSource random) =>
         (long)SquadSetup.Between(random, 90, 120) * signedRating / 100 < currentRating;
 }
 
@@ -271,14 +271,14 @@ public sealed partial class FinanceModule
     /// Angebote beim Spielstart ([ORIGINAL] 0x2A03B–0x2A061): Bewertung berechnen und speichern, dann Angebote; ohne
     /// Würfeln nur bei einem Spiel über eine Saison (Spielende 1994, 0x2A051), sonst wie eine Erneuerung.
     /// </summary>
-    public void RenewOffers(Manager manager)
+    internal void RenewOffers(Manager manager)
     {
         UpdateSponsorRating(manager);
         RefreshSponsorOffers(manager, noDice: _game.Setup.Duration == GameDuration.EineSaison);
     }
 
     /// <summary>Werbebewertung neu berechnen und speichern ([ORIGINAL] 0x100:0x57 schreibt 0x97CE).</summary>
-    public int UpdateSponsorRating(Manager manager) =>
+    internal int UpdateSponsorRating(Manager manager) =>
         _game.Finance(manager).SponsorRating = SponsorRating.Compute(_game, manager);
 
     /// <summary>
@@ -289,7 +289,7 @@ public sealed partial class FinanceModule
     /// bedient: 0x3FB47–0x3FDD8 liest nur die Angebotstabelle (DGROUP 0xC313 + 500 · Manager + 100 · Art + 10 · Partner),
     /// keinen Vertrag (A039).
     /// </summary>
-    public void RefreshSponsorOffers(Manager manager, bool noDice)
+    internal void RefreshSponsorOffers(Manager manager, bool noDice)
     {
         var finance = _game.Finance(manager);
         var sponsoring = finance.Sponsoring;
@@ -382,7 +382,7 @@ public sealed partial class FinanceModule
     /// 0x2BA9D–0x2BAD1), und kopiert das Angebot je Bande in das erste freie oder kündbare Feld ab Feld 0 (Datei 0x2BAD9, Suche
     /// 0x2BADE–0x2BB6D) – ohne Rücksicht auf das angeklickte Feld.
     /// </summary>
-    public SponsorContract? AcceptOffer(Manager manager, AdSlot slot, int sponsor)
+    internal SponsorContract? AcceptOffer(Manager manager, AdSlot slot, int sponsor)
     {
         var sponsoring = Ads(manager);
         var offer = sponsoring.OfferFrom(slot.Kind, sponsor);
@@ -487,7 +487,7 @@ public sealed partial class FinanceModule
     /// random(90, 120), dann die Bewertung neu berechnen und speichern (0x2B7A6). Frage nur, wenn
     /// <see cref="SponsorRules.RenewalOffered"/>; sonst Absage, Vertrag gelöscht.
     /// </summary>
-    public RenewalOutcome OpenRenewal(Manager manager, SponsorContract contract)
+    internal RenewalOutcome OpenRenewal(Manager manager, SponsorContract contract)
     {
         var sponsoring = _game.Finance(manager).Sponsoring;
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))
@@ -505,7 +505,7 @@ public sealed partial class FinanceModule
     /// Antwort auf „Möchten Sie den Vertrag mit … verlängern ?“ ([ORIGINAL] 0x2B81E–0x2B88C): Ja verlängert um die
     /// Option (Restlaufzeit = Option, Option danach 0), Nein löscht den Vertrag.
     /// </summary>
-    public bool AnswerRenewal(Manager manager, SponsorContract contract, bool yes)
+    internal bool AnswerRenewal(Manager manager, SponsorContract contract, bool yes)
     {
         var sponsoring = _game.Finance(manager).Sponsoring;
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))

@@ -94,7 +94,7 @@ public sealed partial class GameState
     public string DateText => SeasonCalendar.Format(Day + LoadCounterOffset, Season);
 
     /// <summary>Spielt den nächsten Ligaspieltag in allen Ligen. Liefert false, wenn die Hauptrunde vorbei ist.</summary>
-    public bool PlayNextMatchDay()
+    internal bool PlayNextMatchDay()
     {
         if (RegularSeasonOver)
             return false;

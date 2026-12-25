@@ -27,7 +27,7 @@ public sealed partial class SeasonModule
     /// Fenster „Saisonende“ zeigt das Ergebnis des Managers <paramref name="index"/> der letzten Saison (begrenzt auf den
     /// letzten): dieser Manager ist am Zug.
     /// </summary>
-    public void ShowSeasonEndManager(int index)
+    internal void ShowSeasonEndManager(int index)
     {
         var managers = History[^1].Managers;
         if (managers.Count > 0)
@@ -35,10 +35,10 @@ public sealed partial class SeasonModule
     }
 
     /// <summary>Verhandlung am Saisonende: der Manager mit dem Index <paramref name="managerIndex"/> ist am Zug.</summary>
-    public void SwitchToRenewalManager(int managerIndex) => _game.CurrentManager = managerIndex;
+    internal void SwitchToRenewalManager(int managerIndex) => _game.CurrentManager = managerIndex;
 
     /// <summary>Nach dem Saisonende: wieder der erste aktive Manager am Zug.</summary>
-    public void ReturnToFirstActiveManager()
+    internal void ReturnToFirstActiveManager()
     {
         _game.CurrentManager = _game.Managers.ToList().IndexOf(ActiveManagers.First());
         CompleteSeasonStart(); // Rest des Saisonwechsels nach den Verhandlungen

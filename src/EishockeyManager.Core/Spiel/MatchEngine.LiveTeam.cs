@@ -22,7 +22,7 @@ public sealed class PenaltyBox
     /// Spieler frei (0x35691 mit Zwang). Ist Platz 0 frei und läuft Platz 1 weiter, rückt Platz 1 nach Platz 0 (mit Marke).
     /// </summary>
     /// <returns>Danach noch belegte Plätze (so zählt das Original: ein in dieser Minute nachgerückter Platz zählt mit).</returns>
-    public int Tick()
+    internal int Tick()
     {
         var count = 0;
         var slot0Free = true;
@@ -66,7 +66,7 @@ public sealed class PenaltyBox
     /// Spieler von Platz 1 bleibt mit der Restzeit von Platz 0 draußen (Mitschnitt FILE52 Tag 6, Nr 2342: nach dem Gegentor
     /// steht der zuerst bestrafte Verteidiger wieder auf dem Eis).
     /// </summary>
-    public void Release(int slot, bool force)
+    internal void Release(int slot, bool force)
     {
         var before = Skaters;
         ReleaseCore(slot, force);

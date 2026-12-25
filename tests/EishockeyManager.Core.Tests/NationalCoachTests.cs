@@ -23,7 +23,7 @@ public class NationalCoachTests
     {
         private int _next;
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             var v = values[_next++ % values.Length];
             Assert.InRange(v, minValue, maxValue - 1);

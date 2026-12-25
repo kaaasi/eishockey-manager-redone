@@ -34,7 +34,7 @@ public sealed class CupTie(int first, int second)
         index < Marks.Count ? Marks[index] : Games[index].PenaltyWinner is null ? 0 : 1;
 
     /// <summary>Trägt ein gespieltes Spiel mit seinen Marken ein.</summary>
-    public void Add(KnockoutMatch match, int marks)
+    internal void Add(KnockoutMatch match, int marks)
     {
         while (Marks.Count < Games.Count)
             Marks.Add(MarksOf(Marks.Count));

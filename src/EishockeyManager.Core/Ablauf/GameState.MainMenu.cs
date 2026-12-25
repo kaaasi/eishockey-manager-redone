@@ -65,7 +65,7 @@ public sealed partial class GameState
     /// der Faktor des Zugs (Datei 0x44E3F/0x44E46) ist schon in <see cref="BeginManagerTurn"/> gezogen. Im Zug des Bundestrainers
     /// beginnt ein Aufbau ohne Rücksprung (Laden) den Zug neu (A009, <see cref="NationalModule.OnNationalCoachMenu"/>).
     /// </param>
-    public bool OnMainMenu(Manager manager, bool isReturn)
+    internal bool OnMainMenu(Manager manager, bool isReturn)
     {
         if (!Managers.Contains(manager))
             throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));

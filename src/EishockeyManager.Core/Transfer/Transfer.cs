@@ -268,7 +268,7 @@ public sealed partial class TransferMarket
     /// (<see cref="DistributePoolAtStart"/>), dann der Listenwechsel des ersten Saisonstarts
     /// (<see cref="ChangeList"/>; im Mittel 6–7 Spieler, Video 6, FILE05 7).
     /// </summary>
-    public void Initialize(GameState game, RandomSource random)
+    internal void Initialize(GameState game, RandomSource random)
     {
         _listings.Clear();
         _bids.Clear();
@@ -405,7 +405,7 @@ public sealed partial class TransferMarket
     /// Manager löst das Original nie (der Vergleich nutzt die Managernummer 0 des Zugs). Der Test 0x07209 (<c>test +0x1A, 0</c>)
     /// ist wirkungslos.
     /// </summary>
-    public void ReleaseBidLocks(RandomSource random)
+    internal void ReleaseBidLocks(RandomSource random)
     {
         foreach (var listing in _listings)
             ReleaseBidLock(listing, random);

@@ -114,7 +114,7 @@ public sealed partial class TransferModule
     /// „Mach' ich!“ in der Verhandlung am Saisonende: Verhandlung wie im Bildschirm „Verträge“ (<see cref="Contracts.Negotiate"/>,
     /// nach dem Saisonende), danach bleibt der Spieler oder geht gegen Ablöse. Ohne offene Verhandlung: null.
     /// </summary>
-    public (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(Manager manager, Player p, int years, int salary,
+    internal (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(Manager manager, Player p, int years, int salary,
         bool insured, bool demandFilled)
     {
         if (!IsPending(manager, p))
@@ -126,7 +126,7 @@ public sealed partial class TransferModule
 
     /// <summary>„Abbruch“ in der Verhandlung am Saisonende: der Spieler geht gegen Ablöse (Ergebnis 0, ohne Sperre). Ohne offene
     /// Verhandlung: null.</summary>
-    public ContractRenewal? CancelRenewal(Manager manager, Player p) => IsPending(manager, p) ? Leave(manager, p) : null;
+    internal ContractRenewal? CancelRenewal(Manager manager, Player p) => IsPending(manager, p) ? Leave(manager, p) : null;
 
     private bool IsPending(Manager manager, Player p)
     {

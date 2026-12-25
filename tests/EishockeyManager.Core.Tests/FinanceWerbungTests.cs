@@ -11,12 +11,12 @@ public class FinanceWerbungTests
 {
     private sealed class MinRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int minValue, int maxValue) => minValue;
     }
 
     private sealed class MaxRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => maxValue - 1;
+        internal override int Next(int minValue, int maxValue) => maxValue - 1;
     }
 
     /// <summary>Tag der Zeitleiste zu einem Datum der Saison (Layout 10.09.1989 – 29.04.1990).</summary>

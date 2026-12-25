@@ -332,7 +332,8 @@ public static partial class SaveGame
     }
 
     /// <summary>Alle von <see cref="GameState"/> aus erreichbaren Typen (Feldtypen, Elementtypen, Implementierungen).</summary>
-    private static IEnumerable<Type> StateTypes()
+    /// <summary>Alle Typen, die der Spielstand von <see cref="GameState"/> aus erreicht (Module selbst stehen nicht darin).</summary>
+    internal static IEnumerable<Type> StateTypes()
     {
         var seen = new HashSet<Type>();
         var queue = new Queue<Type>([typeof(GameState)]);

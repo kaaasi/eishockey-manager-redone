@@ -70,13 +70,15 @@ public sealed partial class DebCup : ISeasonCompetition
     /// <summary>Genug Ligavereine für eine Auslosung (synthetische Spielstände mit weniger Vereinen losen nicht).</summary>
     internal static bool CanDraw(GameState game) => game.Clubs.Count(c => c.League is not null) >= Teams;
 
-    public void StartSeason(GameState game)
+    internal void StartSeason(GameState game)
     {
         _rounds.Clear();
         _draw.Clear();
         Winner = null;
         DrawFirstRound(game);
     }
+
+    void ISeasonCompetition.StartSeason(GameState game) => StartSeason(game);
 
     /// <summary>Erste Runde: Manager-Vereine auf zufällige Plätze, Rest zufällig aus den Ligavereinen.</summary>
     private void DrawFirstRound(GameState game)
@@ -155,7 +157,7 @@ public sealed partial class DebCup : ISeasonCompetition
         return null;
     }
 
-    public void PlayDay(GameState game, int day, List<SeasonStep> steps)
+    internal void PlayDay(GameState game, int day, List<SeasonStep> steps)
     {
         if (DateOf(day) is not { } date || date.Round != CurrentRound || Winner is not null)
             return;
@@ -200,6 +202,8 @@ public sealed partial class DebCup : ISeasonCompetition
             steps.Add(new TrophyStep(day, Core.Title.CupWinner, Winner!.Value));
         }
     }
+
+    void ISeasonCompetition.PlayDay(GameState game, int day, List<SeasonStep> steps) => PlayDay(game, day, steps);
 }
 
 /// <summary>

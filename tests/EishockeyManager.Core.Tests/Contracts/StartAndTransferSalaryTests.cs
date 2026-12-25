@@ -215,8 +215,8 @@ public class StartAndTransferSalaryTests
 
     private sealed class NoDraw : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
-        public override int Next() => throw new InvalidOperationException();
-        public override int Next(int maxValue) => throw new InvalidOperationException();
+        internal override int Next(int minValue, int maxValue) => throw new InvalidOperationException();
+        internal override int Next() => throw new InvalidOperationException();
+        internal override int Next(int maxValue) => throw new InvalidOperationException();
     }
 }

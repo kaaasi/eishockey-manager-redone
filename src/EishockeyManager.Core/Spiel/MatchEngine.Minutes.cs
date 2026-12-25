@@ -19,7 +19,7 @@ public static partial class OriginalMinutes
     /// <item>Hat der Gegner <see cref="LiveTeam.OpenNet"/>, ist jeder Abschluss ein Tor (auch nach Nein).</item>
     /// </list>
     /// </summary>
-    public static bool Shot(int homeDefensive, int homeOffensive, int awayDefensive, int awayOffensive, bool awayShoots,
+    internal static bool Shot(int homeDefensive, int homeOffensive, int awayDefensive, int awayOffensive, bool awayShoots,
         int homeScore, int awayScore, int minute, bool worldCup, bool defenderOpenNet, RandomSource random)
     {
         var wm = worldCup ? 1 : 0;
@@ -60,7 +60,7 @@ public static partial class OriginalMinutes
     /// Datei 0x35873–0x358B4); Spieler aus 0x378C5 (<see cref="PenalizedPlayer"/>), Spielstrecke §13.
     /// </summary>
     /// <returns>Minuten der eigenen Strafe (0, 2 oder 5).</returns>
-    public static int Penalty(LiveTeam club, LiveTeam opponent, int side, int minute, bool chained, List<MatchEvent> events, RandomSource random)
+    internal static int Penalty(LiveTeam club, LiveTeam opponent, int side, int minute, bool chained, List<MatchEvent> events, RandomSource random)
     {
         var count = club.Box.Tick();
         if (count >= 2)
@@ -115,7 +115,7 @@ public static partial class OriginalMinutes
     /// (+ 30) des Originals bildet <see cref="CupMatch.FromReport"/> aus <see cref="MatchReport.Overtime"/> (C07, A098:
     /// Verlängerungstor eine, Penaltyschießen zwei).
     /// </summary>
-    public static MatchReport Play(LiveTeam home, LiveTeam away, MatchRules rules, RandomSource random)
+    internal static MatchReport Play(LiveTeam home, LiveTeam away, MatchRules rules, RandomSource random)
     {
         MinuteLoopCalls++;
         var report = new MatchReport();
@@ -159,7 +159,7 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>Eine Spielminute einer Paarung ohne Manager (Reihenfolge der Züge wie im Original).</summary>
-    public static void PlayMinute(LiveTeam home, LiveTeam away, MatchRules rules, int minute, int periodEnd, MatchReport report, RandomSource random)
+    internal static void PlayMinute(LiveTeam home, LiveTeam away, MatchRules rules, int minute, int periodEnd, MatchReport report, RandomSource random)
     {
         // [ORIGINAL] Datei 0x38206: eine in der Verlängerung entschiedene Paarung (Heimbyte 0x5A) rechnet keine Minute mehr.
         if (report.DecidedInOvertime)
@@ -346,7 +346,7 @@ public static partial class OriginalMinutes
     /// WM-Endrunde mit <paramref name="worldCupExtraRoll"/> (<see cref="MatchEngine.WorldCupExtraRoll"/>): derselbe Zusatzwurf
     /// bis Heim + x ≠ Gast + y auch bei ungleichem Ergebnis.
     /// </summary>
-    public static (int Home, int Away, bool Shootout, int Tie, int AwayBeforeRoll) FastCupResultWithTie(MatchSide home,
+    internal static (int Home, int Away, bool Shootout, int Tie, int AwayBeforeRoll) FastCupResultWithTie(MatchSide home,
         MatchSide away, bool homeIsClub, bool awayIsClub, bool worldCup, bool playoff, bool knockOut, RandomSource random,
         bool playoffExtraRoll = false, bool debCup = false, bool debExtraRoll = false, bool worldCupExtraRoll = false)
     {

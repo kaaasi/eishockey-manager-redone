@@ -37,7 +37,7 @@ public sealed partial class TransferMarket
     /// <param name="managerSlots">Plätze der Managerkader vormerken (<see cref="BuildPool"/>). Der Import
     /// (<see cref="SquadSetup.Initialize"/> mit <c>forImport</c>) ersetzt Pool und Managerkader aus dem Spielstand und baut den
     /// Pool des Nachspielens ohne sie – damit die Ersatzspieler der Computerkader gleich bleiben.</param>
-    public void ReservePool(GameState game, TransferPoolLayout? layout = null, bool managerSlots = true)
+    internal void ReservePool(GameState game, TransferPoolLayout? layout = null, bool managerSlots = true)
     {
         ArgumentNullException.ThrowIfNull(game);
         CaptureDatabaseNames(game);

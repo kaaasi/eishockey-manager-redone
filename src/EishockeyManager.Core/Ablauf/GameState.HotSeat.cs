@@ -28,7 +28,7 @@ public sealed partial class GameState
     /// aktuellen Tag und alle folgenden Tage bis zum nächsten Spiel eines Managers, bis zum Ende der Vereinssaison
     /// oder bis zum Saisonende, und beginnt eine neue Bereitschaftsphase. Liefert, was die Oberfläche zeigen soll.
     /// </summary>
-    public IReadOnlyList<SeasonStep> Continue()
+    internal IReadOnlyList<SeasonStep> Continue()
     {
         if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
@@ -55,7 +55,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Neue Bereitschaftsphase: niemand bereit, am Zug ist der erste aktive Manager.</summary>
-    public void StartTurns()
+    internal void StartTurns()
     {
         if (ResetTurns())
             BeginManagerTurn();

@@ -34,7 +34,7 @@ public static partial class OriginalMinutes
     /// (<see cref="MatchReport.ShootoutGoals"/>), der Spielstand bleibt der Gleichstand.
     /// </summary>
     /// <param name="watched">Heim- oder Gastverein zum Zusehen markiert (<see cref="Club.WatchedLive"/>).</param>
-    public static (int Home, int Away) Shootout(RandomSource random, bool watched = false) => Shootout(random, watched, null, null);
+    internal static (int Home, int Away) Shootout(RandomSource random, bool watched = false) => Shootout(random, watched, null, null);
 
     /// <summary>
     /// Penaltyschießen wie <see cref="Shootout(RandomSource, bool)"/>; im Zweig mit Anzeige die Schüsse an <paramref name="report"/>
@@ -46,7 +46,7 @@ public static partial class OriginalMinutes
     /// random(2, Penalty)). [APPROX] Der Torschütze 0x541D9 (Art 0/1, ohne Bedingung) zieht im Original danach weiter; das
     /// Remake zieht dort wie bisher nichts.
     /// </summary>
-    public static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options)
+    internal static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options)
     {
         var first = OriginalMatch.Rnd(random, 0, 1);
         int home, away;

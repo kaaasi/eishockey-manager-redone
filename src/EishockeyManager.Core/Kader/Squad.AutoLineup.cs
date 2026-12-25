@@ -82,7 +82,7 @@ public static class AutoLineupRule
     /// <summary>
     /// Datei 0x426BC für einen Kader: stellt neu auf und liefert die Eingesetzten (Aufgestellte und Ersatz).
     /// </summary>
-    public static List<Player> Apply(Lineup lineup, IReadOnlyList<Player> slots)
+    internal static List<Player> Apply(Lineup lineup, IReadOnlyList<Player> slots)
     {
         var dressed = new bool[slots.Count];
         var count = 1;
@@ -130,7 +130,7 @@ public static class AutoLineupRule
     /// <see cref="Club.MaxDressed"/> eingesetzt sind oder auch die Torhütersuche leer bleibt. <paramref name="count"/> ist der
     /// Zähler [bp-9] (1 + bisher Eingesetzte).
     /// </summary>
-    public static void FillReserves(IReadOnlyList<Player> slots, bool[] dressed, int count)
+    internal static void FillReserves(IReadOnlyList<Player> slots, bool[] dressed, int count)
     {
         while (count < Club.MaxDressed + 1)
         {
@@ -173,7 +173,7 @@ public sealed partial class Club
     public bool AutoLineupEnabled
     {
         get => AutoSetting;
-        set => AutoSetting = value;
+        internal set => AutoSetting = value;
     }
 
     /// <summary>Eingriff von Hand: Einstellung aus (Datei 0x40ADE/0x40DE4, Meldung DGROUP 0x124D in der Oberfläche).</summary>
@@ -184,7 +184,7 @@ public sealed partial class Club
     /// Die Nr. (A091, <see cref="RenumberPlayers"/>) bleibt unberührt: Sie folgt dem Kaderplatz bei Kauf und Abgang; Stände aus
     /// der Zeit der freien Rückennummern nummeriert das Laden um (Schema 38 → 39).
     /// </summary>
-    public bool ApplyAutoLineup()
+    internal bool ApplyAutoLineup()
     {
         if (!AutoSetting)
             return false;
@@ -204,7 +204,7 @@ public sealed partial class SquadModule
     /// Datei 0x426BC für alle Managervereine: Spielstart (Datei 0x28165) und am Ende des Tageslaufs (Datei 0x07C07; deckt
     /// auch Gesperrte 0x07621 und Transfers ab). Computervereine führt das Original ohne Spieler (<see cref="CleanLineups"/>).
     /// </summary>
-    public void ApplyAutoLineups()
+    internal void ApplyAutoLineups()
     {
         foreach (var club in _game.Clubs)
             if (_game.Seasons.IsClubManaged(club.Index))

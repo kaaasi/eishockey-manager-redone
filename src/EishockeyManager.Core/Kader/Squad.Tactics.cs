@@ -206,7 +206,7 @@ public sealed partial class Tactics
     /// [ORIGINAL] Ohne Manager (Vereinsfeld 0x16 = 0, Datei 0x842B) schreibt 0x8365 beide Zeilen ohne Blick auf die
     /// Modi (<paramref name="unmanaged"/>).
     /// </summary>
-    public void RecordAutoLine(int ownStrength, int opponentStrength, bool unmanaged = false)
+    internal void RecordAutoLine(int ownStrength, int opponentStrength, bool unmanaged = false)
     {
         if (_shownAutoEffort is null || _shownAutoAttack is null)
             return;
@@ -220,9 +220,9 @@ public sealed partial class Tactics
     }
 
     public GoalieMode Goalie { get; internal set; }
-    public LineChangeMode LineChange { get; set; }
-    public TacticMode EffortMode { get; set; }
-    public TacticMode AttackMode { get; set; }
+    public LineChangeMode LineChange { get; internal set; }
+    public TacticMode EffortMode { get; internal set; }
+    public TacticMode AttackMode { get; internal set; }
 
     /// <summary>[ORIGINAL] Eigene Werte sind nur bei „SEMI“ änderbar (Datei 0x488F6/0x48930).</summary>
     public static bool Editable(TacticMode mode) => mode == TacticMode.Semi;
@@ -231,14 +231,14 @@ public sealed partial class Tactics
     public int Effort(int block, ScoreSituation situation) => _effort[block, (int)situation];
 
     /// <summary>Eigenen Einsatz setzen; begrenzt auf 0 … <see cref="EffortLimit"/>.</summary>
-    public void SetEffort(int block, ScoreSituation situation, int value) =>
+    internal void SetEffort(int block, ScoreSituation situation, int value) =>
         _effort[block, (int)situation] = Math.Clamp(value, 0, EffortLimit(block, situation));
 
     /// <summary>Eigener Angriff eines Blocks (0–3) für einen Spielstand: Grundwert bzw. Zuschlag.</summary>
     public int Attack(int block, ScoreSituation situation) => _attack[block, (int)situation];
 
     /// <summary>Eigenen Angriff setzen; begrenzt auf 0 … <see cref="AttackLimit"/>.</summary>
-    public void SetAttack(int block, ScoreSituation situation, int value) =>
+    internal void SetAttack(int block, ScoreSituation situation, int value) =>
         _attack[block, (int)situation] = Math.Clamp(value, 0, AttackLimit(block, situation));
 
     /// <summary>Höchster zulässiger Einsatz eines Feldes (siehe <see cref="Limit"/>).</summary>
@@ -270,7 +270,7 @@ public sealed partial class Tactics
     public int Minutes(int line, bool forwards) => _minutes[line, forwards ? 1 : 0];
 
     /// <summary>Minuten setzen; begrenzt auf 0 … <see cref="MinutesLimit"/>. Eine Änderung sichert die Umrechnung (0xCC73).</summary>
-    public void SetMinutes(int line, bool forwards, int value)
+    internal void SetMinutes(int line, bool forwards, int value)
     {
         var minutes = Math.Clamp(value, 0, MinutesLimit(line, forwards));
         if (minutes != _minutes[line, forwards ? 1 : 0])
@@ -438,7 +438,7 @@ public sealed partial class SquadModule
     /// (<see cref="Tactics.ShownEffort"/>). Verlassen ist eine Bedienaktion, kein bloßes Öffnen (AGENTS.md §4); der Bildschirm
     /// meldet es ohne Bedingung. Bundestrainer: <see cref="OnNationalTacticsLeft"/>.
     /// </summary>
-    public void OnTacticsLeft(Club club)
+    internal void OnTacticsLeft(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
         if (club.Index >= NationalTeams.First || !_game.Seasons.IsClubActivelyManaged(club.Index))
@@ -455,7 +455,7 @@ public sealed partial class SquadModule
     /// beim Verein (Datei 0x4902B–0x4903E). Das Remake führt diesen Satz als <see cref="NationalModule.NationFieldTactics"/> Deutschlands (A494);
     /// die Spielvorbereitung liest ihn über <see cref="NationalModule.NationalMatchStrength(int)"/>.
     /// </summary>
-    public void OnNationalTacticsLeft()
+    internal void OnNationalTacticsLeft()
     {
         if (_game.National.NationalCoach is not { Nation: NationalTeams.Germany })
             return;

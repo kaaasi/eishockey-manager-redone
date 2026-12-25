@@ -12,7 +12,7 @@ public class AutoLineupPerManagerTests
     /// <summary>random(a, b) liefert immer die untere Grenze: jeder Kaderplatz würfelt 0 und schreibt +0x02.</summary>
     private sealed class MinRandom : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => minValue;
+        internal override int Next(int minValue, int maxValue) => minValue;
     }
 
     private static (GameState Game, Club Club) Game(int seed = 3)

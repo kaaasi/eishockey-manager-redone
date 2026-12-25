@@ -20,7 +20,7 @@ public class BoerseStartTests
 
         public List<(int Min, int Max)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             var max = maxValue - 1;
             Calls.Add((minValue, max));
@@ -29,8 +29,8 @@ public class BoerseStartTests
             return value;
         }
 
-        public override int Next() => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
-        public override int Next(int maxValue) => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
+        internal override int Next() => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
+        internal override int Next(int maxValue) => throw new InvalidOperationException("Die Börse zieht nur random(a, b).");
     }
 
     /// <summary>Immer die obere Grenze: kein Kursereignis, Rauschen +1, Tendenz steigend für 9 Tage.</summary>

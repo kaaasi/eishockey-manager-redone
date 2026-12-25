@@ -70,7 +70,7 @@ public class SpieltagAbschlussZuegeTests
     {
         public int Draws { get; private set; }
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Draws++;
             return (minValue, maxValue - 1) switch

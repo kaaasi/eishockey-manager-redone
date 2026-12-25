@@ -49,7 +49,7 @@ public sealed partial class SeasonModule
     /// 0x55FD6–0x5604D). Ein Verein der oberen Liga zählt auch dann als „oben“, wenn er selbst schon Zwangsabsteiger ist: Der
     /// zweite kann den ersten überschreiben, der dann trotz Bit 0x04 oben bleibt.
     /// </remarks>
-    public static void InsertForcedRelegation(int[] places, int count, int club, Func<int, bool> isUpper)
+    internal static void InsertForcedRelegation(int[] places, int count, int club, Func<int, bool> isUpper)
     {
         var q = count + 2;
         int slot;
@@ -209,7 +209,7 @@ public sealed partial class SeasonModule
     /// <see cref="ShownRelegatedInto"/> und <see cref="FirstExchangeRelegatedInto"/> – die betroffenen Vereine erhalten den Platz
     /// ihres Partners (`file16_8`, `file17_3`).
     /// </remarks>
-    public static void ResolveDoubleMoves(SeasonRecord record, IReadOnlyList<int> upperPlaces, Func<int, bool> isBundesliga)
+    internal static void ResolveDoubleMoves(SeasonRecord record, IReadOnlyList<int> upperPlaces, Func<int, bool> isBundesliga)
     {
         var at = RelegationPlaces(upperPlaces, isBundesliga);
         var down = record.RelegatedInto[League.ZweiteLiga];

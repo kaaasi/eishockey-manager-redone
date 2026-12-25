@@ -116,7 +116,7 @@ public static class MatchIntervention
 public static class LiveLineup
 {
     /// <summary>Aufstellung des Vereins in den Spielkader <paramref name="team"/> übernehmen und neu zählen.</summary>
-    public static void Apply(LiveTeam team, Club club)
+    internal static void Apply(LiveTeam team, Club club)
     {
         if (!team.Managed || team.Squad is not { } squad)
             return;

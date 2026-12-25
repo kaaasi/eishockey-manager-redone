@@ -271,10 +271,10 @@ public class PurchasePriceInjuryKindTests
 
     private sealed class NoDraw : RandomSource
     {
-        public override int Next(int minValue, int maxValue) => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next(int minValue, int maxValue) => throw new InvalidOperationException("Zufall gezogen");
 
-        public override int Next() => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next() => throw new InvalidOperationException("Zufall gezogen");
 
-        public override int Next(int maxValue) => throw new InvalidOperationException("Zufall gezogen");
+        internal override int Next(int maxValue) => throw new InvalidOperationException("Zufall gezogen");
     }
 }

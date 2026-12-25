@@ -59,7 +59,7 @@ public static partial class MatchEngine
     /// <see cref="OriginalMinutes.Shootout"/>); <see cref="KnockoutMatch.Play(GameState, int, Club, Club, MatchCompetition, RandomSource)"/>
     /// übernimmt ihn.
     /// </summary>
-    public static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
+    internal static MatchReport PlayWithEvents(GameState game, Club home, Club away, MatchCompetition competition,
         bool knockOut, RandomSource random)
     {
         // Vorbereitung und Abschluss gemeinsam mit dem Minutenschritt (MatchEngine.LiveStep.cs),

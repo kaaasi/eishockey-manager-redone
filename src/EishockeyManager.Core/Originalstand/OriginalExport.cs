@@ -32,11 +32,11 @@ public static partial class OriginalExport
     ///   Vereinssätze); null → Namen aus dem Spielstand, Farbe und Logo 0 <c>[APPROX]</c>.</param>
     /// <remarks>Spielstand-ID, Füllbyte und Startschlüssel folgen aus dem Inhalt (<see cref="OriginalSaveWriter.DeriveFromContent"/>):
     ///   gleicher Spielstand → gleiche Datei, verschiedene Stände → verschiedene IDs.</remarks>
-    public static byte[] Export(GameState game, byte[]? clubDatabase) =>
+    internal static byte[] Export(GameState game, byte[]? clubDatabase) =>
         Build(game, clubDatabase).ToArray();
 
     /// <summary>Wie <see cref="Export"/>, aber der Schreiber mit allen Blöcken im Klartext (Tests, Rundreise).</summary>
-    public static OriginalSaveWriter Build(GameState game, byte[]? clubDatabase)
+    internal static OriginalSaveWriter Build(GameState game, byte[]? clubDatabase)
     {
         ArgumentNullException.ThrowIfNull(game);
         if (game.Managers.Count is < 1 or > GameSetup.MaxManagers)

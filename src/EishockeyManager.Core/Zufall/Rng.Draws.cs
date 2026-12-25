@@ -189,14 +189,14 @@ public static class DrawScopes
 public abstract class RandomSource
 {
     /// <summary><c>random(min, max − 1)</c>.</summary>
-    public abstract int Next(int minValue, int maxValue);
+    internal abstract int Next(int minValue, int maxValue);
 
     /// <summary><c>random(0, max − 1)</c>.</summary>
-    public virtual int Next(int maxValue) => Next(0, maxValue);
+    internal virtual int Next(int maxValue) => Next(0, maxValue);
 
     /// <summary><c>rand()</c> (0 … 32.767).</summary>
-    public virtual int Next() => Next(0, 32_768);
+    internal virtual int Next() => Next(0, 32_768);
 
     /// <summary><c>lrandom(min, max)</c>, beide Grenzen einschließlich; ohne eigenen lrandom-Strom wie <c>random(min, max)</c>.</summary>
-    public virtual int LNext(int min, int max) => Next(min, max + 1);
+    internal virtual int LNext(int min, int max) => Next(min, max + 1);
 }

@@ -55,7 +55,7 @@ public sealed partial class SquadModule
     /// Ordnet jedem Verein eines Managers diesen Manager für „automatisch aufstellen“ zu (A936, <see cref="Club.LineupOwner"/>); das
     /// Vereinsfeld übernimmt den Wert des Managers. Wechselt ein Manager den Verein, nimmt er die Einstellung mit.
     /// </summary>
-    public void BindLineupOwners()
+    internal void BindLineupOwners()
     {
         foreach (var club in _game.Clubs)
         {

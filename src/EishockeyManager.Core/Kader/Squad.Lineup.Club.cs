@@ -92,7 +92,7 @@ public sealed partial class Club
     }
 
     /// <summary>Spieler auf einen Platz setzen; er wird dabei eingesetzt (Datei 0x415B2).</summary>
-    public LineupResult AssignToLineup(LineupSlot slot, Player player)
+    internal LineupResult AssignToLineup(LineupSlot slot, Player player)
     {
         if (!Players.Contains(player))
             return LineupResult.NotInSquad;
@@ -116,7 +116,7 @@ public sealed partial class Club
     /// Platz leeren; der Spieler ist danach nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). <paramref name="grid"/>: Gitter des
     /// Bildschirms (A971/A972, <see cref="LineupGrid"/>); ohne Gitter wie bisher.
     /// </summary>
-    public void ClearLineupSlot(LineupSlot slot, LineupGrid? grid = null)
+    internal void ClearLineupSlot(LineupSlot slot, LineupGrid? grid = null)
     {
         if ((grid?.PlayerAt(Lineup, slot) ?? Lineup[slot]) is not { } player)
             return;
@@ -127,7 +127,7 @@ public sealed partial class Club
     }
 
     /// <summary>Alle Plätze leeren („C“); die Aufgestellten sind danach nicht eingesetzt.</summary>
-    public void ClearLineup()
+    internal void ClearLineup()
     {
         foreach (var slot in LineupSlot.ClearOrder)
             ClearLineupSlot(slot);
@@ -139,7 +139,7 @@ public sealed partial class Club
     /// Aufstellung – Knopf 0 schaltet um (<see cref="SetAutoLineup"/>), beim Verlassen folgt die Neuaufstellung
     /// (<see cref="CloseTactics"/>; Datei 0x47CA0, 0x48E62 Schritt 5, <c>docs/archiv/analyse/re-geld.md</c>).
     /// </summary>
-    public void AutoLineup()
+    internal void AutoLineup()
     {
         AutoSetting = true;
         ApplyAutoLineup();
@@ -149,20 +149,20 @@ public sealed partial class Club
     /// Taktikbildschirm, Knopf 0 (oben links, „AUTOM.“/„MANUELL“): schaltet die Einstellung um. [ORIGINAL] A673/A681: Datei
     /// 0x47CA0–0x47CE5 (Zeiger DGROUP 0x375 + 2 · Manager), Aufruf der Neuaufstellung erst beim Verlassen (<see cref="CloseTactics"/>).
     /// </summary>
-    public void SetAutoLineup(bool on) => AutoSetting = on;
+    internal void SetAutoLineup(bool on) => AutoSetting = on;
 
     /// <summary>
     /// Verlassen des Taktikbildschirms (Datei 0x48E62 Schritt 5): wurde „automatisch aufstellen“ dort eingeschaltet
     /// (<paramref name="autoAtOpen"/> war aus), folgt sofort die Neuaufstellung (Datei 0x426BC).
     /// </summary>
-    public void CloseTactics(bool autoAtOpen)
+    internal void CloseTactics(bool autoAtOpen)
     {
         if (AutoSetting && !autoAtOpen)
             ApplyAutoLineup();
     }
 
     /// <summary>Rechtsklick in der Kaderliste: eingesetzten, nicht aufgestellten Spieler herausnehmen (Datei 0x40F45–0x40F59).</summary>
-    public LineupResult Undress(Player player)
+    internal LineupResult Undress(Player player)
     {
         if (!Players.Contains(player) || Lineup.Contains(player) || !IsDressed(player))
             return LineupResult.Unchanged;
@@ -183,7 +183,7 @@ public sealed partial class Club
     /// Original. Der Verletzte verliert „eingesetzt“ (Datei 0x5C50); das Remake nimmt ihn zudem aus seinem Platz (Modellabweichung
     /// der Klassenbemerkung). Bis Fortsetzung 3 füllte das Remake die Lücke mit Reservisten (als Näherung).
     /// </summary>
-    public void RefillLineup()
+    internal void RefillLineup()
     {
         var removed = Lineup.Players.Where(p => !p.Available || !Players.Contains(p)).ToList();
         var before = LineupPositions();
@@ -196,7 +196,7 @@ public sealed partial class Club
     }
 
     /// <summary>Rechtsklick in der Kaderliste: nicht eingesetzten Spieler einsetzen (Datei 0x40E2A, 0x41208).</summary>
-    public LineupResult Dress(Player player)
+    internal LineupResult Dress(Player player)
     {
         if (!Players.Contains(player) || IsDressed(player))
             return LineupResult.Unchanged;
@@ -239,7 +239,7 @@ public sealed partial class Club
     /// <param name="right">Rechtsklick (Ereignis 3) statt Linksklick (Ereignis 1).</param>
     /// <param name="grid">Gitter des Bildschirms (Kennzeichen „sechster Platz offen“, A971/A972, <see cref="LineupGrid"/>); ohne
     /// Gitter gilt <see cref="Lineup.SixthSkaterOpen"/>.</param>
-    public LineupResult ClickPlayer(Player player, ref int? line, bool right, LineupGrid? grid = null)
+    internal LineupResult ClickPlayer(Player player, ref int? line, bool right, LineupGrid? grid = null)
     {
         if (!Players.Contains(player))
             return LineupResult.NotInSquad;

@@ -38,7 +38,7 @@ public static class CupMatch
     public const int MaxMarks = 2;
 
     /// <summary>Spielt ein K.-o.-Spiel (<see cref="MatchEngine.PlayWithEvents"/>) und bildet Endstand und Marken.</summary>
-    public static (KnockoutMatch Match, int Marks) Play(GameState game, int day, Club home, Club away,
+    internal static (KnockoutMatch Match, int Marks) Play(GameState game, int day, Club home, Club away,
         MatchCompetition competition, RandomSource random)
     {
         var report = MatchEngine.PlayWithEvents(game, home, away, competition, knockOut: true, random);

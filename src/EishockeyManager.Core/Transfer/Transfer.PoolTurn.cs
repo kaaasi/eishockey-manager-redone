@@ -128,7 +128,7 @@ public sealed partial class TransferMarket
     /// Den Pool baut der Spielstart (<see cref="Initialize"/>, <see cref="NewGame.Create"/>) bzw. der Import; einen Rückfall für
     /// Spielstände ohne Pool gibt es nicht.
     /// </summary>
-    public void ChangeList(GameState game, RandomSource random)
+    internal void ChangeList(GameState game, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(game);
         var layout = PoolLayout;
@@ -276,5 +276,5 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>Täglicher Wurf des Listenwechsels. [ORIGINAL] Datei 0x54E65–0x54E7C: random(0, Managerzahl + 2) = 0.</summary>
-    public static bool ListChangeRoll(int managers, RandomSource random) => TransferRules.Random16(random, 0, managers + 2) == 0;
+    internal static bool ListChangeRoll(int managers, RandomSource random) => TransferRules.Random16(random, 0, managers + 2) == 0;
 }

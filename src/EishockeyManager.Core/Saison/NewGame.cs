@@ -213,7 +213,7 @@ public static class NewGame
     /// </summary>
     /// <param name="places">Satzfolge Platz → Verein (48 Einträge, <see cref="StartOrder"/>). Ohne Angabe gilt die Indexfolge.</param>
     /// <exception cref="ArgumentException">Fester Verein außerhalb 0–47 oder von zwei Managern gewählt.</exception>
-    public static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, RandomSource random, int[]? places = null)
+    internal static List<Manager> AssignClubs(IReadOnlyList<Club> clubs, GameSetup setup, RandomSource random, int[]? places = null)
     {
         places ??= Enumerable.Range(0, SelectableClubs).ToArray();
         var reserved = new HashSet<int>();
@@ -357,7 +357,7 @@ public static class NewGame
     /// Zufälliger Verein der Start-Liga aus dem gewählten Drittel (nach Stärke sortiert), ohne die vergebenen Vereine.
     /// Ist das Drittel voll vergeben, wird aus der ganzen Liga gewählt.
     /// </summary>
-    public static int PickRandomClub(IReadOnlyList<Club> clubs, League league, StartStrength strength,
+    internal static int PickRandomClub(IReadOnlyList<Club> clubs, League league, StartStrength strength,
         IReadOnlySet<int> taken, RandomSource random)
     {
         var sorted = clubs.Where(c => c.League == league).OrderByDescending(c => c.Strength).ToList();

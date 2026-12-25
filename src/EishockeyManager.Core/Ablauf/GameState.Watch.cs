@@ -60,7 +60,7 @@ public sealed partial class GameState
     /// <c>CupsNational.WorldCupLoop.cs</c>), das bleibt hier unberücksichtigt. Vereinssätze über die Vereinsliste hinaus
     /// (Europapokal-Gegner, die das Remake nicht führt) zählen nicht.
     /// </summary>
-    public int SetWatchMode(Club club, bool evict, int mode)
+    internal int SetWatchMode(Club club, bool evict, int mode)
     {
         ArgumentNullException.ThrowIfNull(club);
         if (mode is < WatchOff or > 3)
@@ -102,7 +102,7 @@ public sealed partial class GameState
     /// Dritter Knopf des Gegner-/Vereinsfensters: [ORIGINAL] Datei 0x4E440–0x4E46F schaltet 0 → 1 → 2 → 0 und ruft 0x0AE2B mit
     /// Verdrängen = Vereinsfeld 0x16 (nur Vereine mit Manager verdrängen). Rückgabe ist der neue Modus.
     /// </summary>
-    public int ToggleWatch(Club club)
+    internal int ToggleWatch(Club club)
     {
         ArgumentNullException.ThrowIfNull(club);
         var next = (club.WatchMode + 1) % 3;
@@ -151,7 +151,7 @@ public sealed partial class GameState
     /// Deutschland für die Live-Anzeige (mit Verdrängen), Ausschalten nimmt die Markierung weg. Der Bundestrainer an seinem Zug
     /// (Verein = Deutschland) schaltet nur den Schalter. Rückgabe ist der neue Wert.
     /// </summary>
-    public bool ToggleWorldCupOption()
+    internal bool ToggleWorldCupOption()
     {
         Options.ShowWorldCup = !Options.ShowWorldCup;
         var turn = National.NationalCoachMenu ? National.NationalCoach?.Nation ?? NationalTeams.Germany : ActiveManager.ClubIndex;

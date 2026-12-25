@@ -32,7 +32,7 @@ public sealed partial class Club
     /// Stürmer hinten FILE07: Platz 25), Verkauf rückt auf (Datei 0x425B6, FILE05 → FILE26),
     /// Saisonwechsel unverändert (A085, FILE22/FILE23: alle 22 Plätze behalten ihren Poolindex).
     /// </summary>
-    public void RenumberPlayers()
+    internal void RenumberPlayers()
     {
         for (var i = 0; i < Players.Count; i++)
             Players[i].Number = i + 1;
@@ -41,7 +41,7 @@ public sealed partial class Club
     /// <summary>
     /// Spieler verlässt den Kader: Platz entfällt, die folgenden Plätze rücken auf (Datei 0x425B6, A091), Aufstellung ohne ihn.
     /// </summary>
-    public void RemovePlayer(Player player)
+    internal void RemovePlayer(Player player)
     {
         Players.Remove(player);
         Lineup.Remove(player);

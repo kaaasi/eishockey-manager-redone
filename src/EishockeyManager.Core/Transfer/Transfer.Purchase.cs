@@ -32,14 +32,14 @@ public sealed partial class TransferMarket
     /// verwirft sie. Die Verfügbarkeit (Leihe, Ruhestand, Sperre) prüft der Dialog am neuen Kaderplatz nicht: [ORIGINAL] der
     /// Platz ist frisch angelegt (0x108:0x5C, Datei 0x42CB1).
     /// </summary>
-    public NegotiationResult Sign(GameState game, TransferPurchase purchase, int years, int salary, bool insured,
+    internal NegotiationResult Sign(GameState game, TransferPurchase purchase, int years, int salary, bool insured,
         bool demandFilled) => Sign(game, purchase, years, salary, insured, demandFilled, out _);
 
     /// <summary>
     /// Wie <see cref="Sign(GameState, TransferPurchase, int, int, bool, bool)"/>; nach einem Kauf vom Computermarkt liefert
     /// <paramref name="subsidy"/> den gewürfelten Sponsorzuschuss (Datei 0x47A34, nach dem Abzug des Preises).
     /// </summary>
-    public NegotiationResult Sign(GameState game, TransferPurchase purchase, int years, int salary, bool insured,
+    internal NegotiationResult Sign(GameState game, TransferPurchase purchase, int years, int salary, bool insured,
         bool demandFilled, out SponsorSubsidyOffer? subsidy)
     {
         subsidy = null;

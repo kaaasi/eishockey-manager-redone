@@ -15,7 +15,7 @@ public sealed partial class TransferMarket
     /// geforderten Betrags, ohne Zufall (die Antwort eines Managers zieht im Original nicht); abgelehnt sperrt wie „Nein !“.
     /// Vertragslose Spieler (Ablöse 0) kommen immer.
     /// </summary>
-    public TransferResult Buy(GameState game, Manager manager, TransferListing listing, long offer, bool loan)
+    internal TransferResult Buy(GameState game, Manager manager, TransferListing listing, long offer, bool loan)
     {
         var result = Bid(game, manager, listing, offer, loan, out var purchase);
         // Ohne Oberfläche: „Mach' ich!“ ohne Eingaben – der Vertrag des neuen Kaderplatzes steht (Datei 0x4AB66).
@@ -31,7 +31,7 @@ public sealed partial class TransferMarket
     /// sie (auch „Abbruch“), „Der Transfer findet nicht statt.“ (0x47A3E, DGROUP 0x1201). Die Leihe ruft keine Verhandlung
     /// (Bedingung +0x11 = 0 und Leihe = 0, Datei 0x47851–0x4785B).
     /// </summary>
-    public TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
+    internal TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
         out TransferPurchase? purchase) => Bid(game, manager, listing, offer, loan, out purchase, out _);
 
     /// <summary>
@@ -39,7 +39,7 @@ public sealed partial class TransferMarket
     /// Computermarkt liefert <paramref name="subsidy"/> den gewürfelten Sponsorzuschuss (Datei 0x47A34), den die Oberfläche
     /// erfragt (<see cref="TransferModule.AcceptSponsorSubsidy"/>).
     /// </summary>
-    public TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
+    internal TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
         out TransferPurchase? purchase, out SponsorSubsidyOffer? subsidy) =>
         Bid(game, manager, listing, offer, loan, askSeller: false, out purchase, out subsidy, out _);
 
@@ -48,7 +48,7 @@ public sealed partial class TransferMarket
     /// aber bei einem verkaufenden Manager <see cref="TransferResult.SellerAsked"/> mit der Frage <paramref name="question"/>
     /// statt der simulierten Antwort (Datei 0x47655–0x47743, A258).
     /// </summary>
-    public TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
+    internal TransferResult Bid(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
         out TransferPurchase? purchase, out SponsorSubsidyOffer? subsidy, out SellerQuestion? question) =>
         Bid(game, manager, listing, offer, loan, askSeller: true, out purchase, out subsidy, out question);
 
@@ -196,7 +196,7 @@ public sealed partial class TransferMarket
     /// <see cref="TransferResult.OnlyLoaned"/>), voller Markt (0x42CB1). Eine Mindestbesetzung je Art gibt es nicht. Der Zweig mit Kaderplatz +0x09 Bit 0x40 (Datei 0x46E04, Angebot für den
     /// Spieler) gehört zu <c>Transfer.Unsolicited.cs</c>.
     /// </summary>
-    public TransferResult Offer(GameState game, Manager manager, Player player)
+    internal TransferResult Offer(GameState game, Manager manager, Player player)
     {
         var club = game.Clubs[manager.ClubIndex];
         if (!club.Players.Contains(player))
@@ -234,7 +234,7 @@ public sealed partial class TransferMarket
     /// (<see cref="TransferResult.SquadFull"/>, Meldung der Kaderplatz-Anlage 0x42CB1).
     /// Altstände (vor A380 noch im Kader) verlieren nur den Markt-Platz.
     /// </summary>
-    public TransferResult Withdraw(TransferListing listing, GameState? game = null)
+    internal TransferResult Withdraw(TransferListing listing, GameState? game = null)
     {
         if (!_listings.Contains(listing) || listing.Seller is null)
             return TransferResult.Impossible;
@@ -278,7 +278,7 @@ public sealed partial class TransferMarket
     /// Gebot annehmen: Spieler wechselt, der Manager erhält die Ablöse (<see cref="TransferFee"/>). Liefert <see cref="TransferResult.Impossible"/>,
     /// wenn das Gebot nicht (mehr) offen oder nicht ausführbar ist; dann ändert sich weder Geld noch Kader.
     /// </summary>
-    public TransferResult Accept(GameState game, TransferBid bid)
+    internal TransferResult Accept(GameState game, TransferBid bid)
     {
         // TransferBid ist ein record: Wertgleichheit reicht nicht als Nachweis eines offenen Gebots.
         if (!_bids.Any(open => ReferenceEquals(open, bid)))
@@ -327,7 +327,7 @@ public sealed partial class TransferMarket
     /// <see cref="TransferRules.BidAmountThirds"/>; das Bit fällt nach der Antwort (0x4740B), das Angebot wird also je Angebot
     /// einmal gewürfelt. Ein bereits gewürfeltes Angebot bleibt unverändert und zieht keinen Zufall (A731).
     /// </summary>
-    public void RollBid(GameState game, TransferBid bid)
+    internal void RollBid(GameState game, TransferBid bid)
     {
         if (bid.IsRolled || !_bids.Any(open => ReferenceEquals(open, bid)))
             return;
@@ -341,7 +341,7 @@ public sealed partial class TransferMarket
     /// Gebot ablehnen. [ORIGINAL] Datei 0x4740B–0x47428: wie beim Annehmen fallen Bit 0x80 und die offene Meldung des Spielers
     /// (0x4B270).
     /// </summary>
-    public void Decline(GameState game, TransferBid bid)
+    internal void Decline(GameState game, TransferBid bid)
     {
         ArgumentNullException.ThrowIfNull(game);
         if (_bids.Remove(bid))

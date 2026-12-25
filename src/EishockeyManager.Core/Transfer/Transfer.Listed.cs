@@ -30,7 +30,7 @@ public sealed partial class TransferMarket
     /// Den Listenwechsel 0x494EF rufen nur Datei 0x437D5 und 0x54C9F (Hauptweg 0x54E7C), nicht 0x07169; im Original bleibt die
     /// Liste in der WM gleich (FILE19 → FILE20).
     /// </summary>
-    public void CatchUpManagerDay(GameState game, Manager manager)
+    internal void CatchUpManagerDay(GameState game, Manager manager)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);

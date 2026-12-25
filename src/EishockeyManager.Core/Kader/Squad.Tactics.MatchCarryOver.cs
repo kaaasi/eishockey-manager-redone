@@ -56,7 +56,7 @@ public sealed partial class Tactics
     internal int MatchPenaltyBox => _matchPenaltyBox;
 
     /// <summary>Hält die Felder vom Ende eines Spiels fest (siehe Klasse); Werte außerhalb eines Bytes werden begrenzt.</summary>
-    public void RecordMatchEnd(int lineMode, bool favorite, int defenseLineMinutes, int attackLineMinutes, int skaters, int penaltyBox)
+    internal void RecordMatchEnd(int lineMode, bool favorite, int defenseLineMinutes, int attackLineMinutes, int skaters, int penaltyBox)
     {
         _matchLineMode = lineMode & 7;
         _matchFavorite = favorite;
@@ -87,7 +87,7 @@ public sealed partial class Tactics
     public int MatchAttack => _matchAttack;
 
     /// <summary>Hält Einsatz und Angriff am Ende eines Spiels fest (Vereinsfelder 0x26 und 0x2C, siehe Klasse).</summary>
-    public void RecordMatchFields(int effort, int attack)
+    internal void RecordMatchFields(int effort, int attack)
     {
         _matchEffort = Math.Clamp(effort, 0, MaxEffort);
         _matchAttack = Math.Clamp(attack, 0, MaxAttack);
@@ -125,7 +125,7 @@ public sealed partial class Tactics
     public int MatchAttackLine => _matchAttackLine;
 
     /// <summary>Hält die Reihen auf dem Eis am Ende eines Spiels fest (Vereinsfelder 0x2E/0x30, siehe Klasse).</summary>
-    public void RecordMatchLines(int defenseLine, int attackLine)
+    internal void RecordMatchLines(int defenseLine, int attackLine)
     {
         _matchDefenseLine = Math.Clamp(defenseLine, 0, MaxLine);
         _matchAttackLine = Math.Clamp(attackLine, 0, MaxLine);

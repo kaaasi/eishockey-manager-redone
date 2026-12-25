@@ -142,7 +142,7 @@ public sealed partial class NationalCoach
     /// Spieler auf einen Platz setzen; er wird dabei eingesetzt (Datei 0x415B2). Eingriff von Hand: schaltet „automatisch
     /// aufstellen“ ab (Datei 0x40DE4, wie beim Verein).
     /// </summary>
-    public LineupResult Assign(LineupSlot slot, Player player)
+    internal LineupResult Assign(LineupSlot slot, Player player)
     {
         player = SlotOf(player);
         if (!Contains(player))
@@ -191,7 +191,7 @@ public sealed partial class NationalCoach
     /// Platz leeren; der Spieler ist danach nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). [ORIGINAL] Der Klick auf einen besetzten
     /// Platz schaltet „automatisch aufstellen“ ab (Datei 0x40AC7–0x40ADE, A009); ein leerer Platz ändert nichts (Datei 0x40AC4).
     /// </summary>
-    public void ClearSlot(LineupSlot slot)
+    internal void ClearSlot(LineupSlot slot)
     {
         if (Formation[slot] is not { } player)
             return;
@@ -201,7 +201,7 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>Linksklick in der Kaderliste: eingesetzten, nicht aufgestellten Spieler herausnehmen (Datei 0x40F59).</summary>
-    public LineupResult Undress(Player player)
+    internal LineupResult Undress(Player player)
     {
         player = SlotOf(player);
         if (!Contains(player) || Formation.Contains(player) || !_dressed.Remove(player))
@@ -211,7 +211,7 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>Rechtsklick in der Kaderliste: nicht eingesetzten Spieler einsetzen (Datei 0x40E2A, 0x41208).</summary>
-    public LineupResult Dress(Player player)
+    internal LineupResult Dress(Player player)
     {
         player = SlotOf(player);
         if (!Contains(player) || IsDressed(player))
@@ -257,7 +257,7 @@ public sealed partial class NationalCoach
     /// <param name="line">gewählte Reihe 0–3, <see cref="GoalkeeperLine"/> oder null (keine); nach dem Herausnehmen die Reihe
     /// des Spielers.</param>
     /// <param name="right">Rechtsklick (Ereignis 3) statt Linksklick (Ereignis 1).</param>
-    public LineupResult ClickPlayer(Player player, ref int? line, bool right)
+    internal LineupResult ClickPlayer(Player player, ref int? line, bool right)
     {
         player = SlotOf(player);
         if (!Contains(player))
@@ -307,7 +307,7 @@ public sealed partial class NationalCoach
     /// Nimmt einen Aufgestellten aus seinem Platz (Datei 0x40F7C–0x4116F). Liefert die Reihe (0–3, Torhüter
     /// <see cref="GoalkeeperLine"/>) oder null, wenn er nicht aufgestellt ist.
     /// </summary>
-    public int? TakeOut(Player player, bool keepDressed)
+    internal int? TakeOut(Player player, bool keepDressed)
     {
         if (Formation.FindSlot(player) is not { } slot)
             return null;
@@ -329,7 +329,7 @@ public sealed partial class NationalCoach
     /// Taktikbildschirm (<see cref="SetAutoLineup"/>, Datei 0x47CA0/0x47CB2 mit DGROUP 0xA70E, Datei 0x40ADE/0x40DE4 schreiben nur 0);
     /// diese Methode ist die Neuaufstellung ohne Oberflächenweg.
     /// </summary>
-    public void AutoFormation()
+    internal void AutoFormation()
     {
         _autoLineup = true;
         ApplyAutoFormation();
@@ -348,7 +348,7 @@ public sealed partial class NationalCoach
     /// Alle Plätze leeren („C“); wie beim Leeren einzelner Plätze sind die Aufgestellten danach nicht eingesetzt, die Reserve bleibt
     /// eingesetzt, „automatisch aufstellen“ ist aus ([ORIGINAL] A009: FILE47 „Eingesetzt: 6“, `file47_3`; 0x37F 1 → 0).
     /// </summary>
-    public void ClearFormation()
+    internal void ClearFormation()
     {
         foreach (var slot in LineupSlot.ClearOrder)
             ClearSlot(slot);

@@ -201,7 +201,7 @@ public sealed partial class SeasonModule
     /// Nach dem Bildschirm „Saisonende“: Auf-/Abstieg anwenden, neue Spielpläne, Kalender auf den 10. September. Ohne Oberfläche: Die
     /// Verhandlungen der ausgelaufenen Verträge enden wie „Abbruch“.
     /// </summary>
-    public void StartNextSeason()
+    internal void StartNextSeason()
     {
         StartNextSeasonWithRenewals();
         CompleteSeasonStart();
@@ -212,7 +212,7 @@ public sealed partial class SeasonModule
     /// Manager an (<see cref="TransferModule.PendingRenewals"/>, Phase <see cref="SeasonPhase.Renewals"/>), bis der Bildschirm sie verhandelt hat und
     /// <see cref="ReturnToFirstActiveManager"/> den Rest rechnet.
     /// </summary>
-    public void StartNextSeasonWithRenewals()
+    internal void StartNextSeasonWithRenewals()
     {
         if (Phase != SeasonPhase.SeasonOver || CurrentRecord is not { } record)
             throw new InvalidOperationException("Die Saison ist noch nicht zu Ende.");

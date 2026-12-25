@@ -275,7 +275,7 @@ public static class HighscoreRules
     public static string FileName(int key) => $"h.{key}";
 
     /// <summary>Eintrag, den der Manager <paramref name="manager"/> zum jetzigen Stand verdient (Anzeige, eigene Ströme).</summary>
-    public static HighscoreEntry Entry(GameState game, int manager, uint stamp) => Entry(game, manager, stamp, null);
+    internal static HighscoreEntry Entry(GameState game, int manager, uint stamp) => Entry(game, manager, stamp, null);
 
     /// <summary>
     /// Eintrag des Managers <paramref name="manager"/> ([ORIGINAL] 0x5D4C2); mit <paramref name="mover"/> aus dem gemeinsamen Strom
@@ -367,7 +367,7 @@ public static class HighscoreRules
     }
 
     /// <summary>Rohwerte des Managers im jetzigen Spielstand, mit eigenen Strömen (Anzeige, siehe <see cref="Inputs(GameState, int, Manager?)"/>).</summary>
-    public static HighscoreInputs Inputs(GameState game, int manager) => Inputs(game, manager, null);
+    internal static HighscoreInputs Inputs(GameState game, int manager) => Inputs(game, manager, null);
 
     /// <summary>
     /// Rohwerte des Managers <paramref name="manager"/>. Mit <paramref name="mover"/> wie beim Saisonwechsel des Originals: Bewertung
@@ -438,7 +438,7 @@ public static class HighscoreRules
     }
 
     /// <summary>Punkte ohne Titelzuschlag.</summary>
-    public static int Score(GameState game, int manager) => Points(Inputs(game, manager));
+    internal static int Score(GameState game, int manager) => Points(Inputs(game, manager));
 
     /// <summary>
     /// Trägt die aktuellen Einträge aller Manager ein ([ORIGINAL] Datei 0x5D90D: für jeden Manager Eintrag bauen, einfügen).

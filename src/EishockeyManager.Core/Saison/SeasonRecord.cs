@@ -137,7 +137,7 @@ public sealed record SeasonEndStep(int Day) : SeasonStep(Day);
 /// Schnittstelle für weitere Wettbewerbe (DEB-Pokal, Europapokal, WM – Paket <c>wettbewerbe</c>).
 /// Registrierte Wettbewerbe (<see cref="SeasonModule.Competitions"/>) werden an ihren Kalendertagen aufgerufen.
 /// </summary>
-public interface ISeasonCompetition
+internal interface ISeasonCompetition
 {
     Competition Kind { get; }
 

@@ -166,7 +166,7 @@ public sealed partial class NationalCoach
     /// </summary>
     /// <param name="roll">random(0, 50), im Original vor dem Spiel gezogen.</param>
     /// <param name="random">Quelle für random(1, x) nach dem Spiel.</param>
-    public static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, RandomSource random)
+    internal static (int X, int Bonus) FriendlyBonus(long costDm, int roll, bool home, int ownGoals, int opponentGoals, RandomSource random)
     {
         var x = (int)((costDm * 3 / 2000 + roll) / 50);
         var b = ownGoals - opponentGoals;
@@ -197,7 +197,7 @@ public sealed partial class NationalCoach
     /// Freundschaftsspiel mit x &gt; 2 FILE18 → FILE19 alle Kaderplätze +1/+2/+2; ZERWESZ und SCHINKO bleiben bei
     /// +0x10 = 99.
     /// </summary>
-    public static void ApplyBonus(Player player, int x, int bonus)
+    internal static void ApplyBonus(Player player, int x, int bonus)
     {
         if (bonus <= 0)
             return;
@@ -319,7 +319,7 @@ public sealed partial class NationalModule
     /// (<see cref="AppointNationalCoach"/>), beim Laden nie.
     /// </para>
     /// </remarks>
-    public void ReappointNationalCoachAfterLoad()
+    internal void ReappointNationalCoachAfterLoad()
     {
         if (!WorldOnly || NationalCoach is not { } coach || !NationalCoachPlaysOn(_game.CurrentDay))
             return;

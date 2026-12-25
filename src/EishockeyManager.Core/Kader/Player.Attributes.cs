@@ -61,7 +61,7 @@ public sealed partial class Player
     /// <summary>
     /// Neuer Kaderplatz: Form aus dem Pool. [ORIGINAL] Datei 0x42EFF–0x42F06 (in 0x42CB1): Kaderplatz +0x12 = Pool +0x17 (A066).
     /// </summary>
-    public void AdoptPoolForm()
+    internal void AdoptPoolForm()
     {
         if (PoolForm is { } form)
             Form = form;

@@ -177,7 +177,7 @@ public sealed partial class Lineup
     /// Setzt einen Spieler auf einen Platz. Steht er schon woanders, tauscht er mit dem bisherigen
     /// Inhaber des Zielplatzes (sofern dieser dort hinpasst), sonst wird sein alter Platz frei.
     /// </summary>
-    public bool Assign(LineupSlot slot, Player player)
+    internal bool Assign(LineupSlot slot, Player player)
     {
         if (!Fits(slot, player))
             return false;
@@ -191,7 +191,7 @@ public sealed partial class Lineup
         return true;
     }
 
-    public void Clear(LineupSlot slot)
+    internal void Clear(LineupSlot slot)
     {
         this[slot] = null;
         MoveSixthSkaterInto(slot);
@@ -222,7 +222,7 @@ public sealed partial class Lineup
     /// mit drei Zellen neu zeichnen. Die Art des Spielers zählt nicht: auch ein Stürmer kommt dorthin (+0x15 = 1, Abwehr).
     /// </summary>
     /// <returns>false, wenn der Platz nicht geöffnet werden kann.</returns>
-    public bool TryOpenSixthSkater(int line, Player player)
+    internal bool TryOpenSixthSkater(int line, Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
         if (line != 0 || player.Role == PlayerRole.Goalkeeper || _goalkeeper is not null || _sixthSkater is not null || !player.Available)
@@ -277,7 +277,7 @@ public sealed partial class Lineup
     /// im Original bestimmt +0x15 den Platz, nicht die Rolle). Steht er schon woanders, wird sein alter Platz frei.
     /// </summary>
     /// <returns>false bei besetztem Platz, Torhüter auf einer Seite oder nicht einsatzfähigem Spieler.</returns>
-    public bool PlaceSkater(LineupSlot slot, Player player)
+    internal bool PlaceSkater(LineupSlot slot, Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
         if (slot.Role == PlayerRole.Goalkeeper || player.Role == PlayerRole.Goalkeeper || !player.Available || this[slot] is not null)
@@ -296,13 +296,13 @@ public sealed partial class Lineup
     /// </summary>
     internal void Place(LineupSlot slot, Player player) => this[slot] = player;
 
-    public void Remove(Player player)
+    internal void Remove(Player player)
     {
         if (FindSlot(player) is { } slot)
             Clear(slot);
     }
 
-    public void ClearAll()
+    internal void ClearAll()
     {
         foreach (var slot in LineupSlot.All)
             this[slot] = null;
@@ -316,7 +316,7 @@ public sealed partial class Lineup
     /// sie keine Kaderplätze (Sätze nur für die Manager 0–3, Markt 4, Bundestrainer 5); Reihenfolge nach Spielwert (Stärke und
     /// Energie).
     /// </summary>
-    public void AutoFill(IEnumerable<Player> squad, int blocks = AutoBlocks)
+    internal void AutoFill(IEnumerable<Player> squad, int blocks = AutoBlocks)
     {
         ClearAll();
         FillGaps(squad, blocks);
@@ -342,7 +342,7 @@ public sealed partial class Lineup
     }
 
     /// <summary>Füllt leere Plätze der ersten <paramref name="blocks"/> Blöcke mit den besten freien Spielern.</summary>
-    public void FillGaps(IEnumerable<Player> squad, int blocks = AutoBlocks)
+    internal void FillGaps(IEnumerable<Player> squad, int blocks = AutoBlocks)
     {
         var free = squad.Where(p => p.Available && !Contains(p))
             .OrderByDescending(TeamStrength.PlayerValue)
@@ -369,7 +369,7 @@ public sealed partial class Lineup
     }
 
     /// <summary>Entfernt Spieler, die nicht (mehr) im Kader oder nicht einsatzfähig sind.</summary>
-    public void RemoveUnavailable(IReadOnlyCollection<Player> squad)
+    internal void RemoveUnavailable(IReadOnlyCollection<Player> squad)
     {
         foreach (var slot in LineupSlot.All)
             if (this[slot] is { } p && (!p.Available || !squad.Contains(p)))

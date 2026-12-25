@@ -6,21 +6,27 @@ using Xunit.Abstractions;
 namespace EishockeyManager.UI.Tests.Architektur;
 
 /// <summary>
-/// Sperre der Schreibrechte nach <c>docs/analyse/p8-session.md</c> F2 D: Die Setter der Zustandstypen des Kerns sind <c>internal</c>;
-/// die Oberfläche (eigene Assembly ohne Werkzeugzugang) ändert den Spielstand über Methoden des Kerns in Aktionen der Session.
-/// Öffentlich bleiben nur die Spielvorbereitung (<see cref="GameSetup"/>), die Setter der Liste <see cref="Allowed"/>, die der
-/// Aktionskatalog im Kern setzt, und die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>. Öffentliche
-/// Felder, die sich beschreiben lassen, gibt es nicht.
+/// Sperre der Schreibwege nach <c>docs/analyse/p8-session.md</c> F2 D: Setter und ändernde Methoden des Kerns sind höchstens
+/// <c>internal</c>; die Oberfläche (eigene Assembly ohne Werkzeugzugang) ändert den Spielstand nur über Session und Aktionskatalog.
+/// Öffentlich bleiben die Spielvorbereitung (<see cref="GameSetup"/>), die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>
+/// und die Methoden der Liste <see cref="AllowedWrites"/>. Öffentliche Felder, die sich beschreiben lassen, gibt es nicht.
 /// </summary>
 public sealed class SperreTests(ITestOutputHelper output)
 {
-    /// <summary>Öffentliche Setter, die bleiben (Typ.Eigenschaft).</summary>
-    private static readonly HashSet<string> Allowed =
-    [
-        // Gesetzt über den Aktionskatalog (Taktik, Stadion, Spieloptionen, Aufstellung, Training)
-        "Tactics.LineChange", "Tactics.EffortMode", "Tactics.AttackMode", "Stadium.TicketPrice", "GameOptions.ShowDebCup",
-        "GameOptions.ShowEuropeanCup", "GameOptions.ManagerDayMinuteLoop", "Club.AutoLineupEnabled", "TrainingPlan.Item",
-    ];
+    /// <summary>
+    /// Öffentliche Methoden, die Zustand ändern (oder für die Auswertung so aussehen) und trotzdem bleiben, je mit Grund. Die Schreibwege
+    /// der Oberfläche selbst (<see cref="IsWriteAccess"/>) stehen nicht hier.
+    /// </summary>
+    private static readonly Dictionary<string, string> AllowedWrites = new()
+    {
+        ["NewGame.Create"] = "legt ein neues Spiel an",
+        ["OriginalImport.TryImport"] = "legt aus einem Original-Spielstand ein neues Spiel an",
+        ["HighscoreRules.Update"] = "ändert nur die übergebene Bestenliste; der Weg, der die Werbebewertung speichert, ist der des Saisonwechsels",
+        ["LeagueTable.ExchangeSort"] = "sortiert nur die übergebene Folge",
+        ["SquadModule.PlayerValueOf"] = "zieht nur aus der übergebenen Zufallsquelle",
+        ["LiveClock.Minute"] = "Zwinkern je live gezeigter Minute",
+        ["LRandom.Next"] = "Zwinkern je live gezeigter Minute",
+    };
 
     /// <summary>
     /// Pflichtmitglieder (<c>required</c>) mit öffentlichem Setter: C# lässt für sie in öffentlichen Typen keinen <c>internal</c>-Setter
@@ -35,6 +41,11 @@ public sealed class SperreTests(ITestOutputHelper output)
 
     private static bool IsSetup(Type t) => t == typeof(GameSetup) || t == typeof(ManagerSetup);
 
+    /// <summary>Session, Aktionskatalog und laufender Live-Tag: die Schreibwege der Oberfläche.</summary>
+    private static bool IsWriteAccess(Type t) =>
+        t == typeof(GameSession) || t == typeof(GameActions) || t == typeof(LiveRun)
+        || typeof(GameActions).GetProperties(PublicDeclared).Any(p => p.PropertyType == t && t.Name.EndsWith("Actions", StringComparison.Ordinal));
+
     private static bool IsRequired(PropertyInfo p) => p.GetCustomAttribute<RequiredMemberAttribute>() is not null;
 
     [Fact]
@@ -45,13 +56,53 @@ public sealed class SperreTests(ITestOutputHelper output)
             .SelectMany(t => t.GetProperties(PublicDeclared))
             .Where(p => p.SetMethod is { IsPublic: true } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)))
             .Select(p => (Name: $"{p.DeclaringType!.Name}.{p.Name}", Required: IsRequired(p)))
-            .Where(p => !(p.Required ? AllowedRequired : Allowed).Contains(p.Name))
+            .Where(p => !p.Required || !AllowedRequired.Contains(p.Name))
             .Select(p => p.Name)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
         foreach (var name in open)
             output.WriteLine(name);
         Assert.True(open.Count == 0, string.Join(", ", open));
+    }
+
+    /// <summary>
+    /// Keine öffentliche Methode des Kerns ändert Spielzustand außer Session, Katalog und <see cref="AllowedWrites"/> (Soll = Ist). Ob
+    /// eine Methode ändert, liest <see cref="StateWrites"/> aus dem IL, auch über gerufene Methoden hinweg.
+    /// </summary>
+    [Fact]
+    public void AenderndeMethodenDesKerns_NichtOeffentlich()
+    {
+        var core = typeof(GameState).Assembly;
+        var writes = new StateWrites(core, CoreState.Types);
+        var open = core.GetExportedTypes()
+            .Where(t => !IsSetup(t) && !IsWriteAccess(t))
+            .SelectMany(t => t.GetMethods(PublicDeclared))
+            .Where(m => !m.Name.StartsWith("set_", StringComparison.Ordinal) && writes.Writes(m))
+            .ToLookup(m => $"{m.DeclaringType!.Name}.{m.Name}", writes.Cause);
+        var unexpected = open.Where(m => !AllowedWrites.ContainsKey(m.Key)).Select(m => $"{m.Key} ({m.First()})").Order(StringComparer.Ordinal).ToList();
+        Assert.True(unexpected.Count == 0, string.Join("\n", unexpected));
+        Assert.Equal(AllowedWrites.Keys.Order(StringComparer.Ordinal), open.Select(m => m.Key).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Gegenprobe zur Auswertung: Sie erkennt gesperrte Methoden über jeden Weg, den der Kern benutzt (Feld, Sammlung, Lambda, Aufruf,
+    /// Zufall), und hält reine Leser für Leser.
+    /// </summary>
+    [Fact]
+    public void Auswertung_ErkenntSchreibwege()
+    {
+        var writes = new StateWrites(typeof(GameState).Assembly, CoreState.Types);
+        bool Of(Type type, string name) => type.GetMethods(PublicDeclared | BindingFlags.NonPublic).Where(m => m.Name == name).Any(writes.Writes);
+        Assert.True(Of(typeof(GameState), nameof(GameState.Continue)));
+        Assert.True(Of(typeof(GameState), nameof(GameState.OnMainMenu)));
+        Assert.True(Of(typeof(GameState), nameof(GameState.Book)));
+        Assert.True(Of(typeof(Lineup), nameof(Lineup.Assign)));
+        Assert.True(Of(typeof(TransferMarket), nameof(TransferMarket.Offer)));
+        Assert.True(Of(typeof(TransferActions), nameof(TransferActions.Offer)));
+        Assert.True(Of(typeof(OriginalRandom), nameof(OriginalRandom.Next)));
+        Assert.False(Of(typeof(LeagueTable), nameof(LeagueTable.Compute)));
+        Assert.False(Of(typeof(GameState), nameof(GameState.RankHistory)));
+        Assert.False(Of(typeof(SaveGame), nameof(SaveGame.Save)));
     }
 
     /// <summary>Kein öffentliches Feld des Kerns lässt sich beschreiben (Konstanten und <c>readonly</c> bleiben erlaubt).</summary>

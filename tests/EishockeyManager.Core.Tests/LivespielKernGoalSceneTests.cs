@@ -16,7 +16,7 @@ public sealed class LivespielKernGoalSceneTests
         private int _next;
         public List<(int Min, int Max)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             return values[_next++];

@@ -174,7 +174,7 @@ public class RoleValuePoolTests
     {
         private readonly Queue<int> _rolls = new(rolls);
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Assert.Equal((lo, hi), (minValue, maxValue - 1));
             return _rolls.Dequeue();

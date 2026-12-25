@@ -59,7 +59,7 @@ public sealed partial class GameState
     public int TacticsBlock(bool national) => Squads._tacticsBlock[national ? NationalCoachTurn : CurrentManager];
 
     /// <summary>Klick auf einen Reiter des Taktikbildschirms (siehe Klasse).</summary>
-    public void SetTacticsBlock(bool national, int block) => Squads._tacticsBlock[national ? NationalCoachTurn : CurrentManager] = block;
+    internal void SetTacticsBlock(bool national, int block) => Squads._tacticsBlock[national ? NationalCoachTurn : CurrentManager] = block;
 
     internal int TacticsBlockOfTurn(int turn) => Squads._tacticsBlock[turn];
 

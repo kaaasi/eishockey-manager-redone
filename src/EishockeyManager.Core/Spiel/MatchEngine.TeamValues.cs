@@ -64,13 +64,13 @@ public static partial class MatchEngine
     /// [REMAKE] Ältere Spielstände ohne Teamwerte (vor Schema 12) und Aufbauten ohne <see cref="NewGame.Create"/> ziehen sie
     /// weiterhin beim ersten Bedarf (<see cref="EnsureTeamValues"/>).
     /// </summary>
-    public static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
+    internal static void LoadTeamValues(GameState game) => LoadTeamValues(game.Clubs, game.OriginalRandom);
 
     /// <summary>Lader 0x2EF1B über eine Vereinsliste (siehe <see cref="LoadTeamValues(GameState)"/>), für den Programmstart vor
     /// dem Aufbau des Spielstands (<see cref="NewGame.Create"/>).</summary>
     /// <param name="attackBytes">Datenbankbyte 1 (Sturm) je Vereinsindex (A105/A836); ohne Eintrag Byte 0 (auch bei Byte 1 = 0, das
     /// in kb\23.vga bei keinem Verein vorkommt – nur in Testdatenbanken ohne Byte 1).</param>
-    public static void LoadTeamValues(IEnumerable<Club> clubs, RandomSource random, IReadOnlyDictionary<int, int>? attackBytes = null)
+    internal static void LoadTeamValues(IEnumerable<Club> clubs, RandomSource random, IReadOnlyDictionary<int, int>? attackBytes = null)
     {
         foreach (var club in clubs.OrderBy(c => c.Index))
         {
@@ -129,7 +129,7 @@ public static partial class MatchEngine
     /// gelten für Datenbankwert + Abweichung. Nationalteams spielen als <c>RatedNation</c> mit eigenen Werten; ihre Form wird nur
     /// gezogen und gesetzt.
     /// </summary>
-    public static void DriftTeamValues(GameState game, TeamValueDrift drift) =>
+    internal static void DriftTeamValues(GameState game, TeamValueDrift drift) =>
         DriftTeamValues(game, drift, DriftOrder(game), c => c.League);
 
     /// <summary>
@@ -227,7 +227,7 @@ public static partial class MatchEngine
     /// (FILE18 → FILE48: Teamwerte unverändert, gleicher Tag 218). Der Verein spielt in diesem Modus nicht; Anzeigen nutzen
     /// <see cref="TeamValuesOf"/>.
     /// </summary>
-    public static void EnsureTeamValues(GameState game)
+    internal static void EnsureTeamValues(GameState game)
     {
         if (!game.Clubs.Any(c => c.TeamValues is null && !(game.National.WorldOnly && game.Seasons.IsClubManaged(c.Index))))
             return;
@@ -260,7 +260,7 @@ public static partial class MatchEngine
     /// r = random(0, 2 · |d|), 0x17 + r bei d &gt; 0, sonst − r; begrenzt auf 47 … 53 (0x120:0x52). WM-Gruppe: nach allen Spielen
     /// des Termins (A109, <c>WorldCup.PlayDay</c>).
     /// </summary>
-    public static void UpdateDayForm(Club club, int goalDifference, RandomSource random)
+    internal static void UpdateDayForm(Club club, int goalDifference, RandomSource random)
     {
         if (club.TeamValues is not { } values)
             return;

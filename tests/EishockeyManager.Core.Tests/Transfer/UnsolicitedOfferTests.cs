@@ -15,7 +15,7 @@ public class UnsolicitedOfferTests
         private readonly Queue<int> _values = new(values);
         public int Draws { get; private set; }
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Draws++;
             var v = _values.Dequeue();
@@ -23,7 +23,7 @@ public class UnsolicitedOfferTests
             return v;
         }
 
-        public override int Next(int maxValue) => Next(0, maxValue);
+        internal override int Next(int maxValue) => Next(0, maxValue);
     }
 
     /// <summary>[ORIGINAL] 0x079DE: w = Wert / 10000; random(0, 200) &lt; w, dann random(0, 450) = 0 (zweiter Wurf nur danach).</summary>

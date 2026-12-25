@@ -54,7 +54,7 @@ public sealed partial class SeasonModule
     public SeasonRecord? CurrentRecord { get; private set; }
 
     /// <summary>Weitere Wettbewerbe (DEB-Pokal, Europapokal, WM), siehe <see cref="ISeasonCompetition"/>.</summary>
-    public List<ISeasonCompetition> Competitions { get; } = [];
+    internal List<ISeasonCompetition> Competitions { get; } = [];
 
     /// <summary>Manager, die noch im Spiel sind.</summary>
     public IEnumerable<Manager> ActiveManagers => _game.Managers.Where(m => !m.Dismissed);

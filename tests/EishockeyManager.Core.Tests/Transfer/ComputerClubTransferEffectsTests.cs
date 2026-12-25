@@ -303,7 +303,7 @@ public class ComputerClubTransferEffectsTests
 
         public List<(int, int)> Calls { get; } = [];
 
-        public override int Next(int minValue, int maxValue)
+        internal override int Next(int minValue, int maxValue)
         {
             Calls.Add((minValue, maxValue - 1));
             var v = values[_i++];
