@@ -284,7 +284,7 @@ public sealed partial class FinanceModule
     /// Zahl der Ligaspieltage, deren Platzfelder schon in <see cref="Club"/> stehen. Kleiner als
     /// <see cref="CompetitionModule.PlayedMatchDays"/> nur bis zum nächsten Tagesabschluss; größer nach dem Saisonwechsel (dann von vorn).
     /// </summary>
-    public int RankSlotsRecorded { get; internal set; }
+    public int RankSlotsRecorded { get; private set; }
 
     /// <summary>
     /// Spieltagszähler einer Liga wie DGROUP 0x7A9 + Liga: gespielte Ligaspieltage + 1 (Ligen mit kürzerem Spielplan

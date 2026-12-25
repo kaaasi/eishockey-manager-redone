@@ -127,7 +127,7 @@ public sealed partial class SeasonModule
     /// <para>Gleichstand v = r: wirkungslos wie im Original.</para>
     /// </summary>
     /// <param name="pending">Noch nicht angelegte Zeilen desselben „Los jetzt!“ (ihr gewählter Verein tauscht mit).</param>
-    internal void SwapClubPlaces(int v, int r, IEnumerable<ManagerSetup>? pending = null)
+    private void SwapClubPlaces(int v, int r, IEnumerable<ManagerSetup>? pending = null)
     {
         if (v == r)
             return;

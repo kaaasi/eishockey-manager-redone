@@ -16,7 +16,7 @@ public sealed partial class CompetitionModule
     public DebCup? DebCup => _game.Seasons.Competitions.OfType<DebCup>().FirstOrDefault();
 
     /// <summary>Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden, ohne auszulosen.</summary>
-    internal void RegisterCompetitions()
+    private void RegisterCompetitions()
     {
         if (_game.Seasons.Competitions.Count > 0)
             return;
@@ -37,7 +37,7 @@ public sealed partial class CompetitionModule
     /// Ohne angemeldeten Europapokal zieht die Auslosung trotzdem (in ein verworfenes Objekt), damit der Strom gleich weiterläuft; ihre Plätze behält
     /// nur der Export (<see cref="CompetitionModule.KeepUnplayedDraw"/>).
     /// </summary>
-    internal void DrawEuropeanCup()
+    private void DrawEuropeanCup()
     {
         if (EuropeanCup is { } cup)
             cup.StartSeason(_game);
@@ -55,7 +55,7 @@ public sealed partial class CompetitionModule
     /// 0x43A9F), Aufruf Datei 0x43A8C; zum Saisonwechsel Datei 0x56609 nach dem Europapokal. Ohne angemeldeten DEB-Pokal wie
     /// <see cref="DrawEuropeanCup"/>.
     /// </summary>
-    internal void DrawDebCup()
+    private void DrawDebCup()
     {
         if (DebCup is { } cup)
             cup.StartSeason(_game);

@@ -199,7 +199,7 @@ public sealed partial class FinanceModule
     /// 0x7A1 = 1), F ist damit dieselbe Zahl.
     /// </summary>
     /// <param name="nextMatchDay">DGROUP 0x7A9: Nummer des anstehenden Bundesliga-Spieltags (1 am ersten).</param>
-    internal void YouthMatchDay(Manager manager, int nextMatchDay)
+    private void YouthMatchDay(Manager manager, int nextMatchDay)
     {
         var random = _game.OriginalRandom;
         int R(int lo, int hi) => TransferRules.Random16(random, lo, hi);

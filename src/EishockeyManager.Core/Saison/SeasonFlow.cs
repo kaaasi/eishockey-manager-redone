@@ -46,7 +46,7 @@ public sealed partial class SeasonModule
 
     /// <summary>Schreibzugriff des Kerns auf <see cref="RelegationGroups"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
     [field: StateName(nameof(RelegationGroups))]
-    internal List<RelegationGroup> WritableRelegationGroups { get; } = [];
+    private List<RelegationGroup> WritableRelegationGroups { get; } = [];
 
     /// <summary>Alle Spiele der Play-Offs dieser Saison.</summary>
     internal List<KnockoutMatch> PlayoffResults { get; } = [];
@@ -56,7 +56,7 @@ public sealed partial class SeasonModule
 
     /// <summary>Schreibzugriff des Kerns auf <see cref="History"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
     [field: StateName(nameof(History))]
-    internal List<SeasonRecord> WritableHistory { get; } = [];
+    private List<SeasonRecord> WritableHistory { get; } = [];
 
     /// <summary>Ergebnis der gerade beendeten Saison (ab Ende der Vereinssaison bis zum Start der nächsten).</summary>
     public SeasonRecord? CurrentRecord { get; private set; }

@@ -137,7 +137,7 @@ public sealed partial class FinanceModule
     /// Wie <see cref="JoinScoutedTalent(Manager, int)"/> mit dem dritten Argument von 0x06D7F: Gehalt = Wert(Gehalt) ·
     /// <paramref name="salaryPercent"/> / 100 (Talentsuche 80, Jugend am Saisonende 60; Datei 0x06F27–0x06F5A).
     /// </summary>
-    internal Player? JoinScoutedTalent(Manager manager, int s, int salaryPercent)
+    private Player? JoinScoutedTalent(Manager manager, int s, int salaryPercent)
     {
         if (OwnedPlayers(manager) >= TalentScout.MaxOwned)
             return null;

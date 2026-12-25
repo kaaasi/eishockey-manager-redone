@@ -122,7 +122,7 @@ public sealed partial class GameState
     /// Spielstart (Datei 0x298EA/0x29C1C: 0x0AE2B(Verein des Managers, 1, 2) je Manager in Managerfolge). Beim Import eines
     /// Original-Spielstands ersetzt danach Vereinsfeld 0x34 Bits 6–7 die Markierungen (A834, <c>OriginalImport.ManagerAreas.cs</c>).
     /// </summary>
-    internal void MarkStartWatches()
+    private void MarkStartWatches()
     {
         foreach (var manager in Managers)
             if (manager.ClubIndex >= 0 && manager.ClubIndex < Clubs.Count)

@@ -50,7 +50,7 @@ public sealed partial class NationalModule
     /// Platzes (0x49D36, Datei 0x42F11) in der Spielklasse seines Vereins <paramref name="club"/> (Pool +0x1D, noch nicht das Land) ·
     /// Wurf / 100 in Drittel-DM; alle 29 Gehälter wie AUTO08. Niemand zahlt es.
     /// </summary>
-    internal Player NewNationalSlot(Player source, int club)
+    private Player NewNationalSlot(Player source, int club)
     {
         var slot = source.CopyForNationalSlot();
         _game.Squads.AssignPlayerId(slot);

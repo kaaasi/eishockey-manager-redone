@@ -120,7 +120,7 @@ public sealed partial class NationalModule
     }
 
     /// <summary>Zugende des Bundestrainers (Weiterschalten, Datei 0x555BF ff.).</summary>
-    internal void EndNationalCoachTurn() => NationalCoach?.EndTurn();
+    private void EndNationalCoachTurn() => NationalCoach?.EndTurn();
 
     /// <summary>
     /// Aufbau des Hauptmenüs im Zug des Bundestrainers (aus <see cref="GameState.OnMainMenu"/>). [ORIGINAL] Jeder Aufbau stellt mit der

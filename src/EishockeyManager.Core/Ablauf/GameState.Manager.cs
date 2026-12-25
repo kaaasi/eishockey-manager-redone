@@ -120,7 +120,7 @@ public sealed partial class GameState
     /// Nach einem Ligaspieltag: alle Tage seit der letzten Abrechnung bis heute abrechnen und die Heimspiele
     /// der Managervereine auswerten. Wird von <see cref="PlayNextMatchDay"/> aufgerufen.
     /// </summary>
-    internal void SettleFinances(IEnumerable<MatchResult> results)
+    private void SettleFinances(IEnumerable<MatchResult> results)
     {
         AdvanceFinanceTo(Day);
         foreach (var result in results)
@@ -162,7 +162,7 @@ public sealed partial class GameState
     /// Tageslauf 0x07169. [ORIGINAL] Datei 0x55298–0x552D3 (tagesabschluss/hauptweg.py): je Manager 0x07169 (Datei 0x552A6), dann am
     /// Zähler ≡ 0 sein Stadionbau 0x3D316 (Datei 0x552C3), hinter Talentsuche und kleiner Wanderung.
     /// </summary>
-    internal bool AdvanceMainPathFinance(int day) => AdvanceFinance(day, clubDay: true, deferLastStadiumWeek: true);
+    private bool AdvanceMainPathFinance(int day) => AdvanceFinance(day, clubDay: true, deferLastStadiumWeek: true);
 
     private bool AdvanceFinance(int day, bool clubDay, bool deferLastStadiumWeek)
     {
@@ -215,7 +215,7 @@ public sealed partial class GameState
     }
 
     /// <summary>Saisonwechsel für die neue Saison: Finanzbuch umstellen, Tageszähler zurücksetzen.</summary>
-    internal void StartFinanceSeason()
+    private void StartFinanceSeason()
     {
         foreach (var manager in Managers)
         {
@@ -234,7 +234,7 @@ public sealed partial class GameState
     /// Manager in die Bestenliste ein (<see cref="HighscoreRules.AddSeasonChangeEntries"/>); die Bewertung, die das dabei
     /// speichert, nehmen die Angebote dieses Managers.
     /// </summary>
-    internal void StartSponsorSeason()
+    private void StartSponsorSeason()
     {
         using var scope = Draws.Scope(DrawScopes.HighscoreSponsors);
         var entries = new List<HighscoreEntry>();
@@ -259,7 +259,7 @@ public sealed partial class GameState
     public IReadOnlyList<HighscoreEntry> SeasonChangeHighscoreEntries =>
         s_seasonChangeHighscore.TryGetValue(this, out var entries) ? entries : [];
 
-    internal void WeeklyFinances()
+    private void WeeklyFinances()
     {
         foreach (var manager in Managers)
             WeeklyManagerFinances(manager);
