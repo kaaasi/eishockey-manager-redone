@@ -125,8 +125,9 @@ public sealed class BugReportCapture
     }
 
     /// <summary>Umstände in der Reihenfolge des Berichts; jeder Wert wird erst beim Abruf gelesen und kann bei beschädigtem Stand werfen.</summary>
+    /// <param name="rolledBack">Die gezählte Transaktion ist schon zurückgenommen und endet nur noch.</param>
     internal static List<(string Name, Func<string> Value)> Circumstances(InputState? input, ScreenHost? host, GameState? game, string screen,
-        BugReportWindowInfo window)
+        BugReportWindowInfo window, bool rolledBack = false)
     {
         var lines = new List<(string, Func<string>)>();
         var settings = GameSettings.Current;
@@ -142,7 +143,7 @@ public sealed class BugReportCapture
             Line("Modus", () => game.Setup.Mode?.ToString() ?? "unbekannt");
             Line("Manager am Zug", () => string.Create(CultureInfo.InvariantCulture,
                 $"{game.CurrentManager + 1} von {game.Managers.Count} ({game.Clubs[game.ActiveManager.ClubIndex].Name})"));
-            Line("Tageswechsel läuft", () => YesNo(host!.Session!.InTransaction) + " (ja: Live-Spiel)");
+            Line("Tageswechsel läuft", () => YesNo(!rolledBack && host!.Session!.InTransaction) + " (ja: Live-Spiel)");
         }
         else
             Line("Spiel", () => "keines geladen");
@@ -157,7 +158,7 @@ public sealed class BugReportCapture
 
     /// <summary>Gefangene Ausnahmen und Meldungen aus der Zeit vor dem Bericht.</summary>
     /// <param name="reported">Ausnahmen, die der Bericht schon an anderer Stelle nennt.</param>
-    internal static List<string> EarlierProblems(ScreenHost? host, BugReportWindowInfo window, IReadOnlyCollection<Exception>? reported = null)
+    internal static List<string> EarlierProblems(ScreenHost? host, BugReportWindowInfo window, IReadOnlySet<Exception>? reported = null)
     {
         var problems = new List<string>();
         if (window.StartProblem.Length > 0)

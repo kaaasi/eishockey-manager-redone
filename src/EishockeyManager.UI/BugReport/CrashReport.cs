@@ -21,6 +21,9 @@ public sealed class CrashReport
     /// <summary>Zeitgrenze je Teil; alle Teile zusammen dürfen dreimal so lange dauern, der ganze Bericht fünfmal.</summary>
     public static readonly TimeSpan DefaultPartLimit = TimeSpan.FromSeconds(10);
 
+    /// <summary>Platz für Bild, Eingaben und drei Spielstände mit Reserve.</summary>
+    private const long ExpectedSize = 16 * 1024 * 1024;
+
     private const string Description = "Dieser Bericht entstand automatisch nach einem Absturz. Die Beschreibung wird im Chat ergänzt.";
 
     private readonly BugReportControl _control;
@@ -59,9 +62,9 @@ public sealed class CrashReport
         try
         {
             _control.Halt(_partLimit / 5);
-            Start(() => Write(error), e => _problem = Reason(e)).Join(_partLimit * 5);
+            Start(() => Write(error), e => _problem = BriefReason(e)).Join(_partLimit * 5);
             _notify("Das Spiel ist abgestürzt.\n\n" + (_directory is { } directory
-                ? "Ein Bericht liegt im Ordner\n" + directory
+                ? "Ein Bericht liegt im Ordner\n" + directory + (_problem is { } gap ? "\nEr ist unvollständig: " + gap : "")
                 : "Ein Bericht ließ sich nicht anlegen: " + (_problem ?? "Zeit abgelaufen")));
         }
         catch (Exception)
@@ -98,12 +101,12 @@ public sealed class CrashReport
         var clock = Stopwatch.StartNew();
         var problems = new List<string>();
         var time = _control.Now;
-        var exception = error as Exception;
         var trace = Try("Ausnahme", () => BugReportText.AnonymizeHere(Text(error))) ?? error.GetType().FullName ?? "unbekannt";
         var head = "# Absturz\n\n" + Description + "\n\n";
         var cause = "## Ausnahme\n\n" + BugReportText.Fenced(trace) + "\n";
         var stamp = string.Create(CultureInfo.InvariantCulture, $"- Zeit: {time:yyyy-MM-dd HH:mm:ss}\n");
-        var directory = _control.Writer.Write(time, [Markdown(head + cause + "## Umstände\n\n" + stamp + "- Der Bericht ist unvollständig: Das Programm endete vorher.\n")]);
+        var directory = _control.Writer.Write(time, [Markdown(head + cause + "## Umstände\n\n" + stamp
+            + "- Der Bericht ist unvollständig: Das Programm endete vorher, oder der Datenträger ist voll.\n")], ExpectedSize);
         _directory = directory;
 
         var scene = Try("Oberfläche", () => _control.Scene?.Invoke()) ?? default;
@@ -118,21 +121,28 @@ public sealed class CrashReport
         }) is not null;
         var game = Try("Spiel", () => host?.View.GameOrNull);
 
-        var facts = Try("Umstände", () => Facts(scene.Input, host, game, screen, window)) ?? "";
+        // Die Laufzeit meldet den Absturz vor den finally-Blöcken: Die Session zählt eine gescheiterte Aktion dann noch, hat ihren Rückfallpunkt
+        // aber schon geladen.
+        var crash = WithInner(error as Exception);
+        var rolledBack = host?.Session?.LastRollbackCause is { } rollback && crash.Contains(rollback);
+        var inTransaction = !rolledBack && host?.Session?.InTransaction == true;
+
+        var facts = Try("Umstände", () => Facts(scene.Input, host, game, screen, window, rolledBack)) ?? "";
         var files = new StringBuilder();
         var image = Part("bild.png", "letztes gezeigtes Bild", "noch kein Bild gezeigt", () => _control.LastShown is { } shown ? Png(shown) : null);
         Part("eingaben.txt", "letzte Eingaben, älteste zuerst", "",
             () => Encoding.UTF8.GetBytes(recorder.Format(screen, game, scene.Input?.MouseX ?? -1, scene.Input?.MouseY ?? -1, "Absturz")));
         var today = sameGame ? recorder.Today : null;
         var yesterday = sameGame ? recorder.Yesterday : null;
-        var save = Part("spielstand.ems", "Stand beim Absturz" + (host?.Session?.InTransaction == true
+        var save = Part("spielstand.ems", "Stand beim Absturz" + (inTransaction
                 ? ", mitten im Tageswechsel" : "; eine gescheiterte Aktion ist zurückgenommen"), "kein Spiel geladen",
             () => game is null ? null : SaveGame.Save(game), Loadable);
-        if (!save && game is not null && today is not null)
-            files.Append("  Stattdessen `tagesanfang.ems` verwenden.\n");
+        var afterSave = files.Length;
         var hasToday = Part("tagesanfang.ems", "Anfang des laufenden Tages" + Date(today), "nicht vorhanden", () => today?.Save);
+        if (!save && hasToday)
+            files.Insert(afterSave, "  Stattdessen `tagesanfang.ems` verwenden.\n");
         Part("vortag.ems", "Anfang des vorigen Tages" + Date(yesterday), "nicht vorhanden", () => yesterday?.Save);
-        var earlier = Try("Frühere Ausnahmen", () => Earlier(host, window, exception)) ?? "";
+        var earlier = Try("Frühere Ausnahmen", () => Earlier(host, window, crash)) ?? "";
 
         var text = new StringBuilder(head);
         if (image)
@@ -151,7 +161,7 @@ public sealed class CrashReport
             if (hasToday && !recorder.CoversToday)
                 text.Append("   Achtung: Seit dem Tagesanfang gab es mehr Eingaben, als gemerkt werden; der Anfang fehlt.\n");
         }
-        BugReportWriter.Replace(directory, Markdown(text.ToString()));
+        _control.Writer.Replace(directory, Markdown(text.ToString()));
 
         // Ein Teil des Berichts als Datei; true, wenn sie geschrieben ist.
         bool Part(string name, string what, string missing, Func<byte[]?> create, Action<byte[]>? check = null)
@@ -162,7 +172,7 @@ public sealed class CrashReport
                 if (_make(name, create) is not { } data)
                     return "";
                 check?.Invoke(data);
-                BugReportWriter.Add(directory, new BugReportFile(name, data));
+                _control.Writer.Add(directory, new BugReportFile(name, data));
                 return name;
             });
             files.Append(done == name ? $"- `{name}`: {what}\n" : $"- kein `{name}`: {(problems.Count > count ? "nicht gelungen, siehe oben" : missing)}\n");
@@ -188,10 +198,11 @@ public sealed class CrashReport
         }
     }
 
-    private static string Facts(InputState? input, ScreenHost? host, GameState? game, string screen, BugReportWindowInfo window)
+    private static string Facts(InputState? input, ScreenHost? host, GameState? game, string screen, BugReportWindowInfo window,
+        bool rolledBack)
     {
         var text = new StringBuilder();
-        foreach (var (name, value) in BugReportCapture.Circumstances(input, host, game, screen, window))
+        foreach (var (name, value) in BugReportCapture.Circumstances(input, host, game, screen, window, rolledBack))
         {
             string line;
             try
@@ -207,16 +218,22 @@ public sealed class CrashReport
         return text.ToString();
     }
 
-    private string Earlier(ScreenHost? host, BugReportWindowInfo window, Exception? crash)
+    private string Earlier(ScreenHost? host, BugReportWindowInfo window, IReadOnlySet<Exception> crash)
     {
-        var known = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
-        Collect(crash);
-        var problems = BugReportCapture.EarlierProblems(host, window, known);
+        var problems = BugReportCapture.EarlierProblems(host, window, crash);
         if (_control.Recorder.SaveError is { } dayError)
             problems.Insert(0, "Tagesanfang nicht sicherbar: " + dayError);
         return problems.Count == 0
             ? "- Frühere Ausnahmen: keine\n"
             : "- Frühere Ausnahmen:\n\n" + BugReportText.Fenced(BugReportText.AnonymizeHere(string.Join("\n\n", problems)));
+    }
+
+    /// <summary>Die Ausnahme des Absturzes mit allen inneren.</summary>
+    private static HashSet<Exception> WithInner(Exception? error)
+    {
+        var known = new HashSet<Exception>(ReferenceEqualityComparer.Instance);
+        Collect(error);
+        return known;
 
         void Collect(Exception? e)
         {
@@ -268,6 +285,19 @@ public sealed class CrashReport
         try
         {
             return BugReportText.AnonymizeHere(Text(e));
+        }
+        catch (Exception)
+        {
+            return e.GetType().Name;
+        }
+    }
+
+    /// <summary>Ursache in einer Zeile für das Meldungsfenster.</summary>
+    private static string BriefReason(Exception e)
+    {
+        try
+        {
+            return BugReportText.WriteProblem(e);
         }
         catch (Exception)
         {

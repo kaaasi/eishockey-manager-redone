@@ -13,53 +13,69 @@ public sealed class BugReportWriter(params string[] parents)
 {
     public const string FolderName = "Fehlerberichte";
 
+    /// <summary>Legt eine neue Datei an und belegt dafür die genannte Zahl an Bytes; für Tests austauschbar.</summary>
+    public Func<string, long, Stream> Create { get; init; } = CreateFile;
+
+    /// <summary>
+    /// Neue Datei ohne Puffer: Mit Puffer versuchte das Schließen auf einem vollen Datenträger erneut zu schreiben und scheiterte noch einmal.
+    /// Lässt sich <paramref name="reserve"/> nicht belegen, wirft das System und die Datei entsteht nicht.
+    /// </summary>
+    public static Stream CreateFile(string path, long reserve) => new FileStream(path,
+        new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, BufferSize = 0, PreallocationSize = reserve });
+
     /// <summary>Schreibt alle Dateien und liefert den Ordner.</summary>
+    /// <param name="reserve">
+    /// Bytes, die danach noch frei sein sollen, weil weitere Dateien folgen (<see cref="Add"/>): Orte mit weniger Platz kommen nur dran, wenn
+    /// kein anderer genug hat.
+    /// </param>
     /// <exception cref="IOException">Keiner der Orte ist beschreibbar.</exception>
-    public string Write(DateTime time, IReadOnlyList<BugReportFile> files)
+    public string Write(DateTime time, IReadOnlyList<BugReportFile> files, long reserve = 0)
     {
         Exception? last = null;
-        foreach (var parent in parents)
+        foreach (var space in reserve > 0 ? new[] { reserve, 0 } : [0])
         {
-            try
+            foreach (var parent in parents)
             {
-                return WriteBelow(Path.Combine(parent, FolderName), time, files);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                last = e;
+                try
+                {
+                    return WriteBelow(Path.Combine(parent, FolderName), time, files, space);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    last = e;
+                }
             }
         }
         throw new IOException(last?.Message ?? "Kein Ablageort.", last);
     }
 
     /// <summary>Legt eine weitere Datei in einen Bericht; bei einem Fehler bleibt kein Rest von ihr.</summary>
-    public static void Add(string directory, BugReportFile file) => WriteNew(Path.Combine(directory, file.Name), file.Data);
+    public void Add(string directory, BugReportFile file) => WriteNew(Path.Combine(directory, file.Name), file.Data);
 
     /// <summary>Ersetzt eine Datei des Berichts; bei einem Fehler bleibt die alte erhalten.</summary>
-    public static void Replace(string directory, BugReportFile file)
+    public void Replace(string directory, BugReportFile file)
     {
         var path = Path.Combine(directory, file.Name);
         WriteNew(path + ".neu", file.Data);
         File.Move(path + ".neu", path, overwrite: true);
     }
 
-    private static void WriteNew(string path, byte[] data)
+    private void WriteNew(string path, byte[] data)
     {
-        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        var stream = Create(path, 0);
         try
         {
-            stream.Write(data);
-            stream.Flush();
+            using (stream)
+                stream.Write(data);
         }
         catch
         {
-            stream.Dispose();
             File.Delete(path);
             throw;
         }
     }
 
-    private static string WriteBelow(string root, DateTime time, IReadOnlyList<BugReportFile> files)
+    private string WriteBelow(string root, DateTime time, IReadOnlyList<BugReportFile> files, long reserve)
     {
         var name = time.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture);
         var rootIsNew = !Directory.Exists(root);
@@ -77,8 +93,14 @@ public sealed class BugReportWriter(params string[] parents)
             }
             foreach (var file in files)
             {
-                using var stream = new FileStream(Path.Combine(claimed, file.Name), FileMode.CreateNew, FileAccess.Write);
+                using var stream = Create(Path.Combine(claimed, file.Name), 0);
                 stream.Write(file.Data);
+            }
+            if (reserve > 0)
+            {
+                var placeholder = Path.Combine(claimed, "platz");
+                Create(placeholder, reserve).Dispose();
+                File.Delete(placeholder);
             }
             return claimed;
         }

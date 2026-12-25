@@ -168,6 +168,33 @@ public sealed class AbsturzberichtTests : IDisposable
                 Assert.DoesNotContain(hidden, report);
     }
 
+    /// <summary>Endet der Prozess mitten im Bericht, steht die Ausnahme trotzdem schon in der Datei.</summary>
+    [Fact]
+    public void VorlaeufigerBericht_NenntDieAusnahme()
+    {
+        var early = "";
+        NewLoop(make: (_, create) =>
+        {
+            if (early.Length == 0)
+                early = Read("bericht.md");
+            return create();
+        }).Crash.Handle(Thrown(() => throw new InvalidOperationException("eins")));
+        Assert.Contains("System.InvalidOperationException: eins", early);
+        Assert.Contains(nameof(VorlaeufigerBericht_NenntDieAusnahme), early);
+        Assert.Contains("- Der Bericht ist unvollständig", early);
+        Assert.DoesNotContain("unvollständig", Read("bericht.md"));
+    }
+
+    [Fact]
+    public void Bild_HatDiePaletteDesLetztenBilds()
+    {
+        var loop = NewLoop();
+        loop.Surface.Palette = Palette.Grayscale().WithColor(3, 200, 100, 40);
+        loop.Frame();
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.Equal(loop.Surface.Palette.Rgb.ToArray(), FehlerberichtTests.ReadPng(Path.Combine(Report, "bild.png")).Colors);
+    }
+
     private sealed class BrokenException : Exception
     {
         public override string Message => throw new InvalidOperationException("auch das noch");
@@ -242,6 +269,107 @@ public sealed class AbsturzberichtTests : IDisposable
         Assert.Equal(["bericht.md", "bild.png", "eingaben.txt"], Names());
     }
 
+    /// <summary>Der Bericht beginnt erst, wenn die Bildschleife mit ihrem Bild fertig ist: Sie ändert sonst den Stand, der gerade gesichert wird.</summary>
+    [Fact]
+    public void AndererThread_BerichtWartetAufDasEndeDesBilds()
+    {
+        var loop = NewLoop();
+        using var inFrame = new ManualResetEventSlim();
+        var finished = false;
+        var game = new Thread(() =>
+        {
+            loop.Update();
+            inFrame.Set();
+            Thread.Sleep(500);
+            Volatile.Write(ref finished, true);
+            loop.Update();
+        }) { IsBackground = true };
+        bool? seen = null;
+        loop.Control.Scene = () =>
+        {
+            seen = Volatile.Read(ref finished);
+            return (new InputState(), null, "");
+        };
+        game.Start();
+        Assert.True(inFrame.Wait(10_000));
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.True(seen);
+    }
+
+    /// <summary>Datei auf einem vollen Datenträger: Der Inhalt passt nicht mehr, und das Schließen scheitert beim erneuten Leeren des Puffers.</summary>
+    private sealed class FullDisk(string path) : FileStream(path, FileMode.CreateNew, FileAccess.Write)
+    {
+        public static IOException Error() => new("No space left on device : '/data/max/bild.png'", 28);
+
+        public override void Write(ReadOnlySpan<byte> buffer) => throw Error();
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+                throw Error();
+        }
+    }
+
+    private Loop NewLoop(Func<string, long, Stream?> create)
+    {
+        Stream Create(string path, long reserve) => create(path, reserve) ?? BugReportWriter.CreateFile(path, 0);
+        return new Loop(new BugReportWriter(Program, Profile) { Create = Create }, null);
+    }
+
+    [Fact]
+    public void DatentraegerVoll_KeinRestDerDatei()
+    {
+        NewLoop((path, _) => path.EndsWith("eingaben.txt", StringComparison.Ordinal) ? new FullDisk(path) : null)
+            .Crash.Handle(new InvalidOperationException());
+        Assert.Equal(["bericht.md"], Names());
+        Assert.Contains("- kein `eingaben.txt`: nicht gelungen", Read("bericht.md"));
+        Assert.Contains("eingaben.txt: System.IO.IOException: No space left on device", Read("bericht.md"));
+    }
+
+    /// <summary>Passt nur noch der vorläufige Bericht, nennt die Meldung den Grund, und der Bericht behauptet kein vorzeitiges Ende.</summary>
+    [Fact]
+    public void DatentraegerVoll_VorlaeufigerBerichtUndMeldungMitGrund()
+    {
+        var loop = NewLoop((path, _) => path.EndsWith("bericht.md", StringComparison.Ordinal) ? null : new FullDisk(path));
+        loop.Crash.Handle(new InvalidOperationException("eins"));
+        Assert.Equal(["bericht.md"], Names());
+        Assert.Contains("eins", Read("bericht.md"));
+        Assert.Contains("- Der Bericht ist unvollständig: Das Programm endete vorher, oder der Datenträger ist voll.", Read("bericht.md"));
+        Assert.EndsWith(Report + "\nEr ist unvollständig: Datenträger voll (.../Fehlerberichte)", Assert.Single(loop.Messages));
+    }
+
+    /// <summary>Hat der Programmordner zu wenig Platz für die Spielstände, der Ausweichordner aber genug, entsteht der Bericht dort.</summary>
+    [Fact]
+    public void WenigPlatz_BerichtImAusweichordner()
+    {
+        NewLoop((path, reserve) => reserve > 0 && path.StartsWith(Program, StringComparison.Ordinal) ? throw FullDisk.Error() : null)
+            .Crash.Handle(new InvalidOperationException("eins"));
+        Assert.False(Directory.Exists(Report));
+        var directory = Path.Combine(Profile, "Fehlerberichte", Folder);
+        Assert.Contains("eins", File.ReadAllText(Path.Combine(directory, "bericht.md")));
+        Assert.Equal(["bericht.md", "eingaben.txt"], Directory.GetFiles(directory).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void UeberallWenigPlatz_BerichtImProgrammordner()
+    {
+        NewLoop((_, reserve) => reserve > 0 ? throw FullDisk.Error() : null).Crash.Handle(new InvalidOperationException("eins"));
+        Assert.Equal(["bericht.md", "eingaben.txt"], Names());
+        Assert.False(Directory.Exists(Path.Combine(Profile, "Fehlerberichte")));
+    }
+
+    /// <summary>Der wirkliche Platzhalter: angelegt, wenn Platz ist, sonst abgelehnt; in beiden Fällen bleibt nichts liegen.</summary>
+    [Fact]
+    public void Platzhalter_BleibtNichtLiegen()
+    {
+        var writer = new BugReportWriter(Program);
+        var files = new[] { new BugReportFile("bericht.md", [1]) };
+        Assert.Equal(["bericht.md"], Directory.GetFiles(writer.Write(Time, files, 100_000)).Select(f => Path.GetFileName(f)));
+        Assert.Equal(["bericht.md"], Directory.GetFiles(writer.Write(Time, files, 1L << 50)).Select(f => Path.GetFileName(f)));
+        Assert.Equal([Report, Report + "_2"], Directory.GetDirectories(Path.Combine(Program, "Fehlerberichte")).Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void Ablage_AusweichordnerUndGleicheSekunde()
     {
@@ -260,7 +388,19 @@ public sealed class AbsturzberichtTests : IDisposable
         File.WriteAllText(Profile, "Datei statt Ordner");
         var loop = NewLoop();
         loop.Crash.Handle(new InvalidOperationException());
-        Assert.Contains("ließ sich nicht anlegen", Assert.Single(loop.Messages));
+        var message = Assert.Single(loop.Messages);
+        Assert.StartsWith("Das Spiel ist abgestürzt.\n\nEin Bericht ließ sich nicht anlegen: ", message);
+        Assert.Equal(3, message.Split('\n').Length); // nur die Ursache, keine Aufrufliste
+        Assert.DoesNotContain(nameof(IOException), message);
+        Assert.DoesNotContain(_root, message);
+    }
+
+    [Fact]
+    public void KeinOrtBeschreibbar_MeldungNenntVollenDatentraeger()
+    {
+        var loop = NewLoop((_, _) => throw FullDisk.Error());
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.EndsWith("nicht anlegen: Datenträger voll (.../Fehlerberichte)", Assert.Single(loop.Messages));
     }
 
     [Fact]
@@ -401,6 +541,126 @@ public sealed class AbsturzberichtTests : IDisposable
         Assert.DoesNotContain(_root, report);
     }
 
+    /// <summary>
+    /// Die Laufzeit meldet den Absturz, bevor sie die <c>finally</c>-Blöcke ausführt (hier wie dort im Ausnahmefilter): Die Session zählt die
+    /// gescheiterte Aktion noch, ihr Stand ist aber schon zurückgenommen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AbsturzInAktion_StandIstZurueckgenommen(bool nested)
+    {
+        var host = Started(out _);
+        var loop = NewLoop(host);
+        loop.Frame();
+        var before = SaveGame.Save(host.View.Game);
+        var crashed = false;
+        try
+        {
+            host.Actions.Do(g =>
+            {
+                g.ActiveManager.Money += 5;
+                if (nested)
+                    host.Actions.Do(_ => throw new InvalidOperationException("innen"));
+                throw new InvalidOperationException("außen");
+            });
+        }
+        catch (InvalidOperationException e) when (Handled(e))
+        {
+            crashed = true;
+        }
+        Assert.True(crashed);
+        Assert.Equal(before, File.ReadAllBytes(Path.Combine(Report, "spielstand.ems")));
+        var report = Read("bericht.md");
+        Assert.DoesNotContain("mitten im Tageswechsel", report);
+        Assert.Contains("eine gescheiterte Aktion ist zurückgenommen", report);
+        Assert.Contains("- Tageswechsel läuft: nein", report);
+        Assert.Contains("- Frühere Ausnahmen: keine", report);
+
+        bool Handled(Exception e)
+        {
+            Assert.True(host.Session!.InTransaction);
+            loop.Crash.Handle(e);
+            return true;
+        }
+    }
+
+    /// <summary>Ein früherer Rücksprung sagt nichts über den Absturz mitten im Tageswechsel.</summary>
+    [GameDataFact]
+    public void FruehererRuecksprung_StandBleibtMittenImTageswechsel()
+    {
+        var host = Started(out _);
+        var loop = NewLoop(host);
+        loop.Frame();
+        Assert.Throws<IOException>(() => host.Actions.Do(_ => throw new IOException("alt")));
+        ToLive(loop, host);
+        loop.Crash.Handle(new InvalidOperationException("Ton"));
+        Assert.Contains("mitten im Tageswechsel", Read("bericht.md"));
+        Assert.Contains("- Tageswechsel läuft: ja", Read("bericht.md"));
+        host.Session!.CurrentLive!.Abort();
+    }
+
+    /// <summary>Tagesanfang und Vortag eines beendeten Spiels gehören nicht in den Bericht des neuen.</summary>
+    [GameDataFact]
+    public void AltesSpiel_KommtNichtInDenBericht()
+    {
+        var d = FlowTests.CreateDriver();
+        var loop = NewLoop(d.Host);
+        d.StartNewGame("Altspiel");
+        loop.Frame();
+        Assert.NotNull(loop.Control.Recorder.Today);
+        d.StopAtDebCupDraw = true;
+        d.StartNewGame("Neuspiel");
+        loop.Frame();
+        Assert.IsNotType<MainMenuScreen>(d.Host.Current);
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.Equal(["bericht.md", "bild.png", "eingaben.txt", "spielstand.ems"], Names());
+        Assert.Contains("- kein `tagesanfang.ems`: nicht vorhanden", Read("bericht.md"));
+        Assert.DoesNotContain(".ems)", Read("eingaben.txt"));
+    }
+
+    /// <summary>Ein beschädigter Stand macht einzelne Umstände unlesbar; die übrigen stehen im Bericht.</summary>
+    [GameDataFact]
+    public void UmstandNichtLesbar_UebrigeBleiben()
+    {
+        var host = Started(out _);
+        var loop = NewLoop(host);
+        loop.Frame();
+        host.View.Game.ActiveManager.ClubIndex = 999;
+        loop.Crash.Handle(new InvalidOperationException());
+        var report = Read("bericht.md");
+        Assert.Contains("- Manager am Zug: nicht lesbar (", report);
+        Assert.Contains("- Bildschirm: MainMenuScreen\n", report);
+        Assert.Contains("- Einstellungen: ", report);
+    }
+
+    [GameDataTheory]
+    [InlineData(InputRecorder.Capacity, false)]
+    [InlineData(InputRecorder.Capacity + 1, true)]
+    public void MehrEingabenAlsGemerkt_BerichtWarnt(int inputs, bool warns)
+    {
+        var host = Started(out _);
+        var loop = NewLoop(host);
+        loop.Frame();
+        for (var i = 0; i < inputs; i++)
+            loop.Frame(f => f.Wheel = 1);
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.Equal(warns, Read("bericht.md").Contains("Achtung: Seit dem Tagesanfang gab es mehr Eingaben"));
+    }
+
+    /// <summary>Fehlen beide Spielstände, verweist der Bericht nicht vom einen auf den anderen.</summary>
+    [GameDataFact]
+    public void BeideSpielstaendeFehlen_KeinVerweisAufTagesanfang()
+    {
+        var host = Started(out _);
+        var loop = NewLoop(host, (name, create) => name.EndsWith(".ems", StringComparison.Ordinal) ? throw FullDisk.Error() : create());
+        loop.Frame();
+        loop.Crash.Handle(new InvalidOperationException());
+        Assert.Contains("- kein `tagesanfang.ems`: nicht gelungen", Read("bericht.md"));
+        Assert.DoesNotContain("Stattdessen", Read("bericht.md"));
+        Assert.DoesNotContain("## Nachstellen", Read("bericht.md"));
+    }
+
     /// <summary>Absturz außerhalb des Bildschirms, während das Live-Spiel wartet: Der Stand entsteht mitten im Tageswechsel und lädt.</summary>
     [GameDataFact]
     public void ImLiveSpiel_AlleTeile()
@@ -465,7 +725,7 @@ public sealed class AbsturzberichtTests : IDisposable
         loop.Crash.Handle(new InvalidOperationException());
         Assert.Equal(AllParts.Where(n => n != "spielstand.ems"), Names());
         Assert.Contains("lässt sich nicht wieder laden", Read("bericht.md"));
-        Assert.Contains("Stattdessen `tagesanfang.ems` verwenden", Read("bericht.md"));
+        Assert.Contains("- kein `spielstand.ems`: nicht gelungen, siehe oben\n  Stattdessen `tagesanfang.ems` verwenden.\n", Read("bericht.md"));
     }
 
     [GameDataFact]
