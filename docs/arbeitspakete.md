@@ -414,6 +414,28 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   Delta-Prüfung der Leitstelle. Kein Eingriff in `src/EishockeyManager.Core/**`. Nicht abfangbar:
   Stapelüberlauf, `Environment.FailFast` und Abstürze in Systembibliotheken. Meldung unter Windows nicht ausprobiert.
 
+### Spur `anzeige-animation` – Name im Fehlerbericht, Porträt-Rand, rollende Regler, Pokalauslosung (Meldungen und Go des Nutzers 25.12.2026)
+
+- **Teile (Reihenfolge der Bearbeitung):**
+  - Teil 4, zuerst: #1458, Ordnername des Fehlerberichts mit dem Namen des Bildschirms, `[REMAKE]`.
+  - Teil 1: #1454, Rand um das gewählte Porträt rundum gelb (N1 = A); vorher am em.exe prüfen, was das Original zeichnet.
+  - Teil 2: #1455, Regler der Spielvorbereitung rollen wie im Original von Wert zu Wert (Verstellen Datei 0x2890A, Erstzeichnung
+    0x28571); alle vier Regler und die Moduswahl prüfen, ebenso andere Stellen, die dieselbe Routine nutzen.
+  - Teil 3: #1456, Animation beim Aufdecken der DEB-Pokal-Auslosung (0x34521 ff., Endspiel 0x349E3 ff.).
+- **Regeln:** Ablauf, Bildfolge und Tempo aus em.exe und den Originalgrafiken belegen (`[ORIGINAL]` mit Fundstelle); hängt das Tempo
+  im Original an der Rechenzeit, `[APPROX]` mit Grund und Vergleich mit dem Video. Klicks während einer Bewegung wie im Original.
+  Zufallszüge, Spielstand und Endbild bleiben gleich. Nicht Belegbares nicht erfinden, sondern in die Übergabe mit der Frage, welche
+  DOSBox-Aufnahme fehlt. Höchstens fünf Fortsetzungen (R34-D4).
+- **Dateien:** `src/EishockeyManager.UI/Screens/SetupScreen.cs` und zugehörige Hilfsklassen, `Screens/Competitions/DebCupDrawLive*.cs`,
+  neue Dateien in `src/EishockeyManager.UI/`; Tests; Bildschirmfoto-Abläufe in `src/EishockeyManager.Tools/Scenarios/`; betroffene Doku.
+  Für Teil 4 zusätzlich `src/EishockeyManager.UI/BugReport/**`, zugehörige Tests und die Anleitung (`README.md`). **Nicht**
+  `src/EishockeyManager.Core/**`.
+- **Abnahme:** je Teil roter Test zuerst und eigener Commit; Zwischenbilder in den Bildschirmfoto-Abläufen, Vergleich mit
+  `speedrun_t1_00057`, `eisbaeren_f01_00204`, `folge01_00217`, `eisbaeren_f28_00706`; Umbau-Nachweis: Spielkern und Verlauf unverändert,
+  geänderte Bilder einzeln erklärt; die Berichte unter `fehlerberichte/` im Referenz-Repo nachgestellt.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (25.12.2026):** in Arbeit.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.
