@@ -14,6 +14,9 @@ public sealed class BugReportControl
     private readonly Func<DateTime> _clock;
     private BugReportCapture? _capture;
     private bool _muteMouse, _muteText;
+    private readonly ManualResetEventSlim _standing = new();
+    private volatile int _loopThread;
+    private volatile bool _halted;
 
     /// <param name="writer">Ablage; siehe <see cref="ForDesktop"/>.</param>
     /// <param name="clock">Uhr für den Ordnernamen (Tests); Standard: Ortszeit.</param>
@@ -26,6 +29,21 @@ public sealed class BugReportControl
     /// <summary>Ablage im Programmordner, sonst im Benutzerprofil neben den Spielständen.</summary>
     public static BugReportControl ForDesktop() =>
         new(new BugReportWriter(AppContext.BaseDirectory, Path.GetDirectoryName(Screens.SaveLoad.SaveContext.UserDirectory)!));
+
+    internal BugReportWriter Writer => _writer;
+    internal DateTime Now => _clock();
+
+    /// <summary>
+    /// Wovon ein Bericht nach einem Absturz ausgeht (<see cref="CrashReport"/>): Eingaben, Oberfläche (null, solange der Spielordner fehlt)
+    /// und Startmeldung des Desktop-Programms. Darf nur Felder lesen.
+    /// </summary>
+    public Func<(InputState Input, ScreenHost? Host, string StartProblem)>? Scene { get; set; }
+
+    /// <summary>Kopie des letzten vollständig gezeichneten Bilds oder null; der Puffer selbst kann bei einem Absturz halb gezeichnet sein.</summary>
+    internal Surface? LastShown { get; private set; }
+
+    /// <summary>Angaben des Fensters vom letzten Bild.</summary>
+    internal BugReportWindowInfo LastWindow { get; private set; }
 
     public InputRecorder Recorder { get; } = new();
 
@@ -40,6 +58,13 @@ public sealed class BugReportControl
     /// <param name="host">Oberfläche oder null, solange der Spielordner fehlt.</param>
     public bool Update(InputState input, BugReportKeys keys, Surface shown, ScreenHost? host, BugReportWindowInfo info)
     {
+        _loopThread = Environment.CurrentManagedThreadId;
+        if (_halted)
+        {
+            _standing.Set();
+            Thread.Sleep(Timeout.Infinite); // ein anderer Thread ist abgestürzt und beendet gleich das Programm
+        }
+        LastWindow = info;
         if (host is not null)
             Recorder.Attach(host);
         if (Window is { } window)
@@ -69,6 +94,25 @@ public sealed class BugReportControl
     /// Nach dem Bildschirm aufrufen: hält den Tagesanfang fest, falls das Hauptmenü schon vor dem ersten <see cref="Update"/> stand.
     /// </summary>
     public void AfterScreen(ScreenHost host) => Recorder.ObserveDay(host, host.Current);
+
+    /// <summary>Nach jedem fertig gezeichneten Bild aufrufen: merkt es für einen Bericht nach einem Absturz.</summary>
+    public void AfterDraw(Surface shown)
+    {
+        LastShown ??= new Surface();
+        shown.Pixels.CopyTo(LastShown.Pixels, 0);
+        LastShown.Palette = shown.Palette;
+    }
+
+    /// <summary>
+    /// Hält die Bildschleife vor ihrem nächsten Bild an, damit sich der Spielstand während des Berichts nicht ändert. Vom abgestürzten Thread
+    /// aufrufen; ist er nicht die Bildschleife, wartet er höchstens <paramref name="limit"/>, bis sie steht.
+    /// </summary>
+    internal void Halt(TimeSpan limit)
+    {
+        _halted = true;
+        if (_loopThread != 0 && _loopThread != Environment.CurrentManagedThreadId)
+            _standing.Wait(limit);
+    }
 
     /// <summary>Was beim Schließen noch gedrückt ist, wirkt erst nach dem Loslassen wieder (gehaltene Maustaste, Tastenwiederholung).</summary>
     private void Mute(InputState input, BugReportKeys keys)

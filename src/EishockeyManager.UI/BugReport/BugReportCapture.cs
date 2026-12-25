@@ -82,11 +82,8 @@ public sealed class BugReportCapture
 
     private string Report(string description)
     {
-        var fence = "```";
-        while (description.Contains(fence, StringComparison.Ordinal))
-            fence += "`";
         var text = new StringBuilder();
-        text.Append("# Fehlerbericht\n\n").Append(fence).Append("text\n").Append(description.Trim()).Append('\n').Append(fence).Append("\n\n");
+        text.Append("# Fehlerbericht\n\n").Append(BugReportText.Fenced(description.Trim())).Append('\n');
         text.Append("![Bild beim Öffnen des Berichts](bild.png)\n\n## Umstände\n\n");
         text.Append(CultureInfo.InvariantCulture, $"- Zeit: {_time:yyyy-MM-dd HH:mm:ss}\n").Append(_facts);
         text.Append("\n## Dateien\n\n- `bild.png`: Bild beim Druck auf F12\n- `eingaben.txt`: letzte Eingaben, älteste zuerst\n");
@@ -115,34 +112,9 @@ public sealed class BugReportCapture
     private static string Facts(InputState input, ScreenHost? host, GameState? game, BugReportWindowInfo window, List<string> problems)
     {
         var text = new StringBuilder();
-        var (version, commit) = Build();
-        var settings = GameSettings.Current;
-        Line("Version", version);
-        Line("Commit", commit);
-        Line("Betriebssystem", $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture}), {RuntimeInformation.FrameworkDescription}");
-        Line("Fenster", string.Create(CultureInfo.InvariantCulture, $"{window.Width} x {window.Height}, Vollbild {YesNo(settings.Fullscreen)}"));
-        Line("Bildschirm", ScreenName(host));
-        if (game is not null)
-        {
-            Line("Saison", game.Season.ToString(CultureInfo.InvariantCulture));
-            Line("Datum", string.Create(CultureInfo.InvariantCulture, $"{game.DateText.Trim()} (Tag {game.Day})"));
-            Line("Modus", game.Setup.Mode?.ToString() ?? "unbekannt");
-            var club = game.Clubs[game.ActiveManager.ClubIndex];
-            Line("Manager am Zug", string.Create(CultureInfo.InvariantCulture, $"{game.CurrentManager + 1} von {game.Managers.Count} ({club.Name})"));
-            Line("Tageswechsel läuft", YesNo(host!.Session!.InTransaction) + " (ja: Live-Spiel)");
-        }
-        else
-            Line("Spiel", "keines geladen");
-        Line("Maus", string.Create(CultureInfo.InvariantCulture, $"{input.MouseX} | {input.MouseY}"));
-        Line("Einstellungen", string.Create(CultureInfo.InvariantCulture,
-            $"Effektlautstärke {settings.EffectsVolume} von {GameSettings.MaxVolume}, automatisch speichern {YesNo(settings.AutoSave)}"));
-
-        if (window.StartProblem.Length > 0)
-            problems.Add("Start: " + window.StartProblem);
-        if (host is not null && Screens.SaveLoad.SaveContext.For(host).LastAutoSaveError is { } autoSave)
-            problems.Add("Automatisches Speichern: " + autoSave);
-        if (host?.Session?.LastRollbackCause is { } cause)
-            problems.Add(cause.ToString());
+        foreach (var (name, value) in Circumstances(input, host, game, ScreenName(host), window))
+            Line(name, value());
+        problems.AddRange(EarlierProblems(host, window));
         if (problems.Count == 0)
             Line("Letzte Ausnahme", "keine");
         else
@@ -150,6 +122,52 @@ public sealed class BugReportCapture
         return text.ToString();
 
         void Line(string name, string value) => text.Append("- ").Append(name).Append(": ").Append(value).Append('\n');
+    }
+
+    /// <summary>Umstände in der Reihenfolge des Berichts; jeder Wert wird erst beim Abruf gelesen und kann bei beschädigtem Stand werfen.</summary>
+    /// <param name="rolledBack">Die gezählte Transaktion ist schon zurückgenommen und endet nur noch.</param>
+    internal static List<(string Name, Func<string> Value)> Circumstances(InputState? input, ScreenHost? host, GameState? game, string screen,
+        BugReportWindowInfo window, bool rolledBack = false)
+    {
+        var lines = new List<(string, Func<string>)>();
+        var settings = GameSettings.Current;
+        Line("Version", () => Build().Version);
+        Line("Commit", () => Build().Commit);
+        Line("Betriebssystem", () => $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture}), {RuntimeInformation.FrameworkDescription}");
+        Line("Fenster", () => string.Create(CultureInfo.InvariantCulture, $"{window.Width} x {window.Height}, Vollbild {YesNo(settings.Fullscreen)}"));
+        Line("Bildschirm", () => screen);
+        if (game is not null)
+        {
+            Line("Saison", () => game.Season.ToString(CultureInfo.InvariantCulture));
+            Line("Datum", () => string.Create(CultureInfo.InvariantCulture, $"{game.DateText.Trim()} (Tag {game.Day})"));
+            Line("Modus", () => game.Setup.Mode?.ToString() ?? "unbekannt");
+            Line("Manager am Zug", () => string.Create(CultureInfo.InvariantCulture,
+                $"{game.CurrentManager + 1} von {game.Managers.Count} ({game.Clubs[game.ActiveManager.ClubIndex].Name})"));
+            Line("Tageswechsel läuft", () => YesNo(!rolledBack && host!.Session!.InTransaction) + " (ja: Live-Spiel)");
+        }
+        else
+            Line("Spiel", () => "keines geladen");
+        if (input is not null)
+            Line("Maus", () => string.Create(CultureInfo.InvariantCulture, $"{input.MouseX} | {input.MouseY}"));
+        Line("Einstellungen", () => string.Create(CultureInfo.InvariantCulture,
+            $"Effektlautstärke {settings.EffectsVolume} von {GameSettings.MaxVolume}, automatisch speichern {YesNo(settings.AutoSave)}"));
+        return lines;
+
+        void Line(string name, Func<string> value) => lines.Add((name, value));
+    }
+
+    /// <summary>Gefangene Ausnahmen und Meldungen aus der Zeit vor dem Bericht.</summary>
+    /// <param name="reported">Ausnahmen, die der Bericht schon an anderer Stelle nennt.</param>
+    internal static List<string> EarlierProblems(ScreenHost? host, BugReportWindowInfo window, IReadOnlySet<Exception>? reported = null)
+    {
+        var problems = new List<string>();
+        if (window.StartProblem.Length > 0)
+            problems.Add("Start: " + window.StartProblem);
+        if (host is not null && Screens.SaveLoad.SaveContext.For(host).LastAutoSaveError is { } autoSave)
+            problems.Add("Automatisches Speichern: " + autoSave);
+        if (host?.Session?.LastRollbackCause is { } cause && reported?.Contains(cause) != true)
+            problems.Add(cause.ToString());
+        return problems;
     }
 
     private static string YesNo(bool value) => value ? "ja" : "nein";

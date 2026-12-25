@@ -55,6 +55,15 @@ public static partial class BugReportText
         return lines;
     }
 
+    /// <summary>Textblock für Markdown; Zäune im Text beenden ihn nicht.</summary>
+    public static string Fenced(string text)
+    {
+        var fence = "```";
+        while (text.Contains(fence, StringComparison.Ordinal))
+            fence += "`";
+        return $"{fence}text\n{text}\n{fence}\n";
+    }
+
     /// <summary>
     /// Entfernt aus einer Fehlermeldung oder Aufrufliste Verzeichnisse (der Dateiname bleibt) sowie Benutzer- und Rechnernamen.
     /// Im Zweifel fällt mehr weg als nötig.
@@ -96,7 +105,7 @@ public static partial class BugReportText
     /// <summary>ERROR_DISK_FULL als HRESULT bzw. ENOSPC, wie .NET sie in <see cref="Exception.HResult"/> ablegt.</summary>
     private const int DiskFullWindows = unchecked((int)0x80070070), DiskFullUnix = 28;
 
-    /// <summary>Verzeichnisteil eines absoluten Pfads (schon gekürzt, Laufwerk, Netzwerk, Unix) bis zum letzten Trenner, auch mit Leerzeichen und Apostroph.</summary>
-    [GeneratedRegex(@"(?:\.\.\.[\\/]|(?<!\w)[A-Za-z]:[\\/]|\\\\|(?<![\w./\\])/(?=[^\s/]+/))(?:(?:[^'""\r\n:*?<>|]|(?<=\w)'(?=\w)|'(?=[^'""\r\n:*?<>|]*[\\/]))*[\\/])?", RegexOptions.CultureInvariant)]
+    /// <summary>Verzeichnisteil eines absoluten Pfads (schon gekürzt, Laufwerk, Netzwerk, <c>file:</c>, Unix, nach Anführungszeichen auch mit Leerzeichen im ersten Ordner) bis zum letzten Trenner, auch mit Leerzeichen und Apostroph.</summary>
+    [GeneratedRegex(@"(?:\.\.\.[\\/]|(?<!\w)[A-Za-z]:[\\/]|\\\\|[Ff][Ii][Ll][Ee]:/{2,}(?!/|[A-Za-z]:)|(?<![\w./\\])/(?=[^\s/]+/)|(?<=['""])/(?=[^'""\r\n/]+/))(?:(?:[^'""\r\n:*?<>|]|(?<=\w)'(?=\w)|'(?=[^'""\r\n:*?<>|]*[\\/]))*[\\/])?", RegexOptions.CultureInvariant)]
     private static partial Regex AbsoluteDirectory();
 }

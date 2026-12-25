@@ -180,9 +180,9 @@ public sealed class InputRecorder
     }
 
     /// <summary>
-    /// Inhalt von <c>eingaben.txt</c>, älteste Eingabe zuerst; die letzte Zeile nennt Bild und Mausstelle beim Öffnen des Berichts.
+    /// Inhalt von <c>eingaben.txt</c>, älteste Eingabe zuerst; die letzte Zeile nennt Bild und Mausstelle beim Öffnen des Berichts bzw. beim Absturz.
     /// </summary>
-    public string Format(string screen, GameState? game, int mouseX, int mouseY)
+    public string Format(string screen, GameState? game, int mouseX, int mouseY, string end = "Bericht geöffnet")
     {
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"# Letzte Eingaben (höchstens {Capacity}), älteste zuerst. Spalten mit Tabulator getrennt:\n");
@@ -202,7 +202,7 @@ public sealed class InputRecorder
             text.Append('\n');
         }
         text.Append(CultureInfo.InvariantCulture,
-            $"{_frame}\t{Date(game is null ? null : (game.Season, game.Day))}\t{screen}\t{mouseX}\t{mouseY}\t= Bericht geöffnet\n");
+            $"{_frame}\t{Date(game is null ? null : (game.Season, game.Day))}\t{screen}\t{mouseX}\t{mouseY}\t= {end}\n");
         return text.ToString();
 
         static string Date((int Season, int Day)? date) =>

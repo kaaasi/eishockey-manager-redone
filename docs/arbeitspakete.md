@@ -395,6 +395,20 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   Prüfung des Deltas. Kein Eingriff in `src/EishockeyManager.Core/**`. Ein Tag beginnt im Bericht mit seinem ersten Hauptmenü, weil auch das
   Laden dort endet; gesichert wird unmittelbar vor dessen Aufbau.
 
+### Spur `absturzbericht` – Bericht nach einem Absturz `[REMAKE]` (#1450, parallel zu P5; Ausnahme und Go Nutzer 25.12.2026)
+
+- **Auslöser:** jede nicht gefangene Ausnahme im Desktop-Programm: Start, `Update`, `Draw`, Ton, andere Threads. Ein Bericht je Absturz, auch wenn mehrere Ausnahmen folgen. Normales Beenden und gefangene Ausnahmen lösen nichts aus.
+- **Inhalt:** wie bei F12, soweit noch verfügbar: `bericht.md` mit der Überschrift „Absturz“, Ausnahme samt innerer Ausnahmen und Aufrufliste, Bildschirm, Saison, Tag; `bild.png` (letztes gezeigtes Bild), `spielstand.ems`, `tagesanfang.ems`, `vortag.ems`, `eingaben.txt`. Statt des Nutzertextes steht dort, dass der Bericht automatisch entstand und die Beschreibung im Chat ergänzt wird.
+- **Robust:** Jeder Teil wird einzeln versucht. Scheitert einer (z. B. Spielstand mitten in einer Transaktion), steht das im Bericht, die übrigen entstehen trotzdem. `spielstand.ems` nur, wenn er sich wieder laden lässt; sonst Hinweis auf `tagesanfang.ems`. Ein Fehler im Bericht selbst verdeckt nie die ursprüngliche Ausnahme und lässt das Programm nicht hängen.
+- **Danach:** Das Programm endet wie bisher mit Fehler (Rückgabe ≠ 0). Eine kurze Meldung des Betriebssystems nennt den Ordner, falls das ohne neue Abhängigkeit geht; sonst Ausgabe auf der Konsole und Grund in die Übergabe.
+- **Ablage, Personenbezug:** wie #1441 (`Fehlerberichte/<Zeit>/`, Ausweichordner, keine Namen, keine vollständigen Pfade, auch nicht in Ausnahme und Aufrufliste). Vorhandene Automatik zum Speichern bleibt unverändert, vorhandene Spielstände werden nie überschrieben.
+- **Dateien:** `src/EishockeyManager.UI/BugReport/**`, `Program.cs` und `DesktopGame.cs` minimal, Tests in neuer Datei, Anleitung bzw. README, eigener Abschnitt in `docs/arbeitspakete.md`. **Nicht** in `src/EishockeyManager.Core/**`.
+- **Abnahme:** Tests je Auslöser und je Teil, der scheitert; Desktop-Programm unter Xvfb mit eingebauter Ausnahme (nur in der Probe) in `Update` und `Draw`: Bericht vollständig, Rückgabe ≠ 0, kein Hänger; F12-Bericht unverändert.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (25.12.2026):** umgesetzt; Erstreview nein (AB-01, P2), AB-01 bis AB-05 im Fixlauf behoben, PR #1452 wartet auf die
+  Delta-Prüfung der Leitstelle. Kein Eingriff in `src/EishockeyManager.Core/**`. Nicht abfangbar:
+  Stapelüberlauf, `Environment.FailFast` und Abstürze in Systembibliotheken. Meldung unter Windows nicht ausprobiert.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.

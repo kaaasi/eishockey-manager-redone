@@ -346,6 +346,11 @@ public sealed class FehlerberichtTests : IDisposable
     [InlineData(@"Could not find 'D:\Spiele\Max's Ordner\em.exe'.", "Could not find '.../em.exe'.")]
     [InlineData(@"Could not find 'D:\Hans' Spiele\Max's\em.exe'.", "Could not find '.../em.exe'.")]
     [InlineData(@"'C:\a\eins.ems' nach 'D:\b\zwei.ems'", "'.../eins.ems' nach '.../zwei.ems'")]
+    [InlineData(@"file:///data/spiele/max/em.exe fehlt", ".../em.exe fehlt")]
+    [InlineData(@"file://nas/spiele/em.exe fehlt", ".../em.exe fehlt")]
+    [InlineData(@"file:///C:/Users/Max Muster/em.exe fehlt", "file:///.../em.exe fehlt")]
+    [InlineData(@"Could not find '/Max Muster/a.b'.", "Could not find '.../a.b'.")]
+    [InlineData(@"'/a' oder '/b' und 'x/y'", "'/a' oder '/b' und 'x/y'")]
     [InlineData(@"Rechner NAS01, Nutzer max: 3/4, und/oder", "Rechner ..., Nutzer ...: 3/4, und/oder")]
     public void Anonymisieren_PfadeUndNamen(string text, string expected) =>
         Assert.Equal(expected, BugReportText.Anonymize(text, "max", "NAS01"));
@@ -827,7 +832,7 @@ public sealed class FehlerberichtTests : IDisposable
     }
 
     /// <summary>Liest ein PNG, wie <see cref="IndexedPngWriter"/> es schreibt (8 Bit, Palette, Filter 0).</summary>
-    private static (int Width, int Height, byte[] Colors, byte[] Pixels) ReadPng(string path)
+    internal static (int Width, int Height, byte[] Colors, byte[] Pixels) ReadPng(string path)
     {
         var data = File.ReadAllBytes(path);
         int width = 0, height = 0;
