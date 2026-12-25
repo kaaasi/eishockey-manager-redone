@@ -430,10 +430,7 @@ public sealed class SetupScreen : Screen
             if (m.Head >= 0)
                 Widgets.Head(s, Assets, m.Head, 5, y);
             if (i == _selected && _mode != Mode.Normal)
-            {
-                s.HLine(5, y - 1, 40, Colors.Yellow);
-                s.HLine(5, y + 40, 40, Colors.Yellow);
-            }
+                DrawHeadRim(s, 5, y);
             if (_mode != Mode.NameEntry || i != _selected)
                 s.TextCentered(Assets.Mini, 90, y + 4, m.Name, Colors.White);
             if (m.ClubIndex is { } c)
@@ -442,6 +439,24 @@ public sealed class SetupScreen : Screen
                 Widgets.Logo(s, Assets, db[c].LogoGraphic, 138, y + 1);
             }
         }
+    }
+
+    /// <summary>
+    /// Rand um das gewählte Porträt, auf dem schwarzen Rahmen des Felds (40 × 40 ab <paramref name="x"/> | <paramref name="y"/>).
+    /// [ORIGINAL] Datei 0x28111, Aufruf 0x28AEE–0x28B0B: zwei waagerechte Linien x 7–42 bei y 40 und 79 + 51 · Zeile, Farbe 24 (Video
+    /// <c>speedrun_t1_00057</c>). [ABWEICHUNG] Rundum: Das Original zeichnet links und rechts nichts; auf Wunsch schließen Seiten und Ecken
+    /// den Rand.
+    /// </summary>
+    private static void DrawHeadRim(Surface s, int x, int y)
+    {
+        const int Last = 39, Inset = 2, Length = 36;
+        s.HLine(x + Inset, y, Length, Colors.Yellow);
+        s.HLine(x + Inset, y + Last, Length, Colors.Yellow);
+        s.VLine(x, y + Inset, Length, Colors.Yellow);
+        s.VLine(x + Last, y + Inset, Length, Colors.Yellow);
+        foreach (var cornerX in new[] { x + 1, x + Last - 1 })
+            foreach (var cornerY in new[] { y + 1, y + Last - 1 })
+                s.HLine(cornerX, cornerY, 1, Colors.Yellow);
     }
 
     private void DrawSettings(Surface s)
