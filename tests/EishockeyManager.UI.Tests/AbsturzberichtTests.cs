@@ -489,7 +489,7 @@ public sealed class AbsturzberichtTests : IDisposable
             if (!draw)
                 actions.Do(g =>
                 {
-                    g.ActiveManager.Money += 5;
+                    g.ActiveManager.SetMoney(g.ActiveManager.Money + 5);
                     throw new InvalidOperationException("mitten in der Aktion");
                 });
         }
@@ -559,7 +559,7 @@ public sealed class AbsturzberichtTests : IDisposable
         {
             host.Actions.Do(g =>
             {
-                g.ActiveManager.Money += 5;
+                g.ActiveManager.SetMoney(g.ActiveManager.Money + 5);
                 if (nested)
                     host.Actions.Do(_ => throw new InvalidOperationException("innen"));
                 throw new InvalidOperationException("außen");
@@ -626,7 +626,7 @@ public sealed class AbsturzberichtTests : IDisposable
         var host = Started(out _);
         var loop = NewLoop(host);
         loop.Frame();
-        host.View.Game.ActiveManager.ClubIndex = 999;
+        host.View.Game.ActiveManager.SetClubIndex(999);
         loop.Crash.Handle(new InvalidOperationException());
         var report = Read("bericht.md");
         Assert.Contains("- Manager am Zug: nicht lesbar (", report);
