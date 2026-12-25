@@ -40,13 +40,13 @@ public static class LiveIntervention
         new NationalLineupScreen(host, back, () => NationalTactics(host, back)) { InMatch = true };
 
     private static Screen NationalTactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => host.View.Game.National.NationalCoach!.Tactics, () => NationalLineup(host, back)) { InMatch = true };
+        TacticsScreen.ForNational(host, back, () => NationalLineup(host, back), inMatch: true);
 
     private static Screen Lineup(ScreenHost host, Screen back) =>
         new LineupScreen(host, back, () => Tactics(host, back)) { InMatch = true };
 
     private static Screen Tactics(ScreenHost host, Screen back) =>
-        new TacticsScreen(host, back, () => TeamUi.OwnClub(host.View).Tactics, () => Lineup(host, back)) { InMatch = true };
+        new TacticsScreen(host, back, () => Lineup(host, back)) { InMatch = true };
 
     /// <summary>Aktueller Bildschirm ohne den Rahmen eines Eingriffs (<see cref="LiveInterventionFrame"/>; für Tests).</summary>
     public static Screen? Current(ScreenHost host) => host.Current is LiveInterventionFrame frame ? frame.Inner : host.Current;
@@ -73,16 +73,16 @@ public static class LiveIntervention
     }
 
     /// <summary>
-    /// Wie <see cref="Act{T}(LiveRun, Func{T})"/> für eine Aktion der Oberfläche auf dem Spielstand (<see cref="GameActions.Do{T}"/>;
-    /// am Halt ohne eigenen Rückfallpunkt).
+    /// Wie <see cref="Act{T}(LiveRun, Func{T})"/> für eine Aktion des Katalogs (<see cref="GameActions.Matches"/>; am Halt ohne eigenen
+    /// Rückfallpunkt).
     /// </summary>
-    public static T Act<T>(LiveRun run, GameActions actions, Func<GameState, T> step)
+    public static T Act<T>(LiveRun run, GameActions actions, Func<MatchActions, T> step)
     {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentNullException.ThrowIfNull(step);
         try
         {
-            return actions.Do(step);
+            return step(actions.Matches);
         }
         catch
         {
@@ -90,6 +90,13 @@ public static class LiveIntervention
             throw;
         }
     }
+
+    /// <inheritdoc cref="Act{T}(LiveRun, GameActions, Func{MatchActions, T})"/>
+    public static void Act(LiveRun run, GameActions actions, Action<MatchActions> step) => Act(run, actions, matches =>
+    {
+        step(matches);
+        return true;
+    });
 
     /// <summary>
     /// [ORIGINAL] Kopfzeile Datei 0x40290 (nur mit Kennwert ≠ 0, Aufrufe Aufstellung Datei 0x40530 und Taktik Datei 0x480D2):

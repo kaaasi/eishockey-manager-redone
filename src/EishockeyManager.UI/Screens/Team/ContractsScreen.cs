@@ -210,7 +210,7 @@ public sealed class ContractsScreen : Screen
             var player = Resolve(Host.View.Game, next.Player);
             if (!TransferModule.IsRenewalPending(player))
                 continue;
-            actions.Do(game => game.Seasons.SwitchToRenewalManager(next.Manager)); // Ablauf der Verhandlungen, nicht Öffnen
+            actions.Seasons.SwitchToRenewalManager(next.Manager); // Ablauf der Verhandlungen, nicht Öffnen
             if (_picture is null || _departed || _pictureManager != next.Manager)
                 TakePicture(next.Manager);
             var row = _picture!.Select(r => r.Player.Id).ToList().IndexOf(player.Id);
@@ -243,9 +243,7 @@ public sealed class ContractsScreen : Screen
                 if (_renewal is { } r)
                 {
                     _departed = true; // „Abbruch“: der Spieler geht immer
-                    var messages = actions.Do(game =>
-                        game.Transfers.CancelRenewal(game.Managers[r.Manager], Resolve(game, r.Player))?.Messages ?? []);
-                    Show(messages, actions);
+                    Show(actions.Transfers.CancelRenewal(r.Manager, r.Player)?.Messages ?? [], actions);
                 }
                 _renewal = null;
                 break;
@@ -265,8 +263,7 @@ public sealed class ContractsScreen : Screen
         if (_renewal is { } r)
         {
             _renewal = null;
-            if (actions.Do(game => game.Transfers.NegotiateRenewal(game.Managers[r.Manager], Resolve(game, p), years, salary, insured,
-                    demandFilled)) is not var (result, outcome))
+            if (actions.Transfers.NegotiateRenewal(r.Manager, p, years, salary, insured, demandFilled) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;
             var lines = new List<string[]>();
@@ -276,8 +273,7 @@ public sealed class ContractsScreen : Screen
             Show(lines, actions);
             return;
         }
-        var answer = actions.Do(game =>
-            Contracts.Negotiate(game, game.ActiveManager, Resolve(game, p), years, salary, insured, demandFilled));
+        var answer = actions.Squads.NegotiateContract(p, years, salary, insured, demandFilled);
         if (answer != NegotiationResult.Accepted)
             _message.Show(Contracts.Message(answer, p));
     }

@@ -571,34 +571,26 @@ public sealed class FinanceScreen : Screen
     {
         var amount = _amount ?? 0;
         var right = _side == true;
-        var kind = _selection.Kind;
         var index = _selection.Index;
-        actions.Do(game => Execute(game, kind, index, right, amount));
-    }
-
-    /// <summary>Die Buchung selbst; läuft als eine Aktion der Session.</summary>
-    private static void Execute(GameState game, SelectionKind kind, int index, bool right, long amount)
-    {
-        var me = game.ActiveManager;
-        switch (kind)
+        switch (_selection.Kind)
         {
             case SelectionKind.Bank when right:
-                game.Finances.DepositToBank(me, amount);
+                actions.Finances.DepositToBank(amount);
                 break;
             case SelectionKind.Bank:
-                game.Finances.WithdrawFromBank(me, amount);
+                actions.Finances.WithdrawFromBank(amount);
                 break;
             case SelectionKind.Manager when right:
-                game.Finances.PayToManager(game.CurrentManager, index, amount);
+                actions.Finances.PayToManager(index, amount);
                 break;
             case SelectionKind.Manager:
-                game.Finances.BorrowFromManager(game.CurrentManager, index, amount);
+                actions.Finances.BorrowFromManager(index, amount);
                 break;
             case SelectionKind.Stock when right:
-                game.Finances.SellStock(me, index, (int)amount);
+                actions.Finances.SellStock(index, (int)amount);
                 break;
             case SelectionKind.Stock:
-                game.Finances.BuyStock(me, index, (int)amount);
+                actions.Finances.BuyStock(index, (int)amount);
                 break;
         }
     }

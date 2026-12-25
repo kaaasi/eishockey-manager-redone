@@ -107,10 +107,9 @@ public sealed class ClubInfoWindow
     /// Liefert true, solange das Fenster offen ist (Eingaben verbraucht). Mit <paramref name="actions"/> schaltet ein Klick auf den
     /// dritten Knopf die Markierung zum Zusehen um (wie <see cref="TeamInfoWindow.Update"/>).
     /// </summary>
-    public bool Update(InputState input, GameActions actions) => Update(input, actions.View.GameOrNull, actions.Do);
-
-    private bool Update(InputState input, GameState? game, Action<Action<GameState>>? run)
+    public bool Update(InputState input, GameActions actions)
     {
+        var game = actions.View.GameOrNull;
         if (_club is not { } club)
             return false;
         if (Schedule.Visible)
@@ -124,7 +123,7 @@ public sealed class ClubInfoWindow
         else if (game is not null && HasSchedule(game, club) && input.Clicked(ScheduleButton))
             Schedule.Show(game, club);
         else
-            TeamInfoWindow.WatchClick(input, game, run, club);
+            TeamInfoWindow.WatchClick(input, actions, club);
         return true;
     }
 

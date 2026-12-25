@@ -37,12 +37,19 @@ public sealed class SignaturBerichtTests(ITestOutputHelper output)
         Assert.True(old.Count == 0, string.Join(", ", old));
     }
 
+    /// <summary>Aktionskatalog je Modul: die Typen der Eigenschaften von <see cref="GameActions"/>, deren Name auf „Actions“ endet.</summary>
+    private static readonly Type[] Catalogs = typeof(GameActions).GetProperties()
+        .Select(p => p.PropertyType)
+        .Where(t => t.Name.EndsWith("Actions", StringComparison.Ordinal))
+        .ToArray();
+
     /// <summary>
     /// Aufrufe, die den Spielstand über die Session ändern oder ersetzen. <c>Draw</c>, <c>Enter</c> und Konstruktoren eines Bildschirms
     /// dürfen sie nicht direkt enthalten (AGENTS.md §4: Öffnen und Zeichnen ändern nichts).
     /// </summary>
     private static bool IsSessionAction(MethodBase callee) =>
         (callee.DeclaringType == typeof(GameActions) && callee.Name is "Do" or "Continue" or "StartLive")
+        || Catalogs.Contains(callee.DeclaringType)
         || (callee.DeclaringType == typeof(GameSession) && callee.Name is "Do" or "Continue" or "ContinueLive" or "StartLive" or "Replace" or "End")
         || (callee.DeclaringType == typeof(ScreenHost) && callee.Name is "get_Actions" or "get_Session" or "set_Session" or "Start" or "EndGame");
 
@@ -96,7 +103,7 @@ public sealed class SignaturBerichtTests(ITestOutputHelper output)
     [Fact]
     public void KeinFeldMitAktionenOderSession()
     {
-        Type[] forbidden = [typeof(GameActions), typeof(GameSession)];
+        Type[] forbidden = [typeof(GameActions), typeof(GameSession), .. Catalogs];
         var fields = typeof(Screen).Assembly.GetTypes()
             .Where(t => t != typeof(ScreenHost))
             .SelectMany(t => t.GetFields(Declared | BindingFlags.Static))

@@ -130,8 +130,7 @@ public sealed class DebCupDrawLiveScreen : Screen
                     Host.Show(_next);
                 else if (input.Clicked(YesButton) || input.Pressed(Key.Enter))
                 {
-                    var count = _slots.Count;
-                    _order = actions.Do(game => game.Cups.OnDebCupDrawLive(count));
+                    _order = actions.Cups.DrawDebCupLive(_slots.Count);
                     Current = Phase.Reveal;
                 }
                 return;

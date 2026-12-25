@@ -32,6 +32,8 @@ internal sealed class AssemblyImage
     private static readonly Regex GeneratedType = new(@"^(<>c__DisplayClass|<>c__|<>f__AnonymousType|<>o__|<.*>d__|<.*>O__)\d+(?:_\d+)?", RegexOptions.Compiled);
     private static readonly Regex GeneratedMethod = new(@"^(<.*>(?:b__|g__[^|]*\|))[\d_]+$", RegexOptions.Compiled);
     private static readonly Regex GeneratedField = new(@"^(?:(<>9__)[\d_]+|<\d+>(__.*))$", RegexOptions.Compiled);
+    // Dateilokale Typen zu [GeneratedRegex]: Die Kennung ist der Abdruck des Dateipfads und in jeder Arbeitskopie anders.
+    private static readonly Regex RegexGeneratorFile = new(@"^(<RegexGenerator_g>F)[0-9A-F]{64}(?=__)", RegexOptions.Compiled);
 
     private readonly PEReader _pe;
     private readonly MetadataReader _md;
@@ -64,7 +66,7 @@ internal sealed class AssemblyImage
             throw new InvalidOperationException($"{path}: {missing.Count} Mitglieder nicht erfasst: {string.Join(", ", missing.Take(10))}");
     }
 
-    private string Name(StringHandle h) => _md.GetString(h);
+    private string Name(StringHandle h) => RegexGeneratorFile.Replace(_md.GetString(h), "$1<Kennung>");
 
     private bool IsGeneratedType(TypeDefinitionHandle h) => GeneratedType.IsMatch(Name(_md.GetTypeDefinition(h).Name));
 
@@ -530,7 +532,7 @@ internal sealed class AssemblyImage
                 image._visited.Add(h);
         }
 
-        private string N(StringHandle h) => Md.GetString(h);
+        private string N(StringHandle h) => image.Name(h);
 
         // Namen
 

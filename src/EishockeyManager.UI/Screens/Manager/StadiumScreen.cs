@@ -215,7 +215,7 @@ public sealed class StadiumScreen : Screen
             dialog.Update(input);
             if (dialog.Result is { } answer)
             {
-                actions.Do(game => game.Finances.AnswerConstruction(game.ActiveManager, quote, answer == 1));
+                actions.Finances.AnswerConstruction(quote, answer == 1);
                 _quote = null;
                 _dialog = null;
                 _selected = null;
@@ -240,16 +240,11 @@ public sealed class StadiumScreen : Screen
             return;
 
         if (ticket != 0)
-            actions.Do(game =>
-            {
-                var stadium = game.Finance(game.ActiveManager).Stadium;
-                stadium.TicketPrice = Math.Clamp(stadium.TicketPrice - ticket, Stadium.MinTicketPrice, Stadium.MaxTicketPrice);
-            });
+            actions.Finances.SetTicketPrice(Math.Clamp(Stadium.TicketPrice - ticket, Stadium.MinTicketPrice, Stadium.MaxTicketPrice));
         else if (level != 0) Step(-level);
         else if (_selected is { } sel && input.Clicked(LevelBox))
         {
-            var target = _target;
-            _quote = actions.Do(game => game.Finances.QuoteConstruction(game.ActiveManager, sel.Project, sel.Feature, target));
+            _quote = actions.Finances.QuoteConstruction(sel.Project, sel.Feature, _target);
             if (_quote is { } q)
                 _dialog = new OriginalDialog(OriginalDialogKind.Question, Me.Name, "Möchten Sie Ihr Stadion ausbauen ?",
                     ConstructionDiscountLine(q.Discount), ConstructionWeeksLine(q.Weeks), "Ja.", "Nein.");

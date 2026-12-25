@@ -8,8 +8,8 @@ namespace EishockeyManager.UI.Tests.Architektur;
 /// <summary>
 /// Sperre der Schreibrechte nach <c>docs/analyse/p8-session.md</c> F2 D: Die Setter der Zustandstypen des Kerns sind <c>internal</c>;
 /// die Oberfläche (eigene Assembly ohne Werkzeugzugang) ändert den Spielstand über Methoden des Kerns in Aktionen der Session.
-/// Öffentlich bleiben nur die Spielvorbereitung (<see cref="GameSetup"/>), die Setter der Liste <see cref="Allowed"/>, die Aktionen der
-/// Oberfläche direkt setzen (<c>actions.Do</c>), und die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>. Öffentliche
+/// Öffentlich bleiben nur die Spielvorbereitung (<see cref="GameSetup"/>), die Setter der Liste <see cref="Allowed"/>, die der
+/// Aktionskatalog im Kern setzt, und die Pflichtmitglieder der Liste <see cref="AllowedRequired"/>. Öffentliche
 /// Felder, die sich beschreiben lassen, gibt es nicht.
 /// </summary>
 public sealed class SperreTests(ITestOutputHelper output)
@@ -17,7 +17,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     /// <summary>Öffentliche Setter, die bleiben (Typ.Eigenschaft).</summary>
     private static readonly HashSet<string> Allowed =
     [
-        // Aktionen der Oberfläche (actions.Do in Taktik, Stadion, Spieloptionen, Aufstellung, Training)
+        // Gesetzt über den Aktionskatalog (Taktik, Stadion, Spieloptionen, Aufstellung, Training)
         "Tactics.LineChange", "Tactics.EffortMode", "Tactics.AttackMode", "Stadium.TicketPrice", "GameOptions.ShowDebCup",
         "GameOptions.ShowEuropeanCup", "GameOptions.ManagerDayMinuteLoop", "Club.AutoLineupEnabled", "TrainingPlan.Item",
     ];

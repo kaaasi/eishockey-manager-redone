@@ -356,6 +356,11 @@ für `p5-sperre` nennt `umbau-modul --schliessbar`.
 - **Abnahme:** feste Abnahme P5 (Laufvergleich); Test zählt `Do` mit Lambda in der UI: 0; jede Katalogaktion hat einen Test über die Session
   (Test vergleicht Zahl der Aktionen mit Zahl der Tests); mehrteilige Aktionen mit Rücksprung bei Fehler.
 
+**Status (24.12.2026):** fertig, PR #1447 zum Review. Alle 66 Aufrufe von `Do` in 22 UI-Dateien laufen über 83 Aktionen in acht Katalogen
+(`Transfers` 14, `Squads` 20, `Finances` 15, `National` 13, `Options` 8, `Seasons` 5, `Cups` 1, `Matches` 7), je Aktion ein Test; die Oberfläche
+ruft `Do` nicht mehr auf (Test über das IL). Dazu P5O-01. Schema 76 unverändert. Für `p5-sperre`: `Do` an `GameActions` braucht nur noch
+der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfläche nicht mehr (nur Kern, Tests und `emtool`).
+
 ### Spur `p5-sperre` – Schreibwege schließen (Welle 8)
 
 - **Teile:** 1. Mutierende Methoden, die 9 offenen Setter aus `SperreTests` und `Do` `internal`; Werkzeugzugang bleibt bei `UI.Tests` und

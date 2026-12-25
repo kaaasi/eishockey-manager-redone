@@ -157,13 +157,7 @@ public sealed class AdvertisingScreen : Screen
                 return;
             if (YesButton.Contains(input.MouseX, input.MouseY) || NoButton.Contains(input.MouseX, input.MouseY))
             {
-                var yes = YesButton.Contains(input.MouseX, input.MouseY);
-                actions.Do(game =>
-                {
-                    var me = game.ActiveManager;
-                    if (game.Finances.Ads(me).ContractAt(pending) is { } contract)
-                        game.Finances.AnswerRenewal(me, contract, yes);
-                });
+                actions.Finances.AnswerRenewal(pending, YesButton.Contains(input.MouseX, input.MouseY));
                 _renewal = null;
             }
             return;
@@ -231,20 +225,14 @@ public sealed class AdvertisingScreen : Screen
         else if (AcceptButton.Contains(x, y) && CurrentOffer() is not null)
         {
             _pressed = AcceptButton;
-            var (slot, cursor) = (_slot!.Value, Cursor);
-            actions.Do(game => game.Finances.AcceptOffer(game.ActiveManager, slot, cursor));
+            actions.Finances.AcceptOffer(_slot!.Value, Cursor);
         }
     }
 
     /// <summary>Verhandlung über einen abgelaufenen Vertrag mit Option (Texte em.exe DGROUP 0x3D3D–0x3D81).</summary>
     private void Negotiate(GameActions actions, AdSlot slot, string name)
     {
-        var outcome = actions.Do(game =>
-        {
-            var me = game.ActiveManager;
-            return game.Finances.Ads(me).ContractAt(slot) is { } contract ? game.Finances.OpenRenewal(me, contract) : RenewalOutcome.None;
-        });
-        switch (outcome)
+        switch (actions.Finances.OpenRenewal(slot))
         {
             case RenewalOutcome.Question:
                 _renewal = slot;

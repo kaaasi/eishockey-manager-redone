@@ -98,8 +98,6 @@ public sealed class LineupScreen : Screen
     /// <summary>Eigener Verein für Eingaben und Abfragen außerhalb von <see cref="Draw(Surface, GameView)"/> (nur lesen).</summary>
     private Club Club => TeamUi.OwnClub(Host.View);
 
-    private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];
-
     private LineupGrid? _grid;
 
     /// <summary>
@@ -175,7 +173,7 @@ public sealed class LineupScreen : Screen
         switch (InMatch ? "" : input.Text.ToUpperInvariant())
         {
             case "C":
-                actions.Do(game => OwnClub(game).ClearLineup());
+                actions.Squads.ClearLineup();
                 return;
         }
 
@@ -202,18 +200,9 @@ public sealed class LineupScreen : Screen
         }
         if (!input.LeftClick && !input.RightClick)
             return;
-        var (selected, right, grid, inMatch) = (_selectedLine, input.RightClick, Grid, InMatch);
-        // Den Spieler in der Aktion über die Listenzeile neu auflösen (nach einem Rücksprung ist der Spielstand ein neues Objekt).
-        var (result, line) = actions.Do(game =>
-        {
-            var club = OwnClub(game);
-            var clicked = TeamUi.Rows(club)[listRow];
-            var line = selected;
-            var result = inMatch
-                ? club.ClickPlayerInMatch(clicked, ref line, right, grid)
-                : club.ClickPlayer(clicked, ref line, right, grid);
-            return (result, line);
-        });
+        var (result, line) = InMatch
+            ? actions.Squads.ClickPlayerInMatch(player, _selectedLine, input.RightClick, Grid)
+            : actions.Squads.ClickPlayer(player, _selectedLine, input.RightClick, Grid);
         _selectedLine = line;
         Report(result);
     }
@@ -234,18 +223,14 @@ public sealed class LineupScreen : Screen
             return;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(Club, placed) > 0) // A808: Strafbank im Spiel
         {
-            actions.Do(game => OwnClub(game).AutoLineupEnabled = false);
+            actions.Squads.SwitchOffAutoLineup();
             _message.ShowShort("Spieler ist", "noch gesperrt !");
             return;
         }
-        var (grid, inMatch) = (Grid, InMatch);
-        actions.Do(game =>
-        {
-            if (inMatch)
-                OwnClub(game).ClearLineupSlotInMatch(slot, grid);
-            else
-                OwnClub(game).ClearLineupSlot(slot, grid);
-        });
+        if (InMatch)
+            actions.Squads.ClearLineupSlotInMatch(slot, Grid);
+        else
+            actions.Squads.ClearLineupSlot(slot, Grid);
     }
 
     /// <summary>Reihe unter der Maus: Block 0–3 oder Torhüterkasten (<see cref="Lineup.GoalkeeperLine"/>).</summary>
@@ -265,7 +250,7 @@ public sealed class LineupScreen : Screen
     private void Leave(GameActions actions, Screen next)
     {
         if (actions.HasGame)
-            actions.Do(game => game.OnLineupLeft(OwnClub(game)));
+            actions.Squads.LeaveLineup();
         Host.Show(next);
     }
 
@@ -324,7 +309,7 @@ public sealed class LineupScreen : Screen
     {
         var mini = Assets.Mini;
         var game = view.Game;
-        var club = OwnClub(game);
+        var club = TeamUi.OwnClub(view);
         s.Palette = Assets.Palette;
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
         if (InMatch)

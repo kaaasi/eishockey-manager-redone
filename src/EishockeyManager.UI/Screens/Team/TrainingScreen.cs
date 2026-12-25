@@ -98,10 +98,7 @@ public sealed class TrainingScreen : Screen
             {
                 // Beim Überstreichen nur geänderte Einheiten als Aktion (je Aktion ein Rückfallpunkt).
                 if (UnitHit(day, unit).Contains(x, y) && plan[day, unit] != kind)
-                {
-                    var (d, u) = (day, unit);
-                    actions.Do(game => game.ActiveManager.Training[d, u] = kind);
-                }
+                    actions.Squads.SetTraining(day, unit, kind);
             }
         }
     }
