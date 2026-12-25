@@ -64,6 +64,13 @@ internal static class TeamManagerSessionProbe
             Assert.NotEqual(before, SaveGame.Save(host.View.Game));
     }
 
+    /// <summary>Bilder ohne Taste, bis kein Wert mehr rollt; auch das ist keine Aktion.</summary>
+    public static void Settle(ScreenHost host)
+    {
+        while (host.Current is RollingScreen { IsRolling: true })
+            NoAction(host, Release);
+    }
+
     /// <summary>Die Eingabe ist keine Aktion (Fenster öffnen, Auswahl, Blättern).</summary>
     public static void NoAction(ScreenHost host, InputState input)
     {

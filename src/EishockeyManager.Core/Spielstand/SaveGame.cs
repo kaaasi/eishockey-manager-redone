@@ -13,7 +13,8 @@ public sealed record SaveLoadResult(GameState? Game, string? Error)
     public bool Success => Game is not null;
 
     /// <summary>
-    /// Kennung stimmt, die Version aber nicht (Schema fehlt, ist neuer oder älter als <see cref="SaveGame.SchemaVersion"/>). [ORIGINAL] Gegenstück zu em.exe
+    /// Kennung stimmt, die Version aber nicht (Schema fehlt, ist neuer als <see cref="SaveGame.SchemaVersion"/> oder älter als
+    /// <see cref="SaveGame.PreviousSchemaVersion"/>). [ORIGINAL] Gegenstück zu em.exe
     /// Datei 0x5C3E3: „KRON_0.99“ stimmt, die folgenden 4 Byte sind nicht „EH0“ → Kurzmeldung 0x5C559 statt Meldungsfenster
     /// (UM-4).
     /// </summary>
@@ -45,9 +46,15 @@ public static partial class SaveGame
     public const string Identifier = "EISHOCKEY-MANAGER-REDONE-SPIELSTAND";
 
     /// <summary>
-    /// Aktuelle und einzige ladbare Schemaversion. Ältere Spielstände werden nicht mehr migriert; der Lader meldet sie (<see cref="Load(byte[])"/>). Ändern sich die Zustandsfelder, steigt die Version.
+    /// Aktuelle Schemaversion. Ändern sich die Zustandsfelder, steigt sie. Ältere Spielstände meldet der Lader als nicht ladbar
+    /// (<see cref="Load(byte[])"/>); Ausnahme ist <see cref="PreviousSchemaVersion"/>.
     /// </summary>
-    public const int SchemaVersion = 76;
+    public const int SchemaVersion = 77;
+
+    /// <summary>
+    /// [REMAKE] Vorgänger, der noch lädt: Ihm fehlt nur <see cref="Manager.Scrolling"/>; es gilt der Anfangswert „an“.
+    /// </summary>
+    public const int PreviousSchemaVersion = 76;
 
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";

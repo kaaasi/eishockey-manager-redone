@@ -94,16 +94,35 @@ public class GameOptionsScreenTests
         Assert.Empty(screen.MessageLines);
     }
 
-    /// <summary>[APPROX] Hintergrundgrafik und Scrolling sind im Remake ohne Bedeutung: fest an, Klick wirkungslos.</summary>
+    /// <summary>[ORIGINAL] Index 14 schaltet „Scrolling“ des Managers am Zug (Datei 0x2D3D0) und zeigt Loch oder Pinguin.</summary>
     [GameDataFact]
-    public void BackgroundAndScrolling_AreFixed()
+    public void Scrolling_TogglesOptionOfActiveManager()
+    {
+        var (d, screen, game) = Open();
+        var r = GameOptionsScreen.SwitchRect(GameOptionsScreen.ScrollingSwitch);
+        Assert.Equal(new Rect(220, 54, 19, 23), r);
+        d.Move(5, 235);
+        var on = d.Surface.Pixels.ToArray();
+        Assert.Equal(1, screen.SwitchValue(GameOptionsScreen.ScrollingSwitch));
+        ClickSwitch(d, GameOptionsScreen.ScrollingSwitch);
+        Assert.False(game.ActiveManager.Scrolling);
+        Assert.Equal(0, screen.SwitchValue(GameOptionsScreen.ScrollingSwitch));
+        d.Move(5, 235);
+        var changed = Enumerable.Range(0, on.Length).Where(i => on[i] != d.Surface.Pixels[i]).ToList();
+        Assert.NotEmpty(changed);
+        Assert.All(changed, i => Assert.True(r.Contains(i % Surface.Width, i / Surface.Width)));
+        ClickSwitch(d, GameOptionsScreen.ScrollingSwitch);
+        Assert.True(game.ActiveManager.Scrolling);
+    }
+
+    /// <summary>[APPROX] Hintergrundgrafik ist im Remake ohne Bedeutung: fest an, Klick wirkungslos.</summary>
+    [GameDataFact]
+    public void Background_IsFixed()
     {
         var (d, screen, game) = Open();
         var before = (game.Options.Reports.ToArray(), game.Options.LiveMode, game.Options.ShowDebCup);
         ClickSwitch(d, GameOptionsScreen.BackgroundSwitch);
-        ClickSwitch(d, GameOptionsScreen.ScrollingSwitch);
         Assert.Equal(1, screen.SwitchValue(GameOptionsScreen.BackgroundSwitch));
-        Assert.Equal(1, screen.SwitchValue(GameOptionsScreen.ScrollingSwitch));
         Assert.Equal(before.Item1, game.Options.Reports);
         Assert.Equal((before.LiveMode, before.ShowDebCup), (game.Options.LiveMode, game.Options.ShowDebCup));
     }

@@ -20,7 +20,7 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
     /// </summary>
     private const string Limits = """
         von / nach             Abl     Sai     Spi     Kad     Tra     Fin     Wet     Nat     Sta     Ori     Sps     Zuf
-        Ablauf                   -    30/0    20/0    27/2    42/2    62/5    39/2    37/0     5/0    13/0     8/0    22/0
+        Ablauf                   -    30/0    20/0    27/2    42/2    62/5    39/2    37/0     5/0    13/0     9/0    22/0
         Saison              252/23       -    17/6    33/3    36/4    17/0    61/3    26/0     7/0     7/0     5/0    40/1
         Spiel                235/5    11/0       -  199/29    12/0    25/3    29/0    65/0     4/0    11/0     7/0    25/0
         Kader               211/17    10/0     8/0       -   114/0     2/0     8/0    25/0       -     5/4    20/0    11/0
@@ -29,8 +29,8 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         Wettbewerbe           85/0    45/3    11/0       -       -     2/0       -     8/0       -    16/0     1/0    18/0
         Nationalmannschaft   107/6     9/0    35/4  123/36    38/1     2/1    51/1       -     1/0     9/1    13/0    15/0
         Statistik             60/0    12/0     4/0    26/0    19/0     9/0    27/0     4/0       -     4/0       -       -
-        Originalstand       475/31   81/17    17/0 311/105  130/27  228/62  297/29  203/36   72/21       -       -    22/1
-        Spielstand            30/3     2/0     7/0    10/0     1/0     2/0     1/0     6/0       -       -       -       -
+        Originalstand       477/31   81/17    17/0 311/105  130/27  228/62  297/29  203/36   72/21       -       -    22/1
+        Spielstand            31/3     2/0     7/0    10/0     1/0     2/0     1/0     6/0       -       -       -       -
         Zufall                   -       -       -       -     2/1       -       -       -       -       -       -       -
         """;
 

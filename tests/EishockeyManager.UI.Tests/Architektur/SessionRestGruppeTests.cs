@@ -177,8 +177,8 @@ public sealed class SessionRestGruppeTests : IDisposable
     }
 
     /// <summary>
-    /// Optionen: jeder Klick auf einen Schalter mit Wirkung ist genau eine Aktion der Session (Wert umgeschaltet), die festen
-    /// Schalter (Hintergrundgrafik, Scrolling) sind keine; zweimal umgeschaltet ist der Stand wie vorher.
+    /// Optionen: jeder Klick auf einen Schalter mit Wirkung ist genau eine Aktion der Session (Wert umgeschaltet), der feste
+    /// Schalter (Hintergrundgrafik) ist keine; zweimal umgeschaltet ist der Stand wie vorher.
     /// </summary>
     [GameDataFact]
     public void Optionen_JederSchalterEineAktion()
@@ -190,7 +190,7 @@ public sealed class SessionRestGruppeTests : IDisposable
         d.OpenTile("Einstellungen");
         var screen = Assert.IsType<GameOptionsScreen>(d.Host.Current);
 
-        int[] withEffect = [0, 1, 2, 3, 4, 5, 6, 7, 8, GameOptionsScreen.DebCupSwitch, 11, 12, GameOptionsScreen.ManagerDaySwitch];
+        int[] withEffect = [0, 1, 2, 3, 4, 5, 6, 7, 8, GameOptionsScreen.DebCupSwitch, 11, 12, GameOptionsScreen.ScrollingSwitch, GameOptionsScreen.ManagerDaySwitch];
         foreach (var index in withEffect)
         {
             var value = screen.SwitchValue(index);
@@ -201,12 +201,9 @@ public sealed class SessionRestGruppeTests : IDisposable
             ScreenDriverClicks.Click(d, GameOptionsScreen.SwitchRect(index));
             Assert.Equal(value, screen.SwitchValue(index));
         }
-        foreach (var index in new[] { GameOptionsScreen.BackgroundSwitch, GameOptionsScreen.ScrollingSwitch })
-        {
-            var commits = session.Commits;
-            ScreenDriverClicks.Click(d, GameOptionsScreen.SwitchRect(index));
-            Assert.Equal(commits, session.Commits);
-        }
+        var committed = session.Commits;
+        ScreenDriverClicks.Click(d, GameOptionsScreen.SwitchRect(GameOptionsScreen.BackgroundSwitch));
+        Assert.Equal(committed, session.Commits);
 
         // Torszenen: dreistufig, je Klick eine Aktion; drei Klicks führen zurück.
         var liveMode = game.Options.LiveMode;

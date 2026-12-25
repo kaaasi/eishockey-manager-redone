@@ -88,7 +88,7 @@ public class ScenarioSmokeTests
         ["tabelle-saison2"] = 1,
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
-        ["taktik"] = 5,
+        ["taktik"] = 6,
         ["torszene-dauer"] = 9, // Bilder der Fehlversuche bis zum Penaltyschießen zählen mit; ihre Zahl hängt am Zufallsverlauf
         ["training"] = 5,
         ["transfer-angebot"] = 1,
@@ -102,7 +102,7 @@ public class ScenarioSmokeTests
         ["weltkugel-dosbox"] = 2,
         ["weltkugel"] = 8,
         ["werbung-original"] = 4,
-        ["werbung"] = 14,
+        ["werbung"] = 15,
         ["wettbewerbe"] = 4,
         ["wm-kader-original"] = 26,
         ["wm-statistik"] = 2,

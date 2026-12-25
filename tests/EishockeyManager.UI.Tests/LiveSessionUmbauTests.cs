@@ -202,5 +202,5 @@ public sealed class LiveSessionUmbauTests
     /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und
     /// -kennung (Pool +0x13).
     /// </summary>
-    private const string Sollabdruck = "9B370A6596C90BC5";
+    private const string Sollabdruck = "D5F5C9B6C3D3C14C";
 }

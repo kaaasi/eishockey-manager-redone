@@ -115,7 +115,7 @@ Dazu 8 D-Themen mit 26 IDs (Abschnitt 4).
 | B01 | Titelmusik in Endlosschleife | A002 | K 1 | Das Remake wiederholt die Titelmusik endlos, das Original spielt sie einmal. | ja | S | **ändern** | Original belegt (ein Start, Treiber stoppt am Stückende); Umstellung ist eine Zeile (`loop: false`). | |
 | B02 | Musik: OPL2-Emulation und Abspielorte | A260, A261, A267 | E 3 | Die Musik kommt aus einer nicht bitgenauen OPL2-Emulation und läuft nur im Titelbildschirm. | ja | L | bleibt | Plattformersatz für die Soundkarte; „Musik nur im Titelbildschirm“ ist Nutzerentscheidung #221. | |
 | B03 | Geräteeinstellungen, Lautstärke, Zusatzschalter | A001, A469, A481, A516, A763, A802 | E 6 | Geräteeinstellungen, Lautstärkeregler und der Schalter „Ganzer Tag“ sind Zusätze mit eigenem Knopf und Layout. | ja | S | bleibt | Remake-Erweiterung (Lautstärke, Vollbild, Autospeichern, „Ganzer Tag“); Originaldarstellung unberührt. | |
-| B04 | Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | A051, A295 | E 1, K 1 | RAM-Zeile und Speicherprüfung fehlen, Hintergrundgrafik und Scrolling sind fest an. | ja | S | bleibt | Plattformersatz: Speicher und Grafikleistung sind kein Engpass mehr. | |
+| B04 | Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | A051, A295 | E 1, K 1 | RAM-Zeile und Speicherprüfung fehlen, Hintergrundgrafik ist fest an. Scrolling ist seit der Spur `bedienung-rollen` schaltbar (je Manager, im Spielstand; #1462). | ja | S | bleibt | Plattformersatz: Speicher und Grafikleistung sind kein Engpass mehr. | |
 | B05 | Gehaltene Knöpfe und Pfeile: Bildtakt statt Warteschleife | A743, A744, A768, A769, A773 | E 5 | Gehaltene Knöpfe blättern gebremst je Bild statt in der Warteschleife des Originals. | ja | M | bleibt | Plattformersatz: das Original hängt am Rechnertempo bzw. BIOS-Takt; das Remake rechnet in 60-Hz-Bildern. | |
 | B06 | Posteingang | A318, A503, A504, A777 | E 2, K 2 | Das Remake hat ein eigenes Posteingangsfenster mit eigener Sortierung und eigenem Aufräumzeitpunkt. | ja | M | bleibt | Remake-Erweiterung ohne Vorbild; die Meldungstexte selbst sind original. | |
 | B07 | Nachrichtenleiste: Umbruch, Hinweis, Zähler | A778, A779, A780 | K 3 | Nachrichten werden umbrochen und nach zwei Zeilen abgeschnitten statt an „^“ getrennt; Hinweis und Zähler sind Zusätze. | ja | S | **ändern** | Trennung an „^“ ist das belegte Verhalten des Originals; Hinweis „(Klicken)“ und Zähler „n/m“ sind unbelegt. | |
@@ -399,7 +399,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Nationalaufstellung: Tasten A und C | Wie beim Verein gibt es die Remake-Tasten A und C im Spiel nicht. | E | A953 |
 | OPL2-Hüllkurve | Der Anstieg der Hüllkurve ist exponentiell mit genäherter Schrittweite statt chipgenau berechnet. | E | A261 |
 | OPL2-Klangerzeugung | Die Musik wird mit einer nicht bitgenauen OPL2-Emulation erzeugt (Attack genähert, Timer/CSM fehlen). | E | A260 |
-| Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | RAM-Zeile und Speicherprüfung entfallen, Hintergrund/Scrolling sind fest an. | E | A295 |
+| Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | RAM-Zeile und Speicherprüfung entfallen, Hintergrundgrafik ist fest an; Scrolling ist schaltbar. | E | A295 |
 | Optionen: Zusatzknopf „Gerät“ | Der Knopf zu den Geräteeinstellungen ist eine Remake-Erweiterung an frei gewählter Stelle. | E | A469 |
 | Optionen: Zusatzschalter „Ganzer Tag“ | Der Zusatzschalter ist eine Remake-Erweiterung, seine Lage ist frei gewählt. | E | A763 |
 | Pfeilknöpfe (Halten ≠ 0) | Der Pfeilknopf blockiert beim Halten nicht wie die Warteschleife des Originals, sondern liefert ±1 im Bild, das das Loslassen sieht. | E | A743 |
@@ -407,9 +407,9 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Posteingang | Der Posteingang ist ein Fenster des Remakes ohne Vorbild, sein Aussehen ist angelehnt. | E | A318 |
 | Posteingang | Ein eigenes Posteingangsfenster hat das Original nicht, die Texte gehören zur Nachrichtenleiste. | E | A777 |
 | Taktik verlassen: nur nach Änderung | Das Verlassen schreibt Vereinsfeld 0x26 nur nach einer Änderung von Modus, Einsatz oder Angriff; das Original schreibt auch ohne. | E | A959 |
-| Werbung Blättern bei gehaltener Taste | Das Remake bremst das Blättern bei gehaltener Taste, das Original blättert so schnell, wie der Rechner läuft. | E | A768 |
-| Werbung Blättern bei gehaltener Taste | Wie A768: Bremse bei gehaltener Taste statt ungebremstem Blättern. | E | A769 |
-| 0x0AF8D Bildstreifen kopieren/einrollen | Die Regler der Spielvorbereitung rollen wie im Original; in Taktik und Bandenwerbung (Option „Scrolling“) springen sie. | K | F019 |
+| Werbung Blättern bei gehaltener Taste | Behoben (wie A769): Auch das Original bremst, je Schritt durch die Bewegung oder die Pause 0x2AE6F. | E | A768 |
+| Werbung Blättern bei gehaltener Taste | Behoben: Es bremst wie im Original die Bewegung (26 Bilder), ohne „Scrolling“ die Pause 0x2AE6F (3 Takte). | E | A769 |
+| 0x0AF8D Bildstreifen kopieren/einrollen | Behoben: Die Regler der Spielvorbereitung, die Modusfelder der Taktik und die Logos der Bandenwerbung rollen wie im Original, die beiden letzten nur mit der Option „Scrolling“. | K | F019 |
 | 0x0BE71 Zeichen auf darstellbar prüfen (Ersatzliste) | Nicht darstellbare Zeichen werden im Remake ausgelassen statt über die Ersatzliste ersetzt. | K | F033 |
 | 0x5E8B0 Text auf Höchstbreite kürzen (Speichern/Laden) | Das Original kürzt den Text hinten bis zur Höchstbreite, das Remake kürzt den Ordnerpfad vorn. | K | F166 |
 | Angebotsfenster: Lage | Die Lage des Angebotsfensters stammt nur aus dem Code, ohne Videobeleg. | K | A377 |
@@ -470,7 +470,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Nachrichtenleiste Hinweis und Zähler | Hinweis bei einer Frage und Zähler „n/m“ bei mehreren Nachrichten sind nicht belegt. | K | A780 |
 | Nachrichtenleiste Zeilen | Die Nachrichten werden umbrochen und nach zwei Zeilen abgeschnitten statt an „^“ getrennt. | K | A779 |
 | Nationalteam: Reihenwerte in der Anzeige | Die Reihenwerte der Anzeige rechnet das Remake als Mittel aus Kondition und Technik, das Original über 0x977F. | K | A419 |
-| Optionen Hintergrundgrafik und Scrolling | Die Optionen Hintergrundgrafik und Scrolling führt das Remake nicht. | K | A051 |
+| Optionen Hintergrundgrafik und Scrolling | Die Option Hintergrundgrafik führt das Remake nicht; Scrolling ist behoben. | K | A051 |
 | Paarungsansicht WM/Pokal | Rechtsklick/Esc führen zurück, gedrückte Pfeile werden nicht gezeigt und die zuletzt gewählte Seite wird nicht gemerkt. | K | A268 |
 | Pokalbild zum Saisonende | Der Pokal wird nicht aus den Einzelteilen von kb\\16 zusammengesetzt, Lage und Farben der Schrift sind geschätzt. | K | A343 |
 | Posteingang: Sortierung | Den Vorrang im Sortierschlüssel setzt das Remake auf 0, die Aufrufer im Original sind nicht ausgewertet. | K | A504 |

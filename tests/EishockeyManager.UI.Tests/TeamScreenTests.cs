@@ -93,6 +93,7 @@ public class TeamScreenTests
 
         var mode = TacticsScreen.EffortArrows;
         d.Click(mode.X + 4, mode.Y + mode.H - 2);
+        d.Settle();
         Assert.Equal(TacticMode.Semi, t.EffortMode);
 
         var tab = TacticsScreen.BlockTab(1);
@@ -109,7 +110,10 @@ public class TeamScreenTests
         var line = TacticsScreen.LineChangeArrows;
         // Obergrenze: bei falscher Pfeilrichtung rot statt Endlosschleife
         for (var guard = 0; guard < Enum.GetValues<LineChangeMode>().Length && t.LineChange != LineChangeMode.MinutesPreset; guard++)
+        {
             d.Click(line.X + 4, line.Y + line.H - 2);
+            d.Settle();
+        }
         Assert.Equal(LineChangeMode.MinutesPreset, t.LineChange);
         var minutes = TacticsScreen.MinutesArrows(0, forwards: true);
         d.Click(minutes.X + 4, minutes.Y + 2);

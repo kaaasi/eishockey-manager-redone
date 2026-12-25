@@ -14,7 +14,7 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 ///   Knöpfe „Info“ (Firmen-Info) und „Annehmen“, darunter Einnahmen, Ausgaben und Saldo pro Monat.</item>
 /// </list>
 /// </summary>
-public sealed class AdvertisingScreen : Screen
+public sealed class AdvertisingScreen : RollingScreen
 {
     public const int Background = 151;
     public const int Logos = 11;
@@ -63,11 +63,13 @@ public sealed class AdvertisingScreen : Screen
     public static readonly Rect ArrowDown = new(138, 192, ArrowPair.HitWidth, ArrowPair.HitHeight);
 
     /// <summary>
-    /// [APPROX] Bremse der Wiederholung bei gehaltener Taste. Das Original hat hier keine: die Schleife ab 0x2B99F fragt die
-    /// Maus ohne Pause ab (0x38:0x878, Datei 0xC068) und blättert je Durchlauf einen Schritt (0x2BE0A–0x2BE4A), das Tempo
-    /// bestimmt der Rechner. Das Remake blättert nach <see cref="RepeatDelayFrames"/> Frames alle <see cref="RepeatEveryFrames"/> Frames.
+    /// Pause nach jedem Schritt ohne die Option „Scrolling“, in Bildern. [ORIGINAL] Datei 0x2AE6F–0x2AE7F: 0x130EE(10) = 3 Takte der BIOS-Uhr.
+    /// Mit der Option bremst die Bewegung (26 Bilder), die Pause danach ist 0 (0x2AE55–0x2AE62: 0x130EE(1)).
     /// </summary>
-    public const int RepeatDelayFrames = 20, RepeatEveryFrames = 6;
+    public static readonly int StepPauseFrames = ShortMessage.FramesFor(10);
+
+    /// <summary>Höhe eines Logos auf der Walze kb\11 (Datei 0x2AA5D).</summary>
+    public const int LogoStrip = 25;
 
     /// <summary>[ORIGINAL] 0x2B2CE: Pfeilpaar kb\4 (20|0) 10 × 17 bei (138|183), Rahmen (137|182)–(148|200) Farbe 24 (0x2B300).</summary>
     public static readonly Rect ArrowFrame = new(137, 182, 12, 19);
@@ -114,7 +116,6 @@ public sealed class AdvertisingScreen : Screen
     private int? _infoFor;
     private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
-    private int _heldFrames;
     /// <summary>Fläche des Vertrags, zu dem die Verlängerungsfrage offen ist (der Vertrag selbst wird je Zugriff aufgelöst).</summary>
     private AdSlot? _renewal;
     private readonly EishockeyManager.UI.Screens.Team.MessageBox _message;
@@ -146,7 +147,7 @@ public sealed class AdvertisingScreen : Screen
     private Core.Manager Me => Game.ActiveManager;
     private Sponsoring Ads => Game.Finances.Ads(Me);
 
-    public override void Update(InputState input, GameActions actions)
+    protected override void Handle(InputState input, GameActions actions)
     {
         _pressed = null;
         if (_message.Update(input))
@@ -176,14 +177,9 @@ public sealed class AdvertisingScreen : Screen
         var step = _arrows.Update(input);
         if (step != 0)
         {
-            // [ORIGINAL] 0x2BE0A: Schritt −1/+1 bei jedem Durchlauf mit Rückgabe ≠ 0; [APPROX] Bremse bei gehaltener Taste.
-            var first = input.LeftClick;
-            _heldFrames = first ? 0 : _heldFrames + 1;
-            if (first || (_heldFrames >= RepeatDelayFrames && (_heldFrames - RepeatDelayFrames) % RepeatEveryFrames == 0))
-                Browse(step);
+            Browse(step); // [ORIGINAL] 0x2BE0A: Schritt −1/+1 bei jedem Durchlauf mit Rückgabe ≠ 0, auch bei gehaltener Taste
             return;
         }
-        _heldFrames = 0;
         if (!input.LeftClick)
             return;
 
@@ -244,6 +240,10 @@ public sealed class AdvertisingScreen : Screen
         }
     }
 
+    /// <summary>
+    /// Ein Schritt durch die Angebote. [ORIGINAL] 0x2A9AD mit Richtung: Mit der Option „Scrolling“ (<see cref="Core.Manager.Scrolling"/>, 0x2AA0F) rollt
+    /// das Logo (<see cref="ValueRoll"/>, 0x2AA6B), sonst steht es sofort da und <see cref="StepPauseFrames"/> folgen. Am Anschlag geschieht nichts.
+    /// </summary>
     private void Browse(int delta)
     {
         if (_slot is not { } slot)
@@ -252,11 +252,28 @@ public sealed class AdvertisingScreen : Screen
         // [ORIGINAL] 0x2BE0A–0x2BE3C: der Index klemmt bei 0 und 9 (Sender 4), kein Umbruch; [APPROX] vom Vertragsmodus (Cursor −1)
         // aus beginnt das Blättern wie bisher am jeweiligen Ende.
         var next = Cursor < 0 ? (delta > 0 ? 0 : count - 1) : Math.Clamp(Cursor + delta, 0, count - 1);
+        if (next == Cursor)
+            return;
         if (slot.Kind == AdSlotKind.Fernsehen)
             _stationCursor = next;
         else
             _companyCursor = next;
+        Roll = Me.Scrolling ? new ValueRoll(next - delta, delta, LogoStrip) : ValueRoll.Pause(StepPauseFrames);
     }
+
+    /// <summary>
+    /// Logofeld während der Bewegung. [APPROX] Der erste Schritt vom Vertrag aus (im Original gibt es ihn nicht) rollt von einer leeren, schwarzen
+    /// Fläche.
+    /// </summary>
+    private void DrawRollingLogo(Surface s, ValueRoll roll, AdSlotKind kind)
+    {
+        s.Fill(LogoArea, Colors.Black);
+        var top = Math.Max(roll.SourceY, 0);
+        var bottom = Math.Min(roll.SourceY + LogoStrip, LogoStrip * Sponsor.For(kind).Count);
+        s.Blit(Assets.Image(Logos), new Rect(LogoColumn(kind), top, LogoArea.W, bottom - top), LogoArea.X, LogoArea.Y + top - roll.SourceY);
+    }
+
+    private static int LogoColumn(AdSlotKind kind) => kind == AdSlotKind.Fernsehen ? 35 : 0;
 
     private bool CanShowInfo() => _slot is { } slot && slot.Kind != AdSlotKind.Fernsehen && Cursor >= 0;
 
@@ -447,9 +464,16 @@ public sealed class AdvertisingScreen : Screen
         // [ORIGINAL] 0x2B6AD setzt die Umrandung nach jedem Klick auf Farbe 0x18 zurück, 0x2B719 färbt sie beim Blättern
         // durch die Angebote (Zustand [0x5A16] = 1) weiß (7). Video 6:40/6:44 hell, 6:20/6:24 gelb.
         s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.Finances.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
+        if (Roll is { Moves: true } roll && _slot is { } rolling)
+        {
+            // [ORIGINAL] 0x2A9BD–0x2A9E6 löscht Texte und Knöpfe, bevor das Logo rollt; sie erscheinen erst danach.
+            DrawRollingLogo(s, roll, rolling.Kind);
+            DrawArrows(s);
+            return;
+        }
         if (PanelLogo(game) is { } logo)
             // [ORIGINAL] 0x2AA6B: 35 × 25 aus kb\11, Spalte 0 (Firmen) bzw. 35 (Sender), Zeile 25 · Logo, nach (100|179).
-            s.Blit(Assets.Image(Logos), new Rect(logo.Kind == AdSlotKind.Fernsehen ? 35 : 0, 25 * logo.Sponsor, 35, 25), LogoArea.X, LogoArea.Y);
+            s.Blit(Assets.Image(Logos), new Rect(LogoColumn(logo.Kind), LogoStrip * logo.Sponsor, LogoArea.W, LogoStrip), LogoArea.X, LogoArea.Y);
         else if (_slot is { } slot && game.Finances.IsAdSlotAvailable(me, slot) && Cursor < 0)
             s.Fill(LogoArea, Colors.Black); // [ORIGINAL] 0x2AB1F: leere Fläche
         DrawArrows(s);

@@ -32,17 +32,17 @@ public class AdvertisingArrowTests
     }
 
     [GameDataFact]
-    public void HeldArrow_RepeatsOnlyAfterBrake_AndClampsAtTheEnd()
+    public void HeldArrow_OneStepPerRoll_AndClampsAtTheEnd()
     {
         var (d, screen) = Open();
         d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftClick = true; i.LeftDown = true; });
         Assert.Equal(0, screen.Cursor);
-        for (var f = 1; f < AdvertisingScreen.RepeatDelayFrames; f++)
+        for (var f = 0; f < AdvertisingScreen.LogoStrip; f++)
             d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
-        Assert.Equal(0, screen.Cursor); // noch in der Bremse
+        Assert.Equal(0, screen.Cursor); // rollt noch
         d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
         Assert.Equal(1, screen.Cursor);
-        for (var f = 0; f < 20 * AdvertisingScreen.RepeatEveryFrames; f++)
+        for (var f = 0; f < 10 * (AdvertisingScreen.LogoStrip + 1); f++)
             d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
         Assert.Equal(Sponsor.Companies.Count - 1, screen.Cursor); // [ORIGINAL] 0x2BE0A: kein Umbruch
         d.Frame(); // losgelassen
@@ -61,7 +61,7 @@ public class AdvertisingArrowTests
         for (var y = 0; y < 7; y++)
             for (var x = 0; x < 8; x++)
                 pressed[y * 8 + x] = d.Surface.Pixels[(192 + 1 + y) * 320 + 138 + 2 + x];
-        d.Frame();
+        d.Settle(); // losgelassen gezeichnet wird er erst nach der Bewegung
         for (var y = 0; y < 7; y++)
             for (var x = 0; x < 8; x++)
                 released[y * 8 + x] = d.Surface.Pixels[(192 + 1 + y) * 320 + 138 + 2 + x];

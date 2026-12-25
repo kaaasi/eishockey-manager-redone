@@ -79,6 +79,7 @@ public class EinzelpunkteBedienungTests
         ads.Offers[AdSlotKind.Fernsehen][0] = new SponsorOffer(AdSlotKind.Fernsehen, 0, 12, 0, 4_000);
         var arrow = AdvertisingScreen.ArrowDown;
         d.Click(arrow.X + arrow.W / 2, arrow.Y + arrow.H / 2);
+        d.Settle();
         Assert.NotNull(screen.CurrentOffer());
     }
 

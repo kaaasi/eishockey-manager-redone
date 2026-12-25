@@ -36,6 +36,9 @@ public readonly struct OptionActions
     public void ToggleManagerDayMinuteLoop() =>
         _session.Do(game => game.Options.ManagerDayMinuteLoop = !game.Options.ManagerDayMinuteLoop);
 
+    /// <summary>Schalter „Scrolling“ des Managers am Zug (<see cref="Manager.Scrolling"/>).</summary>
+    public void ToggleScrolling() => _session.Do(game => game.ActiveManager.ToggleScrolling());
+
     /// <summary>Markierung zum Zusehen eines Vereins oder Nationalteams umschalten (<see cref="GameState.ToggleWatch"/>).</summary>
     public void ToggleWatch(int club) => _session.Do(game => game.ToggleWatch(game.Clubs[club]));
 }

@@ -57,5 +57,9 @@ internal static class FinanzenScenarios
         d.Drag((200, 107), (200, 220)); d.Move(319, 239); d.Save("04_massstab_gross");
     }
 
-    private static void Click(ScreenDriver d, Rect r) => d.Click(r.X + r.W / 2, r.Y + r.H / 2);
+    private static void Click(ScreenDriver d, Rect r)
+    {
+        d.Click(r.X + r.W / 2, r.Y + r.H / 2);
+        d.Settle();
+    }
 }

@@ -23,8 +23,8 @@ namespace EishockeyManager.UI.Screens;
 /// Deutschland zum Zusehen (0x2D3D5, 0x30:0xB; <see cref="GameState.ToggleWorldCupOption"/>).
 /// <para>
 /// [APPROX] Nicht nachgebaut: die zweite Kopfzeile „RAM: … Bytes frei.“ (DOS-Speicher, im Remake ohne Bedeutung); die
-/// Speicherprüfung vor Torszenen-Stufe 2 (0x2D362: unter 200.000 Bytes frei → Stufe 0). Hintergrundgrafik (Index 13, DGROUP 0x22A) und Scrolling
-/// (Index 14, je Manager) sind im Remake ohne Bedeutung und werden fest als „an“ gezeigt (wie Bild 48), Klicks darauf wirken nicht.
+/// Speicherprüfung vor Torszenen-Stufe 2 (0x2D362: unter 200.000 Bytes frei → Stufe 0). Hintergrundgrafik (Index 13, DGROUP 0x22A)
+/// ist im Remake ohne Bedeutung und wird fest als „an“ gezeigt (wie Bild 48), Klicks darauf wirken nicht.
 /// Die Meldung „Neuer Spielmodus:“ erscheint einmal je geöffnetem Bildschirm statt einmal je Programmlauf. Level der
 /// Kopfzeile: aktiver Manager (DGROUP 0xED8 ist ein einzelner Wert).
 /// </para>
@@ -58,7 +58,7 @@ public sealed class GameOptionsScreen : Screen
     /// <summary>Index 13: Hintergrundgrafik (fest an).</summary>
     public const int BackgroundSwitch = 13;
 
-    /// <summary>Index 14: Scrolling (fest an).</summary>
+    /// <summary>Index 14: Scrolling des Managers am Zug (<see cref="Manager.Scrolling"/>).</summary>
     public const int ScrollingSwitch = 14;
 
     // [ORIGINAL] DGROUP 0x4C06 (x), 0x4BE8 (y), 0x4BCA (1 = kleiner Schalter)
@@ -92,8 +92,6 @@ public sealed class GameOptionsScreen : Screen
         _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
     }
 
-    private GameOptions Options => Host.View.Game.Options;
-
     /// <summary>Angezeigte Meldung (leer, wenn keine offen ist).</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
 
@@ -105,16 +103,17 @@ public sealed class GameOptionsScreen : Screen
     public static int ReportSwitch(ReportKind kind, League league) => GameOptions.ReportIndex(kind, league);
 
     /// <summary>Wert des Schalters <paramref name="index"/> (0 = Loch, sonst Pinguin; Torszenen 0–2).</summary>
-    public int SwitchValue(int index) => SwitchValue(Options, index);
+    public int SwitchValue(int index) => SwitchValue(Host.View.Game, index);
 
-    private static int SwitchValue(GameOptions options, int index) => index switch
+    private static int SwitchValue(GameState game, int index) => index switch
     {
-        < 9 => options.Reports[index] ? 1 : 0,
-        GoalScenesSwitch => options.LiveMode,
-        10 => options.ShowDebCup ? 1 : 0,
-        11 => options.ShowEuropeanCup ? 1 : 0,
-        12 => options.ShowWorldCup ? 1 : 0,
-        ManagerDaySwitch => options.ManagerDayMinuteLoop ? 1 : 0,
+        < 9 => game.Options.Reports[index] ? 1 : 0,
+        GoalScenesSwitch => game.Options.LiveMode,
+        10 => game.Options.ShowDebCup ? 1 : 0,
+        11 => game.Options.ShowEuropeanCup ? 1 : 0,
+        12 => game.Options.ShowWorldCup ? 1 : 0,
+        ScrollingSwitch => game.ActiveManager.Scrolling ? 1 : 0,
+        ManagerDaySwitch => game.Options.ManagerDayMinuteLoop ? 1 : 0,
         _ => 1,
     };
 
@@ -185,6 +184,9 @@ public sealed class GameOptionsScreen : Screen
             case 12:
                 actions.Options.ToggleWorldCup(); // [ORIGINAL] Datei 0x2D3D5–0x2D402: markiert Deutschland zum Zusehen (A295)
                 break;
+            case ScrollingSwitch:
+                actions.Options.ToggleScrolling(); // [ORIGINAL] Datei 0x2D3D0
+                break;
             case ManagerDaySwitch:
                 actions.Options.ToggleManagerDayMinuteLoop();
                 break;
@@ -219,7 +221,7 @@ public sealed class GameOptionsScreen : Screen
             Centered(s, Assets.Flow, 120, 35 + 20 * t, top[t]);
 
         for (var i = 0; i < SwitchCount; i++)
-            DrawSwitch(s, i, SwitchValue(game.Options, i));
+            DrawSwitch(s, i, SwitchValue(game, i));
         SmallButton.Draw(s, Assets, DeviceButton, "Gerät");
         if (game.Options.LiveMode == GameOptions.PermanentRinkLiveMode)
             DrawRedDot(s);
