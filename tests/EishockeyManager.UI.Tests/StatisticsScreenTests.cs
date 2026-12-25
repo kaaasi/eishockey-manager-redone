@@ -61,7 +61,7 @@ public class StatisticsScreenTests
         }
         for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
         {
-            Assert.True(guard < 50);
+            Assert.True(guard < 250); // darunter die Pokalauslosung: ein ganzer Platz, dann je Bild einer (0x33E5E)
             d.Advance();
         }
         Assert.Single(game.Statistics.ManagerHistory(0));
