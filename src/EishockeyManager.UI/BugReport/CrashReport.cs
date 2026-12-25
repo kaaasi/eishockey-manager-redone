@@ -31,6 +31,7 @@ public sealed class CrashReport
     private readonly TimeSpan _partLimit;
     private readonly Func<string, Func<byte[]?>, byte[]?> _make;
     private readonly Func<string?> _screenName;
+    private readonly Func<TimeSpan>? _elapsed;
     private readonly ManualResetEventSlim _done = new();
     private int _started;
     private volatile string? _directory;
@@ -39,13 +40,15 @@ public sealed class CrashReport
     /// <param name="notify">Zeigt dem Nutzer die Meldung mit dem Ablageort; muss von selbst zurückkehren.</param>
     /// <param name="make">Erzeugt den Inhalt der genannten Datei (für Tests); Standard: ohne Umweg.</param>
     /// <param name="screenName">Liefert den Namen des Bildschirms (für Tests); Standard: der laufende.</param>
+    /// <param name="elapsed">Bisherige Dauer des Berichts (für Tests); Standard: gemessen.</param>
     public CrashReport(BugReportControl control, Action<string> notify, TimeSpan? partLimit = null, Func<string, Func<byte[]?>, byte[]?>? make = null,
-        Func<string?>? screenName = null)
+        Func<string?>? screenName = null, Func<TimeSpan>? elapsed = null)
     {
         _control = control;
         _notify = notify;
         _partLimit = partLimit ?? DefaultPartLimit;
         _screenName = screenName ?? (() => control.RunningScreen);
+        _elapsed = elapsed;
         _make = make ?? ((_, create) => create());
     }
 
@@ -103,6 +106,8 @@ public sealed class CrashReport
     private void Write(object error)
     {
         var clock = Stopwatch.StartNew();
+        var elapsed = _elapsed ?? (() => clock.Elapsed);
+        var expired = false; // die Zeit aller Teile ist abgewartet; Join kürzt auf ganze Millisekunden, die Uhr allein zeigt noch einen Rest
         var problems = new List<string>();
         var time = _control.Now;
         var trace = Try("Ausnahme", () => BugReportText.AnonymizeHere(Text(error))) ?? error.GetType().FullName ?? "unbekannt";
@@ -188,8 +193,8 @@ public sealed class CrashReport
         // Ein Schritt mit Zeitgrenze; scheitert er, steht der Grund im Bericht.
         T? Try<T>(string name, Func<T> step)
         {
-            var remaining = _partLimit * 3 - clock.Elapsed;
-            if (remaining <= TimeSpan.Zero)
+            var remaining = _partLimit * 3 - elapsed();
+            if (expired || remaining <= TimeSpan.Zero)
             {
                 problems.Add(name + ": nicht versucht, Zeit abgelaufen");
                 return default;
@@ -199,6 +204,7 @@ public sealed class CrashReport
             var finished = Start(() => result = step(), e => reason = Reason(e)).Join(remaining < _partLimit ? remaining : _partLimit);
             if (finished && reason is null)
                 return result;
+            expired = !finished && remaining <= _partLimit;
             problems.Add($"{name}: {(finished ? reason : "Zeit abgelaufen")}");
             return default;
         }

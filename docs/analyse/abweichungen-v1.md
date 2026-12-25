@@ -214,7 +214,7 @@ Dazu 8 D-Themen mit 26 IDs (Abschnitt 4).
 | S08 | Strafen ohne Spieler und Strafbank-Abfrage | A444, A880, A907, A964 | K 4 | Strafen ohne wählbaren Spieler zählen nur in den Strafminuten; die Nationalaufstellung fragt die Strafbank nicht ab. | nein | S | bleibt | Nur interne Zähler; nach dem Spiel sitzt niemand auf der Strafbank. | |
 | S09 | Zusehen und Torhüter draußen | A833, A942 | K 2 | Vereinsfeld 0x16 als IsManaged; Reihe nach „Torhüter draußen“ erst beim nächsten Spiel. | nein | S | bleibt | Gleichwertig für das Spiel; nur der Zeitpunkt des Schreibens weicht ab. | |
 | S10 | Bundestrainer: Felder von Satz 5 | A876, A877, A878, A900, A901, A902, A903, A904, A908 | E 3, K 6 | Gehalt, Minutenzähler, eingespielte Reihe und Reihen auf dem Eis des Bundestrainers führt das Remake nicht oder rechnet sie. | nein | M | bleibt | Ohne Leser bzw. ohne Spielwirkung (Datenmodell Satz 5). | |
-| S11 | Zufall der Darstellung außerhalb des Stroms | A061, A271, A274, A366, A438, A452 | E 2, K 4 | Zwinkern, Auslosungsanimation, Bestenliste und Preisanzeige ziehen aus eigenen Quellen, damit Zuschauen nichts verändert. | nein | M | bleibt | Nutzerentscheidung N6 = A (Ausnahme bleibt, AGENTS.md §4); mit bitgenauem Zufallsmodus nach v1.0 erneut prüfen. | |
+| S11 | Zufall der Darstellung außerhalb des Stroms | A061, A271, A274, A366, A438, A452 | E 2, K 4 | Bestenliste und Preisanzeige ziehen aus eigenen Quellen, damit Zuschauen nichts verändert. Aufdecken der DEB-Pokal-Auslosung (A271, A274) und Zwinkern (A438, A452) ziehen inzwischen wie im Original aus dem gemeinsamen Zufall (Nutzer 13.12.2026). | nein | M | bleibt | Nutzerentscheidung N6 = A (Ausnahme bleibt, AGENTS.md §4); mit bitgenauem Zufallsmodus nach v1.0 erneut prüfen. | |
 
 ### Tages-/Saisonwechsel
 
@@ -971,7 +971,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Alter Spielweg mit Penaltyschießen | Der alte Weg entscheidet Penaltyschießen nach Stärke-Zufall statt nach dem Original. | K | A137 |
 | Altes Poisson-Ergebnis | Die alte Poisson-Rechnung hat im Spielablauf keinen Aufrufer mehr. | K | A426 |
 | Bundestrainer: Zähler Über-/Unterzahl über den Saisonwechsel | Ein neues Amt beginnt im Remake mit leeren Zählern; im Original überleben die Zähler des Satzes 5 Ernennung und Saisonwechsel. | K | A876 |
-| DEB-Pokal-Auslosung live: Aufdeckreihenfolge | Die Aufdeckreihenfolge kommt aus einer eigenen Quelle statt aus dem gemeinsamen Zufallsgenerator, daher verbraucht das Zuschauen keine Zufallszahlen. | K | A271 |
+| DEB-Pokal-Auslosung live: Aufdeckreihenfolge | Behoben: Die Aufdeckreihenfolge kommt aus dem gemeinsamen Zufallsgenerator, gezogen mit „Aber klar“; nur der Zeitpunkt liegt hinter den übrigen Zügen des Tages. | K | A271 |
 | DEB-Pokal-Auslosung live: Mischung | Die Mischung des Aufdeckens hängt nur von Runde und Ziehung ab und greift nicht in den Pokal-Zufall ein. | K | A274 |
 | Ergebnismarke Verlängerung | Das Remake bildet die Ergebnismarken +10/+30 als Kennzeichen „Verlängerung“ ab. | K | A098 |
 | Gegentorschnitt ohne Minuten | Ohne Minuten setzt das Remake den Gegentorschnitt auf 0. | K | A199 |
