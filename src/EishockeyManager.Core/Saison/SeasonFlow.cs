@@ -45,7 +45,7 @@ public sealed partial class SeasonModule
     public List<RelegationGroup> RelegationGroups { get; } = [];
 
     /// <summary>Alle Spiele der Play-Offs dieser Saison.</summary>
-    public List<KnockoutMatch> PlayoffResults { get; } = [];
+    internal List<KnockoutMatch> PlayoffResults { get; } = [];
 
     /// <summary>Abgeschlossene Saisons, älteste zuerst.</summary>
     public List<SeasonRecord> History { get; } = [];

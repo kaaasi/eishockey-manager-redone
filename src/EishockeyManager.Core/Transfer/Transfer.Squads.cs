@@ -118,7 +118,7 @@ public sealed partial class TransferModule
     internal OriginalRandom? _contractRandom;
 
     /// <summary>Spieler, die ihre Laufbahn beendet haben, in der Reihenfolge ihres Abschieds.</summary>
-    public List<Player> RetiredPlayers { get; } = [];
+    internal List<Player> RetiredPlayers { get; } = [];
 
     /// <summary>
     /// Eigene Zufallsquelle der Computerkader zum Saisonwechsel (Laufbahnende, Verlängern, Auffüllen, Vertragslose). Für alle Stellen mit Gegenstück im Original gibt es keine eigene

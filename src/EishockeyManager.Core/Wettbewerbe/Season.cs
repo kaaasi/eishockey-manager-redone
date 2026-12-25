@@ -169,7 +169,7 @@ public sealed class TableRow
     public int PointsMinus => 2 * Losses + Draws;
 
     /// <summary>Letzte Spiele, älteste zuerst: S/U/N, klein = Heimspiel, groß = Auswärtsspiel (Liga: em.exe 0x50283).</summary>
-    public List<char> Form { get; } = [];
+    internal List<char> Form { get; } = [];
 
     /// <summary>Bilanz der letzten acht Spiele wie im Original.</summary>
     public string Balance => new(Form.TakeLast(8).ToArray());

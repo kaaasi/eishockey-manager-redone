@@ -64,7 +64,7 @@ public sealed class StockMarket
     /// [ORIGINAL] Namen wie in em.exe (DGROUP 0x1DC5 ff.) und Basiswerte zu Programmstart (DGROUP 0x1FD:
     /// 10.000 / 11.000 / 13.500 / 17.000, also Zielkurse 100 / 110 / 135 / 170 DM).
     /// </summary>
-    public static readonly (string Name, long Base)[] Defaults =
+    internal static readonly (string Name, long Base)[] Defaults =
     [
         ("Herrenhäuser", 10_000),
         ("Play Time", 11_000),

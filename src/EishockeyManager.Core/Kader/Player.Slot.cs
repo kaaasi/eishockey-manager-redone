@@ -128,7 +128,7 @@ public static class InjuryKinds
     /// [ORIGINAL] Namen der 28 Arten, Zeigertabelle DGROUP 0xA00 (je 4 Byte; Zeichensatz des Spiels: „{“ = ä, „}“ = ü,
     /// „~“ = ß). Index wie die Tabellen 0x181/0x1B9 der Verletzung 0x05B1A.
     /// </summary>
-    public static readonly string[] Names =
+    internal static readonly string[] Names =
     [
         "Schädelbruch", "Kahnbeinbruch", "Gehirnerschütterung", "Fingerbruch", "Kieferbruch", "Meniskuskorbhenkelriß",
         "Zehenbruch", "Kniescheibenbruch", "Oberschenkelzerrung", "Augenverletzung", "Wirbelsäulenverdrehung",

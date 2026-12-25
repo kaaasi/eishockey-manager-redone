@@ -78,7 +78,7 @@ public sealed partial class NationalCoach
     public const int MaxFriendlies = 8;
 
     /// <summary>[ORIGINAL] DGROUP 0x4EDE: Torhüter, Verteidiger, Stürmer bei „auto“.</summary>
-    public static readonly int[] AutoSquad = [3, 10, 16];
+    internal static readonly int[] AutoSquad = [3, 10, 16];
 
     /// <summary>
     /// [ORIGINAL] Belastung (Kaderplatz +0x13 = 0x5DD6 − 0x5DC3) der Kaderspieler zu Beginn der Freundschaftsspiele: Datei

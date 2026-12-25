@@ -24,7 +24,7 @@ public sealed partial class NationalModule
     /// Buchungen auf dem <see cref="NationalAccount"/> (Etat, Freundschaftsspiele), älteste zuerst. Die Summe ist der
     /// Kontostand, solange niemand das Konto direkt setzt (nur Tests)..
     /// </summary>
-    public List<NationalBooking> NationalBookings { get; } = [];
+    internal List<NationalBooking> NationalBookings { get; } = [];
 
     /// <summary>Bucht einen Betrag auf das Nationalkonto und in <see cref="NationalBookings"/>.</summary>
     private void BookNational(NationalBookingKind kind, long amount)

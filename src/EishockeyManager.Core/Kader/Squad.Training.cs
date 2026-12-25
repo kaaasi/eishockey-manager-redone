@@ -49,7 +49,7 @@ public sealed class TrainingPlan
     public const int Kinds = 9;
 
     /// <summary>Spieltage des Originals (rot in kb\5): Mittwoch und Sonntag.</summary>
-    public static readonly int[] MatchDays = [2, 6];
+    internal static readonly int[] MatchDays = [2, 6];
 
     private readonly TrainingKind[] _units = new TrainingKind[Days * UnitsPerDay];
 

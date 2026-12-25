@@ -71,7 +71,7 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     /// random(0, 2) je Seite dazu. Zwei Marken = nach 60 Minuten unentschieden; eine Marke im schnellen Weg = Zusatzwurf, den der
     /// Gleichstand einer noch nicht gerechneten Paarung desselben Termins auslöste (die erste offene Paarung der Runde, FILE22/FILE44).
     /// </summary>
-    public List<int> Marks { get; } = [];
+    internal List<int> Marks { get; } = [];
 
     /// <summary>
     /// Marken des Spiels <paramref name="index"/>; fehlt der Eintrag (Spielstand vor Schema 55), 2 bei Penaltysieger
@@ -140,7 +140,7 @@ public sealed partial class Playoffs
 {
     public const int Teams = 8;
     public const int DatesPerRound = 5;
-    public static readonly string[] RoundNames = ["Viertelfinale", "Halbfinale", "Endspiel"];
+    internal static readonly string[] RoundNames = ["Viertelfinale", "Halbfinale", "Endspiel"];
 
     private readonly List<List<PlayoffSeries>> _rounds = [];
 

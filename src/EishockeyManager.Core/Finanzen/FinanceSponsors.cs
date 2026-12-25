@@ -53,7 +53,7 @@ public sealed record Sponsor(string Name, bool IsTelevision, string InfoTitle, s
             ["Gegr. 1988. Bescheidendstes Programmierteam Deutschlands.", "Besteht aus: Werner Krahe und Jens Onnen.", "Würden uns freuen, wenn Sie dieses", "Spielchen ORIGINAL (legal) erworben haben..."]),
     ];
 
-    public static readonly Sponsor[] Stations =
+    internal static readonly Sponsor[] Stations =
     [
         new("ARB", true, "", []),
         new("4 SAT", true, "", []),
@@ -141,7 +141,7 @@ public sealed partial class Sponsoring
     public List<SponsorContract> Contracts { get; } = [];
 
     /// <summary>Angebote je Art der Werbefläche, Schlüssel = Partnerindex.</summary>
-    public Dictionary<AdSlotKind, Dictionary<int, SponsorOffer>> Offers { get; } = [];
+    internal Dictionary<AdSlotKind, Dictionary<int, SponsorOffer>> Offers { get; } = [];
 
     /// <summary>[ORIGINAL] 0x3E657: Summe +0 aller elf Felder (Datei 0x3E70C–0x3E734), bei Banden also Betrag je Feld (F06/A888).</summary>
     public long MonthlyIncome => FinanceRules.ToMarks(MonthlyIncomeThirds);
@@ -184,7 +184,7 @@ public static class SponsorRules
     /// Bande, Trikot, Fernsehen, erste und zweite Eistafel. [ORIGINAL] 0x3FB47 rechnet die Arten in dieser Folge (Schleife Datei
     /// 0x3FDCF–0x3FDD5; Mitschnitt FILE52 Tag 2, Nr 28352: Fernsehen vor den Eistafeln).
     /// </summary>
-    public static readonly AdSlotKind[] OriginalKindOrder =
+    internal static readonly AdSlotKind[] OriginalKindOrder =
         [AdSlotKind.Bande, AdSlotKind.Trikot, AdSlotKind.Fernsehen, AdSlotKind.Eisflaeche, AdSlotKind.Eisflaeche2];
 
     /// <summary>Partnerversatz im Betrag: Art 2 (Fernsehen) zählt den Partner um 3 höher (0x3FC81).</summary>

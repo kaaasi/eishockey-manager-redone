@@ -16,8 +16,8 @@ namespace EishockeyManager.Core;
 /// </remarks>
 public sealed class CupGroup(int number, IReadOnlyList<int> teams)
 {
-    public static readonly string[] FourTeamRounds = ["abcd", "dabc", "acbd"];
-    public static readonly string[] SixTeamRounds = ["abcdef", "dafcbe", "afcebd", "cafbed", "eabcdf"];
+    internal static readonly string[] FourTeamRounds = ["abcd", "dabc", "acbd"];
+    internal static readonly string[] SixTeamRounds = ["abcdef", "dafcbe", "afcebd", "cafbed", "eabcdf"];
 
     /// <summary>Nummer der Gruppe (1, 2) oder 0 für die Endrunde.</summary>
     public int Number { get; } = number;

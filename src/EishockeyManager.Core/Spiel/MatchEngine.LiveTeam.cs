@@ -121,7 +121,7 @@ public sealed class PenaltyBox
     /// Spieler eines Managervereins auf den Plätzen (DGROUP 0xD095 + 6 · Manager + 3 · Platz: Kaderplatz + 1, +0x0A,
     /// Art). [ORIGINAL] 0x35691 setzt ihn beim Freiwerden wieder ein (+0x0A aus dem Satz).
     /// </summary>
-    public LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
+    internal LivePlayer?[] Occupants { get; } = new LivePlayer?[2];
 
     /// <summary>Satz DGROUP 0xD095 des Managervereins für Freigaben ohne Eintrag (SquadResidue.cs); sonst null.</summary>
     internal PenaltyBoxRecord? Record { get; set; }
@@ -238,7 +238,7 @@ public sealed class LiveTeam
     }
 
     /// <summary>Minuten der Reihe auf dem Eis je Teil (Vereinsfelder 0x2F/0x31).</summary>
-    public int[] OnIceMinutes { get; } = new int[2];
+    internal int[] OnIceMinutes { get; } = new int[2];
 
     /// <summary>Linienwechsel-Modus (Vereinsfeld 0x2C Bits 0–2): 0 kein Wechsel (Spielvorbereitung 0x84D7), sonst 1–4.</summary>
     public int LineMode { get; internal set; }
@@ -317,7 +317,7 @@ public sealed class LiveTeam
     /// null bei Computervereinen. [ORIGINAL] Land des Bundestrainers (Vereinsfeld 0x16 = 6): Satz 5
     /// (<see cref="NationalCoach.PowerPlayCounts"/>, A097); andere Länder null.
     /// </summary>
-    public int[]? PowerPlayCounts { get; init; }
+    internal int[]? PowerPlayCounts { get; init; }
 }
 
 /// <summary>Rahmen eines Spiels für die Minutenrechnung.</summary>
@@ -343,7 +343,7 @@ public sealed class MatchReport
     public List<MatchEvent> Events { get; } = [];
 
     /// <summary>Tore, die 0x541D9 einem freien Managersatz gutschreibt (<see cref="ScorerRegister"/>).</summary>
-    public List<VacantGoal> VacantGoals { get; } = [];
+    internal List<VacantGoal> VacantGoals { get; } = [];
     public int HomePenaltyMinutes { get; internal set; }
     public int AwayPenaltyMinutes { get; internal set; }
 

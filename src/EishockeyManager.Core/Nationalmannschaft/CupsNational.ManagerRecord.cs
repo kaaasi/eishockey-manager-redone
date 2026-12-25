@@ -24,7 +24,7 @@ public sealed partial class NationalCoach
     public const int ManagerRecord = 5;
 
     /// <summary>Über-/Unterzahl-Zähler des Satzes 5 (DGROUP 0x97D2 + 5 · 0x1AF, je Art ein Wort; <see cref="PowerPlay"/>).</summary>
-    public int[] PowerPlayCounts { get; private set; } = new int[PowerPlay.Count];
+    internal int[] PowerPlayCounts { get; private set; } = new int[PowerPlay.Count];
 }
 
 /// <summary>Über-/Unterzahl-Zähler des Satzes 5 (DGROUP 0x97D2 + 5 · 0x1AF) zwischen zwei Ämtern des Bundestrainers.</summary>

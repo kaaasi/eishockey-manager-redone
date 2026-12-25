@@ -27,7 +27,7 @@ public sealed class CupTie(int first, int second)
     /// Ergebnismarken je Spiel in <see cref="Games"/> (0 regulär, 1 Penaltyschießen, 2 Verlängerung; <see cref="CupMatch"/>).
     /// [ORIGINAL] Im Original + 30 je Marke im Heimbyte des Ergebnisses (DGROUP 0x5C4B).
     /// </summary>
-    public List<int> Marks { get; } = [];
+    internal List<int> Marks { get; } = [];
 
     /// <summary>Marken des Spiels <paramref name="index"/>; fehlt der Eintrag, 1 bei Penaltysieger, sonst 0.</summary>
     public int MarksOf(int index) =>

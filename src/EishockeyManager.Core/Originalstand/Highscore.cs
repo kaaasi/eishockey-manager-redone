@@ -184,7 +184,7 @@ public sealed class HighscoreInputs
     public int Rating { get; init; }
 
     /// <summary>Ausbaustufen der neun Stadionmerkmale.</summary>
-    public int[] StadiumLevels { get; init; } = new int[9];
+    internal int[] StadiumLevels { get; init; } = new int[9];
 
     public int Seats { get; init; }
     public int Standing { get; init; }
@@ -198,7 +198,7 @@ public sealed class HighscoreInputs
     public int LeagueOffset { get; init; }
 
     /// <summary>Laufender Pokalstand, vier Bytes ab Manager + 0xE6 (DEB-Pokal, Europapokal, 2 weitere); 1–6 zählt.</summary>
-    public int[] Cups { get; init; } = new int[4];
+    internal int[] Cups { get; init; } = new int[4];
 
     /// <summary>Verlauf der letzten Saisons (höchstens 50 werden gewertet).</summary>
     public IReadOnlyList<SeasonCodes> History { get; init; } = [];

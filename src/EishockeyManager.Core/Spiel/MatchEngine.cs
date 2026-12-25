@@ -41,10 +41,10 @@ public static class OriginalMatch
     public const int FullStrength = 5;
 
     /// <summary>[ORIGINAL] Höchstgrenze der Torchancen aus der Stärkedifferenz 1 … 19 (DGROUP 0x4948, Index 0 … 19).</summary>
-    public static readonly int[] ChanceLimit = [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
+    internal static readonly int[] ChanceLimit = [2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4];
 
     /// <summary>[ORIGINAL] Gewichte Abwehr/Sturm in Prozent je Modus 0–2 (DGROUP 0x4E99: 85/15, 50/50, 25/75).</summary>
-    public static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
+    internal static readonly int[,] PartWeights = { { 85, 15 }, { 50, 50 }, { 25, 75 } };
 
     /// <summary>Original-<c>random(a, b)</c> (Datei 0xC037) mit beiden Grenzen inklusive.</summary>
     internal static int Rnd(RandomSource random, int min, int max) => random.Next(min, max + 1);

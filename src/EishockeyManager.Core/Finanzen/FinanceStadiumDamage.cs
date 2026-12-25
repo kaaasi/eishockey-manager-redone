@@ -12,7 +12,7 @@ public sealed record StadiumDamage(int Project, int Places)
     /// (tools/reverse-engineering/tagesabschluss/stadionschaeden.py Fall 8). [APPROX] Die Mindestbreite DGROUP 0x374 der Zahlenausgabe
     /// (fehlende Stellen als „%“) hängt vom zuletzt gezeichneten Bildschirm ab und ist hier nicht nachgelesen; die Zahl steht ohne Auffüllen.
     /// </summary>
-    public string[] Lines => Project switch
+    internal string[] Lines => Project switch
     {
         Stadium.SeatsProject or Stadium.StandingProject =>
         [

@@ -60,7 +60,7 @@ public sealed class ManagerLoan
 public sealed partial class FinanceModule
 {
     /// <summary>Alle Kredite zwischen Managern.</summary>
-    public List<ManagerLoan> ManagerLoans { get; } = [];
+    internal List<ManagerLoan> ManagerLoans { get; } = [];
 
     /// <summary>
     /// Geld von der Bank holen: zuerst vom Sparbuch abheben, den Rest als Kredit (höchstens <see cref="MaxWithdrawal"/>).

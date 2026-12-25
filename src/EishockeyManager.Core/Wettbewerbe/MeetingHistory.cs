@@ -148,7 +148,7 @@ public sealed partial class CompetitionModule
     /// Begegnungstabelle eines Managers: 0x280 Bytes wie DGROUP 0xAB7B + 0x280 · Manager, im gemeinsamen Speicher der
     /// Kopf-an-Kopf-Liste.
     /// </summary>
-    public ArraySegment<int> MeetingTable(int manager) =>
+    internal ArraySegment<int> MeetingTable(int manager) =>
         new(_game.National._headToHead, manager * MeetingHistory.TableSize, MeetingHistory.TableSize);
 
     /// <summary>Begegnungstabelle eines Managers (<see cref="MeetingTable(int)"/>).</summary>
