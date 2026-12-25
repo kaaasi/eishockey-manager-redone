@@ -73,7 +73,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
         Assert.Equal(1, screen.Revealed);
         Assert.Equal(game.Cups.DebCup!.Draw[expected[0]], Assert.Single(screen.Slots, s => s is not null));
 
-        d.Advance(); // deckt alle übrigen auf
+        d.Advance(); // deckt alle übrigen auf (je Bild einen, sobald der laufende Platz fertig ist)
+        d.Frames(DebCupDrawLiveScreen.RevealFrames - 1 + DebCup.Teams - 2);
         Assert.Equal(DebCupDrawLiveScreen.Phase.Done, screen.Current);
         Assert.Equal(game.Cups.DebCup!.Draw.Select(c => (int?)c), screen.Slots);
 

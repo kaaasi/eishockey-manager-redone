@@ -64,8 +64,15 @@ public static class DebCupDrawFlow
 ///   DRÜCKEN“, Tastendruck, Übersicht „DEB-Pokalspiele“ (0x340C7: 0x34141 ff., 0x34188).</item>
 /// <item>[ORIGINAL] Die Aufdeckreihenfolge kommt aus dem gemeinsamen rand-Strom (<see cref="DebCup.RevealOrder"/>, Datei
 ///   0x3452C, 0x34A20); mit und ohne Anzeige laufen die Spiele danach also verschieden.</item>
-/// <item>[APPROX] Tempo ein Platz je <see cref="RevealFrames"/> Bilder (Video 3:50–3:53 etwa ein Platz je Sekunde); Klick oder
-///   Taste deckt alle übrigen auf (Original: DGROUP 0x5A16, 0x34A88). Die rollende Kugel des Originals fehlt.</item>
+/// <item>[ORIGINAL] Aufdecken eines Platzes (0x33E5E): Pause, dann in <see cref="SlideFrames"/> Schritten, je Strahlrücklauf einer (60 Hz,
+///   Datei 0x10282), schiebt sich der grüne Streifen Zeile für Zeile nach unten aus dem Feld und gibt darüber den Namen frei
+///   (0x34007–0x340A7: Schritt n zeigt die Zeilen 0 … n des Namens, darunter die oberen 9 − n Zeilen des Streifens), dann dieselbe Pause.
+///   Der zweite Aufruf 0x34071 wartet nicht noch einmal, weil 0x10AA5 nur auf den laufenden Rücklauf prüft.</item>
+/// <item>[APPROX] Jede Pause dauert 13 Takte der BIOS-Uhr (0x130EE mit 40, 18,2 Hz), umgerechnet in <see cref="PauseFrames"/> Bilder; im
+///   Original ist sie um bis zu einen Takt kürzer, je nachdem, wann im Takt sie beginnt. Zusammen rund 1,6 s je Platz (Video 3:50–3:53:
+///   drei Plätze).</item>
+/// <item>[ORIGINAL] Ein Linksklick wird bis zum Ende des laufenden Platzes gemerkt (0x34591, 0x34A88), danach kommt je Bild ein Platz ohne
+///   Pause und Bewegung (0x34002: n beginnt bei 9). [APPROX] Rechte Maustaste und Tasten wirken ebenso (im Original ohne Wirkung).</item>
 /// <item>[APPROX] Tasten im Fragefenster: Enter wie „Aber klar“ (keine Leertaste), Escape und rechte Maustaste wie „Kein
 ///   Gedanke“ (Tastenbelegung von 0x120:0x7A nicht geprüft).</item>
 /// </list>
@@ -83,13 +90,21 @@ public sealed class DebCupDrawLiveScreen : Screen
     public static Rect YesButton => OriginalDialog.LeftButton;
     public static Rect NoButton => OriginalDialog.RightButton;
 
+    /// <summary>Pause vor und nach der Bewegung eines Platzes: 13 Takte zu 18,2 Hz in Bildern.</summary>
+    public const int PauseFrames = 43;
+
+    /// <summary>Bilder der Bewegung, je Zeile des Streifens eines.</summary>
+    public const int SlideFrames = DebCupDrawScreen.StripHeight;
+
     /// <summary>Bilder je aufgedecktem Platz.</summary>
-    public const int RevealFrames = 60;
+    public const int RevealFrames = PauseFrames + SlideFrames + PauseFrames;
 
     private readonly IReadOnlyList<int> _slots;
     private readonly Screen _next;
     private IReadOnlyList<int> _order = [];
     private int _frame;
+    private bool _hurry, _hurried;
+    private Surface? _open;
 
     public DebCupDrawLiveScreen(ScreenHost host, int round, IReadOnlyList<int> slots, Screen next) : base(host)
     {
@@ -103,7 +118,7 @@ public sealed class DebCupDrawLiveScreen : Screen
 
     public Phase Current { get; private set; } = Phase.Ask;
 
-    /// <summary>Anzahl der schon aufgedeckten Plätze.</summary>
+    /// <summary>Anzahl der fertig aufgedeckten Plätze; der laufende zählt erst nach seiner zweiten Pause.</summary>
     public int Revealed { get; private set; }
 
     /// <summary>Plätze der Anzeige: aufgedeckte mit Verein, übrige null (grüner Streifen).</summary>
@@ -136,12 +151,12 @@ public sealed class DebCupDrawLiveScreen : Screen
                 return;
 
             case Phase.Reveal:
-                if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
-                    Revealed = _slots.Count;
-                else if (++_frame >= RevealFrames)
+                _hurry |= input.LeftClick || input.RightClick || input.Keys.Count > 0;
+                if (_hurried || ++_frame >= RevealFrames)
                 {
                     _frame = 0;
                     Revealed++;
+                    _hurried = _hurry;
                 }
                 if (Revealed >= _slots.Count)
                     Current = Phase.Done;
@@ -159,6 +174,20 @@ public sealed class DebCupDrawLiveScreen : Screen
         DebCupDrawScreen.DrawBoard(s, Assets, view.GameOrNull, Slots);
         if (Current == Phase.Ask)
             DrawQuestion(s, Assets);
+        else if (Current == Phase.Reveal && _frame >= PauseFrames)
+            DrawSlide(s, view, _order[Revealed], Math.Min(_frame - PauseFrames, SlideFrames - 1));
+    }
+
+    /// <summary>Der laufende Platz: oben die Zeilen 0 … <paramref name="step"/> des Namens, darunter der nach unten geschobene Streifen.</summary>
+    private void DrawSlide(Surface s, GameView view, int slot, int step)
+    {
+        var slots = Slots.ToArray();
+        slots[slot] = _slots[slot];
+        DebCupDrawScreen.DrawBoard(_open ??= new Surface(), Assets, view.GameOrNull, slots);
+        var (x, y) = DebCupDrawScreen.SlotPosition(slot, slots.Length);
+        var rows = step + 1;
+        s.Blit(_open.Pixels, Surface.Width, new Rect(x, y, DebCupDrawScreen.StripWidth, rows), x, y);
+        s.Blit(Assets.Image(DebCupDrawScreen.StripGraphic), new Rect(0, 0, DebCupDrawScreen.StripWidth, SlideFrames - rows), x, y + rows);
     }
 
     /// <summary>

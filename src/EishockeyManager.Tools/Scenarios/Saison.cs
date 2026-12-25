@@ -61,7 +61,7 @@ internal static class Saison
     /// <summary>Weiter (Hauptmenü: Vereinslogo, sonst Leertaste), bis der gewünschte Bildschirm (und ggf. Zustand) erreicht ist.</summary>
     private static bool Until<T>(ScreenDriver d, Func<bool>? condition = null) where T : Screen
     {
-        for (var i = 0; i < 400; i++)
+        for (var i = 0; i < 4000; i++)
         {
             if (d.Host.Current is T && (condition?.Invoke() ?? true))
                 return true;

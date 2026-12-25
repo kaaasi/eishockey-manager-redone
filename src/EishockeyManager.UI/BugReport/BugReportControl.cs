@@ -17,6 +17,8 @@ public sealed class BugReportControl
     private readonly ManualResetEventSlim _standing = new();
     private volatile int _loopThread;
     private volatile bool _halted;
+    private volatile ScreenHost? _host;
+    private volatile bool _running;
 
     /// <param name="writer">Ablage; siehe <see cref="ForDesktop"/>.</param>
     /// <param name="clock">Uhr für den Ordnernamen (Tests); Standard: Ortszeit.</param>
@@ -45,6 +47,12 @@ public sealed class BugReportControl
     /// <summary>Angaben des Fensters vom letzten Bild.</summary>
     internal BugReportWindowInfo LastWindow { get; private set; }
 
+    /// <summary>
+    /// Name des Bildschirms, der gerade läuft, oder null vor dem ersten Bild. Liest nur Felder: Nach einem Absturz soll er weder warten noch
+    /// scheitern.
+    /// </summary>
+    internal string? RunningScreen => _running ? BugReportScreens.NameOf(_host) : null;
+
     public InputRecorder Recorder { get; } = new();
 
     /// <summary>Das offene Fenster oder null.</summary>
@@ -65,11 +73,13 @@ public sealed class BugReportControl
             Thread.Sleep(Timeout.Infinite); // ein anderer Thread ist abgestürzt und beendet gleich das Programm
         }
         LastWindow = info;
+        _host = host;
+        _running = true;
         if (host is not null)
             Recorder.Attach(host);
         if (Window is { } window)
         {
-            window.Update(input, keys, text => _writer.Write(_clock(), _capture!.Files(text)));
+            window.Update(input, keys, text => _writer.Write(_clock(), _capture!.Files(text), suffix: _capture.FolderPart));
             if (window.Closed)
             {
                 Window = null;

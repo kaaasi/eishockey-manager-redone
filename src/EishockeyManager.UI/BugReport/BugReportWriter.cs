@@ -6,8 +6,8 @@ namespace EishockeyManager.UI.BugReport;
 public sealed record BugReportFile(string Name, byte[] Data);
 
 /// <summary>
-/// [REMAKE] Legt einen Bericht als eigenen Ordner ab: <c>Fehlerberichte/JJJJ-MM-TT_HHMMSS</c> im Programmordner, sonst im Benutzerprofil neben
-/// den Spielständen. Überschreibt nie und hinterlässt bei einem Fehler nichts.
+/// [REMAKE] Legt einen Bericht als eigenen Ordner ab: <c>Fehlerberichte/JJJJ-MM-TT_HHMMSS_Name</c> im Programmordner, sonst im Benutzerprofil
+/// neben den Spielständen. Überschreibt nie und hinterlässt bei einem Fehler nichts.
 /// </summary>
 public sealed class BugReportWriter(params string[] parents)
 {
@@ -28,9 +28,11 @@ public sealed class BugReportWriter(params string[] parents)
     /// Bytes, die danach noch frei sein sollen, weil weitere Dateien folgen (<see cref="Add"/>): Orte mit weniger Platz kommen nur dran, wenn
     /// kein anderer genug hat.
     /// </param>
+    /// <param name="suffix">Name hinter dem Zeitstempel (<see cref="BugReportScreens.FolderPart"/>); leer: nur der Zeitstempel.</param>
     /// <exception cref="IOException">Keiner der Orte ist beschreibbar.</exception>
-    public string Write(DateTime time, IReadOnlyList<BugReportFile> files, long reserve = 0)
+    public string Write(DateTime time, IReadOnlyList<BugReportFile> files, long reserve = 0, string suffix = "")
     {
+        var name = time.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture) + (suffix.Length > 0 ? "_" + suffix : "");
         Exception? last = null;
         foreach (var space in reserve > 0 ? new[] { reserve, 0 } : [0])
         {
@@ -38,7 +40,7 @@ public sealed class BugReportWriter(params string[] parents)
             {
                 try
                 {
-                    return WriteBelow(Path.Combine(parent, FolderName), time, files, space);
+                    return WriteBelow(Path.Combine(parent, FolderName), name, files, space);
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
@@ -75,9 +77,8 @@ public sealed class BugReportWriter(params string[] parents)
         }
     }
 
-    private string WriteBelow(string root, DateTime time, IReadOnlyList<BugReportFile> files, long reserve)
+    private string WriteBelow(string root, string name, IReadOnlyList<BugReportFile> files, long reserve)
     {
-        var name = time.ToString("yyyy-MM-dd_HHmmss", CultureInfo.InvariantCulture);
         var rootIsNew = !Directory.Exists(root);
         Directory.CreateDirectory(root);
         string? claimed = null;

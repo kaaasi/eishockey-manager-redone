@@ -23,9 +23,8 @@ public class KaderStartSetupScreenTests
 
     private static void Arrow(ScreenDriver d, SetupSlider slider, int delta, int times = 1)
     {
-        var arrow = delta < 0 ? SetupScreen.ArrowUp((int)slider) : SetupScreen.ArrowDown((int)slider);
         for (var i = 0; i < times; i++)
-            d.Click(arrow.X + 2, arrow.Y + 2);
+            d.StepSetup(slider, delta);
     }
 
     [GameDataFact]

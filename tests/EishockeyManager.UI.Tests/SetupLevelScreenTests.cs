@@ -1,3 +1,4 @@
+using EishockeyManager.Core;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens;
 
@@ -25,16 +26,14 @@ public class SetupLevelScreenTests
         var setup = Assert.IsType<SetupScreen>(d.Host.Current).Setup;
         Assert.Equal(3, setup.Managers[0].Level);
 
-        var down = SetupScreen.ArrowDown(0);
-        var up = SetupScreen.ArrowUp(0);
-        d.Click(down.X + 2, down.Y + 2);
-        d.Click(down.X + 2, down.Y + 2);
+        d.StepSetup(SetupSlider.Level, +1);
+        d.StepSetup(SetupSlider.Level, +1);
         Assert.Equal(5, setup.Managers[0].Level);
-        d.Click(down.X + 2, down.Y + 2);
+        d.StepSetup(SetupSlider.Level, +1);
         Assert.Equal(5, setup.Managers[0].Level); // vorher Umlauf nach 0
 
         for (var i = 0; i < 7; i++)
-            d.Click(up.X + 2, up.Y + 2);
+            d.StepSetup(SetupSlider.Level, -1);
         Assert.Equal(0, setup.Managers[0].Level); // bleibt bei 0
 
         d.Frame(); // Zeichnen mit allen Streifen

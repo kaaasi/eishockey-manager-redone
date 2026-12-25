@@ -27,6 +27,9 @@ public sealed class BugReportCapture
     private readonly byte[]? _save;
     private readonly DayStart? _today, _yesterday;
 
+    /// <summary>Name des Bildschirms für den Ordner des Berichts.</summary>
+    public string FolderPart { get; }
+
     /// <param name="shown">Zuletzt gezeichnetes Bild.</param>
     /// <param name="host">Oberfläche oder null, solange der Spielordner fehlt.</param>
     public BugReportCapture(Surface shown, InputState input, ScreenHost? host, InputRecorder recorder, BugReportWindowInfo window, DateTime time)
@@ -34,6 +37,7 @@ public sealed class BugReportCapture
         _image = shown.ToImage();
         _palette = shown.Palette;
         _time = time;
+        FolderPart = BugReportScreens.FolderPart(BugReportScreens.NameOf(host));
         _coversToday = recorder.CoversToday;
         _today = recorder.Today;
         _yesterday = recorder.Yesterday;
@@ -112,7 +116,7 @@ public sealed class BugReportCapture
     private static string Facts(InputState input, ScreenHost? host, GameState? game, BugReportWindowInfo window, List<string> problems)
     {
         var text = new StringBuilder();
-        foreach (var (name, value) in Circumstances(input, host, game, ScreenName(host), window))
+        foreach (var (name, value) in Circumstances(input, host, game, BugReportScreens.Line(ScreenName(host), BugReportScreens.NameOf(host)), window))
             Line(name, value());
         problems.AddRange(EarlierProblems(host, window));
         if (problems.Count == 0)

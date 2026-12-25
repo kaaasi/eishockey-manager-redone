@@ -30,6 +30,7 @@ public sealed class CrashReport
     private readonly Action<string> _notify;
     private readonly TimeSpan _partLimit;
     private readonly Func<string, Func<byte[]?>, byte[]?> _make;
+    private readonly Func<string?> _screenName;
     private readonly ManualResetEventSlim _done = new();
     private int _started;
     private volatile string? _directory;
@@ -37,11 +38,14 @@ public sealed class CrashReport
 
     /// <param name="notify">Zeigt dem Nutzer die Meldung mit dem Ablageort; muss von selbst zurückkehren.</param>
     /// <param name="make">Erzeugt den Inhalt der genannten Datei (für Tests); Standard: ohne Umweg.</param>
-    public CrashReport(BugReportControl control, Action<string> notify, TimeSpan? partLimit = null, Func<string, Func<byte[]?>, byte[]?>? make = null)
+    /// <param name="screenName">Liefert den Namen des Bildschirms (für Tests); Standard: der laufende.</param>
+    public CrashReport(BugReportControl control, Action<string> notify, TimeSpan? partLimit = null, Func<string, Func<byte[]?>, byte[]?>? make = null,
+        Func<string?>? screenName = null)
     {
         _control = control;
         _notify = notify;
         _partLimit = partLimit ?? DefaultPartLimit;
+        _screenName = screenName ?? (() => control.RunningScreen);
         _make = make ?? ((_, create) => create());
     }
 
@@ -102,11 +106,13 @@ public sealed class CrashReport
         var problems = new List<string>();
         var time = _control.Now;
         var trace = Try("Ausnahme", () => BugReportText.AnonymizeHere(Text(error))) ?? error.GetType().FullName ?? "unbekannt";
+        var name = Try("Name des Bildschirms", _screenName);
+        var part = BugReportScreens.FolderPart(name);
         var head = "# Absturz\n\n" + Description + "\n\n";
         var cause = "## Ausnahme\n\n" + BugReportText.Fenced(trace) + "\n";
         var stamp = string.Create(CultureInfo.InvariantCulture, $"- Zeit: {time:yyyy-MM-dd HH:mm:ss}\n");
         var directory = _control.Writer.Write(time, [Markdown(head + cause + "## Umstände\n\n" + stamp
-            + "- Der Bericht ist unvollständig: Das Programm endete vorher, oder der Datenträger ist voll.\n")], ExpectedSize);
+            + "- Der Bericht ist unvollständig: Das Programm endete vorher, oder der Datenträger ist voll.\n")], ExpectedSize, part.Length > 0 ? "Absturz_" + part : "Absturz");
         _directory = directory;
 
         var scene = Try("Oberfläche", () => _control.Scene?.Invoke()) ?? default;
@@ -127,7 +133,7 @@ public sealed class CrashReport
         var rolledBack = host?.Session?.LastRollbackCause is { } rollback && crash.Contains(rollback);
         var inTransaction = !rolledBack && host?.Session?.InTransaction == true;
 
-        var facts = Try("Umstände", () => Facts(scene.Input, host, game, screen, window, rolledBack)) ?? "";
+        var facts = Try("Umstände", () => Facts(scene.Input, host, game, BugReportScreens.Line(screen, name), window, rolledBack)) ?? "";
         var files = new StringBuilder();
         var image = Part("bild.png", "letztes gezeigtes Bild", "noch kein Bild gezeigt", () => _control.LastShown is { } shown ? Png(shown) : null);
         Part("eingaben.txt", "letzte Eingaben, älteste zuerst", "",
