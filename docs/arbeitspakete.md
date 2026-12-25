@@ -440,6 +440,16 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   mindestens vier Plätzen; 0x349E3 sind die Runden 2–5, das Endspiel hat keine Anzeige). Dieselbe Rolle benutzen Taktik und
   Bandenwerbung (nur mit der Option „Scrolling“); dort nicht umgesetzt.
 
+### Spur `bedienung-rollen` – Wappenrand, Option „Scrolling“, Pfeile (Funde aus `anzeige-animation`)
+
+- **Teile, je ein Commit:** 1. #1464: gelegentlichen Ausfall nachstellen, Ursache belegen, beheben (keine Wartezeit, kein Wiederholen). 2. #1461 (F1 = A): Rand bei der Vereinsauswahl am Wappen, rundum gelb. 3. #1463 (F3 = A): Pfeil gedrückt zeigen, Wert erst beim Loslassen ändern, Klick auf das Feld ohne Wirkung; auch Loslassen außerhalb des Pfeils und die rechte Taste wie im Original. 4. #1462 (F2 = B): Option „Scrolling“ im Bildschirm der Spielstand-Optionen (Index 14, DGROUP 0x120 je Manager, Anfangswert 1), Rollen in Taktik (0x482E9, 0x48C88) und Bandenwerbung (0x2AA6B). Zuerst alle Leser von DGROUP 0x120 suchen: Was die Option sonst schaltet, wird gleich behandelt; ob sie für die Spielvorbereitung gilt, am em.exe belegen.
+- **Regeln:** Bildfolge, Tempo und Klickverhalten aus em.exe belegen (`[ORIGINAL]` mit Fundstelle). Den vorhandenen Baustein für das Rollen aus #1460 nutzen, nicht kopieren. Option aus: der neue Wert steht sofort. Schreiben der Option nur über den vorgesehenen Weg der Spielstand-Optionen (Sperre aus #1451). Zufallszüge bleiben gleich. Zweifelsfälle in die Übergabe.
+- **Spielstand:** Option je Manager speichern; ältere Stände laden mit „an“. Schema nur erhöhen, wenn nötig, dann mit Test für das Laden eines Stands der bisherigen Version. Import und Export des Originalstands: Fundstelle prüfen; steht die Option dort nicht oder ist das unklar, nichts erfinden.
+- **Dateien:** `src/EishockeyManager.UI/Screens/SetupScreen.cs`, Taktik-, Bandenwerbungs- und Optionsbildschirm samt Hilfsklassen; in `Core` nur `Ablauf/GameOptions.cs`, der Manager-Zustand für die Option, die zugehörige Aktion, `Spielstand/**` und `Originalstand/**` für dieses eine Feld; Tests, Bildschirmfoto-Abläufe, betroffene Doku (A051, B04, `reverse-engineering.md`).
+- **Abnahme:** je Teil roter Test zuerst; Umbau-Nachweis: Verlauf 28 von 28 gleich bis auf das neue Feld, geänderte Bilder einzeln erklärt; `tools/pruefen.sh --schnell` mit Originaldaten; der betroffene Test aus #1464 zwanzigmal hintereinander grün.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (25.12.2026):** in Arbeit, Draft-PR angelegt.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.
