@@ -52,7 +52,8 @@ Umsetzung: `src/EishockeyManager.Core/SaveGame*.cs`. Endung `.ems`, Inhalt UTF-8
 **Warum feldweise statt eigener Datenklassen:** Der Zustand ist über viele `private`-Felder in den Dateien anderer
 Spuren verteilt. Gesichert wird deshalb jedes Instanzfeld per Reflexion – neue Felder sind automatisch dabei, und der
 Schemawächter (unten) erzwingt bei jeder Änderung eine neue Schemaversion. Die Dateinamen der Felder sind damit Teil
-des Schemas.
+des Schemas. Heißt ein Feld im Code anders als in der Datei (etwa der Schreibzugriff `WritablePlayers` zur Lesesicht `Players`),
+nennt `[StateName]` den Namen in der Datei.
 
 ```json
 {

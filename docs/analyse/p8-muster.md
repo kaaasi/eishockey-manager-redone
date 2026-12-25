@@ -14,6 +14,10 @@ Grundlage: [p8-session.md](p8-session.md), Entscheidung R33-E1 (F1 B, F2 D, F3 B
   `actions.Transfers.Offer(player)` (`Transfer/TransferActions.cs`), `actions.Squads.ClearLineup()` (`Kader/SquadActions.cs`). Eine
   Methode ist genau ein `Session.Do`. Verweise auf Spieler, Vereine und Angebote löst sie im laufenden Spielstand auf
   (`TransferReferences`), die Oberfläche reicht sie einfach durch.
+- **Schreibrechte** (`p5-sperre`): Ändernde Methoden, Setter und `Do` sind `internal`; Sammlungen gibt der Kern nur lesend heraus und
+  schreibt selbst über `Writable<Name>` (`[StateName]` hält den Feldnamen im Spielstand). `Manager` und `Club` ändert nur der Teil
+  im Ordner des besitzenden Moduls (`Set<Name>`, `AddMoneyThirds` …). Das prüfen `SperreTests` und `ModulzugriffeTests` (dort auch die
+  Obergrenze der Zugriffe je Modulpaar).
 - `ScreenHost.Session`, `ScreenHost.View`, `ScreenHost.Actions`; `ScreenHost.Start(game)` (neu, laden, importieren: legt die
   Session an bzw. ersetzt ihren Stand), `ScreenHost.EndGame()` (Spielende). `ScreenHost.Game` gibt es nicht mehr; Werkzeuge und
   Tests lesen über `View` bzw. `ScreenDriver.Game`.
@@ -37,10 +41,8 @@ Grundlage: [p8-session.md](p8-session.md), Entscheidung R33-E1 (F1 B, F2 D, F3 B
 5. `GameActions` und `GameSession` nie in einem Feld ablegen (auch nicht in Lambdas, die in Feldern landen) – das prüft
    `tests/EishockeyManager.UI.Tests/Architektur/SignaturBerichtTests.cs` als Fehler.
 6. `Enter` und Konstruktoren ändern nichts (AGENTS.md §4); Ausnahmen sind nur die dort genannten Ereignisse.
-   `GameState.OnMainMenu` (`MainMenuScreen.BuildMenu`) läuft vorerst noch direkt: Als Aktion der Session sichert es bei jedem
-   Aufbau des Hauptmenüs einen Rückfallpunkt, und das scheitert an Testaufbauten mit Spielern ohne ID (Szenario
-   `transfer-vertrag`: „Spielstand nicht speicherbar: SCHMEISSER hat die ungültige ID 0“). Die Umstellung folgt, sobald
-   Szenarien und Tests einen Werkzeugzugang zur ID-Vergabe haben (`InternalsVisibleTo` laut F2 D).
+   Der Aufbau des Hauptmenüs ruft `GameSession.OnMainMenu` (`MainMenuScreen.BuildMenu`), ein Ereignis ohne Rückfallpunkt: Es folgt
+   auf keine Eingabe, und ein Rückfallpunkt je Aufbau scheitert an Testaufbauten mit Spielern ohne ID (Szenario `transfer-vertrag`).
 7. Testaufbauten, die über die Session laufen, müssen speicherbar sein (`SaveGame.Save`): Spieler mit ID, keine doppelten IDs.
 
 ## Eingriffe am Live-Halt (`p8-live`, P3-1 aus `reviews/2026-12-21-p8-kern.md`)
