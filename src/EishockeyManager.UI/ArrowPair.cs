@@ -70,7 +70,9 @@ public sealed class ArrowPair
     {
         var released = !input.LeftDown && !input.LeftClick;
         // [APPROX] Ein neues Drücken (LeftClick) während einer gemerkten Richtung heißt: dazwischen wurde losgelassen, ohne dass ein
-        // Frame es sah (im Original steht das Loslassen als Ereignis 2 in der Warteschlange). Neu auswerten statt weiterzählen.
+        // Frame es sah, etwa während das Logo rollt (ValueRoll). Der Klick wird neu ausgewertet, wo die Maus steht. Das Original meldet
+        // das Drücken (Ereignis 1) vor dem Loslassen (Ereignis 2, 0x0FECF) und prüft bei gemerkter Richtung nur Ereignis 2 (0x4BAC9):
+        // Es liefert noch einmal die alte Richtung und wertet die Lage des Klicks nicht aus.
         if (_held != 0 && input.LeftClick)
             _held = 0;
         if (_held != 0)

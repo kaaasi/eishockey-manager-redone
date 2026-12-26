@@ -12,7 +12,8 @@ namespace EishockeyManager.UI;
 ///   jeder ein Strahlrücklauf (0x10AA5). Die Bildwiederholrate ist 60 Hz (320 × 240, Takt 0xE3 an Port 0x3C2, Datei 0x10282), eine Kopie
 ///   dauert also ein Bild des Remakes. Aufrufer: Spielvorbereitung (0x28987, <c>SetupRoll</c>), Taktik (0x48C88), Bandenwerbung (0x2AA6B).</item>
 /// <item>[ORIGINAL] Die Bewegung fragt keine Eingabe ab. Ein Klick währenddessen bleibt als Merker stehen (0x0FECF, je Taste einer) und
-///   wirkt danach an der Stelle, an der die Maus dann steht.</item>
+///   wirkt danach an der Stelle, an der die Maus dann steht. Ausnahme sind die Pfeilpaare der Bandenwerbung (0x4BA58): Dort liefert er im
+///   Original noch einmal die alte Richtung, siehe das [APPROX] in <see cref="ArrowPair"/>.</item>
 /// </list>
 /// </remarks>
 public class ValueRoll(int fromStrip, int direction, int stripHeight)

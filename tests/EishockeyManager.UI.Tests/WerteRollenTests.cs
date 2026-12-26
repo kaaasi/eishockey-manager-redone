@@ -380,6 +380,30 @@ public class WerteRollenTests
         Assert.Equal(0, Screen(d).Cursor);
     }
 
+    /// <summary>
+    /// [APPROX] Ein Klick auf den anderen Pfeil während der Bewegung wirkt danach dort; das Original blättert noch einmal in die alte Richtung
+    /// (0x4BAC9, Ereignis 1 vor 2) und stünde hier auf 5.
+    /// </summary>
+    [GameDataFact]
+    public void Werbung_KlickAufAnderenPfeilWaehrendDerBewegung_WirktDort()
+    {
+        var d = Advertising(AdSlotKind.Bande);
+        var (up, down) = (AdvertisingScreen.ArrowUp, AdvertisingScreen.ArrowDown);
+        for (var i = 0; i < 4; i++)
+        {
+            d.Click(down.X + 3, down.Y + 3);
+            d.Settle();
+        }
+        Assert.Equal(3, Screen(d).Cursor);
+        d.Click(down.X + 3, down.Y + 3);
+        d.Frames(2);
+        d.Click(up.X + 3, up.Y + 3);
+        Assert.Equal(4, Screen(d).Cursor);
+        for (var i = 0; i < 3 * (AdvertisingScreen.LogoStrip + 1); i++)
+            d.Move(up.X + 3, up.Y + 3);
+        Assert.Equal(3, Screen(d).Cursor);
+    }
+
     /// <summary>[APPROX] Der erste Schritt vom Vertrag aus rollt von der leeren, schwarzen Fläche, auch rückwärts vom Ende.</summary>
     [GameDataTheory]
     [InlineData(AdSlotKind.Bande, 1)]
