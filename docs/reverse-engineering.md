@@ -132,7 +132,8 @@ Alle Zugriffe auf DGROUP 0x120–0x123 (`disasm.py --xref`): Optionsbildschirm (
   Schrift 0x1E ohne Schatten (Torwart im Spiel 7), Grundlinie 8. Verstellen 0x48C02–0x48C88: mit Option 14 Bilder vom alten zum neuen Wert, ohne
   steht der neue sofort (Streifen neu, Richtung 0). Der Pfeil bleibt bis dahin gedrückt (0x487D3, 0x48D5E). Der Aufbau (0x482E9) rollt nie;
   Zahlenfelder rollen nicht. Beim Bundestrainer ist DGROUP 0xA70E = 5: 0x125 gehört nicht mehr
-  zur Option (Wert 0x45, nach `xor 1` 0x44), es rollt also immer; im Remake gilt dort die Option des Managers am Zug.
+  zur Option (Wert 0x45, nach `xor 1` 0x44), es rollt also immer; im Remake gilt dort bewusst die Option des Managers am Zug
+  (`[ABWEICHUNG]`, Nutzer 25.12.2026).
 * **Bandenwerbung** (0x2A9AD, Richtung = Pfeil, Aufruf 0x2BE95): Texte und Knöpfe (152 | 169), 163 × 41 löschen (0x2A9BD), dann das Logo 35 × 25
   aus kb\11 nach (100 | 179), mit Option 26 Bilder, danach die Texte. Pause danach (0x130EE): 1 / 3 = 0 Takte, ohne Option zusätzlich
   10 / 3 = 3 Takte der BIOS-Uhr (0x2AE6F). Das ist auch die Bremse beim Halten des Pfeils; am Anschlag geschieht nichts (0x2BE10–0x2BE3C).

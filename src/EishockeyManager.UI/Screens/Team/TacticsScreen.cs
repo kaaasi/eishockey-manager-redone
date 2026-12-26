@@ -16,8 +16,8 @@ namespace EishockeyManager.UI.Screens.Team;
 /// [APPROX] Richtung der Pfeile bei den Modi.
 /// [ORIGINAL] Die vier Modusfelder rollen beim Verstellen (<see cref="ValueRoll"/>, Datei 0x48C02–0x48C88), wenn die Option „Scrolling“ an ist
 /// (<see cref="Manager.Scrolling"/>, 0x48C30); aus steht der neue Wert sofort. Zahlenfelder und Reiter rollen nicht, der Aufbau auch nicht
-/// (0x482E9 mit Richtung 0). [APPROX] Beim Nationalteam gilt die Option des Managers am Zug; das Original liest dort mit
-/// Manager 5 (DGROUP 0xA70E) das Byte 0x125 hinter der Option, das nie 0 ist, und rollt immer.
+/// (0x482E9 mit Richtung 0). [ABWEICHUNG] Beim Nationalteam gilt die Option des Managers am Zug: Wer das Rollen abschaltet, will es auch
+/// dort nicht sehen. Das Original liest dort mit Manager 5 (DGROUP 0xA70E) das Byte 0x125 hinter der Option, das nie 0 ist, und rollt immer.
 /// </remarks>
 public sealed class TacticsScreen : RollingScreen
 {

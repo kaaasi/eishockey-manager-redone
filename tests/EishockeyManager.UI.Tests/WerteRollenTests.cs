@@ -179,6 +179,27 @@ public class WerteRollenTests
         }
     }
 
+    /// <summary>[ABWEICHUNG] Auch die Taktik des Nationalteams folgt der Option des Managers am Zug; das Original rollt dort immer (0x125).</summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TaktikDesNationalteams_FolgtDerOptionDesManagersAmZug(bool scrolling)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        d.Game.National.AppointNationalCoach(d.Game.ActiveManager);
+        d.Game.ActiveManager.SetScrolling(scrolling);
+        var back = d.Host.Current!;
+        var tactics = TacticsScreen.ForNational(d.Host, back, () => back);
+        d.Host.Show(tactics);
+        d.Frame();
+        var mode = d.Game.National.NationalCoach!.Tactics.EffortMode;
+        Assert.Equal((TacticMode)0, mode);
+        ClickArrow(d, 2, 1);
+        Assert.Equal((TacticMode)1, d.Game.National.NationalCoach!.Tactics.EffortMode);
+        Assert.Equal(scrolling, tactics.IsRolling);
+    }
+
     /// <summary>
     /// Merker je Taste (0x0FECF): Ein Klick während der Bewegung wirkt danach; kommt ein Rechtsklick dazu, zählt erst der linke, seine Bewegung
     /// läuft aus, dann schließt der rechte den Bildschirm.
