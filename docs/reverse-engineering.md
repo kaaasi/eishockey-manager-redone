@@ -107,18 +107,36 @@ Höchstwerte 0x11C–0x11F = **5, 3, 2, 2**. Belegt im Overlay „Spielstart“ 
 
 * Erstzeichnung (Datei 0x28571): Schleife über die vier Regler, Streifen = Wert + Tabelle DGROUP 0x4B3E
   (`0, 6, 10, 13`), Bild kb\1, Streifenhöhe 10, Ziel (195 | 81 + 28 · Regler).
+* Pfeile (Datei 0x287EA–0x288A8): Klickfläche x > 308, 77 < y − 28 · Regler < 95, nur linke Taste (0x286EC); y 86 verstellt nichts. Der Pfeil
+  (kb\4, (20 | 87 + 9 · unten), 10 × 8, losgelassen (20 | 69 + 9 · unten)) bleibt gedrückt bis zum Loslassen der linken Taste, gleich wo;
+  Rechtsklicks dazwischen verfallen. Erst danach ändert sich der Wert. Ein Klick auf das Feld wirkt nicht.
 * Verstellen (Datei 0x2890A): Wert ± 1; unter 0 → 0, über dem Höchstwert → Höchstwert (**kein Umlauf**).
   Zusätzlich: Ist danach Dauer = 0 (eine Saison) und Start-Liga ≠ 0, wird der Schritt zurückgenommen.
   Geändert rollt das Feld (Datei 0x0AF8D, Aufruf 0x28987): elf Kopien 113 × 10, vor jeder ein Strahlrücklauf (60 Hz), je Kopie eine
-  Zeile weiter; ohne Änderung und bei den Spielmodus-Knöpfen keine Bewegung. Im Remake `SetupRoll`. Dieselbe Funktion benutzen die
-  Taktik (0x482E9 Aufbau, 0x48C88 Verstellen) und die Bandenwerbung (0x2AA6B); dort rollt sie nur mit der Option „Scrolling“
-  (DGROUP 0x120 + Manager).
+  Zeile weiter; ohne Änderung und bei den Spielmodus-Knöpfen keine Bewegung. Im Remake `SetupRoll` (`ValueRoll`). Dieselbe Funktion
+  benutzen Taktik und Bandenwerbung, dort nur mit der Option „Scrolling“ (nächster Abschnitt); die Regler hier fragen sie nicht ab.
 * Level umfasst damit **0–5** (sechs Figuren in kb\1, Streifen 0–5), Dauer 0–3 (Streifen 6–9), Start-Liga 0–2
   (10–12), Start-Stärke 0–2 (13–15). Im Remake: `SetupSliders` in `Core/Saison/GameSetup.cs`.
 * Spielstart (Datei 0x2988D): 0xED8 = 5 − [0x118]. Weitere Lesezugriffe auf [0x118] gibt es nicht; der Level ist im
   Original **ein Wert für alle Manager** (Remake: je Manager, `[APPROX]`).
 * Die Kadertabelle DGROUP 0x169 wird beim Spielstart mit `[0x11A] · 4 + Gruppe` gelesen (Datei 0x29A3F), also
   nach **Start-Liga**, nicht nach Level.
+
+## Option „Scrolling“ (DGROUP 0x120 + Manager) – `[ORIGINAL]`
+
+Alle Zugriffe auf DGROUP 0x120–0x123 (`disasm.py --xref`): Optionsbildschirm (Anzeige 0x2D014/0x2D42C, `xor 1` 0x2D3D0), Bandenwerbung
+0x2AA0F und 0x2AE6F, Taktik 0x48C30; dazu HOK-Block `0120` (0x5BC80 sichern, 0x5C664 laden). Anfangswert 1 (Datei 0x16EF0, fünf Bytes).
+
+* **Taktik** (0x47F2B): vier Modusfelder (Torwart, Linienwechsel, Einsatz, Angriff). Kasten 0x43C38 um (71 | 42), (13 | 116), (152 | 80),
+  (248 | 80) (DGROUP 0x52DA/0x52EA), darin ab + 3 der Ausschnitt, Breite 37/94/41/41 (0x530A), Höhe 13. Die Streifen baut 0x47BCD: Grund 4,
+  Schrift 0x1E ohne Schatten (Torwart im Spiel 7), Grundlinie 8. Verstellen 0x48C02–0x48C88: mit Option 14 Bilder vom alten zum neuen Wert, ohne
+  steht der neue sofort (Streifen neu, Richtung 0). Der Pfeil bleibt bis dahin gedrückt (0x487D3, 0x48D5E). Der Aufbau (0x482E9) rollt nie;
+  Zahlenfelder rollen nicht. Beim Bundestrainer ist DGROUP 0xA70E = 5: 0x125 gehört nicht mehr
+  zur Option (Wert 0x45, nach `xor 1` 0x44), es rollt also immer; im Remake gilt dort bewusst die Option des Managers am Zug
+  (`[ABWEICHUNG]`, Nutzer 25.12.2026).
+* **Bandenwerbung** (0x2A9AD, Richtung = Pfeil, Aufruf 0x2BE95): Texte und Knöpfe (152 | 169), 163 × 41 löschen (0x2A9BD), dann das Logo 35 × 25
+  aus kb\11 nach (100 | 179), mit Option 26 Bilder, danach die Texte. Pause danach (0x130EE): 1 / 3 = 0 Takte, ohne Option zusätzlich
+  10 / 3 = 3 Takte der BIOS-Uhr (0x2AE6F). Das ist auch die Bremse beim Halten des Pfeils; am Anschlag geschieht nichts (0x2BE10–0x2BE3C).
 
 ## Training (Manager-Feld 0xA8A1, 28 Byte je Manager) – `[ORIGINAL]` in `Squad.Training.cs`
 
@@ -726,7 +744,7 @@ DOSBox-Fensterecke). Maskiert: Kopfzeilen (Level hängt vom Manager ab, RAM-Zeil
 
 **[APPROX]:** RAM-Zeile weggelassen; Speicherprüfung vor Torszenen-Stufe 2 (0x2D362: unter 200.000 Bytes frei → Meldung über
 0x13E5 ff. und Stufe 0) und die Folge des WM-Schalters über das Manager-Statusbyte (0x2D3D5, 0x30:0xB) nicht nachgebaut;
-Hintergrundgrafik und Scrolling fest an und nicht schaltbar (im Remake ohne Bedeutung); Meldung „Neuer Spielmodus:“ einmal je
+Hintergrundgrafik fest an und nicht schaltbar (im Remake ohne Bedeutung); Meldung „Neuer Spielmodus:“ einmal je
 geöffnetem Bildschirm; Level der Kopfzeile vom aktiven Manager. Offen: In Bild 48 (Modus „nur Weltkugel“) ist WM-Spiele an, der
 Anfangswert der Datei ist aus – passt zur Sicherung 0x229 → 0x22C im Bundestrainer-Abschnitt (0x5541F), im Remake nicht
 nachgebaut; Hintergrundgrafik ist in Bild 48 an, DGROUP 0x22A in der Datei 0 – wer es setzt, ist nicht verfolgt.

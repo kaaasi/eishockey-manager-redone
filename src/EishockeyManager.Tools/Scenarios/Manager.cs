@@ -49,6 +49,8 @@ internal static class ManagerScenarios
         d.Move(1, 239); d.Save("01_werbung_start");
         Click(d, AdvertisingScreen.BoardRect(6)); d.Save("02_bande_gewaehlt");
         Click(d, AdvertisingScreen.ArrowDown); d.Save("03_erste_firma");
+        d.Click(AdvertisingScreen.ArrowDown.X + 4, AdvertisingScreen.ArrowDown.Y + 4); d.Frames(12); d.Save("03b_logo_rollt");
+        d.Settle(); Click(d, AdvertisingScreen.ArrowUp);
         AcceptFirstOffer(d, screen); d.Save("04_bande_belegt");
         Click(d, AdvertisingScreen.InfoButton); d.Save("05_firmen_info");
         d.Click(10, 10);
@@ -122,7 +124,11 @@ internal static class ManagerScenarios
         d.Click(100, 210); d.Move(1, 239); d.Save("04_posteingang");
     }
 
-    private static void Click(ScreenDriver d, Rect r) => d.Click(r.X + r.W / 2, r.Y + r.H / 2);
+    private static void Click(ScreenDriver d, Rect r)
+    {
+        d.Click(r.X + r.W / 2, r.Y + r.H / 2);
+        d.Settle();
+    }
 
     /// <summary>Blättert, bis ein Angebot kommt, und nimmt es an.</summary>
     private static void AcceptFirstOffer(ScreenDriver d, AdvertisingScreen screen)

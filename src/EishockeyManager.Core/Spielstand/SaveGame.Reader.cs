@@ -40,14 +40,13 @@ public static partial class SaveGame
             return FailVersion("Der Spielstand hat keine gültige Version.");
         if (schema > SchemaVersion)
             return FailVersion($"Der Spielstand stammt aus einer neueren Version (Schema {schema}, unterstützt bis {SchemaVersion}).");
-        // keine Migrationen mehr, nur das aktuelle Schema ist ladbar.
-        if (schema < SchemaVersion)
+        if (schema < PreviousSchemaVersion)
             return FailVersion($"Spielstände mit Schema {schema} können nicht mehr geladen werden.");
 
         try
         {
             using var document = JsonDocument.Parse(root.ToJsonString(), new JsonDocumentOptions { MaxDepth = 1024 });
-            var game = new Reader(document.RootElement).Read();
+            var game = new Reader(document.RootElement, schema: schema).Read();
             game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             game.CreateFinance(); // Finanzdaten fehlen nur in Ständen, die vor dem ersten Zugriff gesichert wurden; ohne Zufall
             if (!game.Finances.HasStocks)
@@ -70,7 +69,7 @@ public static partial class SaveGame
     /// <summary>Kennung stimmt, Version nicht (<see cref="SaveLoadResult.WrongVersion"/>).</summary>
     private static SaveLoadResult FailVersion(string message) => new(null, message) { WrongVersion = true };
 
-    private sealed class Reader(JsonElement root, bool checkNullability = true)
+    private sealed class Reader(JsonElement root, bool checkNullability = true, int schema = SchemaVersion)
     {
         /// <summary>
         /// #79: Ein <c>null</c> in einem Feld oder Element, das laut Nullable-Annotation nie leer ist, wird abgelehnt.
@@ -148,6 +147,11 @@ public static partial class SaveGame
         {
             var fields = Fields(type);
             var expected = fields.ToDictionary(FieldName, StringComparer.Ordinal);
+            if (schema == PreviousSchemaVersion && target is Manager manager)
+            {
+                expected.Remove(nameof(Manager.Scrolling));
+                manager.SetScrolling(true);
+            }
             var count = 0;
             foreach (var property in element.EnumerateObject())
             {
@@ -160,7 +164,7 @@ public static partial class SaveGame
                 _path.Pop();
                 count++;
             }
-            if (count != fields.Length)
+            if (count != expected.Count)
             {
                 var present = element.EnumerateObject().Select(p => p.Name).ToHashSet();
                 var missing = expected.Keys.First(k => !present.Contains(k));

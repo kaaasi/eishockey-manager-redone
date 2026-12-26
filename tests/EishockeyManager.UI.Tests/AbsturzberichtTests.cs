@@ -446,6 +446,30 @@ public sealed class AbsturzberichtTests : IDisposable
         Assert.Contains("vortag.ems: nicht versucht, Zeit abgelaufen", Read("bericht.md"));
     }
 
+    /// <summary>
+    /// <see cref="Thread.Join(TimeSpan)"/> wartet nur ganze Millisekunden, danach kann ein Bruchteil der Zeitgrenze übrig sein. Ist die
+    /// Zeit aller Teile einmal abgewartet, wird trotzdem kein weiterer versucht.
+    /// </summary>
+    [Fact]
+    public void AllesHaengt_RestUnterEinerMillisekunde_KeinWeitererTeil()
+    {
+        var limit = TimeSpan.FromMilliseconds(1000.4);
+        var elapsed = TimeSpan.Zero;
+        var tried = new List<string>();
+        var control = new BugReportControl(new BugReportWriter(Program, Profile), () => Time) { Scene = () => default };
+        var crash = new CrashReport(control, _ => { }, limit, (name, _) =>
+        {
+            tried.Add(name);
+            var remaining = limit * 3 - elapsed;
+            elapsed += TimeSpan.FromMilliseconds(Math.Floor((remaining < limit ? remaining : limit).TotalMilliseconds));
+            Thread.Sleep(Timeout.Infinite);
+            return null;
+        }, elapsed: () => elapsed);
+        crash.Handle(new InvalidOperationException("eins"));
+        Assert.Equal(["bild.png", "eingaben.txt", "spielstand.ems", "tagesanfang.ems"], tried); // 3 · 1000 ms, dann der Rest von 1,2 ms
+        Assert.Contains("vortag.ems: nicht versucht, Zeit abgelaufen", Read("bericht.md"));
+    }
+
     // ---- Mit Originaldaten -------------------------------------------------------------------------
 
     /// <summary>Spiel am zweiten Hauptmenü (mit Vortag).</summary>

@@ -115,7 +115,7 @@ Dazu 8 D-Themen mit 26 IDs (Abschnitt 4).
 | B01 | Titelmusik in Endlosschleife | A002 | K 1 | Das Remake wiederholt die Titelmusik endlos, das Original spielt sie einmal. | ja | S | **ändern** | Original belegt (ein Start, Treiber stoppt am Stückende); Umstellung ist eine Zeile (`loop: false`). | |
 | B02 | Musik: OPL2-Emulation und Abspielorte | A260, A261, A267 | E 3 | Die Musik kommt aus einer nicht bitgenauen OPL2-Emulation und läuft nur im Titelbildschirm. | ja | L | bleibt | Plattformersatz für die Soundkarte; „Musik nur im Titelbildschirm“ ist Nutzerentscheidung #221. | |
 | B03 | Geräteeinstellungen, Lautstärke, Zusatzschalter | A001, A469, A481, A516, A763, A802 | E 6 | Geräteeinstellungen, Lautstärkeregler und der Schalter „Ganzer Tag“ sind Zusätze mit eigenem Knopf und Layout. | ja | S | bleibt | Remake-Erweiterung (Lautstärke, Vollbild, Autospeichern, „Ganzer Tag“); Originaldarstellung unberührt. | |
-| B04 | Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | A051, A295 | E 1, K 1 | RAM-Zeile und Speicherprüfung fehlen, Hintergrundgrafik und Scrolling sind fest an. | ja | S | bleibt | Plattformersatz: Speicher und Grafikleistung sind kein Engpass mehr. | |
+| B04 | Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | A051, A295 | E 1, K 1 | RAM-Zeile und Speicherprüfung fehlen, Hintergrundgrafik ist fest an. Scrolling ist seit der Spur `bedienung-rollen` schaltbar (je Manager, im Spielstand; #1462). | ja | S | bleibt | Plattformersatz: Speicher und Grafikleistung sind kein Engpass mehr. | |
 | B05 | Gehaltene Knöpfe und Pfeile: Bildtakt statt Warteschleife | A743, A744, A768, A769, A773 | E 5 | Gehaltene Knöpfe blättern gebremst je Bild statt in der Warteschleife des Originals. | ja | M | bleibt | Plattformersatz: das Original hängt am Rechnertempo bzw. BIOS-Takt; das Remake rechnet in 60-Hz-Bildern. | |
 | B06 | Posteingang | A318, A503, A504, A777 | E 2, K 2 | Das Remake hat ein eigenes Posteingangsfenster mit eigener Sortierung und eigenem Aufräumzeitpunkt. | ja | M | bleibt | Remake-Erweiterung ohne Vorbild; die Meldungstexte selbst sind original. | |
 | B07 | Nachrichtenleiste: Umbruch, Hinweis, Zähler | A778, A779, A780 | K 3 | Nachrichten werden umbrochen und nach zwei Zeilen abgeschnitten statt an „^“ getrennt; Hinweis und Zähler sind Zusätze. | ja | S | **ändern** | Trennung an „^“ ist das belegte Verhalten des Originals; Hinweis „(Klicken)“ und Zähler „n/m“ sind unbelegt. | |
@@ -214,7 +214,7 @@ Dazu 8 D-Themen mit 26 IDs (Abschnitt 4).
 | S08 | Strafen ohne Spieler und Strafbank-Abfrage | A444, A880, A907, A964 | K 4 | Strafen ohne wählbaren Spieler zählen nur in den Strafminuten; die Nationalaufstellung fragt die Strafbank nicht ab. | nein | S | bleibt | Nur interne Zähler; nach dem Spiel sitzt niemand auf der Strafbank. | |
 | S09 | Zusehen und Torhüter draußen | A833, A942 | K 2 | Vereinsfeld 0x16 als IsManaged; Reihe nach „Torhüter draußen“ erst beim nächsten Spiel. | nein | S | bleibt | Gleichwertig für das Spiel; nur der Zeitpunkt des Schreibens weicht ab. | |
 | S10 | Bundestrainer: Felder von Satz 5 | A876, A877, A878, A900, A901, A902, A903, A904, A908 | E 3, K 6 | Gehalt, Minutenzähler, eingespielte Reihe und Reihen auf dem Eis des Bundestrainers führt das Remake nicht oder rechnet sie. | nein | M | bleibt | Ohne Leser bzw. ohne Spielwirkung (Datenmodell Satz 5). | |
-| S11 | Zufall der Darstellung außerhalb des Stroms | A061, A271, A274, A366, A438, A452 | E 2, K 4 | Zwinkern, Auslosungsanimation, Bestenliste und Preisanzeige ziehen aus eigenen Quellen, damit Zuschauen nichts verändert. | nein | M | bleibt | Nutzerentscheidung N6 = A (Ausnahme bleibt, AGENTS.md §4); mit bitgenauem Zufallsmodus nach v1.0 erneut prüfen. | |
+| S11 | Zufall der Darstellung außerhalb des Stroms | A061, A271, A274, A366, A438, A452 | E 2, K 4 | Bestenliste und Preisanzeige ziehen aus eigenen Quellen, damit Zuschauen nichts verändert. Aufdecken der DEB-Pokal-Auslosung (A271, A274) und Zwinkern (A438, A452) ziehen inzwischen wie im Original aus dem gemeinsamen Zufall (Nutzer 13.12.2026). | nein | M | bleibt | Nutzerentscheidung N6 = A (Ausnahme bleibt, AGENTS.md §4); mit bitgenauem Zufallsmodus nach v1.0 erneut prüfen. | |
 
 ### Tages-/Saisonwechsel
 
@@ -399,7 +399,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Nationalaufstellung: Tasten A und C | Wie beim Verein gibt es die Remake-Tasten A und C im Spiel nicht. | E | A953 |
 | OPL2-Hüllkurve | Der Anstieg der Hüllkurve ist exponentiell mit genäherter Schrittweite statt chipgenau berechnet. | E | A261 |
 | OPL2-Klangerzeugung | Die Musik wird mit einer nicht bitgenauen OPL2-Emulation erzeugt (Attack genähert, Timer/CSM fehlen). | E | A260 |
-| Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | RAM-Zeile und Speicherprüfung entfallen, Hintergrund/Scrolling sind fest an. | E | A295 |
+| Optionen: RAM-Zeile, Speicherprüfung, Hintergrund/Scrolling | RAM-Zeile und Speicherprüfung entfallen, Hintergrundgrafik ist fest an; Scrolling ist schaltbar. | E | A295 |
 | Optionen: Zusatzknopf „Gerät“ | Der Knopf zu den Geräteeinstellungen ist eine Remake-Erweiterung an frei gewählter Stelle. | E | A469 |
 | Optionen: Zusatzschalter „Ganzer Tag“ | Der Zusatzschalter ist eine Remake-Erweiterung, seine Lage ist frei gewählt. | E | A763 |
 | Pfeilknöpfe (Halten ≠ 0) | Der Pfeilknopf blockiert beim Halten nicht wie die Warteschleife des Originals, sondern liefert ±1 im Bild, das das Loslassen sieht. | E | A743 |
@@ -407,9 +407,9 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Posteingang | Der Posteingang ist ein Fenster des Remakes ohne Vorbild, sein Aussehen ist angelehnt. | E | A318 |
 | Posteingang | Ein eigenes Posteingangsfenster hat das Original nicht, die Texte gehören zur Nachrichtenleiste. | E | A777 |
 | Taktik verlassen: nur nach Änderung | Das Verlassen schreibt Vereinsfeld 0x26 nur nach einer Änderung von Modus, Einsatz oder Angriff; das Original schreibt auch ohne. | E | A959 |
-| Werbung Blättern bei gehaltener Taste | Das Remake bremst das Blättern bei gehaltener Taste, das Original blättert so schnell, wie der Rechner läuft. | E | A768 |
-| Werbung Blättern bei gehaltener Taste | Wie A768: Bremse bei gehaltener Taste statt ungebremstem Blättern. | E | A769 |
-| 0x0AF8D Bildstreifen kopieren/einrollen | Die Regler der Spielvorbereitung rollen wie im Original; in Taktik und Bandenwerbung (Option „Scrolling“) springen sie. | K | F019 |
+| Werbung Blättern bei gehaltener Taste | Behoben (wie A769): Auch das Original bremst, je Schritt durch die Bewegung oder die Pause 0x2AE6F. | E | A768 |
+| Werbung Blättern bei gehaltener Taste | Behoben: Es bremst wie im Original die Bewegung (26 Bilder), ohne „Scrolling“ die Pause 0x2AE6F (3 Takte). | E | A769 |
+| 0x0AF8D Bildstreifen kopieren/einrollen | Behoben: Die Regler der Spielvorbereitung, die Modusfelder der Taktik und die Logos der Bandenwerbung rollen wie im Original, die beiden letzten nur mit der Option „Scrolling“. | K | F019 |
 | 0x0BE71 Zeichen auf darstellbar prüfen (Ersatzliste) | Nicht darstellbare Zeichen werden im Remake ausgelassen statt über die Ersatzliste ersetzt. | K | F033 |
 | 0x5E8B0 Text auf Höchstbreite kürzen (Speichern/Laden) | Das Original kürzt den Text hinten bis zur Höchstbreite, das Remake kürzt den Ordnerpfad vorn. | K | F166 |
 | Angebotsfenster: Lage | Die Lage des Angebotsfensters stammt nur aus dem Code, ohne Videobeleg. | K | A377 |
@@ -470,7 +470,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Nachrichtenleiste Hinweis und Zähler | Hinweis bei einer Frage und Zähler „n/m“ bei mehreren Nachrichten sind nicht belegt. | K | A780 |
 | Nachrichtenleiste Zeilen | Die Nachrichten werden umbrochen und nach zwei Zeilen abgeschnitten statt an „^“ getrennt. | K | A779 |
 | Nationalteam: Reihenwerte in der Anzeige | Die Reihenwerte der Anzeige rechnet das Remake als Mittel aus Kondition und Technik, das Original über 0x977F. | K | A419 |
-| Optionen Hintergrundgrafik und Scrolling | Die Optionen Hintergrundgrafik und Scrolling führt das Remake nicht. | K | A051 |
+| Optionen Hintergrundgrafik und Scrolling | Die Option Hintergrundgrafik führt das Remake nicht; Scrolling ist behoben. | K | A051 |
 | Paarungsansicht WM/Pokal | Rechtsklick/Esc führen zurück, gedrückte Pfeile werden nicht gezeigt und die zuletzt gewählte Seite wird nicht gemerkt. | K | A268 |
 | Pokalbild zum Saisonende | Der Pokal wird nicht aus den Einzelteilen von kb\\16 zusammengesetzt, Lage und Farben der Schrift sind geschätzt. | K | A343 |
 | Posteingang: Sortierung | Den Vorrang im Sortierschlüssel setzt das Remake auf 0, die Aufrufer im Original sind nicht ausgewertet. | K | A504 |
@@ -875,7 +875,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | WM-Spiel: Tore +0x1B und Gegentore | Das Spielerfeld Tore +0x1B führt das Remake nicht getrennt; Gegentore stehen am Spieler (Poolfeld +0x1B des Torhüters nicht gelesen). | K | A906 |
 | WM-Tag: Strafe ohne Spieler | Bleibt eine Strafe ohne Spieler aus 0x378C5 (kein Ereignis), schreibt das Original 0xA70E trotzdem; das Remake sieht nur eingetragene Strafen. Die Paarungsfolge des Termins ist die des Remakes. | K | A880 |
 | Zusehen: Vereinsfeld 0x16 und Länder | Vereinsfeld 0x16 (Manager + 1) ist im Remake IsManaged; bei Ländern schreibt das Original das Feld auch in der WM-Schleife (Strafen), das bleibt unberücksichtigt; Vereinssätze über die Vereinsliste hinaus (Europapokal-Gegner) zählen nicht. | K | A833 |
-| Zwinkern in der Live-Anzeige | Das Zwinkern zieht aus einem eigenen Zufallszustand statt aus dem mit der Spielrechnung geteilten. | K | A438 |
+| Zwinkern in der Live-Anzeige | Behoben: Das Zwinkern zieht je live gezeigter Minute aus dem lrandom-Strom, den auch die Spielrechnung nutzt. | K | A438 |
 
 ## Tages-/Saisonwechsel
 
@@ -971,8 +971,8 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Alter Spielweg mit Penaltyschießen | Der alte Weg entscheidet Penaltyschießen nach Stärke-Zufall statt nach dem Original. | K | A137 |
 | Altes Poisson-Ergebnis | Die alte Poisson-Rechnung hat im Spielablauf keinen Aufrufer mehr. | K | A426 |
 | Bundestrainer: Zähler Über-/Unterzahl über den Saisonwechsel | Ein neues Amt beginnt im Remake mit leeren Zählern; im Original überleben die Zähler des Satzes 5 Ernennung und Saisonwechsel. | K | A876 |
-| DEB-Pokal-Auslosung live: Aufdeckreihenfolge | Die Aufdeckreihenfolge kommt aus einer eigenen Quelle statt aus dem gemeinsamen Zufallsgenerator, daher verbraucht das Zuschauen keine Zufallszahlen. | K | A271 |
-| DEB-Pokal-Auslosung live: Mischung | Die Mischung des Aufdeckens hängt nur von Runde und Ziehung ab und greift nicht in den Pokal-Zufall ein. | K | A274 |
+| DEB-Pokal-Auslosung live: Aufdeckreihenfolge | Behoben: Die Aufdeckreihenfolge kommt aus dem gemeinsamen Zufallsgenerator, gezogen mit „Aber klar“; nur der Zeitpunkt liegt hinter den übrigen Zügen des Tages. | K | A271 |
+| DEB-Pokal-Auslosung live: Mischung | Behoben (wie A271): Statt einer eigenen Mischung wird je Platz aus dem gemeinsamen Zufallsgenerator gezogen, bis ein verdeckter Platz kommt. | K | A274 |
 | Ergebnismarke Verlängerung | Das Remake bildet die Ergebnismarken +10/+30 als Kennzeichen „Verlängerung“ ab. | K | A098 |
 | Gegentorschnitt ohne Minuten | Ohne Minuten setzt das Remake den Gegentorschnitt auf 0. | K | A199 |
 | Highscore: Gesamtpunkte | Die Gesamtpunkte werden auf 1 … 32767 begrenzt statt als 16-Bit-Wert überzulaufen. | K | A063 |

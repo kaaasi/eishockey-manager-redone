@@ -13,7 +13,12 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class ScenarioSmokeTests
 {
-    public static IEnumerable<object[]> Names => ScenarioRunner.All.Keys.Select(k => new object[] { k });
+    /// <summary>Abläufe, die Einstellungen ändern; sie laufen in <see cref="SettingsScreenTests"/>.</summary>
+    private static readonly string[] ChangesSettings = ["einstellungen"];
+
+    public static IEnumerable<object[]> Names => ScenarioRunner.All.Keys.Except(ChangesSettings).Select(k => new object[] { k });
+
+    public static IEnumerable<object[]> SettingsNames => ChangesSettings.Select(k => new object[] { k });
 
     /// <summary>Bilder je Ablauf (<c>emtool screens gamedata &lt;ziel&gt;</c>).</summary>
     internal static readonly IReadOnlyDictionary<string, int> ExpectedImages = new Dictionary<string, int>
@@ -74,7 +79,7 @@ public class ScenarioSmokeTests
         ["spielerinfo"] = 10,
         ["spieltag"] = 4,
         ["stadion"] = 8,
-        ["spielvorbereitung"] = 11,
+        ["spielvorbereitung"] = 13,
         ["staerken"] = 5,
         ["statistik"] = 4,
         ["statistiken-verein"] = 5,
@@ -83,7 +88,7 @@ public class ScenarioSmokeTests
         ["tabelle-saison2"] = 1,
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
-        ["taktik"] = 5,
+        ["taktik"] = 6,
         ["torszene-dauer"] = 9, // Bilder der Fehlversuche bis zum Penaltyschießen zählen mit; ihre Zahl hängt am Zufallsverlauf
         ["training"] = 5,
         ["transfer-angebot"] = 1,
@@ -97,7 +102,7 @@ public class ScenarioSmokeTests
         ["weltkugel-dosbox"] = 2,
         ["weltkugel"] = 8,
         ["werbung-original"] = 4,
-        ["werbung"] = 14,
+        ["werbung"] = 15,
         ["wettbewerbe"] = 4,
         ["wm-kader-original"] = 26,
         ["wm-statistik"] = 2,
@@ -108,6 +113,12 @@ public class ScenarioSmokeTests
     [GameDataTheory]
     [MemberData(nameof(Names))]
     public void Scenario_RunsAndWritesImages(string name)
+    {
+        Run(name);
+        SettingsCollection.AssertDefaults(); // sonst gehört der Ablauf zu ChangesSettings
+    }
+
+    internal static void Run(string name)
     {
         var target = Path.Combine(Path.GetTempPath(), "em-smoke-" + Guid.NewGuid().ToString("N"));
         try

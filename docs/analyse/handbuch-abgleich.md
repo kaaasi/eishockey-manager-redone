@@ -34,7 +34,7 @@ WM-Modus, Saisonende). Pfade relativ zu `src/EishockeyManager.`.
 |---|---|---|---|---|---|
 | H-A3 | 10 | Klick auf die Kopfzeile des Vormenüs ruft „Laden“ auf | Laden nur über das Notizbuch unten rechts | `UI/Screens/SetupScreen.cs:47`, `:192-196` | bereits Issue #1187 („Laden im Original über das Logo“) |
 | H-A24 | 40–41 | Laufwerke, Wurzelverzeichnis, Verzeichniseingabe; ERROR.HOK bei Absturz; AUTOSAVE.HOK nach je 10 Hauptmenüs; gesicherter Stand erst nach Neustart ladbar | fester Ordner, keine Verzeichnisnavigation, kein ERROR.HOK, Autosave schaltbar, keine Ladesperre | `UI/Screens/SaveLoad/SaveLoadScreen.cs:36-39`, `AutoSave.cs:10-22`; `docs/analyse/abweichungen-v1.md` (R12-D2 = C) | bewusst (E); Info per gehaltener rechter Taste und Zähler 10 wie im Original |
-| H-A25 | 42 | Einstellungen: Systeminfo, Hintergrundgrafik und Scrolling abschaltbar | Systeminfo-Zeile fehlt, Hintergrund und Scrolling fest an | `Core/GameOptions.cs:28-31` (`[APPROX]` Index 13/14), `UI/Screens/GameOptionsScreen.cs` | bewusst (E), reine Darstellung |
+| H-A25 | 42 | Einstellungen: Systeminfo, Hintergrundgrafik und Scrolling abschaltbar | Systeminfo-Zeile fehlt, Hintergrund fest an; Scrolling schaltbar (#1462) | `Core/Ablauf/GameOptions.cs` (`[APPROX]` Index 13), `UI/Screens/GameOptionsScreen.cs` | bewusst (E), reine Darstellung |
 
 ### 1.3 Offen (Beleg fehlt, kein Issue; Prüfung per em.exe oder DOSBox)
 

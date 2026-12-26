@@ -14,17 +14,28 @@ namespace EishockeyManager.UI.Screens.Team;
 /// [ORIGINAL] Einsatz und Angriff sind nur bei „SEMI“ hell und änderbar (Datei 0x47D9B, 0x488F6); bei „AUTOM.“ stehen
 /// gedimmt die Werte der Automatik, bei „MANUELL“ gedimmt die eigenen Werte (Grenzen siehe <see cref="Tactics"/>).
 /// [APPROX] Richtung der Pfeile bei den Modi.
+/// [ORIGINAL] Die vier Modusfelder rollen beim Verstellen (<see cref="ValueRoll"/>, Datei 0x48C02–0x48C88), wenn die Option „Scrolling“ an ist
+/// (<see cref="Manager.Scrolling"/>, 0x48C30); aus steht der neue Wert sofort. Zahlenfelder und Reiter rollen nicht, der Aufbau auch nicht
+/// (0x482E9 mit Richtung 0). [ABWEICHUNG] Beim Nationalteam gilt die Option des Managers am Zug: Wer das Rollen abschaltet, will es auch
+/// dort nicht sehen. Das Original liest dort mit Manager 5 (DGROUP 0xA70E) das Byte 0x125 hinter der Option, das nie 0 ist, und rollt immer.
 /// </remarks>
-public sealed class TacticsScreen : Screen
+public sealed class TacticsScreen : RollingScreen
 {
     public static readonly Rect GoaliePanel = new(9, 33, 120, 38);
     public static readonly Rect LinePanel = new(9, 84, 120, 133);
     public static readonly Rect BlockPanel = new(145, 21, 168, 190);
 
-    public static readonly Rect GoalieButton = new(71, 43, 40, 16);
-    public static readonly Rect LineChangeButton = new(13, 117, 97, 16);
-    public static readonly Rect EffortButton = new(152, 81, 44, 16);
-    public static readonly Rect AttackButton = new(248, 81, 44, 16);
+    /// <summary>
+    /// Sichtbarer Ausschnitt der vier Modusfelder. [ORIGINAL] Ecke (71 | 42), (13 | 116), (152 | 80), (248 | 80) (DGROUP 0x52DA, 0x52EA) + 3,
+    /// Breite DGROUP 0x530A, Höhe <see cref="ModeHeight"/> (0x48C43–0x48C78).
+    /// </summary>
+    public static readonly Rect GoalieField = new(74, 45, 37, ModeHeight);
+    public static readonly Rect LineChangeField = new(16, 119, 94, ModeHeight);
+    public static readonly Rect EffortField = new(155, 83, 41, ModeHeight);
+    public static readonly Rect AttackField = new(251, 83, 41, ModeHeight);
+
+    /// <summary>Höhe eines Modusfelds und eines Streifens der Walze (Datei 0x48C6A, 0x47F80).</summary>
+    public const int ModeHeight = 13;
 
     /// <summary>Pfeilpaare (17 hoch) neben den Modus-Knöpfen.</summary>
     public static readonly Rect GoalieArrows = new(115, 43, TeamUi.ArrowWidth, TeamUi.ArrowHeight);
@@ -57,6 +68,15 @@ public sealed class TacticsScreen : Screen
     private readonly Func<Screen>? _lineup;
     private bool? _autoAtOpen;
     private int _block;
+
+    /// <summary>Feld, das gerade rollt (<see cref="RollingScreen.Roll"/>).</summary>
+    private Rect _rolling;
+
+    private static readonly string[] GoalieTexts = Texts<GoalieMode>(Tactics.ModeText);
+    private static readonly string[] LineChangeTexts = Texts<LineChangeMode>(Tactics.LineChangeText);
+    private static readonly string[] ModeTexts = Texts<TacticMode>(Tactics.ModeText);
+
+    private static string[] Texts<T>(Func<T, string> text) where T : struct, Enum => [.. Enum.GetValues<T>().Select(text)];
 
     public TacticsScreen(ScreenHost host, Screen back) : base(host)
     {
@@ -130,7 +150,7 @@ public sealed class TacticsScreen : Screen
     /// <summary>Gewählter Block (0–3).</summary>
     public int Block => _block;
 
-    public override void Update(InputState input, GameActions actions)
+    protected override void Handle(InputState input, GameActions actions)
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
@@ -158,10 +178,31 @@ public sealed class TacticsScreen : Screen
                     actions.Squads.SetTacticsBlock(national: _lineup is not null, b); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
             }
 
+        var before = ModeValues(actions.View.Game);
         if (Step(GoalieArrows, x, y) is { } g)
             SetAutoSetting(actions, Math.Clamp((AutoSetting(actions.View.Game) ? 0 : 1) - g, 0, 1) == 0); // zwei Werte „AUTOM.“, „MANUELL“ (DGROUP 0x5306), kein Umlauf
 
         ClickField(actions, TacticsOf(actions.View.Game), x, y);
+        if (Host.View.Game.ActiveManager.Scrolling)
+            StartRoll(before, ModeValues(actions.View.Game));
+    }
+
+    /// <summary>Die vier Modusfelder mit ihrem Wert (Nummer des Streifens).</summary>
+    private (Rect Field, int Value)[] ModeValues(GameState game)
+    {
+        var t = TacticsOf(game);
+        return [(GoalieField, AutoSetting(game) ? 0 : 1), (LineChangeField, (int)t.LineChange), (EffortField, (int)t.EffortMode), (AttackField, (int)t.AttackMode)];
+    }
+
+    /// <summary>Lässt das geänderte Modusfeld rollen; ein Klick ändert höchstens eins und dies um einen Wert.</summary>
+    private void StartRoll((Rect Field, int Value)[] before, (Rect Field, int Value)[] after)
+    {
+        foreach (var ((field, from), (_, to)) in before.Zip(after))
+            if (from != to)
+            {
+                Roll = new ValueRoll(from, to - from, ModeHeight);
+                _rolling = field;
+            }
     }
 
     /// <summary>
@@ -225,14 +266,13 @@ public sealed class TacticsScreen : Screen
         // Torwartwechsel
         Widgets.Frame(s, Assets, GoaliePanel, FrameStyle.Orange);
         s.Blit(Assets.Image(9), new Rect(0, 0, 57, 24), 13, 39);
-        ModeButton(s, GoalieButton, Tactics.ModeText(AutoSetting(game) ? GoalieMode.Auto : GoalieMode.Manual));
-        TeamUi.Arrows(s, Assets, GoalieArrows.X, GoalieArrows.Y);
+        var modes = ModeValues(game);
+        ModeField(s, modes[0], GoalieTexts, GoalieArrows, InMatch ? Colors.White : ModeTextColor);
 
         // Linienwechsel
         Widgets.Frame(s, Assets, LinePanel, FrameStyle.Orange);
         s.Blit(Assets.Image(9), new Rect(57, 0, 57, 24), 41, 90);
-        ModeButton(s, LineChangeButton, Tactics.LineChangeText(t.LineChange));
-        TeamUi.Arrows(s, Assets, LineChangeArrows.X, LineChangeArrows.Y);
+        ModeField(s, modes[1], LineChangeTexts, LineChangeArrows);
         s.Text(Assets.Mini, 17, 138, "Abwehr", Colors.White); // Video: ohne Schatten
         s.Text(Assets.Mini, 95, 138, "Sturm", Colors.White);
         for (var line = 0; line < Lineup.Blocks; line++)
@@ -259,10 +299,8 @@ public sealed class TacticsScreen : Screen
         }
         s.Blit(Assets.Image(9), new Rect(114, 0, 57, 24), 152, 54);
         s.Blit(Assets.Image(9), new Rect(171, 0, 57, 24), 248, 54);
-        ModeButton(s, EffortButton, Tactics.ModeText(t.EffortMode));
-        ModeButton(s, AttackButton, Tactics.ModeText(t.AttackMode));
-        TeamUi.Arrows(s, Assets, EffortArrows.X, EffortArrows.Y);
-        TeamUi.Arrows(s, Assets, AttackArrows.X, AttackArrows.Y);
+        ModeField(s, modes[2], ModeTexts, EffortArrows);
+        ModeField(s, modes[3], ModeTexts, AttackArrows);
         foreach (var situation in Enum.GetValues<ScoreSituation>())
         {
             var row = (int)situation;
@@ -278,10 +316,37 @@ public sealed class TacticsScreen : Screen
         TeamUi.DrawSwitch(s, Assets, toTactics: false);
     }
 
-    private void ModeButton(Surface s, Rect r, string text)
+    /// <summary>[ORIGINAL] Schrift der Modusfelder 0x1E (Datei 0x47F5C), im Spiel beim Torwartwechsel 7 (0x47F5E–0x47F6A).</summary>
+    private const byte ModeTextColor = 0x1E;
+
+    /// <summary>Hintergrund der Modusfelder und ihrer Streifen (Datei 0x47F6F).</summary>
+    private const byte ModeFill = 4;
+
+    /// <summary>
+    /// Modusfeld mit Pfeilpaar. [ORIGINAL] Erhabener Kasten 0x43C38 um den Ausschnitt; die Streifen (Datei 0x47BCD) tragen den Text mittig auf
+    /// Grundlinie 8, ohne Schatten. Während der Bewegung bleibt der geklickte Pfeil gedrückt (0x487D3–0x4883C, danach 0x48D5E):
+    /// kb\4 (20 | 18 + 9 · unten), 10 × 8.
+    /// </summary>
+    private void ModeField(Surface s, (Rect Field, int Value) mode, string[] texts, Rect arrows, byte color = ModeTextColor)
     {
-        TeamUi.StretchedButton(s, Assets, r);
-        TeamUi.LabelCentered(s, Assets, r.X + r.W / 2 + 1, r.Y + 6, text, TeamUi.ButtonTextColor, TeamUi.ButtonTextShadow);
+        var (field, value) = mode;
+        RaisedBox.Draw(s, field.X - 1, field.Y, field.Right + 2, field.Bottom + 2, ModeFill, ModeFill);
+        TeamUi.Arrows(s, Assets, arrows.X, arrows.Y);
+        if (Roll is not { } roll || _rolling != field)
+        {
+            Strip(s, field.X, field.Y, value);
+            return;
+        }
+        var strips = new Surface();
+        strips.Clear(ModeFill);
+        for (var i = 0; i < texts.Length; i++)
+            Strip(strips, 0, i * ModeHeight, i);
+        s.Blit(strips.Pixels, Surface.Width, new Rect(0, roll.SourceY, field.W, field.H), field.X, field.Y);
+        var lower = roll.Direction > 0 ? 9 : 0;
+        s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, 18 + lower, TeamUi.ArrowWidth, 8), arrows.X, arrows.Y + lower);
+
+        void Strip(Surface target, int x, int y, int i) =>
+            CompetitionWidgets.Centered(target, Assets.Mini, x, x + field.W, y + 8, texts[i], color, null);
     }
 
     private void ValueField(Surface s, Rect r, int value, bool active)

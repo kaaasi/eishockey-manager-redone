@@ -7,8 +7,9 @@ namespace EishockeyManager.UI.Tests;
 
 /// <summary>
 /// Einstellungen: Modell (synthetisch) und Bildschirm (mit Originaldateien, ohne „gamedata“ übersprungen).
-/// Alle Tests in einer Klasse, weil <see cref="GameSettings.Current"/> statisch ist.
+/// Alle Tests, die <see cref="GameSettings.Current"/> ändern, stehen hier (siehe <see cref="SettingsCollection"/>).
 /// </summary>
+[Collection(SettingsCollection.Name)]
 public class SettingsScreenTests : IDisposable
 {
     private readonly GameSettings _previous = GameSettings.Current;
@@ -28,6 +29,11 @@ public class SettingsScreenTests : IDisposable
         if (Directory.Exists(_directory))
             Directory.Delete(_directory, recursive: true);
     }
+
+    /// <summary>Rauchtest der Bildschirmfoto-Abläufe, die Einstellungen ändern (die übrigen: <see cref="ScenarioSmokeTests"/>).</summary>
+    [GameDataTheory]
+    [MemberData(nameof(ScenarioSmokeTests.SettingsNames), MemberType = typeof(ScenarioSmokeTests))]
+    public void Scenario_RunsAndWritesImages(string name) => ScenarioSmokeTests.Run(name);
 
     [Fact]
     public void Defaults_MatchRequirements()

@@ -265,7 +265,7 @@ public static class HokCompareClasses
         // A847: Managerbyte 0x9744; Export und Import behandeln es noch nicht.
         Set(NotInHok, "Manager.OneSeasonFlag");
         // A936: 0x375 + 2 · m am Manager; gleich dem Wert des Vereins.
-        Set(Exact, "Manager.AutoLineupEnabled");
+        Set(Exact, "Manager.AutoLineupEnabled", "Manager.Scrolling");
         Set(InSeason, "Club.League");
         Set(Random, "Club.ForfeitsMatch", "Club.LeaguePenaltyMinutes", "Club.Lineup", "Club.SeriesCurrent", "Club._dressed",
             "Club._rankSlots", "Club._tableRank", "Lineup._defenders", "Lineup._forwards", "Lineup._goalkeeper", "Lineup._sixthSkater"); // A672/Platz +0x15 = 1 (Aufstellung, Zufall)

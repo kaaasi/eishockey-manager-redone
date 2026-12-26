@@ -86,6 +86,7 @@ public sealed class AufstellungB31Tests
         Assert.IsType<TacticsScreen>(d.Host.Current);
         var r = TacticsScreen.GoalieArrows;
         d.Click(r.X + r.W / 2, r.Y + 2); // Pfeil oben an Knopf 0: „automatisch aufstellen“ ein (Datei 0x47CA0)
+        d.Settle();
         Assert.True(club.AutoLineupEnabled);
         Assert.Empty(club.Lineup.Players);
         d.Press(Key.Escape);

@@ -20,6 +20,7 @@ public sealed class TeamAktionenSessionTests
 
         // Der obere und der untere Pfeil setzen je einen der zwei Werte (kein Umlauf); einer davon ändert den Stand.
         OneAction(host, Click(TacticsScreen.GoalieArrows.X + 1, TacticsScreen.GoalieArrows.Y + 1), changes: false);
+        Settle(host);
         var up = OwnClub(host).AutoLineupEnabled;
         OneAction(host, Click(TacticsScreen.GoalieArrows.X + 1, TacticsScreen.GoalieArrows.Bottom - 2), changes: false);
 

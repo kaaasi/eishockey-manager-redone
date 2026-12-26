@@ -45,9 +45,14 @@ internal static class Mannschaft
         d.StartNewGame();
         d.OpenTile("Taktik");
         d.Move(300, 230); d.Save("01_taktik");
-        d.Click(205, 84); d.Save("02_einsatz_semi");
+        d.Click(205, 84); d.Settle(); d.Save("02_einsatz_semi");
         d.Click(212, 41); d.Click(181, 104); d.Click(181, 104); d.Save("03_block2_grundwert");
-        d.Click(118, 120); d.Click(118, 120); d.Click(118, 120); d.Click(118, 120); d.Click(41, 148); d.Save("04_minuten");
+        for (var i = 0; i < 4; i++)
+        {
+            d.Click(118, 120); d.Settle();
+        }
+        d.Click(41, 148); d.Save("04_minuten");
+        d.Click(118, 130); d.Frames(6); d.Save("04b_linienwechsel_rollt"); d.Settle();
         d.Click(270, 230); d.Save("05_zur_aufstellung");
     }
 

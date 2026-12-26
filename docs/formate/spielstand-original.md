@@ -114,7 +114,7 @@ Datei-Offsets gelten für jede Datei (feste Länge). Prüfsummen bei `0x08F09` (
 | `0x000BA` | `02A0` | 24 | Zinskonto je Manager (6 × 4) |
 | `0x000D2` | `020D` | 16 | Talentpreis je Manager (4 × 4, Drittel-DM) |
 | `0x000E2` | `0118` | 4 | Setup-Regler Level, Dauer, Start-Liga, Start-Stärke |
-| `0x000E6` | `0120` | 4 |  |
+| `0x000E6` | `0120` | 4 | Option „Scrolling“ je Manager (1 = an, Optionen Index 14) |
 | `0x000EA` | `D214` | 128 | Aktienbesitz: 32 · Manager + 8 · Aktie (+0 Kaufpreis, +4 Stück) |
 | `0x0016A` | `D0F4` | 288 | Kursverlauf: 4 Aktien × 36 Wörter (Drittel-DM), letztes = Kurs |
 | `0x0028A` | `01FD` | 16 | Basiswert je Aktie (Hundertstel-DM) |
@@ -494,9 +494,9 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 76) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 77) ↔ HOK
 
-> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; nur Schema 65 ist ladbar. Die Vermerke bleiben als Herkunft der Felder.
+> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind nur das aktuelle Schema und Schema 76. Die Vermerke bleiben als Herkunft der Felder.
 
 Spur `hok-import`, Teil 1 (Runde 14, E14-1 C). Jedes Feld des Remake-Spielstands (`SaveGame.SchemaDescription()`, ohne die
 Hilfsfelder von Tupeln) steht hier genau einmal; der Test `OriginalImportFieldMapTests` prüft das gegen das Schema und wird
@@ -685,6 +685,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Manager.MoneyThirds` | B | `965B+0x18F` | Konto in Drittel-DM (roh) |
 | `Manager.Name` | B | `965B+0x00` | Name |
 | `Manager.PowerPlayCounts` | B | `965B+0x177` | sechs Wörter (DGROUP 0x97D2 + 2 · k) |
+| `Manager.Scrolling` | B | `0120+m` | Option „Scrolling“ (Optionen Index 14, 0x2D3D0; Schema 77, Stände mit Schema 76 laden mit „an“) |
 | `Manager.SeriesRecords` | B | `AB7B+0xF40` | DGROUP 0xBABB + 0x15 · m (4 Manager) |
 | `Manager.Training` | B | `A8A1` | Zeilen `TrainingPlan` |
 | `Manager._newMessage` | B | `5A50` | Byte je Manager |
@@ -1358,7 +1359,7 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
   `[APPROX]` Der verdrängte freie Poolspieler fehlt im Export (der Pool fasst nicht mehr); Markt-, vergebene und Nationalspieler
   bleiben (Test `PoolNames_WholeField_OnePlayerPerIndex`).
 - **Vermutet, im Original zu prüfen** (`[APPROX]`): `A70D` letzter Zugteilnehmer, `A8A0` Monat, `07A9`+4 laufende Pokalrunde.
-- **Vorgabe des Spielstarts** (an allen Ständen gleich): `0120`, `017C`, `D0E4`, `022D`, `0246`, `02C0`, `021D`+13.
+- **Vorgabe des Spielstarts** (an allen Ständen gleich): `017C`, `D0E4`, `022D`, `0246`, `02C0`, `021D`+13.
 - **Regeln der Rundreise (B5):** jede Regel ist an Block, Satzbereich und – wo die Begründung es verlangt – an Merkmal, Satz oder
   Bedingung gebunden (Poolname nur bei anderem Text bzw. hinter dem Nullbyte, Kopf `+0x13` nur im Bundestrainer-Satz); der Test
   `AllowedRules_EachCoversADifference` gibt die Treffer je Regel aus und wird rot bei einer Regel ohne Treffer. Der Kopf (Liga-Stufe,

@@ -42,6 +42,13 @@ public sealed class ScreenDriver
             Frame();
     }
 
+    /// <summary>Bilder ohne Eingabe, bis kein Wert mehr rollt (<see cref="RollingScreen"/>).</summary>
+    public void Settle()
+    {
+        while (Screens.Live.LiveIntervention.Current(Host) is RollingScreen { IsRolling: true })
+            Frame();
+    }
+
     public void Click(int x, int y) => Frame(i => { i.MouseX = x; i.MouseY = y; i.LeftClick = true; });
     public void RightClick(int x, int y) => Frame(i => { i.MouseX = x; i.MouseY = y; i.RightClick = true; i.RightDown = true; });
     public void Move(int x, int y) => Frame(i => { i.MouseX = x; i.MouseY = y; });
@@ -115,7 +122,7 @@ public sealed class ScreenDriver
     {
         var arrow = delta < 0 ? SetupScreen.ArrowUp((int)slider) : SetupScreen.ArrowDown((int)slider);
         Click(arrow.X + 5, arrow.Y + 3);
-        Frames(SetupRoll.Frames);
+        Frames(1 + SetupRoll.Frames); // Loslassen, dann die Bewegung
     }
 
     /// <summary>

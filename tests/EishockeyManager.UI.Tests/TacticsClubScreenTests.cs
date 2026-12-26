@@ -113,6 +113,7 @@ public class TacticsClubScreenTests
         d.Click(up.X + 4, up.Y + 2);
         Assert.Equal(0, t.Attack(0, ScoreSituation.Tied));
         d.Click(mode.X + 4, mode.Y + mode.H - 2);
+        d.Settle();
         Assert.Equal(TacticMode.Semi, t.AttackMode);
         d.Click(up.X + 4, up.Y + 2);
         Assert.Equal(1, t.Attack(0, ScoreSituation.Tied));
@@ -120,6 +121,7 @@ public class TacticsClubScreenTests
             d.Click(up.X + 4, up.Y + 2);
         Assert.Equal(7, t.Attack(0, ScoreSituation.Tied)); // Obergrenze 7
         d.Click(mode.X + 4, mode.Y + mode.H - 2);
+        d.Settle();
         Assert.Equal(TacticMode.Manual, t.AttackMode);
         d.Click(up.X + 4, up.Y + up.H - 2);
         Assert.Equal(7, t.Attack(0, ScoreSituation.Tied));
@@ -139,15 +141,21 @@ public class TacticsClubScreenTests
         Assert.Equal(LineChangeMode.Automatic, t.LineChange);
 
         d.Click(line.X + 4, line.Y + 2); // obere Hälfte am Anfang: unverändert
+        d.Settle();
         Assert.Equal(LineChangeMode.Automatic, t.LineChange);
         d.Click(line.X + 4, line.Y + line.H - 2);
+        d.Settle();
         Assert.Equal(LineChangeMode.TwoLinesOnly, t.LineChange);
         d.Click(line.X + 4, line.Y + 2);
+        d.Settle();
         Assert.Equal(LineChangeMode.Automatic, t.LineChange);
 
         var last = Enum.GetValues<LineChangeMode>()[^1];
         for (var i = 0; i < 10; i++)
+        {
             d.Click(line.X + 4, line.Y + line.H - 2);
+            d.Settle();
+        }
         Assert.Equal(last, t.LineChange); // Ende: kein Umlauf
     }
 
@@ -165,12 +173,16 @@ public class TacticsClubScreenTests
         Assert.True(club.AutoLineupEnabled);
 
         d.Click(arrows.X + 4, arrows.Y + 2); // obere Hälfte am Anfang: unverändert (kein Umlauf)
+        d.Settle();
         Assert.True(club.AutoLineupEnabled);
         d.Click(arrows.X + 4, arrows.Y + arrows.H - 2); // untere Hälfte: nächster Wert „MANUELL“
+        d.Settle();
         Assert.False(club.AutoLineupEnabled);
         d.Click(arrows.X + 4, arrows.Y + arrows.H - 2); // am Ende: kein Umlauf
+        d.Settle();
         Assert.False(club.AutoLineupEnabled);
         d.Click(arrows.X + 4, arrows.Y + 2); // obere Hälfte: voriger Wert „AUTOM.“
+        d.Settle();
         Assert.True(club.AutoLineupEnabled);
     }
 
@@ -185,6 +197,7 @@ public class TacticsClubScreenTests
         var arrows = TacticsScreen.GoalieArrows;
         d.OpenTile("Taktik");
         d.Click(arrows.X + 4, arrows.Y + arrows.H - 2); // MANUELL
+        d.Settle();
         Assert.False(club.AutoLineupEnabled);
         d.Press(Key.Escape);
         var slot = LineupSlot.All.First(s => club.Lineup[s] is not null);
@@ -198,6 +211,7 @@ public class TacticsClubScreenTests
 
         d.OpenTile("Taktik");
         d.Click(arrows.X + 4, arrows.Y + 2); // AUTOM.
+        d.Settle();
         Assert.True(club.AutoLineupEnabled);
         Assert.Null(club.Lineup[slot]); // noch nicht neu aufgestellt
         d.Press(Key.Escape);

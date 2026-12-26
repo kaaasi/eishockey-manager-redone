@@ -191,7 +191,8 @@ public sealed partial class DebCup : ISeasonCompetition
         if (round < RoundCount - 1)
         {
             DrawNextRound(game);
-            // [ORIGINAL] Endspiel: ohne Frage „live“, die Plätze werden aufgedeckt (Datei 0x33BC3 → 0x33E54, 0x349E3; CupsDeb.Reveal.cs).
+            // [ORIGINAL] Endspiel: Ohne Frage „live“ wird die Reihenfolge gezogen (Datei 0x33BC3 → 0x33E54, 0x349E3; CupsDeb.Reveal.cs), aber kein
+            // Platz aufgedeckt: 0x33E5E kehrt bei weniger als vier Plätzen sofort zurück (0x33E86).
             var reveal = _draw.Count < MinSlotsForQuestion && game.Cups.DebCupDrawShown ? RevealOrder(game.OriginalRandom, _draw.Count) : null;
             steps.Add(new CupDrawStep(day, Competition.DebCup, round + 1, _draw.ToList()) { Reveal = reveal });
         }

@@ -123,6 +123,7 @@ public sealed class TeamManagerSessionTests
         Assert.Equal(2, host.Session.Commits);
         Assert.NotEqual(mode, host.View.Game.Clubs[host.View.Game.ActiveManager.ClubIndex].Tactics.EffortMode);
 
+        TeamManagerSessionProbe.Settle(host);
         host.Update(new InputState { RightClick = true });
         Assert.Equal(3, host.Session.Commits);
         Assert.Same(back, host.Current);
@@ -145,6 +146,7 @@ public sealed class TeamManagerSessionTests
         coach.Tactics.SetEffort(0, ScoreSituation.Base, 33);
         host.Show(TacticsScreen.ForNational(host, back, () => back));
         host.Update(Click(TacticsScreen.GoalieArrows.X + 1, TacticsScreen.GoalieArrows.Y + 1)); // Einstellung umschalten
+        TeamManagerSessionProbe.Settle(host);
         Assert.True(coach.AutoLineupEnabled);
         // Die Menge der Eingesetzten wirft beim Eintragen: Erst die Neuaufstellung scheitert.
         typeof(NationalCoach).GetField("_dressed", BindingFlags.Instance | BindingFlags.NonPublic)!

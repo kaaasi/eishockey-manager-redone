@@ -238,9 +238,15 @@ public sealed partial class GameState
         var year = SeasonCalendar.Year(dateDay, Season);
         var level = Managers[0].Level;
         w.HeaderYear = year;
+        // [ORIGINAL] Option „Scrolling“ DGROUP 0x120 + m, unbenutzte Plätze mit dem Anfangswert 1.
+        var scrolling = w.Block("0120");
+        scrolling.AsSpan().Fill(1);
         foreach (var m in Managers)
+        {
+            scrolling[w.Managers.Count] = (byte)(m.Scrolling ? 1 : 0);
             w.Managers.Add(new OriginalSaveManagerHeader((int)Finance(m).CostLeague, National.WorldOnly, m.Name,
                 National.WorldOnly && m == Managers[0] ? Clubs[NationalTeams.Germany].Name : Clubs[m.ClubIndex].Name));
+        }
 
         // [ORIGINAL] Regler DGROUP 0x118–0x11B (Level, Dauer, Start-Liga, Start-Stärke), Spielende 0x5A14, 0xED8 = 5 − Level
         // (em.exe Datei 0x2988D). Ein Wert für alle Manager (Schema 42); [APPROX] Level/Stärke von Manager 0.
@@ -291,7 +297,6 @@ public sealed partial class GameState
         OriginalExport.Write16(w.Block("0262"), 0, Options.MatchSpeed);
 
         // [APPROX] Blöcke ohne Deutung, an allen Ständen FILE01–FILE49A gleich: Vorgabe des Spielstarts.
-        w.Block("0120").AsSpan().Fill(1);
         w.Block("D0E4").AsSpan().Fill(1);
         new byte[] { 7, 6, 5, 4, 3, 2 }.CopyTo(w.Block("022D"), 0);
         new byte[] { 0xB0, 0xFF, 0xCE, 0xFF, 0x9C, 0xFF, 0xC4, 0xFF, 0x50, 0x00, 0x32, 0x00, 0x46, 0x00, 0x3C, 0x00 }.CopyTo(w.Block("0246"), 0);

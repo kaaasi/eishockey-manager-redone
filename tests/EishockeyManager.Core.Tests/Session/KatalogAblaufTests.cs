@@ -5,6 +5,9 @@ namespace EishockeyManager.Core.Tests.Session;
 /// <summary>Aktionskatalog <see cref="OptionActions"/>: jede Aktion über die Session wie der direkte Aufruf (<see cref="KatalogProbe"/>).</summary>
 public sealed class KatalogAblaufTests
 {
+    [Fact, CatalogAction(typeof(OptionActions), nameof(OptionActions.ToggleScrolling))]
+    public void ToggleScrolling() => SameAsKernel(() => Game(), game => game.ActiveManager.ToggleScrolling(), actions => actions.Options.ToggleScrolling());
+
     [Fact, CatalogAction(typeof(OptionActions), nameof(OptionActions.SetMatchSpeed))]
     public void SetMatchSpeed() => SameAsKernel(() => Game(), game => game.Options.SetMatchSpeed(40), actions => actions.Options.SetMatchSpeed(40));
 

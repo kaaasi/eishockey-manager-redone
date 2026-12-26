@@ -301,6 +301,7 @@ public sealed partial class GameState
                 Name = name, Head = head, ClubIndex = club, Level = setup.Managers[m].Level,
                 MoneyThirds = FinanceRules.StartMoneyThirds(setup.Managers[m].Level),
             });
+            managers[m].SetScrolling(save.Block("0120")[m] != 0); // [ORIGINAL] DGROUP 0x120 + m (Optionen Index 14)
         }
         ApplyOptions(save, setup.Options);
 

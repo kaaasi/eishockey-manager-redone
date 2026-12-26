@@ -31,7 +31,7 @@ public sealed class ManagerAktionenSessionTests
 
         NoAction(host, Click(AdvertisingScreen.TvPanel));
         NoAction(host, Click(AdvertisingScreen.ArrowDown));
-        host.Update(Release);
+        Settle(host);
         Assert.NotNull(screen.CurrentOffer());
         OneAction(host, Click(AdvertisingScreen.AcceptButton));
 
