@@ -105,7 +105,7 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>[ORIGINAL] Umrandungen von Logo- und Pfeilkasten 0x2B268/0x2B300 (Farbe 0x18).</summary>
     private const byte BoxBorder = 24;
 
-    /// <summary>[ORIGINAL] Umrandung des Logokastens in den Angeboten (0x2B719, Farbe 7).</summary>
+    /// <summary>[ORIGINAL] Umrandung des Logokastens ab dem Klick auf eine Fläche (0x2B719, Farbe 7).</summary>
     private const byte BrowseBorder = 7;
 
     /// <summary>[ORIGINAL] Trennlinie 0x2B28B: 0x30:0x995 (90|213)–(310|213), Farbe 0x1C.</summary>
@@ -128,6 +128,9 @@ public sealed class AdvertisingScreen : RollingScreen
 
     /// <summary>Nach der Verhandlung gleich die Angebote zeigen (Klick kam aus der Angebotsschleife, siehe <see cref="Enter"/>).</summary>
     private bool _browseAfterRenewal;
+
+    /// <summary>Umrandung des Logokastens weiß? Vom Klick (<see cref="Enter"/>) bis zum Wechsel der Fläche.</summary>
+    private bool _boxMarked;
     private int? _infoFor;
     private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
@@ -225,6 +228,7 @@ public sealed class AdvertisingScreen : RollingScreen
             _slot = Available(clicked);
             _iceArea = IsIce(clicked);
             _cursor = -1;
+            _boxMarked = false;
             // [ABWEICHUNG] Gesperrte Eistafel: Das Original hält sie danach fest (0x2B359, die rechte Taste wirkt nicht), bis die Maus eine
             // andere Fläche berührt, und wertet das als Klick. Hier geht es zurück zum Zeigen.
             if (_slot is null)
@@ -273,6 +277,7 @@ public sealed class AdvertisingScreen : RollingScreen
         {
             _slot = pointed;
             _cursor = -1;
+            _boxMarked = false;
         }
         if (input.LeftClick && _slot is { } slot)
             Enter(actions, slot, fromOffers: false);
@@ -284,6 +289,7 @@ public sealed class AdvertisingScreen : RollingScreen
     /// </summary>
     private void Enter(GameActions actions, AdSlot slot, bool fromOffers)
     {
+        _boxMarked = true;
         if (Ads.ContractAt(slot) is { } contract && Game.Finances.AwaitsRenewal(contract))
         {
             _browsing = false;
@@ -558,8 +564,9 @@ public sealed class AdvertisingScreen : RollingScreen
     {
         var me = game.ActiveManager;
         // [ORIGINAL] 0x2B6AD setzt die Umrandung bei jedem Wechsel der Fläche auf Farbe 0x18, 0x2B719 färbt sie nach dem Klick
-        // für die Angebote (Zustand [0x5A16] = 1) weiß (7). Video 6:40/6:44 hell, 6:20/6:24 gelb.
-        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.Finances.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
+        // (Zustand [0x5A16] = 1) weiß (7), noch vor der Prüfung der Option (0x2B75F): auch bei Verlängerungsfrage und Absage und danach
+        // bis zum nächsten Wechsel (0x2B40A). Video 6:40/6:44 hell, 6:20/6:24 gelb.
+        s.Outline(LogoBox, _boxMarked ? BrowseBorder : BoxBorder);
         if (Roll is { Moves: true } roll && _slot is { } rolling)
         {
             // [ORIGINAL] 0x2A9BD–0x2A9E6 löscht Texte und Knöpfe, bevor das Logo rollt; sie erscheinen erst danach.

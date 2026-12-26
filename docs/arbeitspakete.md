@@ -462,9 +462,10 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** Bildschirme der Bandenwerbung und der Taktik samt Hilfsklassen in `src/EishockeyManager.UI/Screens/`, Tests, Bildschirmfoto-Abläufe, betroffene Doku. Nicht `src/EishockeyManager.Core/**`; braucht es das doch, in die Übergabe.
 - **Abnahme:** je Teil roter Test zuerst; Umbau-Nachweis: Schema und Verlauf unverändert, geänderte Bilder einzeln erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (26.12.2026):** beide Funde treffen zu und sind umgesetzt, PR wartet auf das Erstreview. #1467: Den Vertrag zeigt das
-  Original schon beim Zeigen auf die Fläche; das gehört zum Weg und ist mit umgesetzt, ebenso die rechte Taste zurück zum Zeigen und
-  das nächste Angebot nach „Annehmen“. #1468: Im Spiel ist nur der Knopf gesperrt, Anzeige und Wirkung der Einstellung bleiben.
+- **Status (26.12.2026):** beide Funde treffen zu und sind umgesetzt, Erstreview „Ja“, OK-01 (P3) behoben, PR wartet auf die
+  Delta-Prüfung. #1467: Den Vertrag zeigt das Original schon beim Zeigen auf die Fläche; das gehört zum Weg und ist mit umgesetzt,
+  ebenso die rechte Taste zurück zum Zeigen und das nächste Angebot nach „Annehmen“. #1468: Im Spiel ist nur der Knopf gesperrt,
+  Anzeige und Wirkung der Einstellung bleiben.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 

@@ -77,7 +77,7 @@ public class BandenwerbungKlickTests
         for (var y = 0; y < 25; y++)
             for (var x = 0; x < 35; x++)
                 Assert.Equal(logos.Pixels[(25 * expected + y) * logos.Width + column + x], d.Surface.Pixels[(179 + y) * 320 + 100 + x]);
-        Assert.Equal(7, d.Surface.Pixels[190 * 320 + 99]); // Umrandung 0x2B719
+        Assert.Equal(7, BoxBorder(d)); // 0x2B719
     }
 
     /// <summary>0x2B372–0x2B665: ohne Tastendruck Rahmen und Vertrag der Fläche unter der Maus, daneben ein leeres Feld.</summary>
@@ -196,6 +196,53 @@ public class BandenwerbungKlickTests
         Assert.Equal(fromOffers ? 2 : -1, screen.Cursor);
     }
 
+    /// <summary>
+    /// 0x2B719 färbt die Umrandung des Logokastens vor der Prüfung der Option (0x2B75F) weiß: Sie bleibt es bei Frage und Absage und danach,
+    /// bis die Maus auf etwas anderes zeigt (0x2B40A, 0x2B6AD).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, 100)]
+    [InlineData(true, 100)]
+    public void Verhandlung_LogokastenWeiss_BisZumWechselDerFlaeche(bool fromOffers, int rating)
+    {
+        var (d, screen, ads) = Open();
+        ads.WritableContracts.Add(new SponsorContract
+        {
+            Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = rating,
+        });
+        if (fromOffers)
+            Click(d, AdvertisingScreen.BoardRect(0));
+        else
+        {
+            Point(d, AdvertisingScreen.TvPanel);
+            Assert.Equal(24, BoxBorder(d));
+        }
+
+        Click(d, AdvertisingScreen.TvPanel);
+        Assert.Equal(rating == 0, screen.RenewalQuestion is not null);
+        Assert.Equal(rating != 0, screen.MessageLines.Count > 0);
+        Assert.Equal(7, BoxBorder(d));
+
+        if (rating == 0)
+            Click(d, AdvertisingScreen.YesButton);
+        else
+            Click(d, AdvertisingScreen.TvPanel);
+        Assert.Null(screen.RenewalQuestion);
+        Assert.Empty(screen.MessageLines);
+        Point(d, AdvertisingScreen.TvPanel);
+        Assert.Equal(7, BoxBorder(d));
+
+        if (fromOffers)
+            d.RightClick(AdvertisingScreen.TvPanel.X + 5, AdvertisingScreen.TvPanel.Y + 5);
+        d.Move(170, 110);
+        Assert.Equal(24, BoxBorder(d));
+    }
+
+    /// <summary>Linke Kante der Umrandung des Logokastens (99 | 178)–(135 | 204).</summary>
+    private static byte BoxBorder(ScreenDriver d) => d.Surface.Pixels[190 * 320 + 99];
+
     /// <summary>Gesperrte Eistafel aus den Angeboten heraus: kein Angebot, das Zeigen geht weiter, und die rechte Taste verlässt den Bildschirm.</summary>
     [GameDataFact]
     public void GesperrteEistafel_HaeltNichtFest()
@@ -205,6 +252,7 @@ public class BandenwerbungKlickTests
         Click(d, AdvertisingScreen.BoardRect(0));
         Click(d, AdvertisingScreen.IceBoardRect(1));
         Assert.Null(screen.SelectedSlot);
+        Assert.Equal(24, BoxBorder(d)); // 0x2B6AD
         Assert.Empty(screen.PanelTexts());
         Point(d, AdvertisingScreen.BoardRect(2));
         Assert.True(Shows(screen, NoContract));

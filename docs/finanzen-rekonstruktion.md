@@ -531,7 +531,7 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 | Gesperrte Eistafel | Feld bleibt leer (0x2B589) | „kein Angebot“ | – |
 | Logo | 0x30:0x16D: 35 × 25 aus kb\11 (Spalte 0 bzw. 35 für Sender, Zeile 25 · Logo) nach (100\|179) | 33 × 23 bei (101\|180) auf weißer Fläche | Video 6:40 |
 | Leere Fläche | schwarz (100\|179) 35 × 25 (0x30:0x800, rechts/unten ausschließlich) | ganzer Kasten schwarz, auch ohne Auswahl | Video 6:20 schwarz, 6:24 hohl |
-| Umrandung Logokasten | (99\|178)–(135\|204) Farbe 0x18, beim Blättern 7 (0x2B6AD/0x2B719) | Farbe 213 bzw. 7 als Fläche | Video 6:24 gelb, 6:40 hell |
+| Umrandung Logokasten | (99\|178)–(135\|204) Farbe 0x18, ab dem Klick 7 (0x2B6AD/0x2B719) | Farbe 213 bzw. 7 als Fläche | Video 6:24 gelb, 6:40 hell |
 | Pfeile | kb\4 (20\|0) 10 × 17 bei (138\|183), Rahmen (137\|182)–(148\|200) Farbe 0x18 (0x2B2CE/0x2B300) | gezeichnet | – |
 | Trennlinie | 0x30:0x995 (90\|213)–(310\|213), Farbe 0x1C | (89\|212), 223 px, Farbe 144 | Video: dunkle Zeile 213, Rotanteil ≈ Farbe 28 |
 | Auswahlrahmen | Farbe 0x12 (0x2B63F) | 110 | – |
@@ -543,7 +543,7 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 |---|---|---|
 | Zeigen | Die äußere Schleife bestimmt die Fläche ohne Prüfung der Taste. Wechselt sie, folgen roter Rahmen und Vertrag; neben den Flächen und auf einer gesperrten Eistafel ist das Feld leer. Bei beiden Eistafeln ist zusätzlich das Zuschauerfeld gerahmt, auch bei Sperre (Video 6:19–6:39) | 0x2B372–0x2B3FD, 0x2B40A, 0x2B470, 0x2B633, 0x2B665 |
 | Klick | Umrandung weiß, dann vom letzten Partner (9, Sender 4) abwärts der erste Angebotssatz mit Betrag ≠ 0, ohne Angebot Partner 0; der erste Durchlauf zeigt ihn sofort und ohne Rollen, auch auf belegter Fläche (Video 6:40 CCH, 6:44 JWE ohne Angebot, 6:48 4 SAT) | 0x2B6F7–0x2B734, 0x2B92E–0x2B995, 0x2BE0A–0x2BE95 |
-| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote | 0x2B75F–0x2B92B, 0x2B353–0x2B35F |
+| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
 | In den Angeboten | Blättern ohne Umlauf; Klick auf die gewählte Fläche ändert nichts, auf eine andere beginnt dort neu | 0x2BE10–0x2BE3C, 0x2BA53–0x2BA5C |
 | „Annehmen“ | Bleibt eine Bande frei, weiter wie nach einem Klick, sonst zurück zum Zeigen | 0x2BCF6–0x2BD1A |
 | Rechte Taste | aus den Angeboten zurück zum Zeigen, erst dort aus dem Bildschirm | 0x2C002–0x2C01E |
