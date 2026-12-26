@@ -515,8 +515,8 @@ voller Teamfarbe (Video verwischt) und die unveränderte Achse links. Szenario `
 
 ## Bandenwerbung – Angebots- und Vertragsfeld 0x2A9AD (Spur `finanzen-rest`, Teil 2)
 
-Overlay 0xE0, Datei 0x2A9AD (Feld unten), Aufrufer 0x2B0C0 (Bildschirm Werbung) mit Modus 0 = Vertrag der angeklickten
-Fläche (0x2B633, Satz DGROUP `0xC15B + 0x6E · Manager + 10 · Fläche`) und Modus 1 = Angebot beim Blättern (0x2BE95, Satz
+Overlay 0xE0, Datei 0x2A9AD (Feld unten), Aufrufer 0x2B0C0 (Bildschirm Werbung) mit Modus 0 = Vertrag der Fläche unter
+der Maus (0x2B633, Satz DGROUP `0xC15B + 0x6E · Manager + 10 · Fläche`) und Modus 1 = Angebot nach dem Klick (0x2BE95, Satz
 `0xC313 + 500 · Manager + 100 · Art + 10 · Partner`). Satz: `+0` Betrag (Drittel-DM), `+4` Banden (Angebot) bzw. Partner
 (Vertrag), `+5` Laufzeit bzw. Restmonate, `+6` Option (Bit 0x80 = kündbar), `+7` Logo. Text 0x30:0x885 (Farbe 0, ohne
 Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`, `[ORIGINAL]` mit Fundstelle).
@@ -526,15 +526,30 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 | Schrift | Bezeichnung x 156, Wert „: …“ als ein Text bei x 191, Grundlinien 179/189/197/205, Farbe 0 | x 155, Doppelpunkt 190, Wert 194, Farbe 144 | Video 6:40: Schrift ab x 156 |
 | Dauer | „: n“, mit Option „ - n+Option“, „ Monat“ + „e“ bei n > 1 oder Option (0x2AB6F–0x2AC27) | „n Monat(e)“, Option fehlte | – |
 | Vertrag | „Prämie“ statt „Angebot“ (0x2AD91); „! Option !“ bei x 275, wenn Restlaufzeit 0 und Option (0x2AC51); Banden = Zahl der Banden desselben Partners (0x2AD15) | „Angebot“, kein Hinweis | – |
-| Klick auf eine Fläche | zeigt den Vertrag (Modus 0), Blättern beginnt neu | zeigte das zuletzt geblätterte Angebot | – |
+| Zeigen und Klick | siehe „Vom Zeigen bis zum Angebot“ | Klick zeigte den Vertrag | – |
 | Angebot ohne freie Banden bzw. auf belegter Fläche | Angebotssatz wird gezeigt, nur „Annehmen“ fehlt (0x2BF7A–0x2BFD6) | „Es liegt momentan kein Angebot vor...“ | – |
 | Gesperrte Eistafel | Feld bleibt leer (0x2B589) | „kein Angebot“ | – |
 | Logo | 0x30:0x16D: 35 × 25 aus kb\11 (Spalte 0 bzw. 35 für Sender, Zeile 25 · Logo) nach (100\|179) | 33 × 23 bei (101\|180) auf weißer Fläche | Video 6:40 |
 | Leere Fläche | schwarz (100\|179) 35 × 25 (0x30:0x800, rechts/unten ausschließlich) | ganzer Kasten schwarz, auch ohne Auswahl | Video 6:20 schwarz, 6:24 hohl |
-| Umrandung Logokasten | (99\|178)–(135\|204) Farbe 0x18, beim Blättern 7 (0x2B6AD/0x2B719) | Farbe 213 bzw. 7 als Fläche | Video 6:24 gelb, 6:40 hell |
+| Umrandung Logokasten | (99\|178)–(135\|204) Farbe 0x18, ab dem Klick 7 (0x2B6AD/0x2B719) | Farbe 213 bzw. 7 als Fläche | Video 6:24 gelb, 6:40 hell |
 | Pfeile | kb\4 (20\|0) 10 × 17 bei (138\|183), Rahmen (137\|182)–(148\|200) Farbe 0x18 (0x2B2CE/0x2B300) | gezeichnet | – |
 | Trennlinie | 0x30:0x995 (90\|213)–(310\|213), Farbe 0x1C | (89\|212), 223 px, Farbe 144 | Video: dunkle Zeile 213, Rotanteil ≈ Farbe 28 |
 | Auswahlrahmen | Farbe 0x12 (0x2B63F) | 110 | – |
+
+**Vom Zeigen bis zum Angebot** (0x2B336–0x2C025; Umsetzung `AdvertisingScreen.Point`, `Enter`, `StartBrowsing`, Tests
+`BandenwerbungKlickTests`). Maustaste in `[0x5A16]`: 1 = links, 3 = rechts.
+
+| Schritt | Original | Fundstelle |
+|---|---|---|
+| Zeigen | Die äußere Schleife bestimmt die Fläche ohne Prüfung der Taste. Wechselt sie, folgen roter Rahmen und Vertrag; neben den Flächen und auf einer gesperrten Eistafel ist das Feld leer. Bei beiden Eistafeln ist zusätzlich das Zuschauerfeld gerahmt, auch bei Sperre (Video 6:19–6:39) | 0x2B372–0x2B3FD, 0x2B40A, 0x2B470, 0x2B633, 0x2B665 |
+| Klick | Umrandung weiß, dann vom letzten Partner (9, Sender 4) abwärts der erste Angebotssatz mit Betrag ≠ 0, ohne Angebot Partner 0; der erste Durchlauf zeigt ihn sofort und ohne Rollen, auch auf belegter Fläche (Video 6:40 CCH, 6:44 JWE ohne Angebot, 6:48 4 SAT) | 0x2B6F7–0x2B734, 0x2B92E–0x2B995, 0x2BE0A–0x2BE95 |
+| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
+| In den Angeboten | Blättern ohne Umlauf; Klick auf die gewählte Fläche ändert nichts, auf eine andere beginnt dort neu | 0x2BE10–0x2BE3C, 0x2BA53–0x2BA5C |
+| „Annehmen“ | Bleibt eine Bande frei, weiter wie nach einem Klick, sonst zurück zum Zeigen | 0x2BCF6–0x2BD1A |
+| Rechte Taste | aus den Angeboten zurück zum Zeigen, erst dort aus dem Bildschirm | 0x2C002–0x2C01E |
+
+`[ABWEICHUNG]` Klick aus den Angeboten auf eine gesperrte Eistafel: Das Original hält sie fest (0x2B359 setzt `[0x5A16]` in jedem
+Durchlauf auf 1, die rechte Taste wirkt nicht), bis die Maus eine andere Fläche berührt; das Remake kehrt zum Zeigen zurück.
 
 **Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
@@ -544,8 +559,8 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
   Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
   Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
-- **Blättern:** ohne Umlauf (0x2BE10–0x2BE3C: Partner 0 bis 9 bzw. 4); Startpartner beim ersten Blättern (0x2B92E–0x2B999)
-  nicht sicher gedeutet. Remake blättert weiter im Kreis (`[APPROX]`). Gedrückte Pfeile (0x120:0x3E) nicht nachgebaut.
+- Trefferflächen: Banden 0x24 < x < 0x11A, 0x1C < y < 0x36, also fünf Zeilen über dem gezeichneten Feld (0x2B372–0x2B387);
+  das Remake nimmt das gezeichnete Feld.
 - Summenzeilen (0x2AE8A) und Knöpfe „Info“/„Annehmen“ (0x120:0x75) nicht nachgemessen.
 
 **Pixelvergleich** (normierte Kreuzkorrelation der Graustufen, Remake weichgezeichnet gegen Videobild; vorher Base

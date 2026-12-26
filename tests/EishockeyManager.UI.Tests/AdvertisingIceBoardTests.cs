@@ -55,11 +55,13 @@ public class AdvertisingIceBoardTests
         var ads = game.Finances.Ads(me);
         ads.Offers[AdSlotKind.Eisflaeche] = new() { [1] = new SponsorOffer(AdSlotKind.Eisflaeche, 1, 24, 1, 4_200) };
 
-        Click(d, AdvertisingScreen.IceBoardRect(0));
+        d.Move(AdvertisingScreen.IceBoardRect(0).X + 5, AdvertisingScreen.IceBoardRect(0).Y + 5);
         Assert.Equal(new AdSlot(AdSlotKind.Eisflaeche), screen.SelectedSlot);
         Assert.Contains(screen.PanelTexts(), t => t.Text == "Diese Werbefläche ist noch unbefleckt.");
 
-        Click(d, AdvertisingScreen.ArrowDown); // Firma 0 ohne Angebot
+        Click(d, AdvertisingScreen.IceBoardRect(0)); // gleich das Angebot von Firma 1 (0x2B92E)
+        Assert.Equal(1, screen.Cursor);
+        Click(d, AdvertisingScreen.ArrowUp); // Firma 0 ohne Angebot
         Assert.Contains(screen.PanelTexts(), t => t.Text == "Es liegt momentan kein Angebot vor...");
         Assert.Null(screen.CurrentOffer());
 

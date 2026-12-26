@@ -38,9 +38,8 @@ internal static class FinanzenScenarios
         ads.Offers[AdSlotKind.Bande][1] = new SponsorOffer(AdSlotKind.Bande, 1, 12, 1, 3_454);
         d.OpenTile("Werbung");
         d.Move(1, 239); d.Save("01_start");
-        Click(d, AdvertisingScreen.BoardRect(3)); d.Move(1, 239); d.Save("02_unbefleckt");
-        Click(d, AdvertisingScreen.BoardRect(0));
-        Click(d, AdvertisingScreen.ArrowDown); Click(d, AdvertisingScreen.ArrowDown);
+        d.Move(AdvertisingScreen.BoardRect(3).X + 17, AdvertisingScreen.BoardRect(3).Y + 12); d.Save("02_unbefleckt"); // nur gezeigt
+        Click(d, AdvertisingScreen.BoardRect(0)); // gleich das letzte Angebot
         d.Move(1, 239); d.Save("03_angebot_cch");
         Click(d, AdvertisingScreen.ArrowUp); d.Move(1, 239); d.Save("04_kein_angebot_jwe");
     }

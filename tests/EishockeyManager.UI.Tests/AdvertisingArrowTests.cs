@@ -15,6 +15,8 @@ public class AdvertisingArrowTests
         d.StartNewGame();
         d.OpenTile("Werbung");
         var screen = Assert.IsType<AdvertisingScreen>(d.Host.Current);
+        var game = d.Host.View.Game;
+        game.Finances.Ads(game.ActiveManager).Offers[AdSlotKind.Bande].Clear(); // ohne Angebot beginnt es bei Partner 0 (0x2B97D)
         d.Click(AdvertisingScreen.BoardRect(0).X + 5, AdvertisingScreen.BoardRect(0).Y + 5);
         return (d, screen);
     }
@@ -26,9 +28,9 @@ public class AdvertisingArrowTests
         Assert.Equal(new Rect(138, 192, 8, 9), AdvertisingScreen.ArrowDown);
         var (d, screen) = Open();
         d.Click(146, 195); // x1 + 8 liegt außerhalb
-        Assert.Equal(-1, screen.Cursor);
-        d.Click(145, 195);
         Assert.Equal(0, screen.Cursor);
+        d.Click(145, 195);
+        Assert.Equal(1, screen.Cursor);
     }
 
     [GameDataFact]
@@ -36,12 +38,12 @@ public class AdvertisingArrowTests
     {
         var (d, screen) = Open();
         d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftClick = true; i.LeftDown = true; });
-        Assert.Equal(0, screen.Cursor);
+        Assert.Equal(1, screen.Cursor);
         for (var f = 0; f < AdvertisingScreen.LogoStrip; f++)
             d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
-        Assert.Equal(0, screen.Cursor); // rollt noch
+        Assert.Equal(1, screen.Cursor); // rollt noch
         d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
-        Assert.Equal(1, screen.Cursor);
+        Assert.Equal(2, screen.Cursor);
         for (var f = 0; f < 10 * (AdvertisingScreen.LogoStrip + 1); f++)
             d.Frame(i => { i.MouseX = 142; i.MouseY = 196; i.LeftDown = true; });
         Assert.Equal(Sponsor.Companies.Count - 1, screen.Cursor); // [ORIGINAL] 0x2BE0A: kein Umbruch

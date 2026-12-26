@@ -454,6 +454,19 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   Taktik und Bandenwerbung, nicht für die Spielvorbereitung; ohne die Option bremst in der Bandenwerbung eine Pause (0x2AE6F). Schema 77,
   Schema 76 lädt weiter mit „an“, HOK-Block `0120`. Die Modusfelder der Taktik sind jetzt punktgleich mit dem Original.
 
+### Spur `original-klicks` – Angebot in der Bandenwerbung, „automatisch aufstellen“ im Spiel
+
+- **Teile, je ein Commit:** 1. #1467 (G2 = C): Zeigt das Original nach dem Klick auf eine Fläche gleich das letzte vorhandene Angebot (0x2B92E–0x2B995, 0x2BE3E)? 2. #1468 (G3 = C): Ist „automatisch aufstellen“ in der Taktik während des Spiels nicht anklickbar (Schleife ab Feld 1, 0x486F1)?
+- **Vorgehen:** Zuerst am em.exe belegen, bei beiden den ganzen Weg vom Klick bis zur Anzeige, samt Sonderfällen (kein Angebot, belegte Fläche, ein oder mehrere Angebote; Taktik außerhalb des Spiels, Nationalteam, Tastatur). Trifft der Fund zu: angleichen, `[ORIGINAL]` mit Fundstelle. Trifft er nicht zu: Beleg in das Issue, Code unverändert. Bleibt es offen: nicht ändern, Frage in die Übergabe.
+- **Regeln:** Öffnen und Anklicken ändern keinen Spielzustand, ziehen keinen Zufall und buchen nichts. Die Taktik außerhalb des Spiels bleibt unverändert, sofern em.exe nichts anderes belegt. „Automatisch aufstellen“ muss an seinen übrigen Stellen erreichbar bleiben; ist die Einstellung bei Spielbeginn an, bleibt ihre Wirkung.
+- **Dateien:** Bildschirme der Bandenwerbung und der Taktik samt Hilfsklassen in `src/EishockeyManager.UI/Screens/`, Tests, Bildschirmfoto-Abläufe, betroffene Doku. Nicht `src/EishockeyManager.Core/**`; braucht es das doch, in die Übergabe.
+- **Abnahme:** je Teil roter Test zuerst; Umbau-Nachweis: Schema und Verlauf unverändert, geänderte Bilder einzeln erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (26.12.2026):** beide Funde treffen zu und sind umgesetzt, Erstreview „Ja“, OK-01 (P3) behoben, PR wartet auf die
+  Delta-Prüfung. #1467: Den Vertrag zeigt das Original schon beim Zeigen auf die Fläche; das gehört zum Weg und ist mit umgesetzt,
+  ebenso die rechte Taste zurück zum Zeigen und das nächste Angebot nach „Annehmen“. #1468: Im Spiel ist nur der Knopf gesperrt,
+  Anzeige und Wirkung der Einstellung bleiben.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.

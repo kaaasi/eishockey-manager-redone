@@ -7,7 +7,10 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// <list type="bullet">
 /// <item>Oben sieben Bandenfelder, links der Spieler (Trikot), Mitte die Zuschauer mit zwei Tafeln (Eisfläche, je
 ///   eine eigene Fläche: oben nur mit Überdachung HALLE, unten nur mit Kühlanlage 'MEGAFROST', em.exe 0x2B56A),
-///   links unten der Fernseher. Klick wählt die Fläche (roter Rahmen).</item>
+///   links unten der Fernseher. [ORIGINAL] Zwei Schleifen: Zeigen auf eine Fläche rahmt sie rot und zeigt ihren
+///   Vertrag, ohne Tastendruck (0x2B336–0x2C025); ein Klick zeigt gleich das letzte vorhandene Angebot, erst dann lässt sich blättern
+///   (0x2B92E–0x2C009). Die rechte Taste führt aus den Angeboten zum Zeigen zurück und von dort aus dem Bildschirm (0x2C00C–0x2C01E).
+///   [REMAKE] Escape verlässt ihn immer.</item>
 /// <item>Klick auf einen abgelaufenen Vertrag mit Option startet die Verhandlung (0x2B75F): Frage
 ///   „Möchten Sie den Vertrag mit … verlängern ?“ oder Absage „Die Firma … wird den Vertrag nicht verlängern.“</item>
 /// <item>Unten: Logo mit ▲▼ zum Blättern durch die Firmen bzw. Sender, Angebot (Dauer, Banden, Betrag pro Monat),
@@ -25,8 +28,12 @@ public sealed class AdvertisingScreen : RollingScreen
     public static Rect BoardRect(int i) => new(39 + 35 * i, 34, 35, 25);
 
     public static readonly Rect JerseyPanel = new(2, 85, 79, 74);
-    public static readonly Rect IcePanel = new(86, 85, 230, 74);
     public static readonly Rect TvPanel = new(2, 163, 79, 75);
+
+    /// <summary>[ORIGINAL] Auswahlrahmen 0x2B470–0x2B4B8, Ecken DGROUP 0x4B82/0x4B8E: Trikot, Zuschauerfeld (beide Eistafeln), Fernsehen.</summary>
+    public static readonly Rect JerseyFrame = new(3, 86, 76, 72);
+    public static readonly Rect IceFrame = new(87, 86, 229, 73);
+    public static readonly Rect TvFrame = new(3, 164, 76, 72);
 
     private static readonly (int X, int Y)[] IceBoards = [(268, 92), (268, 128)];
 
@@ -98,7 +105,7 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>[ORIGINAL] Umrandungen von Logo- und Pfeilkasten 0x2B268/0x2B300 (Farbe 0x18).</summary>
     private const byte BoxBorder = 24;
 
-    /// <summary>[ORIGINAL] Umrandung des Logokastens beim Blättern durch die Angebote (0x2B719, Farbe 7).</summary>
+    /// <summary>[ORIGINAL] Umrandung des Logokastens ab dem Klick auf eine Fläche (0x2B719, Farbe 7).</summary>
     private const byte BrowseBorder = 7;
 
     /// <summary>[ORIGINAL] Trennlinie 0x2B28B: 0x30:0x995 (90|213)–(310|213), Farbe 0x1C.</summary>
@@ -111,8 +118,19 @@ public sealed class AdvertisingScreen : RollingScreen
 
     private readonly Screen _back;
     private AdSlot? _slot;
-    private int _companyCursor = -1;
-    private int _stationCursor = -1;
+    private int _cursor = -1;
+
+    /// <summary>Zeigt die Auswahl auf eine Eistafel, auch eine gesperrte (Feldnummer [bp−0x2F] = 2)?</summary>
+    private bool _iceArea;
+
+    /// <summary>Läuft die Angebotsschleife (Datei 0x2B99F–0x2C009)? Sonst folgt die Auswahl der Maus.</summary>
+    private bool _browsing;
+
+    /// <summary>Nach der Verhandlung gleich die Angebote zeigen (Klick kam aus der Angebotsschleife, siehe <see cref="Enter"/>).</summary>
+    private bool _browseAfterRenewal;
+
+    /// <summary>Umrandung des Logokastens weiß? Vom Klick (<see cref="Enter"/>) bis zum Wechsel der Fläche.</summary>
+    private bool _boxMarked;
     private int? _infoFor;
     private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
@@ -129,7 +147,10 @@ public sealed class AdvertisingScreen : RollingScreen
     public AdSlot? SelectedSlot => _slot;
 
     /// <summary>Gezeigter Partner (−1 = keiner).</summary>
-    public int Cursor => _slot?.Kind == AdSlotKind.Fernsehen ? _stationCursor : _companyCursor;
+    public int Cursor => _cursor;
+
+    /// <summary>Werden die Angebote der gewählten Fläche geblättert (nach einem Klick)?</summary>
+    public bool Browsing => _browsing;
 
     public bool ShowsInfo => _infoFor is not null;
 
@@ -169,9 +190,24 @@ public sealed class AdvertisingScreen : RollingScreen
                 _infoFor = null;
             return;
         }
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (input.Pressed(Key.Escape))
         {
             Host.Show(_back);
+            return;
+        }
+        if (_browseAfterRenewal)
+        {
+            _browseAfterRenewal = false;
+            StartBrowsing();
+        }
+        if (!_browsing)
+        {
+            Point(input, actions);
+            return;
+        }
+        if (input.RightClick)
+        {
+            _browsing = false; // [ORIGINAL] 0x2C00C–0x2C018: zurück zum Zeigen; das Feld bleibt, bis die Maus auf etwas anderes zeigt (0x2B40A)
             return;
         }
         var step = _arrows.Update(input);
@@ -184,33 +220,22 @@ public sealed class AdvertisingScreen : RollingScreen
             return;
 
         var (x, y) = (input.MouseX, input.MouseY);
-        AdSlot? clicked = null;
-        for (var i = 0; i < Sponsoring.BoardCount; i++)
-            if (BoardRect(i).Contains(x, y))
-                clicked = new AdSlot(AdSlotKind.Bande, i);
-        if (JerseyPanel.Contains(x, y))
-            clicked = new AdSlot(AdSlotKind.Trikot);
-        else if (IceBoardHit(0).Contains(x, y))
-            clicked = new AdSlot(AdSlotKind.Eisflaeche);
-        else if (IceBoardHit(1).Contains(x, y))
-            clicked = new AdSlot(AdSlotKind.Eisflaeche2);
-        else if (TvPanel.Contains(x, y))
-            clicked = new AdSlot(AdSlotKind.Fernsehen);
-        if (clicked is { } chosen)
+        if (SlotAt(x, y) is { } clicked)
         {
-            // [ORIGINAL] 0x2B633: Klick auf eine Fläche zeigt deren Vertrag (Modus 0), nicht das zuletzt geblätterte Angebot.
-            // [ORIGINAL] 0x2B56A–0x2B5D3 / 0x2B6D6–0x2B70E: eine gesperrte Eistafel (Stadionstufe DGROUP 0x9771 + 0x1AF ·
-            // Manager, Überdachung bzw. Kühlanlage ≠ 2) bekommt keinen Rahmen, das Feld wird geleert, und die Blätter-, Info- und
-            // Annehmen-Schleife ab 0x2B711 läuft nicht – wie ein Klick neben die Flächen.
-            _slot = Game.Finances.IsAdSlotAvailable(Me, chosen) ? chosen : null;
-            _companyCursor = _stationCursor = -1;
+            // [ORIGINAL] 0x2BA53–0x2BA5C: nur eine andere Fläche beendet die Angebotsschleife, die gewählte selbst ändert nichts.
+            if (clicked == _slot)
+                return;
+            _slot = Available(clicked);
+            _iceArea = IsIce(clicked);
+            _cursor = -1;
+            _boxMarked = false;
+            // [ABWEICHUNG] Gesperrte Eistafel: Das Original hält sie danach fest (0x2B359, die rechte Taste wirkt nicht), bis die Maus eine
+            // andere Fläche berührt, und wertet das als Klick. Hier geht es zurück zum Zeigen.
             if (_slot is null)
-                return;
-            if (Ads.ContractAt(chosen) is { } contract && Game.Finances.AwaitsRenewal(contract))
-            {
-                Negotiate(actions, chosen, contract.Partner.Name);
-                return;
-            }
+                _browsing = false;
+            else
+                Enter(actions, clicked, fromOffers: true);
+            return;
         }
 
         if (InfoButton.Contains(x, y) && CanShowInfo())
@@ -218,11 +243,95 @@ public sealed class AdvertisingScreen : RollingScreen
             _pressed = InfoButton;
             _infoFor = Cursor;
         }
-        else if (AcceptButton.Contains(x, y) && CurrentOffer() is not null)
+        else if (AcceptButton.Contains(x, y) && CurrentOffer() is { } offer)
         {
             _pressed = AcceptButton;
-            actions.Finances.AcceptOffer(_slot!.Value, Cursor);
+            var slot = _slot!.Value;
+            var boardsLeft = slot.Kind == AdSlotKind.Bande ? Ads.FreeBoards().Count() - offer.Boards : 0;
+            actions.Finances.AcceptOffer(slot, Cursor);
+            // [ORIGINAL] 0x2BCF6–0x2BD1A: Bleiben Banden frei, beginnt die Fläche wie nach einem Klick neu, sonst wieder das Zeigen.
+            if (boardsLeft >= 1)
+                Enter(actions, slot, fromOffers: true);
+            else
+                _browsing = false;
         }
+    }
+
+    /// <summary>
+    /// Zeigen (äußere Schleife). [ORIGINAL] 0x2B372–0x2B3FD ohne Prüfung der Taste: Wechselt die Fläche unter der Maus, folgen Rahmen und
+    /// Vertrag (0x2B40A, 0x2B633), neben den Flächen ist das Feld leer (0x2B665). Erst die linke Taste führt weiter (0x2B6F7).
+    /// </summary>
+    private void Point(InputState input, GameActions actions)
+    {
+        if (input.RightClick)
+        {
+            Host.Show(_back);
+            return;
+        }
+        // [ORIGINAL] 0x2B56A–0x2B5D3 / 0x2B6D6–0x2B70E: eine gesperrte Eistafel (Stadionstufe DGROUP 0x9771 + 0x1AF · Manager,
+        // Überdachung bzw. Kühlanlage ≠ 2) bekommt selbst keinen Rahmen, das Feld wird geleert, und ein Klick bewirkt nichts.
+        var hit = SlotAt(input.MouseX, input.MouseY);
+        var pointed = hit is { } area ? Available(area) : null;
+        _iceArea = hit is { } board && IsIce(board);
+        if (pointed != _slot)
+        {
+            _slot = pointed;
+            _cursor = -1;
+            _boxMarked = false;
+        }
+        if (input.LeftClick && _slot is { } slot)
+            Enter(actions, slot, fromOffers: false);
+    }
+
+    /// <summary>
+    /// Klick auf eine Fläche. [ORIGINAL] 0x2B75C–0x2B92B: Ein abgelaufener Vertrag mit Option wird verhandelt, danach geht es mit dem Zeigen
+    /// weiter; kam der Klick aus der Angebotsschleife, folgen die Angebote doch noch (0x2B353–0x2B35F). Sonst gleich die Angebote.
+    /// </summary>
+    private void Enter(GameActions actions, AdSlot slot, bool fromOffers)
+    {
+        _boxMarked = true;
+        if (Ads.ContractAt(slot) is { } contract && Game.Finances.AwaitsRenewal(contract))
+        {
+            _browsing = false;
+            _browseAfterRenewal = fromOffers;
+            _cursor = -1;
+            Negotiate(actions, slot, contract.Partner.Name);
+            return;
+        }
+        StartBrowsing();
+    }
+
+    /// <summary>
+    /// Zeigt das letzte vorhandene Angebot für die gewählte Fläche. [ORIGINAL] 0x2B92E–0x2B995: vom letzten Partner (9, Sender 4) abwärts der
+    /// erste mit Betrag ≠ 0, ohne Angebot Partner 0; der erste Durchlauf zeigt ihn ohne Bewegung (0x2BE0A–0x2BE95, Merker [bp−0x35]).
+    /// </summary>
+    private void StartBrowsing()
+    {
+        if (_slot is not { } slot)
+            return;
+        _browsing = true;
+        _cursor = Sponsor.For(slot.Kind).Count - 1;
+        while (_cursor > 0 && Ads.OfferFrom(slot.Kind, _cursor) is null)
+            _cursor--;
+    }
+
+    private AdSlot? Available(AdSlot slot) => Game.Finances.IsAdSlotAvailable(Me, slot) ? slot : null;
+
+    private static bool IsIce(AdSlot slot) => slot.Kind is AdSlotKind.Eisflaeche or AdSlotKind.Eisflaeche2;
+
+    /// <summary>Fläche unter der Maus, auch eine gesperrte.</summary>
+    private static AdSlot? SlotAt(int x, int y)
+    {
+        for (var i = 0; i < Sponsoring.BoardCount; i++)
+            if (BoardRect(i).Contains(x, y))
+                return new AdSlot(AdSlotKind.Bande, i);
+        if (JerseyPanel.Contains(x, y))
+            return new AdSlot(AdSlotKind.Trikot);
+        if (IceBoardHit(0).Contains(x, y))
+            return new AdSlot(AdSlotKind.Eisflaeche);
+        if (IceBoardHit(1).Contains(x, y))
+            return new AdSlot(AdSlotKind.Eisflaeche2);
+        return TvPanel.Contains(x, y) ? new AdSlot(AdSlotKind.Fernsehen) : null;
     }
 
     /// <summary>Verhandlung über einen abgelaufenen Vertrag mit Option (Texte em.exe DGROUP 0x3D3D–0x3D81).</summary>
@@ -249,28 +358,18 @@ public sealed class AdvertisingScreen : RollingScreen
         if (_slot is not { } slot)
             return;
         var count = Sponsor.For(slot.Kind).Count;
-        // [ORIGINAL] 0x2BE0A–0x2BE3C: der Index klemmt bei 0 und 9 (Sender 4), kein Umbruch; [APPROX] vom Vertragsmodus (Cursor −1)
-        // aus beginnt das Blättern wie bisher am jeweiligen Ende.
-        var next = Cursor < 0 ? (delta > 0 ? 0 : count - 1) : Math.Clamp(Cursor + delta, 0, count - 1);
-        if (next == Cursor)
+        // [ORIGINAL] 0x2BE0A–0x2BE3C: der Index klemmt bei 0 und 9 (Sender 4), kein Umbruch.
+        var next = Math.Clamp(_cursor + delta, 0, count - 1);
+        if (next == _cursor)
             return;
-        if (slot.Kind == AdSlotKind.Fernsehen)
-            _stationCursor = next;
-        else
-            _companyCursor = next;
+        _cursor = next;
         Roll = Me.Scrolling ? new ValueRoll(next - delta, delta, LogoStrip) : ValueRoll.Pause(StepPauseFrames);
     }
 
-    /// <summary>
-    /// Logofeld während der Bewegung. [APPROX] Der erste Schritt vom Vertrag aus (im Original gibt es ihn nicht) rollt von einer leeren, schwarzen
-    /// Fläche.
-    /// </summary>
+    /// <summary>Logofeld während der Bewegung.</summary>
     private void DrawRollingLogo(Surface s, ValueRoll roll, AdSlotKind kind)
     {
-        s.Fill(LogoArea, Colors.Black);
-        var top = Math.Max(roll.SourceY, 0);
-        var bottom = Math.Min(roll.SourceY + LogoStrip, LogoStrip * Sponsor.For(kind).Count);
-        s.Blit(Assets.Image(Logos), new Rect(LogoColumn(kind), top, LogoArea.W, bottom - top), LogoArea.X, LogoArea.Y + top - roll.SourceY);
+        s.Blit(Assets.Image(Logos), new Rect(LogoColumn(kind), roll.SourceY, LogoArea.W, LogoStrip), LogoArea.X, LogoArea.Y);
     }
 
     private static int LogoColumn(AdSlotKind kind) => kind == AdSlotKind.Fernsehen ? 35 : 0;
@@ -366,15 +465,18 @@ public sealed class AdvertisingScreen : RollingScreen
 
     private void DrawSelection(Surface s)
     {
+        // [ORIGINAL] 0x2B3FD, 0x2B470: Bei beiden Eistafeln, auch gesperrt, ist das ganze Zuschauerfeld gerahmt.
+        if (_iceArea)
+            s.Outline(IceFrame, FrameRed);
         if (_slot is not { } slot)
             return;
         var frame = slot.Kind switch
         {
             AdSlotKind.Bande => BoardRect(slot.Index),
-            AdSlotKind.Trikot => JerseyPanel,
+            AdSlotKind.Trikot => JerseyFrame,
             AdSlotKind.Eisflaeche => IceBoardRect(0),
             AdSlotKind.Eisflaeche2 => IceBoardRect(1),
-            _ => TvPanel,
+            _ => TvFrame,
         };
         s.Outline(frame, FrameRed);
     }
@@ -383,8 +485,8 @@ public sealed class AdvertisingScreen : RollingScreen
     public readonly record struct PanelText(int X, int Baseline, string Text);
 
     /// <summary>
-    /// Inhalt des Feldes unten nach em.exe 0x2A9AD. Modus 0 (Klick auf eine Fläche, 0x2B633): Vertrag der Fläche, sonst
-    /// „Diese Werbefläche ist noch unbefleckt.“ Modus 1 (Blättern, 0x2BE95): Angebotssatz des Partners – auch wenn die
+    /// Inhalt des Feldes unten nach em.exe 0x2A9AD. Modus 0 (Zeigen auf eine Fläche, 0x2B633): Vertrag der Fläche, sonst
+    /// „Diese Werbefläche ist noch unbefleckt.“ Modus 1 (nach dem Klick, 0x2BE95): Angebotssatz des Partners – auch wenn die
     /// Fläche belegt ist oder Banden fehlen (dann nur ohne „Annehmen“, 0x2BF86) –, sonst „Es liegt momentan kein
     /// Angebot vor...“. Gesperrte Eistafeln (0x2B589) bleiben leer.
     /// </summary>
@@ -461,9 +563,10 @@ public sealed class AdvertisingScreen : RollingScreen
     private void DrawOfferPanel(Surface s, GameState game)
     {
         var me = game.ActiveManager;
-        // [ORIGINAL] 0x2B6AD setzt die Umrandung nach jedem Klick auf Farbe 0x18 zurück, 0x2B719 färbt sie beim Blättern
-        // durch die Angebote (Zustand [0x5A16] = 1) weiß (7). Video 6:40/6:44 hell, 6:20/6:24 gelb.
-        s.Outline(LogoBox, Cursor >= 0 && _slot is { } shown && game.Finances.IsAdSlotAvailable(me, shown) ? BrowseBorder : BoxBorder);
+        // [ORIGINAL] 0x2B6AD setzt die Umrandung bei jedem Wechsel der Fläche auf Farbe 0x18, 0x2B719 färbt sie nach dem Klick
+        // (Zustand [0x5A16] = 1) weiß (7), noch vor der Prüfung der Option (0x2B75F): auch bei Verlängerungsfrage und Absage und danach
+        // bis zum nächsten Wechsel (0x2B40A). Video 6:40/6:44 hell, 6:20/6:24 gelb.
+        s.Outline(LogoBox, _boxMarked ? BrowseBorder : BoxBorder);
         if (Roll is { Moves: true } roll && _slot is { } rolling)
         {
             // [ORIGINAL] 0x2A9BD–0x2A9E6 löscht Texte und Knöpfe, bevor das Logo rollt; sie erscheinen erst danach.

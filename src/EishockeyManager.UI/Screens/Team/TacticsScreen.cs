@@ -99,7 +99,8 @@ public sealed class TacticsScreen : RollingScreen
     /// <summary>
     /// Einstellung „automatisch aufstellen“ des gezeigten Teams (Knopf oben links, „AUTOM.“/„MANUELL“). [ORIGINAL] A673/A681/A492:
     /// Knopf 0 des Taktikbildschirms zeigt und schaltet DGROUP 0x375 + 2 · Manager (Datei 0x47CA0–0x47CE5, Lage 71 | 42); wurde sie
-    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). [APPROX] Im Spiel
+    /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Im Spiel ist der Knopf nicht
+    /// anklickbar (Datei 0x486F1). [APPROX] Im Spiel
     /// gilt auch beim Nationalteam die des eigenen Vereins; das Original rechnet dort mit Manager 5 (Datei 0x5434C), also mit 0x37F.
     /// </summary>
     private bool AutoSetting(GameState game) =>
@@ -179,7 +180,9 @@ public sealed class TacticsScreen : RollingScreen
             }
 
         var before = ModeValues(actions.View.Game);
-        if (Step(GoalieArrows, x, y) is { } g)
+        // [ORIGINAL] Im Spiel (Aufruf Datei 0x54368–0x54385 mit Kennwert 1, vom Hauptmenü 0x4578D–0x4579C mit 0) beginnt die Suche nach dem
+        // geklickten Feld erst bei Feld 1 (0x486F1): Der Knopf zeigt die Einstellung nur, auch beim Nationalteam.
+        if (!InMatch && Step(GoalieArrows, x, y) is { } g)
             SetAutoSetting(actions, Math.Clamp((AutoSetting(actions.View.Game) ? 0 : 1) - g, 0, 1) == 0); // zwei Werte „AUTOM.“, „MANUELL“ (DGROUP 0x5306), kein Umlauf
 
         ClickField(actions, TacticsOf(actions.View.Game), x, y);

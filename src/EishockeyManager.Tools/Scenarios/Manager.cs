@@ -47,17 +47,18 @@ internal static class ManagerScenarios
         d.OpenTile("Werbung");
         var screen = (AdvertisingScreen)d.Host.Current!;
         d.Move(1, 239); d.Save("01_werbung_start");
-        Click(d, AdvertisingScreen.BoardRect(6)); d.Save("02_bande_gewaehlt");
-        Click(d, AdvertisingScreen.ArrowDown); d.Save("03_erste_firma");
-        d.Click(AdvertisingScreen.ArrowDown.X + 4, AdvertisingScreen.ArrowDown.Y + 4); d.Frames(12); d.Save("03b_logo_rollt");
-        d.Settle(); Click(d, AdvertisingScreen.ArrowUp);
-        AcceptFirstOffer(d, screen); d.Save("04_bande_belegt");
+        d.Move(AdvertisingScreen.BoardRect(6).X + 17, AdvertisingScreen.BoardRect(6).Y + 12); d.Save("02_bande_gezeigt");
+        Click(d, AdvertisingScreen.BoardRect(6)); d.Save("03_letztes_angebot");
+        d.Click(AdvertisingScreen.ArrowUp.X + 4, AdvertisingScreen.ArrowUp.Y + 4); d.Frames(12); d.Save("03b_logo_rollt");
+        d.Settle();
+        AcceptLastOffer(d, screen); d.Save("04_bande_belegt");
+        Click(d, AdvertisingScreen.JerseyPanel);
         Click(d, AdvertisingScreen.InfoButton); d.Save("05_firmen_info");
         d.Click(10, 10);
-        Click(d, AdvertisingScreen.JerseyPanel); AcceptFirstOffer(d, screen); d.Save("06_trikot");
-        Click(d, AdvertisingScreen.TvPanel); AcceptFirstOffer(d, screen); d.Save("07_fernsehen");
-        Click(d, AdvertisingScreen.IceBoardHit(0)); AcceptFirstOffer(d, screen); d.Save("08_eisflaeche");
-        Click(d, AdvertisingScreen.BoardRect(2)); AcceptFirstOffer(d, screen); d.Save("09_zweite_bande");
+        AcceptLastOffer(d, screen); d.Save("06_trikot");
+        Click(d, AdvertisingScreen.TvPanel); AcceptLastOffer(d, screen); d.Save("07_fernsehen");
+        Click(d, AdvertisingScreen.IceBoardHit(0)); AcceptLastOffer(d, screen); d.Save("08_eisflaeche");
+        Click(d, AdvertisingScreen.BoardRect(2)); AcceptLastOffer(d, screen); d.Save("09_zweite_bande");
     }
 
     [Scenario("stadion")]
@@ -130,11 +131,11 @@ internal static class ManagerScenarios
         d.Settle();
     }
 
-    /// <summary>Blättert, bis ein Angebot kommt, und nimmt es an.</summary>
-    private static void AcceptFirstOffer(ScreenDriver d, AdvertisingScreen screen)
+    /// <summary>Blättert rückwärts, bis ein annehmbares Angebot kommt, und nimmt es an.</summary>
+    private static void AcceptLastOffer(ScreenDriver d, AdvertisingScreen screen)
     {
         for (var i = 0; i < 10 && screen.CurrentOffer() is null; i++)
-            Click(d, AdvertisingScreen.ArrowDown);
+            Click(d, AdvertisingScreen.ArrowUp);
         d.Save($"_{screen.SelectedSlot}_angebot".Replace(' ', '_'));
         Click(d, AdvertisingScreen.AcceptButton);
     }
