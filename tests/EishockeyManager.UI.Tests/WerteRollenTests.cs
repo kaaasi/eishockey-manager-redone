@@ -216,9 +216,29 @@ public class WerteRollenTests
         Assert.Equal(2, Value(d, 1));
     }
 
-    /// <summary>Auch beim Eingriff im Spiel rollt die Taktik, und die gemerkten Klicks kommen einzeln an.</summary>
+    /// <summary>Startet der gemerkte Linksklick keine neue Bewegung (Blockreiter), wirkt der gemerkte Rechtsklick gleich danach.</summary>
     [GameDataFact]
-    public void TaktikImSpiel_RolltUndSchliesstNachDemGemerktenKlick()
+    public void Taktik_KlickOhneNeueBewegungUndRechtsklick_BeideWirken()
+    {
+        var d = Open("Taktik");
+        var screen = Assert.IsType<TacticsScreen>(d.Host.Current);
+        Assert.Equal(0, screen.Block);
+        ClickArrow(d, 2, 1);
+        Assert.True(screen.IsRolling);
+        var tab = TacticsScreen.BlockTab(2);
+        d.Click(tab.X + 5, tab.Y + 5);
+        d.RightClick(tab.X + 5, tab.Y + 5);
+        for (var i = 0; i < TacticsScreen.ModeHeight - 2; i++)
+            d.Move(tab.X + 5, tab.Y + 5);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(0, screen.Block);
+        d.Move(tab.X + 5, tab.Y + 5);
+        Assert.Equal(2, screen.Block);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+    }
+
+    /// <summary>Taktik des eigenen Vereins als Eingriff in ein laufendes Live-Spiel.</summary>
+    private static (ScreenDriver Driver, LiveMatchScreen Live, TacticsScreen Tactics) OpenInMatch()
     {
         var d = FlowTests.CreateDriver();
         d.StartNewGame();
@@ -230,7 +250,33 @@ public class WerteRollenTests
         d.Frames(300);
         var side = Assert.Single(live.Session.Shown).HomeTeam!.Managed ? 0 : 1;
         d.RightClick(LiveMatchScreen.CrestX(side) + 10, 20);
-        var tactics = Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
+        return (d, live, Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host)));
+    }
+
+    /// <summary>[ORIGINAL] Im Spiel ist die Schrift des Torwartfelds 7 (0x47F5E–0x47F6A), auch auf der Walze; die anderen Felder bleiben 0x1E.</summary>
+    [GameDataFact]
+    public void TaktikImSpiel_TorwartfeldInFarbe7()
+    {
+        var (d, _, tactics) = OpenInMatch();
+        void AssertColors()
+        {
+            for (var index = 0; index < 4; index++)
+                Assert.Equal(new byte[] { 4, index == 0 ? (byte)7 : (byte)0x1E }, Area(d, Mode(index).Field).Distinct().Order());
+        }
+        AssertColors();
+        ClickArrow(d, 0, Value(d, 0) == 0 ? 1 : -1);
+        Assert.True(tactics.IsRolling);
+        d.Frames(TacticsScreen.ModeHeight / 2);
+        AssertColors();
+        Settle(d);
+        AssertColors();
+    }
+
+    /// <summary>Auch beim Eingriff im Spiel rollt die Taktik, und die gemerkten Klicks kommen einzeln an.</summary>
+    [GameDataFact]
+    public void TaktikImSpiel_RolltUndSchliesstNachDemGemerktenKlick()
+    {
+        var (d, live, tactics) = OpenInMatch();
         ClickArrow(d, 2, 1);
         Assert.True(tactics.IsRolling);
         Assert.Equal(1, Value(d, 2));

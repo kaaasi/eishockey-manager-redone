@@ -115,6 +115,31 @@ public class GameOptionsScreenTests
         Assert.True(game.ActiveManager.Scrolling);
     }
 
+    /// <summary>[ORIGINAL] DGROUP 0x120 + Manager: Jeder Manager sieht und schaltet nur die eigene Option, auch der zweite.</summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Scrolling_TwoManagers_OnlyActiveManagerChanges(int active)
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        for (var i = 0; i < 2; i++)
+            setup.AddManager(new ManagerSetup { Name = "M" + i, Head = i, ClubIndex = 2 + 12 * i });
+        d.Host.Start(NewGame.Create(d.Host.Assets.Database, setup, 5));
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        if (active == 1)
+            d.NextDay(); // gibt nur an den zweiten Manager ab
+        Assert.Equal(active, d.Game.CurrentManager);
+
+        d.OpenTile("Einstellungen");
+        var screen = Assert.IsType<GameOptionsScreen>(d.Host.Current);
+        ClickSwitch(d, GameOptionsScreen.ScrollingSwitch);
+
+        Assert.Equal(0, screen.SwitchValue(GameOptionsScreen.ScrollingSwitch));
+        Assert.Equal([active != 0, active != 1], d.Game.Managers.Select(m => m.Scrolling));
+    }
+
     /// <summary>[APPROX] Hintergrundgrafik ist im Remake ohne Bedeutung: fest an, Klick wirkungslos.</summary>
     [GameDataFact]
     public void Background_IsFixed()
