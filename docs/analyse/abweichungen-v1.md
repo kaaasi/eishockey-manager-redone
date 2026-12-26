@@ -875,7 +875,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | WM-Spiel: Tore +0x1B und Gegentore | Das Spielerfeld Tore +0x1B führt das Remake nicht getrennt; Gegentore stehen am Spieler (Poolfeld +0x1B des Torhüters nicht gelesen). | K | A906 |
 | WM-Tag: Strafe ohne Spieler | Bleibt eine Strafe ohne Spieler aus 0x378C5 (kein Ereignis), schreibt das Original 0xA70E trotzdem; das Remake sieht nur eingetragene Strafen. Die Paarungsfolge des Termins ist die des Remakes. | K | A880 |
 | Zusehen: Vereinsfeld 0x16 und Länder | Vereinsfeld 0x16 (Manager + 1) ist im Remake IsManaged; bei Ländern schreibt das Original das Feld auch in der WM-Schleife (Strafen), das bleibt unberücksichtigt; Vereinssätze über die Vereinsliste hinaus (Europapokal-Gegner) zählen nicht. | K | A833 |
-| Zwinkern in der Live-Anzeige | Das Zwinkern zieht aus einem eigenen Zufallszustand statt aus dem mit der Spielrechnung geteilten. | K | A438 |
+| Zwinkern in der Live-Anzeige | Behoben: Das Zwinkern zieht je live gezeigter Minute aus dem lrandom-Strom, den auch die Spielrechnung nutzt. | K | A438 |
 
 ## Tages-/Saisonwechsel
 
@@ -972,7 +972,7 @@ Ausgabe von `python3 tools/reverse-engineering/markerliste.py --abweichungen` (s
 | Altes Poisson-Ergebnis | Die alte Poisson-Rechnung hat im Spielablauf keinen Aufrufer mehr. | K | A426 |
 | Bundestrainer: Zähler Über-/Unterzahl über den Saisonwechsel | Ein neues Amt beginnt im Remake mit leeren Zählern; im Original überleben die Zähler des Satzes 5 Ernennung und Saisonwechsel. | K | A876 |
 | DEB-Pokal-Auslosung live: Aufdeckreihenfolge | Behoben: Die Aufdeckreihenfolge kommt aus dem gemeinsamen Zufallsgenerator, gezogen mit „Aber klar“; nur der Zeitpunkt liegt hinter den übrigen Zügen des Tages. | K | A271 |
-| DEB-Pokal-Auslosung live: Mischung | Die Mischung des Aufdeckens hängt nur von Runde und Ziehung ab und greift nicht in den Pokal-Zufall ein. | K | A274 |
+| DEB-Pokal-Auslosung live: Mischung | Behoben (wie A271): Statt einer eigenen Mischung wird je Platz aus dem gemeinsamen Zufallsgenerator gezogen, bis ein verdeckter Platz kommt. | K | A274 |
 | Ergebnismarke Verlängerung | Das Remake bildet die Ergebnismarken +10/+30 als Kennzeichen „Verlängerung“ ab. | K | A098 |
 | Gegentorschnitt ohne Minuten | Ohne Minuten setzt das Remake den Gegentorschnitt auf 0. | K | A199 |
 | Highscore: Gesamtpunkte | Die Gesamtpunkte werden auf 1 … 32767 begrenzt statt als 16-Bit-Wert überzulaufen. | K | A063 |
