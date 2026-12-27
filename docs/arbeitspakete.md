@@ -454,6 +454,16 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   Taktik und Bandenwerbung, nicht für die Spielvorbereitung; ohne die Option bremst in der Bandenwerbung eine Pause (0x2AE6F). Schema 77,
   Schema 76 lädt weiter mit „an“, HOK-Block `0120`. Die Modusfelder der Taktik sind jetzt punktgleich mit dem Original.
 
+### Spur `taktik-live` – Taktik im Spiel bei Nationalteam und Verein (H1 = C, Nutzer 27.12.2026)
+
+- **Teile, je ein Commit:** 1. „automatisch aufstellen“ beim Nationalteam: Einstellung des Bundestrainers (DGROUP 0x375 + 2 · 5 = 0x37F) statt der des Vereins, auch beim Verlassen (0x47CA0, 0x5434C). 2. Gewählter Block im Taktikbildschirm des Vereins im Spiel: Block des Managers am Zug statt des Bundestrainers (0xCAE3 + Zug, 0x4832A, 0x48570).
+- **Vorgehen:** Beide Punkte zuerst am em.exe nachrechnen, sie sind bisher nur gelesen. Seit #1470 ist der Knopf im Spiel gesperrt; Anzeige und Wirkung beim Verlassen gehören trotzdem dazu. Alle Leser und Schreiber von 0x37F suchen: Wo setzt das Original den Wert, welcher Anfangswert gilt, wirkt er außerhalb des Spiels?
+- **Regeln:** Was sich nicht bestätigt, bleibt unverändert, der Beleg kommt ins Issue. Beim Eingriff als Bundestrainer darf der eigene Verein nicht neu aufgestellt werden, sofern em.exe das bestätigt. Schreibwege nur über den Aktionskatalog. Zweifelsfälle in die Übergabe.
+- **Spielstand:** möglichst ohne neues Feld; ist eines nötig, Schema erhöhen, mit Test für das Laden von Schema 77. In diesem Fall in der Übergabe hervorheben, weil `werbung-original` das Schema auch ändern könnte.
+- **Dateien:** `src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs`, `LiveIntervention` und Hilfsklassen; in `Core` nur `Kader/**` und `Ablauf/GameState.MatchDayFields.cs` für diese zwei Werte, `Spielstand/**` und `Originalstand/**` nur falls ein Feld dazukommt; Tests, betroffene Doku. Nicht `Finanzen/**`, nicht `AdvertisingScreen.cs`.
+- **Abnahme:** je Teil roter Test zuerst, mit mehreren Managern, Verein und Nationalteam, im Spiel und außerhalb; Umbau-Nachweis, jeder Unterschied erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+
 ### Spur `original-klicks` – Angebot in der Bandenwerbung, „automatisch aufstellen“ im Spiel
 
 - **Teile, je ein Commit:** 1. #1467 (G2 = C): Zeigt das Original nach dem Klick auf eine Fläche gleich das letzte vorhandene Angebot (0x2B92E–0x2B995, 0x2BE3E)? 2. #1468 (G3 = C): Ist „automatisch aufstellen“ in der Taktik während des Spiels nicht anklickbar (Schleife ab Feld 1, 0x486F1)?
