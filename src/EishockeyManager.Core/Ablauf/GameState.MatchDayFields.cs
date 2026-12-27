@@ -25,7 +25,7 @@ public sealed partial class GameState
 /// <remarks>
 /// [ORIGINAL] Der Taktikbildschirm 0x47F2B liest beim Aufbau den Block des Zugs DGROUP 0xA70E (Datei 0x48324–0x4832E) und schreibt
 /// ihn beim Klick auf einen Reiter zurück (Datei 0x48560–0x48570); sonst schreibt ihn niemand, er steht im Spielstand (FILE33–FILE39:
-/// Manager 0 Block 1). Spielstart: 0.
+/// Manager 0 Block 1). Spielstart: 0. Beim Eingriff im Spiel ist 0xA70E der Manager des angeklickten Vereins bzw. 5 (Datei 0x54358–0x5435B).
 /// </remarks>
 public sealed partial class GameState
 {

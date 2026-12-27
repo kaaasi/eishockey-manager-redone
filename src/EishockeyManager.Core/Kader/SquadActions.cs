@@ -67,13 +67,6 @@ public readonly struct SquadActions
             OwnClub(game).CloseTactics(was);
     });
 
-    /// <summary>Wie <see cref="LeaveTactics"/> im Spiel: Vereinsfeld 0x26 schreibt erst das Spielende.</summary>
-    public void LeaveTacticsInMatch(bool? autoAtOpen) => _session.Do(game =>
-    {
-        if (autoAtOpen is { } was)
-            OwnClub(game).CloseTactics(was);
-    });
-
     /// <summary>Block im Taktikbildschirm wählen (<see cref="GameState.SetTacticsBlock"/>).</summary>
     public void SetTacticsBlock(bool national, int block) => _session.Do(game => game.SetTacticsBlock(national, block));
 

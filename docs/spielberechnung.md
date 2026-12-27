@@ -831,6 +831,13 @@ Regel nach `docs/archiv/analyse/re-nachtrag.md` §3 (Review #446), Remake `Core/
   im Original kippt sie der Taktikbildschirm 0x47F4E und stellt dann auf).
   Im Spiel zeigt der Taktikbildschirm sie nur: Die Suche nach dem geklickten Feld beginnt bei Kennwert 1 (Aufruf 0x54385) mit Feld 1
   (0x486F1); Klicks auf Feld 0 bleiben ohne Wirkung, auch beim Nationalteam (Tests `TaktikImSpielSperreTests`).
+  Beim Nationalteam steht dort in den Spielen des Tageslaufs (auch WM) immer „MANUELL“: Der Eingriff rechnet mit Manager 5 (0x5434C),
+  also mit 0x37F, und der Tageslauf hat das Byte vor den Spielen nach 0x380 gesichert und auf 0 gesetzt (0x54FCE–0x54FE8, WM-Schleife 0x555BF–0x555C5). Ausnahme sind live gezeigte
+  Freundschaftsspiele: Das Original startet sie aus dem Hauptmenü im offenen Zug (0x44E22 → 0x457D9 → 0x3B8F7 → 0x3C05E → 0x30365), dort steht 0x37F
+  noch auf der Einstellung des Zugs (0x5559C). Das Remake rechnet sie ohne Live-Bildschirm (`NationalModule.PlayFriendly`), deshalb ohne Wirkung;
+  bekommen sie einen, muss die Taktik dort die Einstellung des Zugs zeigen. Verlassen stellt im Spiel niemanden
+  neu auf (0x4905C–0x4906F; Tests `TaktikImSpielNationalUndVereinTests`). `[APPROX]` Beim Verein zeigt das Remake im Spiel die Einstellung
+  des Managers; im Original ist auch dieses Byte dann 0.
 - **0x426BC:** ohne Einstellung nichts. Sonst alle nicht eingesetzt, dann Torhüter (1 × 1), Abwehr (3 × 2), Sturm
   (3 × 3) mit 0x42838, Block endet ohne Kandidat; danach Ersatz reihum Sturm, Abwehr, Torhüter bis 22 Eingesetzte oder
   leere Torhütersuche. Ein Feldspieler aus der Ausweichrolle steht auf dem Platz der gesuchten Rolle (`Lineup.Place`);
