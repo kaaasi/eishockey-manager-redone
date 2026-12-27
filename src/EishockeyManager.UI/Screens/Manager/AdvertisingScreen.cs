@@ -27,6 +27,12 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>Bandenfeld 0–6 (roter Rahmen), Logo bei (+1, +1).</summary>
     public static Rect BoardRect(int i) => new(39 + 35 * i, 34, 35, 25);
 
+    /// <summary>
+    /// Trefferfläche des Bandenfelds 0–6. [ORIGINAL] 0x2B372–0x2B395 (und 0x2B9C6–0x2B9E6 beim Blättern): 0x24 &lt; x &lt; 0x11A,
+    /// 0x1C &lt; y &lt; 0x36, Feld (x − 0x25) / 0x23 – fünf Zeilen über und zwei Spalten links von <see cref="BoardRect"/>.
+    /// </summary>
+    public static Rect BoardHit(int i) => new(37 + 35 * i, 29, 35, 25);
+
     public static readonly Rect JerseyPanel = new(2, 85, 79, 74);
     public static readonly Rect TvPanel = new(2, 163, 79, 75);
 
@@ -131,6 +137,18 @@ public sealed class AdvertisingScreen : RollingScreen
 
     /// <summary>Umrandung des Logokastens weiß? Vom Klick (<see cref="Enter"/>) bis zum Wechsel der Fläche.</summary>
     private bool _boxMarked;
+
+    /// <summary>
+    /// Stehengebliebener Inhalt des Feldes seit einer Verhandlung. [ORIGINAL] Nur ein Wechsel der Fläche (0x2B40A–0x2B412) oder die Angebote
+    /// (0x2BE95) zeichnen das Feld neu; Frage (0x2B816), Absage (0x2B873) und Antwort (0x2B87B–0x2B925) lassen den alten Vertrag stehen.
+    /// </summary>
+    private PanelContent? _keptPanel;
+
+    /// <summary>
+    /// Logo und Felder des abgesagten Vertrags und die Einnahmen davor. [ORIGINAL] Gelöscht wird erst nach der Meldung (0x2B87E), danach folgen Summen (0x2B905) und
+    /// Fläche (0x2B91F); im Kern ist der Vertrag schon mit der Absage weg.
+    /// </summary>
+    private DeclinedAd? _declined;
     private int? _infoFor;
     private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
@@ -225,10 +243,8 @@ public sealed class AdvertisingScreen : RollingScreen
             // [ORIGINAL] 0x2BA53–0x2BA5C: nur eine andere Fläche beendet die Angebotsschleife, die gewählte selbst ändert nichts.
             if (clicked == _slot)
                 return;
-            _slot = Available(clicked);
+            Select(Available(clicked));
             _iceArea = IsIce(clicked);
-            _cursor = -1;
-            _boxMarked = false;
             // [ABWEICHUNG] Gesperrte Eistafel: Das Original hält sie danach fest (0x2B359, die rechte Taste wirkt nicht), bis die Maus eine
             // andere Fläche berührt, und wertet das als Klick. Hier geht es zurück zum Zeigen.
             if (_slot is null)
@@ -248,10 +264,11 @@ public sealed class AdvertisingScreen : RollingScreen
             _pressed = AcceptButton;
             var slot = _slot!.Value;
             var boardsLeft = slot.Kind == AdSlotKind.Bande ? Ads.FreeBoards().Count() - offer.Boards : 0;
+            var shown = CurrentPanel(Game);
             actions.Finances.AcceptOffer(slot, Cursor);
             // [ORIGINAL] 0x2BCF6–0x2BD1A: Bleiben Banden frei, beginnt die Fläche wie nach einem Klick neu, sonst wieder das Zeigen.
             if (boardsLeft >= 1)
-                Enter(actions, slot, fromOffers: true);
+                Enter(actions, slot, fromOffers: true, shown);
             else
                 _browsing = false;
         }
@@ -274,28 +291,35 @@ public sealed class AdvertisingScreen : RollingScreen
         var pointed = hit is { } area ? Available(area) : null;
         _iceArea = hit is { } board && IsIce(board);
         if (pointed != _slot)
-        {
-            _slot = pointed;
-            _cursor = -1;
-            _boxMarked = false;
-        }
+            Select(pointed);
         if (input.LeftClick && _slot is { } slot)
             Enter(actions, slot, fromOffers: false);
+    }
+
+    /// <summary>Wechsel der gezeigten Fläche: Feld und Umrandung beginnen neu ([ORIGINAL] 0x2B40A–0x2B6D3).</summary>
+    private void Select(AdSlot? slot)
+    {
+        _slot = slot;
+        _cursor = -1;
+        _boxMarked = false;
+        _keptPanel = null;
     }
 
     /// <summary>
     /// Klick auf eine Fläche. [ORIGINAL] 0x2B75C–0x2B92B: Ein abgelaufener Vertrag mit Option wird verhandelt, danach geht es mit dem Zeigen
     /// weiter; kam der Klick aus der Angebotsschleife, folgen die Angebote doch noch (0x2B353–0x2B35F). Sonst gleich die Angebote.
+    /// <paramref name="shown"/>: Inhalt des Feldes vor dem „Annehmen“, das hierher führt (sonst der gerade gezeigte).
     /// </summary>
-    private void Enter(GameActions actions, AdSlot slot, bool fromOffers)
+    private void Enter(GameActions actions, AdSlot slot, bool fromOffers, PanelContent? shown = null)
     {
         _boxMarked = true;
         if (Ads.ContractAt(slot) is { } contract && Game.Finances.AwaitsRenewal(contract))
         {
             _browsing = false;
             _browseAfterRenewal = fromOffers;
+            _keptPanel = shown ?? CurrentPanel(Game);
             _cursor = -1;
-            Negotiate(actions, slot, contract.Partner.Name);
+            Negotiate(actions, slot, contract);
             return;
         }
         StartBrowsing();
@@ -310,6 +334,7 @@ public sealed class AdvertisingScreen : RollingScreen
         if (_slot is not { } slot)
             return;
         _browsing = true;
+        _keptPanel = null;
         _cursor = Sponsor.For(slot.Kind).Count - 1;
         while (_cursor > 0 && Ads.OfferFrom(slot.Kind, _cursor) is null)
             _cursor--;
@@ -323,7 +348,7 @@ public sealed class AdvertisingScreen : RollingScreen
     private static AdSlot? SlotAt(int x, int y)
     {
         for (var i = 0; i < Sponsoring.BoardCount; i++)
-            if (BoardRect(i).Contains(x, y))
+            if (BoardHit(i).Contains(x, y))
                 return new AdSlot(AdSlotKind.Bande, i);
         if (JerseyPanel.Contains(x, y))
             return new AdSlot(AdSlotKind.Trikot);
@@ -335,8 +360,9 @@ public sealed class AdvertisingScreen : RollingScreen
     }
 
     /// <summary>Verhandlung über einen abgelaufenen Vertrag mit Option (Texte em.exe DGROUP 0x3D3D–0x3D81).</summary>
-    private void Negotiate(GameActions actions, AdSlot slot, string name)
+    private void Negotiate(GameActions actions, AdSlot slot, SponsorContract contract)
     {
+        var income = Game.MonthlyIncome(Me);
         switch (actions.Finances.OpenRenewal(slot))
         {
             case RenewalOutcome.Question:
@@ -344,7 +370,8 @@ public sealed class AdvertisingScreen : RollingScreen
                 break;
             case RenewalOutcome.Declined:
                 // [APPROX] Zeilenaufteilung: die vier Texte der Meldung 0x120:0x4D je eine Zeile.
-                _message.Show("Die Firma", name, "wird den Vertrag", "nicht verlängern.");
+                _declined = new DeclinedAd(new(contract.Kind, contract.Sponsor, [.. contract.Boards]), income);
+                _message.Show("Die Firma", contract.Partner.Name, "wird den Vertrag", "nicht verlängern.");
                 break;
         }
     }
@@ -438,9 +465,15 @@ public sealed class AdvertisingScreen : RollingScreen
     private void DrawLogo(Surface s, AdSlotKind kind, int sponsor, int x, int y) =>
         s.Blit(Assets.Image(Logos), LogoTile(kind, sponsor), x, y);
 
+    /// <summary>Absage, deren Meldung noch offen ist.</summary>
+    private DeclinedAd? OpenDecline => _message.Visible ? _declined : null;
+
     private void DrawContracts(Surface s, GameState game)
     {
-        foreach (var contract in game.Finances.Ads(game.ActiveManager).Contracts)
+        var contracts = game.Finances.Ads(game.ActiveManager).Contracts.Select(c => new PlacedAd(c.Kind, c.Sponsor, c.Boards));
+        if (OpenDecline is { } declined)
+            contracts = contracts.Append(declined.Ad);
+        foreach (var contract in contracts)
         {
             switch (contract.Kind)
             {
@@ -484,15 +517,25 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>Text im Angebots-/Vertragsfeld: x links, Grundlinie wie im Aufruf 0x30:0x885.</summary>
     public readonly record struct PanelText(int X, int Baseline, string Text);
 
+    /// <summary>Logo eines Partners auf seinen Flächen.</summary>
+    private sealed record PlacedAd(AdSlotKind Kind, int Sponsor, IReadOnlyList<int> Boards);
+
+    private sealed record DeclinedAd(PlacedAd Ad, long Income);
+
+    /// <summary>Texte und Logo im Feld.</summary>
+    private sealed record PanelContent(IReadOnlyList<PanelText> Texts, (AdSlotKind Kind, int Sponsor)? Logo);
+
+    private PanelContent CurrentPanel(GameState game) => _keptPanel ?? new([.. PanelTextsOf(game)], PanelLogoOf(game));
+
     /// <summary>
     /// Inhalt des Feldes unten nach em.exe 0x2A9AD. Modus 0 (Zeigen auf eine Fläche, 0x2B633): Vertrag der Fläche, sonst
     /// „Diese Werbefläche ist noch unbefleckt.“ Modus 1 (nach dem Klick, 0x2BE95): Angebotssatz des Partners – auch wenn die
     /// Fläche belegt ist oder Banden fehlen (dann nur ohne „Annehmen“, 0x2BF86) –, sonst „Es liegt momentan kein
-    /// Angebot vor...“. Gesperrte Eistafeln (0x2B589) bleiben leer.
+    /// Angebot vor...“. Gesperrte Eistafeln (0x2B589) bleiben leer. Nach einer Verhandlung steht der alte Inhalt (<see cref="_keptPanel"/>).
     /// </summary>
-    public IEnumerable<PanelText> PanelTexts() => PanelTexts(Game);
+    public IEnumerable<PanelText> PanelTexts() => CurrentPanel(Game).Texts;
 
-    private IEnumerable<PanelText> PanelTexts(GameState game)
+    private IEnumerable<PanelText> PanelTextsOf(GameState game)
     {
         var ads = game.Finances.Ads(game.ActiveManager);
         if (_slot is not { } slot || !game.Finances.IsAdSlotAvailable(game.ActiveManager, slot))
@@ -551,7 +594,7 @@ public sealed class AdvertisingScreen : RollingScreen
     }
 
     /// <summary>Logo im Feld: Modus 1 immer der geblätterte Partner, Modus 0 der Vertragspartner (0x2AA03).</summary>
-    private (AdSlotKind Kind, int Sponsor)? PanelLogo(GameState game)
+    private (AdSlotKind Kind, int Sponsor)? PanelLogoOf(GameState game)
     {
         if (_slot is not { } slot || !game.Finances.IsAdSlotAvailable(game.ActiveManager, slot))
             return null;
@@ -574,14 +617,15 @@ public sealed class AdvertisingScreen : RollingScreen
             DrawArrows(s);
             return;
         }
-        if (PanelLogo(game) is { } logo)
+        var panel = CurrentPanel(game);
+        if (panel.Logo is { } logo)
             // [ORIGINAL] 0x2AA6B: 35 × 25 aus kb\11, Spalte 0 (Firmen) bzw. 35 (Sender), Zeile 25 · Logo, nach (100|179).
             s.Blit(Assets.Image(Logos), new Rect(LogoColumn(logo.Kind), LogoStrip * logo.Sponsor, LogoArea.W, LogoStrip), LogoArea.X, LogoArea.Y);
         else if (_slot is { } slot && game.Finances.IsAdSlotAvailable(me, slot) && Cursor < 0)
             s.Fill(LogoArea, Colors.Black); // [ORIGINAL] 0x2AB1F: leere Fläche
         DrawArrows(s);
 
-        foreach (var text in PanelTexts(game))
+        foreach (var text in panel.Texts)
             CompetitionWidgets.Centered(s, Assets.Mini, text.X, text.X, text.Baseline, text.Text, PanelTextColor, null, left: true);
 
         if (CurrentOffer(game) is not null)
@@ -612,7 +656,7 @@ public sealed class AdvertisingScreen : RollingScreen
     {
         var mini = Assets.Mini;
         s.HLine(90, 213, 221, LineColor);
-        var income = game.MonthlyIncome(game.ActiveManager);
+        var income = OpenDecline?.Income ?? game.MonthlyIncome(game.ActiveManager);
         var expenses = game.MonthlyExpenses(game.ActiveManager);
         // [ORIGINAL] Datei 0x2AED2–0x2AFF7, alle Texte Farbe 0 ohne Schatten: „Einnahmen“/„Ausgaben“ ab x 95 (Grundlinie 223/231),
         // Hilfsfunktion Datei 0x2A5F5: „:“ ab x 0x89, Betrag + „ DM“ rechtsbündig bis x 0xC6; „Saldo  :“ ab x 0xDB und der Saldo

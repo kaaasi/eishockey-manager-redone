@@ -543,7 +543,7 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 |---|---|---|
 | Zeigen | Die äußere Schleife bestimmt die Fläche ohne Prüfung der Taste. Wechselt sie, folgen roter Rahmen und Vertrag; neben den Flächen und auf einer gesperrten Eistafel ist das Feld leer. Bei beiden Eistafeln ist zusätzlich das Zuschauerfeld gerahmt, auch bei Sperre (Video 6:19–6:39) | 0x2B372–0x2B3FD, 0x2B40A, 0x2B470, 0x2B633, 0x2B665 |
 | Klick | Umrandung weiß, dann vom letzten Partner (9, Sender 4) abwärts der erste Angebotssatz mit Betrag ≠ 0, ohne Angebot Partner 0; der erste Durchlauf zeigt ihn sofort und ohne Rollen, auch auf belegter Fläche (Video 6:40 CCH, 6:44 JWE ohne Angebot, 6:48 4 SAT) | 0x2B6F7–0x2B734, 0x2B92E–0x2B995, 0x2BE0A–0x2BE95 |
-| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
+| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt. Ebenso bleibt der alte Vertrag im Feld stehen; Logo auf der Fläche und Summen folgen gleich nach Meldung oder Antwort (0x2B905, 0x2B91F) | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
 | In den Angeboten | Blättern ohne Umlauf; Klick auf die gewählte Fläche ändert nichts, auf eine andere beginnt dort neu | 0x2BE10–0x2BE3C, 0x2BA53–0x2BA5C |
 | „Annehmen“ | Bleibt eine Bande frei, weiter wie nach einem Klick, sonst zurück zum Zeigen | 0x2BCF6–0x2BD1A |
 | Rechte Taste | aus den Angeboten zurück zum Zeigen, erst dort aus dem Bildschirm | 0x2C002–0x2C01E |
@@ -559,8 +559,9 @@ Durchlauf auf 1, die rechte Taste wirkt nicht), bis die Maus eine andere Fläche
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
   Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
   Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
-- Trefferflächen: Banden 0x24 < x < 0x11A, 0x1C < y < 0x36, also fünf Zeilen über dem gezeichneten Feld (0x2B372–0x2B387);
-  das Remake nimmt das gezeichnete Feld.
+- Trefferflächen: Banden wie im Original (0x24 < x < 0x11A, 0x1C < y < 0x36, 0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
+  über und zwei Spalten links vom gezeichneten Feld. Offen: Trikot und Fernseher teilen sich im Original 3 < x < 0x50 ab y > 0x55
+  lückenlos, Grenze bei y 0xA1 (0x2B39C–0x2B3C1); das Remake nimmt die gezeichneten Felder (eine bis drei Zeilen und Spalten Unterschied).
 - Summenzeilen (0x2AE8A) und Knöpfe „Info“/„Annehmen“ (0x120:0x75) nicht nachgemessen.
 
 **Pixelvergleich** (normierte Kreuzkorrelation der Graustufen, Remake weichgezeichnet gegen Videobild; vorher Base
