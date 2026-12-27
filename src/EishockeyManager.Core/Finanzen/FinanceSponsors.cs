@@ -98,7 +98,10 @@ public sealed class SponsorContract
     }
 
     [StateName(nameof(Boards))]
-    private readonly int[] _boards = [];
+    private int[] _boards = [];
+
+    /// <summary>Felder nach dem Sortieren der Banden (<see cref="Sponsoring.SortBoards"/>).</summary>
+    internal void MoveTo(int[] boards) => _boards = boards;
 
     /// <summary>
     /// Monatsbetrag – bei Banden je Feld. [ORIGINAL] F06/A888 (Datei 0x2BAD4–0x2BB80, docs/archiv/analyse/re-abweichungen.md F06): Jede
@@ -170,6 +173,32 @@ public sealed partial class Sponsoring
 
     public IEnumerable<int> FreeBoards() =>
         Enumerable.Range(0, BoardCount).Where(b => IsFree(new AdSlot(AdSlotKind.Bande, b)));
+
+    /// <summary>
+    /// Sortiert die sieben Bandenfelder aufsteigend nach Betrag, freie Felder (Betrag 0) nach links. [ORIGINAL] Datei 0x2BB84–0x2BC91, nur nach
+    /// „Annehmen“ einer Bande: Feld i gegen jedes Feld j &gt; i, getauscht wird der ganze Satz bei Betrag i &gt; Betrag j, wiederholt bis zu einem
+    /// Durchgang ohne Tausch. Die Folge bei gleichem Betrag hängt an diesem Verfahren (nicht stabil), deshalb ist es genau so nachgebaut.
+    /// Beleg im Spielstand: FILE76, der erste Vertrag (34.468) steht hinter dem zweiten (2 × 30.129).
+    /// </summary>
+    internal void SortBoards()
+    {
+        var fields = Enumerable.Range(0, BoardCount).Select(b => ContractAt(new AdSlot(AdSlotKind.Bande, b))).ToArray();
+        bool swapped;
+        do
+        {
+            swapped = false;
+            for (var i = 0; i < BoardCount; i++)
+                for (var j = i + 1; j < BoardCount; j++)
+                    if ((fields[i]?.MonthlyAmountThirds ?? 0) > (fields[j]?.MonthlyAmountThirds ?? 0))
+                    {
+                        (fields[i], fields[j]) = (fields[j], fields[i]);
+                        swapped = true;
+                    }
+        }
+        while (swapped);
+        foreach (var contract in WritableContracts.Where(c => c.Kind == AdSlotKind.Bande))
+            contract.MoveTo([.. Enumerable.Range(0, BoardCount).Where(b => ReferenceEquals(fields[b], contract))]);
+    }
 }
 
 /// <summary>
@@ -391,7 +420,7 @@ public sealed partial class FinanceModule
     /// [ORIGINAL] F06/A888 (docs/archiv/analyse/re-abweichungen.md F06): Bei Banden prüft das Original nur die Zahl der freien oder kündbaren
     /// Felder 0 … 6 (Knopf „annehmen“ Datei 0x2BF86–0x2BFD2, Zählung 0x2BEAF–0x2BEFD), nicht das angeklickte Feld (Klick Datei
     /// 0x2BA9D–0x2BAD1), und kopiert das Angebot je Bande in das erste freie oder kündbare Feld ab Feld 0 (Datei 0x2BAD9, Suche
-    /// 0x2BADE–0x2BB6D) – ohne Rücksicht auf das angeklickte Feld.
+    /// 0x2BADE–0x2BB6D) – ohne Rücksicht auf das angeklickte Feld. Danach sortiert es die Felder (<see cref="Sponsoring.SortBoards"/>).
     /// </summary>
     internal SponsorContract? AcceptOffer(Manager manager, AdSlot slot, int sponsor)
     {
@@ -423,6 +452,8 @@ public sealed partial class FinanceModule
             SignedRating = offer.Rating,
         };
         sponsoring.WritableContracts.Add(contract);
+        if (slot.Kind == AdSlotKind.Bande)
+            sponsoring.SortBoards();
         sponsoring.RetireOffer(sponsoring.Offers[slot.Kind], sponsor); // [ORIGINAL] Annahme leert nur den Betrag (Datei 0x2BCC4)
         return contract;
     }

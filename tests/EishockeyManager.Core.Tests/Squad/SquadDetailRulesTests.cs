@@ -232,10 +232,10 @@ public class SquadDetailRulesTests
         Assert.NotNull(game.Finances.AcceptOffer(manager, new AdSlot(AdSlotKind.Bande, 1), 5));
         // F06/A888: [ORIGINAL] das Angebot geht in das erste freie oder kündbare Feld ab Feld 0
         // (Datei 0x2BAD9, 0x2BADE–0x2BB6D), nicht in das angeklickte Feld 1: Feld 0 ist überschrieben, Feld 1 gehört weiter dem
-        // kündbaren Vertrag, Feld 2 dem festen.
-        Assert.Equal(5, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
-        Assert.Equal(2, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 1))!.Sponsor);
-        Assert.Equal(3, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 2))!.Sponsor);
+        // kündbaren Vertrag, Feld 2 dem festen. Danach sortiert es nach Betrag (0x2BB84–0x2BC91): 700, 1.000, 1.000 auf den Feldern 4–6.
+        Assert.Equal(5, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 4))!.Sponsor);
+        Assert.Equal(2, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 5))!.Sponsor);
+        Assert.Equal(3, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 6))!.Sponsor);
     }
 
     /// <summary>

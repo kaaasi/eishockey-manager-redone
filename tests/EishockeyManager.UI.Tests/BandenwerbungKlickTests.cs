@@ -354,6 +354,29 @@ public class BandenwerbungKlickTests
         Assert.Equal(yes, Shows(screen, ": 12 Monate"));
     }
 
+    /// <summary>
+    /// „Annehmen“ sortiert die Banden (0x2BB84–0x2BC91). Rückt dabei ein abgelaufener Vertrag mit Option auf das gewählte Feld, folgt gleich
+    /// seine Verhandlung (0x2B353–0x2B35F, 0x2B75F); im Feld steht noch das angenommene Angebot, denn die Fläche hat nicht gewechselt (0x2B40D).
+    /// </summary>
+    [GameDataFact]
+    public void Annehmen_RuecktAbgelaufenenVertragAufDasFeld_VerhandeltGleich()
+    {
+        var (d, screen, ads) = Open();
+        var expired = new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 1, Boards = [6], MonthlyAmount = 100, OptionMonths = 12 };
+        ads.WritableContracts.Add(expired);
+        Offer(ads, AdSlotKind.Bande, 8, boards: 3);
+        Offer(ads, AdSlotKind.Bande, 2);
+        Click(d, AdvertisingScreen.BoardRect(3));
+        var offer = screen.PanelTexts().ToList();
+        Click(d, AdvertisingScreen.AcceptButton);
+        Assert.Equal([3], expired.Boards);
+        Assert.Same(expired, screen.RenewalQuestion);
+        Assert.Equal(offer, screen.PanelTexts());
+        Click(d, AdvertisingScreen.YesButton);
+        d.Move(170, 110);
+        Assert.Equal((new AdSlot(AdSlotKind.Bande, 3), 2), (screen.SelectedSlot, screen.Cursor));
+    }
+
     private static byte[] Region(ScreenDriver d, Rect r) =>
         [.. Enumerable.Range(0, r.H).SelectMany(y => Enumerable.Range(0, r.W).Select(x => d.Surface.Pixels[(r.Y + y) * 320 + r.X + x]))];
 }

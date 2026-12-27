@@ -57,7 +57,8 @@ public class BoardContractConstructionTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x2BAD9/0x2BADE–0x2BB6D: Felder 0/1 kündbar (Nr 1), 2 fest, 3 … 6 frei; Klick auf Feld 3, Angebot über eine
-    /// Bande → Feld 0 neu, Feld 1 alt mit seinem Betrag, Feld 3 frei; Einnahme 900 + 300 + 500.
+    /// Bande → Feld 0 neu, Feld 1 alt mit seinem Betrag, Feld 3 frei; Einnahme 900 + 300 + 500. Nach dem Sortieren (0x2BB84–0x2BC91) stehen
+    /// die drei Verträge nach Betrag auf den Feldern 4 (300), 5 (500) und 6 (900).
     /// </summary>
     [Fact]
     public void BoardOffer_TakesFirstFreeOrCancellableFieldFromZero()
@@ -67,9 +68,11 @@ public class BoardContractConstructionTests
         var ads = Boards(game, me, Board(1, 300, true, 0, 1), Board(2, 500, false, 2));
         var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 3), 6);
         Assert.NotNull(contract);
-        Assert.Equal([0], contract.Boards);
-        Assert.Equal(6, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
-        var rest = ads.ContractAt(new AdSlot(AdSlotKind.Bande, 1))!;
+        Assert.Equal([6], contract.Boards);
+        Assert.Equal(6, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 6))!.Sponsor);
+        Assert.Equal(2, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 5))!.Sponsor);
+        var rest = ads.ContractAt(new AdSlot(AdSlotKind.Bande, 4))!;
+        Assert.Equal([4], rest.Boards);
         Assert.Equal((1, 300L, true), (rest.Sponsor, rest.MonthlyAmount, rest.Cancellable));
         Assert.Null(ads.ContractAt(new AdSlot(AdSlotKind.Bande, 3)));
         Assert.Equal(1_700, ads.MonthlyIncome);
@@ -77,7 +80,7 @@ public class BoardContractConstructionTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x2BA9D–0x2BAD1, Knopf 0x2BF86–0x2BFD2: Das Original prüft nicht, ob das angeklickte Feld frei ist, nur die
-    /// Zahl freier oder kündbarer Felder. Klick auf das fest belegte Feld 0 → angenommen in Feld 2.
+    /// Zahl freier oder kündbarer Felder. Klick auf das fest belegte Feld 0 → angenommen, nach dem Sortieren (0x2BB84–0x2BC91) auf Feld 6.
     /// </summary>
     [Fact]
     public void BoardOffer_ClickOnFixedField_AcceptedIntoFirstFree()
@@ -87,8 +90,8 @@ public class BoardContractConstructionTests
         var ads = Boards(game, me, Board(1, 300, false, 0, 1));
         var contract = game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 6);
         Assert.NotNull(contract);
-        Assert.Equal([2], contract.Boards);
-        Assert.Equal(1, ads.ContractAt(new AdSlot(AdSlotKind.Bande, 0))!.Sponsor);
+        Assert.Equal([6], contract.Boards);
+        Assert.Equal([4, 5], ads.ContractAt(new AdSlot(AdSlotKind.Bande, 4))!.Boards);
     }
 
     /// <summary>Knopf 0x2BF86: Banden des Angebots &gt; freie oder kündbare Felder → keine Annahme.</summary>

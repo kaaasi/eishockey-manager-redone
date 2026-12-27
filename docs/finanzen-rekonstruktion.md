@@ -551,6 +551,16 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 `[ABWEICHUNG]` Klick aus den Angeboten auf eine gesperrte Eistafel: Das Original hält sie fest (0x2B359 setzt `[0x5A16]` in jedem
 Durchlauf auf 1, die rechte Taste wirkt nicht), bis die Maus eine andere Fläche berührt; das Remake kehrt zum Zeigen zurück.
 
+**Reihenfolge der Banden** (0x2BAD4–0x2BC91, `Sponsoring.SortBoards`, Tests `BandenReihenfolgeTests`): „Annehmen“ kopiert das Angebot je Bande in
+das erste freie oder kündbare Feld ab Feld 0 und sortiert danach alle sieben Felder aufsteigend nach Betrag; freie Felder (Betrag 0) stehen
+links. Verfahren: Feld i gegen jedes j > i, Tausch des ganzen 10-Byte-Satzes nur bei Betrag i > Betrag j (32 Bit mit Vorzeichen), Durchgänge
+bis keiner mehr tauscht. Bei gleichem Betrag bleibt die Folge deshalb nicht immer erhalten (900, 900, 500 → 500, 900, 900 mit vertauschten
+Verträgen); Felder eines Vertrags können dann auch getrennt liegen. Nachgerechnet mit den Bytes von em.exe im 16-Bit-Emulator (400 Zufallsfälle
+gleich) und bestätigt durch FILE76: Der erste Vertrag (Nummer 1, 34.468) steht auf Feld 6, der zweite (2 × 30.129) auf 4 und 5.
+Sortiert wird nur hier: nicht bei Trikot, Fernsehen und Eis (0x2BACB), nicht bei Ablauf (0x3EFBC) oder Verlängerung (0x2B825–0x2B8F2).
+Die Feldnummer lesen sonst nur Zeichnen (0x2A6D7), Lampe 4 (0x42BE9), Einnahmen (0x3E70C) und „Kündbar“ (0x2713F), jeweils über alle Felder
+und ohne Rücksicht auf die Reihenfolge; Werbebewertung (0x3F833) und Halle lesen die Verträge nicht.
+
 **Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).

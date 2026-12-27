@@ -38,13 +38,14 @@ public class SponsorTests
         Assert.NotNull(contract);
         // (F06/A888): [ORIGINAL] je Bande das erste freie Feld ab Feld 0 (Datei 0x2BAD9,
         // 0x2BADE–0x2BB6D), Betrag je Feld (0x3E657, Datei 0x3E70C–0x3E734); vorher [6, 0] und einmal 7.000.
-        Assert.Equal([0, 1], contract!.Boards);
+        // Danach sortiert es nach Betrag, freie Felder links (Datei 0x2BB84–0x2BC91).
+        Assert.Equal([5, 6], contract!.Boards);
         Assert.Equal(before + 2 * 7_000, game.MonthlyIncome(me));
         Assert.Null(game.Finances.Ads(me).OfferFrom(AdSlotKind.Bande, 1)); // Angebot verbraucht
 
         // [ORIGINAL] Datei 0x2BA9D–0x2BAD1: das angeklickte Feld zählt nicht, nur die Zahl freier Felder (vorher „Feld belegt“ → null).
         SetOffer(game, me, AdSlotKind.Bande, sponsor: 2, boards: 1, amount: 3_000);
-        Assert.Equal([2], game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 0), 2)!.Boards);
+        Assert.Equal([4], game.Finances.AcceptOffer(me, new AdSlot(AdSlotKind.Bande, 6), 2)!.Boards);
     }
 
     [Fact]
