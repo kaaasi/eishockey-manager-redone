@@ -557,7 +557,8 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Antwort auf „Möchten Sie den Vertrag mit … verlängern ?“ ([ORIGINAL] 0x2B81E–0x2B88C): Ja verlängert um die
-    /// Option (Restlaufzeit = Option, Option danach 0), Nein löscht den Vertrag.
+    /// Option (Restlaufzeit = Option, Option danach 0), Nein löscht den Vertrag. 0x2B88C löscht das ganze Feld +6, der verlängerte
+    /// Vertrag ist also nicht mehr kündbar.
     /// </summary>
     internal bool AnswerRenewal(Manager manager, SponsorContract contract, bool yes)
     {
@@ -565,7 +566,12 @@ public sealed partial class FinanceModule
         if (!sponsoring.Contracts.Contains(contract) || !AwaitsRenewal(contract))
             return false;
         if (yes)
+        {
+            // [ABWEICHUNG] Das Original kopiert Feld +6 samt Bit 0x80 (0x2B825–0x2B829): Ein kündbarer Vertrag mit Option 12 liefe 140 Monate,
+            // 128 Monate Einnahmen aus dem Nichts. Hier gilt nur die vereinbarte Option.
             contract.MonthsLeft = contract.OptionMonths;
+            contract.Cancellable = false;
+        }
         else
             sponsoring.WritableContracts.Remove(contract);
         contract.OptionMonths = 0;
