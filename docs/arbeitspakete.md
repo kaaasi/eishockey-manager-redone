@@ -463,8 +463,9 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** `src/EishockeyManager.UI/Screens/Team/TacticsScreen.cs`, `LiveIntervention` und Hilfsklassen; in `Core` nur `Kader/**` und `Ablauf/GameState.MatchDayFields.cs` für diese zwei Werte, `Spielstand/**` und `Originalstand/**` nur falls ein Feld dazukommt; Tests, betroffene Doku. Nicht `Finanzen/**`, nicht `AdvertisingScreen.cs`.
 - **Abnahme:** je Teil roter Test zuerst, mit mehreren Managern, Verein und Nationalteam, im Spiel und außerhalb; Umbau-Nachweis, jeder Unterschied erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (27.12.2026):** beide Funde bestätigt und umgesetzt, kein neues Feld, Schema 77 bleibt; PR #1476 wartet auf das Erstreview. Teil 1: Im
-  Spiel steht beim Nationalteam immer „MANUELL“, weil der Tageslauf 0x37F vor den Spielen nach 0x380 sichert und auf 0 setzt (0x54FE8, 0x555C5);
+- **Status (27.12.2026):** beide Funde bestätigt und umgesetzt, kein neues Feld, Schema 77 bleibt; PR #1476, Erstreview „Ja“, TL-01 und TL-02 (P3)
+  behoben, wartet auf die Delta-Prüfung. Teil 1: In den Spielen des Tageslaufs steht beim Nationalteam immer „MANUELL“,
+  weil der Tageslauf 0x37F vor den Spielen nach 0x380 sichert und auf 0 setzt (0x54FE8, 0x555C5);
   Verlassen stellt im Spiel niemanden neu auf. Teil 2: Block je Zug. Offen (Frage in der Übergabe): Beim Verein ist das Byte im Spiel ebenfalls 0,
   das Remake zeigt dort die Einstellung des Managers.
 

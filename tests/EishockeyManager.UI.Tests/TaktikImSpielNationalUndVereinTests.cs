@@ -67,8 +67,8 @@ public class TaktikImSpielNationalUndVereinTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Der Tageslauf setzt 0x37F vor den Spielen auf 0 (Datei 0x54FE8, 0x555C5): Im Spiel steht beim Bundestrainer immer „MANUELL“, gleich
-    /// was er gesichert hat und was der Verein des Managers am Zug eingestellt hat.
+    /// [ORIGINAL] Der Tageslauf setzt 0x37F vor seinen Spielen auf 0 (Datei 0x54FE8, 0x555C5): Dort steht beim Bundestrainer immer „MANUELL“, gleich
+    /// was er gesichert hat und was der Verein des Managers am Zug eingestellt hat. Freundschaftsspiele zeigt das Remake nicht live.
     /// </summary>
     [GameDataTheory]
     [InlineData(0, true, true)]

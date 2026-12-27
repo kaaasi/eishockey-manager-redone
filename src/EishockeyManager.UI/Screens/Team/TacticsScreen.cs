@@ -104,10 +104,13 @@ public sealed class TacticsScreen : RollingScreen
     /// Knopf 0 des Taktikbildschirms zeigt und schaltet DGROUP 0x375 + 2 · Manager (Datei 0x47CA0–0x47CE5, Lage 71 | 42); wurde sie
     /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Im Spiel ist der Knopf nicht
     /// anklickbar (Datei 0x486F1).
-    /// [ORIGINAL] Beim Nationalteam rechnet auch der Eingriff im Spiel mit Manager 5 (Datei 0x5434C), also mit 0x37F. Vor den Spielen hat der
-    /// Tageslauf das Byte nach 0x380 gesichert und auf 0 gesetzt (Datei 0x54FCE–0x54FE8, WM-Schleife 0x555BF–0x555C5), und im Spiel schreibt
-    /// niemand eine 1: Es steht immer „MANUELL“ da. [APPROX] Beim Verein zeigt das Remake im Spiel die Einstellung des Managers, weil es sie vor
-    /// den Spielen nicht abschaltet; im Original ist auch 0x375 + 2 · Manager dann 0.
+    /// [ORIGINAL] Beim Nationalteam rechnet auch der Eingriff im Spiel mit Manager 5 (Datei 0x5434C), also mit 0x37F. Vor den Spielen des
+    /// Tageslaufs ist das Byte nach 0x380 gesichert und auf 0 gesetzt (Datei 0x54FCE–0x54FE8, WM-Schleife 0x555BF–0x555C5), und im Spiel
+    /// schreibt niemand eine 1: Dort steht immer „MANUELL“ da. Freundschaftsspiele startet das Original dagegen aus dem Hauptmenü im offenen
+    /// Zug (Datei 0x457D9, 0x3C05E); dort gilt noch die Einstellung des Zugs (0x5559C). Das Remake rechnet sie ohne Live-Bildschirm
+    /// (<see cref="NationalModule.PlayFriendly"/>), ein Eingriff ist nicht möglich; mit Live-Bildschirm müsste hier die Einstellung des Zugs stehen.
+    /// [APPROX] Beim Verein zeigt das Remake im Spiel die Einstellung des Managers, weil es sie vor den Spielen nicht
+    /// abschaltet; im Original ist auch 0x375 + 2 · Manager dann 0.
     /// </summary>
     private bool AutoSetting(GameState game) =>
         _national ? !InMatch && game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
