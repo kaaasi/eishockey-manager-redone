@@ -30,6 +30,21 @@ public class TaktikImSpielNationalUndVereinTests
         return (d, game, game.National.NationalCoach!);
     }
 
+    /// <summary>Bis in das erste Live-Spiel eines Managervereins.</summary>
+    private static LiveMatchScreen RunToLiveMatch(ScreenDriver d)
+    {
+        for (var i = 0; d.Host.Current is not LiveMatchScreen; i++)
+        {
+            Assert.True(i < 5000, "kein Live-Spiel");
+            if (d.Host.Current is MainMenuScreen)
+                d.NextDay();
+            else
+                d.Frame();
+        }
+        d.Frames(300);
+        return Assert.IsType<LiveMatchScreen>(d.Host.Current);
+    }
+
     /// <summary>Schrift im Modusfeld des Torwartwechsels: Bildpunkte, die nicht Hintergrund sind (die Farbe ist im Spiel anders, 0x47F5E).</summary>
     private static bool[] ModeText(ScreenDriver d, Screen screen)
     {
@@ -108,6 +123,57 @@ public class TaktikImSpielNationalUndVereinTests
         Assert.Equal(formation, LineupSlot.All.Select(s => coach.Formation[s]));
     }
 
+    /// <summary>
+    /// Vereinsfeld 0x26 (<see cref="Tactics.MatchEffort"/>) im Spiel: Weder der Eingriff noch das Verlassen des Taktikbildschirms schreibt es, beim
+    /// angeklickten Team wie bei allen anderen; der geänderte Einsatz steht in der Taktik. [APPROX] Das Original schreibt es auch hier beim
+    /// Verlassen (Datei 0x4902B–0x4903E), im Remake erst das Spielende.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LiveSpiel_VerlassenSchreibtFeld26Nicht(bool national)
+    {
+        ScreenDriver d;
+        GameState game;
+        LiveMatchScreen live;
+        int side;
+        Tactics tactics;
+        if (national)
+        {
+            (d, game, var coach) = NationalCoachLiveInterventionScreenTests.StartWorldCup();
+            (live, _, side) = NationalCoachLiveInterventionScreenTests.RunToCoachMatch(d, coach);
+            tactics = game.National.NationFieldTactics(NationalTeams.Germany);
+            Assert.Same(coach.Tactics, tactics);
+        }
+        else
+        {
+            (d, game, _) = ThreeManagers();
+            live = RunToLiveMatch(d);
+            var match = live.Session.Shown[0];
+            side = match.HomeTeam!.Managed ? 0 : 1;
+            tactics = (side == 0 ? match.Home : match.Away).Tactics;
+        }
+        tactics.EffortMode = TacticMode.Semi;
+        tactics.SetEffort(0, ScoreSituation.Base, 50);
+        tactics.SetEffort(0, ScoreSituation.Tied, 10);
+        tactics.RecordMatchFields(33, 2); // das Verlassen außerhalb des Spiels schriebe 50 + Zuschlag
+        (int, int)[] Fields() => [.. game.Clubs.Select(c => c.Tactics).Append(game.National.NationFieldTactics(NationalTeams.Germany))
+            .Select(t => (t.MatchEffort, t.MatchAttack))];
+        var before = Fields();
+
+        d.RightClick(LiveMatchScreen.CrestX(side) + 10, 20);
+        Assert.True(Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host)).InMatch);
+        var arrows = TacticsScreen.SituationArrows(ScoreSituation.Tied, attack: false);
+        d.Click(arrows.X + 4, arrows.Y + 2);
+        Assert.NotEqual(10, tactics.Effort(0, ScoreSituation.Tied)); // der Klick kam an
+        Assert.Equal(before, Fields());
+        d.RightClick(5, 5);
+
+        Assert.Same(live, d.Host.Current);
+        Assert.Equal((33, 2), (tactics.MatchEffort, tactics.MatchAttack));
+        Assert.Equal(before, Fields());
+    }
+
     /// <summary>Verschiedene Blöcke je Zug: Manager 0–2 → 1, 2, 3, Bundestrainer (Zug 5) → 0.</summary>
     private static void SetBlocks(GameState game)
     {
@@ -167,16 +233,7 @@ public class TaktikImSpielNationalUndVereinTests
     {
         var (d, game, _) = ThreeManagers();
         SetBlocks(game);
-        for (var i = 0; d.Host.Current is not LiveMatchScreen; i++)
-        {
-            Assert.True(i < 5000, "kein Live-Spiel");
-            if (d.Host.Current is MainMenuScreen)
-                d.NextDay();
-            else
-                d.Frame();
-        }
-        d.Frames(300);
-        var live = Assert.IsType<LiveMatchScreen>(d.Host.Current);
+        var live = RunToLiveMatch(d);
         var match = live.Session.Shown[0];
         var side = match.HomeTeam!.Managed ? 0 : 1;
         var clicked = side == 0 ? match.Home : match.Away;
