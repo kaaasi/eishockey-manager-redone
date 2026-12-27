@@ -31,6 +31,11 @@ namespace EishockeyManager.Core;
 ///   Taste (Datei 0x40E63–0x40EB9); rechts geht es ohne sie in den Aufstellweg 0x41273 (Datei 0x40F35–0x40F42): Verteidiger ins freie
 ///   Tor, Torhüter in eine Feldzelle, Stürmer in der Torreihe still nichts (<see cref="Lineup.PlaceInMatchRight"/>, Beleg
 ///   <c>abgleich/a899_spiel.py</c>, <c>a899_tor.py</c>; FILE89 → FILE90 MAYR „TW 4“). Passt die Art, wie beim Linksklick.</item>
+/// <item>[ORIGINAL] „Automatisch aufstellen“ ist während der Spiele aus: Nach den Managerzügen sichert der Tageslauf 0x375 + 2 · Manager für alle
+///   Manager nach 0x376 + 2 · Manager und setzt es auf 0 (Datei 0x54FCE–0x54FE8), vor den nächsten Zügen kommt es zurück (0x54D8C–0x54D9A,
+///   0x552F9–0x55307). Ein Eingriff findet deshalb 0 vor, schreibt nichts und meldet nichts (Datei 0x40ACF, 0x40DD5). Im Remake hält
+///   <see cref="Manager.AutoLineupEnabled"/> durchgehend den gesicherten Wert; die Wege im Spiel fassen ihn nicht an. So steht er auch in jedem
+///   Spielstand und Rückfallpunkt.</item>
 /// </list>
 /// </summary>
 public sealed partial class Club
@@ -43,7 +48,6 @@ public sealed partial class Club
     {
         if (!Players.Contains(player))
             return LineupResult.NotInSquad;
-        DisableAutoLineup();
         if (player.InjuredGames > 0)
             return LineupResult.Injured;
         if (player.SuspendedGames > 0)
@@ -123,7 +127,6 @@ public sealed partial class Club
         TakeOverDressed();
         Lineup.Clear(slot, grid);
         _dressed.Add(player.Id);
-        DisableAutoLineup();
     }
 }
 

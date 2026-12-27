@@ -109,11 +109,10 @@ public sealed class TacticsScreen : RollingScreen
     /// schreibt niemand eine 1: Dort steht immer „MANUELL“ da. Freundschaftsspiele startet das Original dagegen aus dem Hauptmenü im offenen
     /// Zug (Datei 0x457D9, 0x3C05E); dort gilt noch die Einstellung des Zugs (0x5559C). Das Remake rechnet sie ohne Live-Bildschirm
     /// (<see cref="NationalModule.PlayFriendly"/>), ein Eingriff ist nicht möglich; mit Live-Bildschirm müsste hier die Einstellung des Zugs stehen.
-    /// [APPROX] Beim Verein zeigt das Remake im Spiel die Einstellung des Managers, weil es sie vor den Spielen nicht
-    /// abschaltet; im Original ist auch 0x375 + 2 · Manager dann 0.
+    /// [ORIGINAL] Ebenso beim Verein: Dieselbe Schleife (Datei 0x54FA1–0x55001) sichert und löscht 0x375 + 2 · Manager für alle Manager.
     /// </summary>
     private bool AutoSetting(GameState game) =>
-        _national ? !InMatch && game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
+        !InMatch && (_national ? game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled);
 
     private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];
 
