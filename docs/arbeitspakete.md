@@ -509,7 +509,7 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** `src/EishockeyManager.Core/Finanzen/**`, `Kader/**`, `Ablauf/**` nur für Zugende und Spieltag, `Spielstand/**` und `Originalstand/**` nur für diese Werte; `AdvertisingScreen.cs`, `MenuLamps.cs`, `MainMenuScreen.cs` (minimal), `TacticsScreen.cs`, Aufstellung im Spiel, neue Dateien in `src/EishockeyManager.UI/`; Tests, Bildschirmfoto-Abläufe, betroffene Doku.
 - **Abnahme:** je Teil roter Test zuerst; Mehrsaisonprobe über mindestens 4 Saisonwechsel, passiver und aktiver Manager; Umbau-Nachweis und Verlauf FILE52 und FILE84, jeder Unterschied erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (27.12.2026):** alle vier Teile umgesetzt, PR #1483 wartet auf das Erstreview. Schema 77 bleibt, Verlauf FILE52 und FILE84 bytegleich. #1481:
+- **Status (28.12.2026):** alle vier Teile umgesetzt, Erstreview von PR #1483 „Ja“, einziger Befund WR-01 (P3, Testlücke) behoben. Schema 77 bleibt, Verlauf FILE52 und FILE84 bytegleich. #1481:
   Lampe 4 las schon den eigenen Vertrag der zweiten Tafel, Angebote liest sie nicht. #1480: Der Hinweis kommt bei jedem Klick auf „Tag weiter“, solange
   Verträge verfallen würden, und nennt alle in einer Meldung. #1477: Das Remake hält durchgehend die gesicherte Einstellung; im Spiel zeigen und
   ändern Taktik und Aufstellung sie nicht.
