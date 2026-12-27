@@ -492,7 +492,7 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
 - **Dateien:** `src/EishockeyManager.Core/Finanzen/**`, `Originalstand/OriginalImport.Finance.cs` und der zugehörige Export, `Spielstand/**` nur für diese Felder; `src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs` samt Hilfsklassen, `Screens/MenuLamps.cs`; Tests, Bildschirmfoto-Abläufe, betroffene Doku. Nicht `TacticsScreen.cs`, `Kader/**`, `Ablauf/**` (Spur `taktik-live`).
 - **Abnahme:** je Teil roter Test zuerst; Mehrsaisonprobe über mindestens 4 Saisonwechsel, passiver und aktiver Manager; Umbau-Nachweis, jeder Unterschied erklärt; Verlauf gegen die Mitschnitte FILE52 und FILE84 nicht schlechter; `tools/pruefen.sh --schnell` mit Originaldaten.
 - **Modell:** Opus 5.6, Erstreview Opus 5.6.
-- **Status (27.12.2026):** alle drei Funde treffen zu und sind umgesetzt, PR #1475 wartet auf das Erstreview. #1472: genau das Verfahren des
+- **Status (27.12.2026):** alle drei Funde treffen zu und sind umgesetzt; Erstreview von PR #1475 mit Ja, die drei P3 (WO-01 bis WO-03) sind behoben. #1472: genau das Verfahren des
   Originals, auch bei gleichem Betrag (FILE76 bestätigt die Reihenfolge); sortiert wird nur nach „Annehmen“ einer Bande. #1473: Der Wurf füllt eine
   eigene Reihe für die zweite Tafel, das Original liest sie aber nirgends; Zugfolge, Schema und Spielstand bleiben gleich. Ob das ein Fehler
   des Originals ist, steht als Frage an den Nutzer in der Übergabe.
