@@ -568,16 +568,20 @@ füllt fünf Reihen zu zehn Plätzen, auch die Reihe 4 mit eigenen Zügen und de
 Originals): Im Remake zeigt und nimmt die zweite Tafel ihre Reihe 4, „Annehmen“ leert nur die Reihe der gewählten Tafel. Wurf, Zugfolge und
 Spielstand sind die des Originals.
 
-**Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
+**Kündbar, Verfall, Trefferflächen; offen ist nur der letzte Punkt:**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
   Solche Verträge zeigen im Vertragsfeld „Kündbar.“ (x 275, 0x2AC84), zählen als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD,
   `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). Lampe 4 im Hauptmenü zählt sie als belegt,
   sie prüft nur den Betrag (0x42BFF–0x42C07). „Ja“ in der Verhandlung löscht mit der Option auch „Kündbar“ (0x2B88C). `[ABWEICHUNG]` Das
   Original übernimmt Bit 0x80 dabei in die Restlaufzeit (0x2B825: 140 statt 12 Monate); das Remake verlängert nur um die Option. `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
-- **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
-  Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
-  Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
+- **Verfall offener Optionen** (umgesetzt, `FinanceModule.LapseOptions`, Tests `OptionsverfallTests`): Als Letztes im Hauptmenü, nach „weiter“ und nicht
+  beim Rücksprung aus einem Bildschirm (0x4596A), setzt 0x459A2–0x45A4F bei jeder der elf Flächen mit Restlaufzeit 0 und Feld +6 ≠ 0 Betrag und Option
+  auf 0 – nur beim Manager am Zug und nur bei Zug < Zahl der Manager, also nicht im Zug des Bundestrainers. Reihenfolge: Der Monatserste zählt die
+  Laufzeit im Tageswechsel vor den Menüs herunter (0x3EF52), gebucht wird erst am Monatsletzten (0x3F02C). Wer nicht im selben Zug verhandelt,
+  verliert den Vertrag, bevor er noch einmal zahlt; nur in Zeiten ohne Menü (Sommerpause) zahlt er weiter. Nachgerechnet mit den Bytes von em.exe im
+  16-Bit-Emulator (300 Zufallsfälle gleich). `[ABWEICHUNG]` Das Original löscht ohne ein Wort; das Remake fragt vorher (`OptionLapseQuestion`,
+  Tests `OptionsverfallHinweisTests`): eine Frage je Klick auf „Tag weiter“ mit Fläche und Partner aller betroffenen Verträge, „Zurück“ ändert nichts.
 - Trefferflächen (umgesetzt): Banden 0x24 < x < 0x11A, 0x1C < y < 0x36 (0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
   über und zwei Spalten links vom gezeichneten Feld. Trikot und Fernseher teilen sich 3 < x < 0x50 ab y > 0x55 lückenlos bis zum unteren
   Rand, ab y > 0xA1 der Fernseher (0x2B39C–0x2B3C1, beim Blättern 0x2B9E9–0x2BA0A; `JerseyPanel`, `TvPanel`).

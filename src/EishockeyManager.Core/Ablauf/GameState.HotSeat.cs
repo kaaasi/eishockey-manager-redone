@@ -33,6 +33,7 @@ public sealed partial class GameState
         if (Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver)
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
         Seasons.CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
+        Finances.LapseOptions(); // Ende des Hauptmenüs 0x44E22 (Datei 0x45996–0x45A4F), vor dem Zug des nächsten Managers und vor den Spielen
         if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 

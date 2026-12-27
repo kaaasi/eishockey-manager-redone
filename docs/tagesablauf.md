@@ -26,6 +26,7 @@ Das Hauptmenü zeigt den Tag **T** des nächsten eigenen Spiels.
 
 | Schritt | Was | Wo |
 |---|---|---|
+| 0 | Ende jedes Managerzugs, auch beim Abgeben an den nächsten: offene Werbeoptionen verfallen (0x459A2–0x45A4F, nicht im Zug des Bundestrainers) | `GameState.Continue` → `FinanceModule.LapseOptions` |
 | 1 | Nach den Menüs: Länderwerte 0x952C (Hauptweg) bzw. Schritt (a) der WM-Schleife, Ernennung am Tag mit Markierung 255 | `GameState.Integration.cs` → `OnDayManager(day)` |
 | 2 | Ausgeschiedene Manager überspringen (keine Entlassung wegen Schulden, #688 R688S-03) | `SeasonFlow.CheckDismissed` |
 | 3 | Ende der Vereinssaison / Saisonende | `SeasonFlow.ProcessDay` |

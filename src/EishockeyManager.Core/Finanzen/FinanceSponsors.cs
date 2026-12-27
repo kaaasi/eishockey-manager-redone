@@ -493,23 +493,23 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Monatsletzter: Werbeeinnahmen aller Verträge buchen ([ORIGINAL] 0x3E70C in den Einnahmen des Monatsabschlusses
-    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange nicht verhandelt wurde; Summe in Drittel-DM wie im Original.
+    /// 0x3F02C), auch abgelaufener Verträge mit Option, solange sie stehen (<see cref="LapseOptions"/>); Summe in Drittel-DM wie im Original.
     /// </summary>
     internal void BookSponsoring(Manager manager)
     {
-        var income = _game.Finance(manager).Sponsoring.MonthlyIncomeThirds;
+        var income = Ads(manager).MonthlyIncomeThirds;
         if (income != 0)
             _game.BookThirds(manager, FinanceCategory.Sponsoren, income);
     }
 
     /// <summary>
     /// Monatserster: Restlaufzeiten herunterzählen ([ORIGINAL] 0x3EF52–0x3F010). Bei 0 endet ein Vertrag ohne Option
-    /// still; mit Option bleibt er (und zahlt), und der Manager bekommt einmal die Meldung „Ein Werbepartner mit
-    /// Verlängerungsoption / bittet Sie an den Verhandlungstisch.“ – die Frage kommt erst im Werbebildschirm.
+    /// still; mit Option bleibt er bis zum Ende des nächsten Zugs (<see cref="LapseOptions"/>), und der Manager bekommt einmal
+    /// die Meldung „Ein Werbepartner mit Verlängerungsoption / bittet Sie an den Verhandlungstisch.“ – die Frage kommt erst im Werbebildschirm.
     /// </summary>
     internal void CountDownSponsorContracts(Manager manager)
     {
-        var sponsoring = _game.Finance(manager).Sponsoring;
+        var sponsoring = Ads(manager);
         var notified = false;
         foreach (var contract in sponsoring.Contracts.ToList())
         {
@@ -529,6 +529,26 @@ public sealed partial class FinanceModule
 
     /// <summary>Abgelaufener Vertrag mit Option, über den noch nicht verhandelt wurde.</summary>
     public bool AwaitsRenewal(SponsorContract contract) => contract.MonthsLeft <= 0 && contract.OptionMonths > 0;
+
+    /// <summary>
+    /// Verträge, die am Ende des laufenden Zugs verfallen (<see cref="LapseOptions"/>): abgelaufen mit Option und nicht verhandelt. Im Zug des
+    /// Bundestrainers keine ([ORIGINAL] Datei 0x459A2–0x459AB: nur mit Manager am Zug &lt; Zahl der Manager).
+    /// </summary>
+    public IReadOnlyList<SponsorContract> OptionsLapsingThisTurn() =>
+        _game.National.NationalCoachMenu ? [] : [.. Ads(_game.ActiveManager).Contracts.Where(AwaitsRenewal)];
+
+    /// <summary>
+    /// Zugende des Managers am Zug: Verträge mit Restlaufzeit 0 und Option ≠ 0 verfallen. [ORIGINAL] Datei 0x45996–0x45A4F, als Letztes im Hauptmenü
+    /// 0x44E22 nach „weiter“ (nicht beim Rücksprung aus einem Bildschirm, 0x4596A–0x4596C): je Fläche Betrag und Option 0. Reihenfolge: Die
+    /// Restlaufzeit wird am Monatsersten im Tageswechsel vor den Menüs 0 (<see cref="CountDownSponsorContracts"/>), gebucht wird frühestens am
+    /// Monatsletzten danach (<see cref="BookSponsoring"/>); ein verfallener Vertrag zahlt also nicht mehr. Vor den Tagen ohne Menü (Sommerpause)
+    /// verfällt nichts. Zieht keinen Zufall und legt keine Nachricht ab; den Hinweis davor zeigt das Hauptmenü.
+    /// </summary>
+    internal void LapseOptions()
+    {
+        foreach (var contract in OptionsLapsingThisTurn())
+            Ads(_game.ActiveManager).WritableContracts.Remove(contract);
+    }
 
     /// <summary>
     /// Klick auf einen abgelaufenen Vertrag mit Option im Werbebildschirm ([ORIGINAL] 0x2B75F–0x2B889): zuerst
