@@ -125,6 +125,42 @@ public class OptionsverfallTests
         Assert.Equal([contract], game.Finances.Ads(game.ActiveManager).Contracts);
     }
 
+    /// <summary>
+    /// Modus „beide Wettbewerbe“: An WM-Tagen folgt nach den Vereinsmanagern der Zug des Bundestrainers (Datei 0x55587–0x555D6, Manager am Zug
+    /// 5). Dort bleibt ein abgelaufener Optionsvertrag des ernannten Managers stehen (0x459A5), erst am Ende seines Vereinszugs verfällt er.
+    /// </summary>
+    [Fact]
+    public void ZugDesBundestrainers_BeideWettbewerbe_VerfallErstImVereinszug()
+    {
+        var game = GameModeTests.Create(1, flag: true, globe: true, 2, 1);
+        var (first, coach) = (game.Managers[0], game.Managers[1]);
+        game.National.AppointNationalCoach(coach); // unabhängig vom Tabellenplatz am 13. April
+        for (var guard = 0; !game.National.NationalTurn; guard++)
+        {
+            Assert.True(guard < 1000, "Zug des Bundestrainers nicht erreicht");
+            game.Continue();
+        }
+        Assert.False(game.National.WorldOnly);
+        Assert.Same(coach, game.ActiveManager);
+        game.National.AutoNominate();
+        var others = Add(game, first, AdSlotKind.Trikot, 0, 12);
+        var own = Add(game, coach, AdSlotKind.Trikot, 0, 12);
+
+        Assert.Empty(game.Finances.OptionsLapsingThisTurn());
+        game.Continue();
+        Assert.Equal([others], game.Finances.Ads(first).Contracts);
+        Assert.Equal([own], game.Finances.Ads(coach).Contracts);
+
+        Assert.False(game.National.NationalTurn);
+        Assert.Same(first, game.ActiveManager);
+        game.Continue();
+        Assert.Empty(game.Finances.Ads(first).Contracts);
+        Assert.Same(coach, game.ActiveManager);
+        Assert.Equal([own], game.Finances.OptionsLapsingThisTurn());
+        game.Continue();
+        Assert.Empty(game.Finances.Ads(coach).Contracts);
+    }
+
     /// <summary>Ein Stand mit längst abgelaufenem Optionsvertrag lädt mit Vertrag; er verfällt am ersten Zugende.</summary>
     [Fact]
     public void AlterStand_VerfaelltAmErstenZugende()
