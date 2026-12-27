@@ -578,9 +578,9 @@ Original Absicht war (die Reihe 4 spricht dagegen), ist offen; Geld aus dem Nich
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
   Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
   Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
-- Trefferflächen: Banden wie im Original (0x24 < x < 0x11A, 0x1C < y < 0x36, 0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
-  über und zwei Spalten links vom gezeichneten Feld. Offen: Trikot und Fernseher teilen sich im Original 3 < x < 0x50 ab y > 0x55
-  lückenlos, Grenze bei y 0xA1 (0x2B39C–0x2B3C1); das Remake nimmt die gezeichneten Felder (eine bis drei Zeilen und Spalten Unterschied).
+- Trefferflächen (umgesetzt): Banden 0x24 < x < 0x11A, 0x1C < y < 0x36 (0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
+  über und zwei Spalten links vom gezeichneten Feld. Trikot und Fernseher teilen sich 3 < x < 0x50 ab y > 0x55 lückenlos bis zum unteren
+  Rand, ab y > 0xA1 der Fernseher (0x2B39C–0x2B3C1, beim Blättern 0x2B9E9–0x2BA0A; `JerseyPanel`, `TvPanel`).
 - Summenzeilen (0x2AE8A) und Knöpfe „Info“/„Annehmen“ (0x120:0x75) nicht nachgemessen.
 
 **Pixelvergleich** (normierte Kreuzkorrelation der Graustufen, Remake weichgezeichnet gegen Videobild; vorher Base

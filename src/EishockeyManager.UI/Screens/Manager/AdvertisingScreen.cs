@@ -33,8 +33,14 @@ public sealed class AdvertisingScreen : RollingScreen
     /// </summary>
     public static Rect BoardHit(int i) => new(37 + 35 * i, 29, 35, 25);
 
-    public static readonly Rect JerseyPanel = new(2, 85, 79, 74);
-    public static readonly Rect TvPanel = new(2, 163, 79, 75);
+    /// <summary>
+    /// Trefferflächen von Trikot und Fernseher. [ORIGINAL] 0x2B39C–0x2B3C1 (und 0x2B9E9–0x2BA0A beim Blättern): 3 &lt; x &lt; 0x50, y &gt; 0x55, ab
+    /// y &gt; 0xA1 der Fernseher; sie stoßen aneinander, unten endet erst der Bildschirm. Gezeichnet sind <see cref="JerseyFrame"/>
+    /// und <see cref="TvFrame"/>.
+    /// </summary>
+    public static readonly Rect JerseyPanel = new(4, 86, 76, 76);
+    /// <inheritdoc cref="JerseyPanel"/>
+    public static readonly Rect TvPanel = new(4, 162, 76, 78);
 
     /// <summary>[ORIGINAL] Auswahlrahmen 0x2B470–0x2B4B8, Ecken DGROUP 0x4B82/0x4B8E: Trikot, Zuschauerfeld (beide Eistafeln), Fernsehen.</summary>
     public static readonly Rect JerseyFrame = new(3, 86, 76, 72);
