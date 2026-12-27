@@ -31,6 +31,9 @@ public class BandenReihenfolgeTests
     [InlineData("- - - - 1:7879k 1:7879k 2:6721", 6721, 2, "- - 9 9 2 1 1")]
     [InlineData("- 2:2271 3:4163 1:2768k - 3:4163 2:2271", 2271, 3, "9 2 9 9 2 3 3")]
     [InlineData("2:6084k 2:6084k 1:6084 3:6084 1:6084 2:6084k 3:6084", 5566, 2, "9 9 1 3 1 2 3")]
+    [InlineData("- - - - - - 1:900", 901, 1, "- - - - - 1 9")] // verglichen werden Drittel-DM: 900 und 901 sind beide 300 DM
+    [InlineData("- - - - - 1:900 2:901", 902, 1, "- - - - 1 2 9")]
+    [InlineData("1:902 2:901 - - - - -", 900, 1, "- - - - 9 2 1")]
     public void Annehmen_SortiertWieDasOriginal(string before, int amount, int boards, string expected)
     {
         var (game, me, ads) = Create();
