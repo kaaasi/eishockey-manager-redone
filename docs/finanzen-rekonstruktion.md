@@ -561,6 +561,13 @@ Sortiert wird nur hier: nicht bei Trikot, Fernsehen und Eis (0x2BACB), nicht bei
 Die Feldnummer lesen sonst nur Zeichnen (0x2A6D7), Lampe 4 (0x42BE9), Einnahmen (0x3E70C) und „Kündbar“ (0x2713F), jeweils über alle Felder
 und ohne Rücksicht auf die Reihenfolge; Werbebewertung (0x3F833) und Halle lesen die Verträge nicht.
 
+**Angebotsreihe der Eistafeln** (`SponsorRules.OfferRow`, Tests `EistafelAngebotTests`): Beide Tafeln zeigen und nehmen die Angebote der Reihe 3
+(0x2B3FD und 0x2BA49 setzen `[bp−0x2F]` = 2, 0x2B711 addiert 1). Leser der Tabelle DGROUP `0xC313` sind nur 0x2B96A (Suche des letzten Angebots) und
+0x2BE6F (Anzeige, „Annehmen“, Löschen 0x2BCC4), Schreiber der Wurf 0x3FB47, dazu Sichern und Laden (0x5C2B0, 0x5CCA1). Der Wurf füllt fünf
+Reihen zu zehn Plätzen, auch die Reihe 4 mit eigenen Zügen und demselben Faktor 15; gelesen wird sie nie. Zugfolge und Spielstand behalten
+sie deshalb, für den Spieler gibt es nur eine Reihe: Ein auf einer Tafel angenommenes Angebot fehlt danach auch auf der anderen. Ob das im
+Original Absicht war (die Reihe 4 spricht dagegen), ist offen; Geld aus dem Nichts, Datenverlust oder Absturz folgen daraus nicht.
+
 **Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
