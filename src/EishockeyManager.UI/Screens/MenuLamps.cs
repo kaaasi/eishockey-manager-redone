@@ -97,7 +97,8 @@ public static class MenuLamps
     private static bool FreeAdSpace(ManagerFinance finance)
     {
         var ads = finance.Sponsoring;
-        if (ads.FreeBoards().Any())
+        // [ORIGINAL] 0x42BFF–0x42C07: nur der Betrag zählt, ein kündbarer Vertrag belegt die Bande hier (anders als Sponsoring.FreeBoards).
+        if (Enumerable.Range(0, Sponsoring.BoardCount).Any(b => ads.ContractAt(new AdSlot(AdSlotKind.Bande, b)) is null))
             return true;
         if (ads.ContractAt(new AdSlot(AdSlotKind.Trikot)) is null || ads.ContractAt(new AdSlot(AdSlotKind.Fernsehen)) is null)
             return true;

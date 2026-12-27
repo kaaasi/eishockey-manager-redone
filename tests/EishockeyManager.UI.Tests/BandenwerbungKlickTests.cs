@@ -275,4 +275,108 @@ public class BandenwerbungKlickTests
         d.Move(170, 110);
         Assert.NotEqual(18, d.Surface.Pixels[panel.Y * 320 + panel.X]);
     }
+
+    /// <summary>
+    /// Trefferfläche der Banden beim Zeigen und beim Klick: 0x24 &lt; x &lt; 0x11A, 0x1C &lt; y &lt; 0x36, Feld = (x − 0x25) / 0x23
+    /// (0x2B372–0x2B395, 0x2B9C6–0x2B9E6). Das gezeichnete Feld (39 + 35 · i | 34) liegt fünf Zeilen tiefer.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(37, 29, 0)]
+    [InlineData(71, 53, 0)]
+    [InlineData(72, 40, 1)]
+    [InlineData(281, 53, 6)]
+    [InlineData(36, 40, -1)]
+    [InlineData(282, 40, -1)]
+    [InlineData(100, 28, -1)]
+    [InlineData(100, 54, -1)]
+    public void Banden_TrefferflaecheWieImOriginal(int x, int y, int board)
+    {
+        var (d, screen, ads) = Open();
+        AdSlot? expected = board < 0 ? null : new AdSlot(AdSlotKind.Bande, board);
+        d.Move(x, y);
+        Assert.Equal(expected, screen.SelectedSlot);
+
+        // Aus den Angeboten einer anderen Fläche: dieselben Grenzen.
+        Offer(ads, AdSlotKind.Trikot, 5);
+        Click(d, AdvertisingScreen.JerseyPanel);
+        d.Click(x, y);
+        Assert.Equal(expected ?? new AdSlot(AdSlotKind.Trikot), screen.SelectedSlot);
+    }
+
+    /// <summary>
+    /// Bei Frage, Absage und danach bleibt der alte Vertrag im Feld, denn nur ein Wechsel der Fläche zeichnet es neu (0x2B40A–0x2B412,
+    /// 0x2B633). Das Logo auf der Fläche und die Summen folgen erst nach der Meldung (0x2B873, dann 0x2B905 und 0x2B91F).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(100, false)]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    public void Verhandlung_AlterVertragBleibtImFeld_BisZumWechselDerFlaeche(int rating, bool yes)
+    {
+        var (d, screen, ads) = Open();
+        ads.WritableContracts.Add(new SponsorContract
+        {
+            Kind = AdSlotKind.Fernsehen, Sponsor = 1, Boards = [], MonthlyAmount = 9_000, OptionMonths = 12, SignedRating = rating,
+        });
+        Point(d, AdvertisingScreen.TvPanel);
+        var before = screen.PanelTexts().ToList();
+        Assert.Contains(before, t => t.Text == "! Option !");
+        var logo = Region(d, AdvertisingScreen.LogoArea);
+        var onTv = Region(d, new Rect(11, 173, 33, 23));
+        var totals = Region(d, new Rect(95, 215, 220, 20));
+
+        Click(d, AdvertisingScreen.TvPanel);
+        Assert.Equal(before, screen.PanelTexts());
+        if (rating != 0)
+        {
+            Assert.NotEmpty(screen.MessageLines);
+            Assert.Empty(ads.Contracts);
+            Assert.Equal(onTv, Region(d, new Rect(11, 173, 33, 23)));
+            Assert.Equal(totals, Region(d, new Rect(95, 215, 220, 20)));
+            Click(d, AdvertisingScreen.TvPanel); // Meldung schließen, die Maus bleibt auf der Fläche
+        }
+        else
+        {
+            // Die Knöpfe der Frage liegen neben der Fläche; die Antwort selbst lässt das Feld stehen.
+            Click(d, yes ? AdvertisingScreen.YesButton : AdvertisingScreen.NoButton);
+        }
+        Assert.Equal(yes, ads.Contracts.Count == 1);
+        Assert.NotNull(screen.SelectedSlot);
+        Assert.Equal(before, screen.PanelTexts());
+        Assert.Equal(logo, Region(d, AdvertisingScreen.LogoArea));
+        Assert.Equal(yes, onTv.SequenceEqual(Region(d, new Rect(11, 173, 33, 23))));
+        Assert.Equal(yes, totals.SequenceEqual(Region(d, new Rect(95, 215, 220, 20))));
+
+        d.Move(170, 110);
+        Assert.Empty(screen.PanelTexts());
+        Point(d, AdvertisingScreen.TvPanel);
+        Assert.Equal(!yes, Shows(screen, NoContract));
+        Assert.Equal(yes, Shows(screen, ": 12 Monate"));
+    }
+
+    /// <summary>
+    /// „Annehmen“ sortiert die Banden (0x2BB84–0x2BC91). Rückt dabei ein abgelaufener Vertrag mit Option auf das gewählte Feld, folgt gleich
+    /// seine Verhandlung (0x2B353–0x2B35F, 0x2B75F); im Feld steht noch das angenommene Angebot, denn die Fläche hat nicht gewechselt (0x2B40D).
+    /// </summary>
+    [GameDataFact]
+    public void Annehmen_RuecktAbgelaufenenVertragAufDasFeld_VerhandeltGleich()
+    {
+        var (d, screen, ads) = Open();
+        var expired = new SponsorContract { Kind = AdSlotKind.Bande, Sponsor = 1, Boards = [6], MonthlyAmount = 100, OptionMonths = 12 };
+        ads.WritableContracts.Add(expired);
+        Offer(ads, AdSlotKind.Bande, 8, boards: 3);
+        Offer(ads, AdSlotKind.Bande, 2);
+        Click(d, AdvertisingScreen.BoardRect(3));
+        var offer = screen.PanelTexts().ToList();
+        Click(d, AdvertisingScreen.AcceptButton);
+        Assert.Equal([3], expired.Boards);
+        Assert.Same(expired, screen.RenewalQuestion);
+        Assert.Equal(offer, screen.PanelTexts());
+        Click(d, AdvertisingScreen.YesButton);
+        d.Move(170, 110);
+        Assert.Equal((new AdSlot(AdSlotKind.Bande, 3), 2), (screen.SelectedSlot, screen.Cursor));
+    }
+
+    private static byte[] Region(ScreenDriver d, Rect r) =>
+        [.. Enumerable.Range(0, r.H).SelectMany(y => Enumerable.Range(0, r.W).Select(x => d.Surface.Pixels[(r.Y + y) * 320 + r.X + x]))];
 }

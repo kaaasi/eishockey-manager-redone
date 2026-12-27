@@ -482,6 +482,21 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   ebenso die rechte Taste zurück zum Zeigen und das nächste Angebot nach „Annehmen“. #1468: Im Spiel ist nur der Knopf gesperrt,
   Anzeige und Wirkung der Einstellung bleiben.
 
+### Spur `werbung-original` – Reihenfolge der Banden, Eistafeln, Anzeige (H1 = C, Nutzer 27.12.2026)
+
+- **Teile, je ein Commit:** 1. #1474: Trefferfläche der Banden (Zeilen 29–53) und alter Vertrag im Feld bei Absage und Antwort bis zum Wechsel der Fläche. 2. #1472: nach „Annehmen“ alle sieben Felder aufsteigend nach Betrag, freie Felder links (0x2BB80–0x2BC91). 3. #1473: zuerst den Angebotswurf 0x3FB47 und alle Leser und Schreiber der Angebotsreihen belegen, dann entscheiden: gleiche Reihe für beide Eistafeln nur, wenn auch der Wurf dazu passt.
+- **Zu klären bei #1472:** Verhalten bei gleichem Betrag, bei Verträgen über mehrere Banden, bei Ablauf und Verlängerung; welche anderen Stellen die Feldnummer lesen (Geld, Werbebewertung, Halle, Import, Export). Sortiert das Original nur nach „Annehmen“, sortiert auch das Remake nur dort.
+- **Zu klären bei #1473:** Was geschieht mit dem Angebot der Reihe nach „Annehmen“ auf einer Tafel; Zahl der Zufallszüge. Ändert sich die Zugfolge, muss sie danach belegt die des Originals sein; Unterschiede im Verlauf einzeln erklären.
+- **Regeln:** Was sich nicht bestätigt, bleibt unverändert, der Beleg kommt ins Issue. Eindeutige Fehler des Originals (Geld aus dem Nichts, Datenverlust, Absturz) nicht nachbauen (`AGENTS.md` 2.9), Zweifelsfälle in die Übergabe. Schreibwege nur über den Aktionskatalog.
+- **Spielstand:** Ältere Stände (Schema 77 und 76) laden weiter, laufende Verträge und Einnahmen bleiben gleich. Schema nur erhöhen, wenn nötig, mit Test.
+- **Dateien:** `src/EishockeyManager.Core/Finanzen/**`, `Originalstand/OriginalImport.Finance.cs` und der zugehörige Export, `Spielstand/**` nur für diese Felder; `src/EishockeyManager.UI/Screens/Manager/AdvertisingScreen.cs` samt Hilfsklassen, `Screens/MenuLamps.cs`; Tests, Bildschirmfoto-Abläufe, betroffene Doku. Nicht `TacticsScreen.cs`, `Kader/**`, `Ablauf/**` (Spur `taktik-live`).
+- **Abnahme:** je Teil roter Test zuerst; Mehrsaisonprobe über mindestens 4 Saisonwechsel, passiver und aktiver Manager; Umbau-Nachweis, jeder Unterschied erklärt; Verlauf gegen die Mitschnitte FILE52 und FILE84 nicht schlechter; `tools/pruefen.sh --schnell` mit Originaldaten.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (27.12.2026):** alle drei Funde treffen zu und sind umgesetzt; Erstreview von PR #1475 mit Ja, die drei P3 (WO-01 bis WO-03) sind behoben. #1472: genau das Verfahren des
+  Originals, auch bei gleichem Betrag (FILE76 bestätigt die Reihenfolge); sortiert wird nur nach „Annehmen“ einer Bande. #1473: Der Wurf füllt eine
+  eigene Reihe für die zweite Tafel, das Original liest sie aber nirgends; Zugfolge, Schema und Spielstand bleiben gleich. Ob das ein Fehler
+  des Originals ist, steht als Frage an den Nutzer in der Übergabe.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.

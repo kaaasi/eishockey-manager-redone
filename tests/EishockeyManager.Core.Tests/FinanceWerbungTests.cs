@@ -287,6 +287,31 @@ public class FinanceWerbungTests
         Assert.DoesNotContain(second, ads.Contracts);
     }
 
+    /// <summary>
+    /// Zusage bei einem kündbaren Vertrag: [ORIGINAL] 0x2B88C löscht das ganze Feld +6, also auch „Kündbar.“ (Bit 0x80). Die verlängerte Fläche
+    /// ist nicht mehr frei. Die Restlaufzeit ist die Option ohne das Bit (im Original 140 statt 12 Monate, 0x2B825).
+    /// </summary>
+    [Theory]
+    [InlineData(AdSlotKind.Fernsehen)]
+    [InlineData(AdSlotKind.Bande)]
+    public void Renewal_Yes_ClearsCancellable(AdSlotKind kind)
+    {
+        var game = TestGames.Create(3);
+        var me = game.ActiveManager;
+        var ads = game.Finances.Ads(me);
+        var slot = new AdSlot(kind);
+        var contract = new SponsorContract
+        {
+            Kind = kind, Sponsor = 2, Boards = kind == AdSlotKind.Bande ? [0] : [], MonthlyAmount = 7_000, OptionMonths = 12, Cancellable = true,
+        };
+        ads.WritableContracts.Add(contract);
+        Assert.True(ads.IsFree(slot));
+        Assert.Equal(RenewalOutcome.Question, game.Finances.OpenRenewal(me, contract));
+        Assert.True(game.Finances.AnswerRenewal(me, contract, yes: true));
+        Assert.Equal((12, 0, false), (contract.MonthsLeft, contract.OptionMonths, contract.Cancellable));
+        Assert.False(ads.IsFree(slot));
+    }
+
     // ---- Spielstand ------------------------------------------------------------------------------
 
     // ---- Mehrsaisonprobe -------------------------------------------------------------------------
@@ -368,7 +393,7 @@ public class FinanceWerbungTests
                 Assert.False(g.Finances.AwaitsRenewal(contract));
             }
             foreach (var kind in Enum.GetValues<AdSlotKind>())
-                foreach (var offer in finance.Sponsoring.Offers.GetValueOrDefault(kind)?.Values.ToList() ?? [])
+                foreach (var offer in finance.Sponsoring.Offers.GetValueOrDefault(SponsorRules.OfferRow(kind))?.Values.ToList() ?? [])
                 {
                     var slot = kind == AdSlotKind.Bande ? new AdSlot(kind, finance.Sponsoring.FreeBoards().FirstOrDefault(-1)) : new AdSlot(kind);
                     if (slot.Index >= 0 && g.Finances.AcceptOffer(me, slot, offer.Sponsor) is not null)

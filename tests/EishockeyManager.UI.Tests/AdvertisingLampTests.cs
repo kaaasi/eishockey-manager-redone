@@ -25,7 +25,8 @@ public class AdvertisingLampTests
         var ads = game.Finances.Ads(me);
         void Take(AdSlot slot, int boards = 1)
         {
-            ads.Offers[slot.Kind] = new() { [1] = new SponsorOffer(slot.Kind, 1, 12, boards, 1_000) };
+            var row = SponsorRules.OfferRow(slot.Kind); // beide Eistafeln lesen eine Reihe (0x2B711)
+            ads.Offers[row] = new() { [1] = new SponsorOffer(row, 1, 12, boards, 1_000) };
             Assert.NotNull(game.Finances.AcceptOffer(me, slot, 1));
         }
         foreach (var board in ads.FreeBoards().ToArray())
@@ -58,5 +59,25 @@ public class AdvertisingLampTests
     {
         var d = WithAllOtherAdsTaken(roof: 2, cooling: 2, AdSlotKind.Eisflaeche, AdSlotKind.Eisflaeche2);
         Assert.False(PixelVereinTests.LampRed(d, 4));
+    }
+
+    /// <summary>
+    /// Kündbare Verträge belegen ihre Fläche: [ORIGINAL] Die Lampe prüft nur den Betrag des Vertrags (0x42BFF–0x42C07), nicht Bit 0x80 der
+    /// Option. Erst eine Bande ganz ohne Vertrag macht sie rot.
+    /// </summary>
+    [GameDataFact]
+    public void CancellableContracts_AreGreen_UntilABoardIsEmpty()
+    {
+        var d = WithAllOtherAdsTaken(roof: 2, cooling: 2, AdSlotKind.Eisflaeche, AdSlotKind.Eisflaeche2);
+        var game = d.Host.View.Game;
+        game.Finances.MarkContractsCancellable(game.ActiveManager);
+        var ads = game.Finances.Ads(game.ActiveManager);
+        Assert.Equal(Sponsoring.BoardCount, ads.FreeBoards().Count());
+        d.Move(1, 238);
+        Assert.False(PixelVereinTests.LampRed(d, 4));
+
+        Assert.True(ads.WritableContracts.Remove(ads.ContractAt(new AdSlot(AdSlotKind.Bande, 3))!));
+        d.Move(1, 239);
+        Assert.True(PixelVereinTests.LampRed(d, 4));
     }
 }

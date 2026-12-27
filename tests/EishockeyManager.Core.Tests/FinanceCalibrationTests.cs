@@ -266,7 +266,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
                             var ads = game.Finances.Ads(manager);
                             var slot = new AdSlot(kind, kind == AdSlotKind.Bande ? ads.FreeBoards().FirstOrDefault(-1) : 0);
                             if (slot.Index < 0 || ads.ContractAt(slot) is not null) continue;
-                            var offer = ads.Offers[kind].Values.OrderByDescending(o => o.MonthlyAmount).FirstOrDefault();
+                            var offer = ads.Offers[SponsorRules.OfferRow(kind)].Values.OrderByDescending(o => o.MonthlyAmount).FirstOrDefault();
                             if (offer is not null) game.Finances.AcceptOffer(manager, slot, offer.Sponsor);
                         }
                     }

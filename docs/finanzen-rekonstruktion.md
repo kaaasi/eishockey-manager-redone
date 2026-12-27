@@ -543,7 +543,7 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 |---|---|---|
 | Zeigen | Die äußere Schleife bestimmt die Fläche ohne Prüfung der Taste. Wechselt sie, folgen roter Rahmen und Vertrag; neben den Flächen und auf einer gesperrten Eistafel ist das Feld leer. Bei beiden Eistafeln ist zusätzlich das Zuschauerfeld gerahmt, auch bei Sperre (Video 6:19–6:39) | 0x2B372–0x2B3FD, 0x2B40A, 0x2B470, 0x2B633, 0x2B665 |
 | Klick | Umrandung weiß, dann vom letzten Partner (9, Sender 4) abwärts der erste Angebotssatz mit Betrag ≠ 0, ohne Angebot Partner 0; der erste Durchlauf zeigt ihn sofort und ohne Rollen, auch auf belegter Fläche (Video 6:40 CCH, 6:44 JWE ohne Angebot, 6:48 4 SAT) | 0x2B6F7–0x2B734, 0x2B92E–0x2B995, 0x2BE0A–0x2BE95 |
-| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
+| Klick bei abgelaufenem Vertrag mit Option | Verhandlung statt Angebot, danach wieder Zeigen; kam der Klick aus den Angeboten, folgen die Angebote. Die Umrandung ist bei Frage und Absage schon weiß und bleibt es, bis die Fläche wechselt. Ebenso bleibt der alte Vertrag im Feld stehen; Logo auf der Fläche und Summen folgen gleich nach Meldung oder Antwort (0x2B905, 0x2B91F) | 0x2B719–0x2B734, 0x2B75F–0x2B92B, 0x2B353–0x2B35F, 0x2B40A |
 | In den Angeboten | Blättern ohne Umlauf; Klick auf die gewählte Fläche ändert nichts, auf eine andere beginnt dort neu | 0x2BE10–0x2BE3C, 0x2BA53–0x2BA5C |
 | „Annehmen“ | Bleibt eine Bande frei, weiter wie nach einem Klick, sonst zurück zum Zeigen | 0x2BCF6–0x2BD1A |
 | Rechte Taste | aus den Angeboten zurück zum Zeigen, erst dort aus dem Bildschirm | 0x2C002–0x2C01E |
@@ -551,16 +551,36 @@ Schatten). Umgesetzt in `UI/Screens/Manager/AdvertisingScreen.cs` (`PanelTexts`,
 `[ABWEICHUNG]` Klick aus den Angeboten auf eine gesperrte Eistafel: Das Original hält sie fest (0x2B359 setzt `[0x5A16]` in jedem
 Durchlauf auf 1, die rechte Taste wirkt nicht), bis die Maus eine andere Fläche berührt; das Remake kehrt zum Zeigen zurück.
 
+**Reihenfolge der Banden** (0x2BAD4–0x2BC91, `Sponsoring.SortBoards`, Tests `BandenReihenfolgeTests`): „Annehmen“ kopiert das Angebot je Bande in
+das erste freie oder kündbare Feld ab Feld 0 und sortiert danach alle sieben Felder aufsteigend nach Betrag; freie Felder (Betrag 0) stehen
+links. Verfahren: Feld i gegen jedes j > i, Tausch des ganzen 10-Byte-Satzes nur bei Betrag i > Betrag j (32 Bit mit Vorzeichen), Durchgänge
+bis keiner mehr tauscht. Bei gleichem Betrag bleibt die Folge deshalb nicht immer erhalten (900, 900, 500 → 500, 900, 900 mit vertauschten
+Verträgen); Felder eines Vertrags können dann auch getrennt liegen. Nachgerechnet mit den Bytes von em.exe im 16-Bit-Emulator (400 Zufallsfälle
+gleich) und bestätigt durch FILE76: Der erste Vertrag (Nummer 1, 34.468) steht auf Feld 6, der zweite (2 × 30.129) auf 4 und 5.
+Sortiert wird nur hier: nicht bei Trikot, Fernsehen und Eis (0x2BACB), nicht bei Ablauf (0x3EFBC) oder Verlängerung (0x2B825–0x2B8F2).
+Die Feldnummer lesen sonst nur Zeichnen (0x2A6D7), Lampe 4 (0x42BE9), Einnahmen (0x3E70C) und „Kündbar“ (0x2713F), jeweils über alle Felder
+und ohne Rücksicht auf die Reihenfolge; Werbebewertung (0x3F833) und Halle lesen die Verträge nicht.
+
+**Angebotsreihe der Eistafeln** (`SponsorRules.OfferRow`, Tests `EistafelAngebotTests`): Beide Tafeln zeigen und nehmen die Angebote der Reihe 3
+(0x2B3FD und 0x2BA49 setzen `[bp−0x2F]` = 2, 0x2B711 addiert 1). Leser der Tabelle DGROUP `0xC313` sind nur 0x2B96A (Suche des letzten Angebots) und
+0x2BE6F (Anzeige, „Annehmen“, Löschen 0x2BCC4), Schreiber der Wurf 0x3FB47, dazu Sichern und Laden (0x5C2B0, 0x5CCA1). Der Wurf füllt fünf
+Reihen zu zehn Plätzen, auch die Reihe 4 mit eigenen Zügen und demselben Faktor 15; gelesen wird sie nie. Zugfolge und Spielstand behalten
+sie deshalb, für den Spieler gibt es nur eine Reihe: Ein auf einer Tafel angenommenes Angebot fehlt danach auch auf der anderen. Ob das im
+Original Absicht war (die Reihe 4 spricht dagegen), ist offen; Geld aus dem Nichts, Datenverlust oder Absturz folgen daraus nicht.
+
 **Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
   Solche Verträge zeigen im Vertragsfeld „Kündbar.“ (x 275, 0x2AC84), zählen als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD,
-  `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
+  `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). Lampe 4 im Hauptmenü zählt sie als belegt,
+  sie prüft nur den Betrag (0x42BFF–0x42C07). „Ja“ in der Verhandlung löscht mit der Option auch „Kündbar“ (0x2B88C). `[ABWEICHUNG]` Das
+  Original übernimmt Bit 0x80 dabei in die Restlaufzeit (0x2B825: 140 statt 12 Monate); das Remake verlängert nur um die Option. `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
   Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
   Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
-- Trefferflächen: Banden 0x24 < x < 0x11A, 0x1C < y < 0x36, also fünf Zeilen über dem gezeichneten Feld (0x2B372–0x2B387);
-  das Remake nimmt das gezeichnete Feld.
+- Trefferflächen: Banden wie im Original (0x24 < x < 0x11A, 0x1C < y < 0x36, 0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
+  über und zwei Spalten links vom gezeichneten Feld. Offen: Trikot und Fernseher teilen sich im Original 3 < x < 0x50 ab y > 0x55
+  lückenlos, Grenze bei y 0xA1 (0x2B39C–0x2B3C1); das Remake nimmt die gezeichneten Felder (eine bis drei Zeilen und Spalten Unterschied).
 - Summenzeilen (0x2AE8A) und Knöpfe „Info“/„Annehmen“ (0x120:0x75) nicht nachgemessen.
 
 **Pixelvergleich** (normierte Kreuzkorrelation der Graustufen, Remake weichgezeichnet gegen Videobild; vorher Base
