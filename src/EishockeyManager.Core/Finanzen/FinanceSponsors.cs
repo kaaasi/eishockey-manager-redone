@@ -3,8 +3,8 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Werbeflächen im Bildschirm Werbung (kb\151). [ORIGINAL] Das Original führt elf Flächen je Manager (Verträge DGROUP
 /// 0xC15B + 0x6E · Manager, 10 Byte je Fläche): 0–6 Banden, 7 Trikot, 8 Fernsehen, 9 und 10 die beiden Tafeln auf
-/// dem Eis; Angebote je Art k (0xC313 + 0x1F4 · Manager + 0x64 · k): 0 Bande, 1 Trikot, 2 Fernsehen, 3 Eis (beide Tafeln);
-/// Art 4 wird gewürfelt, aber nie gelesen (<see cref="SponsorRules.OfferRow"/>).
+/// dem Eis; Angebote je Art k (0xC313 + 0x1F4 · Manager + 0x64 · k): 0 Bande, 1 Trikot, 2 Fernsehen, 3 und 4 Eis
+/// (Lesen der Art 4: <see cref="Sponsoring.OfferFrom"/>).
 /// </summary>
 public enum AdSlotKind
 {
@@ -155,10 +155,7 @@ public sealed partial class Sponsoring
     [field: StateName(nameof(Contracts))]
     internal List<SponsorContract> WritableContracts { get; } = [];
 
-    /// <summary>
-    /// Angebote je Art der Werbefläche, Schlüssel = Partnerindex. Welche Reihe eine Fläche liest, sagt <see cref="SponsorRules.OfferRow"/>;
-    /// die Reihe <see cref="AdSlotKind.Eisflaeche2"/> gehört nur zum Wurf und zum Spielstand des Originals.
-    /// </summary>
+    /// <summary>Angebote je Art der Werbefläche, Schlüssel = Partnerindex.</summary>
     internal Dictionary<AdSlotKind, Dictionary<int, SponsorOffer>> Offers { get; } = [];
 
     /// <summary>[ORIGINAL] 0x3E657: Summe +0 aller elf Felder (Datei 0x3E70C–0x3E734), bei Banden also Betrag je Feld (F06/A888).</summary>
@@ -172,9 +169,13 @@ public sealed partial class Sponsoring
     /// <summary>Fläche ohne Vertrag oder mit „kündbarem“ Vertrag ([ORIGINAL] 0x2BAF3/0x2BECD, <see cref="SponsorContract.Cancellable"/>).</summary>
     public bool IsFree(AdSlot slot) => ContractAt(slot) is not { Cancellable: false };
 
-    /// <summary>Angebot eines Partners für eine Fläche dieser Art, bei beiden Eistafeln dasselbe (<see cref="SponsorRules.OfferRow"/>).</summary>
+    /// <summary>
+    /// Angebot eines Partners für eine Fläche dieser Art. [ABWEICHUNG] Die zweite Eistafel liest ihre eigene Reihe 4. Der Werbebildschirm des Originals
+    /// setzt für beide Eistafeln [bp−0x2F] = 2 (Datei 0x2B3FD, 0x2BA49) und liest für beide die Reihe 3 (0x2B711, 0x2B96A, 0x2BE6F); die Reihe 4
+    /// füllt der Wurf 0x3FB47 mit eigenen Zügen, gelesen wird sie dort nie – ein Fehler des Originals.
+    /// </summary>
     public SponsorOffer? OfferFrom(AdSlotKind kind, int sponsor) =>
-        Offers.TryGetValue(SponsorRules.OfferRow(kind), out var byKind) && byKind.TryGetValue(sponsor, out var offer) ? offer : null;
+        Offers.TryGetValue(kind, out var byKind) && byKind.TryGetValue(sponsor, out var offer) ? offer : null;
 
     public IEnumerable<int> FreeBoards() =>
         Enumerable.Range(0, BoardCount).Where(b => IsFree(new AdSlot(AdSlotKind.Bande, b)));
@@ -231,13 +232,6 @@ public static class SponsorRules
     /// </summary>
     internal static readonly AdSlotKind[] OriginalKindOrder =
         [AdSlotKind.Bande, AdSlotKind.Trikot, AdSlotKind.Fernsehen, AdSlotKind.Eisflaeche, AdSlotKind.Eisflaeche2];
-
-    /// <summary>
-    /// Angebotsreihe, die eine Fläche zeigt und annimmt. [ORIGINAL] Der Werbebildschirm setzt für beide Eistafeln [bp−0x2F] = 2 (Datei 0x2B3FD,
-    /// 0x2BA49) und liest die Reihe [bp−0x2F] + 1 = 3 (0x2B711, dann 0x2B94A–0x2B972 und 0x2BE4D–0x2BE73). Andere Leser der Tabelle DGROUP 0xC313
-    /// gibt es außer Sichern und Laden nicht; die Reihe 4 füllt nur der Wurf 0x3FB47 (Datei 0x3FDCF–0x3FDD5).
-    /// </summary>
-    internal static AdSlotKind OfferRow(AdSlotKind kind) => kind == AdSlotKind.Eisflaeche2 ? AdSlotKind.Eisflaeche : kind;
 
     /// <summary>Partnerversatz im Betrag: Art 2 (Fernsehen) zählt den Partner um 3 höher (0x3FC81).</summary>
     public static int PartnerOffset(AdSlotKind kind) => kind == AdSlotKind.Fernsehen ? 3 : 0;
@@ -466,7 +460,7 @@ public sealed partial class FinanceModule
         sponsoring.WritableContracts.Add(contract);
         if (slot.Kind == AdSlotKind.Bande)
             sponsoring.SortBoards();
-        sponsoring.RetireOffer(sponsoring.Offers[SponsorRules.OfferRow(slot.Kind)], sponsor); // [ORIGINAL] Annahme leert nur den Betrag (Datei 0x2BCC4)
+        sponsoring.RetireOffer(sponsoring.Offers[slot.Kind], sponsor); // [ORIGINAL] Annahme leert nur den Betrag (Datei 0x2BCC4)
         return contract;
     }
 
