@@ -107,4 +107,95 @@ public class TaktikImSpielNationalUndVereinTests
         Assert.Equal(0, club.Lineup.Count);
         Assert.Equal(formation, LineupSlot.All.Select(s => coach.Formation[s]));
     }
+
+    /// <summary>Verschiedene Blöcke je Zug: Manager 0–2 → 1, 2, 3, Bundestrainer (Zug 5) → 0.</summary>
+    private static void SetBlocks(GameState game)
+    {
+        for (var turn = 0; turn < 3; turn++)
+            game.Squads.SetTacticsBlockOfTurn(turn, turn + 1);
+        game.Squads.SetTacticsBlockOfTurn(GameState.NationalCoachTurn, 0);
+    }
+
+    private static int[] Blocks(GameState game) => [.. new[] { 0, 1, 2, GameState.NationalCoachTurn }.Select(game.Squads.TacticsBlockOfTurn)];
+
+    private static void ClickTab(ScreenDriver d, int block) =>
+        d.Click(TacticsScreen.BlockTab(block).X + 4, TacticsScreen.BlockTab(block).Y + 4);
+
+    /// <summary>[ORIGINAL] Datei 0x4832A/0x48570: Jeder Zug liest und schreibt seinen eigenen Block, im Spiel (Verein, Nationalteam) wie im Menü.</summary>
+    [GameDataTheory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Block_JeZug(bool national, bool inMatch)
+    {
+        for (var turn = 0; turn < 3; turn++)
+        {
+            var (d, game, _) = ThreeManagers();
+            SetBlocks(game);
+            game.CurrentManager = turn;
+            var back = d.Host.Current!;
+            var mode = InterventionMode.Tactics;
+            var screen = (national, inMatch) switch
+            {
+                (true, true) => LiveIntervention.OpenNational(d.Host, back, mode),
+                (true, false) => TacticsScreen.ForNational(d.Host, back, () => back),
+                (false, true) => LiveIntervention.Open(d.Host, back, mode),
+                _ => new TacticsScreen(d.Host, back),
+            };
+            d.Host.Show(screen);
+            d.Frame();
+            var tactics = Assert.IsType<TacticsScreen>(screen);
+            var expected = Blocks(game);
+            var slot = national ? 3 : turn;
+            Assert.Equal(expected[slot], tactics.Block);
+
+            var chosen = (expected[slot] + 2) % 4;
+            ClickTab(d, chosen);
+            Assert.Equal(chosen, tactics.Block);
+            expected[slot] = chosen;
+            Assert.Equal(expected, Blocks(d.Game));
+        }
+    }
+
+    /// <summary>
+    /// Ganzer Weg im Live-Spiel: Der Eingriff gehört dem Manager des angeklickten Vereins, auch wenn ein anderer am Zug ist (Datei 0x5434C). Die
+    /// Wahl bleibt nach dem Spiel im Taktikbildschirm dieses Managers stehen.
+    /// </summary>
+    [GameDataFact]
+    public void Verein_LiveSpiel_BlockDesManagersDesAngeklicktenVereins()
+    {
+        var (d, game, _) = ThreeManagers();
+        SetBlocks(game);
+        for (var i = 0; d.Host.Current is not LiveMatchScreen; i++)
+        {
+            Assert.True(i < 5000, "kein Live-Spiel");
+            if (d.Host.Current is MainMenuScreen)
+                d.NextDay();
+            else
+                d.Frame();
+        }
+        d.Frames(300);
+        var live = Assert.IsType<LiveMatchScreen>(d.Host.Current);
+        var match = live.Session.Shown[0];
+        var side = match.HomeTeam!.Managed ? 0 : 1;
+        var clicked = side == 0 ? match.Home : match.Away;
+        var manager = game.Managers.ToList().FindIndex(m => m.ClubIndex == clicked.Index);
+        game.CurrentManager = (manager + 1) % 3;
+
+        d.RightClick(LiveMatchScreen.CrestX(side) + 10, 20);
+        var tactics = Assert.IsType<TacticsScreen>(LiveIntervention.Current(d.Host));
+        Assert.Equal(manager, game.CurrentManager);
+        Assert.Equal(manager + 1, tactics.Block);
+        ClickTab(d, 0);
+        d.RightClick(5, 5);
+
+        Assert.Same(live, d.Host.Current);
+        Assert.Equal((manager + 1) % 3, game.CurrentManager);
+        var expected = new[] { 1, 2, 3, 0 };
+        expected[manager] = 0;
+        Assert.Equal(expected, Blocks(game));
+        game.CurrentManager = manager;
+        Assert.Equal(0, new TacticsScreen(d.Host, live).Block);
+    }
 }

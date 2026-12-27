@@ -81,20 +81,23 @@ public sealed class TacticsScreen : RollingScreen
     public TacticsScreen(ScreenHost host, Screen back) : base(host)
     {
         _back = back;
-        _block = Math.Clamp(host.View.GameOrNull?.TacticsBlock(false) ?? 0, 0, Tactics.Blocks - 1); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x4832A)
+        _block = BlockOfTurn(host, national: false);
     }
 
     /// <summary>Taktik des eigenen Vereins mit eigenem Weg zur Aufstellung (<see cref="InMatch"/>).</summary>
     public TacticsScreen(ScreenHost host, Screen back, Func<Screen> lineup)
-        : this(host, back)
-    {
-        _lineup = lineup;
-        _block = Math.Clamp(host.View.GameOrNull?.TacticsBlock(true) ?? 0, 0, Tactics.Blocks - 1);
-    }
+        : this(host, back) => _lineup = lineup;
 
     /// <summary>Taktik des Bundestrainers mit eigenem Weg zur Aufstellung; nur mit ernanntem Bundestrainer.</summary>
     public static TacticsScreen ForNational(ScreenHost host, Screen back, Func<Screen> lineup, bool inMatch = false) =>
-        new(host, back, lineup) { _national = true, InMatch = inMatch };
+        new(host, back, lineup) { _national = true, _block = BlockOfTurn(host, national: true), InMatch = inMatch };
+
+    /// <summary>
+    /// Block beim Öffnen. [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x4832A), auch im Spiel: Zug ist dort der Manager des angeklickten Vereins
+    /// bzw. 5 (Datei 0x5434C).
+    /// </summary>
+    private static int BlockOfTurn(ScreenHost host, bool national) =>
+        Math.Clamp(host.View.GameOrNull?.TacticsBlock(national) ?? 0, 0, Tactics.Blocks - 1);
 
     /// <summary>
     /// Einstellung „automatisch aufstellen“ des gezeigten Teams (Knopf oben links, „AUTOM.“/„MANUELL“). [ORIGINAL] A673/A681/A492:
@@ -176,7 +179,7 @@ public sealed class TacticsScreen : RollingScreen
             {
                 _block = b;
                 if (actions.HasGame)
-                    actions.Squads.SetTacticsBlock(national: _lineup is not null, b); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
+                    actions.Squads.SetTacticsBlock(_national, b); // [ORIGINAL] DGROUP 0xCAE3 + Zug (Datei 0x48570)
             }
 
         var before = ModeValues(actions.View.Game);
