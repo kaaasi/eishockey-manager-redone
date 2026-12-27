@@ -100,20 +100,21 @@ public sealed class TacticsScreen : RollingScreen
     /// Einstellung „automatisch aufstellen“ des gezeigten Teams (Knopf oben links, „AUTOM.“/„MANUELL“). [ORIGINAL] A673/A681/A492:
     /// Knopf 0 des Taktikbildschirms zeigt und schaltet DGROUP 0x375 + 2 · Manager (Datei 0x47CA0–0x47CE5, Lage 71 | 42); wurde sie
     /// im Bildschirm eingeschaltet, folgt beim Verlassen die Neuaufstellung (Datei 0x48E62 Schritt 5). Im Spiel ist der Knopf nicht
-    /// anklickbar (Datei 0x486F1). [APPROX] Im Spiel
-    /// gilt auch beim Nationalteam die des eigenen Vereins; das Original rechnet dort mit Manager 5 (Datei 0x5434C), also mit 0x37F.
+    /// anklickbar (Datei 0x486F1).
+    /// [ORIGINAL] Beim Nationalteam rechnet auch der Eingriff im Spiel mit Manager 5 (Datei 0x5434C), also mit 0x37F. Vor den Spielen hat der
+    /// Tageslauf das Byte nach 0x380 gesichert und auf 0 gesetzt (Datei 0x54FCE–0x54FE8, WM-Schleife 0x555BF–0x555C5), und im Spiel schreibt
+    /// niemand eine 1: Es steht immer „MANUELL“ da. [APPROX] Beim Verein zeigt das Remake im Spiel die Einstellung des Managers, weil es sie vor
+    /// den Spielen nicht abschaltet; im Original ist auch 0x375 + 2 · Manager dann 0.
     /// </summary>
     private bool AutoSetting(GameState game) =>
-        NationalAuto ? game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
-
-    private bool NationalAuto => _national && !InMatch;
+        _national ? !InMatch && game.National.NationalCoach!.AutoLineupEnabled : OwnClub(game).AutoLineupEnabled;
 
     private static Club OwnClub(GameState game) => game.Clubs[game.ActiveManager.ClubIndex];
 
     private void SetAutoSetting(GameActions actions, bool on)
     {
         _autoAtOpen ??= AutoSetting(actions.View.Game);
-        if (NationalAuto)
+        if (_national)
             actions.National.SetAutoLineup(on);
         else
             actions.Squads.SetAutoLineup(on);
@@ -124,17 +125,16 @@ public sealed class TacticsScreen : RollingScreen
     /// 0x3D · Team, Datei 0x47FDA–0x47FFD, 0x4902B–0x4903E; Aufruf Datei 0x48E19), ohne Bedingung, auch ohne Änderung (A553): Verein
     /// <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>. [APPROX] Im Spiel (Aufruf
     /// über 0x48E28 aus 0x5434C) schreibt das Original denselben Satz; das Remake führt Einsatz und Angriff dort in
-    /// <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893). Danach folgt bei eingeschalteter Einstellung die Neuaufstellung
-    /// (Datei 0x49042–0x49071, Aufruf 0x426BC; A960), dann <paramref name="show"/>.
+    /// <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893). Danach folgt bei hier eingeschalteter Einstellung die Neuaufstellung
+    /// (Datei 0x49042–0x49071, Aufruf 0x426BC; A960), dann <paramref name="show"/>. [ORIGINAL] Im Spiel stellt das Verlassen niemanden neu auf:
+    /// 0x426BC folgt nur, wenn die Einstellung beim Öffnen aus und beim Verlassen an ist (Datei 0x4905C–0x4906F), und der Knopf ist gesperrt.
     /// </summary>
     private void Close(GameActions actions, Func<Screen?> show)
     {
         // Verlassen und Neuaufstellung als eine Aktion (alles oder nichts).
-        if (actions.HasGame)
+        if (actions.HasGame && !InMatch)
         {
-            if (InMatch)
-                actions.Squads.LeaveTacticsInMatch(_autoAtOpen);
-            else if (_national)
+            if (_national)
                 actions.National.LeaveTactics(_autoAtOpen);
             else
                 actions.Squads.LeaveTactics(_autoAtOpen);

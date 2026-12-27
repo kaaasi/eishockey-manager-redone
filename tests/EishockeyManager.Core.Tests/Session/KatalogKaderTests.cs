@@ -105,13 +105,6 @@ public sealed class KatalogKaderTests
         SameAsKernel(TacticsOpen, game => game.Squads.OnTacticsLeft(OwnClub(game)), actions => actions.Squads.LeaveTactics(null));
     }
 
-    [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.LeaveTacticsInMatch))]
-    public void LeaveTacticsInMatch()
-    {
-        SameAsKernel(TacticsOpen, game => OwnClub(game).CloseTactics(false), actions => actions.Squads.LeaveTacticsInMatch(false));
-        SameAsKernel(TacticsOpen, _ => { }, actions => actions.Squads.LeaveTacticsInMatch(null), changes: false);
-    }
-
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SetTacticsBlock))]
     public void SetTacticsBlock()
     {
