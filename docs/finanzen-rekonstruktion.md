@@ -572,7 +572,8 @@ Original Absicht war (die Reihe 4 spricht dagegen), ist offen; Geld aus dem Nich
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
   Solche Verträge zeigen im Vertragsfeld „Kündbar.“ (x 275, 0x2AC84), zählen als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD,
-  `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
+  `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). Lampe 4 im Hauptmenü zählt sie als belegt,
+  sie prüft nur den Betrag (0x42BFF–0x42C07). `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
 - **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
   Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
   Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
