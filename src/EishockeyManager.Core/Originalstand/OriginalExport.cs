@@ -366,15 +366,10 @@ public sealed partial class GameState
                     units[28 * m + day * TrainingPlan.UnitsPerDay + unit] = (byte)manager.Training[day, unit];
             if (m == 0)
                 OriginalExport.Write32(w.Block("02BC"), 0, manager.Training.PriceIndex);
-            if (National.WorldOnly)
-                w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = 1; // [APPROX] FILE11, FILE18–FILE21: 1
-            else
-            {
-                var club = Clubs[manager.ClubIndex];
-                SquadModule.WriteTacticValues(w, club.Tactics, m);
-                // [ORIGINAL] 0x375 + 2 · m aktuell, 0x376 + 2 · m gesichert (gleich außerhalb der Spiele des Tages).
-                w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = (byte)(manager.AutoLineupEnabled ? 1 : 0); // A936
-            }
+            if (!National.WorldOnly)
+                SquadModule.WriteTacticValues(w, Clubs[manager.ClubIndex].Tactics, m);
+            // [ORIGINAL] 0x375 + 2 · m aktuell, 0x376 + 2 · m gesichert (gleich außerhalb der Spiele des Tages).
+            w.Block("0375")[2 * m] = w.Block("0375")[2 * m + 1] = (byte)(manager.AutoLineupEnabled ? 1 : 0); // A936
         }
         // [ORIGINAL] A614: nächste Vertragsnummer der Banden DGROUP 0x17C (Spielstart 1, FILE76 nach zwei Bandenverträgen 3).
         w.Block("017C")[0] = OriginalExport.Byte(contractNumber);

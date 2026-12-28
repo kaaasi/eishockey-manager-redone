@@ -22,7 +22,9 @@ public sealed partial class GameState
             Finances.ApplyHoldings(save, m);
             Finances.ApplySponsoring(save, m);
             Squads.ApplyTraining(save, m);
-            if (!National.WorldOnly)
+            if (National.WorldOnly)
+                Squads.ApplyAutoLineupSetting(save, Clubs[manager.ClubIndex], m);
+            else
                 Squads.ApplyTactics(save, Clubs[manager.ClubIndex], m);
             StatisticsModule.ApplyPowerPlayCounts(manager, record);
             Finances.ApplyTalentSearch(manager, record);
