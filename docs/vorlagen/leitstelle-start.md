@@ -36,13 +36,24 @@
      Nachtrag beide gegenlesen.
    - **Umbauten ohne Verhaltensänderung:** der automatische Nachweis (Verlauf, Bildschirmfotos, Rundreise) steht vor dem Umbau.
    - **DOSBox:** je lokaler Session alle Tage des Verlaufs mitschneiden, nicht nur die gerade gefragten.
+
+   Lehren Runde 34 (Nutzer 28.12.2026):
+   - **Funde bündeln:** Meldet eine Spur weitere Unterschiede zum Original, werden sie Issues und dem Nutzer gesammelt vorgelegt (mit
+     dem Rundenplan oder einmal je Runde), nicht nach jeder Spur. Sofort behoben werden nur P0/P1, laufende Spuren nehmen nichts
+     Zusätzliches auf. Der Nutzer kann im Einzelfall anders entscheiden. (Runde 34: sechs Nachträge nacheinander.)
+   - **Bereich ganz prüfen:** Betrifft ein Fund einen Bildschirm oder eine Regelgruppe, plant die Leitstelle zuerst eine
+     Vergleichsspur (`spur-start.md` Schritt 5) über den ganzen Bereich (Anzeige, Klicks, Regeln, Spielstand). Nach deren Review entscheidet
+     der Nutzer einmal über die Liste, erst danach kommt die Umsetzungsspur. (Runde 34: Bandenwerbung in vier Spuren, eine Änderung wieder zurückgenommen.)
 6. **Immer zum Schluss:** Übergabekommentar nach `docs/handoffs/VORLAGE.md` in jedem PR, an dem die Sitzung gearbeitet hat
    (Integration, Plan); ohne PR als `docs/handoffs/<datum>-<thema>.md` auf eigenem Branch.
 7. **Geplante Läufe** (Spuren, Fortsetzungen, Fixläufe, Reviews): Zugriff, Modell, `spur-wartet`, Draft-Status nach `anhang.md` F.
    Läufe legen selbst keine Aufgaben an (R15-E4); Fortsetzungen und Nachprüfungen legt die Leitstelle aus dem Übergabekommentar an.
 8. Antwort an den Nutzer **knapp** (`AGENTS.md` §7): Ergebnis, Entscheidungsbedarf, nächster Schritt, Kurzaufrufe.
    **Entscheidungen (Nutzer 22.12.2026):** erst belegen, dann einmal fragen; hängt die Antwort von einem fehlenden Beleg ab, zuerst
-   den Beleg beschaffen (dafür ist keine Frage nötig). Mehrere Fragen bündeln, solange keine Spur darauf wartet. Fehler des Originals:
+   den Beleg beschaffen (dafür ist keine Frage nötig). Mehrere Fragen bündeln, solange keine Spur darauf wartet. **Form (Nutzer
+   28.12.2026):** einfache Sprache ohne Adressen und Kürzel, je Frage das Problem, die Möglichkeiten mit Vor- und Nachteil und eine
+   Empfehlung, als Auswahl zum Antippen (`AskUserQuestion`; fehlt es, als kurze Liste). Führt die Antwort zu einer Spur, ist das Go samt
+   Modell, Review und Fixläufen eine der Antworten. Fehler des Originals:
    `AGENTS.md` 2.9; Zweifelsfälle nicht selbst auslegen. Am Rundenende die behobenen Fehler des Originals auflisten (Archiv, Antwort),
    ebenso jede nur teilweise erreichte Abnahme – diese schon melden, sobald sie feststeht.
 9. **Sitzung je Runde (Nutzer 10.11.2026):** höchstens eine Runde je Sitzung; die nächste beginnt in einem neuen Chat mit dem

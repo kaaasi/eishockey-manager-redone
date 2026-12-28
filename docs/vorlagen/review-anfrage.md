@@ -15,6 +15,16 @@
 **Geplanter Lauf:** zusätzlich „Unbeaufsichtigt, keine Rückfragen.“ und – wenn Originaldaten, Spielstände oder Bilder nötig
 sind – der Zugriffsabsatz aus `spur-start.md` (Kurzaufruf „Geplanter Lauf“). **Nachprüfung:** zusätzlich „Nachprüfung des
 Reviews `<datei>`, bisher geprüfter Head `<sha>`, nur Delta `<alt>..<neu>` und die genannten Befunde.“, Ablage `…-nachpruefung.md`.
+**Vorab angelegt** (`docs/prozess/anhang.md` F „Abwesenheit vorbereiten“): statt der Zeile „PR … Ablage“:
+
+> Vorbedingung: Der PR von Branch `paket/<spur>` ist offen, kein Draft, trägt `spur-wartet`, und die letzte Übergabe meldet „fertig“ mit
+> Base- und Head-SHA. Sonst alle 10 Minuten erneut prüfen, höchstens `<6–8>` Stunden, danach ohne Review enden; meldet sie eine offene
+> Fortsetzung, weiter warten, bei einer Blockade enden. Zu Beginn `spur-wartet` entfernen. Base und Head aus der Übergabe; der Head muss
+> gleich dem Head des PR sein. Ablage: `docs/reviews/<JJJJ-MM-TT>-<spur>.md`.
+
+Nachprüfung vorab: dieselbe Vorbedingung, aber die letzte Übergabe stammt vom Fixlauf und der PR trägt nicht `leitstelle-delta`; sofort
+enden, wenn er gemergt ist, `leitstelle-delta` trägt oder das Erstreview „Ja“ ohne P0/P1 sagt. Bisher geprüfter Head aus dem Erstreview.
+
 **Gesamtreview am Rundenende** und **Aufrufe für ChatGPT/Codex:** `docs/prozess/anhang.md` C und D.
 
 ## Ablauf für den Reviewer

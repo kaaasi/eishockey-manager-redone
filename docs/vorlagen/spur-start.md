@@ -51,6 +51,10 @@ Befunde, Soll-Modell nach „Modellwahl“) – ebenso, wenn der Lauf eine neue 
 sonst – nur P2/P3 oder ohne Befund – Label `leitstelle-delta`. Mit dem Push des neuen
 Heads `review-nein` entfernen. Widerspricht der Lauf einem Befund mit eigenem Beleg: `beleg-strittig`, beide Belege in der
 Übergabe, für diesen Punkt keine Nachprüfung.
+**Vorab angelegt** (`docs/prozess/anhang.md` F): Auftrag „alle Befunde aus `docs/reviews/<datum>-<spur>.md` (Branch `review/<spur>` oder
+`main`) zum PR von Branch `paket/<spur>`; geprüfter Head aus der Review-Datei“. Vorbedingung: Der PR ist offen und trägt `review-ja` oder
+`review-nein`, sonst alle 10 Minuten erneut prüfen, höchstens `<6–8>` Stunden, danach ohne Änderung enden; ist er gemergt oder nennt das
+Review keine Befunde, sofort enden.
 Base-Wechsel nur per Rebase und `git push --force-with-lease`, kein Merge-Commit; ist Force-Push gesperrt, Label `spur-wartet`
 mit genauer Fehlermeldung (wie „Teile und Fortsetzung“ Schritt 4). Ist `main` seit dem Review neu: rebasen und die Schemanummer
 der eigenen Migration auf die nächste freie Nummer setzen.
@@ -69,6 +73,11 @@ der eigenen Migration auf die nächste freie Nummer setzen.
 5. Vor jedem Push: `git fetch origin && git rebase origin/main`, `tools/pruefen.sh --schnell` (`AGENTS.md` §5).
    Zählbare Abnahmen („jede Aktion …“) mit Test oder Skript belegen, Soll- und Ist-Zahl in den PR; jede Abweichung im Ergebnis ist
    erklärt oder ein Issue. Fehler des Originals: `AGENTS.md` 2.9.
+   **Weitere Unterschiede zum Original** außerhalb des Auftrags nur in der Übergabe melden, nicht beheben. **Unzuverlässige Tests**
+   (fallen aus, laufen beim Wiederholen durch) mit Test, Meldung und Häufigkeit in die Übergabe.
+   **Vergleichsspur** (Plan: „Bereich ganz prüfen“): den ganzen Bereich mit em.exe vergleichen, Liste der Unterschiede mit Fundstelle als
+   Doku in den PR, kein Code; Ende wie eine fertige Spur (Übergabe „fertig“, `spur-wartet`). Umgesetzt wird erst in einer eigenen Spur
+   nach der Entscheidung des Nutzers.
 6. Fertig: Beschreibung nach `.github/pull_request_template.md`, Draft aufheben, Status im eigenen Abschnitt von
    `docs/arbeitspakete.md`. Mehrere kleine PRs sind besser als ein großer.
 7. **Immer zum Schluss** (fertig wie unterbrochen): Übergabekommentar nach `docs/handoffs/VORLAGE.md` (`Bearbeiter: frei`).
