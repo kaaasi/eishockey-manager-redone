@@ -20,7 +20,7 @@ Entscheidungsvorlage R35-E1 der Spur `p5-konzept-2` (Runde 35, nur Doku). Stand 
 Quelle ist der Quelltext mit Semantikmodell (Programm M). Ein Typ hängt von einem anderen ab, wenn er ihn nennt, ein Mitglied benutzt oder ein
 Ausdruck diesen Typ hat; genau das verlangt auch ein Projektverweis. Verschachtelte Typen zählen zum äußeren, Verweise in Kommentaren nicht. Die
 Tabelle zählt jede Benutzung eines Mitglieds, auch Konstanten und berechnete Eigenschaften. `ModulzugriffeTests` zählt enger (Aufrufe und
-Zustandsfelder im IL) und kommt deshalb auf 5.743 statt 8.259 Stellen.
+Zustandsfelder im IL) und kommt deshalb auf 5.748 statt 8.259 Stellen.
 
 ### 1.2 Benutzte Mitglieder je Modulpaar (M; Zeile benutzt Spalte)
 | von \ nach | Abl | Sai | Spi | Kad | Tra | Fin | Wet | Nat | Sta | Ori | Sps | Zuf |
@@ -139,4 +139,15 @@ Zahlen und Dateilisten vorher neu messen, weil Welle 1 bis 3 den Kern ändern.
 
 P und N sind unabhängig wählbar. Werden beide gewählt, zuerst P, dann N; diese Verbindung ist nicht erprobt.
 
-**Frage an den Nutzer (R35-E1):** Projekte P-A bis P-E (Empfehlung P-B) und Namensräume N-A bis N-E (Empfehlung N-A)?
+**Entscheidung Nutzer (28.12.2026, R35-E1): P-C und N-A.**
+
+**Zusatz zu P-C** (aus dem Erstreview `docs/reviews/2026-12-28-p5-konzept-2.md`, dort Belege und Zahlen):
+- **Hilfsklassen:** `IlFlow.cs`, `StateWrites.cs` und `ModuleAccesses.cs` (samt Symboldatei) kennen nur eine Assembly und gehören zu den zu ändernden Dateien. Die Liste der
+  Assemblies steht an einer Stelle, alle Prüfungen benutzen sie. `ModuleAccesses` legt Stellen nach Modul **und** Token ab. `AllowedWrites` bleibt unverändert.
+- **Gegenproben:** je Zeile der Verstoßtabelle (P5K2-01) in „Grundlagen“ und, wo möglich, in „Sitzung“: heute rot, nach dem Umzug weiter rot.
+- **Modulordner:** Beide Projekte behalten die Modulordner des Kerns (`Basics/Finanzen/…`, `Session/Kader/…`); eine Datei liegt in genau einem Modul, `ModulordnerTests` prüft
+  alle drei Projekte. Die Obergrenzen in `ModulzugriffeTests` bleiben unverändert, Soll = Ist in allen zwölf Zeilen.
+- **`SaveGame` zuerst:** Die Liste der Assemblies kommt schon in Teil 1 hinein, für `IsStateAssembly` und `PolymorphicTypes` aus derselben Quelle; so ist jeder Commit lauffähig.
+- **Abnahme:** Zustandstypen je Projekt Soll = Ist (vor Welle 1: 45 Grundlagen, 37 Kern, 0 Sitzung; neu messen).
+- **Weitere Dateien:** `tools/umbau-nachweis/gegenproben.py`, `README.md`, `docs/formate/spielstand.md`. Den `[REMAKE]`-Kommentar der Projektdatei nicht verdoppeln. Auch
+  die Architekturtests und Wächter aus `p5-spieler` und `spielstand-stufen` müssen alle drei Assemblies sehen.
