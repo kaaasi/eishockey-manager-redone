@@ -69,7 +69,9 @@ public sealed partial class FinanceModule
     /// Nachrichten. [ORIGINAL] Satz DGROUP 0xD294 + 0x71 · k (k &lt; 24): +0 Bits 0–2 Manager, Bit 3 = ohne Spieler,
     /// oberes Halbbyte Restlaufzeit, 0 = frei; +1 Sortierschlüssel (Tageszähler, höchstens 255); +2 Poolspieler; ab +3 der Text
     /// (<see cref="OriginalImport.ReadMessage"/>). FILE20: zwei Verletzungsmeldungen an Manager 0, Tageszähler 217 und 221.
-    /// [APPROX] Der Vorrang (oberes Byte des Schlüssels) ist nicht belegt; ohne Datumszeile gilt die laufende Saison. Sätze eines
+    /// Die Satzfolge bleibt: Das Original zeigt die Sätze eines Managers in dieser Folge (0x4B9CD) und ordnet erst vor dem nächsten Menü
+    /// (<see cref="SortMessages"/>); FILE44 und FILE20 aus der WM-Schleife sind nicht nach dem Schlüssel geordnet.
+    /// [APPROX] Ohne Datumszeile gilt die laufende Saison. Sätze eines
     /// Managers, den es nicht gibt, entfallen. Die Nachrichten des Nachspielens entfallen.
     /// </summary>
     internal void ApplyMessages(OriginalSaveGame save, Dictionary<int, Player> pool)
@@ -94,9 +96,7 @@ public sealed partial class FinanceModule
                 DaysLeft = r[0] >> 4,
                 Player = (r[0] & 8) == 0 ? pool.GetValueOrDefault(r[2]) : null,
             };
-            _game.Finance(_game.Managers[m]).WritableInbox.Add(message);
+            _game.Finance(_game.Managers[m]).WritableInbox.Insert(0, message); // Satzfolge bleibt, erster Satz zuletzt
         }
-        foreach (var manager in _game.Managers)
-            FinanceModule.SortInbox(_game.Finance(manager).WritableInbox);
     }
 }

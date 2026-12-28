@@ -171,9 +171,7 @@ public sealed partial class GameState
         var target = FinanceTarget(day);
         while (Finances.FinanceDay < target)
         {
-            Finances.FinanceDay++;
-            var date = SeasonCalendar.LayoutDate(Finances.FinanceDay);
-            Finances.ExpireMessages();
+            var date = SeasonCalendar.LayoutDate(Finances.BeginFinanceDay());
             // Jugendteams (0x39DEC) nicht im Tageswechsel: (A384/A670) – sie laufen nach den Menüs
             // vor den Ligaspielen (Datei 0x55003–0x5502C, YouthAfterMenus in ProcessDayCore).
             // [ORIGINAL] Tagesabschluss 0x3ED01: Zinskonto, Werbeangebote (Monatsletzter, Monatsmitte), am 1.

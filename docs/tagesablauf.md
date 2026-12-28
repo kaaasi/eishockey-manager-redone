@@ -34,6 +34,7 @@ Das Hauptmenü zeigt den Tag **T** des nächsten eigenen Spiels.
 | 5 | Tageswechsel zum nächsten Tag: Finanzen (Tages-, Wochen-, Monatswechsel; Stadionbau am Zähler ≡ 0), Wanderung | `GameState.Integration.cs` → `OnDayOpen(day)` |
 | 6 | **Tagesablauf 0x07169** nur am Takttag (Zähler 0x3B7 ≡ 0/4 mod 7, Mittwoch und Samstag; #678) je Manager: Markt (Verfall, Gebote, Angebote), Verträge, Heilung, **Training**, Tendenz, Aufstellung | `MainPathDailyRun(day)` (`GameState.DailyRun.cs`) |
 | 7 | Tage mit Ereignis: Neuaufstellung je Satz (0x54D9E); Listenwechsel-Wurf bis zum ersten Managerzug (0x54E71), die weiteren beim Weitergeben des Zugs bzw. vor den Spielen (#699) | `MainPathEventDayLineups`, `MainPathListChanges`, `PassTurn` |
+| 8 | Tage mit Menüs: Posteingänge nach dem Tagesschlüssel ordnen (0x4B127, Datei 0x54EA9), unmittelbar vor dem Menü des ersten Managers; WM-Schleife und Sommerpause ordnen nicht | `FinanceModule.SortMessages()` (aus `OnDayOpen`) |
 
 **Sommerpause** (Saisonwechsel, `GameState.RunSummerBreak`; `[ORIGINAL]` Datei 0x564D2–0x56593, #688): nach dem Kaderwechsel je
 Kalendertag vom 1. Mai bis 9. September (Zähler 234–365: Datei 0x26F55 setzt 233, 0x564BC zählt weiter) Stadionbau (Zähler ≡ 0),

@@ -112,7 +112,7 @@ public sealed partial class FinanceModule
             return;
         var k = 0;
         for (var m = 0; m < _game.Managers.Count; m++)
-            foreach (var message in _game.Finance(_game.Managers[m]).Inbox)
+            foreach (var message in _game.Finance(_game.Managers[m]).Inbox.Reverse()) // erster Satz steht zuletzt
             {
                 if (k >= FinanceModule.MessageCapacity || message.Done)
                     continue;

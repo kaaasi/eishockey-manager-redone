@@ -61,8 +61,10 @@ public sealed partial class GameState
             National.OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
         // Play-offs: Runde des Termins anlegen, sobald die vorige entschieden ist – vor dem Halt, an dem die Abfrage „spielt ein
         // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
-        if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && Seasons.ActiveManagers.Any())
+        if (EventsOf(day).HasFlag(DayEvents.Playoffs) && Seasons.ActiveManagers.Any())
             Seasons.Playoffs?.PrepareDate(SeasonModule.PlayoffDateIndex(day));
+        if (HasMainPathMenus(day))
+            Finances.SortMessages(); // Datei 0x54EA9, unmittelbar vor dem Menü von Manager 0
     }
 
     /// <summary>

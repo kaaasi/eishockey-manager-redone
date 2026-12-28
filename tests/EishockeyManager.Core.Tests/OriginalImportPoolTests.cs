@@ -170,13 +170,13 @@ public sealed class OriginalImportPoolTests
 
     /// <summary>
     /// Nachrichten D294 (24 × 0x71): FILE20 zwei Meldungen an Manager 0 mit Datum und Text aus dem Satz (+3, Zeilen mit „^“), Restlaufzeit
-    /// oberes Halbbyte +0 = 3, Tag +1; FILE05 ohne Nachricht (die Meldung aus dem Nachspielen entfällt, Sichtvergleich der Aufnahmen).
+    /// oberes Halbbyte +0 = 3, Tag +1, erster Satz (ABSTREITER, zuerst gezeigt, 0x4B9CD) zuletzt; FILE05 ohne Nachricht (die Meldung aus dem Nachspielen entfällt, Sichtvergleich der Aufnahmen).
     /// </summary>
     [GameDataFact]
     public void Import_MessagesFromOriginal()
     {
         var (_, game, _) = Import("FILE20.HOK");
-        var inbox = game.Finances.Inbox(game.Managers[0]);
+        var inbox = game.Finances.Inbox(game.Managers[0]).Reverse().ToList();
         Assert.Equal(2, inbox.Count);
         Assert.Equal(["Verletzung außerhalb des Spieles:", "ABSTREITER  (Achillessehnenriß)"], inbox[0].Lines);
         Assert.Equal("PURVES  (Handrückenbruch)", inbox[1].Lines[1]);

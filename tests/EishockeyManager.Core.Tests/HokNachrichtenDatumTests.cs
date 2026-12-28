@@ -104,7 +104,7 @@ public sealed class HokNachrichtenDatumTests
         Assert.True(game.Finances.Inbox(me).Select(m => m.DateBack).Distinct().Count() > 1, "alle Datumswürfe gleich – Saat wechseln");
 
         var exported = Export(game);
-        var first = game.Finances.Inbox(me)[0];
+        var first = game.Finances.Inbox(me)[^1];
         Assert.Equal($"{SeasonCalendar.FormatShort(first.DateDay, first.Season)}^Meldung 0^Größe: überprüft.^",
             GameText.Decode(Text(exported.Block("D294"), 0)));
         var again = Import(exported);
@@ -114,16 +114,85 @@ public sealed class HokNachrichtenDatumTests
     }
 
     /// <summary>
-    /// [ORIGINAL] 0x4B127 ordnet nur nach dem Schlüssel +1, ohne Saison: Im Verlauf FILE84 steht nach dem Saisonwechsel die Meldung vom
-    /// 13. April 1994 (Schlüssel 217) auch am 13.09.1994 vor den neuen Meldungen (Schlüssel 4; TAG02 Satz 0). Der Posteingang führt die
-    /// zuerst gezeigte Nachricht zuletzt.
+    /// [ORIGINAL] Die Nachrichtenleiste zeigt die Sätze eines Managers in Satzfolge ab dem ersten (0x4B69A → 0x4B9CD), auch ungeordnet:
+    /// Folge aller Posteingänge aller Original-Stände (Datum und Text) = Satzfolge. Der Posteingang führt die zuerst gezeigte zuletzt.
     /// </summary>
     [GameDataFact]
-    public void Import_AfterSeasonChange_OrdersByKeyOnly()
+    public void Import_ShowsMessagesInRecordOrder_AllOriginalSaves()
     {
-        var game = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG02.HOK"))));
-        var inbox = game.Finances.Inbox(game.Managers[0]);
-        Assert.Equal([3, 3, 3, 209, 216], inbox.Select(m => m.Day));
-        Assert.Equal([1994, 1994, 1994, 1993, 1993], inbox.Select(m => m.Season));
+        var errors = new List<string>();
+        var several = 0;
+        foreach (var (file, save, slots) in OriginalSavesWithMessages())
+        {
+            var game = Import(save);
+            var block = save.Block("D294");
+            for (var m = 0; m < game.Managers.Count; m++)
+            {
+                var stored = slots.Where(k => (block[k * RecordLength] & 7) == m).Select(k => GameText.Decode(Text(block, k)).TrimEnd('^')).ToList();
+                var shown = Shown(game, m);
+                several += stored.Count > 1 ? 1 : 0;
+                if (!stored.SequenceEqual(shown))
+                    errors.Add($"{file} Manager {m}:\n  {string.Join("\n  ", stored)}\n ≠\n  {string.Join("\n  ", shown)}");
+            }
+        }
+        Assert.True(several >= 23, $"nur {several} Posteingänge mit mindestens zwei Nachrichten");
+        Assert.True(errors.Count == 0, string.Join("\n", errors));
     }
+
+    /// <summary>
+    /// Gezeigte Folge an vier Ständen: gleiche Schlüssel (TAG02, TAG04: HANEMANN, DOBRYZINSKI, CHAIDAROV) und Stände aus der WM-Schleife,
+    /// die das Original noch nicht geordnet hat (FILE44: Schlüssel 203, 210, 217; FILE20: 217, 221).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("verlauf/file84/TAG02.HOK", "Stadion-Ausbau", "Stadion-Ausbau", "HANEMANN", "DOBRYZINSKI", "CHAIDAROV")]
+    [InlineData("verlauf/file84/TAG04.HOK", "HANEMANN", "DOBRYZINSKI", "CHAIDAROV")]
+    [InlineData("FILE44.HOK", "HOHENADL", "Stadion-Ausbau", "Stadion-Ausbau")]
+    [InlineData("FILE20.HOK", "ABSTREITER", "PURVES")]
+    public void Import_ShownOrder(string file, params string[] expected)
+    {
+        var shown = Shown(Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)))), 0);
+        Assert.True(expected.Length == shown.Count && expected.Zip(shown).All(x => x.Second.Contains(x.First)), string.Join("\n", shown));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Nach dem Tag stehen die neuen Meldungen schon im ersten Menü an der Stelle des Originals (0x4B127 unmittelbar vor dem
+    /// Menü, Datei 0x54EA9): TAG01 → TAG02 hinter den Meldungen vom April, deren Schlüssel höher ist.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("TAG01.HOK", "TAG02.HOK")]
+    [InlineData("TAG02.HOK", "TAG03.HOK")]
+    [InlineData("TAG03.HOK", "TAG04.HOK")]
+    [InlineData("TAG04.HOK", "TAG05.HOK")]
+    public void PlayedDay_ShowsOrderOfOriginal(string from, string to)
+    {
+        var game = Random.VerlaufFile84NachrichtenTests.PlayDay(from);
+        var original = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/" + to))));
+        Assert.True(Shown(original, 0).Count >= 3);
+        Assert.Equal(Shown(original, 0), Shown(game, 0));
+    }
+
+    /// <summary>
+    /// Export in einen Stand mit eigener Satzfolge: Import, Export und erneuter Import zeigen dieselbe Folge, auch ohne den Block des
+    /// Imports und nach einer neuen Meldung.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("verlauf/file84/TAG02.HOK")]
+    [InlineData("FILE44.HOK")]
+    [InlineData("FILE20.HOK")]
+    public void Export_KeepsShownOrder(string file)
+    {
+        foreach (var withBlock in new[] { true, false })
+        {
+            var game = Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))));
+            if (!withBlock)
+                typeof(FinanceModule).GetField("_messageResidue", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game.Finances, null);
+            Assert.NotNull(game.Finances.Notify(game.Managers[0], "Neue Meldung"));
+            Assert.Contains("Neue Meldung", Shown(game, 0)[^1]);
+            Assert.Equal(Shown(game, 0), Shown(Import(Export(game)), 0));
+        }
+    }
+
+    /// <summary>Datum und Zeilen der Nachrichten eines Managers in der gezeigten Folge.</summary>
+    private static List<string> Shown(GameState game, int manager) => game.Finances.Inbox(game.Managers[manager]).Reverse()
+        .Select(m => string.Join("^", m.Lines.Prepend(SeasonCalendar.FormatShort(m.DateDay, m.Season)))).ToList();
 }
