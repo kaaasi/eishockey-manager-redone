@@ -17,26 +17,53 @@ public sealed class SeasonEndSummaryScreen : Screen
     public const int IconHeight = 21;
 
     private readonly MainMenuScreen _menu;
+    private readonly IReadOnlyList<SeasonEndMessageStep> _messages;
     private int _index;
 
     /// <summary>
+    /// Zahl der Meldungen dieses Managers, die schon offen waren; die letzte steht noch unten, solange <see cref="_messageOpen"/> gilt.
+    /// [ORIGINAL] Nach dem Klick auf das Fenster (Datei 0x273FC) läuft die Poolschleife des Managers und zeigt je Laufbahnende und Sportinvaliden
+    /// die Nachrichtenleiste (Datei 0x27906–0x2790E); jede wartet auf ihren eigenen Klick, dann folgt das Fenster des nächsten Managers.
+    /// </summary>
+    private int _messagesShown;
+    private bool _messageOpen;
+
+    /// <summary>
     /// Steht Symbol 11 (Laufbahnende, Sportinvalide) schon im Fenster? [ORIGINAL] Es kommt erst nach dem Klick auf das Fenster dazu (Warten Datei
-    /// 0x2740C, Poolschleife, Zeichnen 0x2768E) und verlangt einen zweiten Klick – aber nur beim letzten Manager (Datei 0x27B43–0x27B53); bei
-    /// den Managern davor malt das Fenster des nächsten sofort darüber.
+    /// 0x27404, Zeichnen 0x2768E) und steht schon, während die Meldungen laufen.
     /// </summary>
     private bool _careerEndShown;
 
-    public SeasonEndSummaryScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
+    /// <summary>
+    /// Wartet das Fenster mit Symbol 11 auf den letzten Klick? [ORIGINAL] Nur beim letzten Manager (Datei 0x27B43–0x27B53), nach seinen Meldungen;
+    /// bei den Managern davor malt das Fenster des nächsten sofort darüber.
+    /// </summary>
+    private bool _lastWait;
+
+    public SeasonEndSummaryScreen(ScreenHost host, MainMenuScreen menu, IReadOnlyList<SeasonEndMessageStep>? messages = null) : base(host)
+    {
+        _menu = menu;
+        _messages = messages ?? [];
+    }
+
+    /// <summary>Gerade gezeigte Meldung oder null (für Tests).</summary>
+    public Message? OpenMessage => _messageOpen ? MessagesOf(Host.View.Game)[_messagesShown - 1].Message : null;
+
+    private List<SeasonEndMessageStep> MessagesOf(GameState game)
+    {
+        var managers = game.Seasons.History[^1].Managers;
+        return _index < managers.Count ? [.. _messages.Where(m => m.Manager == managers[_index].Manager)] : [];
+    }
 
     /// <summary>
     /// Öffnet das Fenster für den ersten Manager. Der Aufruf gehört in die Eingabe des Bildschirms davor: Der Managerwechsel steht
     /// im Spielkern und läuft als Aktion der Session des Hosts; <see cref="Screen.Enter"/> und <see cref="Draw(Surface, GameView)"/>
     /// ändern nichts.
     /// </summary>
-    public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu)
+    public static SeasonEndSummaryScreen Open(ScreenHost host, MainMenuScreen menu, IReadOnlyList<SeasonEndMessageStep>? messages = null)
     {
         host.Actions.Seasons.ShowSeasonEndManager(0);
-        return new SeasonEndSummaryScreen(host, menu);
+        return new SeasonEndSummaryScreen(host, menu, messages);
     }
 
     /// <summary>
@@ -129,17 +156,25 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
+        if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0) || (_messageOpen && !ManagerArea.NewsBar.Closes(input)))
             return;
         var game = actions.View.Game;
         var managers = game.Seasons.History[^1].Managers;
-        if (!_careerEndShown && _index == managers.Count - 1 && managers[_index].Events.Contains(SeasonEvent.CareerEnded))
+        _careerEndShown = managers[_index].Events.Contains(SeasonEvent.CareerEnded);
+        _messageOpen = _messagesShown < MessagesOf(game).Count;
+        if (_messageOpen)
         {
-            _careerEndShown = true;
+            _messagesShown++;
             return;
         }
+        if (_careerEndShown && !_lastWait && _index == managers.Count - 1)
+        {
+            _lastWait = true;
+            return;
+        }
+        (_messagesShown, _careerEndShown) = (0, false);
         _index++;
-        if (_index < game.Seasons.History[^1].Managers.Count)
+        if (_index < managers.Count)
         {
             actions.Seasons.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
             return;
@@ -149,39 +184,38 @@ public sealed class SeasonEndSummaryScreen : Screen
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
             return;
         }
-        Host.Show(StartNextSeason(Host, _menu));
+        StartNextSeason(Host, _menu);
     }
 
     /// <summary>
-    /// Verlässt das Saisonende: Saisonwechsel, Verhandlungen und erste Auslosung; liefert den nächsten Bildschirm. Ändert den Spielstand und
+    /// Verlässt das Saisonende: Saisonwechsel, Verhandlungen und erste Auslosung. Ändert den Spielstand und
     /// gehört deshalb in die Eingabe bzw. den Ablauf von „Tag weiter“, nicht in <see cref="Screen.Enter"/>.
     /// </summary>
-    public static Screen StartNextSeason(ScreenHost host, MainMenuScreen menu)
+    public static void StartNextSeason(ScreenHost host, MainMenuScreen menu)
     {
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
         host.Actions.Seasons.StartNextSeasonWithRenewals();
-        return Team.ContractsScreen.ForSeasonEnd(host, () => AfterRenewals(host, menu));
-    }
+        host.Show(Team.ContractsScreen.ForSeasonEnd(host, AfterRenewals));
 
-    /// <summary>
-    /// Nach den Vertragsverhandlungen: Rest des Saisonwechsels, Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste Tageswechsel, beides über
-    /// die Session. Der Aufruf kommt aus der Eingabe des Vertragsbildschirms; die Aktionen werden hier geholt, nicht gehalten.
-    /// </summary>
-    private static Screen AfterRenewals(ScreenHost host, MainMenuScreen menu)
-    {
-        var actions = host.Actions;
-        actions.Seasons.ReturnToFirstActiveManager();
-        var game = actions.View.Game;
-        // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
-        // werden sie nur in die Liste eingefügt und gespeichert.
-        Statistics.HighscoreStore.For(host).RecordSeasonChange(game.SeasonChangeHighscoreEntries);
-        // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
-        // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
-        if (game.National.WorldOnly)
-            actions.Continue();
-        // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
-        return Competitions.DebCupDrawFlow.AtSeasonStart(host, menu);
+        // Nach den Vertragsverhandlungen: Rest des Saisonwechsels, Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste
+        // Tageswechsel, beides über die Session. Der Aufruf kommt aus der Eingabe des Vertragsbildschirms; die Aktionen werden hier geholt,
+        // nicht gehalten.
+        Screen AfterRenewals()
+        {
+            var actions = host.Actions;
+            actions.Seasons.ReturnToFirstActiveManager();
+            var game = actions.View.Game;
+            // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
+            // werden sie nur in die Liste eingefügt und gespeichert.
+            Statistics.HighscoreStore.For(host).RecordSeasonChange(game.SeasonChangeHighscoreEntries);
+            // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
+            // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
+            if (game.National.WorldOnly)
+                actions.Continue();
+            // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
+            return Competitions.DebCupDrawFlow.AtSeasonStart(host, menu);
+        }
     }
 
     public override void Draw(Surface s, GameView view)
@@ -242,5 +276,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         // [ORIGINAL] Datei 0x27677–0x2768E: Symbol 11 an fester Stelle, über Text und Symbolen, die dort schon stehen.
         if (_careerEndShown)
             EventSymbols.Draw(s, Assets, Symbol(EventSymbols.CareerEnd), EventSymbols.CareerEndX, EventSymbols.CareerEndY);
+        if (OpenMessage is { } message)
+            ManagerArea.NewsBar.Draw(s, Assets, message);
     }
 }

@@ -130,7 +130,15 @@ public sealed class SeasonRecord
 public abstract record SeasonStep(int Day);
 
 /// <summary>An diesem Tag wurden Spiele eines Wettbewerbs ausgetragen.</summary>
-public sealed record MatchesStep(int Day, Competition Competition, bool ManagerInvolved) : SeasonStep(Day);
+/// <param name="Day">Spieltag.</param>
+/// <param name="Competition">Wettbewerb.</param>
+/// <param name="ManagerInvolved">Spielt ein Verein eines Managers (bzw. das Nationalteam des Bundestrainers)?</param>
+/// <param name="GroupTables">
+/// Tabellen beider WM-Gruppen nach einem Gruppentermin (Stand dieses Tages), wenn der Schalter „WM-Spiele“ an ist. [ORIGINAL] Datei
+/// 0x30FEE–0x3100D: bei DGROUP 0x229 nacheinander 0x2F5B6 für Gruppe 1 und 2, nach den Spielen und dem Eintrag der Ergebnisse.
+/// </param>
+public sealed record MatchesStep(int Day, Competition Competition, bool ManagerInvolved, IReadOnlyList<IReadOnlyList<TableRow>>? GroupTables = null)
+    : SeasonStep(Day);
 
 /// <summary>Banner wie „Play-Off / Aufstiegsrunden“ oder „Europacup“.</summary>
 public sealed record BannerStep(int Day, string Text) : SeasonStep(Day);
@@ -146,6 +154,12 @@ public sealed record DismissalStep(int Day, int Manager) : SeasonStep(Day);
 
 /// <summary>Saisonende erreicht: Bildschirm „Saisonende“, danach Fenster mit dem eigenen Abschneiden.</summary>
 public sealed record SeasonEndStep(int Day) : SeasonStep(Day);
+
+/// <summary>
+/// Meldung zu Laufbahnende oder Invalidität, die das Fenster „Saisonende“ des Managers <paramref name="Manager"/> zeigt und dann vergisst
+/// (<see cref="FinanceModule.ShowAtSeasonEnd"/>). Steht nicht im Posteingang und nicht im Spielstand.
+/// </summary>
+public sealed record SeasonEndMessageStep(int Day, int Manager, Message Message) : SeasonStep(Day);
 
 /// <summary>
 /// Schnittstelle für weitere Wettbewerbe (DEB-Pokal, Europapokal, WM – Paket <c>wettbewerbe</c>).

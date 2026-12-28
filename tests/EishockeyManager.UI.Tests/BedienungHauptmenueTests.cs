@@ -107,8 +107,15 @@ public class BedienungHauptmenueTests
             for (var px = 3; px < 317; px++)
                 Assert.True(bar.Pixels[py * Surface.Width + px] == s.Pixels[py * Surface.Width + px], $"Leiste ({px} | {py})");
 
+        // [ORIGINAL] Datei 0x4B5F4: Die Leiste wartet auf einen eigenen Klick; erst der nächste gilt dem Menü.
         var entry = Array.FindIndex(MenuTiles.Small[0], t => !t.IsEmpty);
         var (ex, ey) = Center(MainMenuScreen.SmallTile(entry));
+        d.Click(ex, ey);
+        Assert.Same(menu, d.Host.Current);
+        Assert.True(menu.NewsBarVisible);
+        d.Click(x, y);
+        Assert.False(menu.NewsBarVisible);
+        Assert.Equal(0, menu.SelectedBigTile);
         d.Click(ex, ey);
         Assert.IsNotType<MainMenuScreen>(d.Host.Current);
     }

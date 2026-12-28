@@ -10,7 +10,8 @@ namespace EishockeyManager.UI.Screens;
 /// 2. „Spiele laufen“ mit der Spieluhr des Originals (<see cref="LiveWidgets.Clock"/>: drei Balken zu 4 Pixel je Minute, Minute),
 /// 3. nach einem Ligaspieltag die Tabellen der Ligen mit Schalter „Tabelle“ (<see cref="LeagueTablesStep"/>),
 /// 4. Banner und Meisterfotos der übrigen Tage (z. B. „Deutscher Meister“), die DEB-Pokal-Auslosung nach dem dritten
-///    Termin einer Runde (<see cref="Competitions.DebCupDrawFlow"/>),
+///    Termin einer Runde (<see cref="Competitions.DebCupDrawFlow"/>), nach einem Gruppentermin der WM die Tabellen beider Gruppen
+///    (<see cref="MatchesStep.GroupTables"/>),
 /// 5. zurück ins Hauptmenü – oder am 29. April der Bildschirm „Saisonende“.
 /// Klick, Enter oder die Vorspultaste oben rechts überspringen; die Leertaste tut es nicht.
 /// <para>
@@ -184,6 +185,11 @@ public sealed class MatchDayScreen : Screen
                     _items.Enqueue(new BannerItem(SeasonInfo.BannerText(m.Competition)));
                     _items.Enqueue(new RunningItem());
                     break;
+                // [ORIGINAL] WM und Europapokal melden sich an jedem Termin mit dem Banner, auch ohne eigenes Spiel (Datei 0x30E8E–0x30E9C,
+                // 0x313AD–0x313BB).
+                case MatchesStep { Competition: Competition.WorldCup or Competition.EuropeanCup } m:
+                    _items.Enqueue(new BannerItem(SeasonInfo.BannerText(m.Competition)));
+                    break;
                 case BannerStep b:
                     _items.Enqueue(new BannerItem(b.Text));
                     break;
@@ -201,6 +207,12 @@ public sealed class MatchDayScreen : Screen
                         _items.Enqueue(new ScreenItem(() => new TableScreen(Host, league, this, tables.MatchDay)));
                     break;
             }
+            if (step is MatchesStep { GroupTables: { } groups })
+                for (var g = 0; g < groups.Count; g++)
+                {
+                    var group = g;
+                    _items.Enqueue(new ScreenItem(() => new Competitions.WorldCupScreen(Host, this, group, groups[group])));
+                }
         }
     }
 
@@ -226,7 +238,7 @@ public sealed class MatchDayScreen : Screen
         if (Steps.OfType<SeasonEndStep>().Any() && Game.National.WorldOnly && !Game.Seasons.IsGameOver)
             _seasonChange = true; // der Saisonwechsel selbst läuft in Update
         else if (Steps.OfType<SeasonEndStep>().Any() && !Game.National.WorldOnly)
-            Host.Show(new SeasonEndScreen(Host, _menu));
+            Host.Show(new SeasonEndScreen(Host, _menu, [.. Steps.OfType<SeasonEndMessageStep>()]));
         else if (Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
@@ -240,7 +252,7 @@ public sealed class MatchDayScreen : Screen
         if (_seasonChange)
         {
             _seasonChange = false;
-            Host.Show(SeasonEndSummaryScreen.StartNextSeason(Host, _menu));
+            SeasonEndSummaryScreen.StartNextSeason(Host, _menu);
             return;
         }
         switch (_current)

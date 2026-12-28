@@ -19,7 +19,8 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   0x2F625–0x2F690 zeichnet ihn mit 0x4C196 bei (0xED | 0xD3), Text DGROUP 0x65C „Gruppe“ + Nummer der anderen Gruppe;
 ///   Klickfläche x 237–293, y 211–222 (Datei 0x2FA4A–0x2FA6C) → Rückgabe 12 − Gruppe an den Verteiler 0x3A88A, der die
 ///   andere Gruppe zeigt (Datei 0x3AC84–0x3AC8E). Gezeichnet nur beim Aufruf aus dem Menü (Argument 2 = 0); im Tagesablauf
-///   (Datei 0x30FF2–0x3100D) fehlt er – das Remake zeigt die Tabelle nur aus dem Menü.</item>
+///   (Datei 0x30FF2–0x3100D, <see cref="AfterMatchDay"/>) fehlt er; ein Klick auf seine Fläche schließt dort die Seite trotzdem (Datei
+///   0x2FA64 prüft das Argument nicht).</item>
 /// <item>[ORIGINAL] Keinen Knopf „Endrunde“ (A293, L6): 0x2F5B6 kennt nur den Gruppenknopf. Die Endrundenspiele erreicht das
 ///   Original über „Paarungen → WM“ (0x2FC2F, Verteilerfälle 8/9, Datei 0x3AC10–0x3AC3C), deren Rückgabe 10 der Verteiler
 ///   0x3A88A in „WM-Endrundenspiele“ (0x32E23 mit Wettbewerb 3, Datei 0x3AC67–0x3AC75; Sprungtabelle Datei 0x3ACCB) umsetzt –
@@ -46,6 +47,7 @@ public sealed class WorldCupScreen : Screen
 
     private readonly Screen _back;
     private readonly CupGroup? _fixed;
+    private readonly IReadOnlyList<TableRow>? _dayRows;
     private readonly TeamInfoWindow _info = new();
 
     /// <summary>Gegner-Fenster (Klick auf eine Zeile).</summary>
@@ -68,14 +70,22 @@ public sealed class WorldCupScreen : Screen
         _fixed = group;
     }
 
+    /// <summary>Seite im Tagesablauf nach einem Gruppentermin: <paramref name="rows"/> ist der Stand dieses Tages.</summary>
+    public WorldCupScreen(ScreenHost host, Screen back, int view, IReadOnlyList<TableRow> rows) : this(host, back, view) => _dayRows = rows;
+
+    /// <summary>Zeigt der Bildschirm die Tabelle im Tagesablauf (kein Gruppenknopf, <see cref="MatchesStep.GroupTables"/>)?</summary>
+    public bool AfterMatchDay => _dayRows is not null;
+
+    /// <summary>Gezeigte Tabellenzeilen.</summary>
+    public IReadOnlyList<TableRow> Rows(GameState game) => _dayRows ?? Group?.Table(game.Clubs) ?? [];
+
     public CupGroup? Group => _fixed ?? Host.View.GameOrNull?.Cups.WorldCup?.Groups.ElementAtOrDefault(View);
 
     public override void Update(InputState input, GameActions actions)
     {
         if (_info.Update(input, actions))
             return;
-        if (input.LeftClick && RowAt(input.MouseY) is { } row && actions.View.GameOrNull is { } game && Group is { } g
-            && g.Table(game.Clubs).ElementAtOrDefault(row) is { } clicked)
+        if (input.LeftClick && RowAt(input.MouseY) is { } row && actions.View.GameOrNull is { } game && Rows(game).ElementAtOrDefault(row) is { } clicked)
         {
             _info.Show(clicked.Club.Index);
             return;
@@ -85,7 +95,9 @@ public sealed class WorldCupScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (input.Clicked(GroupButton))
+        if (input.Clicked(GroupButton) && AfterMatchDay)
+            Host.Show(_back);
+        else if (input.Clicked(GroupButton))
             View = View == 0 ? 1 : 0;
     }
 
@@ -99,14 +111,15 @@ public sealed class WorldCupScreen : Screen
         CompetitionWidgets.Centered(s, Assets.Bold, 0, 319, 21, title, Colors.White, DebCupDrawScreen.TitleShadow);
         s.HLine(27, 24, 292 - 27 + 1, Colors.White);
 
-        Widgets.Button(s, Assets, ButtonX, ButtonY, View == 0 ? "Gruppe 2" : "Gruppe 1");
+        if (!AfterMatchDay)
+            Widgets.Button(s, Assets, ButtonX, ButtonY, View == 0 ? "Gruppe 2" : "Gruppe 1");
 
-        if (Group is not { } group || view.GameOrNull is not { } game)
+        if (view.GameOrNull is not { } game)
             return;
 
         var bold = Assets.Bold;
         var dashes = new string('-', 44);
-        var rows = group.Table(game.Clubs);
+        var rows = Rows(game);
         for (var n = 0; n < rows.Count; n++)
         {
             var y = FirstBaseline + RowPitch * n;

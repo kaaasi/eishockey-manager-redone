@@ -189,6 +189,8 @@ public sealed class SetupScreen : Screen
 
     private void UpdateNormal(InputState input, GameActions actions)
     {
+        // [ABWEICHUNG] Der versteckte Schnellstart entfällt: Im Original beginnt ein Rechtsklick genau auf (318 | 239) sofort ein Spiel mit festem
+        // Managernamen, Kopf 0 und dem Verein auf Platz 0 (Datei 0x285ED–0x2869F).
         if (input.Pressed(Key.Escape))
         {
             // [APPROX] Im Hinzufügen-Modus verlässt das Original die Vorbereitung nur über „Los jetzt!“ (ohne neue Manager ohne

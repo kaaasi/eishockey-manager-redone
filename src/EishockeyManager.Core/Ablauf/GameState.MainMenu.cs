@@ -61,6 +61,8 @@ public sealed partial class GameState
     /// Laden). [ORIGINAL] Datei 0x44FBD ff.: Neuaufstellung 0x426BC mit „automatisch aufstellen“ (Datei 0x450C6, bei jedem Aufbau,
     /// nicht nur am Zuganfang) und Kennzeichen „neue Nachricht“ (Datei 0x4527C–0x45291): ist es gesetzt, wird es gelöscht und die
     /// Leiste gezeigt. Liefert, ob die Nachrichtenleiste erscheint. Genau einmal je Aufbau aufrufen; Zeichnen ändert nichts.
+    /// [ORIGINAL] Im Zug des Bundestrainers (DGROUP 0xA70E = 5) entfällt beides (Datei 0x45270–0x45277): Das Kennzeichen des Vereinsmanagers
+    /// bleibt für dessen nächstes Menü stehen.
     /// </summary>
     /// <param name="manager">Manager am Zug.</param>
     /// <param name="isReturn">
@@ -73,7 +75,7 @@ public sealed partial class GameState
         if (!Managers.Contains(manager))
             throw new ArgumentException("Manager gehört nicht zu diesem Spiel.", nameof(manager));
         Clubs[manager.ClubIndex].ApplyAutoLineup();
-        National.OnNationalCoachMenu(isReturn); // A009: Neuaufstellung von Satz 5 im Zug des Bundestrainers
-        return manager.TakeNewMessage();
+        // A009: Neuaufstellung von Satz 5 im Zug des Bundestrainers
+        return !National.OnNationalCoachMenu(isReturn) && manager.TakeNewMessage();
     }
 }

@@ -83,17 +83,16 @@ public sealed partial class SeasonModule
             : null;
 
     /// <summary>
-    /// Nächstes Spiel eines Vereins für die Infoleiste: heute, sonst das nächste Ligaspiel; null nach der Vereinssaison
-    /// oder ohne weiteres Spiel.
+    /// Heutiges Spiel eines Vereins für die Infoleiste; null ohne Spiel an diesem Tag („Spielfrei“) und nach der Vereinssaison. [ORIGINAL]
+    /// Datei 0x44F0E–0x44FB5 sucht den Gegner nur im Termin des Tages (Ligaplan, sonst 0x44A48 für Pokale und Play-offs) und sieht nie
+    /// auf spätere Tage. Ohne eigenes Spiel hält das Spiel nur, wenn ein anderer Manager spielt.
     /// </summary>
     public (Club Opponent, bool Home, Competition Competition)? UpcomingMatch(int club)
     {
         // Das Nationalteam des Bundestrainers spielt die WM nach der Vereinssaison.
         if (Phase != SeasonPhase.Running && !(Phase == SeasonPhase.ClubSeasonOver && _game.National.NationalCoach?.Nation == club))
             return null;
-        if (MatchOn(_game.CurrentDay, club) is { } today)
-            return (_game.Clubs[today.Opponent], today.Home, today.Competition);
-        return _game.NextLeagueMatch(club) is { } league ? (league.Opponent, league.Home, Competition.League) : null;
+        return MatchOn(_game.CurrentDay, club) is { } today ? (_game.Clubs[today.Opponent], today.Home, today.Competition) : null;
     }
 
     /// <summary>Spiel eines Vereins an einem Tag (nur für heute und Tage, deren Paarungen schon feststehen).</summary>

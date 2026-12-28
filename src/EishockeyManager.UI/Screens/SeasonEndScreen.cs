@@ -62,8 +62,16 @@ public sealed class SeasonEndScreen : Screen
     public const int ManagerNameBaseline = 0x7E;
 
     private readonly MainMenuScreen _menu;
+    private readonly IReadOnlyList<SeasonEndMessageStep> _messages;
 
-    public SeasonEndScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
+    /// <param name="host">Host.</param>
+    /// <param name="menu">Hauptmenü.</param>
+    /// <param name="messages">Meldungen für die Fenster „Ereignisse“ danach (Laufbahnende, Invalidität).</param>
+    public SeasonEndScreen(ScreenHost host, MainMenuScreen menu, IReadOnlyList<SeasonEndMessageStep>? messages = null) : base(host)
+    {
+        _menu = menu;
+        _messages = messages ?? [];
+    }
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -75,7 +83,7 @@ public sealed class SeasonEndScreen : Screen
         if (actions.View.Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
-            Host.Show(SeasonEndSummaryScreen.Open(Host, _menu));
+            Host.Show(SeasonEndSummaryScreen.Open(Host, _menu, _messages));
     }
 
     public override void Draw(Surface s, GameView view)

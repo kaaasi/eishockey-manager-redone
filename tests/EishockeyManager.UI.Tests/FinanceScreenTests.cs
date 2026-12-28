@@ -32,6 +32,11 @@ public class FinanceScreenTests
         var me = game.ActiveManager;
         var price = game.Finances.Stocks.Stocks[1].Price;
 
+        // Unter der vierten Aktie wählt nichts (im Original dort Aktie 5 hinter der Tabelle, Datei 0x59BF2–0x59C35).
+        d.Click(20, 238);
+        d.Click(20, 239);
+        Assert.Equal(FinanceScreen.SelectionKind.None, screen.Selected.Kind);
+
         var row = FinanceScreen.StockSelectArea(1);
         d.Click(row.X + 10, row.Y + 10);
         Assert.Equal(new FinanceScreen.Selection(FinanceScreen.SelectionKind.Stock, 1), screen.Selected);

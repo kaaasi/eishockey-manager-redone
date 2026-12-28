@@ -301,8 +301,9 @@ public sealed partial class WorldCup : ISeasonCompetition
             }
             if (date == GroupDates - 1)
             {
-                var a = _groups[0].Table(game.Clubs).Select(r => r.Club.Index).ToList();
-                var b = _groups[1].Table(game.Clubs).Select(r => r.Club.Index).ToList();
+                var tables = GroupTables(game);
+                var a = tables[0].Select(r => r.Club.Index).ToList();
+                var b = tables[1].Select(r => r.Club.Index).ToList();
                 for (var k = 0; k < 4; k++)
                 {
                     _slots[2 * k] = a[k];
@@ -342,8 +343,8 @@ public sealed partial class WorldCup : ISeasonCompetition
             else
             {
                 Winner = played[0].Winner;
-                var a = _groups[0].Table(game.Clubs);
-                var b = _groups[1].Table(game.Clubs);
+                var tables = GroupTables(game);
+                var (a, b) = (tables[0], tables[1]);
                 Ranking = Enumerable.Range(16, 8).Select(i => _slots[i]!.Value)
                     .Concat(new[] { a[4], b[4], a[5], b[5] }.Select(r => r.Club.Index)).ToList();
                 steps.Add(new TrophyStep(day, Core.Title.WorldChampion, Winner.Value));
@@ -355,8 +356,12 @@ public sealed partial class WorldCup : ISeasonCompetition
         game.Cups.SettleCupMatches(played); // gemeinsame Spielabrechnung (Nationalteams haben keinen Manager)
         // Eigene Spiele: Vereine der Manager, im Modus „nur Weltkugel“ das Nationalteam des Bundestrainers.
         var managerTeams = game.National.ManagerTeams();
-        steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away))));
+        steps.Add(new MatchesStep(day, Competition.WorldCup, played.Any(m => managerTeams.Contains(m.Home) || managerTeams.Contains(m.Away)),
+            date < GroupDates && game.Options.ShowWorldCup ? GroupTables(game) : null));
     }
+
+    /// <summary>Tabellen beider Gruppen nach dem heutigen Stand.</summary>
+    private List<IReadOnlyList<TableRow>> GroupTables(GameState game) => [.. _groups.Select(g => g.Table(game.Clubs))];
 
     void ISeasonCompetition.PlayDay(GameState game, int day, List<SeasonStep> steps) => PlayDay(game, day, steps);
 }

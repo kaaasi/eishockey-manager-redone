@@ -43,13 +43,25 @@ public sealed class LiveTastenUiTests
     /// gelesen wurde, rechnet für keine Paarung (keine Ereignisse, keine Chancen), danach läuft das Spiel weiter. Vor dem Teil rot:
     /// die Leertaste war nicht angeschlossen (keine Optionen).
     /// </summary>
-    [GameDataFact]
-    public void Space_OpensGameOptions_MinuteNotComputed()
+    /// <param name="click">Statt der Leertaste ein Linksklick genau auf (0 | 0) (Datei 0x37D11–0x37D27).</param>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Space_OpensGameOptions_MinuteNotComputed(bool click)
     {
         var (d, live) = FirstLeagueDay(speed: 60);
         for (var i = 0; i < 20000 && live.DisplayMinute < 5; i++)
             d.Frame();
-        d.Press(Key.Space);
+        if (click)
+        {
+            d.RightClick(0, 0); // Gegenprobe: nur links, nur dieser eine Punkt
+            d.Click(1, 0);
+            Assert.False(live.ShowingOptions);
+            Assert.Same(live, d.Host.Current);
+            d.Click(0, 0);
+        }
+        else
+            d.Press(Key.Space);
         for (var i = 0; i < 20000 && d.Host.Current is not GameOptionsScreen; i++)
             d.Frame();
         Assert.IsType<GameOptionsScreen>(d.Host.Current);

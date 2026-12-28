@@ -609,8 +609,17 @@ public sealed class SaveLoadScreen : Screen
         // „WM-Spiele“, Markierung Deutschlands; ohne Etat, siehe dort); beim HOK-Import steckt das im Import.
         if (game.National.WorldOnly)
             Host.Actions.National.ReappointCoachAfterLoad();
+        ShowLoadedGame(shown);
+    }
+
+    /// <summary>
+    /// Nach dem Laden das Hauptmenü. [ORIGINAL] Aus dem Hauptmenü geladen bleibt die Kachel „Gemischtes“ mit ihrer Reihe gewählt (Datei
+    /// 0x458F3–0x4590F springt hinter die Vorbelegung bei 0x44E2C); aus der Spielvorbereitung geladen ist nichts gewählt.
+    /// </summary>
+    private void ShowLoadedGame(string shown)
+    {
         Context.LastFileName = shown;
-        Host.Show(new MainMenuScreen(Host));
+        Host.Show(new MainMenuScreen(Host) { SelectedBigTile = (_back as MainMenuScreen)?.SelectedBigTile ?? -1 });
     }
 
     /// <summary>
@@ -647,8 +656,7 @@ public sealed class SaveLoadScreen : Screen
         }
 
         SessionReplace.Start(Host, game);
-        Context.LastFileName = shown;
-        Host.Show(new MainMenuScreen(Host));
+        ShowLoadedGame(shown);
     }
 
     private void Save(string directory, string name, GameView view)

@@ -11,7 +11,7 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class SeasonEndTitleManagerTests
 {
-    private static (ScreenDriver Driver, GameState Game, SeasonRecord Record) AtSeasonEnd(GameMode mode = GameMode.Full)
+    private static (ScreenDriver Driver, GameState Game, SeasonRecord Record) AtSeasonEnd(GameMode mode = GameMode.Full, Action<GameState>? arrange = null)
     {
         var d = FlowTests.CreateDriver();
         var setup = new GameSetup { EuropeAndWorldCup = mode != GameMode.ClubOnly };
@@ -26,6 +26,11 @@ public class SeasonEndTitleManagerTests
         for (var guard = 0; d.Host.Current is not SeasonEndScreen && guard++ < 40000;)
         {
             SquadKeeper.KeepSquads(game);
+            if (game.CurrentDay >= SeasonCalendar.SeasonEnd - 50)
+            {
+                arrange?.Invoke(game);
+                arrange = null;
+            }
             d.Advance();
         }
         Assert.IsType<SeasonEndScreen>(d.Host.Current);
@@ -57,10 +62,52 @@ public class SeasonEndTitleManagerTests
     [GameDataFact]
     public void FullMode_TitleWindowAndEventsWindow()
     {
-        var (d, game, record) = AtSeasonEnd();
+        var invalid = new List<Player>();
+        var (d, game, record) = AtSeasonEnd(arrange: g =>
+        {
+            invalid.AddRange(g.Managers.SelectMany(m => g.Clubs[m.ClubIndex].Players
+                .Where(p => !p.OnLoan && g.Transfers.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p))).TakeLast(2)));
+            invalid.ForEach(p => p.InjuredGames = PlayerInjuries.Permanent);
+        });
+        Assert.Equal(4, invalid.Count);
         ManagerHeadAndName_AppearBelowTheirTitles(d, game, record);
         LongWinnerNames_AreCut(d, game, record);
         SummaryWindow_ShowsOutcomeOfThisSeason(d, game, record);
+        SummaryWindow_ShowsMessagesOfEachManager(d, game, invalid);
+    }
+
+    /// <summary>
+    /// Nach dem Fenster „Ereignisse“ eines Managers zeigt je Laufbahnende oder Invalidität die Nachrichtenleiste ihre Meldung, jede bis zum Klick;
+    /// dann folgt der nächste Manager (Datei 0x273FC, 0x27906–0x2790E). Im Posteingang steht sie nicht (Datei 0x2791D).
+    /// </summary>
+    private static void SummaryWindow_ShowsMessagesOfEachManager(ScreenDriver d, GameState game, IReadOnlyList<Player> invalid)
+    {
+        var window = Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
+        for (var manager = 0; manager < 2; manager++)
+        {
+            Assert.Equal(manager, game.CurrentManager);
+            Assert.Null(window.OpenMessage);
+            var names = invalid.Skip(2 * manager).Take(2).Select(p => p.Name).ToHashSet();
+            for (var i = 0; i < 2; i++)
+            {
+                d.Click(160, 100);
+                var line = window.OpenMessage!.Lines[0];
+                Assert.True(names.RemoveWhere(n => line.StartsWith(n + " ist ", StringComparison.Ordinal)) == 1, line);
+                Assert.DoesNotContain(game.Managers, m => game.Finance(m).Inbox.Any(x => x.Lines[0] == line));
+                var expected = new Surface();
+                Screens.ManagerArea.NewsBar.Draw(expected, d.Host.Assets, window.OpenMessage);
+                d.Move(0, 239);
+                var area = Screens.ManagerArea.NewsBar.Area;
+                for (var y = area.Y; y < area.Bottom; y++)
+                    for (var x = area.X; x < area.Right; x++)
+                        Assert.Equal(expected.Pixels[y * Surface.Width + x], d.Surface.Pixels[y * Surface.Width + x]);
+                d.Click(area.X + 20, area.Y + 20); // auf der Leiste selbst geht es nicht weiter
+                d.RightClick(160, 100);
+                Assert.Equal(line, window.OpenMessage?.Lines[0]);
+            }
+            d.Click(160, 100);
+        }
+        Assert.NotSame(window, d.Host.Current);
     }
 
     private static void ManagerHeadAndName_AppearBelowTheirTitles(ScreenDriver d, GameState game, SeasonRecord record)

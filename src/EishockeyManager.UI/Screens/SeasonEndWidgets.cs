@@ -17,9 +17,22 @@ public static class SeasonInfo
 
     public static readonly Rect SeasonEndIcon = new(134, 231, 14, 11);
 
-    /// <summary>Wettbewerbssymbol der Infoleiste; nach der Vereinssaison die Zielflagge („Saisonende“).</summary>
+    /// <summary>
+    /// Wettbewerbssymbol der Infoleiste; nach der Vereinssaison die Zielflagge („Saisonende“). Ohne eigenes Spiel zählt der Termin des Tages:
+    /// [ORIGINAL] Das Symbol hängt nur am höchsten Bit des Tagesbytes (Datei 0x450A7–0x450ED, Tabelle DGROUP 0x5140), nie am Gegner.
+    /// </summary>
     public static Rect CompetitionIcon(GameState game, Competition? competition) =>
-        game.Seasons.Phase == SeasonPhase.Running ? IconSource(competition) : SeasonEndIcon;
+        game.Seasons.Phase == SeasonPhase.Running ? IconSource(competition ?? DayCompetition(game.CurrentDay)) : SeasonEndIcon;
+
+    private static Competition DayCompetition(int day)
+    {
+        var events = SeasonCalendar.Events(day);
+        return events.HasFlag(DayEvents.Playoffs) ? Competition.Playoffs
+            : events.HasFlag(DayEvents.EuropeanCup) ? Competition.EuropeanCup
+            : events.HasFlag(DayEvents.WorldCup) ? Competition.WorldCup
+            : events.HasFlag(DayEvents.DebCup) ? Competition.DebCup
+            : Competition.League;
+    }
 
     /// <summary>Text im Gegnerfeld der Infoleiste ohne weiteres Spiel.</summary>
     public static string NoMatchText(GameState game) => game.Seasons.Phase == SeasonPhase.Running ? "" : "Saisonende";

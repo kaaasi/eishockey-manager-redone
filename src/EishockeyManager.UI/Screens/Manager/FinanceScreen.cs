@@ -100,7 +100,8 @@ public sealed class FinanceScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] Klickfeld der Aktie i (em.exe 0x59BF2–0x59C35: x &lt; 47, y &gt; 101, i = (y − 102) / 34) – nur die
-    /// Logospalte, nicht das Infofeld.
+    /// Logospalte, nicht das Infofeld. [ABWEICHUNG] Die Zeilen 238 und 239 wählen nichts: Das Original rechnet dort i = 4 und liest Kurs
+    /// und Bestand hinter der Tabelle; mit Kurs 0 bricht es beim Kauf mit einer Division durch 0 ab.
     /// </summary>
     public static Rect StockSelectArea(int i) => new(0, 102 + i * 34, 47, 34);
 
@@ -459,8 +460,8 @@ public sealed class FinanceScreen : Screen
     /// <summary>
     /// [ORIGINAL] Maus außerhalb des Streifens y 73–100 (auch ohne Klick, Datei 0x59531–0x5955F) oder Klick außerhalb
     /// (Datei 0x59ADD–0x59B28): Hinweis und Balken löschen, keine Seite.
-    /// [APPROX] Der Betrag wird mit gelöscht; im Original bleibt er stehen, und ein späterer Klick in die Buchungszeile
-    /// bucht ihn erneut mit der dann gültigen (auch leeren) Auswahl (Datei 0x5911D prüft weder Seite noch Auswahl).
+    /// [ORIGINAL] Der alte Betrag wirkt danach nie mehr: Ohne Seite überspringt die Schleife die Buchungszeile (Datei 0x58F5A–0x58F60 → 0x59531),
+    /// und jede neue Seite löscht ihn zuerst (Datei 0x596B8); nachgebildet in <c>tools/reverse-engineering/abweichungen/finanzen_betrag.py</c>.
     /// </summary>
     private void Deactivate()
     {
