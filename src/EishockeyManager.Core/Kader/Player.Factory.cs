@@ -183,7 +183,7 @@ public static class PlayerFactory
     /// Computervereine.</param>
     internal static void Join(Club club, Player p, int contractYears, bool loan, PlayerLoan? agreement = null, bool managerSquad = true)
     {
-        if (loan != (agreement is not null) || agreement?.Origin == club)
+        if (loan != (agreement is not null) || agreement?.IsValidIn(club) == false)
             throw new ArgumentException("Eine Leihe benötigt einen anderen Stammverein und dessen Vertrag.", nameof(agreement));
         p.OnLoan = loan;
         p.Loan = agreement;
@@ -255,7 +255,7 @@ public static class PlayerFactory
         Check(club.Players.Count(q => q.Number == p.Number) <= 1, $"Rückennummer {p.Number} doppelt");
         Check(p.ContractYears is >= Contracts.MinYears and <= Contracts.MaxYears, $"Vertragsdauer {p.ContractYears}");
         Check(p.MonthlySalary >= Contracts.MinSalary, $"Gehalt {p.MonthlySalary}");
-        Check(p.OnLoan == (p.Loan is not null) && p.Loan?.Origin != club, "Leihursprung fehlt oder ist ungültig");
+        Check(p.OnLoan == (p.Loan is not null) && p.Loan?.IsValidIn(club) != false, "Leihursprung fehlt oder ist ungültig");
         return problems;
     }
 }

@@ -154,14 +154,16 @@ public class LifecycleRegressionTests
         // Datei 0x275FF), nicht mit dem Stammvertrag beim Herkunftsverein.
         Assert.False(player.OnLoan);
         Assert.Equal(28, player.Age);
-        // Der Spieler steht an genau einem Ort mit einer Nummer: bei den Vertragslosen, nicht im
-        // Kader des Herkunftsvereins, ohne Vertrag.
+        // Der Spieler steht an genau einem Ort: frei an seinem Poolplatz, nicht im Kader des Herkunftsvereins und nicht bei den
+        // Vertragslosen. Der Poolsatz trägt seit der Leihe den Verein des Entleihers (0x42F95), deshalb behält der Platz seinen Namen (0x5AD3C).
         Assert.Equal((0, 0, false), (player.ContractYears, player.MonthlySalary, player.Insured));
         Assert.DoesNotContain(player, borrower.Players);
         Assert.DoesNotContain(player, borrower.Lineup.Players);
         Assert.DoesNotContain(player, origin.Players);
         Assert.DoesNotContain(game.Clubs, c => c.Players.Contains(player));
-        Assert.Single(game.Transfers.TransferMarket.FreeAgents, q => q == player);
+        Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
+        var slot = Assert.Single(game.Transfers.TransferMarket.Pool, s => s.Player == player);
+        Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.Single(game.Squads.AllPlayers, p => p == player);
     }
 }

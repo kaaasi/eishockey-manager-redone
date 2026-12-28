@@ -12,7 +12,8 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class NegotiationWindowAfterPurchaseScreenTests
 {
-    /// <summary>Kauf: Annahme → Verhandlungsfenster oben; „Abbruch“ → „Der Transfer findet nicht statt.“, nichts geändert.</summary>
+    /// <summary>Kauf: Annahme → Verhandlungsfenster oben; „Abbruch“ → „Der Transfer findet nicht statt.“, Kader und Geld
+    /// unverändert, der Spieler für diesen Manager gesperrt ([ORIGINAL] 0x47A9A → 0x47AC8).</summary>
     [GameDataFact]
     public void Buy_OpensContractDialog_CancelLeavesEverything()
     {
@@ -43,6 +44,10 @@ public class NegotiationWindowAfterPurchaseScreenTests
         Assert.DoesNotContain(listing.Player, club.Players);
         Assert.Contains(listing, game.Transfers.TransferMarket.Listings);
         Assert.Equal(5_000_000, manager.Money);
+        d.Frames(100); // Kurzmeldung schließt von selbst
+        d.Click(buy.X + 5, buy.Y + 2);
+        Assert.Null(screen.Dialog);
+        Assert.Equal(TransferMarket.Message(TransferResult.AlreadyRejected), screen.Message.Lines);
     }
 
     /// <summary>

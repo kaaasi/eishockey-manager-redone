@@ -106,7 +106,11 @@ public readonly struct SquadActions
     /// <summary>Einheit des Trainingsplans setzen (<see cref="Manager.Training"/>).</summary>
     public void SetTraining(int day, int unit, TrainingKind kind) => _session.Do(game => game.ActiveManager.Training[day, unit] = kind);
 
-    /// <summary>Vertrag im Bildschirm „Verträge“ verhandeln (<see cref="Contracts.Negotiate"/>).</summary>
-    public NegotiationResult NegotiateContract(Player player, int years, int salary, bool insured, bool demandFilled) => _session.Do(game =>
-        Contracts.Negotiate(game, game.ActiveManager, game.Current(player), years, salary, insured, demandFilled));
+    /// <summary>
+    /// Verhandlungsfenster im Bildschirm „Verträge“ schließen: „Mach' ich!“ mit den Feldern des Fensters
+    /// (<see cref="Contracts.Negotiate(GameState, Manager, Player, ContractFields, bool)"/>) oder „Abbruch“
+    /// (<paramref name="fields"/> null, <see cref="Contracts.CancelNegotiation"/>, Ergebnis null).
+    /// </summary>
+    public NegotiationResult? NegotiateContract(Player player, ContractFields? fields, bool insured) => _session.Do(game =>
+        Contracts.CloseNegotiation(game, game.Current(player), fields, insured));
 }

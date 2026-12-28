@@ -155,7 +155,21 @@ public sealed class KatalogKaderTests
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.NegotiateContract))]
     public void NegotiateContract() => SameAsKernel(() => Game(), game => Forward(OwnClub(game)),
         (game, player) => Contracts.Negotiate(game, game.ActiveManager, player, 3, player.MonthlySalary * 2, false, false),
-        (actions, player) => actions.Squads.NegotiateContract(player, 3, player.MonthlySalary * 2, false, false));
+        (actions, player) => actions.Squads.NegotiateContract(player,
+            Contracts.EnterYears(actions.View.Game, actions.View.Game.ActiveManager, player, Contracts.OpenFields(player), 3)
+                .EnterSalary(player.MonthlySalary * 2), false));
+
+    /// <summary>„Abbruch“ (ohne Felder) verbraucht ein Verlängerungsangebot.</summary>
+    [Fact]
+    public void NegotiateContract_Cancelled() => SameAsKernel(() =>
+        {
+            var game = Game();
+            var player = Forward(OwnClub(game));
+            (player.Notice, player.NoticeYears, player.ContractYears) = (ContractNotice.Offered, 2, 1);
+            return game;
+        }, game => Forward(OwnClub(game)),
+        (game, player) => { Contracts.CancelNegotiation(game, player); return player.Notice; },
+        (actions, player) => { Assert.Null(actions.Squads.NegotiateContract(player, null, false)); return actions.View.Game.Current(player).Notice; });
 
     /// <summary>
     /// Verlassen der Taktik ist zweiteilig (Feld 0x26, dann Neuaufstellung): Scheitert die Neuaufstellung, bleibt auch vom ersten Teil nichts.

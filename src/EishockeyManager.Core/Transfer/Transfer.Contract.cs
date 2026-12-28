@@ -33,7 +33,7 @@ public static class ContractRules
     /// <para>Das Alter liest das Original aus Kaderplatz 3 des Managers statt aus dem verhandelten Spieler (Register DI
     /// steht nach der Zeichenschleife 0x4A3D3–0x4A407 auf 3, Datei 0x4A93F); der Aufrufer übergibt dieses Alter.</para>
     /// <para>Nach dem Saisonende schreibt das Original die Forderung und die Laufzeit sofort in den Kaderplatz (0x4A9A1);
-    /// <see cref="Contracts.Negotiate"/> übernimmt sie mit „Mach' ich!“ (Ablehnung und Abbruch stellen beides zurück, 0x4AD3E→0x4AD54).</para>
+    /// <see cref="Contracts.Decide"/> übernimmt sie mit „Mach' ich!“ (Ablehnung und Abbruch stellen beides zurück, 0x4AD3E→0x4AD54).</para>
     /// </summary>
     /// <param name="salaryValueThirds">Spielerwert 0x118:0x70 Art 1 (Gehalt) in Drittel-DM.</param>
     /// <param name="turnFactor">DGROUP 0xE1A4 (85–115).</param>
@@ -140,6 +140,16 @@ public sealed partial class TransferModule
     /// </summary>
     public int ContractSeasonRemaining => ContractRules.SeasonRemaining(
         _game.Seasons.Phase != SeasonPhase.SeasonOver && HasPendingRenewals ? 1 : _game.Cups.PlayedMatchDays + 1);
+
+    /// <summary>Forderung (<see cref="ContractRules.DemandThirds"/>) mit Zugfaktor, Saisonrest und Saisonende dieses Stands.</summary>
+    internal int ContractDemandThirds(int salaryValueThirds, int years, int ageForFactor, int currentSalaryThirds) =>
+        ContractRules.DemandThirds(salaryValueThirds, ContractTurnFactor, ContractSeasonRemaining, years, AfterSeasonEnd, ageForFactor,
+            currentSalaryThirds);
+
+    /// <summary>Antwort des Spielers (0x49A3B, <see cref="ContractRules.Accepts"/>) auf ein Angebot.</summary>
+    internal bool ContractAccepted(ContractFields fields, int years, int salaryThirds, int salaryValueThirds, int age, RandomSource random) =>
+        ContractRules.Accepts(fields.SlotYears, fields.SlotSalaryThirds, years, salaryThirds, salaryValueThirds, ContractSeasonRemaining,
+            AfterSeasonEnd, age, random);
 
     /// <summary>
     /// Je Lauf von 0x07169 am Takttag (Datei 0x76E5–0x76F6): Verhandlungssperren der Spieler des Managers zählen um eins

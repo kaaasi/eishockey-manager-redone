@@ -355,7 +355,7 @@ public sealed partial class TransferMarket
     /// [APPROX] Im vollen Speicher bleibt das erste Gebot stehen, statt überschrieben zu werden.
     /// </summary>
     private bool HasOpenNotice(GameState game, TransferListing listing) =>
-        game.Finances.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
+        game.Transfers.HasOpenMessage(listing.Player) || _bids.Any(b => b.Listing == listing);
 
     private static bool IsManaged(GameState game, Club club) => game.Seasons.IsClubManaged(club.Index);
 
@@ -363,7 +363,9 @@ public sealed partial class TransferMarket
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]
     /// „Kaderplatz anlegen“ Datei 0x42CB1 mit Grenze 0x1D: Ist der Verein des Spielers (Pool +0x1D) nicht der des Managers
     /// (Datei 0x42CF7–0x42D1C), bricht ein Besitz von mehr als 28 Spielern ab (0xF8:0x75 = 0x3CCEB, Datei 0x42D1E–0x42D44,
-    /// <see cref="FinanceModule.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
+    /// <see cref="FinanceModule.OwnedPlayers"/>). Steht der Poolsatz schon beim eigenen Verein, entfällt diese Zählung.
+    /// [ABWEICHUNG] Mehr als 29 Kaderplätze gibt es im Remake auch dann nicht: Das Original sucht in diesem Fall ohne Grenze einen Platz
+    /// (Datei 0x42D55–0x42DA1) und legt den 30. Spieler auf den 30. Platz des Satzes, an der eigenen Regel vorbei. (F089).
     /// </summary>
     public static bool IsSquadFull(GameState game, Manager manager, Club playerClub)
     {

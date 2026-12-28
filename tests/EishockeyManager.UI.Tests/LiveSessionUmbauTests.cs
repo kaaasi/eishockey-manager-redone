@@ -202,5 +202,5 @@ public sealed class LiveSessionUmbauTests
     /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und
     /// -kennung (Pool +0x13), Stand im DEB-Pokal (+0xE6) und Strafbanksätze (0xD095). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
     /// </summary>
-    private const string Sollabdruck = "38459DB7DF1B63C7";
+    private const string Sollabdruck = "526A3BD397DDD1A1";
 }

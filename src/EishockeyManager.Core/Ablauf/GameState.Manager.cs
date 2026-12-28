@@ -285,6 +285,7 @@ public sealed partial class GameState
             Finances.CountDownSponsorContracts(manager);
         if (date.Day == DateTime.DaysInMonth(date.Year, date.Month))
         {
+            Contracts.ReleaseInsuranceLocks(Clubs[manager.ClubIndex]); // [ORIGINAL] zuerst, Datei 0x3F048–0x3F098
             Finances.KeepLastIncome(manager); // [ORIGINAL] 0x3E657 im Tagesabschluss (Datei 0x3F09E), vor dem Monatsabschluss
             MonthlyFinances(manager);
         }

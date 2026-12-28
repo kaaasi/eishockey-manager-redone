@@ -9,8 +9,8 @@ namespace EishockeyManager.UI.Tests;
 public class ContractDialogSalaryZeroScreenTests
 {
     /// <summary>
-    /// A117: Eingabe 0 im Gehaltsfeld zeigt „0 DM“ (Bild <c>file76_11</c>: A.KRINNER, „Gehalt / Monat : 0 DM“); vorher „1 DM“.
-    /// Der Kern bekommt weiter 1 DM (Gehalt 0 = „nicht eingegeben“), das Ergebnis „nicht interessiert“ ist gleich.
+    /// A117: Eingabe 0 im Gehaltsfeld zeigt „0 DM“ (Bild <c>file76_11</c>: A.KRINNER, „Gehalt / Monat : 0 DM“); die 0 bleibt im Feld.
+    /// „Mach' ich!“ ersetzt sie durch das bisherige Gehalt und lässt den Spieler entscheiden (Datei 0x4AC57, <c>ContractFieldsTests</c>).
     /// </summary>
     [GameDataFact]
     public void ContractDialog_SalaryZero_ShowsZeroDm()
@@ -21,17 +21,17 @@ public class ContractDialogSalaryZeroScreenTests
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
         var rect = ContractsScreen.DialogRect(24);
 
-        var typed = new ContractDialog(p, rect, 2, 10_000, 0, () => 0, _ => null, () => null);
+        var typed = new ContractDialog(p, rect, ContractFields.Open(2, 30_000), 0, () => 0, (fields, _) => fields, () => null);
         var field = typed.SalaryField;
         typed.Update(new InputState { MouseX = field.X + 2, MouseY = field.Y + 2, LeftClick = true });
         typed.Update(new InputState { Text = "0" });
         var enter = new InputState();
         enter.Keys.Add(Key.Enter);
         typed.Update(enter);
-        Assert.Equal(Contracts.MinSalary, typed.Salary);
+        Assert.Equal(0, typed.Salary);
 
         // Gleiches Bild wie ein Fenster, dessen Gehalt ohne Eingabe 0 DM ist.
-        var zero = new ContractDialog(p, rect, 2, 0, 0, () => 0, _ => null, () => null);
+        var zero = new ContractDialog(p, rect, ContractFields.Open(2, 0), 0, () => 0, (fields, _) => fields, () => null);
         var a = new Surface();
         var b = new Surface();
         typed.Draw(a, d.Host.Assets);

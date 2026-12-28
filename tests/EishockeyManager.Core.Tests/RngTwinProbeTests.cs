@@ -71,7 +71,7 @@ public class RngTwinProbeTests
     // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     [InlineData(false, 3, "08E26A663689A122")]
-    [InlineData(true, 3, "88F1CD332434B9DD")]
+    [InlineData(true, 3, "737CC9179BC09CBD")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
@@ -79,7 +79,7 @@ public class RngTwinProbeTests
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
     // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
     [InlineData(false, 11, "32AD2C6115C50DC1")]
-    [InlineData(true, 11, "2E04EB26821F86A9")]
+    [InlineData(true, 11, "E3AFF9249435E515")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -104,7 +104,7 @@ public class RngTwinProbeTests
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.GameState.cs).
     [InlineData(false, "14507794F76C9186")]
-    [InlineData(true, "74133FFB7C3CE406")]
+    [InlineData(true, "454A067EC78281D3")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();
@@ -144,7 +144,7 @@ public class RngTwinProbeTests
     private static void ExtendOffers(GameState game)
     {
         foreach (var p in OwnClub(game).Players.Where(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1).ToArray())
-            Contracts.Negotiate(game, game.Managers[0], p, p.NoticeYears, Contracts.Demand(p) + 100, false, demandFilled: true);
+            Contracts.Negotiate(game, game.Managers[0], p, 0, 0, false, demandFilled: false);
     }
 
     private static void SignFreeAgents(GameState game)

@@ -92,9 +92,10 @@ public class SquadLifecycleTests
         {
             foreach (var p in OwnClub(game).Players.Where(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1))
             {
-                Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, game.Managers[0], p, p.NoticeYears,
-                    Contracts.Demand(p) + 100, false, demandFilled: true));
-                extended[p] = p.NoticeYears;
+                var years = p.NoticeYears; // „Mach' ich!“ ohne Eingaben nimmt das Angebot an und verbraucht es
+                Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, game.Managers[0], p, 0, 0, false, demandFilled: false));
+                Assert.Equal(years, p.ContractYears);
+                extended[p] = years;
             }
         });
         Assert.NotEmpty(extended);
@@ -261,12 +262,13 @@ public class SquadLifecycleTests
         game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).Concat(game.Transfers.RetiredPlayers)
             .Concat(game.Transfers.TransferMarket.PoolPlayers);
 
-    /// <summary>Aktiver Manager: nimmt jedes Verlängerungsangebot zur Forderung an.</summary>
+    /// <summary>Aktiver Manager: nimmt jedes Verlängerungsangebot zum bisherigen Gehalt an (anders als über „Mach' ich!“ ohne Eingaben
+    /// geht es vor dem Saisonende nicht, Datei 0x4A704).</summary>
     internal static void ExtendOffers(GameState game)
     {
         foreach (var p in OwnClub(game).Players.Where(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1))
             Assert.Equal(NegotiationResult.Accepted,
-                Contracts.Negotiate(game, game.Managers[0], p, p.NoticeYears, Contracts.Demand(p) + 100, false, demandFilled: true));
+                Contracts.Negotiate(game, game.Managers[0], p, 0, 0, false, demandFilled: false));
     }
 
     /// <summary>Aktiver Manager: füllt den Kader zu Saisonbeginn mit ablösefreien Spielern auf 20 auf.</summary>

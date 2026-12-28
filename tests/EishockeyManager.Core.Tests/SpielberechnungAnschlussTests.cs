@@ -356,7 +356,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9) und Ausländerkennung der Poolplätze (Datei
     //   0x5B137, 0x5AED6, CupsNational.GameState.cs).
     [InlineData(false, "22C17B5F8F91FC94")]
-    [InlineData(true, "DD8BE3EA28856E80")]
+    [InlineData(true, "E55B8328822F81AC")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

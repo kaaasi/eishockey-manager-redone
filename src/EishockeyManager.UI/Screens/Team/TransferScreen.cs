@@ -338,8 +338,9 @@ public sealed class TransferScreen : Screen
     {
         _purchase = purchase;
         // Die Abfragen des Dialogs lesen Spielstand und Kauf bei jedem Aufruf neu (nur lesen, keine Aktion).
-        _contract = new ContractDialog(purchase.Player, ContractDialog.Top, purchase.Years, purchase.Salary, insurance: 0,
-            () => Contracts.InsuranceOffer(Host.View.Game, _purchase!), years => Contracts.DemandAfterYears(Host.View.Game, _purchase!, years),
+        _contract = new ContractDialog(purchase.Player, ContractDialog.Top, purchase.Fields, insurance: 0,
+            () => Contracts.InsuranceOffer(Host.View.Game, _purchase!),
+            (fields, years) => Contracts.EnterYears(Host.View.Game, _purchase!, fields, years),
             () => null);
     }
 
@@ -354,16 +355,17 @@ public sealed class TransferScreen : Screen
         _purchase = null;
         if (outcome == ContractDialog.Outcome.Cancel)
         {
+            actions.Transfers.Sign(purchase, null, insured: false); // Sperre wie nach einem abgelehnten Gebot
             Say([.. TransferMarket.NotTakingPlace]); // 0x47874 → 0x47A3E
             return;
         }
-        var (result, subsidy) = actions.Transfers.Sign(purchase, d.Years, d.Salary, d.Insured, d.DemandFilled);
+        var (result, subsidy) = actions.Transfers.Sign(purchase, d.Fields, d.Insured);
         if (result == NegotiationResult.Accepted)
         {
             ShowAccepted(subsidy);
             return;
         }
-        Say(Contracts.Message(result, purchase.Player));
+        Say(Contracts.Message(result ?? NegotiationResult.Unfair, purchase.Player));
         _messages.Enqueue([.. TransferMarket.NotTakingPlace]);
     }
 

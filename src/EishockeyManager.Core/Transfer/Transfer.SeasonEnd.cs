@@ -111,17 +111,18 @@ public sealed partial class TransferModule
     }
 
     /// <summary>
-    /// „Mach' ich!“ in der Verhandlung am Saisonende: Verhandlung wie im Bildschirm „Verträge“ (<see cref="Contracts.Negotiate"/>,
-    /// nach dem Saisonende), danach bleibt der Spieler oder geht gegen Ablöse. Ohne offene Verhandlung: null.
+    /// „Mach' ich!“ in der Verhandlung am Saisonende: Verhandlung wie im Bildschirm „Verträge“
+    /// (<see cref="Contracts.Negotiate(GameState, Manager, Player, ContractFields, bool)"/>, nach dem Saisonende), danach bleibt der Spieler
+    /// oder geht gegen Ablöse. Ohne offene Verhandlung: null.
     /// </summary>
-    internal (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(Manager manager, Player p, int years, int salary,
-        bool insured, bool demandFilled)
+    internal (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(Manager manager, Player p, ContractFields fields,
+        bool insured)
     {
         if (!IsPending(manager, p))
             return null;
-        var result = Contracts.Negotiate(_game, manager, p, years, salary, insured, demandFilled);
-        // [ORIGINAL] 0x27D99–0x27DAA: Ergebnis 1 und Laufzeit +0x0B ≠ 0 → bleibt.
-        return (result, result == NegotiationResult.Accepted && p.ContractYears > 0 ? Stay(p) : Leave(manager, p));
+        var result = Contracts.Negotiate(_game, manager, p, fields, insured);
+        // [ORIGINAL] 0x27D99–0x27DAA: Ergebnis 1 und Laufzeit +0x0B ≠ 0 → bleibt. Laufzeit 0 entsteht nach der Eingabe „0“ (0x4A9AF, 0x4ACEA).
+        return (result, result == NegotiationResult.Accepted && p.ContractYears > 0 ? new ContractRenewal(p, true, 0) : Leave(manager, p));
     }
 
     /// <summary>„Abbruch“ in der Verhandlung am Saisonende: der Spieler geht gegen Ablöse (Ergebnis 0, ohne Sperre). Ohne offene
@@ -135,14 +136,6 @@ public sealed partial class TransferModule
         return _game.Managers.Contains(manager) && _game.Clubs[manager.ClubIndex].Players.Contains(p) && IsRenewalPending(p);
     }
 
-    private static ContractRenewal Stay(Player p)
-    {
-        // Das Angebot ist eingelöst; im neuen letzten Vertragsjahr darf der Spieler wieder ankündigen.
-        p.Notice = ContractNotice.None;
-        p.NoticeYears = 0;
-        return new ContractRenewal(p, true, 0);
-    }
-
     private ContractRenewal Leave(Manager manager, Player p)
     {
         var club = _game.Clubs[manager.ClubIndex];
@@ -152,6 +145,7 @@ public sealed partial class TransferModule
         if (compensationThirds > 0)
             _game.BookThirds(manager, FinanceCategory.Transfers, compensationThirds);
         club.RemovePlayer(p);
+        DropOpenMessage(p); // [ORIGINAL] offene Meldung weg (0x4AD9F, 0x425B6)
         if (TransferMarket.ListingOf(p) is { } listing)
             TransferMarket.Unlist(listing, _game); // Altstand vor A380: Spieler noch im Kader
         TransferMarket.KeepLostSlot(p, _game.Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager

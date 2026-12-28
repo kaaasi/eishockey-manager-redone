@@ -140,7 +140,7 @@ public static class HokCompareClasses
             "Message.Amount", "Message.Borrower", "Message.Contract", "Message.Done",
             "Club.ReferenceRating", "Tactics.Goalie",
             "Player.Id", "Player.SuspendedGames",
-            "PlayerLoan.ContractYears", "PlayerLoan.Insured", "PlayerLoan.MonthlySalary", "PlayerLoan.Origin",
+            "PlayerLoan.ContractYears", "PlayerLoan.FromMarket", "PlayerLoan.Insured", "PlayerLoan.MonthlySalary", "PlayerLoan.Origin",
             "PoolDatabaseName.Club", "PoolDatabaseName.Name", "PoolDatabaseName.Slot",
             "TransferBid.Amount", "TransferBid.Buyer", "TransferBid.Listing",
             "TransferListing.ListedDay", "TransferListing.Seller",
