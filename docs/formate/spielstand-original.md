@@ -496,7 +496,7 @@ Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für
 
 ## Feldkarte Remake-Spielstand (Schema 78) ↔ HOK
 
-> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind nur das aktuelle Schema und Schema 76. Die Vermerke bleiben als Herkunft der Felder.
+> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar ist nur das aktuelle Schema. Die Vermerke bleiben als Herkunft der Felder.
 
 Spur `hok-import`, Teil 1 (Runde 14, E14-1 C). Jedes Feld des Remake-Spielstands (`SaveGame.SchemaDescription()`, ohne die
 Hilfsfelder von Tupeln) steht hier genau einmal; der Test `OriginalImportFieldMapTests` prüft das gegen das Schema und wird
@@ -684,7 +684,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Manager.MoneyThirds` | B | `965B+0x18F` | Konto in Drittel-DM (roh) |
 | `Manager.Name` | B | `965B+0x00` | Name |
 | `Manager.PowerPlayCounts` | B | `965B+0x177` | sechs Wörter (DGROUP 0x97D2 + 2 · k) |
-| `Manager.Scrolling` | B | `0120+m` | Option „Scrolling“ (Optionen Index 14, 0x2D3D0; Schema 77, Stände mit Schema 76 laden mit „an“) |
+| `Manager.Scrolling` | B | `0120+m` | Option „Scrolling“ (Optionen Index 14, 0x2D3D0; Schema 77) |
 | `Manager.SeriesRecords` | B | `AB7B+0xF40` | DGROUP 0xBABB + 0x15 · m (4 Manager) |
 | `Manager.Training` | B | `A8A1` | Zeilen `TrainingPlan` |
 | `Manager._newMessage` | B | `5A50` | Byte je Manager |

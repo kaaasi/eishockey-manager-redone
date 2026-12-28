@@ -192,9 +192,9 @@ public sealed partial class SeasonModule
     /// <c>0xE8:0x93(0x7F)</c> (Datei 0x34769), löscht dann das Statusbyte jedes Managers (DGROUP 0x974E + 0x1AF · Manager) und setzt
     /// Bit 0x40, wenn sein Verein auf den Plätzen 1–5 der Tabelle der 1. Liga steht (DGROUP 0x5CCB) – nicht im Spielmodus 2 (0x553DB).
     /// Das gilt für jeden Manager, nicht nur für den höchstplatzierten (der wird Bundestrainer). Das Bit wirkt nur in der Anzeige
-    /// (Datei 0x2714F, Symbol 8, ohne Prämie). Das Remake hält kein Statusbyte: Das Bit leitet sich aus der Abschlusstabelle, dem Verein und
-    /// dem Modus ab, die schon im Spielstand liegen – es ist kein neuer Zustand und braucht keine Schemaänderung. Das Original leitet es
-    /// am 13. April ab; bis zum 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
+    /// (Datei 0x2714F, Symbol 8, ohne Prämie). Die Anzeige leitet das Bit aus der Abschlusstabelle, dem Verein und dem Modus ab, damit es auch
+    /// für frühere Rückblicke gilt; <see cref="Manager.SeasonEndFlags"/> trägt das Byte des letzten Saisonendes für den Export. Das Original
+    /// setzt es am 13. April; bis zum 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
     /// [ORIGINAL] 0x5CCB steht am Markierungstag nach „Gesamt“: Die Ansicht Heim/Auswärts sortiert beim Verlassen wieder nach Gesamt
     /// (Datei 0x50256). [APPROX] Nur die Reihenfolge vollständig gleichstehender Vereine kann davon abhängen, wie
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.

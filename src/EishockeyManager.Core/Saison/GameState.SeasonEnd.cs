@@ -44,10 +44,16 @@ public sealed partial class SeasonModule
         CompleteSeasonStart(); // Rest des Saisonwechsels nach den Verhandlungen
     }
 
-    /// <summary>13. April: Kennzeichen zurücksetzen, Bit 0x40 für die ersten fünf der 1. Liga (<see cref="Manager.SeasonEndFlags"/>).</summary>
+    /// <summary>
+    /// 13. April: Kennzeichen zurücksetzen, Bit 0x40 für die ersten fünf der 1. Liga (<see cref="Manager.SeasonEndFlags"/>); nicht im Modus
+    /// „nur Weltkugel“.
+    /// </summary>
     private void ResetSeasonEndFlags(SeasonRecord record)
     {
-        var topFiveCounts = _game.National.Mode != GameMode.ClubOnly;
+        var mode = _game.National.Mode;
+        if (mode == GameMode.WorldOnly)
+            return;
+        var topFiveCounts = mode != GameMode.ClubOnly;
         foreach (var manager in _game.Managers)
             manager.SetSeasonEndFlags(topFiveCounts && record.IsTopFive(manager.ClubIndex) ? 0x40 : 0);
     }

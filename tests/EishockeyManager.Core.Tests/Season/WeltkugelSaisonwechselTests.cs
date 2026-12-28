@@ -153,6 +153,27 @@ public sealed class WeltkugelSaisonwechselTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Kennzeichen des Saisonendes +0xF3 im Modus „nur Weltkugel“: Der Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38 → 0x553FF)
+    /// überspringt Löschen und Bit 0x40. FILE54 (Verein auf Platz 5 der 1. Liga) bleibt bei 0, FILE92 (Verein bleibt in der Oberliga)
+    /// bekommt 03 wie FILE93, und ein vorher gesetztes Byte bleibt stehen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE54.HOK", 0, 0x00)]
+    [InlineData("FILE92.HOK", 0, 0x03)]
+    [InlineData("FILE54.HOK", 0x03, 0x03)]
+    public void KennzeichenDesSaisonendes_OhneLoeschenUndPlatzbit(string file, int before, int expected)
+    {
+        var game = Import(file);
+        game.Managers[0].SetSeasonEndFlags(before);
+        for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
+        {
+            Assert.True(steps < 400, "Saisonende nicht erreicht");
+            game.Continue();
+        }
+        Assert.Equal(expected, game.Managers[0].SeasonEndFlags);
+    }
+
+    /// <summary>
     /// [ORIGINAL] 0x5667A: Ewige Tabelle mit Platzfeld 0 je Verein (52, 35, 15 Punkte) und den stehenden Titelträgern, dazu Platzliste
     /// 0x5CCB, Titelbytes, Auslosungen von DEB- und Europapokal und Gegner der Rekorde wie in TAG07.
     /// </summary>
