@@ -248,7 +248,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Abnahme:** je umgesetztem Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Z-45: 500 Verhandlungen mit leerer Eingabe, alle angenommen, kein Zufallszug, ebenso mit getipptem gleichem
   Betrag ohne Drittelrest; Mehrsaisonprobe passiv und
   aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** offen, wartet auf den Merge von Welle 1.
+- **Status:** in Arbeit (Claude Code, 28.12.2026).
 
 ### Spur `funde-anzeige` – Funde der Anzeige, Laufwerksknöpfe, P3 aus den Reviews
 
