@@ -720,7 +720,8 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Sho
   der Verlängerung unentschieden ist, und setzt `MatchReport.ShootoutGoals`/`ShootoutHomeWins`; `KnockoutMatch.Play`
   übernimmt den Sieger (vorher `[APPROX]` `NextDouble` nach Vereinsstärke). Der schnelle Weg der Pokale bleibt bei
   0x376F0 (§3, random(0, 2) je Seite).
-- **Schützen:** je Schuss ein Aufruf 0x541D9 mit Schütze und Vorlage, auch die Vorlage zählt (0x5424C, §24).
+- **Schützen:** im Zweig mit Bit 7 wählt 0x541D9 je Schuss eines Managervereins Schütze und Vorlage aus dem Spielzufall. Bei einem
+  Treffer zählt nur die Vorlage (0x54248–0x5427A), das Tor nicht (0x542AC–0x542B5), §24.
 - `[APPROX]` Keine Live-Anzeige (Zweig mit Bit 7 nicht umgesetzt); der Spielstand bleibt der Gleichstand, die Penaltytore
   stehen getrennt im Bericht.
 - **Zeilen 0x5C4B (A077, Runde 17):** 0x32AA3 läuft nur mit dem K.-o.-Merker von 0x36B5D (Argument 3, Datei 0x371F0); Maske 1 =
@@ -883,7 +884,8 @@ gamedata/em.exe` (führt die genannten Funktionen aus den Bytes aus).
 - **Torindex [0xD0BF]:** stammt aus dem Kalendertag, nicht aus dem Spiel. Das Freundschaftsspiel (0x30365, Code
   0xD) setzt ihn nicht, dort gilt der Wert des letzten Spieltags. Die **Spiele** des
   Landes zählen dagegen im Feld des Europapokals (Wettbewerb 8, 0x3039C). Remake: `GoalSlotOf`, `NationalSlot`.
-- **Penaltyschießen:** 0x5424C zählt auch die Vorlage. Test `ShootoutAssistTests`.
+- **Penaltyschießen:** 0x541D9 läuft je Schuss eines Managervereins (Zweig mit Anzeige); bei einem Treffer zählt nur die Vorlage
+  (0x5424C). Die zusätzlichen Züge ändern den Zufallsverlauf. Test `ShootoutAssistTests`.
 - **Aufstellen im laufenden Spiel** (Z-47, 0x41287, 0x4115F): Nur wer beim Anpfiff eingesetzt war, lässt sich aufstellen, mit
   beiden Tasten. Wer im Spiel vom Platz genommen wird, bleibt eingesetzt. Eine Grenze von 22 gibt es dabei nicht. Wer außerhalb des
   Spiels neu eingesetzt wird, verliert seine gemerkte Reihe (0x4120D). Tests `LiveInterventionInMatchTests`,
