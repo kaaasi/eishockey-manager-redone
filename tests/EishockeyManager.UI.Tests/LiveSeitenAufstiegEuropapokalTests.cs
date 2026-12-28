@@ -106,6 +106,7 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
         PassTo(game, first);
         var group = game.Seasons.RelegationGroups.Single(g => g.Upper == League.Bundesliga); // Gruppe 0: „Aufstieg  1.Liga“
         Assert.Equal(0, group.PlayedRounds);
+        game.Clubs[group.Rounds[0].Matches[0].Home].SetWatchMode(GameState.WatchLive); // Anzeigereihe: der Teil zeigt alle Seiten
         var random = OriginalRandom.FromSeed(7);
         var day = LiveMatchDay.Begin(game, group.Rounds[0].Matches.Select(m =>
             new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], MatchCompetition.Relegation, false, random)).ToList());

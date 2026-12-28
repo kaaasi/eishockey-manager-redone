@@ -4,7 +4,7 @@ public sealed partial class GameSession
 {
     /// <summary>
     /// „Tag weiter“ mit Live-Anzeige: <see cref="ContinueLive"/> läuft auf einem eigenen Thread (<see cref="LiveRun"/>) und hält an
-    /// jeder Managerpaarung mit Anzeigereihe an; der Aufrufer treibt die Minuten. Kehrt zurück, sobald der Spielkern zum ersten Mal
+    /// jeder Managerpaarung mit Anzeigereihe und an jedem Termin mit Seiten nach dem Drittel an; der Aufrufer treibt die Minuten. Kehrt zurück, sobald der Spielkern zum ersten Mal
     /// anhält oder fertig ist. <paramref name="onHalt"/> läuft auf dem Thread des Spielkerns an jedem Halt, bevor der Aufrufer
     /// weitermacht (Buchführung der Anzeige).
     /// </summary>
@@ -173,6 +173,13 @@ public sealed class LiveRun : ILiveMatchDriver
         });
         return true;
     }
+
+    /// <summary>
+    /// Der Live-Tag hält auch ohne Anzeigereihe an, wenn nach einem Drittel eine Seite erscheint: [ORIGINAL] Der Seitenwähler 0x3A88A
+    /// läuft am Ende jeder Minutenschleife ohne Blick auf die Anzeige (Datei 0x3858C–0x386CD).
+    /// </summary>
+    bool ILiveMatchDriver.StopsAt(LiveMatchDay day) =>
+        day.Matches.Any(m => m.Stepped && m.Row is not null) || LivePages.Any(day);
 
     void ILiveMatchDriver.Run(LiveMatchDay day)
     {

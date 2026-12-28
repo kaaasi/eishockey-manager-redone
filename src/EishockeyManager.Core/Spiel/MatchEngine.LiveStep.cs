@@ -175,6 +175,19 @@ public sealed class LiveMatchDay
         this.matches = matches;
     }
 
+    internal GameState Game => game;
+
+    /// <summary>
+    /// Läuft die Live-Anzeige (Argument [bp+0x10] der Minutenschleife 0x37A62, DGROUP 0x5A56)? [ORIGINAL] In den drei Dritteln, sobald
+    /// eine Paarung eine Reihe hat (Datei 0x54C63); vor der Verlängerung löscht 0x32AA3 den Merker und setzt ihn nur wieder, wenn eine
+    /// zum Zusehen markierte Paarung gleich steht (Datei 0x32AAD, 0x32BA8–0x32C6E bzw. 0x32DAE–0x32DD8). Sonst laufen die Minuten 61–70
+    /// der übrigen Paarungen hinter „Spiele laufen“, ohne Zwinkern, Pause, Klick und Strafgrund.
+    /// </summary>
+    public bool LiveDisplay { get; private set; }
+
+    /// <summary>Alle Paarungen stehen schon fest (schneller Weg): Der Termin zeigt nur die Seiten der Minute 60.</summary>
+    public bool AlreadyPlayed { get; private init; }
+
     /// <summary>Paarungen in der Reihenfolge der Vorgabe.</summary>
     public IReadOnlyList<LiveMatch> Matches => matches;
 
@@ -219,7 +232,34 @@ public sealed class LiveMatchDay
                 awayRegister.LiveDisplay = dayActive && !OriginalMinutes.PermanentRink(game.Options);
             match.Notice = MatchEngine.NoticeTarget(match.Setup);
         }
-        return new LiveMatchDay(game, list);
+        return new LiveMatchDay(game, list) { LiveDisplay = list.Any(m => m.Stepped && m.Row is not null) };
+    }
+
+    /// <summary>Termin, dessen Paarungen alle über den schnellen Weg 0x3731F gerechnet sind (nur für die Seiten der Minute 60).</summary>
+    internal static LiveMatchDay Finished(GameState game, IReadOnlyList<LiveFixture> fixtures, IReadOnlyList<MatchReport> reports) =>
+        new(game, [.. fixtures.Select((f, i) => new LiveMatch(new MatchEngine.MatchSetup
+        {
+            Game = game, Home = f.Home, Away = f.Away, Competition = f.Competition, KnockOut = f.KnockOut, Random = f.Random, Report = reports[i],
+        }))])
+        {
+            AlreadyPlayed = true,
+        };
+
+    /// <summary>Ende der Minute 60 mit Verlängerung: Live-Anzeige nach <see cref="LiveDisplay"/> neu bestimmen.</summary>
+    private void StartOvertime()
+    {
+        if (Minute != 60 || !Running)
+            return;
+        LiveDisplay = matches.Any(m => m.Running && (MatchEngine.WatchedLive(game, m.Home) || MatchEngine.WatchedLive(game, m.Away)));
+        foreach (var match in matches.Where(m => m.Running))
+        {
+            match.Setup.DayActive = LiveDisplay;
+            foreach (var register in new[] { match.Setup.HomeTeam.TurnManager, match.Setup.AwayTeam.TurnManager })
+                if (register is not null)
+                    register.LiveDisplay = LiveDisplay && !OriginalMinutes.PermanentRink(game.Options);
+            if (!LiveDisplay)
+                match.Notice = null; // [ORIGINAL] Tormeldung nur mit 0x5A56 (Datei 0xABB4)
+        }
     }
 
     /// <summary>
@@ -246,6 +286,7 @@ public sealed class LiveMatchDay
         // Penaltyschießen 0x3901B nach Minute 70 Datei 0x3728B) – in Paarungsreihenfolge.
         foreach (var match in completed)
             match.Complete();
+        StartOvertime();
         return true;
     }
 
@@ -271,6 +312,7 @@ public sealed class LiveMatchDay
         }
         foreach (var match in completed)
             match.Complete();
+        StartOvertime();
         return true;
     }
 

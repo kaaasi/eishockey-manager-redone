@@ -9,6 +9,9 @@ namespace EishockeyManager.Core;
 internal interface ILiveMatchDriver
 {
     void Run(LiveMatchDay day);
+
+    /// <summary>Hält der Spielkern an diesem Termin? Ohne eigene Angabe nur mit einer Paarung mit Anzeigereihe.</summary>
+    bool StopsAt(LiveMatchDay day) => day.Matches.Any(m => m.Stepped && m.Row is not null);
 }
 
 /// <summary>
@@ -77,7 +80,7 @@ public static partial class MatchEngine
     /// <c>docs/analyse/live-spieltag.md</c>): [ORIGINAL] 0x36B5D bereitet alle Paarungen vor und ruft die Minutenschleife 0x37A62
     /// je Drittel für alle Paarungen zugleich – Minute für Minute jede Paarung in der Reihenfolge der Vorgabe, alle aus dem
     /// gemeinsamen Zufall (Liga Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die Paarungen des Spieltags). Mit eingesetztem Treiber
-    /// und mindestens einer Paarung mit Reihe bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
+    /// und mindestens einer Paarung mit Reihe (<see cref="ILiveMatchDriver.StopsAt"/>) bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
     /// ohne Eingriff ist das Ergebnis dasselbe wie ohne Treiber. Liefert die Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
     internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
@@ -86,19 +89,24 @@ public static partial class MatchEngine
         ArgumentNullException.ThrowIfNull(fixtures);
         game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var day = LiveMatchDay.Begin(game, fixtures);
-        if (liveDriver is { } driver && day.Matches.Any(m => m.Stepped && m.Row is not null))
-        {
-            liveDriver = null; // keine verschachtelten Treiberaufrufe
-            try
-            {
-                driver.Run(day);
-            }
-            finally
-            {
-                liveDriver = driver;
-            }
-        }
+        RunDriver(day);
         return day.Finish();
+    }
+
+    /// <summary>Übergibt den Termin dem eingesetzten Treiber, wenn er dort hält (<see cref="ILiveMatchDriver.StopsAt"/>).</summary>
+    private static void RunDriver(LiveMatchDay day)
+    {
+        if (liveDriver is not { } driver || !driver.StopsAt(day))
+            return;
+        liveDriver = null; // keine verschachtelten Treiberaufrufe
+        try
+        {
+            driver.Run(day);
+        }
+        finally
+        {
+            liveDriver = driver;
+        }
     }
 
     /// <summary>
@@ -153,6 +161,10 @@ public static partial class MatchEngine
             reports[i] = PlayWithEvents(game, f.Home, f.Away, f.Competition, f.KnockOut, f.Random);
             played?.Invoke(i, reports[i]);
         }
+        // [ORIGINAL] Auch der schnelle Weg endet in 0x37A62 (Datei 0x377C2–0x377E1, Ende 0x64 → nur der Schluss ab 0x3860D mit Minute 60),
+        // also mit den Seiten der Minute 60. Erreichbar ist das nur in der WM-Endrunde ohne eigenes Spiel (LivePages.Of).
+        if (liveDriver is not null && loop.Count == 0)
+            RunDriver(LiveMatchDay.Finished(game, fixtures, reports));
         return reports;
     }
 
