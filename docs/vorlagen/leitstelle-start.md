@@ -41,9 +41,9 @@
    - **Funde bündeln:** Meldet eine Spur weitere Unterschiede zum Original, werden sie Issues und dem Nutzer gesammelt vorgelegt (mit
      dem Rundenplan oder einmal je Runde), nicht nach jeder Spur. Sofort behoben werden nur P0/P1, laufende Spuren nehmen nichts
      Zusätzliches auf. Der Nutzer kann im Einzelfall anders entscheiden. (Runde 34: sechs Nachträge nacheinander.)
-   - **Bereich ganz prüfen:** Betrifft ein Fund einen Bildschirm oder eine Regelgruppe, vergleicht die Spur zuerst den ganzen Bereich
-     mit em.exe (Anzeige, Klicks, Regeln, Spielstand) und liefert eine Liste der Unterschiede. Dann entscheidet der Nutzer einmal, erst
-     danach wird umgesetzt. (Runde 34: Bandenwerbung in vier Spuren, eine Änderung wieder zurückgenommen.)
+   - **Bereich ganz prüfen:** Betrifft ein Fund einen Bildschirm oder eine Regelgruppe, plant die Leitstelle zuerst eine
+     Vergleichsspur (`spur-start.md` Schritt 5) über den ganzen Bereich (Anzeige, Klicks, Regeln, Spielstand). Nach deren Review entscheidet
+     der Nutzer einmal über die Liste, erst danach kommt die Umsetzungsspur. (Runde 34: Bandenwerbung in vier Spuren, eine Änderung wieder zurückgenommen.)
 6. **Immer zum Schluss:** Übergabekommentar nach `docs/handoffs/VORLAGE.md` in jedem PR, an dem die Sitzung gearbeitet hat
    (Integration, Plan); ohne PR als `docs/handoffs/<datum>-<thema>.md` auf eigenem Branch.
 7. **Geplante Läufe** (Spuren, Fortsetzungen, Fixläufe, Reviews): Zugriff, Modell, `spur-wartet`, Draft-Status nach `anhang.md` F.

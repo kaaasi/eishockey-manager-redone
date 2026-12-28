@@ -73,7 +73,8 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
      vom Plan verlangter Anpassung ist (`git range-diff`): Delta (`compare`/`--stat`, betroffene Dateien), CI auf dem Head,
      Testtabelle des Fixlaufs; Vermerk im Merge-Kommentar („Delta geprüft durch Leitstelle, nur P2/P3“ bzw. „… nur Rebase“).
   5. **P3** bekommt keinen eigenen Lauf: Issue mit Label `P3`, gesammelt an `pruefung-karte` bzw. den letzten Lauf der Runde.
-     Ein ohnehin laufender Fixlauf darf P3 mitnehmen.
+     Ein ohnehin laufender Fixlauf darf P3 mitnehmen. **Ausnahme:** Ist der Fixlauf vorab angelegt (`anhang.md` F „Abwesenheit
+     vorbereiten“), behebt er auch nach `review-ja` die P3; der Merge wartet dann auf seine Übergabe. Ohne Befunde wird sofort gemergt.
   6. **Gesamtreview** am Rundenende (ChatGPT): letztes Netz, risikoorientiert (Nutzer 10.11.2026, [anhang.md](anhang.md) C); die
      Vollprüfung erfolgt einmal als Abschlussprüfung, wenn alles umgesetzt ist.
   7. **Befund nur mit Beleg (Nutzer 10.11.2026):** Wer eine Lesart von em.exe, einen Originalwert oder „fehlt im Remake“
@@ -84,7 +85,7 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
      Originalablaufs (Skript über die Bytes von em.exe, mit Ausgabe), nicht die Lesart einzelner Befehle (Beispiel #975).
   8. **Verkettung und Labels (Nutzer 10.11.2026; R15-E4):** Läufe legen keine geplanten Aufgaben an. Der Fixlauf setzt bei
      behobenem P0/P1 `spur-wartet` und schreibt den Startaufruf der Nachprüfung in den Übergabekommentar (Kurzaufruf aus
-     `review-anfrage.md`, Modell nach „Modellwahl“); die Leitstelle legt sie an (etwa 5 Minuten später). Die Leitstelle wartet auf Labels bzw. Review-PRs, nicht auf Kommentare, legt
+     `review-anfrage.md`, Modell nach „Modellwahl“); die Leitstelle legt sie an (etwa 5 Minuten später; ist sie vorab angelegt, keine zweite). Die Leitstelle wartet auf Labels bzw. Review-PRs, nicht auf Kommentare, legt
      nach `review-nein` Fixläufe an und merged nach §6 (#712/R-06). **Wer ein Label abarbeitet, entfernt es:**
 
      | Label | gesetzt von, wann | entfernt von, wann |
@@ -104,8 +105,9 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
   reine Doku-Prüfungen (auch Nachprüfungen reiner Doku-PRs), Kommentare, einfache Testergänzungen. Im Zweifel Opus. Die
   Leitstelle setzt das Modell ([anhang.md](anhang.md) F).
 - **Unzuverlässige Tests (Nutzer 28.12.2026):** Fällt ein Test aus und läuft beim Wiederholen durch, ist das ein Befund, kein Zufall: Wer es
-  sieht (Spur, Review, Leitstelle), nennt Test, Meldung und Häufigkeit im PR; die Leitstelle legt ein Issue an, behoben wird es in
-  derselben Runde. Wiederholen bis grün gilt nicht als Nachweis. Vor dem Merge klärt eine Gegenprobe auf `main`, ob der PR ihn verursacht.
+  sieht (Spur, Review, Leitstelle), nennt Test, Meldung und Häufigkeit im PR; die Leitstelle legt ein Issue mit Label `P3` an (`P2`, wenn er
+  die CI auf `main` rot macht), behoben wird es in derselben Runde mit dem nächsten passenden Lauf, am Rundenende in der ersten Welle
+  der nächsten. Das ist die Ausnahme zu „sofort nur P0/P1“ (`leitstelle-start.md` Schritt 5), das nur für Funde zur Originaltreue gilt. Wiederholen bis grün gilt nicht als Nachweis. Vor dem Merge klärt eine Gegenprobe auf `main`, ob der PR ihn verursacht.
 - **Befunde als Issues** (seit 28.10.2026): je Befund ein Issue `<ID>: <Kurzbeschreibung>`, Labels `befund` und `P0`–`P3`, Link
   auf die Review-Datei; der behebende PR schließt es (`Fixes #<nr>`). Pakete und Status bleiben in `docs/arbeitspakete.md`. Ohne
   Zugriff auf Issues Befunde im PR nennen; die Leitstelle legt die Issues an.
@@ -127,7 +129,8 @@ GitHub Free erzwingt nichts davon ([anhang.md](anhang.md) B); die Liste ist verb
 6. [ ] Kein Draft; Pflichtangaben vollständig; Restlücken in `docs/arbeitspakete.md` übertragen.
 7. [ ] Merge **mit SHA-Bindung**: `PUT /repos/kaaasi/eishockey-manager-redone/pulls/<nr>/merge` mit `sha=<freigegebener Head>`
    (GitHub lehnt bei geändertem Head ab). In der Weboberfläche: Head-SHA unmittelbar vor dem Klick vergleichen.
-8. [ ] Danach: CI auf `main` abwarten und das Ergebnis mit Merge-SHA im PR vermerken (rot: vor dem nächsten Merge klären); übrige offene
+8. [ ] Danach: CI auf `main` abwarten und das Ergebnis mit Merge-SHA im PR vermerken (rot: vor dem nächsten Merge klären; nur Doku
+   geändert: „entfällt, nur Doku“ wie Nr. 3); übrige offene
    PRs prüfen ([anhang.md](anhang.md) F „Integration“); Review-PR mergen; Status in `docs/arbeitspakete.md` nachziehen.
 
 ## 7. Vertretung der Leitstelle → [anhang.md](anhang.md) A

@@ -96,11 +96,12 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
   `review-anfrage.md`, Delta und Befunde aus der Übergabe).
   Draft-Status, den ein Lauf nicht aufheben konnte, hebt die Leitstelle selbst auf (`…/pulls/<nr>/ccr/ready_for_review`), nicht der
   Nutzer. Wartet ein Punkt auf den Nutzer, entfernt sie `spur-wartet`, sobald sie ihn vorgelegt und das im PR vermerkt hat (#712/N-01).
-- **Warten über Labels** (`zusammenarbeit.md` §5 Punkt 8): eine Warteschleife fragt **je Label eine Abfrage**
+- **Warten über Labels** (`zusammenarbeit.md` §5 Punkt 8) gilt für die **Sitzung der Leitstelle**, wenn sie kurz auf etwas wartet (für
+  Vorbedingungen in Läufen: „Abwesenheit vorbereiten“): eine Warteschleife fragt **je Label eine Abfrage**
   (`gh api …/issues?labels=<label>&state=open`; mehrere Labels in einer Abfrage sind UND-verknüpft), bei Reviews durch ChatGPT/Codex
   zusätzlich offene PRs mit Head `review/*`; Intervall 60 s. Claude: Schleife im Hintergrund (`run_in_background`), Obergrenze
-  rund zwei Stunden (z. B. `for i in $(seq 1 115)`), danach abbrechen und den Lauf prüfen; `send_later` stand nicht verlässlich
-  bereit; nach einem Neustart der Arbeitsumgebung Schleifen neu anlegen.
+  rund zwei Stunden (z. B. `for i in $(seq 1 115)`), danach abbrechen und den Lauf prüfen; für längeres Warten `send_later`
+  (in Runde 34 verlässlich); nach einem Neustart der Arbeitsumgebung Schleifen neu anlegen.
 - **Integration (Erfahrung Runde 22):**
   - Spuren mit Migration nacheinander mergen; den Rebase-Fixlauf der nächsten erst nach dem vorherigen Merge anlegen (sonst
     doppelte Schemanummer).
@@ -125,10 +126,13 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
 - **Abwesenheit vorbereiten (Nutzer 22.12.2026, neu gefasst 28.12.2026):** `create_trigger` kann stundenlang auf eine Freigabe warten;
   bei Abwesenheit des Nutzers legt die Leitstelle deshalb nichts Neues an, sondern **vorher die ganze Kette**: Spur, Erstreview,
   Fixlauf, Nachprüfung und einen Reservelauf. `send_later` und `update_trigger` funktionieren auch ohne den Nutzer.
-  - **Vorbedingung im Prompt jedes Folgelaufs:** woran er erkennt, dass er dran ist (Label, Übergabe „fertig“ mit Base- und Head-SHA; der
-    Head steht nicht im Prompt, sondern kommt aus der Übergabe), Abfrage alle 10 Minuten, Höchstdauer 6 bis 8 Stunden, danach ohne
+  - **Aufrufe:** Kurzaufruf „Vorab angelegt“ aus `spur-start.md` (Fixlauf) bzw. `review-anfrage.md` (Erstreview, Nachprüfung). PR über den
+    Branch `paket/<spur>`; die Review-Datei mit festem Namen steht in allen Prompts gleich.
+  - **Vorbedingung im Prompt jedes Folgelaufs:** woran er erkennt, dass er dran ist (Label, Übergabe „fertig“ mit Base- und Head-SHA; den
+    Head nimmt das Review aus der Übergabe, der Fixlauf aus der Review-Datei), Abfrage alle 10 Minuten, Höchstdauer 6 bis 8 Stunden, danach ohne
     Änderung enden. Fällt die Aufgabe weg (PR gemergt, keine Befunde, nur `leitstelle-delta`), sofort enden.
-  - **Fixlauf** wartet auf `review-ja` oder `review-nein` und behebt auch P3 eines „Ja“. **Nachprüfung** nur nach P0/P1 oder neuer Regel.
+  - **Fixlauf** wartet auf `review-ja` oder `review-nein` und behebt auch P3 eines „Ja“ (`zusammenarbeit.md` §5
+    Punkt 5). **Nachprüfung** nur nach P0/P1 oder neuer Regel; vorab angelegt ersetzt sie die sonst nach dem Fixlauf angelegte.
   - **Reservelauf** für Unvorhergesehenes (Fortsetzung, zweiter Fixlauf, Rebase): arbeitet nur, wenn im PR ein Kommentar der Leitstelle
     „Auftrag Reservelauf“ mit Umfang und Head steht.
   - **Vorab angelegte Fortsetzungen** tragen den Zusatz: „Vorab angelegt: Fehlt die Übergabe des vorherigen Teils, ist etwas blockiert
