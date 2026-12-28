@@ -215,7 +215,7 @@ public static partial class MatchEngine
     /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
     /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen am Spieler im
     /// Verein/Pool (Poolfeld +0x1F). Das Freundschaftsspiel (Datei 0x30365) rechnet ebenso mit Wettbewerb 8 ab, setzt den Torindex aber
-    /// nicht (<paramref name="goalSlot"/>, <see cref="CompetitionSlots.GoalsOf"/>). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
+    /// nicht (<paramref name="goalSlot"/>, <see cref="GoalSlotOf"/>). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
     /// des Torhüters bleiben, DOSBox-Lauf FILE18 → WM-Tag 1). Das Poolfeld Tore +0x1B sind die Tore des Spielers ohne
     /// Kaderplatz bei einem Manager; im Managerkader führt es das Remake nicht getrennt (siehe <c>CreditLineup</c>).
     /// Die Belastung der Plätze begrenzt die Abrechnung vor den Minuten (<c>CountAtKickOff</c>).

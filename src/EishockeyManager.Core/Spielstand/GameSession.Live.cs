@@ -177,8 +177,7 @@ public sealed class LiveRun : ILiveMatchDriver
         return true;
     }
 
-    bool ILiveMatchDriver.StopsAt(LiveMatchDay day) =>
-        day.Matches.Any(m => m.Stepped && m.Row is not null) || _stopsAt?.Invoke(day) == true;
+    bool ILiveMatchDriver.StopsWithoutRow(LiveMatchDay day) => _stopsAt?.Invoke(day) == true;
 
     void ILiveMatchDriver.Run(LiveMatchDay day)
     {

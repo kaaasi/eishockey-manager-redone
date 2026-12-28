@@ -10,8 +10,10 @@ internal interface ILiveMatchDriver
 {
     void Run(LiveMatchDay day);
 
-    /// <summary>Hält der Spielkern an diesem Termin? Ohne eigene Angabe nur mit einer Paarung mit Anzeigereihe.</summary>
-    bool StopsAt(LiveMatchDay day) => day.Matches.Any(m => m.Stepped && m.Row is not null);
+    /// <summary>
+    /// Hält der Spielkern auch an diesem Termin ohne Paarung mit Anzeigereihe (für Seiten nach dem Drittel)? Mit Reihe hält er immer.
+    /// </summary>
+    bool StopsWithoutRow(LiveMatchDay day) => false;
 }
 
 /// <summary>
@@ -80,7 +82,7 @@ public static partial class MatchEngine
     /// <c>docs/analyse/live-spieltag.md</c>): [ORIGINAL] 0x36B5D bereitet alle Paarungen vor und ruft die Minutenschleife 0x37A62
     /// je Drittel für alle Paarungen zugleich – Minute für Minute jede Paarung in der Reihenfolge der Vorgabe, alle aus dem
     /// gemeinsamen Zufall (Liga Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die Paarungen des Spieltags). Mit eingesetztem Treiber
-    /// und mindestens einer Paarung mit Reihe (<see cref="ILiveMatchDriver.StopsAt"/>) bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
+    /// und mindestens einer Paarung mit Reihe (oder <see cref="ILiveMatchDriver.StopsWithoutRow"/>) bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
     /// ohne Eingriff ist das Ergebnis dasselbe wie ohne Treiber. Liefert die Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
     internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
@@ -93,10 +95,10 @@ public static partial class MatchEngine
         return day.Finish();
     }
 
-    /// <summary>Übergibt den Termin dem eingesetzten Treiber, wenn er dort hält (<see cref="ILiveMatchDriver.StopsAt"/>).</summary>
+    /// <summary>Übergibt den Termin dem eingesetzten Treiber, wenn eine Paarung eine Reihe hat oder er auch sonst hält.</summary>
     private static void RunDriver(LiveMatchDay day)
     {
-        if (liveDriver is not { } driver || !driver.StopsAt(day))
+        if (liveDriver is not { } driver || !(day.Matches.Any(m => m.Stepped && m.Row is not null) || driver.StopsWithoutRow(day)))
             return;
         liveDriver = null; // keine verschachtelten Treiberaufrufe
         try

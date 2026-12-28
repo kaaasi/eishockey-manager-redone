@@ -165,7 +165,7 @@ public static partial class MatchEngine
         var awayTeam = LiveTeamOf(game, away, home, awayManaged, managerMatch);
         foreach (var squad in new[] { homeTeam.PenaltyPlayers, awayTeam.PenaltyPlayers })
             if (squad is not null)
-                squad.Slot = CompetitionSlots.GoalsOf(competition, game.CurrentDay, game.National.WorldOnly); // Torzähler des Spiels (0x386D1 liest +0x03)
+                squad.Slot = GoalSlotOf(game, competition); // Torzähler des Spiels (0x386D1 liest +0x03)
         TrackPenaltyBox(home, homeTeam); // A808: Strafbank-Stand für die Aufstellung im Spiel (MatchEngine.PenaltyBox.cs)
         TrackPenaltyBox(away, awayTeam);
         CountAtKickOff(game, home, homeTeam, competition); // S07: [ORIGINAL] Spiele vor den Minuten (MatchEngine.LiveCredit.cs)

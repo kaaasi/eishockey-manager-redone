@@ -108,7 +108,7 @@ public class ShootoutAssistTests
                 DayEvents.EuropeanCup => CompetitionSlot.Europe,
                 _ => CompetitionSlot.League,
             };
-            Assert.Equal(expected, CompetitionSlots.GoalsOf(MatchCompetition.Friendly, game.CurrentDay, worldOnly: false));
+            Assert.Equal(expected, MatchEngine.GoalSlotOf(game, MatchCompetition.Friendly));
             seen.Add(expected);
             game.Continue();
         }

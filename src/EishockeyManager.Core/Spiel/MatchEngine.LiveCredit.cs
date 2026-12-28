@@ -98,6 +98,31 @@ public static partial class MatchEngine
     /// </summary>
     private const CompetitionSlot NationalSlot = CompetitionSlot.Europe;
 
+    /// <summary>
+    /// Torindex DGROUP 0xD0BF eines Spiels. [ORIGINAL] Jeder Spieltagsablauf setzt ihn (siehe <see cref="CompetitionSlot"/>), nur das
+    /// Freundschaftsspiel 0x30365 nicht: Dort gilt der Wert des letzten Spieltags, nach einem Pokaltag zählen die Tore also im Pokalfeld.
+    /// Er steht nicht im Spielstand; das Remake liest ihn aus dem Kalender (im Modus „nur Weltkugel“ gibt es nur WM-Tage, Index 0).
+    /// </summary>
+    internal static CompetitionSlot GoalSlotOf(GameState game, MatchCompetition competition)
+    {
+        if (competition != MatchCompetition.Friendly)
+            return CompetitionSlots.Of(competition);
+        for (var day = game.National.WorldOnly ? -1 : game.CurrentDay - 1; day >= 0; day--)
+        {
+            // Reihenfolge des Tageslaufs: Liga, DEB-Pokal, Europapokal, Play-offs (Datei 0x5502E–0x55063); der letzte Ablauf gilt.
+            var events = SeasonCalendar.Events(day);
+            if ((events & (DayEvents.Playoffs | DayEvents.WorldCup)) != 0)
+                return CompetitionSlot.League;
+            if ((events & DayEvents.EuropeanCup) != 0)
+                return CompetitionSlot.Europe;
+            if ((events & DayEvents.DebCup) != 0)
+                return CompetitionSlot.Cup;
+            if ((events & DayEvents.League) != 0)
+                return CompetitionSlot.League;
+        }
+        return CompetitionSlot.League;
+    }
+
     /// <summary>Wurden die Spiele des Spielkaders der laufenden Paarung schon beim Spielbeginn gezählt (A874, Abrechnung am Spielende)?</summary>
     private static bool CountedAtKickOff(LiveTeam? team) => team?.PenaltyPlayers is { } squad && CountedAtKickOff(squad);
 

@@ -118,7 +118,8 @@ public sealed class LiveTagesmerkerTests
     /// <summary>
     /// Remake-Gegenprobe (FILE09, Saat 26, zwei Managerzüge, Manager A Live aus, Tempo 60, Darstellung 0):
     /// Die Paarung 0/1 steht vor der ersten Reihe. Mit dem Tageswert (DGROUP 0x5A56 = 1) zieht ihre Zweiminutenstrafe den
-    /// Strafgrund, sie endet 3:3 (vor dem Fix mit <c>Flag=False, Register=False</c> anders).
+    /// Strafgrund, sie endet 5:4 (vor dem Fix mit <c>Flag=False, Register=False</c> anders).
+    /// 5:4 statt 3:3, seit die Tore des Vereins ohne Reihe Schütze und Vorlage ziehen (0x541D9, Datei 0xA9D6–0xAA04).
     /// </summary>
     [GameDataFact]
     public void File09_UnwatchedManagerPairing_UsesDayValue()
@@ -133,11 +134,11 @@ public sealed class LiveTagesmerkerTests
             game.Continue();
             game.Continue();
         }
-        Assert.Equal(["Flag=True, Register=True", "0/1 3:3"], probe.Lines);
+        Assert.Equal(["Flag=True, Register=True", "0/1 5:4"], probe.Lines);
     }
 
     /// <summary>
-    /// Ohne Treiber (Ligaspieltag über <c>MatchEngine.PlayMatchDay</c>) dasselbe Ergebnis 3:3 wie mit dem Tageswert und
+    /// Ohne Treiber (Ligaspieltag über <c>MatchEngine.PlayMatchDay</c>) dasselbe Ergebnis 5:4 wie mit dem Tageswert und
     /// derselbe Spielstand wie mit Treiber ohne Eingriff (Testlücke: Der Treibervergleich in
     /// <c>LiveVerschraenktTests</c> nutzt auf beiden Seiten dieselbe Vorbereitung und ließ den Fehler durch; hier ist das
     /// Ergebnis selbst festgehalten).
@@ -162,6 +163,6 @@ public sealed class LiveTagesmerkerTests
         var with = Run(true);
         Assert.Equal(SaveGame.Save(with), SaveGame.Save(without));
         var result = without.Cups.Results.Last(r => r.Home == 0 && r.Away == 1);
-        Assert.Equal((3, 3), (result.HomeGoals, result.AwayGoals));
+        Assert.Equal((5, 4), (result.HomeGoals, result.AwayGoals));
     }
 }

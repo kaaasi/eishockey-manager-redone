@@ -22,7 +22,7 @@ public static class CompetitionSlots
     /// <summary>
     /// Zähler eines Wettbewerbs (siehe <see cref="CompetitionSlot"/>). Die WM des Bundestrainers bucht das Original am Satz 5
     /// (Spiele Europapokal, Tore Liga; A628, <see cref="MatchEngine.CreditNationalSquad"/>), nicht über diese Zuordnung; ebenso die
-    /// Freundschaftsspiele (Tore: <see cref="GoalsOf"/>).
+    /// Freundschaftsspiele (Tore: <see cref="MatchEngine.GoalSlotOf"/>).
     /// </summary>
     public static CompetitionSlot Of(MatchCompetition competition) => competition switch
     {
@@ -30,31 +30,6 @@ public static class CompetitionSlots
         MatchCompetition.EuropeanCup => CompetitionSlot.Europe,
         _ => CompetitionSlot.League,
     };
-
-    /// <summary>
-    /// Torindex DGROUP 0xD0BF eines Spiels. [ORIGINAL] Jeder Spieltagsablauf setzt ihn (siehe <see cref="CompetitionSlot"/>), nur das
-    /// Freundschaftsspiel 0x30365 nicht: Dort gilt der Wert des letzten Spieltags, nach einem Pokaltag zählen die Tore also im Pokalfeld.
-    /// Er steht nicht im Spielstand; das Remake liest ihn aus dem Kalender (im Modus „nur Weltkugel“ gibt es nur WM-Tage, Index 0).
-    /// </summary>
-    public static CompetitionSlot GoalsOf(MatchCompetition competition, int today, bool worldOnly)
-    {
-        if (competition != MatchCompetition.Friendly)
-            return Of(competition);
-        for (var day = worldOnly ? -1 : today - 1; day >= 0; day--)
-        {
-            // Reihenfolge des Tageslaufs: Liga, DEB-Pokal, Europapokal, Play-offs (Datei 0x5502E–0x55063); der letzte Ablauf gilt.
-            var events = SeasonCalendar.Events(day);
-            if ((events & (DayEvents.Playoffs | DayEvents.WorldCup)) != 0)
-                return CompetitionSlot.League;
-            if ((events & DayEvents.EuropeanCup) != 0)
-                return CompetitionSlot.Europe;
-            if ((events & DayEvents.DebCup) != 0)
-                return CompetitionSlot.Cup;
-            if ((events & DayEvents.League) != 0)
-                return CompetitionSlot.League;
-        }
-        return CompetitionSlot.League;
-    }
 }
 
 /// <summary>
