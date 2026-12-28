@@ -72,7 +72,8 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     /// <summary>
     /// Symbole des Fensters in der Folge des Originals: Statusbits 0–6 (Datei 0x2714F–0x2717D), Einzelprämien Torhüter, Topscorer,
-    /// Fair-Play (Datei 0x2717F–0x2725D), dann je Jugendspieler, der in den Kader rückt, Symbol 9 (Datei 0x272D8–0x27320).
+    /// Fair-Play (Datei 0x2717F–0x2725D), Symbol 7 für einen Europapokal-Teilnehmer der nächsten Saison (Datei 0x2725D–0x27289), dann je
+    /// Jugendspieler, der in den Kader rückt, Symbol 9 (Datei 0x272D8–0x27320).
     /// </summary>
     public static List<Rect> Icons(GameState game, SeasonRecord record, ManagerSeasonResult result)
     {
@@ -82,6 +83,10 @@ public sealed class SeasonEndSummaryScreen : Screen
             icons.Add(TopFiveIcon);
         // [ORIGINAL] Datei 0x2717F–0x2725D: nach den Statusbits 0–6 die Einzelprämien in der Folge Torhüter, Topscorer, Fair-Play.
         icons.AddRange(result.Events.Where(IsSinglePremium).Select(EventIcon));
+        // [ORIGINAL] Datei 0x2725D–0x27289: Steht der Verein in der Liste der deutschen Europapokal-Teilnehmer (0x34872), folgt Symbol 7 –
+        // ohne Prämie, auch neben den Symbolen für Meister und Europacupsieger.
+        if (game.Cups.NextSeasonGermanEntrants.Contains(result.Club))
+            icons.Add(Symbol(EventSymbols.EuropeanCupEntrant));
         // [ORIGINAL] Datei 0x27302–0x2730F: je erfolgreichem Aufruf 0x20:0x89F (Jugend in den Kader) Symbol 9 an der nächsten Stelle.
         for (var i = 0; i < YouthJoined(result); i++)
             icons.Add(Symbol(EventSymbols.Youth));
