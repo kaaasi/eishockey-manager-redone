@@ -30,13 +30,14 @@ public enum SaveLoadMode
 /// keine Tasten zum Blättern (die Dialogschleife 0x38:0x878 liest nur Mausereignisse). Unter der Maus zeichnet das Original links
 /// neben dem Eintrag einen roten Marker (Datei 0x5E2C7–0x5E329). Rechtsklick auf eine Datei zeigt die Spielstand-Info 0x5B661
 /// (<see cref="SaveInfo"/>) nur, solange die rechte Taste gehalten wird, und lässt Namensfeld, Auswahl und Dialog unverändert;
-/// Rechtsklick sonst bricht ab.
+/// Rechtsklick sonst bricht ab. Links- oder Rechtsklick auf ein Verzeichnis, auch „.“ und „..“, wechselt dorthin und liest die Liste neu
+/// (Datei 0x5E59A–0x5E5DF); das Namensfeld bleibt. Der Dialog öffnet wieder im zuletzt gezeigten Verzeichnis
+/// (<see cref="SaveContext.DialogDirectory"/>).
 /// </para>
 /// <para>
 /// <b>Abweichungen [APPROX]:</b> Das Video zeigt nur das Laden-Bild; das Bild des Speichern-Dialogs ist erst durch <c>a338_*</c>
 /// belegt (gleicher Aufbau, Titel „Speichern“). Klick wählt den Spielstand und trägt seinen Namen ein, Enter führt aus
-/// (Laden; Sichern überschreibt erst nach Rückfrage). Es gibt einen Ordner statt Laufwerken: die Laufwerksknöpfe sind
-/// gezeichnet, haben aber keine Wirkung.
+/// (Laden; Sichern überschreibt erst nach Rückfrage). Die Laufwerksknöpfe sind gezeichnet, haben aber keine Wirkung.
 /// </para>
 /// <para>
 /// <b>Original-Spielstände:</b> Der Dialog listet auch <c>*.HOK</c>. Beim Laden sind sie gelb und
@@ -166,9 +167,16 @@ public sealed class SaveLoadScreen : Screen
 
     private SaveContext Context => SaveContext.For(Host);
 
-    private string? Directory => Context.Directory;
+    /// <summary>Angezeigtes Verzeichnis (für Tests öffentlich).</summary>
+    public string? Directory => Context.DialogDirectory;
 
-    public override void Enter() => Refresh();
+    public override void Enter()
+    {
+        // [REMAKE] Gibt es das zuletzt gezeigte Verzeichnis nicht mehr (Datenträger entfernt, Ordner gelöscht), gilt wieder der Spielstandordner.
+        if (Directory is { } directory && directory != Context.Directory && SaveFiles.TryList(directory) is null)
+            Context.DialogDirectory = null;
+        Refresh();
+    }
 
     /// <summary>Liest die Dateiliste neu (nur lesend).</summary>
     private void Refresh()
@@ -177,6 +185,39 @@ public sealed class SaveLoadScreen : Screen
         _page = Math.Clamp(_page, 0, PageCount - 1);
         if (_selected >= _entries.Count)
             _selected = -1;
+    }
+
+    /// <summary>
+    /// Wechselt in ein Verzeichnis der Liste: erste Seite, keine Auswahl, das Namensfeld bleibt ([ORIGINAL] Datei 0x5E5C8–0x5E5DF, Rücksprung
+    /// nach 0x5DDD9). [ABWEICHUNG] Das Original wertet einen Fehler des Wechsels nicht aus und liest die Liste desselben Verzeichnisses neu;
+    /// das Remake bleibt ebenso dort, nennt aber den Grund (Wurzel erreicht, Ordner fehlt oder ist gesperrt).
+    /// </summary>
+    private void ChangeDirectory(SaveEntry entry)
+    {
+        if (Directory is not { } directory)
+            return;
+        if (entry.FileName != SaveFiles.CurrentEntry)
+        {
+            var target = SaveFiles.PathOfDirectory(directory, entry.FileName);
+            // [REMAKE] Der Spielstandordner entsteht erst beim ersten Sichern: Fehlt er noch, führt „..“ zum nächsten vorhandenen Ordner.
+            if (entry.FileName == SaveFiles.ParentEntry && !System.IO.Directory.Exists(directory))
+                while (target is not null && !System.IO.Directory.Exists(target))
+                    target = SaveFiles.PathOfDirectory(target, SaveFiles.ParentEntry);
+            if (target is null)
+            {
+                Warn("Achtung !", "Es gibt kein Verzeichnis darüber.", "Vorgang abgebrochen.");
+                return;
+            }
+            if (SaveFiles.TryList(target) is null)
+            {
+                Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+                return;
+            }
+            Context.DialogDirectory = target;
+        }
+        _page = 0;
+        _selected = -1;
+        Refresh();
     }
 
     private SaveEntry? EntryAt(int column, int row)
@@ -260,7 +301,9 @@ public sealed class SaveLoadScreen : Screen
             {
                 if (!input.Clicked(EntryRect(column, row)))
                     continue;
-                if (EntryAt(column, row) is { } entry && IsSelectable(entry))
+                if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
+                    ChangeDirectory(folder);
+                else if (EntryAt(column, row) is { } entry && IsSelectable(entry))
                     ClickEntry(IndexAt(column, row), entry, view);
                 return;
             }
@@ -273,7 +316,8 @@ public sealed class SaveLoadScreen : Screen
     /// [ORIGINAL] em.exe 0x5DBE5 (Datei 0x5E5ED–0x5E667: Taste 3 auf einem Dateieintrag baut Verzeichnis + Name in einem
     /// lokalen Puffer, ruft die Spielstand-Info 0x5B661 und bleibt im Dialog; das Namensfeld [bp+6] bleibt unberührt.
     /// Taste 3 sonst bricht ab: 0x5E79F). [REMAKE] Die Info gibt es für Remake- und Original-Spielstände in beiden Modi
-    /// (im Original ist jede Datei der Liste ein Spielstand); für Verzeichnisse und andere Dateien bricht der Rechtsklick ab.
+    /// (im Original ist jede Datei der Liste ein Spielstand); für andere Dateien bricht der Rechtsklick ab. [ORIGINAL] Auf einem
+    /// Verzeichnis wirkt er wie der Linksklick (Datei 0x5E59A–0x5E5DF: Taste 1 oder 3).
     /// </summary>
     private bool TryRightClickEntry(InputState input)
     {
@@ -283,6 +327,11 @@ public sealed class SaveLoadScreen : Screen
             {
                 if (input.MouseX < 0 || !EntryRect(column, row).Contains(input.MouseX, input.MouseY))
                     continue;
+                if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
+                {
+                    ChangeDirectory(folder);
+                    return true;
+                }
                 if (EntryAt(column, row) is not { Kind: SaveEntryKind.Save or SaveEntryKind.Original } entry)
                     return false;
                 ShowInfo(entry);
@@ -317,8 +366,9 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
         // [APPROX] Das Original zeigt den DOS-Pfad; hier steht der Ordner (vorn gekürzt, damit die Zeile ins Fenster passt).
+        // In einer Wurzel steht der Trenner schon am Ende des Ordners ([ORIGINAL] dieselbe Prüfung Datei 0x5E60D–0x5E625).
         var name = "/" + entry.FileName.ToUpperInvariant();
-        var shown = SaveFiles.DisplayPath(directory, 40);
+        var shown = SaveFiles.DisplayPath(directory, 40).TrimEnd('/');
         while (shown.Length > 4 && Assets.Mini.Measure("SPIELSTAND:" + shown + name) > InfoFrame.W - 14)
             shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
         _infoPath = shown + name;
@@ -326,7 +376,7 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Wählbar sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import).
+    /// Als Datei wählbar (gelb) sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import).
     /// [REMAKE] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst).
     /// </summary>
     private bool IsSelectable(SaveEntry entry) =>
@@ -690,7 +740,7 @@ public sealed class SaveLoadScreen : Screen
     private void DrawPanel(Surface s)
     {
         var mini = Assets.Mini;
-        Label(s, LabelX, DirectoryY, "VERZEICHNIS: " + (Directory is { } d ? SaveFiles.DisplayPath(d, 38) : "-"));
+        Label(s, LabelX, DirectoryY, "VERZEICHNIS: " + ShownDirectory());
         Label(s, LabelX, FileNameY, "FILENAME      :");
         var nameX = LabelX + mini.Measure("FILENAME      :") + 6;
         var end = s.Text(mini, nameX, FileNameY, _name, Colors.White);
@@ -705,6 +755,17 @@ public sealed class SaveLoadScreen : Screen
         }
         var delete = DeleteButton;
         TeamUi.DialogButton(s, Assets, delete.X, delete.Y, "LÖSCHEN");
+    }
+
+    /// <summary>Verzeichnis für das Panel, vorn gekürzt, bis die Zeile vor dem rechten Rahmen endet.</summary>
+    private string ShownDirectory()
+    {
+        if (Directory is not { } directory)
+            return "-";
+        var shown = SaveFiles.DisplayPath(directory, 38);
+        while (shown.Length > 4 && LabelX + Assets.Mini.Measure("VERZEICHNIS: " + shown) > Panel.Right - 6)
+            shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
+        return shown;
     }
 
     private void Label(Surface s, int x, int y, string text)

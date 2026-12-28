@@ -30,7 +30,26 @@ public sealed class SaveContext
     public string? Directory
     {
         get => _directory ?? DefaultDirectory;
-        set => _directory = value;
+        set
+        {
+            _directory = value;
+            _dialogDirectory = null;
+        }
+    }
+
+    private string? _dialogDirectory;
+
+    /// <summary>
+    /// Verzeichnis, das der Laden/Sichern-Dialog zeigt: der Spielstandordner, bis der Dialog ihn über die Verzeichnisse der Liste verlässt;
+    /// <c>null</c> setzt darauf zurück. Automatisches Speichern und Bestenliste bleiben bei <see cref="Directory"/>.
+    /// [ORIGINAL] Beim Verlassen, auch nach Abbruch, merkt sich der Dialog Laufwerk und Verzeichnis (DGROUP 0x556E/0x5570, Datei
+    /// 0x5E806–0x5E817), stellt das Verzeichnis des Programms wieder her (0x5E81F–0x5E835) und öffnet beim nächsten Mal dort
+    /// (0x5DC6C–0x5DC87). Der Wert steht nicht im Spielstand und gilt bis zum Programmende.
+    /// </summary>
+    public string? DialogDirectory
+    {
+        get => _dialogDirectory ?? Directory;
+        internal set => _dialogDirectory = value;
     }
 
     /// <summary>

@@ -690,7 +690,9 @@ Funktion Datei 0x5DBE5–0x5E88F (Ov 0x140), `SaveLoadScreen.cs`. Maustaste in `
 | Linksklick auf Datei: Name im Feld gleich Eintrag → übernehmen und beenden, sonst Name ins Feld | 0x5E66A–0x5E6AF | umgesetzt (vorher nur „zweiter Klick auf denselben“) |
 | Rechtsklick auf Datei: Spielstand-Info 0x5B661 (Kopf bzw. „Kein Eishockey Manager Spielstand.“), Namensfeld unverändert, Dialog bleibt | 0x5E5ED–0x5E667 | Feld und Dialog unverändert; Infofeld fehlt `[APPROX]` (R9I-F1, #326) |
 | Rechtsklick sonst: Name leeren, beenden (Abbruch) | 0x5E79F | stimmt |
-| Klick auf Verzeichnis: wechseln und Liste neu lesen | 0x5E5CA–0x5E5DC | nicht umgesetzt (ein fester Ordner) |
+| Links- oder Rechtsklick auf Verzeichnis, auch „.“ und „..“: wechseln und Liste ab Seite 1 neu lesen, Namensfeld bleibt; Fehler des Wechsels wertet das Original nicht aus | 0x5E59A–0x5E5DF, 0x020F7 | umgesetzt; bei Fehler oder in der Wurzel zusätzlich eine Meldung `[ABWEICHUNG]` |
+| DOS-Suche `*.*` mit Attribut 0x10: versteckte und Systemeinträge fehlen, „.“ und „..“ stehen vorn | 0x5DF2F, 0x030BA | umgesetzt (sortiert statt Folge des Dateisystems) |
+| Laufwerk und Verzeichnis des Dialogs werden beim Verlassen gemerkt (auch nach Abbruch) und beim nächsten Öffnen wiederhergestellt; das Programmverzeichnis bleibt | 0x5DC6C–0x5DC87, 0x5E806–0x5E835 | umgesetzt ohne Laufwerk (`SaveContext.DialogDirectory`) |
 | Hover: Eintrag unter der Maus wird hervorgehoben (Farbe 0 / 3), ohne Taste | 0x5DE45–0x5DF2C | nicht umgesetzt, offen |
 | Beenden: Name ohne „.HOK“ wird um „.HOK“ ergänzt | 0x5DB4B–0x5DB7F | Remake nutzt „.ems“ |
 

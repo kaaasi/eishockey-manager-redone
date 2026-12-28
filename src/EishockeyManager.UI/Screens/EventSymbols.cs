@@ -21,6 +21,9 @@ public static class EventSymbols
     /// <summary>[ORIGINAL] Versatz des Symbols im Rahmen (Datei 0x06D42–0x06D4D: x + 3, y + 3).</summary>
     public const int Inset = 3;
 
+    /// <summary>Symbol 7 (Europakarte): Verein nimmt in der nächsten Saison am Europapokal teil (Datei 0x27277).</summary>
+    public const int EuropeanCupEntrant = 7;
+
     /// <summary>Symbol 9 (Fläschchen): ein Jugendspieler rückt am Saisonende in den Kader (Datei 0x27302).</summary>
     public const int Youth = 9;
 

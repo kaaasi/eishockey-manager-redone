@@ -78,7 +78,11 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         date < GroupDates ? _groups : FinalRound is { } final ? [final] : [];
 
     /// <summary>
-    /// Deutscher Meister und Europacupsieger der Vorsaison (zu Spielbeginn die Werte des Originals, nach einem HOK-Import vor der
+    /// Deutsche Teilnehmer nach der zuletzt abgeschlossenen Saison: ab dem 29. April (Phase <see cref="SeasonPhase.SeasonOver"/>) die der
+    /// nächsten Saison, davor die der laufenden. [ORIGINAL] Ebenso die Liste DGROUP 0xA776 (Länge 0xA775): 0x346D5 bildet sie am 29. April
+    /// (Aufruf Datei 0x56453) direkt vor dem Fenster „Saisonende“ 0x26F20 (Aufruf Datei 0x5645D), das sie über 0x34872 für Symbol 7
+    /// abfragt. Beide prüfen den Spielmodus nicht: Der Meister steht auch ohne Europapokal darin.
+    /// Grundlage: Meister und Europacupsieger dieser Saison (vor der ersten die Werte des Originals, nach einem HOK-Import vor der
     /// Auslosung dessen Titelbytes 0xD0E6/0x388; <see cref="CompetitionModule.PreviousTitleHolder"/>).
     /// </summary>
     public static IReadOnlyList<int> Entrants(GameState game)

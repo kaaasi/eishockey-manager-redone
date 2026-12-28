@@ -151,7 +151,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   eins, vorher an die Leitstelle.
 - **Abnahme:** je Punkt rot → grün; Bildvergleich `pixel_tschuess` ohne die 11.006 abweichenden Pixel des Befunds; Symbol 7 bei einem und bei keinem
   Teilnehmer; Mehrsaisonprobe.
-- **Status:** offen.
+- **Status:** Teile 1–3 fertig, Review offen (PR #1495).
 
 ### Spur `zweigabdeckung` – Abdeckung von em.exe je Zweig (#1276, nur Werkzeug und Liste)
 

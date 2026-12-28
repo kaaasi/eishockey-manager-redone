@@ -57,7 +57,7 @@ public sealed class HokImportAccessTests : IDisposable
         File.WriteAllBytes(Path.Combine(_directory, "FILE05.HOK"), []);
         File.WriteAllBytes(Path.Combine(_directory, "file16a.hok"), []);
         File.WriteAllBytes(Path.Combine(_directory, "ZUVIELEZEICHEN.HOK"), []);
-        var list = SaveFiles.List(_directory);
+        var list = SaveFiles.List(_directory).Skip(2).ToList(); // ohne „.“ und „..“
         Assert.Equal(["B.ems", "FILE05.HOK", "file16a.hok", "ZUVIELEZEICHEN.HOK"], list.Select(e => e.FileName));
         Assert.Equal([SaveEntryKind.Save, SaveEntryKind.Original, SaveEntryKind.Original, SaveEntryKind.Other], list.Select(e => e.Kind));
         Assert.Equal("FILE16A", list[2].BaseName);

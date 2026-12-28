@@ -75,7 +75,7 @@ public class ScenarioSmokeTests
         ["saison_aufstieg"] = 5,
         ["setup"] = 10,
         ["speichern-original"] = 3,
-        ["speichern"] = 7,
+        ["speichern"] = 8,
         ["spielerinfo"] = 10,
         ["spieltag"] = 4,
         ["stadion"] = 8,
