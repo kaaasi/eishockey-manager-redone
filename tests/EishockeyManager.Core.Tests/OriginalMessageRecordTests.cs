@@ -29,6 +29,28 @@ public sealed class OriginalMessageRecordTests
         Assert.Equal((253, 2, 1993), (full.Day, full.DateBack, full.Season));
     }
 
+    /// <summary>
+    /// Der Text füllt den Satz bis zum letzten Byte: 110 Zeichen ohne Nullbyte (Datei 0x4B5A5–0x4B5C4), darunter mit Nullbyte. Bytes
+    /// außerhalb des Satzes bleiben unberührt.
+    /// </summary>
+    [Theory]
+    [InlineData(109)]
+    [InlineData(110)]
+    [InlineData(130)]
+    public void WriteMessageText_Copies110Characters(int length)
+    {
+        const int recordLength = OriginalImport.MessageRecordLength;
+        var message = new Message { Kind = MessageKind.Info, Day = 40, Season = 1994, Lines = [""] };
+        var prefix = SeasonCalendar.FormatShort(message.DateDay, message.Season).Length + 2; // Datum, „^“ und „^“ am Ende
+        message = new Message { Kind = MessageKind.Info, Day = 40, Season = 1994, Lines = [new string('x', length - prefix)] };
+        var block = Enumerable.Repeat((byte)0xEE, recordLength + 1).ToArray();
+        FinanceModule.WriteMessageText(block.AsSpan(0, recordLength), message);
+        var end = Array.IndexOf(block, (byte)0);
+        Assert.Equal(length < 110 ? 3 + length : -1, end);
+        Assert.Equal(length > 110 ? (byte)'x' : length == 110 ? (byte)'^' : (byte)0, block[recordLength - 1]);
+        Assert.Equal(0xEE, block[recordLength]);
+    }
+
     /// <summary>Satz und Nachricht gehören nur bei gleichem Tag, Text, Saison und Datum zusammen; ohne Datumszeile zählen Tag und Text.</summary>
     [Fact]
     public void Matches_ComparesSeasonAndDate()

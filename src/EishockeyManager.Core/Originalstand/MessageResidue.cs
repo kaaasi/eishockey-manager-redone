@@ -130,16 +130,19 @@ public sealed partial class FinanceModule
     }
 
     /// <summary>
-    /// Text eines Satzes ab +3 mit Nullbyte. [ORIGINAL] „Datum^Zeile^…^“: 0x4B2F6 stellt das Datum mit „^“ voran (Datei
+    /// Text eines Satzes ab +3. [ORIGINAL] „Datum^Zeile^…^“: 0x4B2F6 stellt das Datum mit „^“ voran (Datei
     /// 0x4B393–0x4B427), die Vorlagen enden mit „^“ (alle Sätze der Original-Stände); Umkehrung von <see cref="OriginalImport.ReadMessage"/>.
+    /// Es kopiert höchstens 0x6E = 110 Zeichen (Datei 0x4B5A5–0x4B5C4) und füllt damit den Satz: Ein längerer Text endet ohne Nullbyte
+    /// (Stadionmeldung, Verlauf FILE73 TAG09).
     /// </summary>
-    private static void WriteMessageText(Span<byte> r, Message message)
+    internal static void WriteMessageText(Span<byte> r, Message message)
     {
         var text = OriginalSaveWriter.Encode( // Ö = 0x99 wie FILE44
             string.Join("^", message.Lines.Prepend(SeasonCalendar.FormatShort(message.DateDay, message.Season))) + "^");
-        var n = Math.Min(text.Length, OriginalImport.MessageRecordLength - 4);
+        var n = Math.Min(text.Length, OriginalImport.MessageRecordLength - 3);
         text.AsSpan(0, n).CopyTo(r[3..]);
-        r[3 + n] = 0;
+        if (3 + n < OriginalImport.MessageRecordLength)
+            r[3 + n] = 0;
     }
 
     /// <summary>Kopf eines Satzes: +0 Manager, Bit 3 ohne Spieler, Restlaufzeit; +1 Schlüssel (Tag + 1); +2 Poolspieler.</summary>
