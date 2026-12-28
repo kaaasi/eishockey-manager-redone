@@ -138,7 +138,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Abnahme:** Liste aller Punkte aus #1414 und #1361 im PR (Soll = erledigt + bleibt offen mit Grund); Nachrichtenfolge gleich dem
   Original an FILE84 TAG02/TAG04, FILE44, FILE20; Rundreise der Nachrichten bytegleich; Mehrsaisonprobe passiv und aktiv
   (Nachrichten, Kaderverweise, Werbebuchung).
-- **Status:** offen.
+- **Status (28.12.2026):** alle fünf Teile fertig (#1494), Punkteliste zu #1414 und #1361 im PR; wartet auf das Erstreview.
 
 ### Spur `zusagen-35` – Europacup-Symbol, „und tschüß“, „.“ und „..“
 

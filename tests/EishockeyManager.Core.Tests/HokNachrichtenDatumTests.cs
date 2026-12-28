@@ -162,6 +162,7 @@ public sealed class HokNachrichtenDatumTests
     [InlineData("TAG01.HOK", "TAG02.HOK")]
     [InlineData("TAG02.HOK", "TAG03.HOK")]
     [InlineData("TAG03.HOK", "TAG04.HOK")]
+    [InlineData("TAG04.HOK", "TAG05.HOK")]
     public void PlayedDay_ShowsOrderOfOriginal(string from, string to)
     {
         var game = Random.VerlaufFile84NachrichtenTests.PlayDay(from);
