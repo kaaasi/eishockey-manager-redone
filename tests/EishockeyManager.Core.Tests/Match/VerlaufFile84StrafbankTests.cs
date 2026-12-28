@@ -58,11 +58,32 @@ public sealed class VerlaufFile84StrafbankTests
         PenaltyBoxRecord.Of(game, 0).Return(1);
         Assert.Equal([0, 0, 0], Enumerable.Range(1, 3).Select(m => Dressed(game, m)));
 
-        // Laden = Programmstart: der Rest bleibt im Stand, der Satz beginnt mit 0.
+        // Ein HOK trägt den Satz nicht (Programmstart: 0), der Spielstand des Remakes schon.
+        PenaltyBoxRecord.Of(game, 1).Enter(0);
+        PenaltyBoxRecord.Of(game, 1).EndDay();
+        game.Squads.WriteBeforeFirstSlot(1, dressed: false);
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
-        Assert.Equal(1, Dressed(loaded, 0));
-        PenaltyBoxRecord.Of(loaded, 1).Return(1);
         Assert.Equal(0, Dressed(loaded, 0));
+        PenaltyBoxRecord.Of(loaded, 1).Return(0);
+        Assert.Equal(1, Dressed(loaded, 0));
+    }
+
+    /// <summary>
+    /// Nahtlos und nach dem Laden weitergespielt bleibt derselbe Stand: TAG05, drei Tage, dann ein vierter mit einer Freigabe ohne
+    /// Eintrag (vorher Satz 0 Platz 29 +0x0A 1 gegen 0, weil „eingesetzt“ des zuletzt Bestraften nicht im Spielstand stand).
+    /// </summary>
+    [GameDataFact]
+    public void Freigabe_OhneEintrag_NachDemLadenWieNahtlos()
+    {
+        var seamless = GameState.ImportOriginal(
+            OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG05.HOK"))),
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+        for (var i = 0; i < 3; i++)
+            seamless.Continue();
+        var loaded = SaveGame.Load(SaveGame.Save(seamless)).Game!;
+        seamless.Continue();
+        loaded.Continue();
+        Assert.Equal(SaveGame.Save(seamless), SaveGame.Save(loaded));
     }
 
     private static GameState Import() => GameState.ImportOriginal(

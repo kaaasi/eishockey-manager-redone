@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(77, SaveGame.SchemaVersion);
+        Assert.Equal(78, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -108,8 +108,11 @@ public class SaveGameTests
     // 74 Message.DateBack (Datumswurf random(0, 3) der Nachricht, 0x4B2F6).
     // 75 GameState._foreignNames (Ausländernamen der Datenbank für Pool +0x13 am Saisonwechsel, 0x5ACA0).
     // 76 SeasonPhase.Renewals; am Bildschirm „Saisonende“ sind Alter und Laufzeit schon weitergezählt (Datei 0x274A7, 0x27500).
-    // 77 Manager.Scrolling: Option „Scrolling“ (DGROUP 0x120 + Manager); 76 lädt weiter, mit „an“.
-    private const string ExpectedSchemaFingerprint = "632D669C59E20605";
+    // 77 Manager.Scrolling: Option „Scrolling“ (DGROUP 0x120 + Manager).
+    // 78 GameState._penaltyBoxEntered/_penaltyBoxDressed (Strafbanksätze 0xD095), Manager.DebCupStage (965B+0xE6) statt
+    //    _debCupReachedResidue, _debCupRoundAtImport und _debCupReachedSeason, Player._matchEnergy ohne „nicht festgehalten“,
+    //    Manager.SeasonEndFlags (965B+0xF3) statt _seasonEndFlagsResidue und _seasonEndFlagsSeason.
+    private const string ExpectedSchemaFingerprint = "889C2FBB05D34F68";
 
     // ---------- Abnahme 3: Roundtrip ----------
 
@@ -291,22 +294,24 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Vor <see cref="SaveGame.PreviousSchemaVersion"/> gibt es keine Migrationen mehr. Ein sonst vollständiger Spielstand mit einem
+    /// Lader: Es gibt keine Migrationen mehr. Ein sonst vollständiger Spielstand mit einem
     /// älteren Schema endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit dem aktuellen Schema lädt.
     /// </summary>
-    [Fact]
-    public void OlderSchema_CanNoLongerBeLoaded()
+    [Theory]
+    [InlineData(76)]
+    [InlineData(77)]
+    public void OlderSchema_CanNoLongerBeLoaded(int schema)
     {
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
         Assert.Contains(current, text);
-        var old = text.Replace(current, $"\"schema\": {SaveGame.PreviousSchemaVersion - 1},", StringComparison.Ordinal);
+        var old = text.Replace(current, $"\"schema\": {schema},", StringComparison.Ordinal);
 
         var result = SaveGame.Load(Encoding.UTF8.GetBytes(old));
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
-        Assert.Equal($"Spielstände mit Schema {SaveGame.PreviousSchemaVersion - 1} können nicht mehr geladen werden.", result.Error);
+        Assert.Equal($"Spielstände mit Schema {schema} können nicht mehr geladen werden.", result.Error);
         Assert.True(SaveGame.Load(Encoding.UTF8.GetBytes(text)).Success);
     }
 

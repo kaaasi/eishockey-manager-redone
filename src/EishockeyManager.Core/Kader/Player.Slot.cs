@@ -89,23 +89,22 @@ public sealed partial class Player
 
     // Felder des Kaderplatzes vom letzten Spiel des Managervereins: Kennzeichen „hat gespielt“ (+0x1A Bit 7) und Energie (+0x1B).
     // [ORIGINAL] +0x1B Energie: zu Beginn jedes Spieltags setzt 0x84D7(0) sie für alle Kaderplätze der Manager und des
-    //   Nationalkaders auf min(0x65 − Belastung / 8, 0x5B) − 1 (Datei 0x86B2–0x86EE, MatchEngine.PreparedPlayerEnergy),
-    //   im Spiel sinkt sie (0x87F7). Sie bleibt bis zum nächsten Spieltag stehen (Verlauf FILE52 TAG01–08: 0x21–0x4B bei den Eingesetzten,
-    //   90 sonst; FILE01/FILE02 vor dem ersten Spieltag 0).
+    //   Nationalkaders, auch wenn deren Verein nicht spielt (Squad.SlotEnergy.cs), im Spiel sinkt sie (0x87F7). Sie bleibt bis zum
+    //   nächsten Spieltag stehen (Verlauf FILE52 TAG01–08: 0x21–0x4B bei den Eingesetzten, 90 sonst; FILE01/FILE02 vor dem ersten
+    //   Spieltag 0). Ein neuer Kaderplatz beginnt mit 0 (memset Datei 0x42E3A).
     // [ORIGINAL] +0x1A Bit 7: die Spielabrechnung 0x544C0 löscht es vor dem Spiel in jedem Kaderplatz und setzt es bei den
     //   Eingesetzten mit Aufstellungsplatz (Datei 0x54910–0x54929), das Aufstellen im Spiel bei neu Aufgestellten (0x41533); danach
     //   bleibt es stehen (LivePlayer.Played).
-    // Keines der Felder wirkt auf das nächste Spiel. [APPROX] Ohne festgehaltenes Spiel (Spieler aus einem neuen Spiel des Remakes)
-    // schreibt der Export wie bisher 90 nach dem ersten Tag, sonst 0, und kein Kennzeichen.
+    // Keines der Felder wirkt auf das nächste Spiel.
 
-    /// <summary>Kaderplatz +0x1B vom letzten Spiel (null = nicht festgehalten).</summary>
-    private int? _matchEnergy;
+    /// <summary>Kaderplatz +0x1B vom letzten Spieltag (0 = neuer Kaderplatz ohne Spieltag).</summary>
+    private int _matchEnergy;
 
     /// <summary>Kaderplatz +0x1A Bit 7 vom letzten Spiel.</summary>
     private bool _playedLastMatch;
 
     /// <summary>Energie am Ende des letzten Spiels bzw. nach der Vorbereitung des letzten Spieltags (Kaderplatz +0x1B).</summary>
-    internal int? MatchEnergy => _matchEnergy;
+    internal int MatchEnergy => _matchEnergy;
 
     /// <summary>Kennzeichen „hat gespielt“ im letzten Spiel (Kaderplatz +0x1A Bit 7).</summary>
     internal bool PlayedLastMatch => _playedLastMatch;
@@ -114,8 +113,11 @@ public sealed partial class Player
     internal void RecordMatchSlot(bool played, int energy)
     {
         _playedLastMatch = played;
-        _matchEnergy = Math.Clamp(energy, 0, byte.MaxValue);
+        SetMatchEnergy(energy);
     }
+
+    /// <summary>Setzt nur die Energie des Kaderplatzes (Beginn und Drittelpause des Spieltags, Squad.SlotEnergy.cs).</summary>
+    internal void SetMatchEnergy(int energy) => _matchEnergy = Math.Clamp(energy, 0, byte.MaxValue);
 }
 
 /// <summary>Verletzungsarten des Originals (Kaderplatz +0x17).</summary>

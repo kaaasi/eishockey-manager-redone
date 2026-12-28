@@ -198,11 +198,8 @@ public sealed class LivespielKernLiveStepTests
                 var club = game.Clubs[index];
                 for (var f = 0; f < Club.LineEnergyFields; f++)
                     club.SetStoredLineEnergy(f, Twice(club.StoredLineEnergy(f)));
-                foreach (var p in club.Players)
-                {
-                    if (p.MatchEnergy is { } energy)
-                        p.RecordMatchSlot(p.PlayedLastMatch, Twice(energy));
-                }
+                foreach (var p in club.Players.Where(p => p.MatchEnergy > 0)) // nur Kaderplätze der Manager
+                    p.RecordMatchSlot(p.PlayedLastMatch, Twice(p.MatchEnergy));
             }
         }
     }

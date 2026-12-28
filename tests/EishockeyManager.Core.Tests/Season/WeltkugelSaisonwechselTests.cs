@@ -136,6 +136,44 @@ public sealed class WeltkugelSaisonwechselTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Saisonverlauf ohne Ligaspiele (Datei 0x55B48–0x55CC4): Platz 1 der Bundesliga wird zur Play-off-Stufe 0x33, DEB-Pokal 1 aus
+    /// der Auslosung. Kaderplätze 16 und 17: Nach dem Training des letzten WM-Tags stellt 0x07169 Satz 0 neu auf (Datei 0x07C07).
+    /// </summary>
+    [GameDataFact]
+    public void Tag06BisTag07_VerlaufUndAufstellungWieOriginal()
+    {
+        var (game, _) = PlayTag07();
+        Assert.True(game.Managers[0].AutoLineupEnabled);
+        Assert.Equal(new byte[] { 0x33, 0x00, 0x01, 0x00 }, Tag07Block("965B")[0x18..0x1C]);
+        Assert.Equal(Tag07Block("965B")[0x18..0x1C], Block(game, "965B")[0x18..0x1C]);
+
+        static List<byte> Lines(byte[] squad) => [.. Enumerable.Range(0, 25).Select(k => squad[k * OriginalSaveGame.SquadSlotLength + 0x15])];
+        Assert.Equal((0x83, 0x00), (Lines(Tag07Block("5DC3"))[16], Lines(Tag07Block("5DC3"))[17]));
+        Assert.Equal(Lines(Tag07Block("5DC3")), Lines(Block(game, "5DC3")));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Kennzeichen des Saisonendes +0xF3 im Modus „nur Weltkugel“: Der Sprung zum ersten WM-Tag (Datei 0x54CEE–0x54D38 → 0x553FF)
+    /// überspringt Löschen und Bit 0x40. FILE54 (Verein auf Platz 5 der 1. Liga) bleibt bei 0, FILE92 (Verein bleibt in der Oberliga)
+    /// bekommt 03 wie FILE93, und ein vorher gesetztes Byte bleibt stehen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE54.HOK", 0, 0x00)]
+    [InlineData("FILE92.HOK", 0, 0x03)]
+    [InlineData("FILE54.HOK", 0x03, 0x03)]
+    public void KennzeichenDesSaisonendes_OhneLoeschenUndPlatzbit(string file, int before, int expected)
+    {
+        var game = Import(file);
+        game.Managers[0].SetSeasonEndFlags(before);
+        for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
+        {
+            Assert.True(steps < 400, "Saisonende nicht erreicht");
+            game.Continue();
+        }
+        Assert.Equal(expected, game.Managers[0].SeasonEndFlags);
+    }
+
+    /// <summary>
     /// [ORIGINAL] 0x5667A: Ewige Tabelle mit Platzfeld 0 je Verein (52, 35, 15 Punkte) und den stehenden Titelträgern, dazu Platzliste
     /// 0x5CCB, Titelbytes, Auslosungen von DEB- und Europapokal und Gegner der Rekorde wie in TAG07.
     /// </summary>

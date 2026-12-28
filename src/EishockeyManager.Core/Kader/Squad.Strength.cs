@@ -89,13 +89,6 @@ public sealed partial class Club
 
     /// <summary>Platztausch: die Energiebytes bleiben am Vereinsplatz (wie die Teamwerte 0x17–0x33).</summary>
     internal static void SwapLineEnergy(Club a, Club b) => SwapContents(a._lineEnergy, b._lineEnergy);
-
-    /// <summary>[ORIGINAL] 0x84D7(0) für alle Vereinsplätze (Datei 0x36C4F, Schleife bis 0x96).</summary>
-    internal static void PrepareLineEnergy(GameState game)
-    {
-        foreach (var club in game.Clubs)
-            club.PrepareLineEnergy();
-    }
 }
 
 /// <summary>

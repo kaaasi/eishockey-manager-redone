@@ -17,7 +17,7 @@ public sealed partial class FinanceModule
     /// <item>[ORIGINAL] +0xE9: 1 bei „eine Saison, ein Manager“ (Datei 0x29CFA–0x29D23), sonst 30 (re-runde-14.md U15-c).</item>
     /// <item>[ORIGINAL] Managerkopf DGROUP 0x178 + m (das zeigt das Hauptmenü) und als Kopie +0x13 (an allen Ständen gleich; unbenutzte
     ///   Sätze 2, 3, 4, 0, 0 wie FILE01); Beleg Bilder gegen kb\0. Ungedeutet und nach FILE01 vorbelegt: +0xE5 = 16,
-    ///   +0xE6 = 1 (Stände 1–3), +0xE7/+0xE8/+0xEA = 30; Satz 4/5 +0x14 = 0xFD, Satz 5 +0xEB = 50 ohne Bundestrainer.</item>
+    ///   +0xE7/+0xE8/+0xEA = 30 (+0xE6 DEB-Pokal: <see cref="Manager.DebCupStage"/>); Satz 4/5 +0x14 = 0xFD, Satz 5 +0xEB = 50 ohne Bundestrainer.</item>
     /// <item>[APPROX] Bankseite (Satz 4, Eintrag m) = Gegenbuchung des Bankeintrags von Manager m (FILE08: −2.103.000 / +2.103.000);
     ///   Managerdarlehen: Schuldner Eintrag Gläubiger negativ, Gläubiger Eintrag Schuldner positiv (an keinem Stand belegt).</item>
     /// </list>
@@ -54,8 +54,8 @@ public sealed partial class FinanceModule
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];
             rec[F(OriginalSaveGame.ManagerTicketPriceField)] = OriginalExport.Byte(f.Stadium.TicketPrice);
             rec[F(0xE5)] = 16;
-            rec[F(0xE6)] = (byte)_game.Cups.DebCupReached(m, manager.ClubIndex); // (CupsDeb.cs)
-            rec[F(0xF3)] = (byte)_game.Seasons.SeasonEndFlags(m); // (GameState.SeasonEnd.cs)
+            rec[F(0xE6)] = OriginalExport.Byte(manager.DebCupStage); // (CupsDeb.cs)
+            rec[F(0xF3)] = (byte)manager.SeasonEndFlags; // (GameState.SeasonEnd.cs)
             rec[F(0xE9)] = (byte)(oneSeasonOneManager ? 1 : 30);
             rec[F(0xEB)] = (byte)f.CostLeague;
             rec[F(0xEC)] = OriginalExport.Byte(f.TalentSearch?.TicksLeft ?? 0);

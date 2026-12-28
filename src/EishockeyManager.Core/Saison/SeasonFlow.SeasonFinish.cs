@@ -99,14 +99,18 @@ public sealed partial class SeasonModule
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
-            _game.Managers[0].SetMoney(OberligaKeptMoney);
+        var worldOnly = _game.National.WorldOnly;
+        if (worldOnly && _game.Managers.FirstOrDefault() is { } first && record.LeftOberliga.Contains(first.ClubIndex))
+        {
+            first.SetMoney(OberligaKeptMoney);
+            first.AddSeasonEndFlags([SeasonEvent.Relegation, SeasonEvent.Promotion]); // Doppeltausch, FILE93: 03
+        }
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
         // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
         // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
-        for (var i = 0; i < _game.Managers.Count && !_game.National.WorldOnly; i++)
+        for (var i = 0; i < _game.Managers.Count && !worldOnly; i++)
         {
             if (!_game.Managers[i].Dismissed)
                 FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[_game.Managers[i]]);
@@ -117,7 +121,7 @@ public sealed partial class SeasonModule
             _game.Transfers.TransferMarket.RunPoolTurn(_game, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
-        if ((_game.National.WorldOnly || _game.Managers.Count == 0) && !lastSeason)
+        if ((worldOnly || _game.Managers.Count == 0) && !lastSeason)
             _game.Squads.EndSquadSeason();
 
         WritableHistory.Add(record);
@@ -166,6 +170,7 @@ public sealed partial class SeasonModule
         }
         // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
         events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums));
+        manager.AddSeasonEndFlags(events);
         var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
         var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
@@ -187,9 +192,9 @@ public sealed partial class SeasonModule
     /// <c>0xE8:0x93(0x7F)</c> (Datei 0x34769), löscht dann das Statusbyte jedes Managers (DGROUP 0x974E + 0x1AF · Manager) und setzt
     /// Bit 0x40, wenn sein Verein auf den Plätzen 1–5 der Tabelle der 1. Liga steht (DGROUP 0x5CCB) – nicht im Spielmodus 2 (0x553DB).
     /// Das gilt für jeden Manager, nicht nur für den höchstplatzierten (der wird Bundestrainer). Das Bit wirkt nur in der Anzeige
-    /// (Datei 0x2714F, Symbol 8, ohne Prämie). Das Remake hält kein Statusbyte: Das Bit leitet sich aus der Abschlusstabelle, dem Verein und
-    /// dem Modus ab, die schon im Spielstand liegen – es ist kein neuer Zustand und braucht keine Schemaänderung. Das Original leitet es
-    /// am 13. April ab; bis zum 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
+    /// (Datei 0x2714F, Symbol 8, ohne Prämie). Die Anzeige leitet das Bit aus der Abschlusstabelle, dem Verein und dem Modus ab, damit es auch
+    /// für frühere Rückblicke gilt; <see cref="Manager.SeasonEndFlags"/> trägt das Byte des letzten Saisonendes für den Export. Das Original
+    /// setzt es am 13. April; bis zum 29. April ändert sich die Tabelle nicht (Ligaspiele ruhen).
     /// [ORIGINAL] 0x5CCB steht am Markierungstag nach „Gesamt“: Die Ansicht Heim/Auswärts sortiert beim Verlassen wieder nach Gesamt
     /// (Datei 0x50256). [APPROX] Nur die Reihenfolge vollständig gleichstehender Vereine kann davon abhängen, wie
     /// oft die Ansicht gewechselt wurde; das Remake nimmt die Abschlusstabelle „Gesamt“.

@@ -44,30 +44,52 @@ public sealed partial class SeasonModule
         CompleteSeasonStart(); // Rest des Saisonwechsels nach den Verhandlungen
     }
 
-    // Kennzeichen des Saisonendes je Manager (Managersatz +0xF3, DGROUP 0x974E) aus dem importierten Stand.
-    // [ORIGINAL] Der Tageslauf 0x54C9F setzt das Byte am Tag nach dem 14. April auf 0 (Datei 0x553C8) und danach Bits je Ereignis der
-    // Saisonwende: 0x40 (Datei 0x553ED, nach 0x34769, nicht im Modus „nur Fahne“), 0x08/0x10/0x20 (Datei 0x55C09, 0x55D12, 0x55DAD),
-    // 0x04 (Datei 0x55F87: Liga-Stufe +0xEB < 2, keine Bits 0x28); der Bildschirm „Saisonende“ 0x26F20 liest es (Datei 0x26FBE).
-    // Bits 0x01/0x02 schreibt keine dieser Stellen (FILE14, FILE93: 03). Stände der Folgesaison tragen das Byte der letzten Saisonwende
-    // (FILE17, FILE23: 04). [APPROX] Das Remake setzt die Bits nicht selbst; der Import hält das Byte fest, der Export schreibt es, bis
-    // das Original es zurücksetzt (Tag nach dem 14. April der Saison des Imports bzw. der folgenden).
-
-    /// <summary>Byte +0xF3 je Manager (Index in <see cref="GameState.Managers"/>) aus dem importierten Stand.</summary>
-    private readonly Dictionary<int, int> _seasonEndFlagsResidue = [];
-
-    /// <summary>Saison, in der <see cref="_seasonEndFlagsResidue"/> zuletzt gilt (bis zum Tag nach dem 14. April).</summary>
-    private int _seasonEndFlagsSeason;
-
-    /// <summary>Import: Byte +0xF3 des Managers <paramref name="m"/> festhalten.</summary>
-    internal void KeepSeasonEndFlags(int m, int flags)
+    /// <summary>
+    /// 13. April: Kennzeichen zurücksetzen, Bit 0x40 für die ersten fünf der 1. Liga (<see cref="Manager.SeasonEndFlags"/>); nicht im Modus
+    /// „nur Weltkugel“.
+    /// </summary>
+    private void ResetSeasonEndFlags(SeasonRecord record)
     {
-        _seasonEndFlagsResidue[m] = flags;
-        _seasonEndFlagsSeason = _game.Season;
+        var mode = _game.National.Mode;
+        if (mode == GameMode.WorldOnly)
+            return;
+        var topFiveCounts = mode != GameMode.ClubOnly;
+        foreach (var manager in _game.Managers)
+            manager.SetSeasonEndFlags(topFiveCounts && record.IsTopFive(manager.ClubIndex) ? 0x40 : 0);
     }
+}
 
-    /// <summary>Export: Byte +0xF3 des Managers <paramref name="m"/> (0 nach dem Zurücksetzen bzw. ohne Import).</summary>
-    internal int SeasonEndFlags(int m) =>
-        _game.Season == _seasonEndFlagsSeason && _game.CurrentDay <= SeasonCalendar.ClubSeasonEnd + 1 && _seasonEndFlagsResidue.TryGetValue(m, out var flags)
-            ? flags
-            : 0;
+/// <summary>Kennzeichen des Saisonendes (Managersatz +0xF3, DGROUP 0x974E + 0x1AF · Manager).</summary>
+/// <remarks>
+/// [ORIGINAL] Der Tageslauf 0x54C9F löscht das Byte nach dem 13. April (Datei 0x553C8) und setzt danach Bits je Ereignis: 0x40 unter den ersten
+/// fünf der 1. Liga (Datei 0x553ED, nicht im Modus „nur Fahne“), am 29. April 0x08 Meister, 0x10 Pokalsieger (Datei 0x55C09, 0x55D12),
+/// 0x04 Zwangsabstieg (Datei 0x55F87), im Austausch über Vereinsfeld +0x16 0x02 beim Absteiger (Datei 0x562C1) und 0x01 beim Aufsteiger (Datei
+/// 0x56334), beide nicht mit 0x04 und beide beim Verein, der in der Oberliga bleibt (FILE14, FILE93: 03). 0x20 Europapokalsieger (Datei
+/// 0x55DAD) verlangt das Byte +0xE7, das niemand auf einen anderen Wert als 30 setzt: es kommt nicht vor. Das Byte steht bis zum nächsten 13.
+/// April (FILE17, FILE23, FILE84 → TAG01: 04). Gelesen wird es im Fenster „Saisonende“ (Datei 0x26FBE), das im Remake dieselben Ereignisse aus dem
+/// Rückblick zeigt.
+/// [ORIGINAL] Der Modus „nur Weltkugel“ springt am Löschen und am Bit 0x40 vorbei (Datei 0x54CEE–0x54D38 → 0x553FF). [APPROX] Dort fehlen
+/// 0x08/0x10 der stehenden Titelträger.
+/// </remarks>
+public sealed partial class Manager
+{
+    /// <summary>Byte +0xF3 (siehe Klasse), 0 vor dem ersten Saisonende.</summary>
+    public int SeasonEndFlags { get; private set; }
+
+    internal void SetSeasonEndFlags(int flags) => SeasonEndFlags = flags;
+
+    /// <summary>Setzt die Bits der Ereignisse des 29. April dazu.</summary>
+    internal void AddSeasonEndFlags(IEnumerable<SeasonEvent> events)
+    {
+        foreach (var e in events)
+            SeasonEndFlags |= e switch
+            {
+                SeasonEvent.Promotion => 0x01,
+                SeasonEvent.Relegation => 0x02,
+                SeasonEvent.ForcedRelegation => 0x04,
+                SeasonEvent.GermanChampion => 0x08,
+                SeasonEvent.CupWinner => 0x10,
+                _ => 0,
+            };
+    }
 }

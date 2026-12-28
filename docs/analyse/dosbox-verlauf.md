@@ -198,6 +198,13 @@ Nachrichten Satz 2 (#1411, 10). Tag 2–6 mit Schalter
 Original (`TransferMarket.OriginalListRounds`, im Spiel korrigiert, `docs/transfer.md`); `EM_VERLAUF_LISTENWECHSEL_SPIEL=1` rechnet ihn wie
 das Spiel (an diesen Tagen ohne Unterschied).
 
+**Nachrechnung `saison-reste` (Runde 35, Cloud):** Felder Tag 1 mit Schalter 56 → 27 (der Stand nach Runde 34 war durch andere Spuren schon
+56 statt 62), Tag 2 weiter 29, Tag 3–6 und FILE52 Tag 1–8 weiter 0, `file80-weltkugel` TAG07 5 → 2, Zugfolgen gleich. Behoben: Teamwerte Deutschlands
+ohne Bundestrainer (#1407; Import und Export lasen sie nur im Amt), Saisonverlauf DEB-Pokal und Kennzeichen +0xF3 (#1408, #1429), Energie der
+Kaderplätze an Spieltagen ohne eigenes Spiel (#1410), Neuaufstellung von Satz 0 im Modus „nur Weltkugel“ (#1430; der Import schaltete „automatisch
+aufstellen“ ab). Übrig an Tag 1: Satznummern und Tabellen (#1409, 17), Nachrichten Satz 2 (#1411, 10). Übrig an TAG07: Konto Satz 5 (Etat je Laden, bewusst
+anders) und die Anzeigereihe 0xA88D (0x36 → 0x3E, ohne Issue).
+
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug

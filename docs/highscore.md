@@ -41,6 +41,10 @@ Belege aus `em.exe` (Datei-Offsets; Overlay-Stub Highscore = 0x140:0x7A).
   ((36−Ligacode)·7, DEB-Code: Sieger 80 sonst 10·(Code&7); Europa nur bei DEB-Sieger: Sieger 130 sonst 20·(Code&7); ein
   Zweig „≥ 8“ ist nach der Maskierung `& 7` bei 0x5D41D unerreichbar),
   dazu 8·Meister + 6·Pokal + 10·Europa.
+- **DEB-Byte** (Managersatz +0xE6, `Manager.DebCupStage`): 1 nach der Auslosung (Datei 0x34333), Runde + 1 nach jedem Sieg (Datei 0x34D8D), 30 bei einem
+  hinzugekommenen Manager bis zum nächsten Sieg seines Vereins (Datei 0x29905). Es zählt als laufender Pokalstand (1–6) und wandert am Saisonende in den
+  Verlauf (Datei 0x55C87). Im Modus „nur Weltkugel“ trägt der Verlauf ohne Ligaspiele Platz 1, in der Bundesliga also 0x33 „VIERTELFINALE“ (Datei
+  0x55B91–0x55BD2; file80-weltkugel TAG07), und DEB-Pokal 1 „Erste Runde“; die Bestenliste rechnet dort nicht damit.
 - **Nur Weltkugel** (DGROUP 0xD0B9 = 1, Datei 0x5D59B–0x5D607, `HighscoreRules.WorldOnlyScore`, #826): statt der Formel
   Σ (9 − Byte) über die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · Land (Plätze 1 … 8, sonst 11 → −2 je WM),
   mindestens 1; Titel 0/0/0, Verein = Land. Beleg DOSBox FILE54 (Platz 4 → 5) und FILE20 (Gruppe → 1),

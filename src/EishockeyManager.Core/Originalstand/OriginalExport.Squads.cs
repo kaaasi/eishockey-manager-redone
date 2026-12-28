@@ -116,10 +116,9 @@ public sealed partial class SquadModule
             ContractNotice.Offered => OriginalExport.Byte(100 + p.NoticeYears),
             _ => OriginalExport.Byte(p.NegotiationLock),
         };
-        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spiel (Player.Slot.cs). [APPROX] Ohne festgehaltenes
-        // Spiel nach dem ersten Tag 90, sonst 0.
+        // [ORIGINAL] +0x1A Bit 7 „hat gespielt“ und +0x1B Energie vom letzten Spieltag (Player.Slot.cs); ein Platz ohne Spieltag 0.
         s[0x1A] = (byte)(p.PlayedLastMatch ? 0x80 : 0);
-        s[0x1B] = (byte)(p.MatchEnergy ?? (_game.CurrentDay > 0 || _game.Season > GameState.FirstSeason ? 90 : 0));
+        s[0x1B] = (byte)p.MatchEnergy;
         s[0x19] = (byte)((p.HiddenSkill1 & 0x0F) | ((p.HiddenSkill2 & 0x0F) << 4));
         BitConverter.GetBytes(p.MonthlySalaryThirds).CopyTo(s[0x28..]);
         var price = (uint)Math.Min(p.PurchasePrice * 3L, 0x7FFF_FFFF) | (p.InsuranceLocked ? 0x8000_0000u : 0);
@@ -209,7 +208,7 @@ public sealed partial class SquadModule
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            _game.National.WriteCoachNationRatings(r, club);
+            _game.National.WriteGermanyRatings(r, club);
             if (!(_game.National.WorldOnly && club.Index == _game.Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(_game, club); // Länder: Satz des Landes

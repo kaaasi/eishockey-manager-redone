@@ -38,6 +38,15 @@ public sealed partial class SquadModule
         // (Manager 1: 0x375/0x376 = 0/1, Reihentausch) → FILE73 (0/0, Tausch bleibt) ist ohne Laden entstanden: Nach einem Laden
         // holte der Schleifenkopf 0x376 = 1 zurück und stellte neu auf (Datei 0x54D84–0x54D9E), der Spieltag sicherte dann 0x376 = 1
         // (Datei 0x54FDC). Beleg ZusehenRestAufstellungTests.
+        ApplyAutoLineupSetting(save, club, m);
+    }
+
+    /// <summary>
+    /// Gesicherte Einstellung „automatisch aufstellen“ 0x376 + 2 · m. [ORIGINAL] Auch im Modus „nur Weltkugel“: Der Tageslauf 0x07169 stellt Satz
+    /// 0 nach dem Training neu auf (Datei 0x07C07 → 0x426BC; file80-weltkugel TAG06 → TAG07: Poolplatz 102 verdrängt 103).
+    /// </summary>
+    internal void ApplyAutoLineupSetting(OriginalSaveGame save, Club club, int m)
+    {
         club.SetAutoLineupEnabled(save.Block("0375")[2 * m + 1] != 0);
         _game.Managers[m].SetAutoLineupEnabled(club.AutoLineupEnabled); // A936: Einstellung des Managers (Squad.AutoLineup.Manager.cs)
     }

@@ -56,8 +56,10 @@ public sealed partial class Tactics
     internal int MatchPenaltyBox => _matchPenaltyBox;
 
     /// <summary>Hält die Felder vom Ende eines Spiels fest (siehe Klasse); Werte außerhalb eines Bytes werden begrenzt.</summary>
-    internal void RecordMatchEnd(int lineMode, bool favorite, int defenseLineMinutes, int attackLineMinutes, int skaters, int penaltyBox)
+    internal void RecordMatchEnd(int lineMode, bool favorite, int defenseLineMinutes, int attackLineMinutes, int skaters, int penaltyBox,
+        bool goaliePulled)
     {
+        RecordGoaliePulled(goaliePulled);
         _matchLineMode = lineMode & 7;
         _matchFavorite = favorite;
         _matchDefenseLineMinutes = Math.Clamp(defenseLineMinutes, 0, byte.MaxValue);

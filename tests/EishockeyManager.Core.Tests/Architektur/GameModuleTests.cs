@@ -81,6 +81,10 @@ public class GameModuleTests
         }
     }
 
+    /// <summary>Felder der Inventur, die es nicht mehr gibt: Reste des Imports, deren Bytes jetzt am <see cref="Manager"/> stehen.</summary>
+    private static readonly string[] Replaced =
+        ["_debCupReachedResidue", "_debCupRoundAtImport", "_debCupReachedSeason", "_seasonEndFlagsResidue", "_seasonEndFlagsSeason"];
+
     /// <summary>
     /// Zu jedem herausgelösten Modul: Kein <c>GameState</c>-Teil steht mehr in seinem Ordner, und jedes Zustandsfeld, das die Inventur dem
     /// Modul zuordnet, trägt das Modul und nicht der Rahmen.
@@ -100,8 +104,9 @@ public class GameModuleTests
                 f => File.ReadAllText(f).Contains("partial class GameState", StringComparison.Ordinal));
             var own = ModuleFields.Single(f => f.FieldType.Name == module).FieldType.GetFields(Declared).Select(Name).ToHashSet();
             Assert.Empty(own.Intersect(frame));
-            foreach (var field in inventory[folder])
+            foreach (var field in inventory[folder].Except(Replaced))
                 Assert.Contains(field, own);
+            Assert.Empty(own.Intersect(Replaced));
         }
     }
 

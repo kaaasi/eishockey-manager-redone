@@ -39,24 +39,6 @@ public class ScrollingOptionTests
         Assert.Equal([true, false], loaded.Managers.Select(m => m.Scrolling));
     }
 
-    /// <summary>Ein Stand der Vorgängerversion (ohne das Feld) lädt mit „an“ und wird mit dem aktuellen Schema wieder gesichert.</summary>
-    [Fact]
-    public void StandDesVorgaengerschemas_LaedtMitAn()
-    {
-        var save = SaveGame.Save(TwoManagers());
-        var root = JsonNode.Parse(save)!.AsObject();
-        root["schema"] = SaveGame.PreviousSchemaVersion;
-        foreach (var manager in root["manager"]!.AsArray())
-            Assert.True(manager!.AsObject().Remove(nameof(Manager.Scrolling)));
-        var old = Encoding.UTF8.GetBytes(root.ToJsonString());
-
-        var result = SaveGame.Load(old);
-
-        Assert.True(result.Success, result.Error);
-        Assert.All(result.Game!.Managers, m => Assert.True(m.Scrolling));
-        Assert.Equal(save, SaveGame.Save(result.Game));
-    }
-
     /// <summary>Mit dem aktuellen Schema ist das Feld Pflicht.</summary>
     [Fact]
     public void FehlendesFeldImAktuellenSchema_WirdAbgelehnt()

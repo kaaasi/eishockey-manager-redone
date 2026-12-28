@@ -88,10 +88,9 @@ public static partial class MatchEngine
         var tactics = FieldTactics(game, club);
         tactics.RecordMatchFields(team.Effort, team.AttackLevel);
         tactics.RecordMatchLines(team.DefenseLine, team.AttackLine);
-        tactics.RecordGoaliePulled(team.GoaliePulled); // A838: 0x2C Bit 3 bleibt stehen (Squad.Tactics.MatchCarryOver.cs)
-        // [ORIGINAL] 0x2C Bits 0–2 und 7, Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 (Squad.Tactics.MatchCarryOver.cs); Favorit
+        // [ORIGINAL] 0x2C Bits 0–3 und 7, Minuten 0x2F/0x31, Feldspieler 0x32 und Strafbank 0x33 (Squad.Tactics.MatchCarryOver.cs); Favorit
         // wie 0x8365 aus den beiden Stärken der Vorbereitung (Datei 0x83D6).
         tactics.RecordMatchEnd(team.LineMode, team.TacticsStrength >= team.TacticsOpponentStrength, team.OnIceMinutes[0],
-            team.OnIceMinutes[1], team.Box.Skaters, team.Box.State);
+            team.OnIceMinutes[1], team.Box.Skaters, team.Box.State, team.GoaliePulled);
     }
 }
