@@ -33,7 +33,8 @@ Parität ist so nur statistisch erreichbar.
 - **N1:** Die Punkte P1–P9 unten werden übernommen. Die Umsetzung **beginnt vor v1.0**.
 - **N2:** Einzige Zielplattform ist **Windows**. Linux nur für die Entwicklungsautomatisierung (CI, Sitzungen), **kein macOS**.
   Eine CI auf mehreren Systemen ist abgelehnt.
-- **N3:** Spielstände sind **ab v1.0 abwärtskompatibel** (P7). Das löst R27 A1 = B („keine Migrationen“) ab v1.0 ab.
+- **N3:** Spielstände sind **ab v1.0 abwärtskompatibel** (P7). Das löst R27 A1 = B („keine Migrationen“) ab v1.0 ab. **Geändert (Nutzer 28.12.2026,
+  R35-D2 = A): schon ab Testversion 0.91.**
 
 ## 3. Punkte
 
