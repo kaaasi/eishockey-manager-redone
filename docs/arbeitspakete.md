@@ -16,7 +16,7 @@ Runde 34 abgeschlossen am 28.12.2026: [archiv/runde-34.md](archiv/runde-34.md). 
 **Inhalt Runde 35:** P7, Generatorlauf und Testversion 0.91 (Release nur Windows), dazu die für Runde 35 vorgemerkten Punkte #1196, #1247, #1248 und die RE-Spur
 „Zweigabdeckung von em.exe“ (#1276). **Vorschlag der Leitstelle Runde 34, Umfang entscheidet der Nutzer im Plan:** Reste von P5
 (private Setter für `Player`, statische Felder, Unter-Namensräume, Projekte je Modul), Verlauf FILE84 und Saisonwechsel
-(#1407–#1412, #1428–#1430, #1437) und die gesammelten P3 (#1414 samt Gesamtreview Runde 34; #1361 auf Erledigtes prüfen). Reste von P5,
+(#1407–#1412, #1428–#1430, #1437) und die gesammelten P3 (#1414 samt Gesamtreview Runde 34; #1361 auf Erledigtes prüfen), dazu der unzuverlässige Test #1487. Reste von P5,
 die das Spielstandformat berühren, gehören vor P7.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)

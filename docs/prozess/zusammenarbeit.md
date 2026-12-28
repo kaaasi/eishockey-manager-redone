@@ -103,6 +103,9 @@ gepushte Stand; der Nachfolger schreibt zuerst einen Übernahmekommentar („üb
   Import, Erstreviews und Nachprüfungen von Code. Claude Sonnet 5.6 nur für Mechanisches: Integrationen ohne eigene Regeländerung,
   reine Doku-Prüfungen (auch Nachprüfungen reiner Doku-PRs), Kommentare, einfache Testergänzungen. Im Zweifel Opus. Die
   Leitstelle setzt das Modell ([anhang.md](anhang.md) F).
+- **Unzuverlässige Tests (Nutzer 28.12.2026):** Fällt ein Test aus und läuft beim Wiederholen durch, ist das ein Befund, kein Zufall: Wer es
+  sieht (Spur, Review, Leitstelle), nennt Test, Meldung und Häufigkeit im PR; die Leitstelle legt ein Issue an, behoben wird es in
+  derselben Runde. Wiederholen bis grün gilt nicht als Nachweis. Vor dem Merge klärt eine Gegenprobe auf `main`, ob der PR ihn verursacht.
 - **Befunde als Issues** (seit 28.10.2026): je Befund ein Issue `<ID>: <Kurzbeschreibung>`, Labels `befund` und `P0`–`P3`, Link
   auf die Review-Datei; der behebende PR schließt es (`Fixes #<nr>`). Pakete und Status bleiben in `docs/arbeitspakete.md`. Ohne
   Zugriff auf Issues Befunde im PR nennen; die Leitstelle legt die Issues an.
@@ -124,7 +127,8 @@ GitHub Free erzwingt nichts davon ([anhang.md](anhang.md) B); die Liste ist verb
 6. [ ] Kein Draft; Pflichtangaben vollständig; Restlücken in `docs/arbeitspakete.md` übertragen.
 7. [ ] Merge **mit SHA-Bindung**: `PUT /repos/kaaasi/eishockey-manager-redone/pulls/<nr>/merge` mit `sha=<freigegebener Head>`
    (GitHub lehnt bei geändertem Head ab). In der Weboberfläche: Head-SHA unmittelbar vor dem Klick vergleichen.
-8. [ ] Danach: CI auf `main` prüfen; Review-PR mergen; Status in `docs/arbeitspakete.md` nachziehen.
+8. [ ] Danach: CI auf `main` abwarten und das Ergebnis mit Merge-SHA im PR vermerken (rot: vor dem nächsten Merge klären); übrige offene
+   PRs prüfen ([anhang.md](anhang.md) F „Integration“); Review-PR mergen; Status in `docs/arbeitspakete.md` nachziehen.
 
 ## 7. Vertretung der Leitstelle → [anhang.md](anhang.md) A
 

@@ -105,7 +105,9 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
   - Spuren mit Migration nacheinander mergen; den Rebase-Fixlauf der nächsten erst nach dem vorherigen Merge anlegen (sonst
     doppelte Schemanummer).
   - Nach jedem Merge die übrigen offenen PRs auf Konflikte prüfen; ohne Konflikt gilt `leitstelle-start.md` Schritt 2 (#922 wurde
-    nach #923 rot).
+    nach #923 rot). Für fertige oder im Review stehende PRs zusätzlich das Merge-Ergebnis lokal **bauen** (`dotnet build
+    EishockeyManager.slnx -warnaserror`): Textlich konfliktfrei heißt nicht baubar (Runde 34: #1451 nach #1452). Schlägt es fehl,
+    Kommentar im PR und Rebase im nächsten Fixlauf.
   - Hat ein Lauf nur einen Teil der Tests nachgeprüft (kein voller `--schnell` auf dem Head), vor dem Merge selbst einen vollen
     `--schnell`-Lauf.
   - Braucht eine Originalregel einen Aufruf beim Klicken oder Verlassen eines Bildschirms außerhalb der Dateigrenzen, entscheidet
@@ -116,12 +118,23 @@ Dokumentieren, ob nur Codelesen oder auch Ausführung am nachgewiesenen Checkout
     Nachprüfung, auch wenn die Befunde nur P2/P3 sind (`zusammenarbeit.md` §5 Punkt 3).
   - (Runde 23) Eigene Rückmeldungen per `send_later` nur so viele wie nötig anlegen; abschalten lassen sie sich nicht (scheitert an
     der automatischen Freigabe).
-- **Nacht vorbereiten (Nutzer 22.12.2026; Runde 33 verlor zwei Nächte):** Vor längerer Abwesenheit des Nutzers legt die Leitstelle
-  absehbare Fortsetzungen vorab mit Abstand an, Zusatz im Prompt: „Vorab angelegt: Fehlt die Übergabe des vorherigen Teils, ist
-  etwas blockiert oder die Spur fertig, sofort beenden, nichts ändern, kein Label, kein Kommentar.“ Der Lauf zählt nur, wenn er
-  übernimmt. Vorab angelegte Läufe, die nicht mehr nötig sind, schaltet sie ab. Kein Vorablauf für Fixläufe und Reviews (Head
-  unbekannt). `create_trigger` kann stundenlang hängen (Ursache ungeklärt): danach Uhrzeit prüfen, mit `list_triggers` nachsehen, ob
-  die Aufgabe existiert, sonst neu anlegen.
+- **Nachträge gehören in den Auftrag (Nutzer 28.12.2026):** Ein Zusatz zu einem angelegten Lauf kommt mit `update_trigger` in den Prompt
+  des Laufs, solange er nicht gestartet ist; ein PR- oder Issue-Kommentar allein genügt nicht (Runde 34: Zusatz im PR-Kommentar nicht
+  umgesetzt). Ist der Lauf gestartet, bekommt der nächste Lauf den Zusatz im Prompt. Der Prompt darf auf einen Kommentar der Leitstelle
+  verweisen, muss ihn dann aber ausdrücklich nennen.
+- **Abwesenheit vorbereiten (Nutzer 22.12.2026, neu gefasst 28.12.2026):** `create_trigger` kann stundenlang auf eine Freigabe warten;
+  bei Abwesenheit des Nutzers legt die Leitstelle deshalb nichts Neues an, sondern **vorher die ganze Kette**: Spur, Erstreview,
+  Fixlauf, Nachprüfung und einen Reservelauf. `send_later` und `update_trigger` funktionieren auch ohne den Nutzer.
+  - **Vorbedingung im Prompt jedes Folgelaufs:** woran er erkennt, dass er dran ist (Label, Übergabe „fertig“ mit Base- und Head-SHA; der
+    Head steht nicht im Prompt, sondern kommt aus der Übergabe), Abfrage alle 10 Minuten, Höchstdauer 6 bis 8 Stunden, danach ohne
+    Änderung enden. Fällt die Aufgabe weg (PR gemergt, keine Befunde, nur `leitstelle-delta`), sofort enden.
+  - **Fixlauf** wartet auf `review-ja` oder `review-nein` und behebt auch P3 eines „Ja“. **Nachprüfung** nur nach P0/P1 oder neuer Regel.
+  - **Reservelauf** für Unvorhergesehenes (Fortsetzung, zweiter Fixlauf, Rebase): arbeitet nur, wenn im PR ein Kommentar der Leitstelle
+    „Auftrag Reservelauf“ mit Umfang und Head steht.
+  - **Vorab angelegte Fortsetzungen** tragen den Zusatz: „Vorab angelegt: Fehlt die Übergabe des vorherigen Teils, ist etwas blockiert
+    oder die Spur fertig, sofort beenden, nichts ändern, kein Label, kein Kommentar.“ Sie zählen nur, wenn sie übernehmen.
+  - Nach dem Anlegen mit `list_triggers` prüfen, ob alle Läufe da sind. Die Leitstelle sieht per `send_later` nach, merged Geprüftes und
+    sammelt Fragen bis zur Rückkehr. Uhrzeiten nennt sie in der Ortszeit des Nutzers; `run_once_at` immer mit Zeitzone schreiben.
 - **Fortsetzung 2 ist der Prüfpunkt (Nutzer 22.12.2026):** Ist die Spur nach der zweiten Fortsetzung nicht fertig, entscheidet die
   Leitstelle vor der dritten: Rest als eigene Spur oder Issue herauslösen oder begründet weiterführen (Kommentar im PR).
 - **CI hängt (Erfahrung Runde 16):** Stehen `pull_request`-Läufe ohne Job auf `queued` (z. B. Actions-Budget), lassen sie sich
