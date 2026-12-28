@@ -219,7 +219,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   Tests, `docs/spielberechnung.md`, `docs/analyse/live-spieltag.md`. Nicht `Saison/**`, `Wettbewerbe/**`, `Finanzen/**`.
 - **Abnahme:** je umgesetztem Fund Nachbildung am em.exe bzw. vorhandener Beleg des Reviews, Test rot → grün; Z-02: Summe der Spielertore gleich den Toren des Vereins bei allen
   drei Stufen des Zusehens; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet (R21-D2).
-- **Status:** offen, wartet auf den Merge von Welle 1.
+- **Status:** in Arbeit (Claude Code, seit 28.12.2026).
 
 ### Spur `funde-ablauf` – Funde zu Tag, Saison und Wettbewerben
 
