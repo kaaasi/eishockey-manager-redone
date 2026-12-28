@@ -50,6 +50,11 @@ public sealed partial class NationalModule
                 : new FriendlyMatch(clubOf[home], clubOf[away], homeGoals, awayGoals, 0));
         }
         var nationRecord = save.Block("far:9657").AsSpan(save.Block("06AC")[0] * OriginalSaveGame.ClubRecordLength, OriginalSaveGame.ClubRecordLength);
+        // A494: [ORIGINAL] Kondition und Technik Deutschlands (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C mit Manager 5 aus der
+        // Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und 90/87 gegen SCHWEDEN 95/100
+        // und 88/98 → Deutschland ungleich und schwächer). Ohne Bundestrainer stehen dort die ausgewürfelten Werte (Datei
+        // 0x554D9–0x55533), auch in der Folgesaison (TAG01: 5C 5A 58 56). Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
+        _germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
         if (NationalCoach is not { } coach)
         {
             _vacantNationalTactics ??= Tactics.National();
@@ -114,11 +119,6 @@ public sealed partial class NationalModule
                 coach.Dress(player);
         SquadModule.ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
         coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
-        // A494: [ORIGINAL] Kondition und Technik des Landes (+0x18 KA, +0x19 KS, +0x1A TA, +0x1B TS) hat 0x952C
-        // mit Manager 5 aus der Aufstellung geschrieben; die Spielvorbereitung 0x8365 vergleicht damit (FILE18 → FILE19: 88/83 und
-        // 90/87 gegen SCHWEDEN 95/100 und 88/98 → Deutschland ungleich und schwächer). Vorher galt nach dem Import die Tabelle
-        // DGROUP 0x4C4E bis zum nächsten 0x952C. Die Form 0x1C/0x1D steht im Vereinsplatz (ApplyTeamValues).
-        _germanyRatings = (nationRecord[0x18], nationRecord[0x1A], nationRecord[0x19], nationRecord[0x1B]);
         // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei
         // den Vereinsmanagern, OriginalImport.Statistics.cs).
         var coachRecord = save.Block("965B").AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength,
@@ -241,8 +241,7 @@ public sealed partial class Tactics
         ReadOnlySpan<byte> shownEffort = [r[0x2D], r[0x27], r[0x28], r[0x29], r[0x2A], r[0x2B]];
         ImportAutoLine(shownEffort, r.Slice(0x35, Situations));
         RecordMatchLines(r[0x2E], r[0x30]);
-        RecordGoaliePulled((r[0x2C] & 0x08) != 0);
-        RecordMatchEnd(r[0x2C] & 7, (r[0x2C] & 0x80) != 0, r[0x2F], r[0x31], r[0x32], r[0x33]);
+        RecordMatchEnd(r[0x2C] & 7, (r[0x2C] & 0x80) != 0, r[0x2F], r[0x31], r[0x32], r[0x33], (r[0x2C] & 0x08) != 0);
     }
 
     /// <summary>Anzeige unter „AUTOM.“ (Grundwert und fünf Zuschläge) aus einem Original-Spielstand (Vereinssatz des Landes +0x26 bzw. +0x35).</summary>

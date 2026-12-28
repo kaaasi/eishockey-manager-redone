@@ -88,12 +88,13 @@ public sealed partial class NationalModule
     }
 
     /// <summary>
-    /// [ORIGINAL] Land des Bundestrainers: 0x18–0x1B aus seiner Aufstellung (0x952C mit Manager 5, UpdateNationalTeamValues), über die
-    /// Werte des Vereinssatzes geschrieben.
+    /// [ORIGINAL] Deutschland: 0x18–0x1B aus der Aufstellung des Bundestrainers (0x952C mit Manager 5, UpdateNationalTeamValues) oder
+    /// ohne ihn ausgewürfelt (Datei 0x554D9–0x55533, <see cref="RerollNationalRatings"/>), über die Werte des Vereinssatzes geschrieben. Die
+    /// Werte bleiben über den Saisonwechsel stehen (FILE84 → TAG01: 5C 5A 58 56).
     /// </summary>
-    internal void WriteCoachNationRatings(Span<byte> r, Club club)
+    internal void WriteGermanyRatings(Span<byte> r, Club club)
     {
-        if (NationalCoach?.Nation == club.Index && _germanyRatings is { } ratings)
+        if (club.Index == NationalTeams.Germany && _germanyRatings is { } ratings)
             (r[0x18], r[0x1A], r[0x19], r[0x1B]) = (OriginalExport.Byte(ratings.ConditionDefense),
                 OriginalExport.Byte(ratings.TechniqueDefense), OriginalExport.Byte(ratings.ConditionAttack),
                 OriginalExport.Byte(ratings.TechniqueAttack));

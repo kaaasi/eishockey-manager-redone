@@ -209,7 +209,7 @@ public sealed partial class SquadModule
                 r[0x1C] = OriginalExport.Byte(v.DefenseForm);
                 r[0x1D] = OriginalExport.Byte(v.AttackForm);
             }
-            _game.National.WriteCoachNationRatings(r, club);
+            _game.National.WriteGermanyRatings(r, club);
             if (!(_game.National.WorldOnly && club.Index == _game.Managers[0].ClubIndex))
             {
                 var tactics = MatchEngine.FieldTactics(_game, club); // Länder: Satz des Landes
