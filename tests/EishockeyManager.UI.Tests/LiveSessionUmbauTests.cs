@@ -200,7 +200,7 @@ public sealed class LiveSessionUmbauTests
     /// stehen. Ihn bestimmen u. a. der Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22) und dessen geleerte Felder (Energie
     /// +0x1B = 0, Datei 0x42E2A–0x42E3A), die Poolverteilung des Spielstarts nach
     /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und
-    /// -kennung (Pool +0x13). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
+    /// -kennung (Pool +0x13), Stand im DEB-Pokal (+0xE6) und Strafbanksätze (0xD095). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
     /// </summary>
-    private const string Sollabdruck = "D6A0A9080BF17EE8";
+    private const string Sollabdruck = "38459DB7DF1B63C7";
 }

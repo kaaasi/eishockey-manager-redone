@@ -162,9 +162,10 @@ public sealed partial class SquadModule
         // Snapshot vor Rückgaben: Vereinsreihenfolge darf keinen Spieler zweimal altern lassen. A091/A380: Die nicht verkauften
         // eigenen Spieler auf der Transferliste altern wie alle Kaderspieler und kehren unten in den Kader zurück.
         var listed = new HashSet<Player>(ReferenceEqualityComparer.Instance);
-        var players = _game.Clubs.Where(c => !_game.National.WorldOnly || !managed.Contains(c.Index))
+        var clubs = _game.Clubs;
+        var players = clubs.Where(c => !_game.National.WorldOnly || !managed.Contains(c.Index))
             .SelectMany(c => c.Players.Select(p => (Club: c, Player: p))).ToList();
-        foreach (var club in _game.Clubs)
+        foreach (var club in clubs)
             foreach (var listing in _game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).ToList())
             {
                 // Der Verein des letzten Gebots (+0x16) bleibt im kopierten Platz stehen (Datei 0x274EB löscht nur +0x09 Bit 0x80).

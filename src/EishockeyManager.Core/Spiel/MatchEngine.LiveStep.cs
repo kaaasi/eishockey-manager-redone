@@ -287,6 +287,7 @@ public sealed class LiveMatchDay
     {
         if (Minute is not (21 or 41 or 61 or 66))
             return;
+        game.Squads.RecoverSlotEnergy(MatchEngine.RecoveredEnergy); // Kaderplätze ohne Spiel; die übrigen überschreibt KeepMatchFields
         foreach (var match in matches)
         {
             if (match.Running || !match.Stepped)

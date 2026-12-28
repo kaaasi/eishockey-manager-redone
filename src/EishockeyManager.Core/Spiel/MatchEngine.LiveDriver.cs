@@ -84,7 +84,7 @@ public static partial class MatchEngine
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
-        game.BeginMatchDayFields(); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
+        game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var day = LiveMatchDay.Begin(game, fixtures);
         if (liveDriver is { } driver && day.Matches.Any(m => m.Stepped && m.Row is not null))
         {
@@ -126,7 +126,7 @@ public static partial class MatchEngine
         // (Vereinsfelder 0x1E–0x25) und Anzeigereihe 0xA88D bleiben auf dem Stand des Ligaspiels.
         if (fixtures.Count == 0)
             return [];
-        game.BeginMatchDayFields(); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
+        game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var reports = new MatchReport[fixtures.Count];
         var loop = new List<int>();
         var single = new List<int>();

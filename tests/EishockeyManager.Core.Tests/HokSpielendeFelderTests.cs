@@ -81,7 +81,7 @@ public sealed class HokSpielendeFelderTests
         // Die Neuaufstellung nach dem Spiel (Tageslauf bis zum nächsten Spieltag) darf einzelne Plätze tauschen; gespielt haben so
         // viele wie aufgestellt.
         Assert.Equal(lineup.Count, manager.Players.Count(p => p.PlayedLastMatch));
-        Assert.All(manager.Players, p => Assert.NotNull(p.MatchEnergy));
+        Assert.All(manager.Players, p => Assert.InRange(p.MatchEnergy, 1, MatchEngine.EnergyCeiling));
         Assert.Contains(lineup, p => p.MatchEnergy < MatchEngine.PreparedPlayerEnergy(p));
     }
 }

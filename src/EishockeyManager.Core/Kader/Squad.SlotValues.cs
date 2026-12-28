@@ -166,6 +166,7 @@ public sealed partial class Player
             InjuryKind = InjuryKinds.Unknown;
             OfferClubResidue = null;
         }
+        RecordMatchSlot(played: false, energy: 0); // +0x1A/+0x1B = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt sie nicht)
         LastLine = 0; // A939: +0x15 = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt +0x15 nicht)
         Notice = ContractNotice.None;
         NoticeYears = 0;

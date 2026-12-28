@@ -10,6 +10,9 @@ public sealed partial class NationalModule
     /// <summary>Bundestrainer dieser Saison oder null (Modus 1 ab dem Sprung zur WM, Modus 4 ab dem 13. April, Modus 2 nie).</summary>
     public NationalCoach? NationalCoach { get; internal set; }
 
+    /// <summary>Kaderplätze des Satzes 5 (leer ohne Bundestrainer).</summary>
+    internal IEnumerable<Player> CoachSlots => NationalCoach?.Squad.Select(m => m.Player) ?? [];
+
     /// <summary>Etat, den der Bundestrainer beim nächsten Amtsantritt bekommt (DM, im Original DGROUP 0x29C).</summary>
     public long NationalBudget { get; private set; } = NationalCoach.FirstBudget;
 
