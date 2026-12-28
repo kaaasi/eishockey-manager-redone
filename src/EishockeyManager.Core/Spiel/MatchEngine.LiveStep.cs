@@ -175,8 +175,6 @@ public sealed class LiveMatchDay
         this.matches = matches;
     }
 
-    internal GameState Game => game;
-
     /// <summary>
     /// Läuft die Live-Anzeige (Argument [bp+0x10] der Minutenschleife 0x37A62, DGROUP 0x5A56)? [ORIGINAL] In den drei Dritteln, sobald
     /// eine Paarung eine Reihe hat (Datei 0x54C63); vor der Verlängerung löscht 0x32AA3 den Merker und setzt ihn nur wieder, wenn eine

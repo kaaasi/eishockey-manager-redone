@@ -16,7 +16,7 @@ namespace EishockeyManager.Core;
 ///   sechste Feldspielerplatz (A875: Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 ohne Blick auf den Kennwert).</item>
 /// <item>[ORIGINAL] S07 (A874): Wie beim Verein zählen die Länderspiele beim Spielbeginn (Abrechnung 0x544C0 vor den Minuten, Datei
 ///   0x54910–0x5499E) und ein im Spiel neu Aufgestellter sofort (Datei 0x415B7–0x41622, <c>MatchEngine.CountPlacedInMatch</c> über
-///   den Vereinsplatz des Landes der laufenden Paarung); die Abrechnung am Spielende (<c>MatchEngine.CreditWorldCupSquad</c>) zählt
+///   den Vereinsplatz des Landes der laufenden Paarung); die Abrechnung am Spielende (<c>MatchEngine.CreditNationalSquad</c>) zählt
 ///   sie nicht erneut. Ohne Vereinsplatz (Aufruf außerhalb des Live-Bildschirms) zählt wie bisher das Spielende.</item>
 /// </list>
 /// </summary>

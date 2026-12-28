@@ -57,8 +57,9 @@ public class OvertimeDisplayTests
         game.Clubs[game.ActiveManager.ClubIndex].SetWatchMode(GameState.WatchOff);
         game.Options.WritableReports[1] = results; // „Ergebnisse 1.Liga“
         game.Options.WritableReports[4] = game.Options.WritableReports[7] = false;
-        var halts = new List<(MatchCompetition Competition, bool Display, int Pages)>();
-        var run = session.StartLive(d => halts.Add((d.Matches[0].Competition, d.LiveDisplay, LivePages.Of(d.Game, d, 60).Count)));
+        var halts = new List<(MatchCompetition Competition, bool Display)>();
+        var run = session.StartLive(d => halts.Add((d.Matches[0].Competition, d.LiveDisplay)),
+            d => LivePages.After(game.Options, 60, d.Matches[0].Competition, [League.Bundesliga]).Count > 0);
         while (!run.Completed)
         {
             while (run.Step())
@@ -66,7 +67,7 @@ public class OvertimeDisplayTests
             }
             run.Release();
         }
-        Assert.Equal(results ? [(MatchCompetition.League, false, 1)] : [], halts.Where(h => h.Competition == MatchCompetition.League));
+        Assert.Equal(results ? [(MatchCompetition.League, false)] : [], halts.Where(h => h.Competition == MatchCompetition.League));
     }
 
     /// <summary>
@@ -89,7 +90,7 @@ public class OvertimeDisplayTests
                     session.Game.Continue();
                     continue;
                 }
-                var run = session.StartLive();
+                var run = session.StartLive(stopsAt: _ => true);
                 while (!run.Completed)
                 {
                     while (run.Step())

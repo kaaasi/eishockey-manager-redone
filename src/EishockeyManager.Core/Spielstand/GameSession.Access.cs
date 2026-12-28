@@ -96,5 +96,6 @@ public readonly struct GameActions
     public IReadOnlyList<SeasonStep> Continue() => Session.Continue();
 
     /// <summary>„Tag weiter“ mit Live-Anzeige (<see cref="GameSession.StartLive"/>).</summary>
-    public LiveRun StartLive(Action<LiveMatchDay>? onHalt = null) => Session.StartLive(onHalt);
+    public LiveRun StartLive(Action<LiveMatchDay>? onHalt = null, Func<LiveMatchDay, bool>? stopsAt = null) =>
+        Session.StartLive(onHalt, stopsAt);
 }

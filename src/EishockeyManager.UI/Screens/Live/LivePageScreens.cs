@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens.Live;
 
 /// <summary>
 /// Seiten nach einem Drittel im Live-Spiel (S04: A292, A436, F068; <c>docs/analyse/live-spieltag.md</c> §8). Welche Seiten
-/// erscheinen, sagt <see cref="LivePages.Of"/>; hier entstehen die Bildschirme mit der Minute und den laufenden Ständen.
+/// erscheinen, sagt <see cref="For"/> (Filter <see cref="LivePages.After"/>); hier entstehen die Bildschirme mit der Minute und den laufenden Ständen.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Laufende Stände: Vor den Seiten schreibt das Original die Stände des Termins in die Ergebnistabellen
 ///   (0x369C7(2, Pokal), Datei 0x38598/0x38616; Play-off 0x5C8B → 0xCCB2 Datei 0x3AA30–0x3AA84; WM-Gruppen 0x3183C Datei
@@ -23,22 +23,77 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   <c>aufstieg_europapokal.py</c>; spur live-seiten-rest): <see cref="PromotionRoundScreen"/> bzw. <see cref="EuropeanCupScreen"/>
 ///   mit <see cref="GroupLive"/>. Die Aufstiegsrunde ruft der Spieltag zweimal (Datei 0x38699–0x386C5: Seite 2 mit Gruppe 1 und 2),
 ///   gefiltert mit Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5): Gruppe 0 „2.Liga“ (Index 3/4),
-///   Gruppe 1 „Oberliga“ (Index 6/7), siehe <see cref="LivePages.Of"/>.</item>
+///   Gruppe 1 „Oberliga“ (Index 6/7), siehe <see cref="For"/>.</item>
 /// </list>
 /// </summary>
 public static class LivePageScreens
 {
-    /// <summary>Seiten nach <paramref name="minute"/> des Termins <paramref name="day"/> (siehe <see cref="LivePages.Of"/>).</summary>
-    /// <param name="permanentRink">Läuft das Dauer-Eisfeld (DGROUP 0x5A55)? Ohne Angabe Darstellung 2; nach einem angezeigten
+    /// <summary>
+    /// Seiten nach <paramref name="minute"/> des Termins <paramref name="day"/>.
+    /// [ORIGINAL] Play-offs und beide Aufstiegsgruppen laufen in einer Minutenschleife, ebenso beide Europapokalgruppen; der Seitenwähler
+    /// zeigt „Play-Off Spiele“, dann Gruppe 0 (0x3A88A(2, 1, Minute)) und Gruppe 1 (0x3A88A(2, 2, Minute), Datei 0x38699–0x386C5) mit
+    /// Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5). [APPROX] Das Remake rechnet diese Teile
+    /// nacheinander: Der Teil mit Anzeigereihe zeigt alle Seiten (laufender Stand nur für seine Paarungen); hat kein Teil eine Reihe,
+    /// zeigt jeder nur seine eigene.
+    /// </summary>
+    /// <param name="permanentRink">Läuft das Dauer-Eisfeld (DGROUP 0x5A55)? Ohne Angabe Darstellung 2 mit Anzeige; nach einem angezeigten
     /// Penaltyschießen ist es abgebaut.</param>
     public static IReadOnlyList<LivePage> For(GameState game, LiveMatchDay day, int minute, bool afterShootout = false,
         bool? permanentRink = null)
     {
+        if (day.Matches.Count == 0)
+            return [];
+        var first = day.Matches[0];
+        var playoffGame = PlayoffGame(game);
         // [APPROX] DGROUP 0x5A55 = 1 nur mit Anzeige und Darstellung 2 (Datei 0x37112, 0x37227); ob die Torszene 0x567C8 dabei
         // abbricht (Datei 0x37168), bleibt unberücksichtigt.
         var rink = permanentRink ?? (day.LiveDisplay && game.Options.LiveMode == GameOptions.PermanentRinkLiveMode);
-        return LivePages.Of(game, day, minute, rink, afterShootout);
+        var pages = LivePages.After(game.Options, minute, first.Competition,
+            day.Matches.Where(m => m.Competition == MatchCompetition.League && m.Home.League is not null).Select(m => m.Home.League!.Value),
+            worldCupKnockout: first.Competition == MatchCompetition.WorldCup && first.KnockOut,
+            playoffGame: playoffGame, permanentRink: rink, afterShootout: afterShootout).ToList();
+        if (first.Competition is MatchCompetition.Playoff or MatchCompetition.Relegation && !afterShootout && !rink
+            && playoffGame is 0 or 2 && LivePages.IsPeriodEnd(minute) && game.Options.Reports[6 + (minute == 60 ? 1 : 0)])
+            pages.Add(new LivePage(LivePageKind.PromotionRound, League.Oberliga));
+        if (day.Matches.Any(m => m.Row is not null))
+            return pages;
+        return first.Competition switch
+        {
+            MatchCompetition.Playoff => [.. pages.Where(p => p.Kind == LivePageKind.PlayoffGames)],
+            MatchCompetition.Relegation => [.. pages.Where(p => p.Kind == LivePageKind.PromotionRound
+                && (p.League == League.Oberliga) == game.Seasons.RelegationGroups.Any(g => g.Upper == League.ZweiteLiga && g.Clubs.Contains(first.Home.Index)))],
+            // Gezeigt wird in den Gruppenterminen Gruppe 1, danach die Endrunde (Datei 0x31490–0x314A1).
+            MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game) =>
+                game.Cups.EuropeanCup is { Groups: [{ } shown, ..] } && shown.Contains(first.Home.Index) ? pages : [],
+            _ => pages,
+        };
     }
+
+    /// <summary>
+    /// Bekommt ein anderer Teil desselben Spieltagsablaufs (Play-offs und Aufstiegsgruppen, Europapokalgruppen) eine Anzeigereihe? Dann
+    /// zeigt er die Seiten (<see cref="For"/>).
+    /// </summary>
+    private static bool RowInOtherPart(GameState game, LiveMatchDay day)
+    {
+        bool Watched(int club) => game.Clubs[club].WatchedLive;
+        return day.Matches[0].Competition switch
+        {
+            MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game) => game.Cups.EuropeanCup!.Groups.Take(2).Any(g => g.Teams.Any(Watched)),
+            MatchCompetition.Playoff or MatchCompetition.Relegation =>
+                PlayoffGame(game) is 0 or 2 && game.Seasons.RelegationGroups.Any(g => g.Clubs.Any(Watched))
+                || game.Seasons.Playoffs!.Rounds[^1].Any(s => (Watched(s.HomeClub) || Watched(s.AwayClub))
+                    && (!s.IsDecided || s.Games[^1].Day == game.CurrentDay)),
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Zeigt ein Termin ohne Anzeigereihe nach irgendeinem Drittel eine Seite? [ORIGINAL] Der Seitenwähler 0x3A88A läuft am Ende jeder
+    /// Minutenschleife ohne Blick auf die Anzeige (Datei 0x3858C–0x386CD); der Live-Tag hält dann auch dort (<see cref="LiveSession"/>).
+    /// </summary>
+    public static bool Any(GameState game, LiveMatchDay day) =>
+        day.Matches.Count > 0 && !RowInOtherPart(game, day)
+        && (day.AlreadyPlayed ? [60] : new[] { 20, 40, 60 }).Any(m => For(game, day, m).Count > 0);
 
     /// <summary>Liga der Aufstiegsseite: Gruppe 0 (2. Liga → „Aufstieg  1.Liga“) oder Gruppe 1 (Oberliga → „Aufstieg  2.Liga“).</summary>
     public static League PromotionLeague(LivePage page) => page.League == League.Oberliga ? League.Oberliga : League.ZweiteLiga;
@@ -48,7 +103,14 @@ public static class LivePageScreens
     /// siebten Termin (DGROUP 0x7AF &gt; 5, Datei 0x31490–0x314A1).
     /// </summary>
     public static int EuropeanCupView(GameState game) =>
-        LivePages.EuropeanCupFinalRound(game) ? 2 : 0;
+        EuropeanCupFinalRound(game) ? 2 : 0;
+
+    private static bool EuropeanCupFinalRound(GameState game) =>
+        SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay) >= EuropeanCup.GroupDates;
+
+    /// <summary>[ORIGINAL] Spiel der laufenden Play-off-Runde (DGROUP 0xCCA3): Termin des Tages modulo fünf.</summary>
+    public static int PlayoffGame(GameState game) =>
+        SeasonCalendar.DaysOf(DayEvents.Playoffs).Count(d => d < game.CurrentDay) % Playoffs.DatesPerRound;
 
     /// <summary>Stand einer Paarung aus Sicht von <paramref name="left"/> oder null, wenn der Termin sie nicht enthält.</summary>
     public static DebCupResult? Score(LiveMatchDay day, int left, int right, int minute, bool afterShootout)

@@ -4,14 +4,15 @@ public sealed partial class GameSession
 {
     /// <summary>
     /// „Tag weiter“ mit Live-Anzeige: <see cref="ContinueLive"/> läuft auf einem eigenen Thread (<see cref="LiveRun"/>) und hält an
-    /// jeder Managerpaarung mit Anzeigereihe und an jedem Termin mit Seiten nach dem Drittel an; der Aufrufer treibt die Minuten. Kehrt zurück, sobald der Spielkern zum ersten Mal
+    /// jeder Managerpaarung mit Anzeigereihe an, sonst nur nach <paramref name="stopsAt"/>; der Aufrufer treibt die Minuten. Kehrt zurück, sobald der Spielkern zum ersten Mal
     /// anhält oder fertig ist. <paramref name="onHalt"/> läuft auf dem Thread des Spielkerns an jedem Halt, bevor der Aufrufer
     /// weitermacht (Buchführung der Anzeige).
     /// </summary>
-    public LiveRun StartLive(Action<LiveMatchDay>? onHalt = null)
+    /// <param name="stopsAt">Hält der Tag auch an diesem Termin ohne Anzeigereihe (für Seiten nach dem Drittel)?</param>
+    public LiveRun StartLive(Action<LiveMatchDay>? onHalt = null, Func<LiveMatchDay, bool>? stopsAt = null)
     {
         EnsureDayAccepted();
-        var run = new LiveRun(this, onHalt);
+        var run = new LiveRun(this, onHalt, stopsAt);
         CurrentLive = run;
         run.Start();
         return run;
@@ -45,15 +46,17 @@ public sealed class LiveRun : ILiveMatchDriver
     private readonly SemaphoreSlim _toUi = new(0, 1);
     private readonly GameSession _session;
     private readonly Action<LiveMatchDay>? _onHalt;
+    private readonly Func<LiveMatchDay, bool>? _stopsAt;
     private Command _command;
     private bool _stepResult;
     private Exception? _error;
     private (LiveTeam Team, Club Club, int Manager, NationalCoach? Coach)? _intervention;
 
-    internal LiveRun(GameSession session, Action<LiveMatchDay>? onHalt)
+    internal LiveRun(GameSession session, Action<LiveMatchDay>? onHalt, Func<LiveMatchDay, bool>? stopsAt)
     {
         _session = session;
         _onHalt = onHalt;
+        _stopsAt = stopsAt;
     }
 
     /// <summary>Die Session, deren Transaktion dieser Tag ist.</summary>
@@ -174,12 +177,8 @@ public sealed class LiveRun : ILiveMatchDriver
         return true;
     }
 
-    /// <summary>
-    /// Der Live-Tag hält auch ohne Anzeigereihe an, wenn nach einem Drittel eine Seite erscheint: [ORIGINAL] Der Seitenwähler 0x3A88A
-    /// läuft am Ende jeder Minutenschleife ohne Blick auf die Anzeige (Datei 0x3858C–0x386CD).
-    /// </summary>
     bool ILiveMatchDriver.StopsAt(LiveMatchDay day) =>
-        day.Matches.Any(m => m.Stepped && m.Row is not null) || LivePages.Any(day);
+        day.Matches.Any(m => m.Stepped && m.Row is not null) || _stopsAt?.Invoke(day) == true;
 
     void ILiveMatchDriver.Run(LiveMatchDay day)
     {

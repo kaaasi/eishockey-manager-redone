@@ -31,7 +31,7 @@ public sealed class AufstellungS07NationalTests
         var atMinute5 = squad.Players.ToDictionary(p => p.Player, p => (p.Player.Games, p.Player.EuropeGames));
 
         coach.SwitchOffAutoLineup();
-        var bench = squad.Players.First(p => p.Position == 0 && p.Player.Available && p.Player.Role == PlayerRole.Forward
+        var bench = squad.Players.First(p => p.Position == 0 && p.Dressed && p.Player.Available && p.Player.Role == PlayerRole.Forward
             && !coach.Formation.Contains(p.Player)).Player;
         var slot = LineupSlot.All.First(s => s.Role == PlayerRole.Forward && coach.Formation[s] is not null);
         coach.ClearSlotInMatch(slot);
@@ -42,11 +42,12 @@ public sealed class AufstellungS07NationalTests
         MatchEngine.ApplyNationalLineup(team, coach);
         var keeper = coach.SourceOf(Assert.IsType<Player>(coach.Lineup().Goalkeeper));
         var minutes = keeper.GoalieMinutes;
-        // Merkmal der Abrechnung am Spielende: Sie begrenzt die Belastung aller Plätze des Satzes 5 auf 50 … 150 (Datei 0x549A2).
-        // Ein Platz außerhalb der Aufstellung: Wer auf der Strafbank sitzt, ist auch nicht eingesetzt, spielt aber weiter und verliert je
-        // Minute Belastung.
+        // Die Abrechnung 0x544C0 begrenzt die Belastung aller Plätze des Satzes 5 vor den Minuten auf 50 … 150 (Datei 0x549A2), am
+        // Spielende nicht noch einmal.
         var reserve = squad.Players.First(p => p.Position == 0 && !p.Dressed).Player;
+        Assert.InRange(reserve.Strain, 50, 150);
         reserve.Strain = 400;
+        var goalsBefore = coach.Squad.Sum(m => m.Player.Goals);
 
         // [ORIGINAL] nach dem Drittel zeigt der Seitenwähler 0x3A88A die
         // WM-Seiten mit Minute (Schalter WM-Spiele, beim Bundestrainer an; Datei 0x3858C–0x386CD, drittelseiten.py); Rechtsklick
@@ -62,7 +63,9 @@ public sealed class AufstellungS07NationalTests
                 d.Frame();
         }
 
-        Assert.Equal(150, reserve.Strain); // die Abrechnung am Spielende ist gelaufen (CreditWorldCupSquad)
+        Assert.Equal(400, reserve.Strain);
+        // Merkmal der Abrechnung am Spielende (CreditNationalSquad): die Tore stehen auf den Plätzen.
+        Assert.Equal(goalsBefore + match.Report.Events.Count(e => e.Kind == MatchEventKind.Goal && e.Side == side), coach.Squad.Sum(m => m.Player.Goals));
         Assert.Equal(minutes, keeper.GoalieMinutes); // [ORIGINAL] der WM-Lauf zählt keine Torhüterminuten (Datei 0x37F8B)
         foreach (var p in starters)
             Assert.Equal(atMinute5[p], (p.Games, p.EuropeGames));

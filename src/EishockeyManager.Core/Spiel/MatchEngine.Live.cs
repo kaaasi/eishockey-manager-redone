@@ -163,9 +163,9 @@ public static partial class MatchEngine
             League: competition == MatchCompetition.League);
         var homeTeam = LiveTeamOf(game, home, away, homeManaged, managerMatch);
         var awayTeam = LiveTeamOf(game, away, home, awayManaged, managerMatch);
-        foreach (var squad in new[] { homeTeam.Squad, awayTeam.Squad })
+        foreach (var squad in new[] { homeTeam.PenaltyPlayers, awayTeam.PenaltyPlayers })
             if (squad is not null)
-                squad.Slot = CompetitionSlots.Of(competition); // Torzähler des Spiels (0x386D1 liest +0x03)
+                squad.Slot = CompetitionSlots.GoalsOf(competition, game.CurrentDay, game.National.WorldOnly); // Torzähler des Spiels (0x386D1 liest +0x03)
         TrackPenaltyBox(home, homeTeam); // A808: Strafbank-Stand für die Aufstellung im Spiel (MatchEngine.PenaltyBox.cs)
         TrackPenaltyBox(away, awayTeam);
         CountAtKickOff(game, home, homeTeam, competition); // S07: [ORIGINAL] Spiele vor den Minuten (MatchEngine.LiveCredit.cs)
@@ -278,7 +278,7 @@ public static partial class MatchEngine
             // [APPROX] Plätze mit Ergebnisbyte > 0x63 (DGROUP 0xD014/0xCCB2, Paarung ohne Spiel) führt das Remake nicht.
             // A101; A472/T7: Schüsse und Szenen für das eigene Eis des Penaltyschießens.
             var goals = OriginalMinutes.Shootout(match.Random, match.Home.WatchedLive || match.Away.WatchedLive, report,
-                match.Game.Options);
+                match.Game.Options, match.HomeTeam, match.AwayTeam);
             report.ShootoutGoals = goals;
             report.ShootoutHomeWins = goals.Home > goals.Away;
         }
@@ -415,6 +415,7 @@ public static partial class MatchEngine
         // (OriginalMatch.LineValues). Untergrenze: Streuung ≥ −v/10, also nie negativ.
         var (defense, attack) = ClubFieldValues(club);
         var manager = game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index);
+        var index = manager is null ? -1 : game.Managers.ToList().IndexOf(manager);
         LiveSquad? squad = null;
         var penaltyValue = 20;
         var ownValue = 20;
@@ -425,7 +426,7 @@ public static partial class MatchEngine
             // Eigener Managerwert und Managersatz für die Verletzungen 0x38B8F ([ORIGINAL] aus demselben Stand wie
             // der Wert der Strafen; 0x974B nur von 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF).
             ownValue = ManagedTeamValues(squad, nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue;
-            injuryManager = game.Managers.ToList().IndexOf(manager);
+            injuryManager = index;
             // [ORIGINAL] Strafen lesen den Managerwert über Vereinsfeld 0x16 = Manager + 1 (Datei 0x35890), also den Satz
             // des nächsten Managers (übernommen). [ORIGINAL] A082: Ohne nächsten Manager 0 – der nicht belegte Satz behält
             // DGROUP 0x974B + 0x1AF · m = 0 über alle Spieltage (FILE03/05/31/32/36/41, Manager 1–5; re-runde-14.md).
@@ -434,7 +435,6 @@ public static partial class MatchEngine
             // aufgestellten und eingesetzten Spielern 100 (0x9698–0x96A8). [ORIGINAL] Das Remake rechnet ihn hier aus
             // demselben Stand: zwischen Tageslauf und Spiel ändert sich die Aufstellung nicht (wie bei
             // FinanceModule.MarkShortHandedClubs); weniger als neun = FinanceModule.IsShortHanded.
-            var index = game.Managers.ToList().IndexOf(manager);
             var next = index + 1 < game.Managers.Count ? game.Managers[index + 1] : null;
             penaltyValue = next is not null && game.Clubs.FirstOrDefault(c => c.Index == next.ClubIndex) is { Players.Count: > 0 } nextClub
                 ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.Finances.IsShortHanded(nextClub)).ManagerValue
@@ -469,7 +469,7 @@ public static partial class MatchEngine
             // [bp-0xF] geht als Argument mit, 0x38B8F liest ihn nicht.
             InjuryManager = squad is not null ? injuryManager : null,
             ManagerValue = ownValue,
-            ManagerSlot = managed && manager is not null ? game.Managers.ToList().IndexOf(manager) : null, // A071: 0x16 − 1
+            ManagerSlot = managed && manager is not null ? index : null, // A071: 0x16 − 1
             // [ORIGINAL] Zähler des Managers (Vereinsfeld 0x16 = Manager + 1 → DGROUP 0x97D2 + 0x1AF · Manager).
             PowerPlayCounts = managed ? manager?.WritablePowerPlayCounts : null,
             Scorers = game.Matches.ScorerRegister,
@@ -533,9 +533,11 @@ public sealed partial class MatchModule
     internal void ResetMatchCounters()
     {
         // [ORIGINAL] auch die Poolplätze (+0x1B, +0x1C, +0x1F); FILE85 nach dem Saisonwechsel FILE84 → FILE85: alle 0.
-        var pool = _game.Transfers.TransferMarket.Pool.Select(s => s.Player).ToHashSet<object>(ReferenceEqualityComparer.Instance);
-        foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(_game.Transfers.TransferMarket.FreeAgents)
-                     .Concat(_game.Transfers.TransferMarket.Pool.Select(s => s.Player)).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
+        var market = _game.Transfers.TransferMarket;
+        var poolPlayers = market.Pool.Select(s => s.Player).ToList();
+        var pool = poolPlayers.ToHashSet<object>(ReferenceEqualityComparer.Instance);
+        foreach (var p in _game.Clubs.SelectMany(c => c.Players).Concat(market.FreeAgents)
+                     .Concat(poolPlayers).Distinct(ReferenceEqualityComparer.Instance).Cast<Player>())
         {
             if (_game.National.WorldOnly && pool.Contains(p))
                 continue;

@@ -95,6 +95,27 @@ public sealed class LiveInterventionInMatchTests
         Assert.Equal(LineupResult.Unchanged, club.ClickPlayerInMatch(d, ref line, right)); // auch mit 21 Eingesetzten
     }
 
+    /// <summary>
+    /// [ORIGINAL] Datei 0x41208/0x4120D: Der Rechtsklick auf einen Genesenen außerhalb des Spiels setzt ihn ein und löscht seine alte
+    /// Reihe (+0x15 = 0); er ist Ersatz. Vorher behielt das Remake +0x15 für Spielabrechnung und Export.
+    /// </summary>
+    [Fact]
+    public void RightClickOnRecovered_DressesAndClearsOldLine()
+    {
+        var club = NewClub();
+        var a = club.Lineup[LineupSlot.Forward(1, 2)]!;
+        a.InjuredGames = 2;
+        club.RefillLineup();
+        a.InjuredGames = 0;
+        Assert.Equal(0x82, club.SlotLine(a));
+        Assert.False(club.IsDressed(a));
+        int? line = null;
+        Assert.Equal(LineupResult.Dressed, club.ClickPlayer(a, ref line, right: true));
+        Assert.True(club.IsDressed(a));
+        Assert.Equal(0, club.SlotLine(a));
+        Assert.Equal(0, LiveSquad.Create(club, 2, null).Players.Single(p => p.Player == a).Position);
+    }
+
     /// <summary>[ORIGINAL] Datei 0x40CFD: Platz leeren im Spiel – der Spieler bleibt eingesetzt (ohne Spiel heraus).</summary>
     [Fact]
     public void ClearSlot_InMatch_StaysDressed()

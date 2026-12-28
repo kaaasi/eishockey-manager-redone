@@ -206,7 +206,7 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Zähler nach einem WM-Spiel des Landes des Bundestrainers (A628). [ORIGINAL] Der WM-Lauf 0x30E7B setzt den
+    /// Zähler nach einem Spiel des Landes des Bundestrainers (A628), WM und Freundschaftsspiel. [ORIGINAL] Der WM-Lauf 0x30E7B setzt den
     /// Torindex DGROUP 0xD0BF = 0 (Datei 0x30EA6) und rechnet ab mit Wettbewerb 8 (Datei 0x30F5F/0x31025); die Abrechnung 0x544C0
     /// zählt am Kaderplatz des Satzes 5 (DGROUP 0x5DC3 + 5 · 0x618) Spiele in +0x08/+0x20 (Europapokal, Datei 0x5494C–0x5499E), das
     /// Poolfeld Spiele +0x1C nur bei Wettbewerb 0 (Datei 0x5492E–0x54948), Tore in +0x03/+0x22 (Datei 0x542F4–0x54333), Strafen in +0
@@ -214,7 +214,8 @@ public static partial class MatchEngine
     /// (Poolfelder) zählen nur Tore +0x1B (Datei 0x542C1–0x542F0) und Vorlagen +0x1F (Datei 0x5424E–0x5427A).
     /// [ORIGINAL] Das Remake führt (A412) den Satz 5 als eigene Kaderplätze (<see cref="NationalSquadMember"/>): Spiele
     /// zählen dort im Europapokal-Feld (+0x08/+0x20), Tore in der Liga (+0x03/+0x22), Strafen am Platz; Vorlagen am Spieler im
-    /// Verein/Pool (Poolfeld +0x1F). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
+    /// Verein/Pool (Poolfeld +0x1F). Das Freundschaftsspiel (Datei 0x30365) rechnet ebenso mit Wettbewerb 8 ab, setzt den Torindex aber
+    /// nicht (<paramref name="goalSlot"/>, <see cref="CompetitionSlots.GoalsOf"/>). Torhüterminuten und Gegentore zählt der WM-Lauf nicht (Satz 5 +0x03 und Poolfelder +0x1B/+0x1F
     /// des Torhüters bleiben, DOSBox-Lauf FILE18 → WM-Tag 1). Das Poolfeld Tore +0x1B sind die Tore des Spielers ohne
     /// Kaderplatz bei einem Manager; im Managerkader führt es das Remake nicht getrennt (siehe <c>CreditLineup</c>).
     /// Die Belastung der Plätze begrenzt die Abrechnung vor den Minuten (<c>CountAtKickOff</c>).
@@ -223,13 +224,13 @@ public static partial class MatchEngine
     /// <c>MatchEngine.LiveCredit.cs</c>).</param>
     /// <param name="hasManagerSlot">Steht der Spieler zugleich in einem Managerkader? Dann führt das Remake das Poolfeld +0x1B nicht am
     /// Spieler (Ligatore des Kaderplatzes), der Export zählt die WM-Tore dazu; sonst sind die Tore des Spielers das Poolfeld.</param>
-    internal static void CreditWorldCupSquad(NationalCoach coach, int side, MatchReport report, bool countGames = true,
-        Func<Player, bool>? hasManagerSlot = null)
+    internal static void CreditNationalSquad(NationalCoach coach, int side, MatchReport report, bool countGames = true,
+        Func<Player, bool>? hasManagerSlot = null, CompetitionSlot goalSlot = CompetitionSlot.League)
     {
         var national = coach.Lineup();
         if (countGames)
             foreach (var p in national.Players)
-                p.CountGame(CompetitionSlot.Europe); // +0x08/+0x20 (Datei 0x5494C–0x5499E, Wettbewerb 8)
+                p.CountGame(NationalSlot); // +0x08/+0x20 (Datei 0x5494C–0x5499E, Wettbewerb 8)
         // [ORIGINAL] Keine Torhüterwerte: Der WM-Lauf ruft 0x36B5D mit Ligamaske 0 (Datei 0x30F58–0x30F65, 0x3101C–0x3102B);
         // Minuten zählt 0x874D nur im Ligateil (Datei 0x37F8B), Gegentore 0xA3F7 nur bei Wettbewerbscode 7 (Datei 0x0A3FD).
         foreach (var e in report.Events)
@@ -238,11 +239,11 @@ public static partial class MatchEngine
                 continue;
             if (e is { Kind: MatchEventKind.Goal, Player: { } scorer })
             {
-                scorer.CountGoal(CompetitionSlot.League); // Torindex 0 (Datei 0x30EA6): +0x03/+0x22 (Datei 0x542F4–0x54333)
-                if (coach.SourceOf(scorer) is { } source && source != scorer && hasManagerSlot?.Invoke(source) == false)
+                scorer.CountGoal(goalSlot); // WM Torindex 0 (Datei 0x30EA6): +0x03/+0x22 (Datei 0x542F4–0x54333)
+                if (goalSlot == CompetitionSlot.League && coach.SourceOf(scorer) is { } source && source != scorer && hasManagerSlot?.Invoke(source) == false)
                     source.Goals++; // Poolfeld +0x1B (Datei 0x542C1–0x542F0)
                 if (e.Assist is { } assist)
-                    coach.SourceOf(assist).Assists++; // Poolfeld +0x1F (Datei 0x5424E–0x5427A)
+                    coach.SourceOf(assist).CountAssist(); // Poolfeld +0x1F (Datei 0x5424E–0x5427A)
             }
             else if (e is { Kind: MatchEventKind.Penalty, Player: { } penalized })
             {
@@ -253,5 +254,8 @@ public static partial class MatchEngine
                     penalized.Penalties2++;
             }
         }
+        foreach (var shot in OriginalMinutes.ShootoutShots(report))
+            if (shot.Side == side && shot.Assist is { } assisted)
+                coach.SourceOf(assisted).CountAssist(); // [ORIGINAL] Penaltyschießen: nur die Vorlage (Datei 0x54248–0x542B5)
     }
 }

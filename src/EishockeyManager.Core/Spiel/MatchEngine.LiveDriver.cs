@@ -162,7 +162,7 @@ public static partial class MatchEngine
             played?.Invoke(i, reports[i]);
         }
         // [ORIGINAL] Auch der schnelle Weg endet in 0x37A62 (Datei 0x377C2–0x377E1, Ende 0x64 → nur der Schluss ab 0x3860D mit Minute 60),
-        // also mit den Seiten der Minute 60. Erreichbar ist das nur in der WM-Endrunde ohne eigenes Spiel (LivePages.Of).
+        // also mit den Seiten der Minute 60. Erreichbar ist das nur in der WM-Endrunde ohne eigenes Spiel (LivePages.After).
         if (liveDriver is not null && loop.Count == 0)
             RunDriver(LiveMatchDay.Finished(game, fixtures, reports));
         return reports;

@@ -55,7 +55,7 @@ public static partial class MatchEngine
             foreach (var p in nationalSquad.Players.Where(p => p.Position != 0 && p.Dressed))
             {
                 p.Played = true;
-                p.Player.CountGame(NationalSlot(competition));
+                p.Player.CountGame(NationalSlot);
             }
             CountedSquads.AddOrUpdate(nationalSquad, nationalSquad);
             LiveCredits.AddOrUpdate(club, new LiveCredit(team, competition, National: true));
@@ -87,17 +87,16 @@ public static partial class MatchEngine
             || squad.Players.FirstOrDefault(p => ReferenceEquals(p.Player, player)) is not { } live || live.Played)
             return false;
         live.Played = live.PlayedFromBench = true;
-        player.CountGame(credit.National ? NationalSlot(credit.Competition) : InMatchSlot(credit.Competition));
+        player.CountGame(credit.National ? NationalSlot : InMatchSlot(credit.Competition));
         return true;
     }
 
     /// <summary>
-    /// Feld der Länderspiele (A874). [ORIGINAL] WM: Wettbewerb 8 → Europapokal-Feld +0x08/+0x20 (Datei 0x5494C–0x5499E,
-    /// <see cref="CreditWorldCupSquad"/>; beim Aufstellen im Spiel ebenso Feld 2, Datei 0x415E9–0x41606). [APPROX] Andere Länderspiele
-    /// (Freundschaftsspiel, Code 0xD) wie die bisherige Abrechnung am Spielende im Liga-Feld (<c>CreditLineup</c>).
+    /// Feld der Länderspiele (A874). [ORIGINAL] WM und Freundschaftsspiel rechnen mit Wettbewerb 8 ab (Datei 0x30F5F, 0x3039C) →
+    /// Europapokal-Feld +0x08/+0x20 (Datei 0x5494C–0x5499E, <see cref="CreditNationalSquad"/>); beim Aufstellen im Spiel ebenso Feld 2
+    /// (Codes 8, 10 und 0xD, Datei 0x415E9–0x41606).
     /// </summary>
-    private static CompetitionSlot NationalSlot(MatchCompetition competition) =>
-        competition == MatchCompetition.WorldCup ? CompetitionSlot.Europe : CompetitionSlot.League;
+    private const CompetitionSlot NationalSlot = CompetitionSlot.Europe;
 
     /// <summary>Wurden die Spiele des Spielkaders der laufenden Paarung schon beim Spielbeginn gezählt (A874, Abrechnung am Spielende)?</summary>
     private static bool CountedAtKickOff(LiveTeam? team) => team?.PenaltyPlayers is { } squad && CountedAtKickOff(squad);
@@ -142,17 +141,10 @@ public static partial class MatchEngine
         {
             if (report.Forfeit)
                 return;
-            var national = coach.Lineup();
-            if (competition == MatchCompetition.WorldCup)
-            {
-                // A628: Satz 5, nicht der Vereinsplatz (MatchEngine.National.cs); S07 A874: Spiele schon beim Spielbeginn gezählt.
-                CreditWorldCupSquad(coach, side, report, countGames: !CountedAtKickOff(team),
-                    hasManagerSlot: p => game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Contains(p)));
-                return;
-            }
-            // Die Strafe zählt beim Spieler aus 0x378C5 (wie beim Managerverein), kein eigener Zufallszug mehr.
-            CreditLineup(national.Players.ToList(), national.Goalkeeper, against, side, report, league: false,
-                squad: CountedAtKickOff(team) ? team!.PenaltyPlayers : null); // S07 A874: dann zählt nur der Spielkader (schon gezählt)
+            // A628: Satz 5, nicht der Vereinsplatz (MatchEngine.National.cs); S07 A874: Spiele schon beim Spielbeginn gezählt.
+            CreditNationalSquad(coach, side, report, countGames: !CountedAtKickOff(team),
+                hasManagerSlot: p => game.Managers.Any(m => game.Clubs[m.ClubIndex].Players.Contains(p)),
+                goalSlot: team?.PenaltyPlayers?.Slot ?? CompetitionSlot.League);
             return;
         }
         if (club.Index >= FirstForeignClub)
@@ -187,6 +179,9 @@ public static partial class MatchEngine
             return;
         CreditLineup(club.Lineup.Players.ToList(), club.Lineup.Goalkeeper, against, side, report,
             competition == MatchCompetition.League, CompetitionSlots.Of(competition), team?.PenaltyPlayers, competition);
+        foreach (var shot in OriginalMinutes.ShootoutShots(report))
+            if (shot.Side == side && shot.Assist is { } assist)
+                assist.CountAssist(); // [ORIGINAL] Treffer im Penaltyschießen zählt nur die Vorlage (Datei 0x54248–0x542B5)
         PlayerInjuries.AfterMatch(club, injured: report.Events.Any(e => e.Kind == MatchEventKind.Injury && e.Side == side));
     }
 
@@ -222,14 +217,12 @@ public static partial class MatchEngine
         {
             foreach (var p in squad.Players)
             {
-                p.Player.GoalsAgainst += p.GoalsAgainst;
-                p.Player.GoalieMinutes += p.GoalieMinutes;
+                p.Player.CountGoalie(p.GoalsAgainst, p.GoalieMinutes);
             }
         }
         else if (keeper is { } goalie && league)
         {
-            goalie.GoalsAgainst += against;
-            goalie.GoalieMinutes += MatchStatistics.MatchMinutes;
+            goalie.CountGoalie(against, MatchStatistics.MatchMinutes);
         }
         foreach (var e in report.Events)
         {
@@ -240,7 +233,7 @@ public static partial class MatchEngine
             {
                 scorer.CountGoal(slot);
                 if (e.Assist is { } assist)
-                    assist.Assists++;
+                    assist.CountAssist();
                 continue;
             }
             // [ORIGINAL] 0x35B7D–0x35B8E: Kaderplatz +0 (5 Minuten) bzw. +1 (2 Minuten) des Spielers aus 0x378C5;

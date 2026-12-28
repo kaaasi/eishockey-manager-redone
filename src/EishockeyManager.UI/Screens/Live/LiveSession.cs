@@ -67,7 +67,7 @@ public sealed class LiveSession
     public static LiveSession Start(GameActions actions)
     {
         var live = new LiveSession(actions.View);
-        live._run = actions.StartLive(live.OnHalt);
+        live._run = actions.StartLive(live.OnHalt, day => LivePageScreens.Any(live._view.Game, day));
         return live;
     }
 

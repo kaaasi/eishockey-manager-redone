@@ -185,8 +185,8 @@ public static partial class OriginalMinutes
     /// <list type="bullet">
     /// <item>Manager: „Voll manuell“ → kein Wechsel; sonst ein anderer Modus als „Automatisch“ überschreibt den Modus
     ///   (Vereinsfeld 0x2C Bits 0–2). Abwehr nicht bei herausgenommenem Torhüter.</item>
-    /// <item>Reihen nach Energie absteigend (0x91FF): betrachtet 4 Reihen mit vierter Reihe, sonst 3, im Modus 1 nur 2
-    ///   ([APPROX] mit vierter Reihe und Modus ≠ 1 ist der Zähler im Original nicht gesetzt).</item>
+    /// <item>Reihen nach Energie absteigend (0x91FF): betrachtet 4 Reihen mit vierter Reihe, sonst 3, im Modus 1 nur 2 (mit vierter Reihe
+    ///   anders als im Original, siehe <see cref="LinesByEnergy"/>).</item>
     /// <item>Modus 1/2: Wechsel nach mehr als 3 Minuten auf dem Eis zur energiestärksten Reihe (bzw. zur zweiten, wenn die
     ///   stärkste schon spielt). Die zusätzliche Bedingung „Energie + 4 &lt; beste Reihe“ vergleicht im Original die Energie
     ///   mit der Nummer der Reihe und greift nie (übernommen).</item>
@@ -258,7 +258,12 @@ public static partial class OriginalMinutes
         }
     }
 
-    /// <summary>[ORIGINAL] Datei 0x91FF: Reihennummern nach Energie absteigend (Tausch bei kleinerer Energie), die ersten zwei.</summary>
+    /// <summary>
+    /// [ORIGINAL] Datei 0x91FF: Reihennummern nach Energie absteigend (Tausch bei kleinerer Energie), die ersten zwei.
+    /// [ABWEICHUNG] Mit besetzter vierter Reihe und Modus ≠ 1 setzt das Original die Zahl der wegzulassenden Reihen nicht (<c>[bp-4]</c>,
+    /// Datei 0x0920C–0x0921C): Der Stapelrest ist so groß, dass die Sortierung ganz entfällt und nur Reihe 1 und 2 wechseln. Das ist ein
+    /// Fehler; hier zählen alle besetzten Reihen.
+    /// </summary>
     public static (int Best, int Second) LinesByEnergy(LiveTeam team, int part, bool fourthLine, int mode)
     {
         var skip = fourthLine ? 0 : 1;
