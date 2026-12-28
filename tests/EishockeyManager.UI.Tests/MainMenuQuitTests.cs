@@ -55,6 +55,57 @@ public class MainMenuQuitTests
         Assert.Equal(before, StateFingerprint.Of(game));
     }
 
+    /// <summary>
+    /// [ORIGINAL] Kachel 7 ruft nur die Frage und kehrt in die Menüschleife zurück (Datei 0x45551–0x4555C), ohne die gewählte Kachel
+    /// [bp-6] zu ändern: Umriss und Reihe der zuvor gewählten Kachel stehen unter der Frage und danach weiter. Mit offener
+    /// Nachrichtenleiste über den Kacheln bleibt auch diese. Ohne Auswahl bleibt das Feld leer.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(-1, false)]
+    [InlineData(0, false)]
+    [InlineData(6, false)]
+    [InlineData(6, true)]
+    public void QuitTile_KeepsTileRowOfSelectedTile(int selected, bool newsBar)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var menu = Assert.IsType<MainMenuScreen>(d.Host.Current);
+        if (selected >= 0)
+        {
+            var tile = MainMenuScreen.BigTile(selected);
+            d.Click(tile.X + 10, tile.Y + 10);
+        }
+        if (newsBar)
+            d.Click(MainMenuScreen.ManagerHead.X + 5, MainMenuScreen.ManagerHead.Y + 5);
+        d.Move(0, 239);
+        d.Frame();
+        var before = d.Surface.Pixels.ToArray();
+
+        d.Click(TileX, TileY);
+        d.Move(0, 239);
+        d.Frame();
+        Assert.NotNull(menu.QuitQuestion);
+        Assert.Equal(selected, menu.SelectedBigTile);
+        var box = QuitQuestion.Box;
+        for (var y = 0; y < Surface.Height; y++)
+            for (var x = 0; x < Surface.Width; x++)
+                if (!box.Contains(x, y))
+                    Assert.True(before[y * Surface.Width + x] == d.Surface.Pixels[y * Surface.Width + x], $"({x} | {y}) geändert");
+
+        d.Click(QuitQuestion.NoButton.X + 5, QuitQuestion.NoButton.Y + 5);
+        d.Move(0, 239);
+        d.Frame();
+        Assert.Null(menu.QuitQuestion);
+        Assert.Equal(before, d.Surface.Pixels.ToArray());
+
+        if (selected >= 0 && !newsBar)
+        {
+            var small = MainMenuScreen.SmallTile(0); // die Reihe ist weiter anklickbar
+            d.Click(small.X + 5, small.Y + 5);
+            Assert.NotSame(menu, d.Host.Current);
+        }
+    }
+
     [GameDataFact]
     public void QuitQuestion_EscapeAndRightClick_MeanKeinGedanke()
     {

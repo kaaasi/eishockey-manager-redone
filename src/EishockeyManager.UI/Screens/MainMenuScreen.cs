@@ -255,13 +255,14 @@ public sealed class MainMenuScreen : Screen
         {
             if (!MouseClicked(input, BigTile(i)))
                 continue;
-            _newsBarOverTiles = false;
+            // [ORIGINAL] Datei 0x45551–0x4555C: nur die Frage, danach zurück in die Menüschleife; die gewählte Kachel und ihre Reihe
+            // (bzw. die Leiste darüber) bleiben stehen.
             if (i == QuitTile)
             {
-                _selectedBig = -1;
                 QuitQuestion = new QuitQuestion(Game.ActiveManager.Name);
                 return;
             }
+            _newsBarOverTiles = false;
             _selectedBig = i;
             return;
         }
