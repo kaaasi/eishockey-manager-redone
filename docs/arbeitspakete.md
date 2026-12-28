@@ -100,7 +100,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 
 - **Welle 1** parallel, Merge nach Fertigstellung, `saison-reste` als letzte Codespur (ändert Abdrücke und Schema).
 - **Welle 1b** (Nachtrag 28.12.2026) `funde-spiel`, `funde-ablauf`, `funde-vertrag`, `funde-anzeige` parallel nach dem Merge der Codespuren von Welle 1. Merge
-  nacheinander, `funde-ablauf` zuletzt. Bekannte Berührungen: `LiveClock.cs` (`funde-spiel`, `funde-anzeige`), `MatchDayScreen.cs` (Z-37
+  nacheinander, `funde-vertrag` vor `funde-anzeige`, `funde-ablauf` zuletzt; `funde-anzeige` stellt den Teil 5 zurück, bis `funde-vertrag` gemergt ist, notfalls als Fortsetzung. Bekannte Berührungen: `SeasonEndSummaryScreen.cs`
+  (`funde-ablauf` nur Symbol 11, `funde-anzeige`), `ContractDialog.cs`, `ContractsScreen.cs`, `TransferScreen.cs` (`funde-vertrag`, `funde-anzeige`), `LiveClock.cs` (`funde-spiel`, `funde-anzeige`), `MatchDayScreen.cs` (Z-37
   gegen Z-36), `FinanceInbox.cs` (`funde-ablauf`; Z-29 stimmt sich dort ab). Abdrücke, die zwei Spuren ändern, zieht die später gemergte nach (Rebase, Begründung je Testdatei).
 - **Welle 2** `export-reste` nach dem Merge von Welle 1b.
 - **Welle 3** `spielstand-stufen` und `p5-spieler` parallel, disjunkte Dateien. `p5-spieler` wird zuerst gemergt, wenn beide fertig sind.
@@ -140,7 +141,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Nicht die Nachrichten (`p3-reste-35`).
 - **Abnahme:** je Teil rot → grün oder Beleg im Issue; FILE84 Tag 1: Restfelder mit Soll- und Ist-Zahl je Issue im PR, Zugfolge
   unverändert; #1437 an allen 28 Ständen des Umbau-Nachweises (Zahl im PR); Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig, alle fünf Teile behoben (PR #1493), Schema 78; wartet auf das Erstreview.
+- **Status:** gemergt (#1493, Review #1501).
 
 ### Spur `p3-reste-35` – unzuverlässiger Test und gesammelte P3
 
@@ -167,7 +168,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   eins, vorher an die Leitstelle.
 - **Abnahme:** je Punkt rot → grün; Bildvergleich `pixel_tschuess` ohne die 11.006 abweichenden Pixel des Befunds; Symbol 7 bei einem und bei keinem
   Teilnehmer; Mehrsaisonprobe.
-- **Status:** Teile 1–3 fertig, Review offen (PR #1495).
+- **Status:** gemergt (#1495, Review #1500).
 
 ### Spur `zweigabdeckung` – Abdeckung von em.exe je Zweig (#1276, nur Werkzeug und Liste)
 
@@ -179,13 +180,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `src/**`, kein `--write` der bestehenden Werkzeuge.
 - **Abnahme:** Soll = Zahl der Zweige des Werkzeugs, Ist = Zahl der zugeordneten, je Bereich im PR; Gegenprobe: Der Zweig aus #1268 (Torsperre bei 29) erscheint als
   eigener Zweig; Stichprobe des Reviews: 40 Zweige. Reicht die Spur nicht für alle Bereiche, gilt die Folge aus Teil 2, der Rest wird mit Zahl gemeldet.
-<<<<<<< HEAD
-- **Status:** Teile 1–3 gemergt (PR #1496, Review #1498). Fortsetzung 1 fertig, wartet auf Erstreview (PR #1502): fünf Bildschirme mit Regeln,
-  680 Zweige zugeordnet, 53 fehlen (Z-43 bis Z-56); 2.557 Zweige der übrigen 165 Funktionen offen.
-=======
-- **Status:** fertig, gemergt (#1496, Review #1498, ja); Fortsetzung 1 (fünf Funktionen mit Regeln) läuft in #1502. Stand #1496: 2.698 von 5.935 Zweigen zugeordnet (alle vier Themen), 126 fehlen, Liste in
-  `docs/analyse/zweigabdeckung.md`; 3.237 Zweige der übrigen Funktionen offen.
->>>>>>> 7f8aa31e (Plan-Nachtrag Runde 35: Spuren für die Funde der Zweigabdeckung, R35-E1 bis R35-E4)
+- **Status:** fertig, gemergt (#1496, #1502; Reviews #1498, #1507, ja): 3.378 von 5.935 Zweigen zugeordnet, Funde Z-01 bis Z-56; 2.557 Zweige der übrigen
+  165 Funktionen (vor allem Zeichnen) offen.
 
 ### Spur `p5-konzept-2` – Unter-Namensräume und eigene Projekte (nur Doku)
 
@@ -195,7 +191,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   für `p5-schnitt-2` je Möglichkeit.
 - **Dateien:** `docs/analyse/p5-schnitt-2.md` (neu). Kein `src/**`.
 - **Abnahme:** jede Zahl mit Befehl nachprüfbar; höchstens 150 Zeilen; Zusammenfassung in einfacher Sprache für R35-E1.
-- **Status:** fertig, wartet auf Erstreview (#1497); Vorlage: [analyse/p5-schnitt-2.md](analyse/p5-schnitt-2.md).
+- **Status:** gemergt (#1497, Review #1506).
 
 ### Spur `dosbox-strafbank` – Mitschnitt zur Strafbank (#1412, lokal JK-NUC6CAY)
 
@@ -215,7 +211,8 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   Vorlagen ohne Zusehen. 3. Z-03: Versicherung bei Verletzung im Spiel. 4. Z-11, Z-20, Z-23: Torhüterwechsel, Verletzungen des eigenen Landes, leeres
   Tor, Strafen, Belastung. 5. Z-09, Z-37: Verlängerung und Seiten nach dem Drittel im Live-Spiel. 6. Z-42, soweit Spielrechnung (0A473h, 54217h), aus
   „Beifang“ des Berichts die Vorlage im Penaltyschießen (5424Ch) und das Feld der Freundschaftsspiele. 7. Z-47 (Aufstellen im laufenden Spiel nur mit vorher Eingesetzten;
-  der Test `Placing_InMatch_NoLimit22_RightClickPlacesLikeLeft` beschreibt das Remake, nicht das Original). 8. Z-12 und Z-53 bleiben, Marke `[ABWEICHUNG]` mit Beleg.
+  der Test `Placing_InMatch_NoLimit22_RightClickPlacesLikeLeft` beschreibt das Remake, nicht das Original; wer im Spiel vom Platz genommen wird, bleibt eingesetzt und lässt sich wieder
+  aufstellen, 4115Fh). Dazu das widerlegte `[APPROX]` in `Squad.Lineup.Club.cs` (Genesener, 4120Dh). 8. Z-12 und Z-53 bleiben, Marke `[ABWEICHUNG]` mit Beleg.
 - **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Nationalmannschaft/**`, `Statistik/**` nur für Torschützen, `Transfer/**` nur die Versicherungszahlung;
   `Kader/Squad.Lineup*.cs` und `Kader/Player.Competitions.cs` (nur Zuordnung der Freundschaftsspiele); `LiveMatchScreen.cs`, die Live-Seiten und `MatchDayScreen.cs` nur für Z-37;
   Tests, `docs/spielberechnung.md`, `docs/analyse/live-spieltag.md`. Nicht `Saison/**`, `Wettbewerbe/**`, `Finanzen/**`.
@@ -241,12 +238,14 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 
 ### Spur `funde-vertrag` – Funde zu Verträgen, Transfermarkt und Versicherung
 
-- **Teile:** 1. Z-45 zuerst (unverändertes Gehalt wird ausgewürfelt und meist abgelehnt), Z-44, Z-49, Z-07. 2. Z-46, Z-48, Z-08, Z-16. 3. Z-06 (Kündigungssperre der Versicherung). 4. Z-24 bleibt,
+- **Teile:** 1. Z-45 zuerst (unverändertes Gehalt wird ausgewürfelt und meist abgelehnt), Z-44 nur zusammen mit Z-07, Z-49, dazu Eingabe „0“ bei
+  Laufzeit und Gehalt. Maßgeblich sind die Hinweise und P3-1 in `docs/reviews/2026-12-28-zweigabdeckung-2.md`. 2. Z-46, Z-48, Z-08, Z-16. 3. Z-06 (Kündigungssperre der Versicherung). 4. Z-24 bleibt,
   Marke `[ABWEICHUNG]`; „Beifang“: offene Meldung je Spieler, Leihe eines Poolspielers des eigenen Vereins. 5. `docs/transfer.md` und Kommentare, die das Gegenteil als Original
   beschreiben, berichtigen.
 - **Dateien:** `src/EishockeyManager.Core/Transfer/**` (ohne Versicherungszahlung im Spiel und ohne Spielstart), Verträge und Versicherung in jedem Modulordner des Kerns, Verhandlungsfenster und Transferliste der
   Oberfläche nur für diese Regeln; Tests, `docs/transfer.md`. Nicht `Saison/**`, `Spiel/**`.
-- **Abnahme:** je umgesetztem Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Z-45: 500 Verhandlungen mit gleichem Gehalt, alle angenommen, kein Zufallszug; Mehrsaisonprobe passiv und
+- **Abnahme:** je umgesetztem Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Z-45: 500 Verhandlungen mit leerer Eingabe, alle angenommen, kein Zufallszug, ebenso mit getipptem gleichem
+  Betrag ohne Drittelrest; Mehrsaisonprobe passiv und
   aktiv; geänderte Abdrücke je Testdatei begründet.
 - **Status:** offen, wartet auf den Merge von Welle 1.
 
@@ -255,7 +254,8 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Teile:** 1. Laden/Sichern: Laufwerksknöpfe A: bis G: (5E786h–5E793h; fehlendes Laufwerk: Meldung), „FILENAME“ vorbelegt (5DDC6h), „\“ in der Verzeichniszeile, ZS-01 bis ZS-03
   (`docs/reviews/2026-12-28-zusagen-35.md`; ZS-01 zuerst, weil es fremde Dateien löscht). 2. Fenster „Saisonende“ und Titelfenster: Z-30 (ohne „Wer weiß...“), Z-31, Platzzeile. 3. Hauptmenü und Meldungen:
   Z-26, Z-29, Z-32, Z-35 (Auswahl nach dem Laden), erneuter Klick auf die gewählte Kachel, Nachrichtenleiste (4B5F4h). 4. Z-36, Z-39. 5. Z-50, Z-51, Z-52,
-  Z-55, Z-56 (Verhandlung, Transferliste, Aufstellung, Spielvorbereitung; nach dem Merge von `funde-vertrag`, weil dieselben Fenster). 6. Z-38 und Z-54: Marke
+  Z-55, Z-56 (Verhandlung, Transferliste, Aufstellung, Spielvorbereitung; nach dem Merge von `funde-vertrag`, weil dieselben Fenster). 6. Finanzen (Beifang aus #1502): stehen gebliebener Betrag (5914Bh); der Klick
+  auf eine fünfte Aktie bleibt ohne Wirkung, Marke `[ABWEICHUNG]`. 7. Z-38 und Z-54: Marke
   `[ABWEICHUNG]`, falschen Kommentar in `LiveClock.cs` berichtigen.
 - **Dateien:** `src/EishockeyManager.UI/**` außer Live-Spiel (`funde-spiel`; Z-39 dort nur der eine Klick), `LiveClock.cs` nur Kommentar; Tests, Bildschirmfoto-Abläufe, Doku. Ereignisse im Kern
   (Z-29, Z-32) nur, wenn nötig, minimal und mit Begründung; kein neues Zustandsfeld ohne Rücksprache.
@@ -287,17 +287,17 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
 - **Status:** offen, wartet auf `export-reste`.
 
-### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4)
+### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
-- **Teile:** 1. Prüfungen, die nur die Kern-Assembly oder deren Ordner sehen (neun Testdateien), auf alle Assemblies erweitern, solange alles im Kern liegt. 2. Projekt
+- **Teile:** 1. Prüfungen, die nur die Kern-Assembly oder deren Ordner sehen (neun Testdateien und drei Hilfsklassen), und `SaveGame` auf eine gemeinsame Liste der Assemblies
+  umstellen, solange alles im Kern liegt. 2. Projekt
   `EishockeyManager.Session` über dem Kern (Speichern, Laden, `GameSession`, Aktionsklassen, `TransferReferences`), nur Umzug. 3. Projekt
-  `EishockeyManager.Basics` unter dem Kern (Zufall, Aufzählungen, kleine Datentypen), maschinell. 4. `SaveGame` erkennt Zustand in allen drei Assemblies.
-  5. `nachweis.py`, `AGENTS.md` §4, Doku. Zahlen und Dateilisten vorher neu messen.
+  `EishockeyManager.Basics` unter dem Kern (Zufall, Aufzählungen, kleine Datentypen), maschinell. 4. `nachweis.py`, `AGENTS.md` §4, Doku. Zahlen und Dateilisten vorher neu messen.
 - **Dateien:** `src/EishockeyManager.Core/**`, neue Projekte, Projektdateien, `EishockeyManager.slnx`, Tests, `tools/umbau-nachweis/**`, `AGENTS.md` §4.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; eingefrorene Spielstände aus `spielstand-stufen` laden unverändert; jeder Zustandstyp steht im Schema (Zahl vorher und nachher gleich); jede der neun Testdateien einzeln im PR (betroffen oder nicht, mit
-  Grund); Zahl der Typen und Dateien Soll und Ist; Gegenproben: Aufruf von `SaveGame` im Kern und Zugriff der Grundlagen auf den Kern bauen nicht, öffentlicher Setter in
-  einem neuen Projekt macht `SperreTests` rot; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** offen, wartet auf Welle 3 (Prüfpunkt: Dateiliste nach dem Erstreview von #1497).
+  Grund); Zahl der Typen und Dateien Soll und Ist; Gegenproben: Aufruf von `SaveGame` im Kern und Zugriff der Grundlagen auf den Kern bauen nicht, jeder Verstoß der Tabelle
+  aus P5K2-01 bleibt in den neuen Projekten rot; Obergrenzen in `ModulzugriffeTests` unverändert, Soll = Ist; alle drei Läufe von `tools/pruefen.sh`.
+- **Status:** offen, wartet auf Welle 3.
 
 ### Spur `spielstand-stufen` – alte Spielstände laden (P7)
 
