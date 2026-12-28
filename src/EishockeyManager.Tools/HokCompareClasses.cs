@@ -249,13 +249,16 @@ public static class HokCompareClasses
         Set(Random, "GameState._nationRecordResidue");
         // Reste abgeschlossener Gruppen und Play-off-Runden (CompetitionResidue.cs).
         Set(Random, "GameState._groupResidue");
-        // Erreichte DEB-Pokalrunde 965B+0xE6 aus dem importierten Stand (CupsDeb.cs): folgt dem Pokal; Schlüssel der
-        // Bestenliste DGROUP 0x256 (Highscore.cs): einmal gesetzt, gleich in beiden Ständen.
-        Set(Random, "GameState._debCupReachedResidue", "GameState._debCupRoundAtImport", "GameState._debCupReachedSeason");
+        // Strafbanksätze 0xD095 (SquadResidue.cs): im Remake-Stand, nicht im HOK.
+        Set(NotInHok, "GameState._penaltyBoxEntered", "GameState._penaltyBoxDressed");
+        // Stand im DEB-Pokal 965B+0xE6 (CupsDeb.cs): folgt dem Pokal; Schlüssel der Bestenliste DGROUP 0x256 (Highscore.cs): einmal gesetzt, gleich in beiden Ständen.
+        Set(Random, "Manager.DebCupStage");
+        // Kennzeichen des Saisonendes 965B+0xF3 (GameState.SeasonEnd.cs).
+        Set(Random, "Manager.SeasonEndFlags");
         Set(Exact, "GameState._importedHighscoreKey");
         // Reste des importierten Stands, die nur bis zum nächsten Tag bzw. zur Saisonwende gelten (CompetitionResidue.cs,
         // GameState.SeasonEnd.cs, SquadResidue.cs, MessageResidue.cs).
-        Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", "GameState._seasonEndFlagsResidue", "GameState._seasonEndFlagsSeason",
+        Set(Random, "GameState._pairsResidue", "GameState._pairsResidueAt", 
             "GameState._autoLineupResidue", "GameState._autoLineupResidueAt", "GameState._lineResidue", "GameState._messageResidue",
             "GameState._messageResiduePrint", "GameState._nationalPriceResidue");
         // Leerer Saisonverlauf und Sicherung der Tabelle nach einem hinzugekommenen Manager (ManagerResidue.cs,

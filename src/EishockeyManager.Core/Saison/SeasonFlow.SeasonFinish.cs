@@ -99,14 +99,18 @@ public sealed partial class SeasonModule
         // Vereinssaison) gilt die Startordnung der Tabelle (WorldOnlyStartTable). Beleg FILE92 → FILE93
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
-        if (_game.National.WorldOnly && _game.Managers.Count > 0 && record.LeftOberliga.Contains(_game.Managers[0].ClubIndex))
-            _game.Managers[0].SetMoney(OberligaKeptMoney);
+        var worldOnly = _game.National.WorldOnly;
+        if (worldOnly && _game.Managers.FirstOrDefault() is { } first && record.LeftOberliga.Contains(first.ClubIndex))
+        {
+            first.SetMoney(OberligaKeptMoney);
+            first.AddSeasonEndFlags([SeasonEvent.Relegation, SeasonEvent.Promotion]); // Doppeltausch, FILE93: 03
+        }
         var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
         // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
         // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
-        for (var i = 0; i < _game.Managers.Count && !_game.National.WorldOnly; i++)
+        for (var i = 0; i < _game.Managers.Count && !worldOnly; i++)
         {
             if (!_game.Managers[i].Dismissed)
                 FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[_game.Managers[i]]);
@@ -117,7 +121,7 @@ public sealed partial class SeasonModule
             _game.Transfers.TransferMarket.RunPoolTurn(_game, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
-        if ((_game.National.WorldOnly || _game.Managers.Count == 0) && !lastSeason)
+        if ((worldOnly || _game.Managers.Count == 0) && !lastSeason)
             _game.Squads.EndSquadSeason();
 
         WritableHistory.Add(record);
@@ -166,6 +170,7 @@ public sealed partial class SeasonModule
         }
         // Einzelprämien; Fair-Play über die Liga der nächsten Saison (S-K6-c, SeasonFlow.FairPlay.cs)
         events.AddRange(SeasonEndSinglePremiums(record, manager, rankingPremiums));
+        manager.AddSeasonEndFlags(events);
         var premiumEvents = PremiumEvents(record, club.Index, events); // ohne Aufstieg beim Doppeltausch
         var premium = FinanceModule.SeasonPremium(league, rank, premiumEvents);
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.

@@ -56,7 +56,9 @@ public class SaisonwechselEwigeTabelleTests
         Assert.Equal(original ? 4 : 0, game.Statistics.Eternal(EuropeanCup.InitialChampion).Championships);
         Assert.Equal(original, game.Statistics.EternalTable.Any(e => e.Points + e.Championships + e.CupWins + e.EuropeanCupWins != 0));
         Assert.Equal(4, game.Statistics.ManagerHistory(0).Count);
-        Assert.All(game.Statistics.ManagerHistory(0), h => Assert.Equal(LeagueOutcome.Rank, h.LeagueOutcome));
+        // [ORIGINAL] Ohne Ligaspiele Platz 1, in der Bundesliga also die Suche auf den leeren Play-off-Plätzen (Datei 0x55B91–0x55BD2: 0x33);
+        // Meister nie, auch nicht als stehender Titelträger.
+        Assert.All(game.Statistics.ManagerHistory(0), h => Assert.Equal((1, LeagueOutcome.PlayoffQuarterFinal), (h.Rank, h.LeagueOutcome)));
     }
 
     [Theory]

@@ -9,17 +9,6 @@ public sealed partial class CompetitionModule
 
     internal int InitialDebCupWinner => _game.Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
 
-    /// <summary>DEB-Pokalrunde des Vereins (1-basiert, Runde der letzten Paarung; 1 ohne Pokal) für Managersatz +0xE6 [APPROX].</summary>
-    private int DebCupRoundOf(int club)
-    {
-        if (DebCup is not { } cup)
-            return 1;
-        for (var r = cup.Rounds.Count - 1; r >= 0; r--)
-            if (cup.Rounds[r].Any(t => t.Involves(club)))
-                return r + 1;
-        return 1;
-    }
-
     /// <summary>
     /// Titelträger 0x387 (DEB-Pokal), 0xD0E6 (Meister), 0x388 (Europapokal): nach dem Endspiel der Sieger, vorher der Vorjahressieger
     /// (<see cref="PreviousTitleHolder"/>); Pokale, Europapokal, WM, Play-offs und Aufstiegsrunden.

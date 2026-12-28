@@ -358,6 +358,7 @@ public sealed partial class SeasonModule
 
         // Oberliga-Austausch (Tauschgruppe 2) erst am 29. April in FinishSeason (T03/A661).
 
+        ResetSeasonEndFlags(record);
         CurrentRecord = record;
         Phase = SeasonPhase.ClubSeasonOver;
     }

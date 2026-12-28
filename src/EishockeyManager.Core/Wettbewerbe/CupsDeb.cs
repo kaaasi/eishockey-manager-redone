@@ -76,6 +76,8 @@ public sealed partial class DebCup : ISeasonCompetition
         _draw.Clear();
         Winner = null;
         DrawFirstRound(game);
+        foreach (var manager in game.Managers)
+            manager.SetDebCupStage(1);
     }
 
     void ISeasonCompetition.StartSeason(GameState game) => StartSeason(game);
@@ -188,6 +190,9 @@ public sealed partial class DebCup : ISeasonCompetition
         if (number < DatesPerRound - 1)
             return;
         // Dritter Termin: jede Paarung ist entschieden (höchstens drei Spiele, eines gewinnt immer).
+        foreach (var manager in game.Managers)
+            if (_rounds[round].Any(t => t.Winner == manager.ClubIndex))
+                manager.SetDebCupStage(round + 2); // 0x5CF3 + 1, Rundenzähler ab 1
         if (round < RoundCount - 1)
         {
             DrawNextRound(game);
@@ -226,54 +231,28 @@ public sealed record CupDrawStep(int Day, Competition Competition, int Round, IR
     public IReadOnlyList<int>? Reveal { get; init; }
 }
 
-/// <summary>
-/// Erreichte DEB-Pokalrunde je Manager (Managersatz +0xE6, Laufender Pokalstand der Bestenliste) aus dem importierten Stand.
-/// </summary>
+/// <summary>Stand des Managers im DEB-Pokal (Managersatz +0xE6, DGROUP 0x9741 + 0x1AF · Manager).</summary>
 /// <remarks>
-/// [ORIGINAL] Gewinnt der Verein des Managers eine Paarung, schreibt 0x34B76 die Runde DGROUP 0x5CF3 + 1 nach +0xE6 (Datei
-/// 0x34D6D–0x34D8D). Das Remake rechnet den Wert beim Export aus den Runden seines DEB-Pokals; frühere Runden eines importierten
-/// Stands kennt es aber nur aus dem Nachspielen (das HOK sichert nur die laufende Runde), FILE44: Runde 3 erreicht, im Nachspielen
-/// je nach Zufall eine andere. Der Import hält deshalb je Manager den Wert des Stands und die Runde des Nachspielens fest; in der
-/// Saison des Imports schreibt der Export den importierten Wert plus die Runden, die der Verein seit dem Import erreicht hat.
-/// [APPROX] Wechselt der Manager in dieser Saison den Verein, zählen die Runden des neuen Vereins über der Runde, die der alte beim
-/// Import erreicht hatte.
+/// [ORIGINAL] Die Auslosung der ersten Runde 0x341AB setzt das Byte für alle Sätze auf 30 und für jeden Manager auf 1 (Datei
+/// 0x3428C, 0x34333, 0x34680), beim Spielstart und im Saisonwechsel und in jedem Spielmodus. Gewinnt der Verein des Managers eine Paarung,
+/// schreibt 0x34B76 die laufende Runde DGROUP 0x5CF3 (ab 1) + 1 (Datei 0x34D6D–0x34D8D), im Endspiel also 6. Ein im laufenden Spiel
+/// hinzugekommener Manager beginnt mit 30 (Datei 0x29905), auch wenn sein Verein noch im Pokal ist, bis zu dessen nächstem Sieg. Gelesen wird
+/// das Byte vom Saisonverlauf (Datei 0x55C87, <see cref="StatisticsModule.RecordSeasonStatistics"/>) und von den Punkten der Bestenliste
+/// (Datei 0x5D351). Der Import übernimmt es aus dem Stand.
 /// </remarks>
+public sealed partial class Manager
+{
+    /// <summary>Nicht im Wettbewerb (0x1E).</summary>
+    internal const int NotInDebCup = 30;
+
+    /// <summary>1 = noch kein Sieg, r + 1 nach dem Sieg in Runde r (1–5), <see cref="NotInDebCup"/> = nicht im Wettbewerb.</summary>
+    public int DebCupStage { get; private set; } = NotInDebCup;
+
+    internal void SetDebCupStage(int stage) => DebCupStage = stage;
+}
+
 public sealed partial class CompetitionModule
 {
-    /// <summary>Erreichte Runde je Manager (Index in <see cref="GameState.Managers"/>) aus dem importierten Stand.</summary>
-    private readonly Dictionary<int, int> _debCupReachedResidue = [];
-
-    /// <summary>Runde je Manager aus dem DEB-Pokal des Remakes direkt nach dem Import (Nachspielen und laufende Runde des Stands).</summary>
-    private readonly Dictionary<int, int> _debCupRoundAtImport = [];
-
-    /// <summary>Saison, für die <see cref="_debCupReachedResidue"/> gilt.</summary>
-    private int _debCupReachedSeason;
-
-    /// <summary>Import: erreichte Runde des Managers <paramref name="m"/> festhalten.</summary>
-    internal void KeepDebCupReached(int m, int reached)
-    {
-        _debCupReachedResidue[m] = reached;
-        _debCupReachedSeason = _game.Season;
-    }
-
-    /// <summary>Import nach dem DEB-Pokal (<c>ApplyCups</c>): Runde des Remakes je Manager festhalten.</summary>
-    internal void KeepDebCupRoundAtImport()
-    {
-        _debCupRoundAtImport.Clear();
-        foreach (var m in _debCupReachedResidue.Keys)
-            _debCupRoundAtImport[m] = DebCupRoundOf(_game.Managers[m].ClubIndex);
-    }
-
-    /// <summary>Export: Runde aus dem DEB-Pokal des Remakes; in der Saison des Imports der importierte Wert plus die Runden seitdem.</summary>
-    internal int DebCupReached(int m, int club)
-    {
-        var round = DebCupRoundOf(club);
-        if (_game.Season != _debCupReachedSeason || !_debCupReachedResidue.TryGetValue(m, out var kept))
-            return round;
-        var atImport = _debCupRoundAtImport.GetValueOrDefault(m, round);
-        return kept + Math.Max(0, round - atImport);
-    }
-
     /// <summary>Kein Endspiel seit dem Spielstart (Byte 0).</summary>
     internal const int NoDebCupFinal = -1;
 

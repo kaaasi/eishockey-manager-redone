@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 77) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 78) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind nur das aktuelle Schema und Schema 76. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -571,7 +571,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._contractRandom` | N | – | null (Quelle der Computerkader `ComputerSquadRandom`, `OriginalRandom` ohne Gegenstück im Original, wird bei Bedarf gebildet) |
 | `GameState._contractTurnFactor` | N | – | 0 = im Zug neu ziehen |
 | `GameState._eternal` | B | `8257` | Ewige Tabelle der Satzplätze 0–41: Punkte Doppelwort DGROUP 0x82A3 + 0x50 · Satz, Titel 0x8257 + 0x50 · Satz + k (Meister, DEB-Pokal, Europapokal); em.exe Datei 0x2E356, Fortschreibung 0x567A9; FILE85: ESV KAUFBEUREN 100, 1/1/0 |
-| `GameState._germanyRatings` | U | – | null (neu berechnet beim nächsten Länderspiel) |
+| `GameState._germanyRatings` | B | `far:9657+0x18` | Kondition und Technik Deutschlands (Satz DGROUP 0x6AC): mit Bundestrainer aus dessen Aufstellung (0x952C), sonst am Markierungstag ausgewürfelt (Datei 0x554D9–0x55533); bleibt über den Saisonwechsel stehen |
 | `GameState._headToHead` | B | `AB7B+0x000` | DGROUP 0xAB7B + 0x280 · m + 10 · Verein: im Original **4** Manager-Plätze (0xA00 Byte), im Remake 6; Plätze 4–5 leer |
 | `GameState._leagueSlots` | A | `far:9657` | Regel 2 |
 | `GameState._importedPlaceList` | B | `5CCB` | Platzliste je Liga; Ausgangsreihenfolge der Tabelle bei Gleichstand nach den Spieltagen des Imports (`_importedPlaceListPlayed`, #1235) |
@@ -591,14 +591,9 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._outsideSlotOrder` | B | `far:9657` (Sätze 36–47) | Satzfolge der deutschen Vereine ohne Liga aus dem importierten Stand; Saisonwechsel danach setzen den Oberliga-Absteiger auf den Satz seines Nachrückers (`OutsidePlaces`), der Export setzt sie in dieser Folge (`CupsWorld.cs`, Schema 72) |
 | `GameState._outsideSlotOrderSeason` | A | `03BD` | Saison des Imports zu `_outsideSlotOrder`; Saisonwechsel ab ihr ordnen um |
 | `GameState._tableResidue` | B | `8257` (Sätze 36–63) | Tabellensatz je Verein ohne Liga bzw. Land aus dem importierten Stand (Werte der letzten Saison, WM-Gruppentabellen); der Export schreibt ihn unter Bilanz und Tabellenfeld (`CompetitionResidue.cs`, Schema 72) |
-| `GameState._debCupReachedResidue` | B | `965B+0xE6` | Erreichte DEB-Pokalrunde je Manager aus dem importierten Stand (0x34B76 schreibt 0x5CF3 + 1, Datei 0x34D8D); in der Saison des Imports schreibt der Export ihn plus die Runden, die der Verein seit dem Import erreicht hat (FILE44: 3, unabhängig vom Zufall des Nachspielens; `CupsDeb.cs`, Schema 72) |
-| `GameState._debCupRoundAtImport` | A | `965B+0xE6` | Runde des Remake-Pokals je Manager direkt nach dem Import (Nachspielen und laufende Runde des Stands); Bezug für die Runden seit dem Import (Schema 72) |
-| `GameState._debCupReachedSeason` | A | `03BD` | Saison des Imports; `_debCupReachedResidue` gilt nur in ihr |
 | `GameState._importedHighscoreKey` | B | `0256` | Schlüssel der Bestenliste aus dem importierten Stand (einmal gesetzt in der Spielvorbereitung, Datei 0x28A2C; FILE84A: 0x8D trotz geänderter Start-Liga; `Highscore.cs`, Schema 72) |
 | `GameState._pairsResidue` | B | `5D7B` | Paarungszeile des importierten Stands (gepatchte Stände FILE13/FILE16/FILE16A); gilt, solange Saison, Tag und Spieltag des Imports gelten (`CompetitionResidue.cs`, Schema 72) |
 | `GameState._pairsResidueAt` | A | `03BD`, `03B7`, `07A9` | Saison, Tag und gespielte Spieltage des Imports zu `_pairsResidue` |
-| `GameState._seasonEndFlagsResidue` | B | `965B+0xF3` | Kennzeichen des Saisonendes je Manager aus dem importierten Stand (Bits 0x04–0x40 aus 0x54C9F, 0x01/0x02 ohne Schreiber; FILE14 03, FILE17 04); gilt bis zum Tag nach dem 14. April (`GameState.SeasonEnd.cs`, Schema 72) |
-| `GameState._seasonEndFlagsSeason` | A | `03BD` | Saison des Imports zu `_seasonEndFlagsResidue` |
 | `GameState._autoLineupResidue` | B | `0375` | Sätze mit 0x375 ≠ 0x376 (im gesicherten Zug umgeschaltet; FILE06, FILE24, FILE32, FILE33, FILE47): aktueller und gesicherter Wert; gilt am Tag des Imports, das Laden am Ereignistag verwirft ihn (`SquadResidue.cs`, Schema 72) |
 | `GameState._autoLineupResidueAt` | A | `03BD`, `03B7` | Saison und Tag des Imports zu `_autoLineupResidue` |
 | `GameState._lineResidue` | B | `5DC3+0x15` | Reihenbyte der Markt-Plätze und des Nationalkaders mit Poolindex (FILE26 Markt-Platz 7: 0x82, FILE19 Nationalkader Platz 25: 0x83; `SquadResidue.cs`, Schema 72) |
@@ -612,6 +607,8 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._nationRecordResidue` | B | `far:9657+0x26` („nur Weltkugel“: Satz des Managervereins) | Felder +0x26–0x3A ohne Logo im Satz mit dem Namen des Landes (`NationalTeamResidue.cs`, Schema 72); die Sätze der Länder liest `ApplyNationFields` wie die der Vereine in die Taktik des Landes |
 | `GameState._readyManagers` | N | – | leer |
 | `GameState._squadResidue` | B | `5DC3` Satz 0–3 | freie Kaderplätze des importierten Stands; der Export füllt Plätze, die in Remake und Import frei sind (Tore leerer Aufstellungsplätze, `SquadResidue.cs`, Schema 72) |
+| `GameState._penaltyBoxEntered` | N | – | Strafbanksatz DGROUP 0xD097 ≠ 0 je Manager und Platz; steht nicht im HOK, nach dem Import false (`SquadResidue.cs`, Schema 78) |
+| `GameState._penaltyBoxDressed` | N | – | Strafbanksatz DGROUP 0xD096 je Manager und Platz („eingesetzt“ des zuletzt Bestraften); steht nicht im HOK, nach dem Import false (Schema 78) |
 | `GameState._scorerRegister` | N | – | Merker [0xE2A7] des Torschützen 0x541D9 (`MatchEngine.Statistics.cs`); nicht im Spielstand, nach dem Programmstart 0; Import 0 (Schema 73) |
 | `ScorerRegister.Slot` | N | – | Kaderplatz des zuletzt gewählten Schützen; ein Tor des Vereinssatzes 0 in der Managerpaarung zählt auf diesem Platz des ersten freien Managersatzes und auf Poolsatz 0 (`MatchResidue.cs`, Schema 73) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
@@ -681,6 +678,8 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Manager.Head` | B | `0178+m` | wie `ManagerSetup.Head` |
 | `Manager.Level` | B | `0118+0` | Level |
 | `Manager.OneSeasonFlag` | U | `965B+0xE9` | Managerbyte DGROUP 0x9744 + 0x1AF · m, viertes Pokalbyte der Bestenliste (A847, Datei 0x29D23/0x5D351; Spur `einzelpunkte`, Schema 56); der Import liest es noch nicht: false `[APPROX]` |
+| `Manager.DebCupStage` | B | `965B+0xE6` | Stand im DEB-Pokal: 1 nach der Auslosung (Datei 0x34333), Runde + 1 nach jedem Sieg (Datei 0x34D8D), 30 = nicht im Wettbewerb (hinzugekommener Manager, Datei 0x29905; `CupsDeb.cs`, Schema 78) |
+| `Manager.SeasonEndFlags` | B | `965B+0xF3` | Kennzeichen des Saisonendes: am 13. April gelöscht (Datei 0x553C8), 0x40 erste fünf der 1. Liga, 0x08 Meister, 0x10 Pokalsieger, 0x04 Zwangsabstieg, 0x02 Abstieg, 0x01 Aufstieg (FILE14 03, FILE17 04; `GameState.SeasonEnd.cs`, Schema 78) |
 | `Manager.AutoLineupEnabled` | B | `0375+0` | „automatisch aufstellen“ des Managers: 0x375 + 2 · m (A936, Datei 0x426C4–0x426E4; Spur `aufstellung`, Schema 64); der Import liest 0x376 + 2 · m wie `Club._autoLineup` |
 | `Manager.MoneyThirds` | B | `965B+0x18F` | Konto in Drittel-DM (roh) |
 | `Manager.Name` | B | `965B+0x00` | Name |
@@ -868,7 +867,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.PoolCondition` | B | `far:8253+0x15` | nur wenn ≠ Kader `+0x10` (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714; neuer Kaderplatz übernimmt ihn, Datei 0x42EC9; Spur `kaderplatz-werte`, Schema 55) |
 | `Player.PoolTechnique` | B | `far:8253+0x16` | nur wenn ≠ Kader `+0x11` (wie `PoolCondition`; Datei 0x42EE4) |
 | `Player.LastLine` | B | `5DC3+0x15` | +0x15 außerhalb der Aufstellung (nicht Ausgewählte der Neuaufstellung, Verletzte; A939, Datei 0x42744–0x42777; Spur `aufstellung`, Schema 64); Aufgestellte 0 |
-| `Player._matchEnergy` | B | `5DC3+0x1B` | Energie vom letzten Spieltag (0x84D7(0) Datei 0x86B2–0x86EE, im Spiel 0x87F7; Schema 71); null = nicht festgehalten, Export dann 90 nach dem ersten Tag |
+| `Player._matchEnergy` | B | `5DC3+0x1B` | Energie vom letzten Spieltag (0x84D7(0) Datei 0x86B2–0x86EE, im Spiel 0x87F7; Schema 71); 0 = neuer Kaderplatz ohne Spieltag |
 | `Player._playedLastMatch` | B | `5DC3+0x1A` Bit 7 | „hat gespielt“ im letzten Spiel (0x544C0 Datei 0x54910–0x54929, 0x41533; Schema 71); im Marktplatz trägt `+0x1A` die Sperre |
 | `Player.PlayedLine` | B | `5DC3+0x02` | eingespielte Reihe (A093; Spur `kaderplatz-werte` Teil 2, Schema 55); Satz 5 (Nationalkader) nicht geführt |
 | `Player.PlayoffGames` | B | `5DC3+0x06` − `far:8253+0x1C` | Spiele in Play-offs und Aufstiegsrunde (Wettbewerb 4/0xC, Datei 0x31AC5): zählen am Kaderplatz, nicht in Pool +0x1C (Datei 0x5492E–0x54948; A706, FILE77: 50/44; Schema 72) |
@@ -1314,6 +1313,10 @@ liegt bei den genannten Spuren.
 - Schema 71 (Runde 32, Spur `hok-felder-2`, #1294): Felder vom Spielende im Vereinssatz (`Tactics._matchLineMode`, `_matchFavorite`,
   `_matchDefenseLineMinutes`, `_matchAttackLineMinutes`, `_matchSkaters`, `_matchPenaltyBox`: 0x2C Bits 0–2 und 7, 0x2F, 0x31–0x33) und
   im Kaderplatz (`Player._matchEnergy`, `_playedLastMatch`: +0x1B, +0x1A Bit 7). Keine Migration (ältere Stände nicht ladbar).
+- Schema 78 (Runde 35, Spur `saison-reste`): Strafbanksätze `GameState._penaltyBoxEntered`/`_penaltyBoxDressed` (0xD095 ff., #1437),
+  `Manager.DebCupStage` (+0xE6) statt der drei Felder zum importierten Wert (#1408), `Manager.SeasonEndFlags` (+0xF3) statt
+  des importierten Rests (#1408), `Player._matchEnergy` ohne „nicht festgehalten“ (#1410).
+  Keine Migration.
 
 ### Zugang (Teil 3)
 
@@ -1345,7 +1348,7 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
   Farbcode (`kb\23`, niederes Byte zuerst), Namen als Rohbytes der Datenbank; Tabellensätze `8257` (Sicherung der Siege/Niederlagen
   nur im Heimfeld), Bilanz „--------“ vor dem ersten Spiel; Paarungen des Spieltags `5D7B` (Satzplätze); Saisonjahr `03BB`;
   Highscore-Schlüssel `0256`; Kosten der Freundschaftsspiele `026C` in Satzfolge; Gegner eines leeren Rekords = Satz des Vereins
-  mit Index 0; Managersatz +0xE6 Pokalrunde, +0xE9 (1 bei „eine Saison, ein Manager“); unbenutzte Managersätze wie FILE01.
+  mit Index 0; Managersatz +0xE9 (1 bei „eine Saison, ein Manager“); unbenutzte Managersätze wie FILE01.
 - **Nach der DOSBox-Probe (Review 2026-11-10 B1–B4):** Teamwerte `far:9657+0x18–0x1B` absolut (Datenbankwert + Abweichung; vor dem
   ersten Spiel zieht der Export sie wie das erste Spiel und stellt Zufall und Teamwerte danach zurück); Umlaute wie Datenbank und
   Stände (Ö = 0x99, Ä/Ü/ß = `[ ] ~`; Spielernamen der Datenbank roh, BRANNSTRÖM mit 0x5C; Nachrichten wie FILE44); Managerkopf
