@@ -264,7 +264,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   (Z-29, Z-32) nur, wenn nötig, minimal und mit Begründung; kein neues Zustandsfeld ohne Rücksprache.
 - **Abnahme:** je umgesetztem Fund Test rot → grün, Bildvergleich, wo ein Original-Bild vorliegt (im PR nennen, wo nicht); Öffnen ändert keinen Zustand; Pfade unter Windows am
   Code und mit Tests, Probe auf echtem Windows durch den Nutzer vor 0.91.
-- **Status:** offen, wartet auf den Merge von Welle 1.
+- **Status:** PR #1515 (Draft): Teile 1 bis 4, 6 und 7 fertig; Teil 5 folgt als Fortsetzung 1 nach dem Merge von `funde-vertrag` (#1514).
 
 ### Spur `anzeige-reste` – Reste der Anzeige und Bedienung vor 0.91
 
