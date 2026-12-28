@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
@@ -14,52 +13,61 @@ namespace EishockeyManager.Core;
 /// und +0x0D gelöscht. Danach ist 0xD097 = 0, und bei Platz 0 wird der Satz von Platz 1 dorthin kopiert, ohne ihn zu löschen
 /// (Datei 0x357B8–0x35806; ebenso beim Nachrücken Datei 0x3563A–0x35686). Beleg: Verlauf FILE84 Tag 4, zwei Freigaben ohne Eintrag bei
 /// Manager 1 (die einzigen der Verläufe FILE52 Tag 1–8 und FILE84 Tag 2–5) → Satz 0 Platz 29 +0x0A = 1; ebenso FILE77, FILE78, A706.
-/// Die Sätze stehen nicht im Spielstand und sind nach dem Programmstart 0; das Remake führt sie deshalb je Spiel im Speicher, ein
-/// geladener Stand beginnt mit 0.
+/// 0xD096 überlebt das Tagesende: Die nächste Freigabe ohne Eintrag schreibt den Wert des zuletzt eingetragenen Spielers. Im HOK
+/// stehen die Sätze nicht, nach dem Programmstart sind sie 0; der Import beginnt deshalb mit 0. Der Spielstand des Remakes trägt sie
+/// (<see cref="SquadModule.PenaltyBoxDressed"/>), damit ein geladener Stand wie der laufende weiterläuft.
 /// [ABWEICHUNG] Bei Manager 0 liegt Platz −1 vor den Kadersätzen (DGROUP 0x5D98, 0x5D99 und 0x5D9C) in den Paarungen der Oberliga des
 /// Spieltags (0x5D7B + 24): Das Original überschreibt dort Vereine laufender Paarungen. Das Remake lässt sie stehen.
 /// [APPROX] Steht auf dem 30. Platz ein Spieler (nur nach einer Rückkehr bei 29 Spielern), schreibt das Original auf ihn; das Remake nicht.
 /// </remarks>
 internal sealed class PenaltyBoxRecord
 {
-    private static readonly ConditionalWeakTable<GameState, PenaltyBoxRecord?[]> Records = new();
+    /// <summary>Plätze je Manager (0xD095 + 6 · Manager + 3 · Platz).</summary>
+    internal const int Slots = 2;
 
-    private readonly GameState _game;
+    private readonly SquadModule _squads;
     private readonly int _manager;
-    private readonly bool[] _entered = new bool[2];
-    private readonly bool[] _dressed = new bool[2];
 
-    private PenaltyBoxRecord(GameState game, int manager) => (_game, _manager) = (game, manager);
+    private PenaltyBoxRecord(SquadModule squads, int manager) => (_squads, _manager) = (squads, manager);
+
+    private Span<bool> Entered => _squads.PenaltyBoxEntered.AsSpan(Slots * _manager, Slots);
+
+    private Span<bool> Dressed => _squads.PenaltyBoxDressed.AsSpan(Slots * _manager, Slots);
 
     /// <summary>Satz von Manager <paramref name="manager"/> (0–3) im laufenden Spiel.</summary>
-    internal static PenaltyBoxRecord Of(GameState game, int manager) =>
-        Records.GetValue(game, _ => new PenaltyBoxRecord?[OriginalImport.MarketRecord])[manager] ??= new PenaltyBoxRecord(game, manager);
-
-    /// <summary>Programmstart bzw. Import: alle Sätze 0.</summary>
-    internal static void Reset(GameState game) => Records.Remove(game);
+    internal static PenaltyBoxRecord Of(GameState game, int manager) => new(game.Squads, manager);
 
     /// <summary>Feldspieler auf Platz <paramref name="slot"/> eingetragen (bis dahin eingesetzt, Datei 0x35BAB–0x35BD4).</summary>
-    internal void Enter(int slot) => (_entered[slot], _dressed[slot]) = (true, true);
+    internal void Enter(int slot) => Entered[slot] = Dressed[slot] = true;
 
     /// <summary>Freiwerden von Platz <paramref name="slot"/> (0x35691).</summary>
     internal void Return(int slot)
     {
-        if (!_entered[slot] && _manager > 0)
-            _game.Squads.WriteBeforeFirstSlot(_manager, _dressed[slot]);
-        _entered[slot] = false;
+        if (!Entered[slot] && _manager > 0)
+            _squads.WriteBeforeFirstSlot(_manager, Dressed[slot]);
+        Entered[slot] = false;
         if (slot == 0)
             MoveUp();
     }
 
     /// <summary>Satz von Platz 1 nach Platz 0 kopieren; Platz 1 bleibt stehen.</summary>
-    internal void MoveUp() => (_entered[0], _dressed[0]) = (_entered[1], _dressed[1]);
+    internal void MoveUp() => (Entered[0], Dressed[0]) = (Entered[1], Dressed[1]);
 
     /// <summary>Tagesende: noch eingetragene Spieler wieder eingesetzt, 0xD097 = 0 (Datei 0x550DE–0x55194).</summary>
-    internal void EndDay() => Array.Clear(_entered);
+    internal void EndDay() => Entered.Clear();
 }
 
 public sealed partial class SquadModule
 {
+    private readonly bool[] _penaltyBoxEntered = new bool[SquadResidueRecords * PenaltyBoxRecord.Slots];
+    private readonly bool[] _penaltyBoxDressed = new bool[SquadResidueRecords * PenaltyBoxRecord.Slots];
+
+    /// <summary>0xD097 ≠ 0 je Manager und Platz: Feldspieler eingetragen (<see cref="PenaltyBoxRecord"/>).</summary>
+    internal bool[] PenaltyBoxEntered => _penaltyBoxEntered;
+
+    /// <summary>0xD096 je Manager und Platz: „eingesetzt“ des zuletzt eingetragenen Spielers (<see cref="PenaltyBoxRecord"/>).</summary>
+    internal bool[] PenaltyBoxDressed => _penaltyBoxDressed;
+
     /// <summary>
     /// 0x35691 auf Platz −1 des Satzes <paramref name="manager"/> = 30. Platz des Satzes davor (<see cref="PenaltyBoxRecord"/>), in die
     /// Reste des importierten Stands (<see cref="_squadResidue"/>), die der Export auf freie Plätze schreibt.
@@ -92,7 +100,8 @@ public sealed partial class SquadModule
     internal void KeepSquadResidue(ReadOnlySpan<byte> squad)
     {
         squad[.._squadResidue.Length].CopyTo(_squadResidue);
-        PenaltyBoxRecord.Reset(_game); // nicht im Spielstand (siehe dort)
+        Array.Clear(_penaltyBoxEntered); // nicht im HOK (PenaltyBoxRecord)
+        Array.Clear(_penaltyBoxDressed);
     }
 
     /// <summary>Export: freie Plätze, die auch im importierten Stand frei waren, mit dessen Bytes füllen.</summary>
