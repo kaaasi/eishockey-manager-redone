@@ -16,7 +16,6 @@ Rundenregel). P2-3 behoben. P3-1, P3-2, P3-3, P3-6 behoben. P3-4 weitgehend (Res
 ## 2. Befunde
 
 P0 bis P2: keine.
-
 **P3-a – Reihenfolge `funde-vertrag` vor `funde-anzeige` steht nur im Spurabschnitt.** [Zeile 253](https://github.com/kaaasi/eishockey-manager-redone/blob/4dd00d764a419b903c6b57947e90a7332c39963f/docs/arbeitspakete.md#L253) verlangt für Teil 5 den Merge von
 `funde-vertrag`; „Folge“ ([Zeile 102–103](https://github.com/kaaasi/eishockey-manager-redone/blob/4dd00d764a419b903c6b57947e90a7332c39963f/docs/arbeitspakete.md#L102-L103)) sagt „parallel“ und ordnet nur `funde-ablauf` zuletzt, der Status nennt nur Welle 1.
 Ein unbeaufsichtigter Lauf kann Teil 5 dann nicht abschließen. „Dieselben Fenster“ gilt zudem nicht für Z-55, Z-56 (Spielvorbereitung).
@@ -31,7 +30,6 @@ Ein unbeaufsichtigter Lauf kann Teil 5 dann nicht abschließen. „Dieselben Fen
 *Vorschlag:* Finanzen an `funde-anzeige`, `[APPROX]` an `funde-spiel`, #1501 an `export-reste` oder in die Nutzervorlage.
 
 **Widersprüche Tabelle/„Folge“/Spuren:** außer P3-a keine gefunden.
-
 ## 3. Ausgeführte Prüfungen
 
 - `git diff 5f50335 4dd00d7 -- docs/arbeitspakete.md`; `git diff --stat 7b3ee0f 4dd00d7`: nur diese Datei.
