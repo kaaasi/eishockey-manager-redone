@@ -195,6 +195,33 @@ public class PurchaseRefusalTests
         Assert.Contains(market.Pool, s => s.Player == player && s.Owner != PoolOwner.Taken);
     }
 
+    /// <summary>
+    /// Leihe zwischen Managern: Der Poolsatz trägt den Verein des Entleihers (0x42F95), nach der Rückkehr am Saisonende (0x2758B → 0x42CB1)
+    /// wieder den des Verleihers.
+    /// </summary>
+    [Fact]
+    public void LoanBetweenManagers_PoolClubFollowsThePlayer()
+    {
+        TransferListing listing = null!;
+        var (game, seller, _) = OwnListing();
+        var (borrower, market) = (game.Managers[1], game.Transfers.TransferMarket);
+        using (SeasonEndArrange.Before(g =>
+        {
+            var p = g.Clubs[seller.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
+            p.ContractYears = 3;
+            Assert.Equal(TransferResult.Accepted, market.Offer(g, seller, p));
+            listing = market.ListingOf(p)!;
+            borrower.SetMoney(100_000_000);
+            Assert.Equal(TransferResult.Accepted, market.Buy(g, borrower, listing, listing.LoanFee, loan: true));
+            Assert.False(p.Loan!.FromMarket);
+            Assert.Equal(borrower.ClubIndex, SlotOf(g, p).Club);
+        }))
+            LifecycleRegressionTests.FinishSeason(game);
+
+        Assert.Contains(listing.Player, game.Clubs[seller.ClubIndex].Players);
+        Assert.Equal(seller.ClubIndex, SlotOf(game, listing.Player).Club);
+    }
+
     /// <summary>[ORIGINAL] 0x425B6: Mit dem Kaderplatz fällt die offene Meldung; sonst verhinderte sie jedes Gebot auf den Spieler.</summary>
     [Fact]
     public void Offer_DropsTheOpenMessage()
