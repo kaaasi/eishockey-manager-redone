@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Security;
 using System.Text;
 using EishockeyManager.Core;
 
@@ -6,7 +8,7 @@ namespace EishockeyManager.UI.Screens.SaveLoad;
 /// <summary>Art eines Eintrags in der Dateiliste des Laden/Sichern-Dialogs.</summary>
 public enum SaveEntryKind
 {
-    /// <summary>Unterverzeichnis (grau, ohne Wirkung).</summary>
+    /// <summary>Verzeichnis samt „.“ und „..“ (dunkel; ein Klick wechselt hinein).</summary>
     Directory,
 
     /// <summary>Spielstand (<c>*.ems</c>, gelb, wählbar).</summary>
@@ -27,7 +29,7 @@ public sealed record SaveEntry(string FileName, SaveEntryKind Kind)
     {
         get
         {
-            var text = FileName.ToUpperInvariant();
+            var text = SaveFiles.Printable(FileName).ToUpperInvariant();
             return text.Length <= SaveFiles.MaxDisplayLength ? text : text[..SaveFiles.MaxDisplayLength];
         }
     }
@@ -41,7 +43,8 @@ public sealed record SaveEntry(string FileName, SaveEntryKind Kind)
 /// </summary>
 /// <remarks>
 /// [REMAKE] Das Original (DOS) nennt Spielstände <c>*.HOK</c> mit 8.3-Namen und lässt Laufwerk und Verzeichnis
-/// wählen. Hier liegen alle Spielstände in einem Ordner (siehe <see cref="SaveContext"/>); Namen folgen der
+/// wählen. Hier liegen die Spielstände in einem Ordner im Benutzerprofil (siehe <see cref="SaveContext"/>), der Dialog kann ihn über die
+/// Verzeichnisse der Liste verlassen, aber kein Laufwerk wählen; Namen folgen der
 /// DOS-Regel (höchstens 8 Zeichen, Großbuchstaben, Ziffern, <c>_</c> und <c>-</c>), damit sie auf allen
 /// Betriebssystemen gültig sind und im Dialog wie im Original aussehen.
 /// </remarks>
@@ -85,32 +88,80 @@ public static class SaveFiles
     /// <summary>Dateiname auf der Platte zu einem gültigen Namen (<c>TEST1</c> → <c>TEST1.ems</c>).</summary>
     public static string FileNameOf(string baseName) => baseName + SaveGameExtension;
 
+    /// <summary>Eintrag des angezeigten Verzeichnisses selbst.</summary>
+    public const string CurrentEntry = ".";
+
+    /// <summary>Eintrag des übergeordneten Verzeichnisses.</summary>
+    public const string ParentEntry = "..";
+
     /// <summary>
-    /// Liest die Dateiliste wie im Original: zuerst Verzeichnisse, dann Dateien, je nach Name sortiert;
-    /// Spielstände sind wählbar, alles andere nur zur Ansicht. Ein fehlender Ordner ergibt eine leere Liste.
+    /// [ORIGINAL] Die DOS-Suche läuft mit Attribut 0x10 (Datei 0x5DF2F, Aufruf 0x030BA = INT 21h/4Eh): versteckte und Systemeinträge
+    /// kommen nicht vor.
     /// </summary>
-    public static IReadOnlyList<SaveEntry> List(string directory)
+    private static readonly EnumerationOptions Visible = new()
     {
-        if (!Directory.Exists(directory))
-            return [];
+        AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
+        IgnoreInaccessible = false,
+    };
+
+    private static readonly SaveEntry[] Dots =
+        [new(CurrentEntry, SaveEntryKind.Directory), new(ParentEntry, SaveEntryKind.Directory)];
+
+    /// <summary>
+    /// Liest die Dateiliste wie im Original: zuerst Verzeichnisse, dann Dateien; Verzeichnisse und Spielstände sind wählbar, alles andere
+    /// nur zur Ansicht. „.“ und „..“ stehen immer vorn, auch in der Laufwerkswurzel ([ORIGINAL] DOSBox-Bild <c>pixel_laden</c>, <c>D:\</c>).
+    /// [REMAKE] Sortiert nach Name statt in der Folge des Dateisystems. Ein fehlender oder nicht lesbarer Ordner zeigt nur „.“ und „..“.
+    /// </summary>
+    public static IReadOnlyList<SaveEntry> List(string directory) => TryList(directory) ?? Dots;
+
+    /// <summary>Wie <see cref="List"/>, aber <c>null</c>, wenn der Ordner fehlt oder nicht gelesen werden kann.</summary>
+    public static IReadOnlyList<SaveEntry>? TryList(string directory) =>
+        TryList(directory, d => Directory.EnumerateDirectories(d, "*", Visible), d => Directory.EnumerateFiles(d, "*", Visible));
+
+    /// <summary>Kern von <see cref="TryList(string)"/> mit austauschbarem Dateizugriff (Tests: verweigerte Rechte).</summary>
+    public static IReadOnlyList<SaveEntry>? TryList(string directory, Func<string, IEnumerable<string>> directoriesOf,
+        Func<string, IEnumerable<string>> filesOf)
+    {
         try
         {
-            var directories = Directory.EnumerateDirectories(directory)
+            var directories = directoriesOf(directory)
                 .Select(p => new SaveEntry(Path.GetFileName(p), SaveEntryKind.Directory))
                 .OrderBy(e => e.FileName, StringComparer.OrdinalIgnoreCase);
-            var files = Directory.EnumerateFiles(directory)
+            var files = filesOf(directory)
                 .Select(p => Path.GetFileName(p))
                 .Where(n => !n.EndsWith(TempSuffix, StringComparison.OrdinalIgnoreCase))
                 .Select(n => new SaveEntry(n, IsSaveFileName(n) ? SaveEntryKind.Save
                     : IsOriginalFileName(n) ? SaveEntryKind.Original : SaveEntryKind.Other))
                 .OrderBy(e => e.FileName, StringComparer.OrdinalIgnoreCase);
-            return [.. directories, .. files];
+            return [.. Dots, .. directories, .. files];
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException)
         {
-            return [];
+            return null;
         }
     }
+
+    /// <summary>
+    /// Voller Pfad des Verzeichniseintrags <paramref name="entry"/> in <paramref name="directory"/>; <c>null</c> für „..“ in einer Wurzel
+    /// (<c>/</c>, <c>C:\</c>, <c>\\Server\Freigabe</c>). Greift nicht auf die Platte zu.
+    /// </summary>
+    public static string? PathOfDirectory(string directory, string entry)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        return entry switch
+        {
+            CurrentEntry => full,
+            ParentEntry => Path.GetDirectoryName(full),
+            _ => Path.Combine(full, entry),
+        };
+    }
+
+    /// <summary>
+    /// Text für die Schriften des Spiels: Zeichen, die sich nicht zerlegen lassen (halbe Ersatzpaare wie bei Emojis, nicht belegte und private
+    /// Codepunkte), werden „?“. Fremde Ordner dürfen solche Namen tragen; <see cref="Formats.GameText.Encode"/> bricht daran ab.
+    /// </summary>
+    internal static string Printable(string text) => string.Concat(text.Select(c => char.GetUnicodeCategory(c)
+        is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned or UnicodeCategory.PrivateUse ? '?' : c));
 
     /// <summary>Hat die Datei die Endung eines Spielstands und einen gültigen Namen?</summary>
     public static bool IsSaveFileName(string fileName) =>
@@ -193,7 +244,7 @@ public static class SaveFiles
     /// <summary>Verzeichnis für die Anzeige: Schrägstriche (der Zeichensatz kennt kein „\“), vorn gekürzt, wenn zu lang.</summary>
     public static string DisplayPath(string directory, int maxChars)
     {
-        var text = directory.Replace('\\', '/');
+        var text = Printable(directory).Replace('\\', '/');
         if (text.Length <= maxChars)
             return text;
         var sb = new StringBuilder("...");

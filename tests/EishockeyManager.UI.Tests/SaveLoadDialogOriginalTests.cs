@@ -32,7 +32,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
         return d;
     }
 
-    /// <summary>Legt <paramref name="count"/> Spielstand-Dateien an (Inhalt unwichtig für die Liste).</summary>
+    /// <summary>Legt <paramref name="count"/> Spielstand-Dateien an (Inhalt unwichtig für die Liste); davor stehen immer „.“ und „..“.</summary>
     private void Fill(int count)
     {
         Directory.CreateDirectory(_directory);
@@ -50,7 +50,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     [GameDataFact]
     public void Paging_OnlyThroughArrowPair_InStepsOfFortyEight_NoEffectAtTheEnds()
     {
-        Fill(53); // 53 Einträge wie in der Aufnahme: Seite 1 = 48, Seite 2 = 5
+        Fill(51); // mit „.“ und „..“ 53 Einträge wie in der Aufnahme: Seite 1 = 48, Seite 2 = 5
         var d = NewDriver();
         d.OpenTile("Sichern");
         var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
@@ -151,7 +151,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     [GameDataFact]
     public void Marker_AppearsLeftOfTheEntryUnderTheMouse_AndIsRemovedWhenLeaving()
     {
-        Fill(5);
+        Fill(3); // mit „.“ und „..“ fünf Einträge
         var d = NewDriver();
         d.OpenTile("Sichern");
         var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
@@ -187,7 +187,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     [InlineData(265, 2)]
     public void Marker_ColumnBoundaries_LikeTheOriginal(int mouseX, int column)
     {
-        Fill(40); // drei Spalten belegt
+        Fill(38); // mit „.“ und „..“ 40 Einträge: drei Spalten belegt
         var d = NewDriver();
         d.OpenTile("Sichern");
         Assert.Equal(40, Assert.IsType<SaveLoadScreen>(d.Host.Current).Entries.Count);
@@ -206,7 +206,7 @@ public sealed class SaveLoadDialogOriginalTests : IDisposable
     [GameDataFact]
     public void Marker_NotOnEmptyRows()
     {
-        Fill(5);
+        Fill(3); // mit „.“ und „..“ fünf Einträge
         var d = NewDriver();
         d.OpenTile("Sichern");
         d.Move(100, 55 + 7 * 4 + 3); // Zeile 4 belegt

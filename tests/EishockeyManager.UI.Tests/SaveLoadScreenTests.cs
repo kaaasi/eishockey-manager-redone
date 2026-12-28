@@ -96,8 +96,8 @@ public class SaveLoadScreenTests : IDisposable
         File.WriteAllBytes(Path.Combine(_directory, "A.txt"), []);
         File.WriteAllBytes(Path.Combine(_directory, "C.ems.tmp"), []);
         var list = SaveFiles.List(_directory);
-        Assert.Equal(["ZED", "A.txt", "B.ems"], list.Select(e => e.FileName));
-        Assert.Equal([SaveEntryKind.Directory, SaveEntryKind.Other, SaveEntryKind.Save], list.Select(e => e.Kind));
+        Assert.Equal([".", "..", "ZED", "A.txt", "B.ems"], list.Select(e => e.FileName));
+        Assert.Equal([SaveEntryKind.Directory, SaveEntryKind.Directory, SaveEntryKind.Directory, SaveEntryKind.Other, SaveEntryKind.Save], list.Select(e => e.Kind));
     }
 
     [Fact]

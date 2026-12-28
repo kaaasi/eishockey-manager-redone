@@ -222,3 +222,7 @@ diese Zeile vorher wie nachher 757 bzw. 859 Pixel). Kein Bild steigt.
 
 Pixelgleich nach Teil 1: 16 Bilder (vorher 5), nach Teil 2/3: 20 Bilder, dazu Paarungen WM mit 1 Pixel. Kein Bild steigt
 (Laden/Sichern ohne Zufallszeile, siehe oben).
+
+**Stand Runde 35 (Spur `zusagen-35`, Ablauf `pixel-file85`):** `tschuess` 11006 → 0 (pixelgleich). `laden`: Dateiliste pixelgleich, „.“ und
+„..“ vorhanden (Bereich 48–87, 56–74: 178 → 0). `sichern`: dort bleiben 88 Pixel, weil `*.HOK` beim Sichern grau ist (Remake). Rest beider
+Bilder: Verzeichnis, Dateiname und je zwei Pixel an den Pfeilen.

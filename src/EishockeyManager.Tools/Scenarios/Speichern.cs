@@ -57,13 +57,22 @@ internal static class Speichern
             var r = SaveLoadScreen.EntryRect(col, row);
             d.Click(r.X + 5, r.Y + 3); d.Save("04_gewaehlt");
             d.Click(r.X + 5, r.Y + 3); d.Save("05_meldung_neuere_version");
-            d.Press(Key.Enter); // Meldung schließen
+            d.Frames(ShortMessage.FramesFor(ShortMessage.Duration(ShortMessageTexts.WrongVersion.Line1))); // Kurzmeldung schließt von selbst
             d.Press(Key.Escape);
 
             // Überschreiben
             d.OpenTile("Sichern");
             d.Type("test1"); d.Press(Key.Enter); d.Save("06_ueberschreiben_fragen");
             d.Press(Key.Escape);
+            d.Press(Key.Escape);
+
+            // Verzeichnisse: „..“ verlässt den Spielstandordner, in der Wurzel erscheint eine Meldung
+            d.OpenTile("Laden");
+            var parent = SaveLoadScreen.EntryRect(0, 1);
+            for (var i = 0; d.Host.Current is SaveLoadScreen { MessageLines.Count: 0 } && i < 50; i++)
+                d.Click(parent.X + 5, parent.Y + 3);
+            d.Move(150, 232); d.Save("08_wurzel_meldung");
+            d.CloseMessage();
             d.Press(Key.Escape);
 
             // Spielvorbereitung: die Kopfzeile öffnet den Laden-Dialog
