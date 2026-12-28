@@ -200,7 +200,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   danach Ergebnis „nicht eingetreten“. 2. Folge für verletzte oder herausgenommene Spieler zeigen, wenn der Fall eintritt.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/…`). Kein `src/**`.
 - **Abnahme:** Zahl der gespielten Tage; Stand nach dem Mitschnitt inhaltlich gleich einem Lauf ohne Debugger; Kommentar in #1412 mit Pfad.
-- **Status:** offen, Start durch den Nutzer.
+- **Status:** fertig zur Prüfung, PR #1492 (28.12.2026). Ja: Der Eintrag bleibt stehen, das Tagesende setzt den Spieler wieder ein. 18 Spieltage gespielt,
+  in drei davon war dadurch eine Verletzung gelöscht. Bericht `docs/analyse/dosbox-verlauf.md`, Abschnitt „Strafbank“.
 
 ### Spur `funde-spiel` – Funde der Zweigabdeckung in der Spielrechnung
 

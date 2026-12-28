@@ -4,6 +4,53 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Strafbank: stehengebliebener Eintrag (Runde 35, Spur `dosbox-strafbank`, #1412 Punkt 1)
+
+Stand 28.12.2026. **Ergebnis: ja.** Nach zwei gleichzeitigen Strafen bleibt der zweite Spieler eingetragen, und das Tagesende setzt ihn
+noch einmal ein. Verletzt er sich danach im selben Spiel, ist die Verletzung noch am selben Tag gelöscht. Gespielt: 18 verschiedene
+Spieltage (erlaubt 30). Pfade im Referenz-Repo unter `original/spielstaende/verlauf/`.
+
+| Verlauf | Tage | Strafen | zwei gleichzeitig | Tagesende leert stehengebliebenen Eintrag | mit Folge | Ablage |
+|---|---:|---:|---:|---:|---:|---|
+| ab FILE73, Startuhr 08:00:10 | 15 | 136 | 16 | 7 (an 7 Tagen) | 0 | `file73/` |
+| ab FILE84 TAG02, drei andere Startuhren | 3 | 31 | 7 | 4 | 3 | `file84/strafbank/` |
+
+**Die drei Fälle mit Folge** (Kaderplatz ab 0, Restdauer = `+0x0D`):
+
+| Startuhr | Manager, Kaderplatz | verletzt mit Restdauer | Tagesende | Tagesprüfung rund 1 s später |
+|---|---|---:|---|---|
+| 12:00:00 | 1, Platz 8 | 2 | `+0x0A` 0 → 1, `+0x0D` 2 → 0, `+0x09` bleibt 02 | `+0x09` 02 → 00 |
+| 16:37:00 | 1, Platz 16 | 14 | `+0x0A` 0 → 1, `+0x0D` 14 → 0, `+0x09` bleibt 02 | `+0x09` 02 → 00 |
+| 18:26:00 | 0, Platz 3 | 8 | `+0x0A` 0 → 1, `+0x0D` 8 → 0, `+0x09` bleibt 02 | `+0x09` 02 → 00 |
+
+- **Die Folge geht weiter als in #1412 vermutet:** Das Tagesende löscht nur Restdauer und Bit 0. Weil die Restdauer 0 ist, nimmt die
+  Tagesprüfung (Datei 0x7C12) dann auch das Verletzungsbit weg. Im gesicherten Stand ist der Spieler gesund und eingesetzt.
+- **Schreibende Befehle** (16:37:00, Speicher-Haltepunkte, Datei-Adressen):
+
+| Feld | Befehl | Wirkung |
+|---|---|---|
+| Satz Manager 1 Platz 1 `+2` (0xD0A0) | 0x35BB0 | 00 → 11h, Eintrag der zweiten Strafe |
+| Satz Manager 1 Platz 1 `+2` (0xD0A0) | 0x55186 | 11h → 00, erst am Tagesende; dazwischen kein Schreibzugriff |
+| Kaderplatz 16 `+0x0D` | 0x35C0C | 0 → 2, Strafe |
+| Kaderplatz 16 `+0x0D` | 0x3579A | 2 → 0, Strafe abgelaufen |
+| Kaderplatz 16 `+0x0D` | 0x5BE5 | 0 → 14, Verletzung |
+| Kaderplatz 16 `+0x0D` | 0x55168 | 14 → 0, Tagesende |
+
+- **Remake zum Vergleich** (18:26:00, sonst nur 35 abweichende Felder): Kaderplatz 3 bleibt verletzt, nicht eingesetzt, Restdauer 7.
+- **Herausgenommene Spieler:** nicht gespielt. Die Schleife schreibt `+0x0A` = 1 ohne Prüfung (0x550DE–0x55194); die drei Fälle zeigen
+  denselben Schreibzugriff von 0 auf 1. Dass es bei einem herausgenommenen Spieler ebenso ist, folgt nur aus dem Code.
+- **Gleicher Stand ohne Debugger:** Zu 16:37:00 sind sechs Läufe bytegleich: zwei ohne alles, einer mit Beobachter, einer mit Mitschnitt,
+  zwei mit Speicher-Haltepunkt. Ein siebter Lauf ohne Beobachter wich ab: Das Titelbild kam erst nach 7,4 s (sonst 4,6–5,0 s), `srand`
+  Nr. 2 lag bei +3 s statt +2 s. Beleg: Das Remake weicht mit +3 s in 39 Feldern ab, mit +1, +2 und +4 s in 958 bis 1.046.
+- **Suche der drei Fälle:** Ab FILE73 kam in 15 Tagen keiner vor. Deshalb hat eine Wegwerfkopie des Remakes (nicht im Repo) 2.100
+  Startuhren ab FILE84 TAG02, TAG04 und TAG05 durchgerechnet: 1.323 stehengebliebene Einträge, 3 mit Folge, alle ab TAG02. Alle drei
+  traten im Original ein. Häufigkeit laut Remake also rund einmal in 700 Spieltagen mit zwei Managern.
+- **Grenze:** rand und lrandom sind nur für 16:37:00 mitgeschnitten (2.930 und 28.231 Züge ab dem Laden). An allen 18 Tagen lief der
+  Beobachter `strafbank.ps1`, der nur die Strafbank und die Kaderplätze liest.
+
+Werkzeug: `ablauf.ps1 -Strafbank`, `tage-sichern.ps1 -Strafbank`, `strafbank-auswerten.py`, Feldliste `ablaeufe/strafbank-schreiber.txt`.
+`seiten` eicht die Maus vor dem zweiten Versuch an einer Frage neu: Ab FILE73 brach Tag 6 an der Pokalfrage einmal ab.
+
 ## Mitschnitte FILE84 und Modus 1 vollständig (Runde 34, Spur `dosbox-mitschnitt`, #1382, #1392)
 
 Stand 22.12.2026. Jeder Tag beider Verläufe hat jetzt einen Mitschnitt von rand und lrandom. Soll 14 Tage, Ist 14; jeder nach dem

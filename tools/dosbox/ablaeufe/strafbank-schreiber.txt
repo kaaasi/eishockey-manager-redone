@@ -1,0 +1,7 @@
+# Strafbank (#1412): Satz von Manager 1 auf Platz 1 (+2 Kaderplatz + 1; DGROUP 0xD095 + 6 · Manager + 3 · Platz) und Restdauer
+# +0x0D seines Kaderplatzes 16 (0x5DC3 + 0x618 · Manager + 0x34 · Platz). Fall FILE84 TAG02, Startuhr 16:37:00.
+# Spalten wie schreiber-felder.txt.
+D095[1]+05	0xD095	6	1	05
+5DC3[1,16]+09	0x63DB	34	16	09
+5DC3[1,16]+0A	0x63DB	34	16	0A
+5DC3[1,16]+0D	0x63DB	34	16	0D

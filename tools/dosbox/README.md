@@ -142,6 +142,21 @@ Protokoll und Bildern des Tages. `-Vergleich` (Ordner oder `verlauf.txt` eines f
 Bytegleichheit (Rückgabe 1 bei Abweichung). Weitere Parameter wie `ablauf.ps1`; `-Ablauf` ersetzt den Tagesablauf (z. B. für
 Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min. Bericht: `docs/analyse/dosbox-verlauf.md`.
 
+## Strafbank beobachten (`-Strafbank`)
+
+`ablauf.ps1 -Strafbank` und `tage-sichern.ps1 -Strafbank` starten `strafbank.ps1` neben dem Lauf: Der Leser liest ohne Debugger die
+Strafbanksätze DGROUP 0xD095 und je Kaderplatz +0x09, +0x0A, +0x0D und schreibt jede Änderung nach `strafbank_lauf<n>.tsv`. Der Tag
+dauert dadurch nicht länger, der gesicherte Stand bleibt bytegleich (#1412).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\dosbox\ablauf.ps1 -Ablauf tag-sichern-2m -Strafbank -MaxAttempts 1 -DosTime 16:37:00 -SaveGame C:\Github-Repos\eishockey-manager-referenz\original\spielstaende\verlauf\file84\TAG02.HOK -OutDir $env:LOCALAPPDATA\em-dosbox\strafbank
+py -3 tools\dosbox\strafbank-auswerten.py $env:LOCALAPPDATA\em-dosbox\strafbank
+```
+
+Der Leser tastet ab: Zwei Schreibzugriffe kurz nacheinander können in zwei Zeilen stehen oder zusammenfallen. Den schreibenden Befehl
+zeigt nur der Mitschnitt mit einem Speicher-Haltepunkt (Abschnitt „Mitschnitt im Debugger“, Felder in
+`ablaeufe/strafbank-schreiber.txt`).
+
 ## Verlaufsvergleich mit dem Remake (`verlauf-remake.ps1`)
 
 Modus „nur Weltkugel“ mit leerem WM-Kader (`file80-weltkugel` ab TAG07): Das Szenario `verlauf-tag` wählt den Kader vorher mit „auto“
