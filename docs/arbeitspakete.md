@@ -174,7 +174,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   für `p5-schnitt-2` je Möglichkeit.
 - **Dateien:** `docs/analyse/p5-schnitt-2.md` (neu). Kein `src/**`.
 - **Abnahme:** jede Zahl mit Befehl nachprüfbar; höchstens 150 Zeilen; Zusammenfassung in einfacher Sprache für R35-E1.
-- **Status:** offen.
+- **Status:** fertig, wartet auf Erstreview (#1497); Vorlage: [analyse/p5-schnitt-2.md](analyse/p5-schnitt-2.md).
 
 ### Spur `dosbox-strafbank` – Mitschnitt zur Strafbank (#1412, lokal JK-NUC6CAY)
 
