@@ -41,12 +41,14 @@ public sealed partial class SeasonModule
         // „Saisonende“ – also vor jeder Jugend am Saisonende. Ein Jugendspieler, der einen freien Poolplatz übernimmt, behält dessen
         // Saisonstatistik (0x06D7F schreibt Pool +0x1B/+0x1C/+0x1F nicht, 0x42CB1 kopiert sie in den Kaderplatz;
         // tools/reverse-engineering/abgleich/r33_jugend_poolplatz.py); die Kennungen der späteren Manager hängen davon nicht ab.
-        var rankingPremiums = _game.Managers.ToDictionary(m => m, RankingPremiumEvents);
+        var managers = _game.Managers;
+        var rankingPremiums = managers.ToDictionary(m => m, RankingPremiumEvents);
         _game.National.ReturnNominatedClubs(_game.National.NationalCoach?.Squad ?? []); // [ORIGINAL] Datei 0x557A5–0x557E3 (CupsNational.GameState.cs)
         // [ORIGINAL] Saisonwechsel der Jugendteams je Manager (0x3A13B, Datei 0x55889 in der Managerschleife
         // Datei 0x55861–0x55DC1) vor dem Zwangsabstieg und vor dem Fenster (Datei 0x5645D), das die Junioren-Stärke für die Jugend
         // am Saisonende liest (SeasonFlow.Youth.cs). Vorher erst im Saisonwechsel (StartFinanceSeason).
         SeasonEndYouthTeams();
+        BookCupWinnerPremium(record);
         var forced = ApplyForcedRelegation(record); // (S-K3): Statusbit 0x04, nach den Titelbits
         // Oberliga-Austausch wie em.exe (SeasonFlow.Oberliga.cs).
         // [ORIGINAL] T03/A661 (docs/archiv/analyse/re-abweichungen.md T03): Der Zug random(36, 41) (Datei 0x56275) und die
@@ -68,6 +70,8 @@ public sealed partial class SeasonModule
         }
         // [ORIGINAL] Ewige Tabelle nach dem Austausch (Datei 0x563AF ruft 0x5667A), mit der Liga der nächsten Saison
         // (StatisticsHistory.cs). Ewige Bilanz und Verlauf hängen nicht am Austausch.
+        // [ABWEICHUNG] Die Handbuchfrage (Kopierschutz 0x4CD46) am Anfang von 0x5667A entfällt samt ihrer Züge: nach der zehnten Saison immer,
+        // ab der zwölften bei random(0, 5) = 0 (Datei 0x56687–0x566B0).
         _game.Statistics.RecordSeasonStatistics();
         SeasonEndObserver?.Invoke(SeasonEndCheckpoint.Drift, _game);
         // [ORIGINAL] T03/A843/A935: große Wanderung der Teamwerte nach der Ewigen Tabelle (Datei 0x563AF) und vor
@@ -100,33 +104,61 @@ public sealed partial class SeasonModule
         // (tools/reverse-engineering/abgleich/a671_konto.py): Managersatz Oberliga-Platz 12, Konto 1.200.000 Drittel gesetzt, nach vier
         // Monatsabschlüssen genau 357.600 Drittel = 119.200 DM; ohne das Setzen wären es 219.200 DM.
         var worldOnly = _game.National.WorldOnly;
-        if (worldOnly && _game.Managers.FirstOrDefault() is { } first && record.LeftOberliga.Contains(first.ClubIndex))
+        if (worldOnly && managers.FirstOrDefault() is { } first && record.LeftOberliga.Contains(first.ClubIndex))
         {
             first.SetMoney(OberligaKeptMoney);
             first.AddSeasonEndFlags([SeasonEvent.Relegation, SeasonEvent.Promotion]); // Doppeltausch, FILE93: 03
         }
-        var lastSeason = SeasonLimit is { } limit && History.Count + 1 >= limit;
+        // [ORIGINAL] Spielende nach dem Kalenderjahr: Jahr DGROUP 0x5A18 = Endjahr 0x5A14 (1994, 1996, 1998; Datei 0x5641A–0x56429). Die Zahl
+        // der Rückblicke taugt nicht: Ein importierter Stand hat keine aus der Zeit davor.
+        var lastSeason = SeasonLimit is { } limit && _game.Season - GameState.FirstSeason + 1 >= limit;
         // [ORIGINAL] Managerschleife von 0x26F20 (Datei 0x26FB0–0x279FA, bis [0x386]): je Manager Prämien und Jugend, im Zug von
         // Manager 0 die erste Poolschleife (Altern, Laufzeit − 1, Rückkehr von Leihe und Markt), dann im Zug jedes Managers die zweite
         // (Laufbahnende und Neuanlage). [APPROX] Endet das Spiel mit dieser Saison, entfallen die Poolschleifen: Das Original
         // schreibt die Bestenliste vorher (Datei 0x5642E), das Remake liest den Stand danach.
-        for (var i = 0; i < _game.Managers.Count && !worldOnly; i++)
+        for (var i = 0; i < managers.Count && !worldOnly; i++)
         {
-            if (!_game.Managers[i].Dismissed)
-                FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[_game.Managers[i]]);
+            if (!managers[i].Dismissed)
+                FinishManagerSeason(record, i, forced.Contains(i), rankingPremiums[managers[i]]);
             if (lastSeason)
                 continue;
             if (i == 0)
-                _game.Squads.EndSquadSeason();
+                EndSquads();
             _game.Transfers.TransferMarket.RunPoolTurn(_game, i);
         }
         // [REMAKE] Im Modus „nur Weltkugel“ läuft die Managerschleife nicht; nur die Computerkader wechseln die Saison.
-        if ((worldOnly || _game.Managers.Count == 0) && !lastSeason)
-            _game.Squads.EndSquadSeason();
+        if ((worldOnly || managers.Count == 0) && !lastSeason)
+            EndSquads();
+        if (!lastSeason)
+            _game.FollowReportLeagues(worldOnly ? null : record.NextLeague);
 
         WritableHistory.Add(record);
         Phase = lastSeason ? SeasonPhase.GameOver : SeasonPhase.SeasonOver;
+
+        void EndSquads() => _game.Squads.EndSquadSeason();
     }
+
+    /// <summary>
+    /// Pokalprämie der Manager. [ORIGINAL] Datei 0x55CC4–0x55D02 in der Managerschleife Datei 0x55861–0x55DCC: 500.000 DM für den Verein in
+    /// DGROUP 0x387 sofort aufs Konto (0x97EA), vor der Schuldenprüfung des Zwangsabstiegs (Datei 0x55F17–0x55F34); das Fenster „Saisonende“
+    /// zählt sie nur noch in der Zeile „Erhaltene Prämien“ mit. Alle übrigen Prämien bucht erst das Fenster.
+    /// </summary>
+    private void BookCupWinnerPremium(SeasonRecord record)
+    {
+        if (record.Titles.TryGetValue(Title.CupWinner, out var winner))
+            _game.BookForClub(winner, FinanceCategory.Praemien, FinanceModule.CupWinnerPremium);
+    }
+
+    /// <summary>Anteil der Saisonprämie, der schon vor dem Fenster „Saisonende“ auf dem Konto steht (Pokalsieg).</summary>
+    public static long EarlyPremium(IReadOnlyCollection<SeasonEvent> events) =>
+        events.Contains(SeasonEvent.CupWinner) ? FinanceModule.CupWinnerPremium : 0;
+
+    /// <summary>
+    /// Stieg der Verein in einer Aufstiegsrunde mit doppeltem Platz auf und gleich wieder ab? Er steht dann auf dem Platz eines anderen
+    /// Vereins derselben unteren Liga (<see cref="SeasonRecord.InnerMoves"/>).
+    /// </summary>
+    private static bool MovedUpAndDown(SeasonRecord record, int club, League league) =>
+        record.InnerMoves.Any(m => m.Club == club && m.Slot != club && m.Lower == league);
 
     /// <summary>Fenster „Saisonende“ eines Managers: Ereignisse, Prämien, Jugend ([ORIGINAL] Datei 0x26FB0–0x27320).</summary>
     private void FinishManagerSeason(SeasonRecord record, int i, bool forced, IReadOnlyList<SeasonEvent> rankingPremiums)
@@ -149,6 +181,10 @@ public sealed partial class SeasonModule
         // [ORIGINAL] E5 (re-runde-12.md, Datei 0x5629D–0x562DE): ohne Kontoprüfung – Guthaben wird gekürzt, Schulden
         // gehoben; nur Gruppe 2 (Datei 0x562C6), nie Bundesliga/2. Liga. Bit 0x04 (Zwangsabstieg) prüft das Remake hier
         // nicht: in der Oberliga nicht erreichbar (re-saisonwechsel.md Abschnitt 2). Tests: SaisonwechselKontoTests.
+        // [ORIGINAL] Doppelter Platz (beide Zwangsabsteiger derselbe Platz): Der erste Tausch bringt den Aufsteiger auf den Platz des
+        // Zwangsabsteigers (Bit 0x01), der zweite nimmt ihn dort als Absteiger (Bit 0x02) wieder herunter (Datei 0x56287–0x56339).
+        if (!forced && MovedUpAndDown(record, club.Index, league))
+            events.AddRange([SeasonEvent.Promotion, SeasonEvent.Relegation]);
         if (KeptInOberliga(record, club.Index))
         {
             events.Add(SeasonEvent.Relegation);
@@ -176,10 +212,14 @@ public sealed partial class SeasonModule
         // [ORIGINAL] A582, Datei 0x2713F: im Zweig der Aufstiegsprämie (Bit 1 ohne Bit 2, 0x270A8) werden alle Werbeverträge „kündbar“.
         if (premiumEvents.Contains(SeasonEvent.Promotion))
             _game.Finances.MarkContractsCancellable(manager);
-        if (premium > 0)
-            _game.Book(manager, FinanceCategory.Praemien, premium); // Finanzbuch „Prämien“
+        // Die Pokalprämie steht schon auf dem Konto (BookCupWinnerPremium).
+        if (premium - EarlyPremium(premiumEvents) is > 0 and var rest)
+            _game.Book(manager, FinanceCategory.Praemien, rest); // Finanzbuch „Prämien“
         // Jugend am Saisonende mit Ereignissymbol 9 je Neuzugang, nach den Prämien (Datei 0x2728C–0x2730F).
+        var careerEnds = club.HasCareerEnd; // vor der Jugend und den Poolschleifen dieses Zugs
         events.AddRange(SeasonEndYouthEvents(manager));
+        if (careerEnds)
+            events.Add(SeasonEvent.CareerEnded);
         record.WritableManagers.Add(new ManagerSeasonResult(i, club.Index, league, rank, premium, events));
     }
 

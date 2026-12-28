@@ -151,6 +151,8 @@ public sealed partial class GameState
                 var report = reports[i];
                 StatisticsModule.CountLeaguePenalties(Clubs[home], Clubs[away], report); // Fair-Play (StatisticsClub.cs)
                 var (hg, ag) = (report.HomeGoals, report.AwayGoals);
+                // [ABWEICHUNG] Das Original überspringt ein Ligaspiel mit genau 30 Heimtoren in Tabelle, Serien und Rekorden, weil 30 auch
+                // „nicht gespielt“ heißt (Datei 0x50BDC). Ein Fehler des Originals, praktisch nie erreichbar; hier zählt jedes Spiel.
                 Cups.WritableResults.Add(new MatchResult(league, number, home, away, hg, ag));
                 StatisticsModule.CountSeries(Clubs[home], Clubs[away], hg, ag); // Serien (StatisticsClub.cs, 0x50283)
                 Cups.RecordMeeting(home, away, hg, ag); // Begegnungen der Infoleiste (MeetingHistory.cs, 0x50283)

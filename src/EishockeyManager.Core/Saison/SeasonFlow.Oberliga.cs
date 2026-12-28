@@ -111,12 +111,13 @@ public sealed partial class SeasonModule
     }
 
     /// <summary>
-    /// Ereignisse, nach denen die Saisonprämie berechnet wird: ohne Aufstieg, wenn der Verein in der Oberliga geblieben ist.
+    /// Ereignisse, nach denen die Saisonprämie berechnet wird: ohne Aufstieg, wenn auch der Abstieg vermerkt ist (Verein in der Oberliga
+    /// geblieben, doppelter Platz einer Aufstiegsrunde).
     /// </summary>
     /// <remarks>[ORIGINAL] Aufstiegsprämie nur mit Bit 0x01 ohne Bit 0x02 (Datei 0x270A8–0x27124; DOSBox-Beleg `file13_15`: nur
     /// 100.000 DM Fair-Play-Prämie, nichts für den Aufstieg). Die Prämie rechnet <c>FinanceMonthly.cs</c>, der Ausschluss steht hier.</remarks>
     public static IReadOnlyCollection<SeasonEvent> PremiumEvents(SeasonRecord record, int club, IReadOnlyCollection<SeasonEvent> events) =>
-        KeptInOberliga(record, club) ? events.Where(e => e != SeasonEvent.Promotion).ToList() : events;
+        events.Contains(SeasonEvent.Relegation) ? events.Where(e => e != SeasonEvent.Promotion).ToList() : events;
 
     /// <summary>Verein eines Managers ist als Letzter oder Vorletzter in der Oberliga geblieben (Doppeltausch).</summary>
     public static bool KeptInOberliga(SeasonRecord record, int club) =>

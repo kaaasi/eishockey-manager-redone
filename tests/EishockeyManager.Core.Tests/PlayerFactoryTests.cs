@@ -88,7 +88,9 @@ public class PlayerFactoryTests
         // (A391) bestimmen den Zufallsverlauf. Bei anderen Saaten bleiben entweder alle 15 Suchen erfolglos oder eine Suche
         // läuft über das Saisonende (Continue im Saisonende); Saat 1 vermeidet beides.
         // Saat 2 statt 1 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 bleiben alle 15 Suchen erfolglos. Die Probe hängt an der Saat.
-        var game = TestGames.Create(2);
+        // Saat 1 statt 2 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer
+        // Verlauf; unter 1–12 scheitern nur 2 und 8. Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         // Die Finanz-Zufallsquelle hängt nicht vom Spielstand-Seed ab: mehrere Suchen in einem Spiel statt mehrerer Spiele.

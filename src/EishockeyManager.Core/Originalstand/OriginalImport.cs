@@ -244,6 +244,10 @@ public sealed partial class GameState
         };
         if ((events & (byte)DayEvents.League) == 0 && !halt)
             return;
+        // [ORIGINAL] Datei 0x54EA2–0x54EA9: Vor dem Menü von Manager 0 ordnet 0x4B127 die Nachrichten, auch nach dem Laden (Datei 0x54E45:
+        // gesicherter Manager am Zug).
+        if (CurrentManager == 0)
+            Finances.SortMessages();
         using (Draws.Scope(DrawScopes.MainMenu))
             DrawContractTurnFactor();
     }

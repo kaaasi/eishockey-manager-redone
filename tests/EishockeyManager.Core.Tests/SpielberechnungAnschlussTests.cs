@@ -355,13 +355,16 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Spielertoren).
     // - Kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9) und Ausländerkennung der Poolplätze (Datei
     //   0x5B137, 0x5AED6, CupsNational.GameState.cs).
-    [InlineData(false, "22C17B5F8F91FC94")]
-    [InlineData(true, "E55B8328822F81AC")]
+    // - Werbebewertung am Anfang des ersten Tageslaufs und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC),
+    //   Teamwerte Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
+    //   Sollwerte neu und Saat 5 statt 2: unter 1–12 erfüllen 5, 7, 8, 9 und 12 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "C0E0ADF832433837")]
+    [InlineData(true, "169BADF420FD77E0")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 5);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).
@@ -493,8 +496,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // WM-Tag Zug für Zug wie im Mitschnitt TAG07 → AUTO08: Abrechnung von Satz 5 vor dem Spiel (0x544C0), Länder mit gespeichertem
     // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
     // Saisonende je Manager (0x26F20), Poolverteilung des Spielstarts über die Vereinssätze (0x07EF1), Spielplan ohne Züge.
+    // Werbebewertung am Anfang des ersten Tageslaufs, auch vor dem Sprung zur WM (Datei 0x54CC2–0x54CEB).
     private const string WorldOnlyReference =
-        "WorldChampion=63|500000|WorldChampion=63|-1531297|WorldChampion=54|-4560062|WorldChampion=52|-9257545|WorldChampion=52|-16535044|R13936";
+        "WorldChampion=54|500000|WorldChampion=63|-1564440|WorldChampion=55|-4646934|WorldChampion=52|-9423465|WorldChampion=52|-16824965|R13730";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

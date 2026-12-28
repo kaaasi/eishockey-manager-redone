@@ -49,7 +49,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
     [Fact]
     public void Modus4_NachDem13April_KeinWurfDeutschlands()
     {
-        var game = TestGames.Create(4); // Saat ohne Bundestrainer
+        var game = TestGames.Create(3); // Saat ohne Bundestrainer (unter 1–12 auch 1, 5, 6 und 9–11)
         Assert.Equal(GameMode.Full, game.National.Mode);
         TestSeason.RunThroughDay(game, SeasonCalendar.ClubSeasonEnd);
         Assert.True(game.Day > SeasonCalendar.ClubSeasonEnd, $"Tag {game.Day}");

@@ -102,9 +102,10 @@ public class GameModeTests
         Assert.False(setup.EuropeAndWorldCup);
     }
 
+    /// <summary>[ORIGINAL] Der Europapokal gehört zur Vereinssaison (Fahne), nur die WM hängt an der Weltkugel.</summary>
     [Theory]
     [InlineData(true, true, true, true, true)]
-    [InlineData(true, false, true, false, false)]
+    [InlineData(true, false, true, true, false)]
     [InlineData(false, true, false, false, true)]
     public void Competitions_FollowMode(bool flag, bool globe, bool deb, bool europe, bool world)
     {
@@ -251,10 +252,11 @@ public class GameModeTests
 
     // Hängt unter anderem an der Zugfolge des Saisonwechsels (0x26F20 je Manager, neue Namen 0x5ACA0, Umverteilung 0x07C7E nach den
     // Auslosungen, Datei 0x5645D–0x56661), an den Vereinssätzen der Auslosung (Datei 0x343C9) und der Poolverteilung (0x07EF1) und am neuen
-    // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22) und an Schütze und
-    // Vorlage je Penaltyschuss eines Managervereins (0x541D9, Datei 0x5406C–0x54083).
+    // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22), an Schütze und Vorlage je Penaltyschuss eines Managervereins
+    // (0x541D9, Datei 0x5406C–0x54083), an der Werbebewertung des Spielstarts (Datei 0x54CC2), am gesperrten Meisterplatz (Datei 0x29CCC) und
+    // an der WM-Schleife ohne Züge der Vereinsmanager (Datei 0x55731 → 0x55570).
     internal const string Mode4Reference =
-        "WorldChampion=55,CupWinner=0,GermanChampion=0,EuropeanCupWinner=2|1156416,400000|WorldChampion=54,CupWinner=13,GermanChampion=8,EuropeanCupWinner=2|2547352,400000|WorldChampion=55,CupWinner=21,GermanChampion=21,EuropeanCupWinner=8|2952443,500000|WorldChampion=54,CupWinner=21,GermanChampion=21,EuropeanCupWinner=21|3307010,500000|WorldChampion=63,CupWinner=21,GermanChampion=1,EuropeanCupWinner=21|3694395,400000|R19655";
+        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1153152,400000|WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=1|2090921,400000|WorldChampion=63,CupWinner=6,GermanChampion=1,EuropeanCupWinner=1|1967012,500000|WorldChampion=53,CupWinner=4,GermanChampion=8,EuropeanCupWinner=1|2125671,400000|WorldChampion=54,CupWinner=14,GermanChampion=8,EuropeanCupWinner=1|2348483,400000|R14029";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

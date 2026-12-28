@@ -235,7 +235,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   `Statistik/**` nur Bestenliste und Verlauf, `Originalstand/**` nur für dieselben Werte und PR35-01; Tests, betroffene Doku. Nicht `Spiel/**`.
 - **Abnahme:** je Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Liste aller Nummern im PR (Soll = umgesetzt + bewusst anders + widerlegt mit Beleg);
   Mehrsaisonprobe passiv und aktiv in allen drei Modi; geänderte Abdrücke je Testdatei begründet.
-- **Status:** offen, wartet auf den Merge von Welle 1.
+- **Status:** umgesetzt, wartet auf Review (#1513).
 
 ### Spur `funde-vertrag` – Funde zu Verträgen, Transfermarkt und Versicherung
 

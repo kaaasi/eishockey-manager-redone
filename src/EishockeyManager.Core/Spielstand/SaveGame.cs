@@ -48,7 +48,7 @@ public static partial class SaveGame
     /// Aktuelle Schemaversion. Ändern sich die Zustandsfelder, steigt sie. Ältere Spielstände meldet der Lader als nicht ladbar
     /// (<see cref="Load(byte[])"/>).
     /// </summary>
-    public const int SchemaVersion = 79;
+    public const int SchemaVersion = 80;
 
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";

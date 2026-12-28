@@ -92,28 +92,30 @@ public static class NewGame
         observer?.Invoke(StartStep.Managers, game);
         // Zufällig zugeteilte Vereine (ohne Gegenstück im Original) verdrängt kein Platztausch.
         var earlier = managers.Where((_, i) => setup.Managers[i].ClubIndex is null).Select(m => m.ClubIndex).ToHashSet();
+        var championPlace = Array.IndexOf(places, EuropeanCup.InitialChampion);
         for (var i = 0; i < managers.Count; i++)
         {
             var m = setup.Managers[i];
             if (m.ClubIndex is { } chosen)
             {
                 // A558: [ORIGINAL] Platzwahl in der Managerschleife nach dem Pool (Datei 0x29C3B–0x29CF7).
-                if (PlaceInStartLeague(clubs, chosen, m.StartLeague, earlier, random, places) is { } partner && partner != chosen)
+                if (PlaceInStartLeague(clubs, chosen, m.StartLeague, earlier, random, places, championPlace) is { } partner && partner != chosen)
                     Club.SwapStartSlot(clubs[chosen], clubs[partner]);
                 earlier.Add(chosen);
             }
             if (OneSeasonSingleManager(setup) && clubs[managers[i].ClubIndex].League == League.Bundesliga)
             {
-                // U15-c: ein Manager, eine Saison → Managerverein auf Platz 0 (Teamwerte bleiben am Platz). [ORIGINAL] Datei
-                // 0x29D28–0x29D7F: Zufallsplatz der Bundesliga, neu gezogen, bis 0x45CD0(r, 1) ≠ 0 – also bis Platz 0 fällt.
-                while (random.Next(LeagueSize) != 0)
-                {
-                }
+                // U15-c: ein Manager, eine Saison → Managerverein auf Platz 0 oder den Meisterplatz (Teamwerte bleiben am Platz).
+                // [ORIGINAL] Datei 0x29D28–0x29D7F: Zufallsplatz der Bundesliga, neu gezogen, bis 0x45CD0(r, 1) ≠ 0.
+                int place;
+                do
+                    place = random.Next(LeagueSize);
+                while (place != 0 && place != championPlace);
                 var own = Array.IndexOf(places, managers[i].ClubIndex);
-                var partner = places[0];
-                if (own > 0)
+                var partner = places[place];
+                if (own != place)
                 {
-                    (places[own], places[0]) = (partner, managers[i].ClubIndex);
+                    (places[own], places[place]) = (partner, managers[i].ClubIndex);
                     Club.SwapStartSlot(clubs[managers[i].ClubIndex], clubs[partner]);
                 }
             }
@@ -166,7 +168,7 @@ public static class NewGame
             observer?.Invoke(StartStep.Listing, game);
         });
         observer?.Invoke(StartStep.Stocks, game);
-        game.Finances.CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
+        game.Finances.FinishGameStart(managers.LastOrDefault(), () => observer?.Invoke(StartStep.FirstRating, game));
         observer?.Invoke(StartStep.Turn, game);
         game.BeginFirstTurn(); // Faktor des ersten Managerzugs (0x44E3F)
         observer?.Invoke(StartStep.Done, game);
@@ -200,6 +202,8 @@ public static class NewGame
         Listing,
         /// <summary>Vor den 90 Börsentagen des Spielstarts (Datei 0x43AD5).</summary>
         Stocks,
+        /// <summary>Vor der Werbebewertung des letzten Managers am Anfang des Tageslaufs (Datei 0x54CDA).</summary>
+        FirstRating,
         /// <summary>Vor dem Faktor des ersten Managerzugs (Datei 0x44E3F).</summary>
         Turn,
         /// <summary>Spielstart abgeschlossen.</summary>
@@ -238,7 +242,7 @@ public static class NewGame
             }
             // [REMAKE] Zufallswahl nach Start-Stärke gibt es im Original nicht (jeder Manager wählt einen Verein, Datei
             // 0x2964C); das Remake zieht aus dem Drittel der Start-Liga ohne den Verein auf Platz 0 – wie der Filter
-            // 0x45CD0(r, 1) beim Spielstart (leere Tabelle DGROUP 0x5CFB, U15-c in re-runde-14.md). Kein Platztausch. Der Wurf
+            // 0x45CD0(r, 1) beim Spielstart, der dazu den Meisterplatz sperrt. Kein Platztausch. Der Wurf
             // kommt vor dem Pool aus dem gemeinsamen Strom (der Pool braucht die Vereine der Manager).
             var excluded = new HashSet<int>(reserved);
             if (m.StartLeague == League.Bundesliga)
@@ -268,22 +272,24 @@ public static class NewGame
     /// der Bundesliga mit Kölns Teamwerten), FILE15 (Bayreuth bleibt in der 2. Liga); <c>docs/archiv/analyse/re-runde-13.md</c>, U15-a.
     /// Der Zufallsplatz r ist ein Satzplatz der Startmischung (<paramref name="places"/>, R-K5): gezogen wird der Platz, nicht der
     /// Vereinsindex; nach dem Tausch stehen v und r auf den Plätzen des anderen.
-    /// [ORIGINAL] Europapokal-Zeile 1 beim Spielstart: Die Tabelle DGROUP 0x5CFB ist noch leer (Startwert 0, DGROUP 0x5CF4 = 0
-    /// → 64 Einträge 0), gefüllt wird sie erst nach der Spielvorbereitung (0x341AB über Datei 0x43A8C). Der Filter trifft
-    /// also genau **Platz 0**, nicht den Deutschen Meister (U15-c, <c>docs/archiv/analyse/re-runde-14.md</c>; FILE01/09/10: kein
-    /// Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem
+    /// [ORIGINAL] Europapokal-Zeile 1 beim Spielstart: Die Auslosung des Europapokals (Datei 0x298B1 → 0x3139F(0) → 0x341AB(1, 0)) läuft
+    /// vor der Managerschleife. Zeile 1 hält dann sieben Gegner und den Platz des Deutschen Meisters (<paramref name="championPlace"/>),
+    /// dahinter Nullen (Runde 0x5CF4 = 1). Gesperrt sind also **Platz 0 und der Meisterplatz** (Beleg <c>r35_ablauf.py</c>;
+    /// FILE01/09/10: kein Managerverein auf Platz 0). (A558): Der Wurf kommt aus dem
     /// rand-Strom (<see cref="GameState.OriginalRandom"/>) an der Stelle des Originals – in der Managerschleife nach dem Pool (Datei 0x29C91).
     /// </summary>
     /// <returns>Tauschpartner (auch der Verein selbst bei r = v) oder null, wenn der Verein bleibt.</returns>
     internal static int? PlaceInStartLeague(IReadOnlyList<Club> clubs, int club, League league,
-        IReadOnlySet<int> earlierManagers, RandomSource random, int[] places)
+        IReadOnlySet<int> earlierManagers, RandomSource random, int[] places, int championPlace = -1)
     {
         var own = clubs[club];
         var ownPlace = Array.IndexOf(places, club);
         if (StartLeaguePlace.Keeps(league, own.League, ownPlace))
             return null;
-        // dieselbe Ziehung wie beim Hinzufügen; Europapokal-Tabelle noch leer (Runde 0).
-        if (StartLeaguePlace.Draw((int)league * LeagueSize, LeagueSize, slot => places[slot], earlierManagers, [], 0, random)
+        // dieselbe Ziehung wie beim Hinzufügen; Zeile 1 führt Plätze, der Meisterplatz bleibt also gesperrt, auch wenn der Meister
+        // inzwischen woanders steht.
+        IReadOnlyList<int> cupLine = championPlace >= 0 ? [places[championPlace]] : [];
+        if (StartLeaguePlace.Draw((int)league * LeagueSize, LeagueSize, slot => places[slot], earlierManagers, cupLine, 1, random)
             is not { } partnerPlace)
             return null;
         var partner = places[partnerPlace];
@@ -298,9 +304,9 @@ public static class NewGame
     /// <summary>
     /// Sonderfall „eine Saison, ein Manager“ (U15-c). [ORIGINAL] em.exe Datei 0x29CFA–0x29D9C: neues Spiel (<c>[bp−0x64]</c> = 0),
     /// Spielende DGROUP 0x5A14 = 1994 und DGROUP 0x386 = 1 Manager → Managerfeld DGROUP 0x9744 + 0x1AF · m = 1, dann Zufallsplatz r
-    /// der Bundesliga, bis 0x45CD0(r, 1) ≠ 0, und Tausch 0x36169(v, r, 0x80). Beim Spielstart ist die Europapokal-Tabelle leer,
-    /// der Filter trifft nur Platz 0: Der Managerverein landet immer auf Platz 0 (FILE29: ESV KAUFBEUREN auf Platz 0,
-    /// HOK 0x00F70 = 1; <c>docs/archiv/analyse/re-runde-14.md</c>, U15-c). Die Würfe der Schleife kommen aus dem
+    /// der Bundesliga, bis 0x45CD0(r, 1) ≠ 0, und Tausch 0x36169(v, r, 0x80). Der Europapokal ist da schon ausgelost: Der Managerverein
+    /// landet auf Platz 0 oder auf dem Platz des Deutschen Meisters (<see cref="PlaceInStartLeague"/>; FILE29: ESV KAUFBEUREN auf Platz 0,
+    /// HOK 0x00F70 = 1). Die Würfe der Schleife kommen aus dem
     /// gemeinsamen Strom, bis Platz 0 fällt. Das Feld 0x9744 führt <see cref="Manager.OneSeasonFlag"/> (A847; Wirkung außer im Highscore nicht
     /// gelesen, <see cref="HighscoreRules"/>). [APPROX] Der Platztausch greift im Remake nur, wenn der Verein in der Bundesliga steht.
     /// </summary>

@@ -197,9 +197,9 @@ public class TagestaktHauptwegTests
         // → MarketFull) und in der WM-Schleife ein Angebot auf den Markt-Platz von Manager 0 fällt. Diese Vorbedingung hängt am
         // Zufallsverlauf (Spielvorbereitung 0x8365, Satzfolge A113 Datei 0x4E7C7, Startbelastung 80–120 Datei 0x42E4C,
         // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251,
-        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–12 nur bei 7–9
-        // erfüllt; die Probe hängt an der Saat.
-        foreach (var seed in new[] { 7, 8 })
+        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E) und ist unter den Saaten 1–12 nur bei 1, 3
+        // und 6 erfüllt; die Probe hängt an der Saat.
+        foreach (var seed in new[] { 1, 3 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);

@@ -151,6 +151,7 @@ public sealed class PlayoffSemifinalTests
             for (var k = 0; k < own.Rounds[round].Count; k++)
                 own.Rounds[round][k].WritableGames.AddRange(imported.Rounds[round][k].Games);
         }
+        own.DatesPlayed = imported.DatesPlayed; // Ergebnisse oben direkt eingetragen, nicht über die Termine
         Assert.Equal(imported.Champion, own.Champion);
     }
 

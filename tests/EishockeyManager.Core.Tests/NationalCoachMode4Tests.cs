@@ -121,7 +121,8 @@ public class NationalCoachMode4Tests
         // (A829, Datei 0x07215); unter 10–59 steht Verein 2 bei 11, 13, 16, 17, 28 … unter den ersten fünf. Die Probe hängt an der Saat.
         // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
         // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Spielverlauf; unter 1–4 erfüllen 1, 3, 4 die Vorbedingung. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(2, true, false, 1); // U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung nach dem Starttausch (Teamwerte bleiben am Platz); Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
+        // Saat 4 statt 2 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer Verlauf; unter 1–12 erfüllen 4, 5, 7 und 12 die Vorbedingung. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(4, true, false, 1); // U15-a/R-K5 (L13): Saat 3 → 22, Vorbedingung nach dem Starttausch (Teamwerte bleiben am Platz); Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(ExpectedCoach(game));
@@ -135,7 +136,8 @@ public class NationalCoachMode4Tests
         // Saat 11 statt 9 – der Spielstart zieht in der Reihenfolge des Originals aus dem gemeinsamen Strom (Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE, Platzwahl Datei 0x29C91 nach dem Pool, Startwerte Datei 0x29DA4, Markt Datei 0x43A83 nach der Wanderung), anderer Zufallsverlauf; bei Saat 9 steht Verein 2 nicht unter den ersten fünf (kein Bundestrainer); 11 und 14 erfüllen die Vorbedingung, 10, 12, 13 nicht. Die Probe hängt an der Saat.
         // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 erfüllt erst 3 die Vorbedingung (Verein 2 unter den ersten fünf). Die Probe hängt an der Saat.
         // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Spielverlauf; unter 1–4 erfüllen 1, 3, 4 die Vorbedingung. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(2, true, true, 1); // U15-a/R-K5 (L13): Saat 3 → 2 (Tageszähler 0x3B7, anderer Zufallsverlauf): 2 → 22, Vorbedingung Verein 2 unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
+        // Saat 4 statt 2 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer Verlauf; unter 1–12 erfüllen 4, 5, 7 und 12 die Vorbedingung. Die Probe hängt an der Saat.
+        var game = GameModeTests.Create(4, true, true, 1); // U15-a/R-K5 (L13): Saat 3 → 2 (Tageszähler 0x3B7, anderer Zufallsverlauf): 2 → 22, Vorbedingung Verein 2 unter den ersten fünf; Lader beim Spielstart (Datei 0x439BB, anderer Zufallsverlauf): 22 → 9 Übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(game.National.NationalCoach);
@@ -183,8 +185,15 @@ public class NationalCoachMode4Tests
 
         game.Continue(); // Bundestrainer bereit → Tag spielen
         Assert.True(game.CurrentDay > day);
-        Assert.False(game.National.NationalTurn);
-        Assert.False(game.National.NationalCoachMenu);
+        // [ORIGINAL] Ab dem zweiten WM-Tag springt die Schleife (Datei 0x55731) direkt zum Menü des Bundestrainers; die Vereinsmanager
+        // haben ihr letztes Menü vor dem ersten WM-Tag.
+        for (var turns = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; turns++)
+        {
+            Assert.True(turns < 60, "Saisonende nicht erreicht");
+            Assert.True(game.National.NationalTurn);
+            Assert.True(game.National.NationalCoachMenu);
+            game.Continue();
+        }
     }
 
     [Fact]
@@ -340,7 +349,7 @@ public class NationalCoachMode4Tests
         // Beide spielen denselben Tag gleich weiter.
         game.Continue();
         loaded.Continue();
-        Assert.False(loaded.National.NationalTurn);
+        Assert.True(loaded.National.NationalTurn); // nächster WM-Tag: wieder gleich der Bundestrainer
         Assert.Equal(game.CurrentDay, loaded.CurrentDay);
         Assert.Equal(SaveGame.Save(game), SaveGame.Save(loaded));
     }

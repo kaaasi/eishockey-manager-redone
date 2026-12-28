@@ -28,6 +28,8 @@ public static class SponsorRating
     /// </summary>
     public static int StadiumWorth(Stadium stadium)
     {
+        // [ABWEICHUNG] Das Original rechnet 3 · Sitzplätze in 16 Bit ohne Vorzeichen (Datei 0x3EC05–0x3EC0E): Ab 21.846 Sitzplätzen läuft
+        // das Produkt über, ein größeres Stadion zählt dann fast nichts. Ein Fehler des Originals; hier läuft nichts über.
         long worth = Math.Min(50_000, (3 * stadium.Seats / 2 + stadium.Standing) / 2);
         for (var i = 0; i < Stadium.FeatureCount; i++)
         {

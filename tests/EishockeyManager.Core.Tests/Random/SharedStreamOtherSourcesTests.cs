@@ -118,7 +118,7 @@ public class SharedStreamOtherSourcesTests
 
     /// <summary>
     /// Die Auslosungen des Originals prüfen den Spielmodus nicht (0x3139F, 0x30427, 0x341AB; nur die Anzeige 0x33B83 bei Datei
-    /// 0x33BAB): Ohne Europapokal und ohne DEB-Pokal zieht der Spielstart dieselben Würfe, die übrige Folge bleibt gleich.
+    /// 0x33BAB): Ohne WM und ohne DEB-Pokal zieht der Spielstart dieselben Würfe, die übrige Folge bleibt gleich.
     /// </summary>
     [Fact]
     public void GameStart_DisabledCups_DrawTheSameRolls()
@@ -130,7 +130,8 @@ public class SharedStreamOtherSourcesTests
             s.DebCup = false;
         }, 2, 14);
 
-        Assert.Null(off.Cups.EuropeanCup);
+        Assert.NotNull(off.Cups.EuropeanCup);
+        Assert.Null(off.Cups.WorldCup);
         Assert.Null(off.Cups.DebCup);
         Assert.NotEqual(b.Stream[NewGame.StartStep.EuropeanCup], b.Stream[NewGame.StartStep.Managers]);
         Assert.NotEqual(b.Stream[NewGame.StartStep.DebCup], b.Stream[NewGame.StartStep.Listing]);
@@ -329,15 +330,15 @@ public class SharedStreamOtherSourcesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Trainer", Head = 0, ClubIndex = 2 });
-        OriginalRandomState? before = null, atTurn = null;
+        OriginalRandomState? before = null, atRating = null;
         List<(long Base, int Price)>? actual = null;
         NewGame.Create(TestGames.CreateDatabase(), setup, 3, (step, g) =>
         {
             if (step == NewGame.StartStep.Stocks)
                 before = g.OriginalRandom.Capture();
-            else if (step == NewGame.StartStep.Turn)
+            else if (step == NewGame.StartStep.FirstRating)
             {
-                atTurn = g.OriginalRandom.Capture();
+                atRating = g.OriginalRandom.Capture();
                 actual = g.Finances.Stocks.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList();
             }
         });
@@ -345,8 +346,8 @@ public class SharedStreamOtherSourcesTests
         var expected = StockMarket.Create(sim);
 
         Assert.Equal(expected.Stocks.Select(k => ((long)k.Base, (int)k.Price)).ToList(), actual);
-        Assert.Equal(sim.Capture(), atTurn);
-        Assert.NotEqual(before, atTurn);
+        Assert.Equal(sim.Capture(), atRating);
+        Assert.NotEqual(before, atRating);
     }
 
     /// <summary>

@@ -25,9 +25,9 @@ namespace EishockeyManager.Core;
 /// <para>[ORIGINAL] 0x45CD0(r, 1) durchsucht die ersten 2 · DGROUP (0x3B1 + DGROUP 0x5CF4) Einträge ab Zeile 1 der Tabelle
 /// DGROUP 0x5CFB (Tabelle 0x3B1 = 32, 16, 8, …). DGROUP 0x5CF4 (Runde des Europapokals) schreiben nur die Auslosung 0x341AB:
 /// 0 zu Beginn (Datei 0x341CC), 1 danach (Datei 0x346B3). Die Rundenfortschaltung 0x3489D (Datei 0x348DB/0x34AE3) läuft nur für
-/// Wettbewerb 0: ihre Schleife in 0x34B76 (Datei 0x34F10–0x34F71) beginnt mit 0 und endet vor 1. Beim Spielstart ist die Tabelle noch
-/// leer (Runde 0, 64 Einträge 0 → nur Satz 0), nach der Auslosung stehen in Zeile 1 die acht Plätze und dahinter 24 × 0 (Runde 1,
-/// 32 Einträge → die acht Plätze und Satz 0). Der in <c>re-abweichungen.md</c> K13 vermutete Randfall (Runde 3 bzw. 4: Satz 0 bzw.
+/// Wettbewerb 0: ihre Schleife in 0x34B76 (Datei 0x34F10–0x34F71) beginnt mit 0 und endet vor 1. Auch beim Spielstart läuft
+/// die Auslosung vorher (Datei 0x298B1): In Zeile 1 stehen die acht Plätze und dahinter 24 × 0 (Runde 1, 32 Einträge → die acht Plätze
+/// und Satz 0; in den drei Ligen ist davon nur der Platz des Deutschen Meisters). Der in <c>re-abweichungen.md</c> K13 vermutete Randfall (Runde 3 bzw. 4: Satz 0 bzw.
 /// hintere Plätze wieder frei) tritt damit nicht ein.</para>
 /// <para>Das Remake zieht Satzplätze: <c>clubAt(r)</c> ist der Verein auf Satz r (Spielstart: Startmischung, sonst
 /// <see cref="SeasonModule.LeagueSlots"/>); die Europapokal-Plätze führt es als Vereinsindizes.</para>

@@ -140,9 +140,10 @@ public class PoolRedistributionTests
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 14, StartLeague = League.ZweiteLiga });
         var game = NewGame.Create(TestGames.CreateDatabase(), setup, 3);
         Assert.Equal(League.ZweiteLiga, game.Clubs[14].League);
-        // Die ersten Plätze (Schleife ab Index 1) landen alle in der 2. Liga, nicht in der ersten Liga mit Soll.
+        // Die ersten Plätze (Schleife ab Index 1) landen in der 2. Liga, nicht in der ersten Liga mit Soll. Ausgenommen die 5 bis 15 Plätze
+        // des ganzen Pools, die 0x05521 vorher einem Bieter gibt (random(5, 15)): Sie haben schon einen Verein und bleiben dort.
         var first = LeagueSlots(game).Where(s => s.Club is not 2 and not 14).Take(40).ToList();
-        Assert.All(first, s => Assert.Equal(League.ZweiteLiga, game.Clubs[s.Club].League));
+        Assert.InRange(first.Count(s => game.Clubs[s.Club].League == League.ZweiteLiga), 40 - 15, 40);
     }
 
     /// <summary>

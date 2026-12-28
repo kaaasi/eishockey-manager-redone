@@ -120,8 +120,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0581C,0x057E3,Basis 0x238,Saisonwechsel,Schleife,NewGame.cs,57,ohne Wirkung,,"Vereinslisten je Liga werden aufgebaut, aber von der Zielvereinswahl nie gelesen; der Aufbau zieht keinen Zufall"
 0x0583C,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,89,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,Plätze eines Managervereins bleiben; ein Platz ohne Verein hat keinen Manager
 0x05855,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,114,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,Plätze eines Managervereins bleiben; ein Platz ohne Verein hat keinen Manager
-0x0585A,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,119,fehlt,Transfer.PoolDistribution.cs:DistributePoolAtStart,"Beim Spielstart ist das Jahr noch 0: Original verteilt nur Plätze ohne Verein (Dauer endlos, nicht „nur Weltkugel“); Remake verteilt alle freien Plätze immer"
-0x05863,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,128,fehlt,Transfer.PoolDistribution.cs:DistributePoolAtStart,"Beim Spielstart ist das Jahr noch 0: Original verteilt nur Plätze ohne Verein (Dauer endlos, nicht „nur Weltkugel“); Remake verteilt alle freien Plätze immer"
+0x0585A,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,119,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,
+0x05863,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,128,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,
 0x0587B,0x057E3,Basis 0x238,Saisonwechsel,Bedingung,NewGame.cs,152,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,"Jede Liga mit Rest zählt, ohne Abbruch"
 0x058CA,0x057E3,Basis 0x238,Saisonwechsel,Schleife,NewGame.cs,231,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,"Jede Liga mit Rest zählt, ohne Abbruch"
 0x058D3,0x057E3,Basis 0x238,Saisonwechsel,Schleife,NewGame.cs,240,umgesetzt,Transfer.PoolDistribution.cs:DistributePoolAtStart,Plätze 1 bis 178
@@ -1070,11 +1070,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x27320,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,FinanceTalent.cs,0,umgesetzt,FinanceTalent.cs:JoinSeasonEndYouth,
 0x27324,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,SeasonEndSummaryScreen.cs:Draw,
 0x2738A,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,SeasonEndSummaryScreen.cs:Draw,"Summe aus Pokal-, Aufstiegs- und Einzelprämien oder „keine“."
-0x27462,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
-0x2746F,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
-0x27476,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
-0x27480,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
-0x27488,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
+0x27462,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
+0x2746F,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
+0x27476,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
+0x27480,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
+0x27488,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
 0x27494,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishSeason;Player.Contract.cs:EndSquadSeason,Altern und Rückkehr nur im Zug des ersten Managers.
 0x274BE,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:EndSquadSeason;FinanceInbox.cs:ExpireMessages,Offene Meldung zum Spieler verschwindet; Verlängerungsmeldungen räumt der erste Tag der Sommerpause ab.
 0x274E3,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:EndSquadSeason,
@@ -1084,7 +1084,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x27576,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:EndSquadSeason;Transfer.Listed.cs:ReturnListedPlayer,"Rückkehr zum besitzenden Manager, Leihen von Computervereinen werden frei."
 0x2760E,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,ohne Wirkung,,"Wählt nur, ob 10 oder 29 Plätze nachrücken; im Remake sind Kader und Transferliste Listen."
 0x27672,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:EndSquadSeason,
-0x2767B,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,fehlt,,"Original zeigt Symbol 11, wenn ein Spieler des Managers sportinvalide ist oder mit Laufzeit 0 und angekündigtem Ruhestand aufhört; im Remake gibt es das Symbol nicht."
+0x2767B,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
 0x276AB,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,MatchEngine.Live.cs:ResetMatchCounters,Saisonstatistik aller Poolspieler einmal auf 0.
 0x2770A,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Transfer.Squads.cs:RenewAgedPoolPlayer;Transfer.PoolTurn.cs:WithoutSquadPlace,
 0x27712,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Transfer.Squads.cs:RenewAgedPoolPlayer;Transfer.PoolTurn.cs:WithoutSquadPlace,
@@ -1102,16 +1102,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x27A8F,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,0,umgesetzt,MatchEngine.Live.cs:ResetMatchCounters,
 0x27A98,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,0,umgesetzt,MatchEngine.Live.cs:ResetMatchCounters,
 0x27AA8,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,0,umgesetzt,MatchEngine.Live.cs:ResetMatchCounters,
-0x27ACB,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,35,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27AD4,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,44,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27AF2,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,MatchEngine.Live.cs,74,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27B02,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,MatchEngine.Live.cs,90,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27B16,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,78,fehlt,,Original schaltet eine vorher in irgendeiner Liga genutzte Meldungsart für die neue Liga eines Managers ein; das Remake lässt sie aus.
-0x27B24,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,64,fehlt,,Original schaltet eine vorher in irgendeiner Liga genutzte Meldungsart für die neue Liga eines Managers ein; das Remake lässt sie aus.
-0x27B2A,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,58,fehlt,,Original schaltet eine vorher in irgendeiner Liga genutzte Meldungsart für die neue Liga eines Managers ein; das Remake lässt sie aus.
-0x27B38,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,GameState.SeasonEnd.cs,44,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27B41,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,GameState.SeasonEnd.cs,35,fehlt,,"Original schaltet am Saisonende Drittelpause, Ergebnisse und Tabelle jeder Liga ab, in der nächste Saison kein Manager spielt; das Remake lässt die Schalter stehen."
-0x27B47,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,29,fehlt,,"Original wartet nach Symbol 11 auf einen Klick, bevor es weitergeht; Symbol und Halt fehlen im Remake."
+0x27ACB,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,35,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27AD4,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,MatchEngine.Live.cs,44,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27AF2,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,MatchEngine.Live.cs,74,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B02,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,MatchEngine.Live.cs,90,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B16,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,78,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B24,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,64,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B2A,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,58,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B38,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,GameState.SeasonEnd.cs,44,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B41,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Schleife,GameState.SeasonEnd.cs,35,umgesetzt,GameOptions.cs:FollowLeagues,
+0x27B47,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,29,umgesetzt,Player.Contract.cs:HasCareerEnd;SeasonEndSummaryScreen.cs:Draw,
 0x27B5F,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,5,fehlt,Player.Contract.cs:EndSquadSeason,"Versteckter Dauerlauf (Klick auf 318, 239, Merker 0x1DB) fehlt im Remake; nur darin entfallen am Saisonende Vertragsablauf und Verhandlungen."
 0x27B6E,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Player.Contract.cs:BeginSquadRenewals,
 0x27BB4,0x26F20,Ov 0xd0 (34FF),Saisonwechsel,Bedingung,GameState.SeasonEnd.cs,0,umgesetzt,Transfer.SeasonEnd.cs:BeginExpiredRenewals;ContractsScreen.cs:ForSeasonEnd,Nur Spieler mit Laufzeit 0; Manager ohne solche Spieler werden übersprungen.
@@ -1302,14 +1302,14 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x29CB3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.Swap.cs,0,umgesetzt,NewGame.cs:PlaceInStartLeague,Vereine früherer Manager.
 0x29CBF,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.Swap.cs,0,umgesetzt,NewGame.cs:PlaceInStartLeague,Vereine früherer Manager.
 0x29CC3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.Swap.cs,0,umgesetzt,NewGame.cs:PlaceInStartLeague,Vereine früherer Manager.
-0x29CD5,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.Swap.cs,0,fehlt,NewGame.cs:PlaceInStartLeague;NewGame.cs:OneSeasonSingleManager,"Z-43: Gesperrt sind Platz 0 und der Meisterplatz, das Remake rechnet mit einer leeren Europapokaltabelle."
+0x29CD5,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.Swap.cs,0,umgesetzt,NewGame.cs:PlaceInStartLeague;NewGame.cs:OneSeasonSingleManager,
 0x29CFE,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:OneSeasonSingleManager,
 0x29D09,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:OneSeasonSingleManager,
 0x29D13,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:OneSeasonSingleManager,
 0x29D5D,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,ohne Wirkung,,Bei nur einem Manager gibt es keinen früheren Verein.
 0x29D69,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,0,ohne Wirkung,,Bei nur einem Manager gibt es keinen früheren Verein.
 0x29D6D,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,0,ohne Wirkung,,Bei nur einem Manager gibt es keinen früheren Verein.
-0x29D7F,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,0,fehlt,NewGame.cs:PlaceInStartLeague;NewGame.cs:OneSeasonSingleManager,"Z-43: Gesperrt sind Platz 0 und der Meisterplatz, das Remake rechnet mit einer leeren Europapokaltabelle."
+0x29D7F,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:PlaceInStartLeague;NewGame.cs:OneSeasonSingleManager,
 0x29E0E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:Create,Startwerte je Kaderplatz.
 0x29E3D,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:Create,Startwerte je Kaderplatz.
 0x29E42,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,NewGame.cs:Create,Startwerte je Kaderplatz.
@@ -1808,9 +1808,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3090A,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsGroup.cs,0,umgesetzt,CupsGroup.cs:TableGoals,Marken von je 30 Toren abziehen
 0x3091A,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsGroup.cs,0,umgesetzt,CupsGroup.cs:TableGoals,Marken von je 30 Toren abziehen
 0x30920,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,MeetingHistory.cs,0,umgesetzt,CupsWorld.cs:PlayDay;SeasonFlow.cs:PlayPlayoffDay,Nur WM-Gruppe und Aufstiegsrunde tragen Begegnungen ein
-0x3094E,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsGroup.cs,12,fehlt,Highscore.cs:Of;Highscore.cs:Inputs,Original schreibt dem Managerverein die Europapokalstufe 2 (Gruppe) bzw. 4 (Endrunde) ins Managerfeld 0x9742; Remake rechnet mit 1 und 2
-0x3097C,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,NationalTeamResidue.cs,49,fehlt,Highscore.cs:Of;Highscore.cs:Inputs,Original schreibt dem Managerverein die Europapokalstufe 2 (Gruppe) bzw. 4 (Endrunde) ins Managerfeld 0x9742; Remake rechnet mit 1 und 2
-0x309A2,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Schleife,NationalTeamResidue.cs,11,fehlt,Highscore.cs:Of;Highscore.cs:Inputs,Original schreibt dem Managerverein die Europapokalstufe 2 (Gruppe) bzw. 4 (Endrunde) ins Managerfeld 0x9742; Remake rechnet mit 1 und 2
+0x3094E,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsGroup.cs,12,umgesetzt,CupsEurope.cs:StageOf,
+0x3097C,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,NationalTeamResidue.cs,49,umgesetzt,CupsEurope.cs:StageOf,
+0x309A2,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Schleife,NationalTeamResidue.cs,11,umgesetzt,CupsEurope.cs:StageOf,
 0x309C5,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,NationalTeamResidue.cs,11,umgesetzt,CupsGroup.cs:Standings,Platz der Vereine in der Gruppe suchen
 0x30A5C,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,NationalTeamResidue.cs,162,umgesetzt,CupsGroup.cs:Standings,Platz der Vereine in der Gruppe suchen
 0x30AAD,0x30852,Ov 0xe8 (3D11),Wettbewerbe,Schleife,NationalTeamResidue.cs,243,umgesetzt,CupsGroup.cs:Standings,Platz der Vereine in der Gruppe suchen
@@ -1911,8 +1911,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x31C3F,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Playoffs.cs,0,umgesetzt,PlayoffGamesScreen.cs:Of;OriginalExport.Cups.cs:ExportOriginal,Der Tausch des fünften Termins wird beim Rundenwechsel zurückgenommen: abgeschlossene Runden stehen in Setzfolge.
 0x31C60,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Playoffs.cs,26,umgesetzt,Playoffs.cs:NextRound,"Acht, dann vier Vereine; Sieger nach Tabelle 0x144 auf die Plätze der nächsten Runde."
 0x31C86,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,57,ohne Wirkung,,"Beim Rundenwechsel sind es immer 8 oder 4 Vereine, der Fall mit höchstens 2 tritt nie ein."
-0x31C94,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,43,fehlt,SeasonFlow.cs:PlayPlayoffDay,Original: Meister und Meisterfoto erst am fünften Endspieltermin. Remake: schon am Tag des dritten Sieges; Import dazwischen scheitert.
-0x31C9B,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,36,fehlt,SeasonFlow.cs:PlayPlayoffDay,Original: Meister und Meisterfoto erst am fünften Endspieltermin. Remake: schon am Tag des dritten Sieges; Import dazwischen scheitert.
+0x31C94,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,43,umgesetzt,Playoffs.cs:Champion,
+0x31C9B,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,36,umgesetzt,Playoffs.cs:Champion,
 0x31CAF,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,16,umgesetzt,Playoffs.cs:Winner,Meister ist der Seriensieger; nach dem Tausch steht er immer auf dem geraden Platz.
 0x31D05,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,CupsGroup.cs,48,,,
 0x31D2D,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,CupsGroup.cs,88,,,
@@ -2157,7 +2157,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x34221,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,85,umgesetzt,CupsDeb.cs:DrawFirstRound;CupsEurope.cs:FirstOpponent,"Ziehbereich: Ligavereine 0–35 bzw. Europapokal-Gegner 64–149, je eigene Platzzeile."
 0x34245,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,121,umgesetzt,CupsDeb.cs:DrawFirstRound;CupsEurope.cs:FirstOpponent,"Ziehbereich: Ligavereine 0–35 bzw. Europapokal-Gegner 64–149, je eigene Platzzeile."
 0x34260,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,148,umgesetzt,CupsDeb.cs:DrawFirstRound;CupsEurope.cs:FirstOpponent,"Ziehbereich: Ligavereine 0–35 bzw. Europapokal-Gegner 64–149, je eigene Platzzeile."
-0x34298,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Schleife,GameState.AddManager.Swap.cs,204,umgesetzt,OriginalExport.Cups.cs:ExportOriginal;CupsDeb.cs:DebCupReached,Erreichte Runde beginnt mit der neuen Auslosung von vorn.
+0x34298,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Schleife,GameState.AddManager.Swap.cs,204,umgesetzt,CupsDeb.cs:SetDebCupStage,Erreichte Runde beginnt mit der neuen Auslosung von vorn.
 0x342A0,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,212,umgesetzt,CupsDeb.cs:DrawFirstRound,Nur DEB-Pokal: jeder Manager bekommt zuerst einen Platz.
 0x342B0,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,228,umgesetzt,CupsDeb.cs:DrawFirstRound,Nur DEB-Pokal: jeder Manager bekommt zuerst einen Platz.
 0x342F0,0x341AB,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,217,umgesetzt,CupsDeb.cs:DrawFirstRound,"random(0, 31), bis der Platz noch frei ist."
@@ -2247,13 +2247,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x34CCF,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,22,umgesetzt,Cups.cs:IsDecided;Cups.cs:PlaysGame,Zwei Siege nach dem ersten oder zweiten Termin beenden das Duell.
 0x34D0B,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,26,umgesetzt,CupsDeb.cs:PlayDay;Cups.cs:Winner,"Am dritten Termin steht der Sieger fest: der erste Verein mit zwei Siegen, sonst der zweite."
 0x34D1C,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,9,umgesetzt,CupsDeb.cs:PlayDay;Cups.cs:Winner,"Am dritten Termin steht der Sieger fest: der erste Verein mit zwei Siegen, sonst der zweite."
-0x34D51,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,28,umgesetzt,CupsDeb.cs:DebCupReached,Je Manager.
-0x34D71,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,0,fehlt,Highscore.cs:Inputs;OriginalExport.Cups.cs:DebCupRoundOf,"Original: jeder Rundensieg zählt eine Stufe weiter, der Pokalsieger steht auf 6. Remake: Pokalsieger bleibt auf 5 (150 Summenpunkte weniger)."
+0x34D51,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,28,umgesetzt,CupsDeb.cs:SetDebCupStage,Je Manager.
+0x34D71,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,0,umgesetzt,CupsDeb.cs:SetDebCupStage,
 0x34D79,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,0,ohne Wirkung,,"Schalter 0xDD39 hat keinen Schreiber und den Startwert 0, der Sprung greift nie."
 0x34D97,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,10,bewusst anders,CupsDeb.cs:PlayDay,"Handbuchfrage (Kopierschutz) im Halbfinale bei endlichem Spiel; entfällt samt random(0, 7) nach Nutzerentscheidung (docs/portierung.md)."
 0x34D9E,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,17,bewusst anders,CupsDeb.cs:PlayDay,"Handbuchfrage (Kopierschutz) im Halbfinale bei endlichem Spiel; entfällt samt random(0, 7) nach Nutzerentscheidung (docs/portierung.md)."
 0x34DB0,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,DebCupGamesScreen.cs,29,bewusst anders,CupsDeb.cs:PlayDay,"Handbuchfrage (Kopierschutz) im Halbfinale bei endlichem Spiel; entfällt samt random(0, 7) nach Nutzerentscheidung (docs/portierung.md)."
-0x34DC8,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Schleife,DebCupGamesScreen.cs,5,umgesetzt,CupsDeb.cs:DebCupReached,Je Manager.
+0x34DC8,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Schleife,DebCupGamesScreen.cs,5,umgesetzt,CupsDeb.cs:SetDebCupStage,Je Manager.
 0x34E83,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Schleife,DebCupGamesScreen.cs,7,umgesetzt,Cups.cs:Pairing;OriginalExport.Cups.cs:ExportOriginal,Heimrecht wechselt von Spiel zu Spiel; bisherige Ergebnisse drehen im Export mit.
 0x34E93,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Cups.cs,20,umgesetzt,CupsDeb.cs:PlayDay,Schleife über alle Paarungen der Runde.
 0x34E9D,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Cups.cs,10,umgesetzt,CupsDeb.cs:PlayDay;CupsDeb.cs:StartRound,Nach dem dritten Termin beginnt die neue Runde ohne Siege.
@@ -3196,7 +3196,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3EFB0,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,"Nur laufende Verträge zählen herunter, Ende bei 0"
 0x3EFBA,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,Ohne Verlängerungsoption gelöscht; das Kündbar-Bit zählt nicht mit
 0x3EFCF,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,Meldung einmal je Manager und Monat
-0x3EFF1,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,fehlt,FinanceSponsors.cs:CountDownSponsorContracts,"Original setzt die Restlaufzeit der Werbepartner-Meldung auf 1 Menütag (oberes Halbbyte). Remake lässt den Vorgabewert 3, die Meldung bleibt zwei Menütage zu lang"
+0x3EFF1,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,
 0x3F01C,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Schleife,GameState.Manager.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,Schleife über alle elf Flächen
 0x3F021,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Bedingung,GameState.Manager.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,Schleife über alle elf Flächen
 0x3F027,0x3ED01,Ov 0x100 (4A4C),Tagesablauf,Schleife,GameState.Manager.cs,0,umgesetzt,FinanceSponsors.cs:CountDownSponsorContracts,Schleife über alle elf Flächen
@@ -4440,7 +4440,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4C976,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Tabellengrenze,SeasonEndScreen.cs,559,ohne Wirkung,,Grenzprüfung des Compilers; der Zähler läuft nur von 0 bis 3.
 0x4C97A,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Tabelle 4 Fälle,SeasonEndScreen.cs,563,umgesetzt,SeasonEndScreen.cs:TitleOrder,"Weltmeister, DEB-Pokal, Deutscher Meister, Europapokal."
 0x4C999,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Bedingung,SeasonFlow.Zwangsabstieg.cs,572,umgesetzt,SeasonEndScreen.cs:Draw,„Wer weiß...“ beim Weltmeister im Modus ohne WM.
-0x4C99D,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Bedingung,SeasonFlow.Zwangsabstieg.cs,568,fehlt,,"„Wer weiß...“ gilt im Original nur für den Weltmeister; im Modus „nur Fahne“ zeigt das Remake es auch beim Europapokal, weil es ihn dort nicht austrägt."
+0x4C99D,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Bedingung,SeasonFlow.Zwangsabstieg.cs,568,umgesetzt,SeasonEndScreen.cs:Draw,
 0x4C9DF,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Bedingung,SeasonFlow.Zwangsabstieg.cs,502,umgesetzt,SeasonEndWidgets.cs:SplitName,
 0x4C9E5,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Schleife,SeasonFlow.Zwangsabstieg.cs,496,umgesetzt,SeasonEndWidgets.cs:SplitName,
 0x4C9F8,0x4C747,Ov 0x120 (57D6),Saisonwechsel,Bedingung,SeasonFlow.Zwangsabstieg.cs,477,umgesetzt,SeasonEndWidgets.cs:SplitName,
@@ -4700,7 +4700,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x507AC,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter;Season.cs:AddResult;CupsNational.TeamInfo.cs:Enter,"Sieg, Unentschieden, Niederlage"
 0x50B6F,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,0,umgesetzt,GameState.cs:PlayNextMatchDay,Nach dem letzten Spieltag wird nichts mehr eingetragen
 0x50B78,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,7,ohne Wirkung,,Liganummer über 2 übergibt kein Aufrufer
-0x50BDC,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,107,fehlt,GameState.cs:PlayNextMatchDay,"Genau 30 Heimtore: Original überspringt das Ligaspiel in Tabelle, Serien und Rekorden; Remake trägt es ein (praktisch nie)"
+0x50BDC,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,107,bewusst anders,GameState.cs:PlayNextMatchDay,"Genau 30 Heimtore: Original überspringt das Ligaspiel in Tabelle, Serien und Rekorden (Fehler des Originals); Remake zählt jedes Spiel"
 0x50C13,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,MatchEngine.Live.cs,158,ohne Wirkung,,Endmarke 70 im Spielplan kommt nicht vor; der Plan enthält nur Satznummern 0 bis 35
 0x50C1F,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,MatchEngine.Live.cs,146,ohne Wirkung,,Modus 1 sichert nur die Tabellenfelder vor dem Spieltag; das Remake rechnet die Tabelle aus der Ergebnisliste
 0x50C4A,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,MatchEngine.Live.cs,103,umgesetzt,GameState.cs:PlayNextMatchDay;Season.cs:ComputeRanks,Ergebnisse aller Paarungen einmal eintragen
@@ -5048,7 +5048,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x54C23,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,GameOptions.cs,0,umgesetzt,MatchEngine.Scoreboard.cs:ScoreboardRow,"Anzeigereihe, wenn Heim oder Gast zum Zusehen markiert ist"
 0x54C4A,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,GoalSceneRinkView.cs,0,umgesetzt,GoalSceneRinkView.cs:ForMatchDay;GoalSceneCall.cs:Spectators,"Hallenstufe des Heimmanagers, ohne Manager 2"
 0x54CAA,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,OriginalImport.cs:ApplyOriginal,Nach dem Laden bleibt der gesicherte Manager am Zug.
-0x54CC2,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,fehlt,,Nur neues Spiel: vor Tag 0 eine zusätzliche Werbebewertung für den letzten Manager (Züge aus dem rand-Strom). Das Remake geht direkt zu Tag 0.
+0x54CC2,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,FinanceStocks.cs:FinishGameStart,
 0x54CF3,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,CupsNationalMode.cs:SkipToWorldCup,Modus „nur Weltkugel“ springt ohne Tageslauf zum ersten WM-Tag.
 0x54D0E,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.AutoLineup.cs,0,umgesetzt,CupsNationalMode.cs:SkipToWorldCup,Modus „nur Weltkugel“ springt ohne Tageslauf zum ersten WM-Tag.
 0x54D23,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.AutoLineup.cs,0,fehlt,CupsNationalMode.cs:SkipToWorldCup,"Versteckter Dauerlauf (Klick auf 318, 239, Merker 0x1DB) fehlt im Remake; nur darin nominiert das Original den WM-Kader von selbst."
@@ -5079,10 +5079,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x54ECD,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
 0x54ED7,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
 0x54EF2,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.WorldCupLoop.cs,0,umgesetzt,GameState.HotSeat.cs:PassTurn,Schleife über alle Manager.
-0x54F0C,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,fehlt,,"Restlaufzeit der Meldungen sinkt an jedem Tag mit Termin, auch ohne Menü. Das Remake zählt nur an Tagen, an denen ein Manager am Zug war."
-0x54F2E,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,fehlt,,"Restlaufzeit der Meldungen sinkt an jedem Tag mit Termin, auch ohne Menü. Das Remake zählt nur an Tagen, an denen ein Manager am Zug war."
-0x54F37,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,fehlt,,"Restlaufzeit der Meldungen sinkt an jedem Tag mit Termin, auch ohne Menü. Das Remake zählt nur an Tagen, an denen ein Manager am Zug war."
-0x54F92,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.WorldCupLoop.cs,0,fehlt,,"Restlaufzeit der Meldungen sinkt an jedem Tag mit Termin, auch ohne Menü. Das Remake zählt nur an Tagen, an denen ein Manager am Zug war."
+0x54F0C,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,FinanceInbox.cs:AgeMessagesAfterMenus,
+0x54F2E,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,FinanceInbox.cs:AgeMessagesAfterMenus,
+0x54F37,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,FinanceInbox.cs:AgeMessagesAfterMenus,
+0x54F92,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.WorldCupLoop.cs,0,umgesetzt,FinanceInbox.cs:AgeMessagesAfterMenus,
 0x54FA8,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,CupsNational.AutoLineup.cs:OnDayNationalTeam,"Teamwerte aus der Aufstellung nach den Zügen, Satz 5 nur mit Bundestrainer."
 0x54FAF,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,CupsNational.AutoLineup.cs:OnDayNationalTeam,"Teamwerte aus der Aufstellung nach den Zügen, Satz 5 nur mit Bundestrainer."
 0x54FB6,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,CupsNational.AutoLineup.cs:OnDayNationalTeam,"Teamwerte aus der Aufstellung nach den Zügen, Satz 5 nur mit Bundestrainer."
@@ -5110,8 +5110,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x552C1,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,DayCounter.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
 0x552D3,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,DayCounter.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
 0x552DE,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.DailyRun.cs,2,umgesetzt,CupsNational.WorldCupLoop.cs:IsWorldCupEntryDay,Nach dem Markierungstag beginnt die WM-Schleife.
-0x552EF,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,fehlt,,Vor den Menüs am 14. April schreibt das Original die Teamwerte der Managervereine aus der Aufstellung neu. Das Remake tut das nur nach dem HOK-Import.
-0x55329,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.LoadQuirk.cs,0,fehlt,,Vor den Menüs am 14. April schreibt das Original die Teamwerte der Managervereine aus der Aufstellung neu. Das Remake tut das nur nach dem HOK-Import.
+0x552EF,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathEventDayLineups,
+0x55329,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.LoadQuirk.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathEventDayLineups,
 0x55336,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,OriginalImport.cs:ApplyOriginal,Nach dem Laden am Markierungstag beginnt die Menüschleife beim gesicherten Manager.
 0x5535F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
 0x55369,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
@@ -5145,7 +5145,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x556CB,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNational.GameState.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Stadionbau am Zähler ≡ 0 (mod 7).
 0x55712,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.GameState.cs,0,umgesetzt,GameState.DailyRun.cs:HealManagerSquads,Heilung je Kaderplatz.
 0x5571F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.GameState.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Tagesabschluss je Manager in der WM-Schleife.
-0x55731,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.GameState.cs,0,fehlt,,An den WM-Tagen 2 bis 8 kommt nur noch der Bundestrainer an den Zug. Das Remake gibt an jedem dieser Tage vorher allen Vereinsmanagern einen Zug.
+0x55731,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.GameState.cs,0,umgesetzt,GameState.HotSeat.cs:StartTurns,
 0x5573E,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNational.GameState.cs,0,umgesetzt,SeasonFlow.cs:RunDays; SeasonFlow.cs:ProcessDayCore,"Tage ohne Termin laufen ohne Menü durch, die Markierung am 29. April beendet die Saison."
 0x55769,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishSeason,Kennungen bester Torhüter und Topscorer je Manager vor allen Änderungen.
 0x55791,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishSeason,Kennungen bester Torhüter und Topscorer je Manager vor allen Änderungen.
@@ -5156,8 +5156,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5585C,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,StatisticsHistory.cs:RecordSeasonStatistics,Saisonabschluss je Manager.
 0x558B2,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.Statistics.cs,0,umgesetzt,StatisticsClub.cs:ResetPowerPlayStatistics,Sechs Zähler Über-/Unterzahl auf 0.
 0x55A81,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,Rng.Draws.cs,0,umgesetzt,StatisticsHistory.cs:RecordSeasonStatistics; StatisticsHistory.cs:ManagerBalance,Ewige Bilanz zu Hause und auswärts.
-0x55AE8,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.Statistics.cs,0,fehlt,,Ab der 51. Saison fällt die älteste aus dem Verlauf (50 Plätze). Das Remake behält alle und wertet in der Bestenliste die ersten 50 statt der letzten 50.
-0x55B34,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.Statistics.cs,0,fehlt,,Ab der 51. Saison fällt die älteste aus dem Verlauf (50 Plätze). Das Remake behält alle und wertet in der Bestenliste die ersten 50 statt der letzten 50.
+0x55AE8,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.Statistics.cs,0,umgesetzt,Highscore.cs:HistoryCodes,
+0x55B34,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.Statistics.cs,0,umgesetzt,Highscore.cs:HistoryCodes,
 0x55B7A,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,StatisticsHistory.cs:LeagueOutcomeOf; Highscore.cs:SeasonCodes,"Bundesligist unter den ersten acht: Kennzahl nach der letzten erreichten Play-off-Runde (0x33–0x35), sonst Platz."
 0x55B8F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,StatisticsHistory.cs:LeagueOutcomeOf; Highscore.cs:SeasonCodes,"Bundesligist unter den ersten acht: Kennzahl nach der letzten erreichten Play-off-Runde (0x33–0x35), sonst Platz."
 0x55BA0,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,StatisticsHistory.cs:LeagueOutcomeOf; Highscore.cs:SeasonCodes,"Bundesligist unter den ersten acht: Kennzahl nach der letzten erreichten Play-off-Runde (0x33–0x35), sonst Platz."
@@ -5166,7 +5166,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x55BD0,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,StatisticsHistory.cs:LeagueOutcomeOf; Highscore.cs:SeasonCodes,"Bundesligist unter den ersten acht: Kennzahl nach der letzten erreichten Play-off-Runde (0x33–0x35), sonst Platz."
 0x55BE8,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,StatisticsHistory.cs:LeagueOutcomeOf; SeasonFlow.SeasonFinish.cs:FinishManagerSeason,"Deutscher Meister: Kennzeichen, Titelzähler und Statusbit."
 0x55C9F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,Highscore.cs:SeasonCodes,Pokalsieger bekommt Bit 7 in der DEB-Kennzahl.
-0x55CDB,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,FinanceMonthly.cs,0,fehlt,,500.000 DM für den Pokalsieg stehen vor der Schuldenprüfung und dem 400.000-DM-Stand auf dem Konto. Das Remake bucht sie erst danach.
+0x55CDB,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,FinanceMonthly.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:BookCupWinnerPremium,
 0x55D36,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,Highscore.cs:SeasonCodes,Europapokal-Kennzahl nur bei Teilnahme.
 0x55D4B,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,Highscore.cs:SeasonCodes,Europapokal-Kennzahl nur bei Teilnahme.
 0x55D8A,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Highscore.cs,0,umgesetzt,Highscore.cs:SeasonCodes,"Europapokalsieger: Kennzahl 0x8D, Titelzähler und Statusbit."
@@ -5203,7 +5203,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5629F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishManagerSeason,Abstiegskennzeichen nur für Managervereine ohne Zwangsabstieg.
 0x562B3,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishManagerSeason,Abstiegskennzeichen nur für Managervereine ohne Zwangsabstieg.
 0x562CA,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.Oberliga.cs:KeptInOberliga; SeasonFlow.SeasonFinish.cs:FinishManagerSeason,"Managerverein bleibt in der Oberliga, Konto auf 400.000 DM gesetzt."
-0x56312,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,fehlt,SeasonFlow.SeasonFinish.cs:FinishManagerSeason,"Im Normalfall gleich. Bei doppeltem Zwangsabsteigerplatz bekommt ein von einem Manager geführter Zweitligist im Original beide Pfeile, im Remake keinen (nur hergeleitet)."
+0x56312,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:MovedUpAndDown,
 0x56326,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishManagerSeason,Aufstiegskennzeichen nur für Managervereine ohne Zwangsabstieg.
 0x56379,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.Zwangsabstieg.cs:RelegationPlaces,"Paare aus unterer Liga auf Platz 1–2 und oberer Liga auf Platz 3–4, Ende ohne Partner; auch die Sonderfälle mit Zwangsabsteiger durchgespielt."
 0x5639C,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,Rng.Draws.cs,0,umgesetzt,SeasonFlow.Zwangsabstieg.cs:RelegationPlaces,"Paare aus unterer Liga auf Platz 1–2 und oberer Liga auf Platz 3–4, Ende ohne Partner; auch die Sonderfälle mit Zwangsabsteiger durchgespielt."
@@ -5213,7 +5213,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x563F0,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,GameState.Manager.cs:StartFinanceSeason,Liga des Managers für die neue Saison nach dem Platz seines Vereins.
 0x56418,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,Rng.Draws.cs,0,umgesetzt,GameState.Manager.cs:StartFinanceSeason,Liga des Managers für die neue Saison nach dem Platz seines Vereins.
 0x56423,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,ohne Wirkung,,Vergleicht nur die obere Hälfte der Jahreszahl; sie ist immer 0.
-0x56429,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,fehlt,,"Ende, wenn das Kalenderjahr dem Endjahr gleicht. Das Remake zählt eigene Saisonrückblicke; nach dem Import ab der zweiten Saison endet das Spiel zu spät."
+0x56429,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,Rng.Draws.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:FinishSeason,
 0x56497,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.DailyRun.cs,0,umgesetzt,StatisticsClub.cs:ResetLeaguePenalties,Strafminuten aller Vereine auf 0.
 0x564BA,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,EuropeanCupPages.cs,0,umgesetzt,EuropeanCupPages.cs:Of; WorldCupPairingsPages.cs:Of; LeaguePairingsPages.cs:Of,Gemerkte Seiten der Wettbewerbsansichten beginnen je Saison mit dem Startwert.
 0x564ED,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.DailyRun.cs,0,umgesetzt,GameState.DailyRun.cs:RunSummerDay,Sommerpause je Tag und Manager.

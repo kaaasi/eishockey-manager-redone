@@ -24,17 +24,17 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Die Probe braucht beide Manager mit Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nur bei 1, 2 und 7).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 2);
+        // Die Probe braucht beide Manager mit einer Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–11 nur bei 8).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 8);
         var records = game.Seasons.History[^1].Managers;
         Assert.Equal(2, records.Count);
-        Assert.All(records, r => Assert.True(r.Premium > 0, "Probe ohne Prämie prüft nichts"));
+        Assert.All(records, r => Assert.True(LatePremium(r) > 0, "Probe ohne Prämie prüft nichts"));
 
         d.Click(160, 120); // Eingabe: nächster Manager (SeasonEndSummaryScreen.Update)
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
         Assert.Equal(records[1].Manager, game.CurrentManager);
         d.Frame();
-        AssertWindowShowsMoneyBeforePremium(d, game, records[1].Premium);
+        AssertWindowShowsMoneyBeforePremium(d, game, LatePremium(records[1]));
     }
 
     /// <summary>
@@ -44,20 +44,24 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Die Probe braucht eine Prämie am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–8 nicht bei 3, 5 und 6).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 2);
+        // Die Probe braucht eine Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–11 nicht bei 1, 2, 7 und 11).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 3);
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(game.National.NationalCoachMenu);
         var result = game.Seasons.History[^1].Managers[0];
         Assert.Equal(result.Manager, game.CurrentManager);
         Assert.Equal(game.National.NationalCoach!.Manager, game.CurrentManager);
-        Assert.True(result.Premium > 0, "Probe ohne Prämie prüft nichts");
+        Assert.True(LatePremium(result) > 0, "Probe ohne Prämie prüft nichts");
         game.National.NationalAccount = 777_000; // unterscheidbar vom Vereinskonto
-        Assert.NotEqual(game.National.NationalAccount, game.ActiveManager.Money - result.Premium);
+        Assert.NotEqual(game.National.NationalAccount, game.ActiveManager.Money - LatePremium(result));
 
         d.Frame();
-        AssertWindowShowsMoneyBeforePremium(d, game, result.Premium);
+        AssertWindowShowsMoneyBeforePremium(d, game, LatePremium(result));
     }
+
+    /// <summary>Prämien, die erst das Fenster bucht; die Pokalprämie steht schon vorher auf dem Konto (Datei 0x55CC4).</summary>
+    private static long LatePremium(ManagerSeasonResult result) =>
+        result.Premium - (result.Events.Contains(SeasonEvent.CupWinner) ? FinanceModule.CupWinnerPremium : 0);
 
     private static (ScreenDriver Driver, GameState Game) StartAtSeasonEnd(bool nationalCoach, int seed = 5)
     {

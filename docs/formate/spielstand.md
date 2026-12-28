@@ -68,7 +68,7 @@ nennt `[StateName]` den Namen in der Datei.
 
 - **Prüfung vor dem Lesen:** zuerst `kennung`, dann `schema`. Fremde Datei → „Die Datei ist kein Spielstand dieses
   Spiels.“; höhere Version → „Der Spielstand stammt aus einer neueren Version …“. Ältere Versionen sind seit Runde 27 (A1 = B,
-  R27-D2 = B) nicht mehr ladbar: „Spielstände mit Schema … können nicht mehr geladen werden.“ Aktuell ist Schema 79 (`SaveGame.SchemaVersion`).
+  R27-D2 = B) nicht mehr ladbar: „Spielstände mit Schema … können nicht mehr geladen werden.“ Aktuell ist Schema 80 (`SaveGame.SchemaVersion`).
 - **Felder:** alle Instanzfelder (auch `private`, auch geerbte aus Core/Formats), nach Name sortiert. Rückfelder
   automatischer Eigenschaften heißen wie die Eigenschaft (`Age`), andere Felder wie im Code (`_eternal`).
   Beim Laden muss jedes Feld vorhanden und keines unbekannt sein – sonst Meldung „beschädigt“.

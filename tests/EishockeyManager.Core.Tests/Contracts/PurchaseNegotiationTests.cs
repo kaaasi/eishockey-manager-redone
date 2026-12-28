@@ -24,9 +24,8 @@ public class PurchaseNegotiationTests
     {
         // Saat 2: der erste Marktspieler bekommt am neuen Kaderplatz dieselbe Tendenz wie am Markt-Platz (Wert(Gehalt) gleich;
         // alle Zugstellen aus den Original-Strömen). Die Probe hängt an der Saat.
-        // Saat 3 statt 2 – die Poolverteilung beim Spielstart bildet den Wurf von 0x059B8 über die Satzfolge auf den Bieter ab,
-        // anderer Verlauf; bei 2 bekommt der Spieler eine andere Tendenz. Die Probe hängt an der Saat.
-        var (game, manager, club, listing) = Market(3);
+        // Unter 1–12 erfüllen das 2, 7, 9 und 11.
+        var (game, manager, club, listing) = Market(2);
         var p = listing.Player;
         var from = listing.From;
         Assert.Equal(TransferResult.Accepted,
@@ -88,9 +87,8 @@ public class PurchaseNegotiationTests
     {
         // Saat 2: der erste Marktspieler bekommt am neuen Kaderplatz dieselbe Tendenz wie am Markt-Platz (Wert(Gehalt) gleich;
         // alle Zugstellen aus den Original-Strömen). Die Probe hängt an der Saat.
-        // Saat 3 statt 2 – die Poolverteilung beim Spielstart bildet den Wurf von 0x059B8 über die Satzfolge auf den Bieter ab,
-        // anderer Verlauf; bei 2 bekommt der Spieler eine andere Tendenz. Die Probe hängt an der Saat.
-        var (game, manager, club, listing) = Market(3);
+        // Unter 1–12 erfüllen das 2, 7, 9 und 11.
+        var (game, manager, club, listing) = Market(2);
         var p = listing.Player;
         var demand = Contracts.ValueSalary(game, manager, p); // Wechselgehalt Wert(Gehalt), 0x42F11
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, false));

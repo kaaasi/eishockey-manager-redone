@@ -61,7 +61,7 @@ public sealed partial class GameState
             National.OpenWorldOnlyLoopDay(day); // Auch Modus 1 läuft durch die WM-Schleife (CupsNational.WorldCupLoop.cs)
         // Play-offs: Runde des Termins anlegen, sobald die vorige entschieden ist – vor dem Halt, an dem die Abfrage „spielt ein
         // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
-        if (EventsOf(day).HasFlag(DayEvents.Playoffs) && Seasons.ActiveManagers.Any())
+        if (EventsOf(day).HasFlag(DayEvents.Playoffs) && ActiveManagers.Any())
             Seasons.Playoffs?.PrepareDate(SeasonModule.PlayoffDateIndex(day));
         if (HasMainPathMenus(day))
             Finances.SortMessages(); // Datei 0x54EA9, unmittelbar vor dem Menü von Manager 0
@@ -80,7 +80,7 @@ public sealed partial class GameState
         // (OnDayOpen), wie im Original; nach der Ernennung im Modus 4 nur noch in der WM-Schleife.
         if (National.WorldOnly)
             National.UpdateNationalTeamValues(); // Modus 1: Schritt (a) der Schleife ([APPROX] vor dem ersten WM-Tag kein Tageslauf im Original)
-        else if (National.InWorldCupLoop(day))
+        else if (InWorldCupLoop(day))
             National.WorldCupLoopStepA(day);
         else if (National.IsWorldCupEntryDay(day))
             National.OnDayWorldCupEntry(day);
@@ -97,6 +97,9 @@ public sealed partial class GameState
             National.OnNationalMarkerDay();
     }
 
+    /// <summary>Tag der WM-Schleife (<see cref="NationalModule.InWorldCupLoop"/>)?</summary>
+    private bool InWorldCupLoop(int day) => National.InWorldCupLoop(day);
+
     /// <summary>Tageswechsel der Vereinssaison (Finanzen, Takt mit Training, Markt und Verträgen, Listenwechsel).</summary>
     private void OpenClubSeasonDay(int day)
     {
@@ -107,7 +110,7 @@ public sealed partial class GameState
         // der WM-Schleife (Datei 0x55570–0x55740, siehe CupsNational.WorldCupLoop.cs) – mit und ohne Bundestrainer: eigener
         // Tagesabschluss, kein Training und kein Markt außer nach den WM-Spielen der Tage ≡ 0/4, keine kleine Wanderung, kein
         // 0x952C des Hauptwegs, keine Neuaufstellung „Tag mit Ereignis“. Ausgenommen der erste Tag (siehe unten).
-        if (National.InWorldCupLoop(day))
+        if (InWorldCupLoop(day))
         {
             National.OpenWorldCupLoopDay(day);
             return;
@@ -142,8 +145,8 @@ public sealed partial class GameState
         using (Draws.Scope(DrawScopes.Tick))
             MainPathDailyRunAndBuild(day, stadiumWeek);
 
-        // An Tagen mit Ereignis vor den Zügen je Satz die Neuaufstellung (Datei 0x54D68–0x54DBA, 0x426BC bei
-        // 0x54D9E). Vorher als Näherung täglich am Ende des Tageslaufs.
+        // An Tagen mit Ereignis vor den Zügen und am Markierungstag je Satz die Neuaufstellung (Datei 0x54D68–0x54DBA, 0x426BC bei
+        // 0x54D9E; Datei 0x552D5–0x55329).
         using (Draws.Scope(DrawScopes.Lineups))
             MainPathEventDayLineups(day);
 

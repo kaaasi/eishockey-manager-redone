@@ -44,7 +44,7 @@ public class SpielwertungVorbereitungTests
         var players = home.Players.ToList();
         var expectedLines = players.Select((p, i) =>
                 i < OriginalSaveGame.SquadSlotsPerManager && TransferRules.Random16(twin, 0, 4) == 0
-                    ? home.Lineup.PositionOf(p) & 0x7F
+                    ? home.SlotLine(p) & 0x7F // +0x15 gilt auch ohne Aufstellungsplatz (zuletzt gehaltene Reihe)
                     : 0)
             .ToList();
         // [ORIGINAL] Wurf 0x54B81 nach der eingespielten Reihe des Heimmanagers (Datei 0x54B29–0x54B81).

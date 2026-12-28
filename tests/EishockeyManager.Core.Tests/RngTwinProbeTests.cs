@@ -70,16 +70,18 @@ public class RngTwinProbeTests
     // (Datei 0x56631), Vereinssätze statt Indizes; anderer Zufallsverlauf ab dem Spielstart bzw. dem ersten Saisonende.
     // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
-    [InlineData(false, 3, "08E26A663689A122")]
-    [InlineData(true, 3, "737CC9179BC09CBD")]
+    // Werbebewertung am Anfang des ersten Tageslaufs und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC), Teamwerte
+    // Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
+    [InlineData(false, 3, "2ABB0F6D582A7BA1")]
+    [InlineData(true, 3, "59411D06EDF88ED3")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
     // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
-    [InlineData(false, 11, "32AD2C6115C50DC1")]
-    [InlineData(true, 11, "E3AFF9249435E515")]
+    [InlineData(false, 11, "ABF8DA40B63BBA08")]
+    [InlineData(true, 11, "353D67B967676B6F")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -103,8 +105,8 @@ public class RngTwinProbeTests
     // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.GameState.cs).
-    [InlineData(false, "14507794F76C9186")]
-    [InlineData(true, "454A067EC78281D3")]
+    [InlineData(false, "4D234958341F2841")]
+    [InlineData(true, "73226001BC390501")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

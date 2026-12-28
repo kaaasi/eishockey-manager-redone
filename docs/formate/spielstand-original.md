@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 79) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 80) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar ist nur das aktuelle Schema. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -993,6 +993,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `WorldCup._order` | U | – | Auslosungsfolge: nicht belegt; Indexfolge |
 | `WorldCup._nextOrder` | N | – | null: am 29. April gemischte Folge der nächsten Saison (0x35EDD, Datei 0x5644E; A825, Schema 55); ein HOK nach dem 29. April führt die Sätze schon getauscht |
 | `WorldCup._slots` | U | – | leer bis zur Auslosung |
+| `Playoffs.DatesPlayed` | B | `07A9+7`, `CCA3` | gespielte Termine = 5 · Runde 0x7B0 + Spiel 0xCCA3; der Meister (0xD0E6) steht erst nach dem 15. Termin fest (Datei 0x31C8F; Schema 80) |
 | `Playoffs.Seeds` | A | `5CCB` | Plätze 1–8 der Abschlusstabelle |
 | `Playoffs._rounds` | B | `5CFB+0x40`, `CCB2`, `CCA4` | Runden 0 … 0x7B0 aus den Plätzen 0x5D3B, Spiele 0xCCB2; Siege ergeben sich aus den Spielen (0xCCA4 mit 0x14 = Gast des fünften Termins mit drei Siegen, auch bei vorher entschiedener Serie, danach getauscht; R14HN-02). Halbfinale/Endspiel des Remakes nach Tabelle DGROUP 0x144 wie das Original (#676) |
 | `PlayoffSeries.Games` | B | `CCB2` | 14 · Spiel + Platz, Tore modulo 30, 100 = nicht ausgetragen; Heimrecht Spiel 1/3/5 beim Platz 2k |
@@ -1319,6 +1320,8 @@ liegt bei den genannten Spuren.
   des importierten Rests (#1408), `Player._matchEnergy` ohne „nicht festgehalten“ (#1410).
   Keine Migration.
 - Schema 79 (Runde 35, Spur `funde-vertrag`): `PlayerLoan.FromMarket` (Pool +0x1A = 4 bei einer Leihe vom Computermarkt). Keine Migration.
+- Schema 80 (Runde 35, Spur `funde-ablauf`): `Playoffs.DatesPlayed` (0x5D3B/0xCCA3, gespielte Endspieltermine) und Ereignis
+  `SeasonEvent.CareerEnded` (Symbol 11). Keine Migration.
 
 ### Zugang (Teil 3)
 

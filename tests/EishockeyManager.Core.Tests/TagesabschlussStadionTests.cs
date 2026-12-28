@@ -342,8 +342,8 @@ public class TagesabschlussStadionTests
         {
             // Verschränkte Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330)
             // ergeben zusammen einen anderen Zufallsverlauf als jede Änderung allein. Die Probe hängt an der Saat: Sie braucht
-            // mindestens 4 Schäden passiv und aktiv; unter 1–12 reicht es bei 4, 5 und 7–11 (bei 2 aktiv nur 3).
-            var game = TwoManagers(4, level: 5);
+            // mindestens 4 Schäden passiv und aktiv; unter 1–12 reicht es bei 2, 3, 5–7 und 9–11.
+            var game = TwoManagers(2, level: 5);
             var last = game.Managers.Select(m => Snapshot(game, m)).ToArray();
             var seen = new HashSet<Message>(ReferenceEqualityComparer.Instance);
             var damages = 0;

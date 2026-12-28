@@ -38,7 +38,7 @@ public class ChampionPhotoHistoryBarsTests
             HistoryScreen.Bars(2, Season(League.Bundesliga, 1, LeagueOutcome.GermanChampion), 173));
     }
 
-    /// <summary>[ORIGINAL] DEB-Pokal 3 · Runde Pixel Farbe 27, Sieger 18 Pixel Farbe 30; Europacup 3 · Stufe, Sieger 18 Pixel Farbe 30.</summary>
+    /// <summary>[ORIGINAL] DEB-Pokal 3 · Runde Pixel Farbe 27, Sieger 18 Pixel Farbe 30; Europacup 3 · Stufe (Gruppe 2, Endrunde 4; Datei 0x3094A–0x309A2), Sieger 18 Pixel Farbe 30.</summary>
     [Fact]
     public void CupBars_LikeOriginal()
     {
@@ -48,8 +48,8 @@ public class ChampionPhotoHistoryBarsTests
         // [ORIGINAL] „nicht im Wettbewerb“ (0x1E): 90 Pixel über die Achse hinaus (FILE85 `pixel_verein`, x = 77–78, y = 0–75).
         Assert.Equal([(76 - 90, 75, (byte)27)], HistoryScreen.Bars(1, h with { Deb = CupOutcome.NotParticipating }, 76));
         Assert.Empty(HistoryScreen.Bars(0, h, 30));
-        Assert.Equal([(27, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated }, 30));
-        Assert.Equal([(24, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated, EuropeFinalRound = true }, 30));
+        Assert.Equal([(24, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated }, 30));
+        Assert.Equal([(18, 29, (byte)27)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Eliminated, EuropeFinalRound = true }, 30));
         Assert.Equal([(12, 29, (byte)30)], HistoryScreen.Bars(0, h with { Europe = CupOutcome.Winner }, 30));
     }
 

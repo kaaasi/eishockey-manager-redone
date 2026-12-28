@@ -20,12 +20,13 @@ public sealed partial class CompetitionModule
     {
         if (_game.Seasons.Competitions.Count > 0)
             return;
-        // Spielmodus (DGROUP 0xD0B9): Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM. Im Modus
-        // „nur Weltkugel“ gibt es keine Vereinssaison und damit auch keinen Europapokal (seine Termine liegen vor dem
-        // Sprung zur WM, Datei 0x54CEE).
+        // [ORIGINAL] Spielmodus (DGROUP 0xD0B9): Fahne = Vereinssaison mit Liga, DEB-Pokal und Europapokal, Weltkugel = WM. Den
+        // Europapokal spielt der Tageslauf an jedem Tag mit Ereignis 0x20, ohne den Modus zu prüfen (Datei 0x55053–0x5505D →
+        // 0x3139F(1)). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit auch keinen Europapokal (seine Termine liegen
+        // vor dem Sprung zur WM, Datei 0x54CEE).
         if (_game.Setup.ClubCompetitions && _game.Setup.DebCup)
             _game.Seasons.Competitions.Add(new DebCup());
-        if (_game.Setup.EuropeAndWorldCup && _game.Setup.ClubCompetitions)
+        if (_game.Setup.ClubCompetitions)
             _game.Seasons.Competitions.Add(new EuropeanCup());
         if (_game.Setup.EuropeAndWorldCup)
             _game.Seasons.Competitions.Add(new WorldCup());
@@ -136,10 +137,10 @@ public sealed partial class CompetitionModule
             _game.SettleHomeMatch(match.Home, match.Away, PlayedMatchDays + 1, importance);
     }
 
-    /// <summary>Europapokal dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
+    /// <summary>Europapokal dieser Saison oder null (Spielmodus „nur Weltkugel“).</summary>
     public EuropeanCup? EuropeanCup => _game.Seasons.Competitions.OfType<EuropeanCup>().FirstOrDefault();
 
-    /// <summary>Weltmeisterschaft dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
+    /// <summary>Weltmeisterschaft dieser Saison oder null (Spielmodus „nur Fahne“).</summary>
     public WorldCup? WorldCup => _game.Seasons.Competitions.OfType<WorldCup>().FirstOrDefault();
 
     /// <summary>Alle Pokalspiele (DEB-Pokal, Europapokal, WM) dieser Saison.</summary>

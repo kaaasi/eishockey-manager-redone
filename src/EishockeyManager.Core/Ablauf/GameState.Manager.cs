@@ -85,6 +85,19 @@ public sealed partial class GameState
     internal void Book(Manager manager, FinanceCategory category, long amount) =>
         BookThirds(manager, category, amount * FinanceRules.ThirdsPerMark);
 
+    /// <summary>Meldungsmatrix am Saisonende (<see cref="GameOptions.FollowLeagues"/>).</summary>
+    /// <param name="nextLeague">Liga eines Vereins in der neuen Saison aus Verein und bisheriger Liga ([ORIGINAL] Managerfeld +0xEB, neu gesetzt
+    /// Datei 0x563C0–0x56418); null im Modus „nur Weltkugel“.</param>
+    internal void FollowReportLeagues(Func<int, League?, League?>? nextLeague) =>
+        Options.FollowLeagues(nextLeague is null ? [] : Managers.Select(m => nextLeague(m.ClubIndex, Clubs[m.ClubIndex].League) ?? League.Oberliga));
+
+    /// <summary>Bucht einen Betrag für jeden aktiven Manager des Vereins <paramref name="club"/>.</summary>
+    internal void BookForClub(int club, FinanceCategory category, long amount)
+    {
+        foreach (var manager in ActiveManagers.Where(m => m.ClubIndex == club))
+            Book(manager, category, amount);
+    }
+
     /// <summary>Bucht einen Betrag in Drittel-DM auf das Konto und ins Finanzbuch (Einheit des Originals).</summary>
     internal void BookThirds(Manager manager, FinanceCategory category, long thirds)
     {

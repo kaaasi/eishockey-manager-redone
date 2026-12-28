@@ -65,8 +65,13 @@ public class NationalCoachMode4MenuTests
         Assert.Equal(game.National.NationalAccount, NationalMenu.Money(game));
         Assert.Equal(NationalCoach.FirstBudget, NationalMenu.Money(game));
 
-        // Nach dem Zug des Bundestrainers: wieder das Vereinsmenü.
-        game.Continue();
+        // Nach dem letzten WM-Tag: wieder das Vereinsmenü ([ORIGINAL] an den WM-Tagen dazwischen spielt nur der Bundestrainer).
+        for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver; guard++)
+        {
+            Assert.True(guard < 60, "Saisonende nicht erreicht");
+            Assert.True(game.National.NationalCoachMenu);
+            game.Continue();
+        }
         Assert.False(game.National.NationalCoachMenu);
         Assert.Equal(game.ActiveManager.ClubIndex, NationalMenu.Team(game));
         Assert.Equal(game.ActiveManager.Money, NationalMenu.Money(game));
@@ -118,7 +123,7 @@ public class NationalCoachMode4MenuTests
         var day = game.CurrentDay;
         d.PlayMatchDay();
         Assert.True(game.CurrentDay > day);
-        Assert.False(game.National.NationalTurn);
+        Assert.True(game.National.NationalTurn); // nächster WM-Tag: gleich wieder der Bundestrainer
         Assert.Contains(game.Cups.WorldCup!.Matches, m => m.Day == day);
     }
 

@@ -37,13 +37,33 @@ public sealed partial class EuropeanCup : ISeasonCompetition
     /// <summary>[ORIGINAL] Gegner unter dieser Stärke (0x4D316, Datei 0x34407) werden nur mit Wahrscheinlichkeit 1/4 angenommen.</summary>
     public const int WeakOpponent = 70;
 
-    /// <summary>[ORIGINAL] Deutscher Meister zu Spielbeginn (DGROUP 0xD0E6 = 2, Düsseldorfer EG).</summary>
+    /// <summary>
+    /// [ORIGINAL] Deutscher Meister zu Spielbeginn (DGROUP 0xD0E6 = 2, Düsseldorfer EG). [ABWEICHUNG] Titel und Europapokalplatz gehören dem
+    /// Verein: Wählt ein Manager die Düsseldorfer EG, behält sie beides. Im Original hängen sie am Vereinsplatz und gehen mit dem
+    /// Platztausch beim Spielstart (0x36169 mit Schalter 0x80 lässt 0xD0E6, 0x387 und die Auslosung stehen, Datei 0x3624D–0x36251) an den verdrängten Verein.
+    /// </summary>
     public const int InitialChampion = 2;
 
     /// <summary>[ORIGINAL] Europacupsieger vor der ersten Saison (DGROUP 0x388 = 64, kein deutscher Verein).</summary>
     public const int InitialWinner = 64;
 
     public const int GroupDates = 6;
+
+    /// <summary>Stufe eines Managers ohne Europapokalspiel. [ORIGINAL] Jede Auslosung setzt sie auf 30 (Datei 0x3428C).</summary>
+    public const int NoStage = 30;
+
+    /// <summary>Stufen nach einem Gruppen- bzw. Endrundenspiel. [ORIGINAL] 2 · (Wettbewerb − 1) mit Wettbewerb 2 und 3 (Datei 0x3097E–0x30998).</summary>
+    public const int GroupStage = 2, FinalRoundStage = 4;
+
+    /// <summary>
+    /// Europapokalstufe eines Managervereins (Managersatz +0xE7, DGROUP 0x9742). [ORIGINAL] Die Gruppenauswertung 0x30852 schreibt sie nach
+    /// jedem Termin bei beiden Vereinen jeder Paarung (Datei 0x3094A–0x309A2). Leser: Bestenliste (Datei 0x5D33E, Werte 1–6) und
+    /// Saisonverlauf (Datei 0x55D31–0x55D6D).
+    /// </summary>
+    public int StageOf(int club) =>
+        FinalRound is { Results.Count: > 0 } final && final.Contains(club) ? FinalRoundStage
+        : _groups.Any(g => g.Results.Count > 0 && g.Contains(club)) ? GroupStage
+        : NoStage;
 
     private readonly List<int> _draw = [];
     private readonly List<CupGroup> _groups = [];

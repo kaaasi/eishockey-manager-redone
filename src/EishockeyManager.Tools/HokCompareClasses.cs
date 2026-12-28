@@ -312,6 +312,7 @@ public static class HokCompareClasses
             "EuropeanCup.FinalRound", "EuropeanCup.Winner", "EuropeanCup._draw", "EuropeanCup._groups",
             "WorldCup.Ranking", "WorldCup._groups", "WorldCup._knockout", "WorldCup._nextOrder",
             "Playoffs.Seeds", "Playoffs._rounds", "PlayoffSeries.Games", "PlayoffSeries.HomeClub", "PlayoffSeries.AwayClub", "PlayoffSeries.Marks",
+            "Playoffs.DatesPlayed",
             "RelegationGroup.Clubs", "RelegationGroup.PlayedRounds", "RelegationGroup.Results", "RelegationGroup.Rounds",
             "RelegationGroup.Upper", "NationalCoach._dressed", "NationalCoach._friendlies", "NationalCoach.PowerPlayCounts",
             "FriendlyMatch.Away", "FriendlyMatch.AwayGoals", "FriendlyMatch.Home", "FriendlyMatch.HomeGoals");

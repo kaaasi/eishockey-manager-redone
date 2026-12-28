@@ -151,6 +151,7 @@ public sealed partial class Playoffs
                 throw new InvalidDataException("Play-off-Viertelfinale (DGROUP 0x5D3B) passt nicht zur Abschlusstabelle 0x5CCB.");
             playoffs._rounds.Add(series);
         }
+        playoffs.DatesPlayed = DatesPerRound * round + game;
         return playoffs;
     }
 }

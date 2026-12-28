@@ -153,7 +153,7 @@ public class SharedStreamGameStartTests
 
     /// <summary>
     /// A558: Managerschleife Datei 0x29B57–0x2A0A3 nach dem Pool, je Manager: Zufallsplatz der Start-Liga random(erster, erster + 11)
-    /// (Datei 0x29C91), neu gezogen bei dem Verein eines früheren Managers (Datei 0x29C9B–0x29CC3) oder Platz 0 (Datei 0x29CCC),
+    /// (Datei 0x29C91), neu gezogen bei dem Verein eines früheren Managers (Datei 0x29C9B–0x29CC3) oder Platz 0 und Meisterplatz (Datei 0x29CCC),
     /// Tausch (Datei 0x29CF2); dann je Kaderplatz drei Würfe random(Basis − 2, Basis + 2) – Kondition, Technik, verworfen (Datei
     /// 0x29E00) – und Form random(40, 60) (Datei 0x29E18). Erst danach der nächste Manager. Verein 14 (2. Liga) kommt durch den
     /// Tausch in die Bundesliga.
@@ -165,6 +165,7 @@ public class SharedStreamGameStartTests
         var (game, steps) = Create(seed, GameDuration.Unbegrenzt, 2, 14);
         var sim = OriginalRandom.FromState(steps.Stream[NewGame.StartStep.Managers]);
         var places = NewGame.StartOrder(seed);
+        var championPlace = Array.IndexOf(places, EuropeanCup.InitialChampion);
         var start = SquadSetup.StartBase(League.Bundesliga, StartStrength.Mittelfeld);
         var expected = new List<(int, int, int)>();
         var earlier = new List<int>();
@@ -177,7 +178,7 @@ public class SharedStreamGameStartTests
             int r;
             do
                 r = sim.Next(12);
-            while (r == 0 || earlier.Contains(places[r]));
+            while (r == 0 || r == championPlace || earlier.Contains(places[r]));
             var own = Array.IndexOf(places, club);
             (places[own], places[r]) = (places[r], club);
             earlier.Add(club);

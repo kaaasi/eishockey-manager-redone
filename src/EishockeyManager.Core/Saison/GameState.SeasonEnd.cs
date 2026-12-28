@@ -65,7 +65,7 @@ public sealed partial class SeasonModule
 /// fünf der 1. Liga (Datei 0x553ED, nicht im Modus „nur Fahne“), am 29. April 0x08 Meister, 0x10 Pokalsieger (Datei 0x55C09, 0x55D12),
 /// 0x04 Zwangsabstieg (Datei 0x55F87), im Austausch über Vereinsfeld +0x16 0x02 beim Absteiger (Datei 0x562C1) und 0x01 beim Aufsteiger (Datei
 /// 0x56334), beide nicht mit 0x04 und beide beim Verein, der in der Oberliga bleibt (FILE14, FILE93: 03). 0x20 Europapokalsieger (Datei
-/// 0x55DAD) verlangt das Byte +0xE7, das niemand auf einen anderen Wert als 30 setzt: es kommt nicht vor. Das Byte steht bis zum nächsten 13.
+/// 0x55DAD, wenn der Verein in dieser Saison im Europapokal gespielt hat: Stufe +0xE7 weder 0 noch 30). Das Byte steht bis zum nächsten 13.
 /// April (FILE17, FILE23, FILE84 → TAG01: 04). Gelesen wird es im Fenster „Saisonende“ (Datei 0x26FBE), das im Remake dieselben Ereignisse aus dem
 /// Rückblick zeigt.
 /// [ORIGINAL] Der Modus „nur Weltkugel“ springt am Löschen und am Bit 0x40 vorbei (Datei 0x54CEE–0x54D38 → 0x553FF). [APPROX] Dort fehlen
@@ -89,6 +89,7 @@ public sealed partial class Manager
                 SeasonEvent.ForcedRelegation => 0x04,
                 SeasonEvent.GermanChampion => 0x08,
                 SeasonEvent.CupWinner => 0x10,
+                SeasonEvent.EuropeanCupWinner => 0x20,
                 _ => 0,
             };
     }

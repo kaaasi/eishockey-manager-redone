@@ -109,13 +109,13 @@ public sealed class GameSetup
     public List<ManagerSetup> Managers { get; } = [];
 
     /// <summary>
-    /// Spielmodus links, deutsche Fahne (Bit 0): Vereinssaison mit Liga und DEB-Pokal.
+    /// Spielmodus links, deutsche Fahne (Bit 0): Vereinssaison mit Liga, DEB-Pokal und Europapokal.
     /// [ORIGINAL] Datei 0x28717 ff., Vorgabe an (Datei 0x28191). Umschalten über <see cref="ToggleClubCompetitions"/>.
     /// </summary>
     public bool ClubCompetitions { get; private set; } = true;
 
     /// <summary>
-    /// Spielmodus rechts, Weltkugel (Bit 1): Europapokal und WM. [ORIGINAL] Datei 0x28741 ff., Vorgabe an.
+    /// Spielmodus rechts, Weltkugel (Bit 1): WM (den Europapokal gibt es in jedem Modus mit Vereinssaison). [ORIGINAL] Datei 0x28741 ff., Vorgabe an.
     /// Umschalten in der Spielvorbereitung über <see cref="ToggleEuropeAndWorldCup"/>.
     /// </summary>
     public bool EuropeAndWorldCup { get; set; } = true;

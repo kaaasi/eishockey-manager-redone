@@ -193,6 +193,8 @@ public sealed partial class DebCup : ISeasonCompetition
         foreach (var manager in game.Managers)
             if (_rounds[round].Any(t => t.Winner == manager.ClubIndex))
                 manager.SetDebCupStage(round + 2); // 0x5CF3 + 1, Rundenzähler ab 1
+        // [ABWEICHUNG] Die Handbuchfrage (Kopierschutz 0x4CD46) entfällt samt ihrer Züge: Bei begrenzter Dauer zieht das Original nach dem
+        // Sieg eines Managervereins im Halbfinale random(0, 7) und fragt bei 0 (Datei 0x34D91–0x34DBC).
         if (round < RoundCount - 1)
         {
             DrawNextRound(game);
