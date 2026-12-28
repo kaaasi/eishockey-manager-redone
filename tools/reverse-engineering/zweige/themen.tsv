@@ -1,4 +1,4 @@
-# Thema<TAB>Funktionsanfang (Datei): Zuordnung der Funktionen zu den vier Themen der Spur; alles andere zählt als „übrige“.
+# Thema<TAB>Funktionsanfang (Datei): Zuordnung der Funktionen zu den Themen der Spur; alles andere zählt als „übrige“.
 Spiel	0x04DB6
 Spiel	0x05028
 Spiel	0x052CF
@@ -149,3 +149,8 @@ Wettbewerbe	0x50283
 Wettbewerbe	0x50B45
 Wettbewerbe	0x51049
 Wettbewerbe	0x51133
+Bildschirme mit Regeln	0x28165
+Bildschirme mit Regeln	0x40364
+Bildschirme mit Regeln	0x465F1
+Bildschirme mit Regeln	0x4A1DB
+Bildschirme mit Regeln	0x58A57
