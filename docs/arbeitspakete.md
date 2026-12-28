@@ -248,7 +248,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Abnahme:** je umgesetztem Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Z-45: 500 Verhandlungen mit leerer Eingabe, alle angenommen, kein Zufallszug, ebenso mit getipptem gleichem
   Betrag ohne Drittelrest; Mehrsaisonprobe passiv und
   aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** in Arbeit (Claude Code, 28.12.2026).
+- **Status:** fertig, wartet auf Erstreview (#1514). Z-06, Z-07, Z-08, Z-16, Z-44, Z-45, Z-46, Z-48, Z-49, Eingabe „0“ und beide Punkte des Beifangs umgesetzt; Z-24 bleibt mit Marke. Schema 79.
 
 ### Spur `funde-anzeige` – Funde der Anzeige, Laufwerksknöpfe, P3 aus den Reviews
 

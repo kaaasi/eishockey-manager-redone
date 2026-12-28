@@ -25,8 +25,9 @@ die sechs Preise der Transferliste im Video `oberflaeche_1102` (exakt mit einer 
 ## Belegt und umgesetzt (Teil 2: Vertragsverhandlung, Sperren)
 
 Umsetzung: `Core/Transfer/Transfer.Contract.cs` (`ContractRules`), `Core/Kader/Contracts.cs` (`Contracts.Negotiate`, `Availability`,
-`DemandAfterYears`), Gebotssperre in `Core/Transfer/Transfer.cs`; Ansicht `UI/Screens/Team/ContractsScreen.cs`; Tests
-`TransferOriginalVertragTests`, `TransferOriginalVertragScreenTests`.
+`Decide`), Felder des Fensters `Core/Kader/ContractFields.cs`, Gebotssperre in `Core/Transfer/Transfer.cs`; Ansicht `UI/Screens/Team/ContractsScreen.cs`; Tests
+`TransferOriginalVertragTests`, `TransferOriginalVertragScreenTests`, `ContractFieldsTests`, `ContractWindowTests`. Nachbildung des ganzen
+Fensters: `tools/reverse-engineering/abweichungen/vertragsfenster.py`; Kaderplatz, Poolsatz und offene Meldung: `kaderplatz_vertrag.py`.
 
 Stubeinträge Ov 0x118 (Stub-Segment 0x14C7, Datei 0x16A70): 0x2A → 0x465F1 Transferliste, 0x43 → 0x48E28, 0x4D → 0x4907A,
 **0x5C → 0x494EF** (Wechsel der Liste), 0x70 → 0x49D36 Spielerwert, **0x75 → 0x4A1DB** Vertragsverhandlung.
@@ -34,17 +35,18 @@ Stubeinträge Ov 0x118 (Stub-Segment 0x14C7, Datei 0x16A70): 0x2A → 0x465F1 Tr
 | Regel | Fundstelle | Inhalt |
 |---|---|---|
 | Aufrufer der Verhandlung | 0x4786A (Kauf), 0x27D91 (Saisonende 0x26F20), 0x40208 (Bildschirm „Verträge“ 0x3FFE0) | `f(Kaderplatz far*, y)`; Ergebnis 1 = Vertrag steht |
-| Prüfung beim Anklicken von Laufzeit/Gehalt | 0x4A692–0x4A770 | +0x0C ≠ 0 „… ist leider von &lt;Verein&gt; nur ausgeliehen.“; +0x18 Bit 0x80 „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“; +0x18 ≠ 0 und Tageszähler 0x3B7 &lt; 233 „… ist im Moment nicht verhandlungsbereit.“ |
-| Angebot des Spielers | 0x4A3AF, 0x4AD7D | +0x18 &gt; 99: beim Öffnen +0x0B = +0x18 − 100, +0x18 = 0; die Meldung (Pool +0x1E) wird beim Schließen gelöscht |
+| Prüfung beim Anklicken von Laufzeit/Gehalt | 0x4A692–0x4A770 | +0x0C ≠ 0 „… ist leider von &lt;Verein&gt; nur ausgeliehen.“; +0x18 Bit 0x80 „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“; +0x18 beim Öffnen ≠ 0 und Tageszähler 0x3B7 &lt; 233 „… ist im Moment nicht verhandlungsbereit.“ – das gilt für die Sperre **und** für ein Angebot des Spielers (&gt; 99): Es lässt sich nur annehmen oder ausschlagen |
+| Angebot des Spielers | 0x4A3AF, 0x4AD7D | +0x18 &gt; 99: beim Öffnen +0x0B = +0x18 − 100, +0x18 = 0; die Meldung (Pool +0x1E) wird beim Schließen gelöscht, auch nach „Abbruch“. Das Angebot gilt also nur für dieses eine Öffnen, danach ist frei zu verhandeln. Im Remake geschieht beides beim Schließen (`Contracts.CloseWindow`) |
+| Eingabefelder | 0x4A398–0x4A3D0, 0x4A7C5–0x4A818, 0x4A9F5–0x4AA6D | beim Öffnen stehen Laufzeit und Gehalt des Platzes in den Feldern; leere Laufzeit = Laufzeit des Platzes, leeres Gehalt = Gehalt des Platzes auf das Drittel genau; „0“ bleibt als 0 stehen („0 Jahr“, „0 DM“). Nach dem Saisonende schreibt jede Laufzeit samt Forderung in den Platz (0x4A9A1): eine leere Eingabe danach nimmt diese Werte |
 | Forderung nach Eingabe der Laufzeit | 0x4A81B–0x4A9F2 | S = Wert(Gehalt) · [0xE1A4] / 100; Rest = 100 − 100 · nächster Spieltag / 44; U = (Jahre − 1) · 100 + Rest; S = S · ((U / 6 + 122) · 8 / 10 + 4) / 100; nach dem Saisonende · (152 − Alter) / 100 (Alter aus Kaderplatz 3, DI = 3 nach der Zeichenschleife); mindestens bisheriges Gehalt; im Feld nur bei 0xED8 ≠ 0 (Level &lt; 5) |
 | Faktor [0xE1A4] | 0x44E3F | random(85, 115) zu Beginn jedes Managerzugs |
-| „Mach' ich!“ | 0x4AB66–0x4AD7A | &gt; 4 Jahre „SOOOO lange verpflichtet sich kein Eishockey-Spieler !“; Forderung im Feld (Merker, nach Laufzeit ohne spätere Gehaltseingabe) → angenommen; keine Eingabe bzw. gleiche Laufzeit und mindestens gleiches Gehalt → angenommen; kürzer „So dumm ist … leider nicht...“; sonst 0x49A3B, abgelehnt „… ist nicht an Ihrem Angebot interessiert.“ |
+| „Mach' ich!“ | 0x4AB66–0x4AD7A | &gt; 4 Jahre „SOOOO lange verpflichtet sich kein Eishockey-Spieler !“; Forderung im Feld (Merker, nach Laufzeit ohne spätere Gehaltseingabe) → angenommen; gleiche Laufzeit und mindestens gleiches Gehalt (in Dritteln, also auch der unveränderte Vertrag) → angenommen; eine 0 wird erst danach zum bisherigen Wert (0x4AC3F–0x4AC6D): Gehalt „0“ geht mit dem bisherigen Gehalt an 0x49A3B, Laufzeit „0“ steht zur Forderung; kürzer „So dumm ist … leider nicht...“; sonst 0x49A3B, abgelehnt „… ist nicht an Ihrem Angebot interessiert.“ |
 | Annahme | 0x49A3B–0x49D35 | gleiche Laufzeit: mehr Gehalt ja, weniger nein; kürzer: &gt; 120 % ja, ≤ 105 % nein; D = Wert(Gehalt) · random(85, 115) / 100 · random(W − 6, W + 4) / 100 mit W = (U / 6 + 110) · 8 / 10, nach dem Saisonende · random(132 − Alter, 152 − Alter) / 100; D ≥ 100.000 nein; sonst ja, wenn Gehalt &gt; D |
 | Sperre nach gescheiterter Verhandlung | 0x4AD3E, Tagesablauf 0x76E5–0x76F6 | +0x18 = random(10, 18), täglich − 1 (Abbruch sperrt nicht) |
 | Angebot des Spielers verfällt | Tagesablauf 0x767A–0x76E3 | +0x18 &gt; 99: random(0, 5) = 0 und Meldung offen → +0x18 = random(9, 17), Meldung gelöscht |
-| Versicherung | 0x4AA74–0x4AAC3, 0x4AB73 | Umschalten nur ohne +0x2C Bit 31 und ohne Verletzung (+0x09 &amp; 3 = 2); Prämie +0x30 = Wert(Gehalt) / 2; bei Abschluss im Dialog +0x2C Bit 31 (danach nicht mehr kündbar) |
+| Versicherung | 0x4AA74–0x4AAC3, 0x4AB73 | Umschalten nur ohne +0x2C Bit 31 und ohne Verletzung (+0x09 &amp; 3 = 2); Prämie +0x30 = Wert(Gehalt) / 2; bei Abschluss im Dialog +0x2C Bit 31 (danach nicht kündbar); der Tagesabschluss am Monatsletzten löscht das Bit auf allen Kaderplätzen (0x3F048–0x3F098), nicht auf dem Markt (`Contracts.ReleaseInsuranceLocks`) |
 | Saisonende | 0x27D05–0x27DF3 | +0x0B = 0: +0x18 = 101, +0x0B = 1, Gehalt = Wert(Gehalt) · (147 − Alter) / 100, dann Verhandlung; scheitert sie: „… kehrt Ihrem Verein den Rücken...“ |
-| Gebotssperre | 0x472F4, 0x47140, 0x47B01, Tagesablauf 0x071CC | abgelehntes Gebot vom Computermarkt: **Kaderplatz** +0x1A \|= 0x80 \| 1 &lt;&lt; Manager (nicht Pool +0x1A, das ist der Besitzer); Anklicken mit beiden Bits „Angebot wurde bereits abgelehnt.“; täglich (nur im Zug von Manager 0) hebt random(0, 2) = 0 die Sperre auf, wenn allein Manager 0 gesperrt ist |
+| Gebotssperre | 0x472F4, 0x47140, 0x47B01, Tagesablauf 0x071CC | abgelehntes Gebot vom Computermarkt oder gescheiterte Verhandlung danach (0x47A9A): **Kaderplatz** +0x1A \|= 0x80 \| 1 &lt;&lt; Manager (nicht Pool +0x1A, das ist der Besitzer); Anklicken mit beiden Bits „Angebot wurde bereits abgelehnt.“; täglich (nur im Zug von Manager 0) hebt random(0, 2) = 0 die Sperre auf, wenn allein Manager 0 gesperrt ist |
 | Reihenfolge Gebot an einen Manager | 0x474F0 vor 0x47546 | erst Geld, dann Unfair-Grenze (R8-C02) |
 | Wechsel der Liste | 0x494EF (Stub 0x5C) | gerufen beim Saisonstart (0x43A9F) und täglich mit random(0, Managerzahl + 2) = 0 (0x54E71); Ablauf und Umsetzung in Teil 5 (unten) |
 
@@ -56,13 +58,14 @@ in `Club.Players` (`[APPROX]`).
 
 Umsetzung: `Core/Transfer/Transfer.Purchase.cs` (`TransferMarket.Bid`/`Sign`, `TransferPurchase`), `Core/Transfer/Transfer.SeasonEnd.cs`
 (`StartNextSeasonWithRenewals`, `NegotiateRenewal`, `CancelRenewal`, `ResolveRenewals`), gemeinsamer Kern
-`Contracts.NegotiateTerms`; Dialog `UI/Screens/Team/ContractDialog.cs` (Verträge, Kauf, Saisonende); Tests
+`Contracts.Decide`; Dialog `UI/Screens/Team/ContractDialog.cs` (Verträge, Kauf, Saisonende); Tests
 `PurchaseNegotiationTests`, `NegotiationWindowAfterPurchaseScreenTests`.
 
 | Regel | Fundstelle | Inhalt |
 |---|---|---|
 | Kauf: Verhandlung nach der Annahme | 0x4781B–0x4786A | neuer Kaderplatz (0x108:0x5C), +0x2C = Gebot (Bit 31 bleibt), dann `0x4A1DB(Platz, Zeile, y = 0)`; Geld und Wechsel erst danach (0x47945–0x47A3B) |
-| Kauf: Verhandlung scheitert | 0x47874 → 0x47A3E | Platz frei (0x108:0x48), „Der Transfer / findet nicht statt.“ (DGROUP 0x1201/0x1205); auch bei „Abbruch“ |
+| Kauf: Verhandlung scheitert | 0x47874 → 0x47A3E | Platz frei (0x108:0x48), „Der Transfer / findet nicht statt.“ (DGROUP 0x1201/0x1205), dann der Markt-Platz für den Bieter gesperrt wie nach einem abgelehnten Gebot (0x47A88–0x47A9A → 0x47AC8); beides auch bei „Abbruch“. Beim Kauf von einem Manager keine Sperre (`TransferMarket.CancelPurchase`) |
+| Voller Kader | 0x477E7, 0x4784C, 0x47A42 | erst nach Annahme, Geldprüfung und Frage an den verkaufenden Manager: „Schon 29 Mann im Team.“, ohne Sperre und ohne „findet nicht statt“; ein zu niedriges Gebot wird vorher abgelehnt und sperrt (`TransferMarket.Close`) |
 | Leihe ohne Verhandlung | 0x47851–0x4785B | Verhandlung nur bei +0x11 = 0 (kein eigener Spieler) und ohne Leihe; Leihe: +0x0B = 1, +0x0C = Verein + 0x80, altes Gehalt (0x47918–0x47941) |
 | Saisonende: Herunterzählen | 0x274A7, 0x27500 | im Saisonende 0x26F20: Alter +1 (nur im Zug von Manager 0), Laufzeit +0x0B − 1 |
 | Saisonende: Angebot | 0x27D05–0x27D70 | +0x0B = 0 → +0x18 = 101 (Angebot 1 Jahr), +0x0B = 1, Gehalt = Wert(Gehalt) · (147 − Alter) / 100 |
@@ -171,7 +174,7 @@ Damit ist die offene Frage zum Verhandlungsfenster geklärt: Der hellere „Mach
 kein anderes Argument. Das Remake zeichnet Knöpfe der Verhandlungs- und Angebotsfenster unter gedrückter Maustaste ebenso.
 
 `[APPROX]`: Zufall des Tageswurfs aus einer je Saison und Tag abgeleiteten Quelle (wie `ContractTurnFactor`), Höhe beim Anklicken aus
-dem gemeinsamen Strom (Runde 21, Spur `zufallsstrom`: Tageswurf Teil 1, Höhe Teil 4); „offene Meldung“ = noch nicht angeklicktes Angebot; Rücktritt = Ankündigung `Retiring`. Das Original übergibt
+dem gemeinsamen Strom (Runde 21, Spur `zufallsstrom`: Tageswurf Teil 1, Höhe Teil 4); „offene Meldung“ = Nachricht zu diesem Spieler (`FinanceModule.HasMessageAbout`); Rücktritt = Ankündigung `Retiring`. Das Original übergibt
 dem Bieter die **Nummer des Kaderplatzes** statt der Poolnummer (0x07A81), misst also die Grundstärken eines fremden
 Pooleintrags; das Remake nimmt die Stärke des Spielers. Vereinsstärke aus Stärke und Teamwerten des Laders (`ClubTeamValues`).
 Ein voller Computerkader, ein Nationalteam oder ein Europapokal-Gegner gibt den Spieler in den Pool der Vertragslosen. Das
@@ -244,7 +247,8 @@ v1.0 vorgemerkt (`docs/anforderungen/zusatzfunktionen.md`, Abschnitt C). Gegenpr
 | Regel | Fundstelle em.exe | Umsetzung |
 |---|---|---|
 | Kader der Managervereine zu Spielbeginn nach **Start-Liga** (`[0x11A] · 4 + Gruppe`), nicht nach Level: Bundesliga 2/10/13, 2. Liga 2/9/11, Oberliga 2/8/10 (Tabelle DGROUP 0x169, Datei 0x16F39) | 0x29A3F | `SquadSetup.ManagedSquadSize(League)`; Liga des Vereins wie bei der Startbasis (`[APPROX]` je Manager) |
-| Kauf und Leihe: „Kaderplatz anlegen“ (0x108:0x5C = 0x42CB1) mit Grenze 0x1D; bei mehr als 28 Spielern des Managers (Zählung 0xF8:0x75) „Schon 29 Mann / im Team.“ (DGROUP 0x127D) | 0x477CD, 0x42D1E–0x42D44 | `TransferMarket.MaxSquad` = 29 (vorher 22 aus der Meldung der Aufstellung); Besitz nach 0x3CCEB ohne Prüfung beim Spieler des eigenen Vereins (0x42CF7–0x42D1C), `TransferMarket.IsSquadFull` (F089, kader-rest Teil 2) |
+| Kauf und Leihe: „Kaderplatz anlegen“ (0x108:0x5C = 0x42CB1) mit Grenze 0x1D; bei mehr als 28 Spielern des Managers (Zählung 0xF8:0x75) „Schon 29 Mann / im Team.“ (DGROUP 0x127D) | 0x477CD, 0x42D1E–0x42D44 | `TransferMarket.MaxSquad` = 29 (vorher 22 aus der Meldung der Aufstellung); Besitz nach 0x3CCEB ohne Prüfung beim Spieler des eigenen Vereins (0x42CF7–0x42D1C), `TransferMarket.IsSquadFull` (F089, kader-rest Teil 2). `[ABWEICHUNG]` (Nutzer 28.12.2026): Mehr als 29 Kaderplätze gibt es auch dann nicht; das Original legt einen solchen Spieler auf den 30. Platz |
+| Poolsatz nach dem Wechsel | 0x42F95–0x42FBA, 0x4745B, 0x46F78 | +0x1D = Verein des Managers (Kauf und Leihe) bzw. Käufer (angenommenes Angebot), `TransferMarket.SetPoolClub`; gelesen von Umverteilung und Umbenennen am Saisonwechsel |
 | Beleg Spielstände | FILE01/09/10 (Bundesliga) 25 Plätze, FILE12 (Oberliga) 20; FILE05 → FILE07 Kauf als 26. Spieler | `KaderLigaGroesseTests` |
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 2: Spielerdaten im Modell)
@@ -381,7 +385,11 @@ Regeln und Fundstellen: `docs/archiv/analyse/re-nachtrag.md`, Abschnitt 1 (Tages
 - **Absage (A230):** gibt es nicht; die 10 % `RefuseChance` entfallen (`ContractNotice.Refused` nur noch aus alten Spielständen).
 - **Angebote der Computervereine (A136):** Bit 0x80 nur am Marktplatz – das Remake entsprach schon dem Original (Kommentar).
 
-`[APPROX]`: „offene Meldung“ = schon gemeldet; Züge aus der Vertragsquelle `ContractRandom`; +0x1E/+0x20 fehlen in e.
+Offene Meldung = Nachricht zu diesem Spieler (Pool +0x1E, `HasMessageAbout`): Mit einer (auch zu einem Vereinsangebot) kommt kein
+Verlängerungsangebot (0x0784E) und kein Vereinsangebot (0x07A4F), ohne sie verfällt ein Verlängerungsangebot nicht (0x076AA). Beim Aufsetzen auf
+den Markt fällt sie weg (0x4261C). `[ABWEICHUNG]` Ein Vereinsangebot verfällt auch ohne Meldung (0x07654).
+
+`[APPROX]`: Züge aus der Vertragsquelle `ContractRandom`; +0x1E/+0x20 fehlen in e.
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Runde 12, Teil 1: U4, U5)
 
@@ -420,7 +428,7 @@ Grundlage `docs/archiv/analyse/re-runde-14.md` Sitzung 4 (FILE44 → FILE46) und
 | Was | Fundstelle | Regel |
 |---|---|---|
 | Listenpreis eigener Markt-Plätze | 0x470C4 | Markt-Platz = Kopie des Kaderplatzes, also Preis = +0x2C (`Player.PurchasePrice`): HOHENADL FILE40 316.000 DM → FILE41 Markt 316.000 DM, `file40_04` „316.000 DM (K)“, „105.333 DM (L)“ = Preis / 3; ohne Kaufpreis (Altstand) `[APPROX]` der Spielerwert |
-| A115 Leihende | 0x27547–0x27665 | Pool +0x1A ≥ 4 (Leihe vom Markt) → +0x1A = 6, der Spieler ist frei (VALLIERE FILE44 → FILE46); Besitzer ein Manager → neuer Kaderplatz bei ihm (0x42CB1, nach Art) mit einer **Kopie des Leih-Kaderplatzes** (0x48:0x2BD4 alt → neu, R14RD2-03): Laufzeit heruntergezählt, Gehalt und Versicherung aus der Leihe; +0x0C = 0, +0x18 &= 0x7F. Laufzeit 0 → Verhandlung beim Verleiher (Schleife ab 0x27B64). `[APPROX]` Leihe zwischen Managern nur nach dem Code; vom Markt Geliehene werden Vertragslose (`TransferMarket.Release`) statt freier Poolplätze. Import (#688, R688S-02): Kaderplatz `+0x0C` = Vereinssatz + 0x80 → `OnLoan`/`Loan` (FILE44 VALLIERE `0xB9`) |
+| A115 Leihende | 0x27547–0x27665 | Pool +0x1A ≥ 4 (Leihe vom Markt) → +0x1A = 6, der Spieler ist frei (VALLIERE FILE44 → FILE46); Besitzer ein Manager → neuer Kaderplatz bei ihm (0x42CB1, nach Art) mit einer **Kopie des Leih-Kaderplatzes** (0x48:0x2BD4 alt → neu, R14RD2-03): Laufzeit heruntergezählt, Gehalt und Versicherung aus der Leihe; +0x0C = 0, +0x18 &= 0x7F. Laufzeit 0 → Verhandlung beim Verleiher (Schleife ab 0x27B64). `[APPROX]` Leihe zwischen Managern nur nach dem Code; vom Markt Geliehene sind wieder freie Poolplätze (`TransferMarket.EndMarketLoan`, Kennzeichen `PlayerLoan.FromMarket` = Pool +0x1A 4), auch wenn der Poolsatz den eigenen Verein oder den eines Mitmanagers trägt. Import (#688, R688S-02): Kaderplatz `+0x0C` = Vereinssatz + 0x80 → `OnLoan`/`Loan` (FILE44 VALLIERE `0xB9`) |
 | A362 Liste der Verhandlungen | 0x27C9F, 0x27D15–0x27D70, 0x27F31, 0x423A2 | Liste einmal vor der Schleife gezeichnet, nach einem Abgang neu: offene Verträge „kein V.“ (DGROUP 0x510E) mit altem Gehalt (KJELLBERG 18.800 DM, Fenster 19.152 DM, `file46_3`); Abbild im Bildschirm (`ContractsScreen.SeasonEndRows`), altes Gehalt `TransferModule.SalaryBeforeRenewal` (kein Spielstandsfeld). Fenster (2 \| 29)–(166 \| 95), Kopfzeile y 19, Linien y 25/209 ab x 7 (`file46_3`, `file40_11`) |
 | A088 Saisonzähler | 0x27A0C–0x27AA8 | Kaderplatz +0x00, +0x01, +0x03, +0x04, +0x06, +0x07 → 0, +0x1C–+0x26 und +0x02 bleiben (FILE44 → FILE46); +0x05/+0x08 nur nach dem Code |
 | Zahlen | 0x27D1F–0x27D70, 0x27DE3–0x27E1C | Gehalt = Wert(Gehalt) · (147 − Alter) / 100 (16.800 · 114 / 100 = 19.152), Ablöse = Wert(Preis) / 2 (311.000 / 2 = 155.500), Prämie 100.000 DM = eine Einzelprämie |
@@ -449,8 +457,7 @@ gemeinsamer Baustein `TeamUi.DialogFrame`/`DialogButton` (`ui-rest`); Spalte WER
   Prämie und Vergleichsforderung ab (bis 2/3 DM je Monat). `[APPROX]` am Datenmodell, im Code an `Contracts.InsuranceOffer`
   und `ComputedDemand` vermerkt.
 - **Angebot des Spielers verfällt** (random(0, 5), dann Sperre random(9, 17)) und Angebot der Ankündigung „von 1 auf n Jahre“
-  stammen im Remake aus der Spur „kader“ (`[APPROX]`, R2-11); umgesetzt ist nur, dass „Mach' ich!“ ohne Eingabe das Angebot
-  annimmt.
+  stammen im Remake aus der Spur „kader“; „Mach' ich!“ ohne Eingabe nimmt das Angebot an, Laufzeit und Gehalt sind gesperrt (oben).
 - **Knöpfe im Verhandlungsfenster 1 Pixel zu weit rechts** (nachgemessen in Teil 4, Tabelle unten): In allen drei Vorlagen
   (`oberflaeche_1030`, `karriere_01924`, `karriere_03555`) passen beide Knöpfe mit Versatz −1 | 0 am besten, die Texte des
   Fensters mit 0 | 0. Das Original übergibt aber x = 0x0B bzw. 0x5A (Datei 0x4A444, 0x4A41E) wie das Remake, und 0x4BFF2
