@@ -319,11 +319,10 @@ public class FinanceWerbungTests
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiv und aktiv): Der aktive Manager baut HALLE und MEGAFROST, nimmt nach jedem
     /// Schritt jedes mögliche Angebot an und verhandelt jeden abgelaufenen Vertrag mit Option (Ja). Geprüft wird: Bewertung
-    /// stets 0–100; „Sponsoren“ wird nur gebucht, wenn im Schritt ein Monatsletzter lag; Verträge nur auf nutzbaren
+    /// stets 0–100; „Sponsoren“ bucht nur am Monatsletzten und genau die vorgemerkten Einnahmen; Verträge nur auf nutzbaren
     /// Flächen, Restlaufzeit ≥ 0, auf Verhandlung wartend nur mit Option.
-    /// Ob in einem Lauf ein Vertrag mit Option ausläuft, hängt vom Zufall ab; früher wurde der
-    /// Seed bei jeder Änderung des Zufallsverbrauchs verschoben (11 → 12 → 15 → 16). Die Verhandlung prüft jetzt
-    /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds; diese Probe prüft je Seed die Regeln.
+    /// Ob in einem Lauf ein Vertrag mit Option ausläuft, hängt vom Zufall ab; die Verhandlung prüft
+    /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds, diese Probe je Seed die Regeln.
     /// </summary>
     [Theory]
     [InlineData(false, 3)]
@@ -353,8 +352,9 @@ public class FinanceWerbungTests
         }
         var lastDay = game.Finances.FinanceDay;
         var lastSeason = game.Season;
-        var lastSponsors = game.Finance(me).Book.Current(FinanceCategory.Sponsoren);
+        var lastSponsors = game.Finance(me).Book.CurrentThirds(FinanceCategory.Sponsoren);
         var bookings = 0;
+        var compared = new Dictionary<int, int>(); // je Saison verglichene Monatsabschlüsse
         var signed = 0;
         var negotiated = 0;
         var damaged = false;
@@ -363,13 +363,20 @@ public class FinanceWerbungTests
         {
             var finance = g.Finance(me);
             Assert.InRange(finance.SponsorRating, 0, 100);
-            var sponsors = finance.Book.Current(FinanceCategory.Sponsoren);
+            var sponsors = finance.Book.CurrentThirds(FinanceCategory.Sponsoren);
             if (g.Season == lastSeason && sponsors != lastSponsors)
             {
-                var monthEnd = Enumerable.Range(lastDay + 1, Math.Max(0, g.Finances.FinanceDay - lastDay))
-                    .Select(SeasonCalendar.LayoutDate).Any(d => d.Day == DateTime.DaysInMonth(d.Year, d.Month));
-                Assert.True(monthEnd, $"Sponsoren gebucht ohne Monatsletzten (Tage {lastDay + 1}–{g.Finances.FinanceDay}).");
+                var monthEnds = Enumerable.Range(lastDay + 1, Math.Max(0, g.Finances.FinanceDay - lastDay))
+                    .Select(SeasonCalendar.LayoutDate).Count(d => d.Day == DateTime.DaysInMonth(d.Year, d.Month));
+                Assert.True(monthEnds > 0, $"Sponsoren gebucht ohne Monatsletzten (Tage {lastDay + 1}–{g.Finances.FinanceDay}).");
                 bookings++;
+                // Vorgemerkte Einnahmen (0x3E657 unmittelbar vor dem Monatsabschluss, ohne Forderungen an Mitmanager) = Buchung in Drittel-DM
+                if (monthEnds == 1)
+                {
+                    Assert.Equal((g.Season, g.Finances.FinanceDay, finance.LastIncomeThirds),
+                        (g.Season, g.Finances.FinanceDay, sponsors - lastSponsors));
+                    compared[g.Season] = compared.GetValueOrDefault(g.Season) + 1;
+                }
             }
             (lastDay, lastSeason, lastSponsors) = (g.Finances.FinanceDay, g.Season, sponsors);
 
@@ -402,6 +409,7 @@ public class FinanceWerbungTests
         });
 
         Assert.True(bookings > 4, $"nur {bookings} Schritte mit Monatsbuchung");
+        Assert.True(compared.Count == 4 && compared.Values.All(n => n >= 5), "verglichen: " + string.Join(", ", compared));
         if (active)
         {
             Assert.True(signed > 10, $"nur {signed} Verträge");
