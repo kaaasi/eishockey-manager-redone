@@ -37,7 +37,12 @@ public enum SaveLoadMode
 /// <para>
 /// <b>Abweichungen [APPROX]:</b> Das Video zeigt nur das Laden-Bild; das Bild des Speichern-Dialogs ist erst durch <c>a338_*</c>
 /// belegt (gleicher Aufbau, Titel „Speichern“). Klick wählt den Spielstand und trägt seinen Namen ein, Enter führt aus
-/// (Laden; Sichern überschreibt erst nach Rückfrage). Die Laufwerksknöpfe sind gezeichnet, haben aber keine Wirkung.
+/// (Laden; Sichern überschreibt erst nach Rückfrage).
+/// </para>
+/// <para>
+/// <b>Laufwerke und Vorbelegung [ORIGINAL]:</b> „A:“ bis „G:“ wechseln das Laufwerk und lesen die Liste neu (Datei 0x5E786–0x5E793); das
+/// Namensfeld bleibt. „FILENAME“ ist mit dem zuletzt benutzten Namen vorbelegt (<see cref="SaveContext.LastFileName"/>); wer tippt,
+/// beginnt einen neuen Namen (0x0BAFB leert das Feld zu Beginn der Eingabe).
 /// </para>
 /// <para>
 /// <b>Original-Spielstände:</b> Der Dialog listet auch <c>*.HOK</c>. Beim Laden sind sie gelb und
@@ -90,11 +95,17 @@ public sealed class SaveLoadScreen : Screen
     private const int LabelX = 35;
     private const int DirectoryY = 188;
     private const int FileNameY = 198;
+    private const int FileNameX = 88; // [ORIGINAL] 0x58, Datei 0x5E0B3
 
     /// <summary>Knöpfe unten: Reihe 0 = A: bis D:, Reihe 1 = E: bis G: und LÖSCHEN.</summary>
     public static Rect ButtonRect(int row, int column) => new(53 + column * 59, 207 + row * 13, Widgets.ButtonWidth, Widgets.ButtonHeight);
 
     public static Rect DeleteButton => ButtonRect(1, 3);
+
+    /// <summary>Zahl der Laufwerksknöpfe: „A:“ bis „G:“ ([ORIGINAL] DGROUP 0x55CA).</summary>
+    public const int DriveCount = 7;
+
+    public static Rect DriveButton(int index) => ButtonRect(index / 4, index % 4);
 
     // Rückfrage (Überschreiben, Löschen)
     public static readonly Rect ConfirmFrame = new(70, 84, 180, 70);
@@ -105,8 +116,7 @@ public sealed class SaveLoadScreen : Screen
 
     private const byte Fill = 4;
     private const byte DirectoryColor = 6;
-    private const byte LabelColor = 35;
-    private const byte LabelShadow = 43;
+    private const byte LabelColor = 1; // [ORIGINAL] Datei 0x5E032–0x5E051, 0x5E07A–0x5E096, 0x5E0A7–0x5E0C5: Farbe 1 ohne Schatten
 
     private enum Pending
     {
@@ -126,6 +136,7 @@ public sealed class SaveLoadScreen : Screen
     private int _page;
     private int _selected = -1;
     private string _name = "";
+    private string _extension = ""; // Endung eines vorbelegten oder angeklickten Namens; ein getippter Name hat keine
     private Pending _pending;
     private string _pendingName = "";
 
@@ -134,12 +145,20 @@ public sealed class SaveLoadScreen : Screen
         _back = back;
         _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
         Mode = mode;
+        SetFile(Context.LastFileName);
     }
 
     public SaveLoadMode Mode { get; }
 
     /// <summary>Eingetippter bzw. gewählter Name (für Tests).</summary>
     public string FileName => _name;
+
+    /// <summary>
+    /// Text hinter „FILENAME“: vorbelegte und angeklickte Namen mit Endung wie im Original. [REMAKE] Beim Sichern steht dort
+    /// <c>.EMS</c>, auch nach dem Laden eines Original-Spielstands: Das Remake schreibt kein HOK.
+    /// </summary>
+    public string ShownFileName => _extension.Length == 0 ? _name
+        : _name + (Mode == SaveLoadMode.Save ? SaveGame.FileExtension.ToUpperInvariant() : _extension);
 
     /// <summary>Gerade angezeigte Meldung oder leer (für Tests).</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
@@ -158,7 +177,7 @@ public sealed class SaveLoadScreen : Screen
     /// </summary>
     public IReadOnlyList<string> InfoLines => _info is null ? [] :
     [
-        "SPIELSTAND:" + _infoPath,
+        _infoPath,
         _info.DateLine,
         .. _info.Managers.Select(m => string.Join("  ", new[] { m.Name, m.Club, m.League }.Where(x => x is not null))),
     ];
@@ -220,6 +239,59 @@ public sealed class SaveLoadScreen : Screen
         Refresh();
     }
 
+    /// <summary>
+    /// Wechselt auf ein Laufwerk (0 = „A:“) in dessen zuletzt gezeigtes Verzeichnis; dasselbe Laufwerk liest nur neu ([ORIGINAL] Datei
+    /// 0x5E786–0x5E793, Rücksprung nach 0x5DDD9). [REMAKE] Ein Laufwerk, das es nicht gibt oder das keinen Datenträger hat, meldet das
+    /// Remake; im Original fragt dort DOS selbst nach.
+    /// </summary>
+    private void ChangeDrive(int index)
+    {
+        var letter = (char)('A' + index);
+        var context = Context;
+        if (context.DriveRoot(letter) is not { } root)
+        {
+            WarnDrive(letter);
+            return;
+        }
+        var current = DriveOf(Directory);
+        if (current != letter)
+        {
+            var target = context.DriveDirectories.GetValueOrDefault(letter, root);
+            if (SaveFiles.TryList(target) is null)
+                target = root; // gemerktes Verzeichnis gelöscht
+            if (SaveFiles.TryList(target) is null)
+            {
+                WarnDrive(letter);
+                return;
+            }
+            if (current is { } old)
+                context.DriveDirectories[old] = Directory!;
+            context.DialogDirectory = target;
+        }
+        _page = 0;
+        _selected = -1;
+        Refresh();
+    }
+
+    private void WarnDrive(char letter) => Warn("Achtung !", $"Kein Zugriff auf Laufwerk {letter}: !", "Vorgang abgebrochen.");
+
+    /// <summary>Laufwerk der Knöpfe, auf dem ein Verzeichnis liegt, oder <c>null</c> (anderes Laufwerk, Netzfreigabe, kein Verzeichnis).</summary>
+    private char? DriveOf(string? directory)
+    {
+        if (directory is null)
+            return null;
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
+        for (var i = 0; i < DriveCount; i++)
+        {
+            var letter = (char)('A' + i);
+            if (Context.DriveRoot(letter) is { } root
+                && full.StartsWith(Path.TrimEndingDirectorySeparator(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
+                    StringComparison.OrdinalIgnoreCase))
+                return letter;
+        }
+        return null;
+    }
+
     private SaveEntry? EntryAt(int column, int row)
     {
         var index = _page * EntriesPerPage + column * RowsPerColumn + row;
@@ -255,13 +327,13 @@ public sealed class SaveLoadScreen : Screen
 
         if (input.Pressed(Key.Escape))
         {
-            Host.Show(_back);
+            Cancel();
             return;
         }
         if (input.RightClick)
         {
             if (!TryRightClickEntry(input))
-                Host.Show(_back);
+                Cancel();
             return;
         }
 
@@ -270,7 +342,11 @@ public sealed class SaveLoadScreen : Screen
 
         foreach (var ch in input.Text)
         {
-            if (_name.Length < SaveFiles.MaxNameLength && SaveFiles.IsAllowed(ch))
+            if (!SaveFiles.IsAllowed(ch))
+                continue;
+            if (_extension.Length > 0)
+                SetFile("");
+            if (_name.Length < SaveFiles.MaxNameLength)
             {
                 _name += char.ToUpperInvariant(ch);
                 _selected = -1;
@@ -279,6 +355,7 @@ public sealed class SaveLoadScreen : Screen
         if (input.Pressed(Key.Backspace) && _name.Length > 0)
         {
             _name = _name[..^1];
+            _extension = "";
             _selected = -1;
         }
         if (input.Pressed(Key.Enter))
@@ -290,6 +367,13 @@ public sealed class SaveLoadScreen : Screen
         if (input.Clicked(DeleteButton))
         {
             AskDelete();
+            return;
+        }
+        for (var i = 0; i < DriveCount; i++)
+        {
+            if (!input.Clicked(DriveButton(i)))
+                continue;
+            ChangeDrive(i);
             return;
         }
 
@@ -367,12 +451,18 @@ public sealed class SaveLoadScreen : Screen
         }
         // [APPROX] Das Original zeigt den DOS-Pfad; hier steht der Ordner (vorn gekürzt, damit die Zeile ins Fenster passt).
         // In einer Wurzel steht der Trenner schon am Ende des Ordners ([ORIGINAL] dieselbe Prüfung Datei 0x5E60D–0x5E625).
-        var name = "/" + entry.FileName.ToUpperInvariant();
-        var shown = SaveFiles.DisplayPath(directory, 40).TrimEnd('/');
-        while (shown.Length > 4 && Assets.Mini.Measure("SPIELSTAND:" + shown + name) > InfoFrame.W - 14)
-            shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
-        _infoPath = shown + name;
+        _infoPath = InfoPathLine(directory, entry.FileName, text => Assets.Mini.Measure(SaveFiles.Glyphs(text)));
         _info = info;
+    }
+
+    /// <summary>Zeile 1 der Spielstand-Info, „SPIELSTAND:“ + Pfad, vorn gekürzt nach der Breite aus <paramref name="measure"/>.</summary>
+    public static string InfoPathLine(string directory, string fileName, Func<string, int> measure)
+    {
+        var name = "\\" + fileName.ToUpperInvariant();
+        var shown = SaveFiles.DisplayPath(directory, 40).TrimEnd('\\');
+        while (shown.Length > 4 && measure("SPIELSTAND:" + shown + name) > InfoFrame.W - 14)
+            shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
+        return "SPIELSTAND:" + shown + name;
     }
 
     /// <summary>
@@ -384,18 +474,38 @@ public sealed class SaveLoadScreen : Screen
 
     private void ChangePage(int delta) => _page = Math.Clamp(_page + delta, 0, PageCount - 1);
 
-    /// <summary>Erster Klick wählt den Spielstand (Name erscheint), ein weiterer auf denselben (oder bei gleichem Namen im Feld) führt aus.</summary>
+    /// <summary>
+    /// Erster Klick wählt den Spielstand (Name erscheint), ein weiterer auf denselben (oder bei gleichem Namen im Feld, auch vorbelegt)
+    /// führt aus.
+    /// </summary>
     private void ClickEntry(int index, SaveEntry entry, GameView view)
     {
         // [ORIGINAL] em.exe 0x5E66A–0x5E68C: gleicher Name wie im Feld → ausführen, sonst Name übernehmen.
-        if (_selected == index || string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase))
+        var extension = Path.GetExtension(entry.FileName).ToUpperInvariant();
+        if (_selected == index || (string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase)
+                && (_extension.Length == 0 || _extension == extension)))
         {
             _selected = index; // die angeklickte Datei gilt (gleicher Name als .ems und .HOK)
+            _extension = extension;
             Execute(view);
             return;
         }
+        SetFile(entry.FileName);
         _selected = index;
-        _name = entry.BaseName;
+    }
+
+    /// <summary>Setzt das Namensfeld auf einen Dateinamen mit Endung (leer = neue Eingabe); die Auswahl in der Liste entfällt.</summary>
+    private void SetFile(string fileName)
+    {
+        _name = Path.GetFileNameWithoutExtension(fileName).ToUpperInvariant();
+        _extension = Path.GetExtension(fileName).ToUpperInvariant();
+        _selected = -1;
+    }
+
+    private void Cancel()
+    {
+        Context.LastFileName = "";
+        Host.Show(_back);
     }
 
     private void Execute(GameView view)
@@ -415,8 +525,8 @@ public sealed class SaveLoadScreen : Screen
 
         if (Mode == SaveLoadMode.Load)
         {
-            if (SelectedEntry is { Kind: SaveEntryKind.Original } original && original.BaseName == name)
-                Import(Path.Combine(directory, original.FileName));
+            if (SaveFiles.IsOriginalFileName(name + _extension) && File.Exists(SaveFiles.OriginalPathOf(directory, name)))
+                Import(SaveFiles.OriginalPathOf(directory, name));
             else if (!SaveFiles.Exists(directory, name) && File.Exists(SaveFiles.OriginalPathOf(directory, name)))
                 Import(SaveFiles.OriginalPathOf(directory, name));
             else
@@ -427,8 +537,6 @@ public sealed class SaveLoadScreen : Screen
         else
             Save(directory, name, view);
     }
-
-    private SaveEntry? SelectedEntry => _selected >= 0 && _selected < _entries.Count ? _entries[_selected] : null;
 
     private void Warn(params string[] lines) => _message.Show(lines);
 
@@ -501,6 +609,7 @@ public sealed class SaveLoadScreen : Screen
         // „WM-Spiele“, Markierung Deutschlands; ohne Etat, siehe dort); beim HOK-Import steckt das im Import.
         if (game.National.WorldOnly)
             Host.Actions.National.ReappointCoachAfterLoad();
+        Context.LastFileName = shown;
         Host.Show(new MainMenuScreen(Host));
     }
 
@@ -538,6 +647,7 @@ public sealed class SaveLoadScreen : Screen
         }
 
         SessionReplace.Start(Host, game);
+        Context.LastFileName = shown;
         Host.Show(new MainMenuScreen(Host));
     }
 
@@ -560,7 +670,8 @@ public sealed class SaveLoadScreen : Screen
         }
         try
         {
-            SaveFiles.WriteAtomic(SaveFiles.PathOf(directory, name), data);
+            // [REMAKE] Nur der eigene Spielstandordner entsteht beim Sichern; ein fremder Ordner, den es nicht mehr gibt, ist ein Zugriffsfehler.
+            SaveFiles.WriteAtomic(SaveFiles.PathOf(directory, name), data, createDirectory: directory == Context.Directory);
         }
         catch (IOException)
         {
@@ -568,6 +679,7 @@ public sealed class SaveLoadScreen : Screen
             Warn("Achtung !", "Fehler beim Dateizugriff !", "Vorgang abgebrochen.");
             return;
         }
+        Context.LastFileName = SaveFiles.FileNameOf(name).ToUpperInvariant();
         Host.Show(_back);
     }
 
@@ -582,8 +694,7 @@ public sealed class SaveLoadScreen : Screen
             Warn("Achtung !", "Fehler beim Dateizugriff !", "Vorgang abgebrochen.");
             return;
         }
-        _name = "";
-        _selected = -1;
+        SetFile("");
         Refresh();
     }
 
@@ -702,7 +813,8 @@ public sealed class SaveLoadScreen : Screen
             return;
         var mini = Assets.Mini;
         Widgets.Frame(s, Assets, InfoFrame, FrameStyle.Orange, Fill);
-        InfoText(s, 167 - mini.Measure("SPIELSTAND:" + _infoPath) / 2, 77, "SPIELSTAND:" + _infoPath, Colors.White);
+        var path = SaveFiles.Glyphs(_infoPath);
+        InfoText(s, 167 - mini.Measure(path) / 2, 77, path, Colors.White);
         s.HLine(77, 83, 178, Colors.White);
         InfoText(s, 167 - mini.Measure(info.DateLine) / 2, 86, info.DateLine, 1);
         for (var i = 0; i < info.Managers.Count; i++)
@@ -740,19 +852,14 @@ public sealed class SaveLoadScreen : Screen
     private void DrawPanel(Surface s)
     {
         var mini = Assets.Mini;
-        Label(s, LabelX, DirectoryY, "VERZEICHNIS: " + ShownDirectory());
-        Label(s, LabelX, FileNameY, "FILENAME      :");
-        var nameX = LabelX + mini.Measure("FILENAME      :") + 6;
-        var end = s.Text(mini, nameX, FileNameY, _name, Colors.White);
-        if (_pending == Pending.None && !_message.Visible)
-            s.HLine(end + 1, FileNameY + 6, 5, Colors.Yellow); // Eingabemarke (der Zeichensatz hat kein „_“)
+        s.Text(mini, LabelX, DirectoryY, SaveFiles.Glyphs("VERZEICHNIS: " + ShownDirectory()), LabelColor);
+        s.Text(mini, LabelX, FileNameY, "FILENAME      :", LabelColor);
+        var end = s.Text(mini, FileNameX, FileNameY, SaveFiles.Glyphs(ShownFileName), LabelColor);
+        if (_extension.Length == 0 && _pending == Pending.None && !_message.Visible)
+            s.HLine(end + 1, FileNameY + 6, 5, Colors.Yellow); // [REMAKE] Eingabemarke: Tippen geht ohne vorherigen Klick in die Zeile
 
-        var letters = new[] { "A:", "B:", "C:", "D:", "E:", "F:", "G:" };
-        for (var i = 0; i < letters.Length; i++)
-        {
-            var r = ButtonRect(i / 4, i % 4);
-            TeamUi.DialogButton(s, Assets, r.X, r.Y, letters[i]);
-        }
+        for (var i = 0; i < DriveCount; i++)
+            TeamUi.DialogButton(s, Assets, DriveButton(i).X, DriveButton(i).Y, (char)('A' + i) + ":");
         var delete = DeleteButton;
         TeamUi.DialogButton(s, Assets, delete.X, delete.Y, "LÖSCHEN");
     }
@@ -763,15 +870,9 @@ public sealed class SaveLoadScreen : Screen
         if (Directory is not { } directory)
             return "-";
         var shown = SaveFiles.DisplayPath(directory, 38);
-        while (shown.Length > 4 && LabelX + Assets.Mini.Measure("VERZEICHNIS: " + shown) > Panel.Right - 6)
+        while (shown.Length > 4 && LabelX + Assets.Mini.Measure(SaveFiles.Glyphs("VERZEICHNIS: " + shown)) > Panel.Right - 6)
             shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
         return shown;
-    }
-
-    private void Label(Surface s, int x, int y, string text)
-    {
-        s.Text(Assets.Mini, x + 1, y + 1, text, LabelShadow);
-        s.Text(Assets.Mini, x, y, text, LabelColor);
     }
 
     private void DrawConfirm(Surface s)

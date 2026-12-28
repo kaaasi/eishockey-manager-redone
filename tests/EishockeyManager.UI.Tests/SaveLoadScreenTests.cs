@@ -77,6 +77,16 @@ public class SaveLoadScreenTests : IDisposable
         Assert.Equal([path], Directory.GetFiles(_directory));
     }
 
+    /// <summary>Scheitert das Umbenennen, verschwindet die Zwischendatei wieder.</summary>
+    [Fact]
+    public void WriteAtomic_FailedMove_RemovesTempFile()
+    {
+        var path = Path.Combine(_directory, "X.ems");
+        Directory.CreateDirectory(path);
+        Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, [1, 2, 3]));
+        Assert.Empty(Directory.GetFiles(_directory));
+    }
+
     /// <summary>
     /// Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
     /// <see cref="UnauthorizedAccessException"/>. <c>/sys/kernel</c> verweigert das Anlegen auch dem Superuser (EPERM).
@@ -145,6 +155,31 @@ public class SaveLoadScreenTests : IDisposable
         Assert.Equal(saved, Saved(d.Host.View.Game));
     }
 
+    /// <summary>Das Namensfeld ist nach dem Sichern vorbelegt (em.exe Datei 0x5DDC6), nach einem Abbruch leer (0x5E7A4).</summary>
+    private static void ClearPresetName(ScreenDriver d)
+    {
+        d.OpenTile("Laden");
+        d.Press(Key.Escape);
+    }
+
+    /// <summary>Steht der Name schon vorbelegt im Feld, lädt der erste Klick auf die Datei (em.exe Datei 0x5E66A–0x5E68C).</summary>
+    [GameDataFact]
+    public void LoadByClick_OnPresetName_LoadsAtOnce()
+    {
+        var d = NewDriver();
+        d.OpenTile("Sichern");
+        d.Type("klick");
+        d.Press(Key.Enter);
+        var saved = Saved(d.Host.View.Game);
+        d.PlayMatchDay();
+        d.OpenTile("Laden");
+        var index = SaveFiles.List(_directory).ToList().FindIndex(e => e.FileName == "KLICK.ems");
+        var rect = SaveLoadScreen.EntryRect(index / SaveLoadScreen.RowsPerColumn, index % SaveLoadScreen.RowsPerColumn);
+        d.Click(rect.X + 3, rect.Y + 3);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Equal(saved, Saved(d.Host.View.Game));
+    }
+
     [GameDataFact]
     public void LoadByClick_SelectsFirst_ThenLoads()
     {
@@ -154,6 +189,7 @@ public class SaveLoadScreenTests : IDisposable
         d.Press(Key.Enter);
         var saved = Saved(d.Host.View.Game);
         d.PlayMatchDay();
+        ClearPresetName(d);
 
         d.OpenTile("Laden");
         var index = SaveFiles.List(_directory).ToList().FindIndex(e => e.FileName == "KLICK.ems");
@@ -174,6 +210,7 @@ public class SaveLoadScreenTests : IDisposable
         d.OpenTile("Sichern");
         d.Type("rechts");
         d.Press(Key.Enter);
+        ClearPresetName(d);
         d.OpenTile("Laden");
         var before = Assert.IsType<SaveLoadScreen>(d.Host.Current).FileName;
         var index = SaveFiles.List(_directory).ToList().FindIndex(e => e.FileName == "RECHTS.ems");

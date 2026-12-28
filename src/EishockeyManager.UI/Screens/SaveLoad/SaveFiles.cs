@@ -44,7 +44,7 @@ public sealed record SaveEntry(string FileName, SaveEntryKind Kind)
 /// <remarks>
 /// [REMAKE] Das Original (DOS) nennt Spielstände <c>*.HOK</c> mit 8.3-Namen und lässt Laufwerk und Verzeichnis
 /// wählen. Hier liegen die Spielstände in einem Ordner im Benutzerprofil (siehe <see cref="SaveContext"/>), der Dialog kann ihn über die
-/// Verzeichnisse der Liste verlassen, aber kein Laufwerk wählen; Namen folgen der
+/// Verzeichnisse der Liste und unter Windows über die Laufwerksknöpfe verlassen; Namen folgen der
 /// DOS-Regel (höchstens 8 Zeichen, Großbuchstaben, Ziffern, <c>_</c> und <c>-</c>), damit sie auf allen
 /// Betriebssystemen gültig sind und im Dialog wie im Original aussehen.
 /// </remarks>
@@ -163,6 +163,12 @@ public static class SaveFiles
     internal static string Printable(string text) => string.Concat(text.Select(c => char.GetUnicodeCategory(c)
         is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned or UnicodeCategory.PrivateUse ? '?' : c));
 
+    /// <summary>
+    /// Text mit dem Zeichen „\“ für die Schriften des Spiels: Es liegt auf dem Platz von „_“, weil „\“ selbst das „Ö“ trägt.
+    /// [ORIGINAL] Umsetzung 0x5C → 0x5F beim Zeichnen und Messen, Datei 0x0FC04, Tabelle im Grafiksegment bei 0x06BA; Bild <c>pixel_laden</c>.
+    /// </summary>
+    public static string Glyphs(string text) => text.Replace('\\', '_');
+
     /// <summary>Hat die Datei die Endung eines Spielstands und einen gültigen Namen?</summary>
     public static bool IsSaveFileName(string fileName) =>
         fileName.EndsWith(SaveGameExtension, StringComparison.OrdinalIgnoreCase)
@@ -212,20 +218,30 @@ public static class SaveFiles
 
     /// <summary>
     /// Schreibt die Datei ganz oder gar nicht: erst in eine Zwischendatei, dann an den Zielnamen verschieben. Bricht
-    /// das Schreiben ab, bleibt eine vorhandene Datei unverändert und die Zwischendatei wird entfernt.
+    /// das Schreiben ab, bleibt eine vorhandene Datei unverändert und die Zwischendatei wird entfernt. Der Zwischenname ist frei erfunden
+    /// und wird neu angelegt: Eine fremde Datei oder ein Link, der zufällig auf <see cref="TempSuffix"/> endet, bleibt unberührt.
     /// </summary>
+    /// <param name="path">Ziel.</param>
+    /// <param name="data">Inhalt.</param>
+    /// <param name="createDirectory">Fehlenden Ordner anlegen; nur für den eigenen Spielstandordner, der erst beim ersten Sichern entsteht.</param>
     /// <exception cref="IOException">Schreiben nicht möglich.</exception>
-    public static void WriteAtomic(string path, byte[] data)
+    public static void WriteAtomic(string path, byte[] data, bool createDirectory = true)
     {
-        var temp = path + TempSuffix;
+        var temp = $"{path}.{Guid.NewGuid():N}{TempSuffix}";
+        var created = false;
         try
         {
             // Anlegen des Ordners gehört in die Übersetzung: fehlendes Schreibrecht ist ein Dateizugriffsfehler.
             var directory = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directory))
+            if (createDirectory && !string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
-            File.WriteAllBytes(temp, data);
+            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
+            {
+                created = true;
+                stream.Write(data);
+            }
             File.Move(temp, path, overwrite: true);
+            created = false;
         }
         catch (Exception e) when (e is UnauthorizedAccessException)
         {
@@ -233,7 +249,7 @@ public static class SaveFiles
         }
         finally
         {
-            if (File.Exists(temp))
+            if (created)
             {
                 try { File.Delete(temp); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -241,10 +257,13 @@ public static class SaveFiles
         }
     }
 
-    /// <summary>Verzeichnis für die Anzeige: Schrägstriche (der Zeichensatz kennt kein „\“), vorn gekürzt, wenn zu lang.</summary>
+    /// <summary>
+    /// Verzeichnis für die Anzeige mit „\“ wie unter DOS (auch wo die Plattform „/“ benutzt). [REMAKE] Zu lange Pfade sind vorn gekürzt; das
+    /// Original schneidet hinten ab (Datei 0x5E8B0), kennt aber nur Pfade bis 64 Zeichen.
+    /// </summary>
     public static string DisplayPath(string directory, int maxChars)
     {
-        var text = Printable(directory).Replace('\\', '/');
+        var text = Printable(directory).Replace('/', '\\');
         if (text.Length <= maxChars)
             return text;
         var sb = new StringBuilder("...");

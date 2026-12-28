@@ -157,7 +157,7 @@ zählt er um 1 hoch, aber nur für den Manager `DGROUP 0xA70E == 0`. Folge: erst
 | Bedienung | Klick wählt, Enter oder zweiter Klick führt aus; Sichern auf vorhandenen Namen und Löschen fragen nach (Texte „Mach schon!“/„Lieber nicht.“). Das Video zeigt keine Bedienung. |
 | Speichern-Bild | gleicher Aufbau wie Laden, Titel „Speichern“. |
 | Pfeile ▲▼ | nach Pixeln des Referenzbilds gezeichnet, keine Grafik im Original gefunden. |
-| Laufwerksknöpfe, „.“/„..“ | gezeichnet bzw. nicht angezeigt, ohne Wirkung. |
+| Laufwerksknöpfe, „.“/„..“ | wechseln Laufwerk (nur Windows) bzw. Verzeichnis wie im Original (0x5E786, 0x5E59A); fehlt das Laufwerk, kommt eine Meldung. Das Namensfeld ist mit dem zuletzt benutzten Namen vorbelegt (0x5DDC6). |
 | „Hauptmenü-Aufruf“ | jeder neue Zug (Saison, Tag, Manager); Rückkehr aus einer Kachel zählt nicht. „Erster Manager“ = erster nicht entlassener. |
 | Kein Sichern | in `SeasonOver`/`GameOver` (kein Hauptmenü); Schreibfehler werden nicht gemeldet. |
 | Einstellung | „Automatisch speichern“ ist neu (Standard an); das Original sichert immer. |
