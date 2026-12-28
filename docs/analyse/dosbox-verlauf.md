@@ -7,8 +7,8 @@ je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main
 ## Strafbank: stehengebliebener Eintrag (Runde 35, Spur `dosbox-strafbank`, #1412 Punkt 1)
 
 Stand 28.12.2026. **Ergebnis: ja.** Nach zwei gleichzeitigen Strafen bleibt der zweite Spieler eingetragen, und das Tagesende setzt ihn
-noch einmal ein. Verletzt er sich danach im selben Spiel, ist die Verletzung noch am selben Tag gelöscht. Gespielt: 18 verschiedene
-Spieltage (erlaubt 30). Pfade im Referenz-Repo unter `original/spielstaende/verlauf/`.
+noch einmal ein. Verletzt er sich danach im selben Spiel, ist die Verletzung noch am selben Tag gelöscht. Gespielt: 18 Spieltage
+(erlaubt 30), davon 16 verschiedene; die drei Läufe ab FILE84 spielen denselben Tag mit drei Startuhren. Pfade im Referenz-Repo unter `original/spielstaende/verlauf/`.
 
 | Verlauf | Tage | Strafen | zwei gleichzeitig | Tagesende leert stehengebliebenen Eintrag | mit Folge | Ablage |
 |---|---:|---:|---:|---:|---:|---|
@@ -36,7 +36,7 @@ Spieltage (erlaubt 30). Pfade im Referenz-Repo unter `original/spielstaende/verl
 | Kaderplatz 16 `+0x0D` | 0x5BE5 | 0 → 14, Verletzung |
 | Kaderplatz 16 `+0x0D` | 0x55168 | 14 → 0, Tagesende |
 
-- **Remake zum Vergleich** (18:26:00, sonst nur 35 abweichende Felder): Kaderplatz 3 bleibt verletzt, nicht eingesetzt, Restdauer 7.
+- **Remake zum Vergleich** (18:26:00, Stand `baf2dc40`, 35 abweichende Felder einschließlich der drei dieses Falls): Kaderplatz 3 bleibt verletzt, nicht eingesetzt, Restdauer 7.
 - **Herausgenommene Spieler:** nicht gespielt. Die Schleife schreibt `+0x0A` = 1 ohne Prüfung (0x550DE–0x55194); die drei Fälle zeigen
   denselben Schreibzugriff von 0 auf 1. Dass es bei einem herausgenommenen Spieler ebenso ist, folgt nur aus dem Code.
 - **Gleicher Stand ohne Debugger:** Zu 16:37:00 sind sechs Läufe bytegleich: zwei ohne alles, einer mit Beobachter, einer mit Mitschnitt,
@@ -44,9 +44,11 @@ Spieltage (erlaubt 30). Pfade im Referenz-Repo unter `original/spielstaende/verl
   Nr. 2 lag bei +3 s statt +2 s. Beleg: Das Remake weicht mit +3 s in 39 Feldern ab, mit +1, +2 und +4 s in 958 bis 1.046.
 - **Suche der drei Fälle:** Ab FILE73 kam in 15 Tagen keiner vor. Deshalb hat eine Wegwerfkopie des Remakes (nicht im Repo) 2.100
   Startuhren ab FILE84 TAG02, TAG04 und TAG05 durchgerechnet: 1.323 stehengebliebene Einträge, 3 mit Folge, alle ab TAG02. Alle drei
-  traten im Original ein. Häufigkeit laut Remake also rund einmal in 700 Spieltagen mit zwei Managern.
+  traten im Original ein. Das ist keine Häufigkeit je Spieltag, nur 3 von 2.100 Läufen.
 - **Grenze:** rand und lrandom sind nur für 16:37:00 mitgeschnitten (2.930 und 28.231 Züge ab dem Laden). An allen 18 Tagen lief der
   Beobachter `strafbank.ps1`, der nur die Strafbank und die Kaderplätze liest.
+  Er tastet ab, mit Lücken bis 160,6 ms: Kurze Zustände können fehlen, die Zahlen zu Strafen und gleichzeitigen Strafen sind Untergrenzen.
+- **Nicht abgelegt:** die zwei Läufe ohne Beobachter und Debugger, der siebte Lauf und die Wegwerfkopie der Suche.
 
 Werkzeug: `ablauf.ps1 -Strafbank`, `tage-sichern.ps1 -Strafbank`, `strafbank-auswerten.py`, Feldliste `ablaeufe/strafbank-schreiber.txt`.
 `seiten` eicht die Maus vor dem zweiten Versuch an einer Frage neu: Ab FILE73 brach Tag 6 an der Pokalfrage einmal ab.
