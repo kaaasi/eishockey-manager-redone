@@ -10,11 +10,11 @@ namespace EishockeyManager.Core;
 public static class TransferReferences
 {
     /// <summary>
-    /// Ein Manager dieses Stands bleibt er selbst: Ein entlassener Manager behält seine Vereinsnummer, der Verein allein wäre dann
-    /// nicht eindeutig.
+    /// Ein Manager dieses Stands bleibt er selbst. Sonst der Manager desselben Vereins, der noch spielt: Ein ausgeschiedener behält seine
+    /// Vereinsnummer, der Verein allein wäre dann nicht eindeutig.
     /// </summary>
     public static Manager? Find(this GameState game, Manager old) =>
-        game.Managers.Contains(old) ? old : game.Managers.FirstOrDefault(m => m.ClubIndex == old.ClubIndex);
+        game.Managers.Contains(old) ? old : game.Managers.FirstOrDefault(m => !m.Dismissed && m.ClubIndex == old.ClubIndex);
 
     /// <summary>Der Spieler dieses Stands mit derselben ID; ohne Treffer der übergebene.</summary>
     public static Player Current(this GameState game, Player player) => game.Squads.FindPlayer(player.Id) ?? player;
