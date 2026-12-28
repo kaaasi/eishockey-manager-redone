@@ -103,7 +103,7 @@ public class ScorersWithoutRowTests
         var before = (Goals: coach.Squad.Sum(m => m.Player.Goals), Games: coach.Squad.Sum(m => m.Player.EuropeGames));
         for (var i = 0; i < 5; i++)
         {
-            var match = MatchEngine.BeginMatch(game, game.National.RatedNation(coach.Nation), game.National.RatedNation(NationalTeams.First + i),
+            var match = MatchEngine.BeginMatch(game, game.National.RatedNation(coach.Nation), game.National.RatedNation(NationalTeams.Last - i),
                 MatchCompetition.WorldCup, knockOut: false, game.OriginalRandom);
             Assert.Equal(watch == GameState.WatchLive, match.Row is not null);
             games += match.HomeTeam.PenaltyPlayers!.Players.Count(p => p.Dressed && p.Position != 0);

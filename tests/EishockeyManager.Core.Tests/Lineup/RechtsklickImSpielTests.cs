@@ -234,10 +234,15 @@ public class RechtsklickImSpielTests
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
         coach.AutoFormation();
         coach.ClearSlot(LineupSlot.Goalkeeper);
-        Player Free(PlayerRole role) =>
-            coach.Squad.Select(m => m.Player).First(p => p.Role == role && p.Available && !coach.Formation.Contains(p));
-        var defender = Free(PlayerRole.Defender);
-        var forward = Free(PlayerRole.Forward);
+        // [ORIGINAL] Datei 0x41287: im Spiel nur Eingesetzte; wer vom Platz genommen wird, bleibt es.
+        Player FromLine3(LineupSlot slot)
+        {
+            var player = coach.Formation[slot]!;
+            coach.ClearSlotInMatch(slot);
+            return player;
+        }
+        var defender = FromLine3(LineupSlot.Defender(2, 0));
+        var forward = FromLine3(LineupSlot.Forward(2, 0));
         int? line = NationalCoach.GoalkeeperLine;
 
         Assert.Equal(LineupResult.Unchanged, coach.ClickPlayerInMatch(forward, ref line, right: true));
@@ -260,6 +265,9 @@ public class RechtsklickImSpielTests
         var club = game.Clubs[managed];
         club.SetAutoLineupEnabled(false);
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
+        var defender = club.Players.First(p => p.Available && p.Role == PlayerRole.Defender && !club.Lineup.Contains(p));
+        club.Dress(defender); // [ORIGINAL] Datei 0x41287: im Spiel lässt sich nur ein vorher Eingesetzter aufstellen
+        Assert.True(club.IsDressed(defender));
         var league = club.League!.Value;
         var (home, away) = game.Cups.Schedules[league][0].Matches.First(m => m.Home == managed || m.Away == managed);
         var day = LiveMatchDay.Begin(game, [new LiveFixture(game.Clubs[home], game.Clubs[away], MatchCompetition.DebCup,
@@ -267,7 +275,6 @@ public class RechtsklickImSpielTests
         for (var i = 0; i < 5; i++)
             day.Step();
         var team = day.MatchOf(managed)!.TeamOf(managed)!;
-        var defender = club.Players.First(p => p.Available && p.Role == PlayerRole.Defender && !club.Lineup.Contains(p));
         var cupBefore = defender.CupGames;
         int? line = Lineup.GoalkeeperLine;
 

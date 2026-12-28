@@ -10,7 +10,7 @@ namespace EishockeyManager.Core;
 ///   0x40364 mit Kennwert DGROUP 0x2D6 + 5 bzw. Taktik 0x47F2B mit 1. Der Kennwert ist nach dem Laden 5 (DGROUP-Startwerte
 ///   0x2D6–0x2DB = 05 05 05 05 05 05, Datei 0x170A6; Schreiber nur Datei 0x54821, ebenfalls 5), also „im Spiel“.</item>
 /// <item>[ORIGINAL] Der Aufstellungsbildschirm ist derselbe wie beim Verein (Datei 0x40364), nur auf den Kaderplätzen des
-///   Satzes 5: es gelten die Regeln „im Spiel“ von <see cref="Club.ClickPlayerInMatch"/> (Datei 0x40E2A keine Grenze 22,
+///   Satzes 5: es gelten die Regeln „im Spiel“ von <see cref="Club.ClickPlayerInMatch"/> (Datei 0x41287 nur Eingesetzte,
 ///   0x4115F/0x40CFD herausgenommen bleibt eingesetzt, 0x40F35/0x41287 Rechtsklick auf einen Aufgestellten ändert nichts, A678
 ///   Rechtsklick ohne Art-Prüfung in den Aufstellweg 0x41273 – <c>Lineup.PlaceInMatchRight</c>), auch der
 ///   sechste Feldspielerplatz (A875: Datei 0x40EC4–0x40EFF und 0x413C9–0x414B4 ohne Blick auf den Kennwert).</item>
@@ -54,10 +54,14 @@ public sealed partial class NationalCoach
         }
         if (line is not { } l)
             return right ? LineupResult.Unchanged : LineupResult.NoLineSelected;
-        if ((player.Role == PlayerRole.Goalkeeper) != (l == GoalkeeperLine))
+        var fits = (player.Role == PlayerRole.Goalkeeper) == (l == GoalkeeperLine);
+        if (!fits && !right)
+            return LineupResult.WrongRole;
+        // [ORIGINAL] Datei 0x41287–0x4129E: im Spiel nur Eingesetzte, beide Tasten ohne Meldung (wie Club.ClickPlayerInMatch).
+        if (!IsDressed(player))
+            return LineupResult.Unchanged;
+        if (!fits)
         {
-            if (!right)
-                return LineupResult.WrongRole;
             // A678: [ORIGINAL] dieselbe Aufstellung 0x40364 – rechts im Spiel ohne Art-Prüfung (Lineup.PlaceInMatchRight).
             switch (Formation.PlaceInMatchRight(l, player, grid: null))
             {

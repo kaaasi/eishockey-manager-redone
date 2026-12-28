@@ -7,13 +7,17 @@ namespace EishockeyManager.Core;
 /// §10 und §15). Die Aufstellung 0x40364 bekommt im Spiel als Kennwert DGROUP 0x2D6 + Manager (≠ 0) und prüft ihn an acht
 /// Stellen; ohne Kennwert gelten die Regeln von <see cref="ClickPlayer"/>.
 /// <list type="bullet">
-/// <item>[ORIGINAL] Datei 0x40E2A: die Grenze „22 eingesetzte Spieler“ gilt nur außerhalb des Spiels.</item>
+/// <item>[ORIGINAL] Datei 0x41287–0x4129E: Im Spiel lässt sich nur aufstellen, wer eingesetzt ist (+0x0A ≠ 0). Ein nicht Eingesetzter
+///   bleibt mit beiden Tasten unverändert, ohne Meldung. Eingesetzt sind die vor dem Spiel Eingesetzten; wer im Spiel herausgenommen
+///   wird, bleibt es und lässt sich wieder aufstellen.</item>
+/// <item>[ORIGINAL] Datei 0x40E2A: die Grenze „22 eingesetzte Spieler“ prüft das Original nur außerhalb des Spiels; im Spiel kommt
+///   niemand hinzu, sie wird also nie überschritten.</item>
 /// <item>[ORIGINAL] Datei 0x4115F–0x4116F (Kaderliste) und 0x40CFD (Platz leeren): Ein aus seinem Platz genommener Spieler bleibt
 ///   im Spiel eingesetzt (+0x0A = Kennwert ≠ 0 → 1).</item>
 /// <item>[ORIGINAL] Datei 0x40F35–0x40F42: im Spiel geht die rechte Taste nicht in den Ein-/Aussetz-Zweig 0x40F45, sondern in den
 ///   Aufstellweg 0x41273; dort Datei 0x41287–0x4129E: ein eingesetzter Aufgestellter (+0x0A ≠ 0, +0x15 ≠ 0) bleibt im Spiel
-///   unverändert. Rechtsklick auf einen Aufgestellten ändert also nichts, Rechtsklick auf einen anderen Spieler stellt ihn wie
-///   der Linksklick in die gewählte Reihe.</item>
+///   unverändert. Rechtsklick auf einen Aufgestellten ändert also nichts, Rechtsklick auf einen eingesetzten Reservisten stellt ihn
+///   wie der Linksklick in die gewählte Reihe.</item>
 /// <item>[ORIGINAL] Datei 0x4135E und 0x413E8 reichen den Kennwert an das Aufstellen 0x41533 weiter: im Spiel bekommt ein neu
 ///   Aufgestellter ohne Kennzeichen „hat gespielt“ (Spielerfeld +0x1A Bit 7) das Kennzeichen und sofort ein Spiel im
 ///   laufenden Wettbewerb (+0x06 + k, +0x1C + 2k nach DGROUP 0xD0C2, Datei 0x415B7–0x41622). [ORIGINAL] S07 (A898): Das Remake zählt
@@ -70,11 +74,14 @@ public sealed partial class Club
         }
         if (line is not { } l)
             return right ? LineupResult.Unchanged : LineupResult.NoLineSelected;
-        if ((player.Role == PlayerRole.Goalkeeper) != (l == Lineup.GoalkeeperLine))
-        {
-            // A678: [ORIGINAL] Art-Prüfung nur für die linke Taste (Datei 0x40E63–0x40EB9); rechts im Spiel Aufstellweg 0x41273.
-            return right ? PlaceInMatchRight(player, l, grid) : LineupResult.WrongRole;
-        }
+        var fits = (player.Role == PlayerRole.Goalkeeper) == (l == Lineup.GoalkeeperLine);
+        if (!fits && !right)
+            return LineupResult.WrongRole; // A678: [ORIGINAL] Art-Prüfung nur für die linke Taste (Datei 0x40E63–0x40EB9)
+        // [ORIGINAL] Datei 0x41287–0x4129E: Im Spiel endet der Aufstellweg 0x41273 beider Tasten hier, wenn der Spieler nicht eingesetzt ist.
+        if (!IsDressed(player))
+            return LineupResult.Unchanged;
+        if (!fits)
+            return PlaceInMatchRight(player, l, grid);
         foreach (var slot in Lineup.SearchSlots(l, player.Role))
         {
             if (!Lineup.IsFreeCell(slot, grid))
