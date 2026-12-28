@@ -42,14 +42,17 @@ public enum PlayerStatisticsView
 /// rechte Maustaste ([APPROX] Komfort, bleibt).</item>
 /// <item>[ORIGINAL] Linksklick auf eine Zeile öffnet das Spielerdaten-Fenster 0x041AC (Datei 0x26B13–0x26BF5), wenn der
 ///   Spieler im Kader eines Managers steht: Zeile = (y − erste Grundlinie + 4) / 7 des Blocks, dessen erste Grundlinie − 5
-///   über y liegt (x wird nicht geprüft); das Fenster öffnet für diesen Manager (DGROUP 0xA70E vorübergehend gesetzt),
+///   über y liegt, nur mit der Maus im Fenster (Datei 0x26ADA–0x26B0E, <see cref="WindowHit"/>); das Fenster öffnet für diesen Manager (DGROUP 0xA70E vorübergehend gesetzt),
 ///   Sichtbarkeit nach <see cref="Team.PlayerDataContext.Create"/>. Feld „Kaufpreis“ = Kaderplatz +0x2C
-/// (<see cref="Team.PlayerDataWindow.PurchasePrice"/>, A360).</item>
+/// (<see cref="Team.PlayerDataWindow.PurchasePrice"/>, A360). Nach den Managerkadern sucht das Original auch auf der Transferliste (Satz 4).</item>
 /// </list>
 /// </remarks>
 public sealed class PlayerStatisticsScreen : Screen
 {
     public static readonly Rect Window = new(30, 24, 11 * 24, 10 * 19);
+
+    /// <summary>[ORIGINAL] Treffer im Fenster (0x0B0E6 über die Ecken aus 0x0B155): x 30–294, y 24–214, beide Enden zählen mit.</summary>
+    public static readonly Rect WindowHit = new(Window.X, Window.Y, Window.W + 1, Window.H + 1);
     public static readonly int[] BlockBaseline = [35, 142];
     public static readonly int[] FirstRow = [54, 161];
     public const int RowPitch = 7;
@@ -160,7 +163,9 @@ public sealed class PlayerStatisticsScreen : Screen
 
     /// <summary>
     /// Öffnet das Spielerdaten-Fenster für einen Spieler aus dem Kader eines Managers (Datei 0x26BA3–0x26BF8: Suche über
-    /// alle Manager, Fenster als dieser Manager). Liefert false, wenn der Spieler in keinem Managerkader steht.
+    /// alle Manager, Fenster als dieser Manager; danach die Transferliste, Satz 4). Liefert false, wenn der Spieler in beiden nicht steht.
+    /// Für Spieler der Transferliste ist „Kaufpreis“ der Listenpreis (+0x2C des Marktplatzes), und das Gehalt bleibt verborgen: Satz 4 trägt
+    /// keinen Verein (+0x14 = 0xFD, Datei 0x54CC4), der Vergleich 0x04982–0x049AD trifft nie.
     /// </summary>
     public static bool OpenPlayerData(Team.PlayerInfoPopup info, GameState game, Player player)
     {
@@ -173,14 +178,20 @@ public sealed class PlayerStatisticsScreen : Screen
             info.Show(player, Team.PlayerDataWindow.PurchasePrice(player), context);
             return true;
         }
-        return false;
+        if (game.Transfers.TransferMarket.Listings.FirstOrDefault(l => ReferenceEquals(l.Player, player)) is not { } listing)
+            return false;
+        var owner = listing.IsFreeAgent ? null : listing.From;
+        var active = game.ActiveManager;
+        info.Show(player, listing.Price,
+            Team.PlayerDataContext.Create(game, player, owner, game.Clubs[active.ClubIndex], active.Level) with { SameClub = false });
+        return true;
     }
 
     public override void Update(InputState input, GameActions actions)
     {
         if (_info.Update(input))
             return;
-        if (input.LeftClick && actions.View.GameOrNull is { } game && RowAt(game, input.MouseY) is { } row
+        if (input.Clicked(WindowHit) && actions.View.GameOrNull is { } game && RowAt(game, input.MouseY) is { } row
             && OpenPlayerData(_info, game, row.Entry.Player))
             return;
         if (input.Pressed(Key.Escape) || input.RightClick)

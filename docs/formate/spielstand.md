@@ -153,7 +153,7 @@ zählt er um 1 hoch, aber nur für den Manager `DGROUP 0xA70E == 0`. Folge: erst
 
 | Punkt | Entscheidung |
 |---|---|
-| Dateiendung, Ordner | `*.ems` (Format `SaveGame`) in einem Ordner (`%APPDATA%/EishockeyManagerRedone/Spielstaende`), statt `*.HOK`. Der Dialog kann den Ordner über „..“ und die Verzeichnisse der Liste verlassen und merkt sich das Ziel bis zum Programmende, wählt aber kein Laufwerk; automatisches Speichern bleibt im Spielstandordner. Namen wie in DOS: höchstens 8 Zeichen, `A–Z 0–9 _ -`. |
+| Dateiendung, Ordner | `*.ems` (Format `SaveGame`) in einem Ordner (`%APPDATA%/EishockeyManagerRedone/Spielstaende`), statt `*.HOK`. Der Dialog kann den Ordner über „..“, die Verzeichnisse der Liste und (unter Windows) die Laufwerksknöpfe verlassen und merkt sich das Ziel bis zum Programmende; automatisches Speichern bleibt im Spielstandordner. Namen wie in DOS: höchstens 8 Zeichen, `A–Z 0–9 _ -`. |
 | Bedienung | Klick wählt, Enter oder zweiter Klick führt aus; Sichern auf vorhandenen Namen und Löschen fragen nach (Texte „Mach schon!“/„Lieber nicht.“). Das Video zeigt keine Bedienung. |
 | Speichern-Bild | gleicher Aufbau wie Laden, Titel „Speichern“. |
 | Pfeile ▲▼ | nach Pixeln des Referenzbilds gezeichnet, keine Grafik im Original gefunden. |

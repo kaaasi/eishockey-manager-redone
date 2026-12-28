@@ -66,17 +66,24 @@ public sealed class HistoryScreen : Screen
             Host.Show(_back);
     }
 
+    /// <summary>
+    /// Text für den Meister und die Runde des Ausscheidens in den Play-offs, <c>null</c> für „n. Platz der …“ ([ORIGINAL] Datei 0x2C16D–0x2C1E4,
+    /// auch im Fenster „Saisonende“).
+    /// </summary>
+    public static string? PlayoffText(LeagueOutcome outcome) => outcome switch
+    {
+        LeagueOutcome.GermanChampion => "Deutscher Meister",
+        LeagueOutcome.PlayoffQuarterFinal => "Play-Off VIERTELFINALE",
+        LeagueOutcome.PlayoffSemiFinal => "Play-Off HALBFINALE",
+        LeagueOutcome.PlayoffFinal => "Play-Off ENDSPIEL",
+        _ => null,
+    };
+
     /// <summary>Die drei Textzeilen einer Saison mit Farben (wie em.exe 0x2C099 und 0x2C9D6).</summary>
     public static IReadOnlyList<(string Text, byte Color)> Lines(ManagerSeasonHistory h)
     {
-        var league = h.LeagueOutcome switch
-        {
-            LeagueOutcome.GermanChampion => ("Deutscher Meister", (byte)7),
-            LeagueOutcome.PlayoffQuarterFinal => ("Play-Off VIERTELFINALE", (byte)11),
-            LeagueOutcome.PlayoffSemiFinal => ("Play-Off HALBFINALE", (byte)11),
-            LeagueOutcome.PlayoffFinal => ("Play-Off ENDSPIEL", (byte)11),
-            _ => ($"{h.Rank}. Platz der {SeasonInfo.LeagueName(h.League)}", (byte)11),
-        };
+        var league = (PlayoffText(h.LeagueOutcome) ?? $"{h.Rank}. Platz der {SeasonInfo.LeagueName(h.League)}",
+            h.LeagueOutcome == LeagueOutcome.GermanChampion ? (byte)7 : (byte)11);
         var deb = h.Deb switch
         {
             CupOutcome.Winner => ("DEB-Pokal: SIEGER", (byte)7),

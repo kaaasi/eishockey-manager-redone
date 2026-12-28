@@ -227,5 +227,5 @@ Pixelgleich nach Teil 1: 16 Bilder (vorher 5), nach Teil 2/3: 20 Bilder, dazu Pa
 „..“ vorhanden (Bereich 48–87, 56–74: 178 → 0). `sichern`: dort bleiben 88 Pixel, weil `*.HOK` beim Sichern grau ist (Remake). Rest beider
 Bilder: Verzeichnis, Dateiname und je zwei Pixel an den Pfeilen.
 
-**Stand Runde 35 (Spur `funde-anzeige`, Ablauf `pixel-file85`):** `laden` 1046 → 330: Beschriftung, Name und „\\“ pixelgleich, übrig der andere Ordner in der
+**Stand Runde 35 (Spur `funde-anzeige`, Ablauf `pixel-file85`):** `laden` 1046 → 330: Beschriftung, Name und „\“ pixelgleich, übrig der andere Ordner in der
 Verzeichniszeile (326) und vier Pixel an den Pfeilen. `sichern` 1046 → 423: dazu graue `*.HOK` (88) und die Endung `.EMS` statt `.HOK` (Remake).

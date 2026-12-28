@@ -115,9 +115,15 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// DGROUP 0x374; fehlende Stellen zählen beim Zentrieren mit der Breite der Ziffer 0 (<see cref="CompetitionWidgets.Number"/>).
     /// [APPROX] 0x26F20 setzt 0x374 nicht selbst; die Breite 5 ist der Wert, mit dem alle vier DOSBox-Bilder übereinstimmen
     /// (<c>file46_2</c> „10.“ pixelgleich, <c>file16_9</c>, <c>file13_15</c>, <c>file23_1</c>: Mitte der Zeile 11,5–15,5 Pixel rechts von 160).
+    /// [ORIGINAL] Der Text kommt aus dem Verlauf des Managers (Datei 0x2C0E0–0x2C1E4): Der Meister liest „Deutscher Meister“, wer in den Play-offs
+    /// ausschied „Play-Off“ mit der Runde (Video <c>folge23_02319</c> „Play-Off HALBFINALE“).
     /// </summary>
-    public static string PlaceText(ManagerSeasonResult result) =>
-        $"{CompetitionWidgets.Number(result.Rank, PlaceWidth)}. Platz der {SeasonInfo.LeagueName(result.League)}";
+    public static string PlaceText(ManagerSeasonResult result, LeagueOutcome outcome = LeagueOutcome.Rank) =>
+        Statistics.HistoryScreen.PlayoffText(outcome)
+        ?? $"{CompetitionWidgets.Number(result.Rank, PlaceWidth)}. Platz der {SeasonInfo.LeagueName(result.League)}";
+
+    private static LeagueOutcome OutcomeOf(GameState game, SeasonRecord record, ManagerSeasonResult result) =>
+        game.Statistics.ManagerHistory(result.Manager).LastOrDefault(h => h.Season == record.Season)?.LeagueOutcome ?? LeagueOutcome.Rank;
 
     private static Rect Cell(int column, int row) => new(column * IconWidth, row * IconHeight, IconWidth, IconHeight);
 
@@ -143,30 +149,39 @@ public sealed class SeasonEndSummaryScreen : Screen
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
             return;
         }
+        Host.Show(StartNextSeason(Host, _menu));
+    }
+
+    /// <summary>
+    /// Verlässt das Saisonende: Saisonwechsel, Verhandlungen und erste Auslosung; liefert den nächsten Bildschirm. Ändert den Spielstand und
+    /// gehört deshalb in die Eingabe bzw. den Ablauf von „Tag weiter“, nicht in <see cref="Screen.Enter"/>.
+    /// </summary>
+    public static Screen StartNextSeason(ScreenHost host, MainMenuScreen menu)
+    {
         // ausgelaufene Verträge bleiben zur Verhandlung im Kader (0x27D05) und werden vor
         // dem ersten Tag der neuen Saison verhandelt.
-        actions.Seasons.StartNextSeasonWithRenewals();
-        Host.Show(Team.ContractsScreen.ForSeasonEnd(Host, AfterRenewals));
+        host.Actions.Seasons.StartNextSeasonWithRenewals();
+        return Team.ContractsScreen.ForSeasonEnd(host, () => AfterRenewals(host, menu));
     }
 
     /// <summary>
     /// Nach den Vertragsverhandlungen: Rest des Saisonwechsels, Rückkehr zum ersten Manager und – bei „nur Weltkugel“ – der erste Tageswechsel, beides über
     /// die Session. Der Aufruf kommt aus der Eingabe des Vertragsbildschirms; die Aktionen werden hier geholt, nicht gehalten.
     /// </summary>
-    private Screen AfterRenewals()
+    private static Screen AfterRenewals(ScreenHost host, MainMenuScreen menu)
     {
-        var actions = Host.Actions;
+        var actions = host.Actions;
         actions.Seasons.ReturnToFirstActiveManager();
         var game = actions.View.Game;
         // [ORIGINAL] Saisonwechsel Datei 0x56647: Die Einträge rechnet der Spielkern (GameState.SeasonChangeHighscoreEntries); hier
         // werden sie nur in die Liste eingefügt und gespeichert.
-        Statistics.HighscoreStore.For(Host).RecordSeasonChange(game.SeasonChangeHighscoreEntries);
+        Statistics.HighscoreStore.For(host).RecordSeasonChange(game.SeasonChangeHighscoreEntries);
         // [ORIGINAL] (Vorschlag): Im Modus „nur Weltkugel“ läuft auch nach dem
         // Saisonwechsel zuerst die Tagesfunktion Datei 0x54C9F (Sprung zum WM-Termin); das Menü kommt erst am Tagesende.
         if (game.National.WorldOnly)
             actions.Continue();
         // [ORIGINAL] Datei 0x56609: Auslosung der ersten DEB-Pokal-Runde beim Saisonwechsel
-        return Competitions.DebCupDrawFlow.AtSeasonStart(Host, _menu);
+        return Competitions.DebCupDrawFlow.AtSeasonStart(host, menu);
     }
 
     public override void Draw(Surface s, GameView view)
@@ -221,7 +236,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         }
 
         // [ORIGINAL] Datei 0x2705F–0x2707D bzw. 0x273D1–0x273EF: zentriert x 0–320, Grundlinie 170 bzw. 180, Farbe 7, Schatten 0.
-        CompetitionWidgets.Centered(s, flow, 0, 320, 170, PlaceText(result), Colors.White, 0);
+        CompetitionWidgets.Centered(s, flow, 0, 320, 170, PlaceText(result, OutcomeOf(game, record, result)), Colors.White, 0);
         var premium = result.Premium > 0 ? GameState.FormatMoney(result.Premium) : "keine";
         CompetitionWidgets.Centered(s, flow, 0, 320, 180, $"Erhaltene Prämien: {premium}", Colors.White, 0);
         // [ORIGINAL] Datei 0x27677–0x2768E: Symbol 11 an fester Stelle, über Text und Symbolen, die dort schon stehen.

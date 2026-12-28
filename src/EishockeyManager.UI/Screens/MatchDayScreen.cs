@@ -60,6 +60,12 @@ public sealed class MatchDayScreen : Screen
     private Item? _current;
     private int _frame;
     private bool _started;
+
+    /// <summary>
+    /// Der Saisonwechsel folgt ohne Fenster. [ORIGINAL] Im Modus „nur Weltkugel“ kehrt das Titelfenster 0x4C747 sofort zurück (Datei
+    /// 0x4C757–0x4C760), und die Managerschleife mit dem Fenster „Ereignisse“ läuft nie (0x26F20, Datei 0x26F2F–0x26F4C).
+    /// </summary>
+    private bool _seasonChange;
     private readonly LiveSession? _session;
     private readonly IReadOnlyList<SeasonStep> _steps;
     private bool _expanded;
@@ -217,7 +223,9 @@ public sealed class MatchDayScreen : Screen
         }
 
         _current = null;
-        if (Steps.OfType<SeasonEndStep>().Any())
+        if (Steps.OfType<SeasonEndStep>().Any() && Game.National.WorldOnly && !Game.Seasons.IsGameOver)
+            _seasonChange = true; // der Saisonwechsel selbst läuft in Update
+        else if (Steps.OfType<SeasonEndStep>().Any() && !Game.National.WorldOnly)
             Host.Show(new SeasonEndScreen(Host, _menu));
         else if (Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
@@ -229,6 +237,12 @@ public sealed class MatchDayScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
+        if (_seasonChange)
+        {
+            _seasonChange = false;
+            Host.Show(SeasonEndSummaryScreen.StartNextSeason(Host, _menu));
+            return;
+        }
         switch (_current)
         {
             case ScreenItem or LiveItem:
