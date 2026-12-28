@@ -32,7 +32,9 @@ param(
     # mit -Mitschnitt: Felder aus dieser Liste beobachten (mitschnitt.ps1 -Watch, z. B. ablaeufe/schreiber-felder.txt)
     [string]$Schreiber = '',
     # mit -Schreiber: zusätzlich Speicher-Haltepunkte setzen (mitschnitt.ps1 -WatchMitHalt); nur für ein Feld je Lauf brauchbar
-    [switch]$SchreiberMitHalt
+    [switch]$SchreiberMitHalt,
+    # Strafbank der Managervereine beobachten (strafbank.ps1, nur lesen, ohne Debugger), Ergebnis strafbank_lauf<n>.tsv
+    [switch]$Strafbank
 )
 
 $ErrorActionPreference = 'Stop'
@@ -121,6 +123,8 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
             $holds = 200, 800, 2000
             for ($a = 0; $a -lt $holds.Count; $a++) {
                 Write-Step ('Frage: rechter Knopf (Verneinung){0}' -f $(if ($a) { ", Versuch $($a + 1)" } else { '' }))
+                # Spiele zwischen zwei Seiten (Pokalrunde) verstellen die Mausempfindlichkeit wie im Tagesablauf: neu eichen.
+                if ($a) { Initialize-EmMouse $Game.Window | Out-Null }
                 Invoke-EmClick 190 171 -HoldMs $holds[$a]
                 Move-EmPointer 319 239
                 try { $frame = Wait-EmStable $Game.Window $(if ($a -lt $holds.Count - 1) { 30 } else { 120 }) -Unlike $shown -MinDiff 20; break }
@@ -262,8 +266,14 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
         $game = Start-EmGame -SaveGame $SaveGame -GameData $GameData -DosBox $DosBox -Run (Join-Path $OutDir "lauf$attempt") `
             -DosDate $DosDate -DosTime $DosTime -NoLoad:$OhneLaden -State $state -Log { param($t) Write-Step "Lauf ${attempt}: $t" } `
             -Debugger:$Mitschnitt -DebuggerReady $(if ($Mitschnitt) { Join-Path $OutDir "mitschnitt_lauf$attempt.tsv.status" } else { '' }) `
-            -OnStart $(if ($Mitschnitt) { {
+            -OnStart $(if ($Mitschnitt -or $Strafbank) { {
                 param($proc)
+                if ($Strafbank) {
+                    $state.Beobachter = Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile',
+                        '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'strafbank.ps1'), '-DosPid', $proc.Id,
+                        '-Out', (Join-Path $OutDir "strafbank_lauf$attempt.tsv"), '-EmExe', (Join-Path $GameData 'em.exe'))
+                }
+                if (-not $Mitschnitt) { return }
                 $tsv = Join-Path $OutDir "mitschnitt_lauf$attempt.tsv"
                 $targs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'mitschnitt.ps1'),
                     '-DosPid', $proc.Id, '-Out', $tsv, '-EmExe', (Join-Path $GameData 'em.exe'))
@@ -343,6 +353,7 @@ for ($attempt = 1; $attempt -le $MaxAttempts -and -not $done; $attempt++) {
     }
     finally {
         if ($state.Proc -and -not $state.Proc.HasExited) { Stop-Process -Id $state.Proc.Id -Force }
+        if ($state.Beobachter -and -not $state.Beobachter.WaitForExit(15000)) { Stop-Process -Id $state.Beobachter.Id -Force }
         if ($state.Treiber) {
             if (-not $state.Treiber.WaitForExit(30000)) { Stop-Process -Id $state.Treiber.Id -Force; Write-Step 'Mitschnitt-Treiber beendet (Zeit)' }
             else { Write-Step "Mitschnitt-Treiber Rückgabe $($state.Treiber.ExitCode)" }

@@ -31,7 +31,9 @@ param(
     # Ablauf eines Tages (Name unter ablaeufe/ oder Pfad); muss mit „sichern tag“ enden.
     [string]$Ablauf = 'tag-sichern',
     # verlauf.txt (oder Ordner) eines früheren Laufs: Stände am Ende vergleichen.
-    [string]$Vergleich = ''
+    [string]$Vergleich = '',
+    # Strafbank jedes Tages beobachten (ablauf.ps1 -Strafbank)
+    [switch]$Strafbank
 )
 
 $ErrorActionPreference = 'Stop'
@@ -71,8 +73,9 @@ for ($day = 1; $day -le $Tage; $day++) {
     # Windows PowerShell 5.1 lässt leere Argumente an externe Programme weg („-DosDate -DosTime …“ scheitert dann): leer als "".
     $date = if ($DosDate) { $DosDate } else { '""' }
     $time = if ($DosTime) { $DosTime } else { '""' }
+    $extra = @(if ($Strafbank) { '-Strafbank' })
     & powershell -NoProfile -ExecutionPolicy Bypass -File $ablaufScript -Ablauf $Ablauf -SaveGame $current -OutDir $dir `
-        -GameData $GameData -DosBox $DosBox -DosDate $date -DosTime $time -MaxAttempts $MaxAttempts
+        -GameData $GameData -DosBox $DosBox -DosDate $date -DosTime $time -MaxAttempts $MaxAttempts @extra
     $saved = Join-Path $dir 'tag.HOK'
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $saved)) {
         Write-Step ("Tag {0} gescheitert (Rückgabe {1}); Protokoll: {2}" -f $day, $LASTEXITCODE, (Join-Path $dir 'protokoll.txt'))
