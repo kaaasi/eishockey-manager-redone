@@ -47,7 +47,8 @@ Fortsetzungen (Prüfpunkt der Leitstelle nach der zweiten), keine geplanten Aufg
   Energie der Kaderplätze (#1410), Aufstellung im Modus „nur Weltkugel“ (#1430), ein Wert, der nach dem Laden anders weiterläuft (#1437),
   Reihenfolge der Nachrichten (#1414). (2) Unterschiede, die nach heutigem Stand nur im Export für das DOS-Spiel stehen (#1409, #1411,
   #1428), und die Strafbank (#1412), für die erst ein Mitschnitt fehlt. (3) Reste des Umbaus P5: Schreibschutz für Spieler, statische Felder,
-  Unter-Namensräume, eigene Projekte; ohne Wirkung im Spiel, und keiner ändert das Spielstandformat.
+  Unter-Namensräume, eigene Projekte; ohne Wirkung im Spiel und ohne Änderung am Spielstandformat (statische Felder, für die
+  das nicht geht, bleiben).
   In jedem Fall dabei: der unzuverlässige Test #1487 und die P3 ohne Verhaltensänderung aus #1414 und #1361.
   - A) **Keine der drei Gruppen.** + schnellster Weg zu 0.91; − bekannte, vielleicht sichtbare Unterschiede stecken in der Testversion.
   - B) **Nur Gruppe 1**, Gruppen 2 und 3 nach v1.0. + alles, was der Spieler merken kann, ist vor dem Test geklärt; − der Export für das
@@ -118,7 +119,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 - **Vorgehen:** je Teil zuerst am em.exe belegen, ob der Wert im Spiel gelesen wird. Wirkt er nur im Export und ist der Aufwand groß:
   Beleg ins Issue, Code unverändert, weiter mit dem nächsten Teil.
 - **Dateien:** `src/EishockeyManager.Core/Saison/**`, `Kader/**`, `Nationalmannschaft/**`, `Statistik/**`, `Originalstand/**`,
-  `Spiel/**` nur für Taktikfelder und Energie, `Ablauf/**` minimal, `Spielstand/SaveGame.cs` nur Schemanummer; Tests und betroffene Doku.
+  `Spiel/**` nur für Taktikfelder und Energie, `Ablauf/**` minimal, `Spielstand/SaveGame*.cs` nur Schemanummer und Vorgänger-Sonderfall (Stände 76 und 77 dürfen
+  entfallen, müssen dann aber „falsche Version“ melden, nicht „beschädigt“); Tests und betroffene Doku. `Saison/**` nicht an der Stelle des Europacup-Teilnehmers (`zusagen-35`).
   Nicht die Nachrichten (`p3-reste-35`).
 - **Abnahme:** je Teil rot → grün oder Beleg im Issue; FILE84 Tag 1: Restfelder mit Soll- und Ist-Zahl je Issue im PR, Zugfolge
   unverändert; #1437 an allen 28 Ständen des Umbau-Nachweises (Zahl im PR); Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
@@ -132,9 +134,10 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Verhaltensänderung: übrige Punkte aus #1414 (Tests, Begründungen, Doku) samt Testlücke der Werbebuchung. 5. #1361 gegen den Code prüfen, Erledigtes im Issue
   nennen, Rest erledigen.
 - **Dateien:** Nachrichten im Kern (`FinanceInbox.cs`, `OriginalImport.Messages.cs` und Export dazu), `TransferReferences`,
-  `MainMenuScreen.cs` nur für den Zeitpunkt des Sortierens (minimal), Tests, Doku. `tools/dosbox/**` nicht (nur lokal prüfbar, bleibt Issue).
+  `Ablauf/GameState.Manager.cs` nur für den Zeitpunkt des Sortierens (minimal, Ereignis im Kern; `saison-reste` berührt diese Stelle nicht), Tests, Doku. Nicht `MainMenuScreen.cs` (`zusagen-35`). `tools/dosbox/**` nicht (nur lokal prüfbar, bleibt Issue).
 - **Abnahme:** Liste aller Punkte aus #1414 und #1361 im PR (Soll = erledigt + bleibt offen mit Grund); Nachrichtenfolge gleich dem
-  Original an FILE84 TAG02/TAG04, FILE44, FILE20; Rundreise der Nachrichten bytegleich.
+  Original an FILE84 TAG02/TAG04, FILE44, FILE20; Rundreise der Nachrichten bytegleich; Mehrsaisonprobe passiv und aktiv
+  (Nachrichten, Kaderverweise, Werbebuchung).
 - **Status:** offen.
 
 ### Spur `zusagen-35` – Europacup-Symbol, „und tschüß“, „.“ und „..“
@@ -144,7 +147,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   3. #1248 (E6 = D): „.“ und „..“ beim Laden und Sichern anzeigen und wählbar; Wechsel aus dem Spielordner heraus samt Laufwerkswurzel,
   fehlenden Rechten und Windows-Pfaden: Meldung statt Absturz.
 - **Dateien:** `src/EishockeyManager.Core/Wettbewerbe/**` und `Saison/**` nur für den Europacup-Teilnehmer, `UI/Screens/SeasonEndSummaryScreen.cs`,
-  `MainMenuScreen.cs`, `QuitQuestion.cs`, `UI/Screens/SaveLoad/**`; Tests, Bildschirmfoto-Abläufe, betroffene Doku. Kein neues Zustandsfeld; braucht es doch
+  `MainMenuScreen.cs` (minimal), `QuitQuestion.cs`, `UI/Screens/SaveLoad/**`; Tests, Bildschirmfoto-Abläufe, betroffene Doku. Kein neues Zustandsfeld; braucht es doch
   eins, vorher an die Leitstelle.
 - **Abnahme:** je Punkt rot → grün; Bildvergleich `pixel_tschuess` ohne die 11.006 abweichenden Pixel des Befunds; Symbol 7 bei einem und bei keinem
   Teilnehmer; Mehrsaisonprobe.
@@ -187,16 +190,17 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Nachrichten im Saisonwechsel (4B101h, 4B127h). 3. #1409: je Block den Schreiber bestimmen und den Rest nachführen. 4. #1412 Punkt 1: nur mit Beleg
   aus `dosbox-strafbank`. Eindeutiger Fehler nach `AGENTS.md` 2.9 bleibt behoben (Marke und Beleg ergänzen); im Zweifel Frage in die Übergabe, Code
   unverändert. #1412 Punkt 2 wird nicht nachgebaut.
-- **Dateien:** `src/EishockeyManager.Core/Originalstand/**`, `Saison/**`, `Finanzen/FinanceInbox.cs`, `Spiel/**` nur für die Strafbank, `Spielstand/SaveGame.cs` nur
-  Schemanummer; Tests, betroffene Doku.
+- **Dateien:** `src/EishockeyManager.Core/Originalstand/**`, `Saison/**`, `Finanzen/FinanceInbox.cs`, `Spiel/**` nur für die Strafbank, `Spielstand/SaveGame*.cs` nur
+  Schemanummer und Vorgänger-Sonderfall wie bei `saison-reste`; Tests, betroffene Doku.
 - **Abnahme:** FILE84 Tag 1 bis auf die Ausnahmen aus R33-E4 = B feldgleich, jeder übrige Rest einzeln im PR begründet; Zugfolge unverändert; Rundreise weiter 0.
 - **Status:** offen, wartet auf Welle 1.
 
 ### Spur `p5-spieler` – Schreibschutz für Spieler, statische Felder
 
 - **Teile:** 1. Private Setter für `Player` nach dem Muster von `Manager` und `Club`: Schreiben nur im `partial`-Teil des Besitzers (155 Stellen laut
-  `docs/analyse/p5-module.md`; Zahl zuerst neu messen). 2. Die veränderlichen statischen Felder des Kerns auflösen oder einzeln begründen (11 laut
-  Konzept, neu messen); Messpunkte für Tests an der Sitzung oder dem Spielstand statt global. 3. Architekturtest: kein neues veränderliches statisches Feld,
+  `docs/analyse/p5-module.md`; Zahl zuerst neu messen). 2. Die veränderlichen statischen Felder des Kerns (11 laut
+  Konzept, neu messen) auflösen, soweit das ohne neues Instanzfeld in `GameState`, `Club`, `Manager`, `Player` oder den Modulen geht (z. B. als
+  Parameter oder eigenes Laufzeitobjekt außerhalb des Spielstands); die übrigen bleiben statisch und stehen einzeln begründet in der Liste des Architekturtests. 3. Architekturtest: kein neues veränderliches statisches Feld,
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
@@ -215,18 +219,22 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Anfangswert, entfallenes Feld, umbenanntes Feld, geänderter Typ oder Aufzählungswert). Entfallene Felder werden so entfernt, dass spätere
   Verweise auf Objekte darin gültig bleiben. Der Einzelfall für Schema 76 in `Reader.ReadFields` entfällt. 2. **Wächter:** Feldliste je Stufe
   eingefroren im Testprojekt; weicht das Format ohne passenden Schritt ab, ist der Test rot und nennt Feld und Stufe. Kein neues Feld
-  bekommt still den Wert 0. 3. **Prüfsumme** über den Inhalt; stimmt sie nicht, „beschädigt“ statt halb geladen. 4. **Eingefrorene
-  Spielstände** je Stufe, gepackt im Testprojekt, nur aus erfundenen Testdaten (`AGENTS.md` 2.1): Saisonmitte mit laufenden Wettbewerben, Modus
-  „nur Weltkugel“, zwei Manager. 5. **Anleitung** in `docs/formate/spielstand.md` (auf den heutigen Stand gebracht) und ein Satz in `AGENTS.md` §4:
+  bekommt still den Wert 0. Eingefroren werden auch Namen und Reihenfolge aller Aufzählungen, die als Index oder Zahl gespeichert werden und in keinem Feldtyp stehen (z. B.
+  `FinanceCategory`); die Spur sucht sie alle und nennt die Liste im PR. 3. **Prüfsumme** über den Inhalt; stimmt sie nicht, „beschädigt“ statt halb geladen. 4. **Eingefrorene
+  Spielstände** je Stufe, gepackt im Testprojekt, nur aus erfundenen Testdaten (`AGENTS.md` 2.1): zwei Dateien je Stufe – Saisonmitte mit laufenden Wettbewerben und zwei
+  Managern, Modus „nur Weltkugel“ – und zu jeder ein Soll-Abdruck der Werte. 5. **Anleitung** in `docs/formate/spielstand.md` (auf den heutigen Stand gebracht) und ein Satz in `AGENTS.md` §4:
   was eine Spur bei einer Formatänderung tut.
 - **Festlegungen:** Innerhalb einer Stufe bleibt das Lesen streng (fehlende oder unbekannte Felder = beschädigt). Neuere Stände werden weiter mit
   „falscher Version“ abgelehnt. Laden ändert die Datei nicht; erst Sichern schreibt die aktuelle Stufe. Stufen, die nie
   veröffentlicht wurden, dürfen zusammengefasst werden. HOK-Import und -Export bleiben unberührt.
 - **Dateien:** `src/EishockeyManager.Core/Spielstand/**`, `UI/Screens/SaveLoad/**` nur für Meldungen, `HokCompareSnapshot.cs`/`HokCompareClasses.cs`
   und `tools/umbau-nachweis/**` nur, falls Kopf oder Prüfsumme sie brechen; Tests, `docs/formate/spielstand.md`, `AGENTS.md` (ein Satz).
-- **Abnahme:** Test zählt Stufen und eingefrorene Stände (Soll = Ist); eine künstliche Stufe nur im Test belegt alle Arten von Schritten, darunter ein
+- **Abnahme:** Test zählt Stufen und eingefrorene Stände (Soll = 2 × Stufen); nach dem Laden stimmen alle Werte mit dem Soll-Abdruck
+  überein, Abweichungen durch Umstellungsschritte sind je Stufe einzeln benannt; eine künstliche Stufe nur im Test belegt alle Arten von Schritten, darunter ein
   entfallenes Feld, auf dessen Objekt später verwiesen wird; jeder eingefrorene Stand lädt, sichert, lädt gleich und spielt vier
-  Saisonwechsel; Gegenproben: Feld ohne Schritt, ein geändertes Byte, abgeschnittene Datei werden je abgelehnt; Dauer des Ladens vorher und nachher im PR. Erstreview zusätzlich mit
+  Saisonwechsel; Gegenproben, je rot bzw. abgelehnt: Feld ohne Schritt, falscher
+  Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
+  (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
 - **Status:** offen, wartet auf `export-reste`.
 
