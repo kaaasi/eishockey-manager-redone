@@ -244,7 +244,9 @@ public static partial class OriginalMinutes
                     do
                     {
                         current++;
-                        if (current == (fourth ? 1 : 0) + 3)
+                        // [ABWEICHUNG] „≥“ statt „=“ (Datei 0x09181): Fällt die vierte Reihe weg, während sie spielt, zählt das Original über
+                        // das Ende der Vorgabe-Tabelle hinaus und behält eine Reihe, die es nicht gibt. Der Ring beginnt hier wieder bei Reihe 1.
+                        if (current >= (fourth ? 1 : 0) + 3)
                             current = 0;
                     }
                     while (tries++ < 250 && limit(current) == 0);
