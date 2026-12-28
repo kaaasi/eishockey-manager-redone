@@ -43,7 +43,7 @@ MANUAL = ["zuordnung", "stelle", "grund"]
 
 # Topics of the assignment (order = order of work). A function belongs to exactly one topic; the rest is "übrige".
 TOPICS: dict[str, list[int]] = {}
-TOPIC_ORDER = ["Spiel", "Tagesablauf", "Saisonwechsel", "Wettbewerbe"]
+TOPIC_ORDER = ["Spiel", "Tagesablauf", "Saisonwechsel", "Wettbewerbe", "Bildschirme mit Regeln"]
 REST = "übrige"
 
 

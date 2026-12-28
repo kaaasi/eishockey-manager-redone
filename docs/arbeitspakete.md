@@ -163,8 +163,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   `src/**`, kein `--write` der bestehenden Werkzeuge.
 - **Abnahme:** Soll = Zahl der Zweige des Werkzeugs, Ist = Zahl der zugeordneten, je Bereich im PR; Gegenprobe: Der Zweig aus #1268 (Torsperre bei 29) erscheint als
   eigener Zweig; Stichprobe des Reviews: 40 Zweige. Reicht die Spur nicht für alle Bereiche, gilt die Folge aus Teil 2, der Rest wird mit Zahl gemeldet.
-- **Status:** Teile 1–3 gemergt (PR #1496, Review #1498). Fortsetzung 1 in Arbeit (Branch `paket/zweigabdeckung-2`): die fünf
-  Bildschirmfunktionen mit Regeln 0x4A1DB, 0x465F1, 0x40364, 0x28165, 0x58A57.
+- **Status:** Teile 1–3 gemergt (PR #1496, Review #1498). Fortsetzung 1 fertig, wartet auf Erstreview (PR #1502): fünf Bildschirme mit Regeln,
+  680 Zweige zugeordnet, 53 fehlen (Z-43 bis Z-56); 2.557 Zweige der übrigen 165 Funktionen offen.
 
 ### Spur `p5-konzept-2` – Unter-Namensräume und eigene Projekte (nur Doku)
 

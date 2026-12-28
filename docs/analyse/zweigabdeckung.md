@@ -1,6 +1,6 @@
 # Zweigabdeckung von em.exe
 
-Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, 28.12.2026. Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -14,18 +14,29 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Tagesablauf | 44 | 850 | 850 | 729 | 59 | 21 | 41 | 0 |
 | Saisonwechsel | 21 | 363 | 363 | 271 | 56 | 3 | 33 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 390 | 32 | 5 | 16 | 0 |
-| übrige (vor allem Bildschirme) | 170 | 3237 | 0 | 0 | 0 | 0 | 0 | 3237 |
-| **Summe** | 320 | 5935 | 2698 | 2249 | 271 | 52 | 126 | 3237 |
+| Bildschirme mit Regeln | 5 | 680 | 680 | 584 | 26 | 17 | 53 | 0 |
+| übrige (vor allem Bildschirme) | 165 | 2557 | 0 | 0 | 0 | 0 | 0 | 2557 |
+| **Summe** | 320 | 5935 | 3378 | 2833 | 297 | 69 | 179 | 2557 |
 
 Welche Funktion zu welchem Thema zählt, steht in `tools/reverse-engineering/zweige/themen.tsv`. Die Funktion 0x54C9F enthält Tagesabschluss **und**
 Saisonwechsel und zählt ganz beim Tagesablauf.
 
-**Wie sicher ist das?** Beide Seiten wurden gelesen, em.exe wurde nicht ausgeführt. Eine zweite, blinde Zuordnung von 40 zufälligen Zweigen (10 je
+„Bildschirme mit Regeln“ sind die fünf Bildschirmfunktionen, in denen nicht nur gezeichnet wird:
+
+| Funktion | Bildschirm | Zweige | umgesetzt | ohne Wirkung | bewusst anders | fehlt | Funde |
+|---|---|---:|---:|---:|---:|---:|---|
+| 0x4A1DB | Vertragsverhandlung | 72 | 50 | 8 | 0 | 14 | Z-07, Z-44, Z-45, Z-49, Z-50 |
+| 0x465F1 | Transferliste | 94 | 71 | 9 | 0 | 14 | Z-46, Z-48, Z-51 |
+| 0x40364 | Aufstellung (Verein und Land, auch im Spiel) | 153 | 147 | 0 | 2 | 4 | Z-47, Z-52, Z-53 |
+| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 155 | 6 | 12 | 21 | Z-43, Z-54, Z-55, Z-56 |
+| 0x58A57 | Finanzen | 167 | 161 | 3 | 3 | 0 | – |
+
+**Wie sicher ist das?** Beide Seiten wurden gelesen; em.exe wurde nur bei den Funden mit „nachgebildet“ ausgeführt. In den ersten vier Themen gilt: Eine zweite, blinde Zuordnung von 40 zufälligen Zweigen (10 je
 Thema, ohne Schleifen) kam 35-mal zur selben Klasse. Von den fünf Abweichungen war eine ein übersehener Unterschied (0x56312, sehr selten, nachgetragen),
 eine betraf einen schon gelisteten Fund (0x3487B, Teil von Z-27) und drei nur die Wahl der Klasse. Unter den „umgesetzten“ Zweigen stecken also
-vermutlich noch einzelne unentdeckte Unterschiede.
+vermutlich noch einzelne unentdeckte Unterschiede. Für die Bildschirme mit Regeln gibt es noch keine zweite Zuordnung.
 
-Spalte „Beleg“: **nachgestellt** = Wirkung im Remake mit einem Wegwerftest gezeigt; **doppelt** = von zwei getrennten Durchgängen gefunden; sonst gelesen.
+Spalte „Beleg“: **nachgestellt** = Wirkung im Remake mit einem Wegwerftest gezeigt; **nachgebildet** = die Bytes der Funktion im Emulator ausgeführt; **doppelt** = von zwei getrennten Durchgängen gefunden; sonst gelesen.
 Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 
 ## P1 – Ergebnis, Geld oder Werte falsch
@@ -35,15 +46,15 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-01 | ohne eigenen Zweig: Aufruf 0x55053–0x5505D | Der Europapokal wird an seinen Tagen auch im Modus „nur Fahne“ gespielt; der Modus wird dort nicht geprüft. | `Cups.GameState.cs:RegisterCompetitions` meldet ihn nur mit der Weltkugel an. Spiele, Einnahmen, Titel fehlen, die Zufallsfolge weicht ab. | jede Saison im Modus „nur Fahne“ | doppelt: Code und Video (`folge01_00526` mit gesperrter WM-Statistik, `folge04_01241`/`01243` mit gespieltem Europacup; laut `referenz-videos.md` beginnt erst Folge 8 ein neues Spiel) |
 | Z-02 | 0x0A9DA 0x0A9E0 0x0A9E9 0x0A9EF 0x0A9F5 0x387C2 | Auch ohne Live-Verfolgung bekommt jedes Tor eines Managervereins Schütze und Vorlage. | `MatchEngine.Minutes.cs:Score` wählt nur mit Anzeigereihe Schützen. Tore und Vorlagen der eigenen Spieler bleiben 0. | sobald „Zusehen“ für den eigenen Verein aus ist oder nur Tore meldet | nachgestellt, doppelt: 8 Spieltage, Tore der Spieler 44 (live), 0 (nur Tore), 0 (aus) |
 | Z-03 | 0x38D4E | Verletzt sich ein versicherter Spieler im Spiel, zahlt die Versicherung das Vierfache der Prämie, mit Meldung. | `TransferModule.PayInsurance` hat nur zwei Aufrufer: Verletzung außerhalb des Spiels und Laufbahnende. | jede Verletzung eines Versicherten im Spiel | gelesen, alle Aufrufer geprüft; `docs/spielberechnung.md` §8 nennt es offen |
-| Z-04 | 0x091B6 | Minuten-Vorgabe: Fällt Reihe 4 weg, während sie auf dem Eis steht, liest das Original hinter der Tabelle weiter (Fehler des Originals). | `ChangeLines` greift auf eine fünfte Reihe zu: `IndexOutOfRangeException`, **Absturz**. | „Minuten-Vorgabe“ mit vierter Reihe, dann deren Spieler verletzt, bestraft oder vor dem nächsten Spiel herausgenommen | nachgestellt (Einzelaufruf von `ChangeLines`); beheben, nicht nachbauen |
-| Z-05 | 0x36251 | Platzwahl beim Spielstart: Meistertitel und Europapokalplatz bleiben am Platz. Wer die Düsseldorfer EG wählt, gibt beides an den verdrängten Verein ab. | Beides hängt am Verein, die DEG spielt im ersten Jahr Europapokal (`NewGame.cs:PlaceInStartLeague`). | jedes neue Spiel mit der DEG | gelesen, kein Spielstand mit DEG; Eigenheit oder Fehler entscheidet der Nutzer |
+| Z-04 | 0x091B6 | Minuten-Vorgabe: Fällt Reihe 4 weg, während sie auf dem Eis steht, liest das Original hinter der Tabelle weiter (Fehler des Originals). | `ChangeLines` greift auf eine fünfte Reihe zu: `IndexOutOfRangeException`, **Absturz**. | „Minuten-Vorgabe“ mit vierter Reihe. Ist sie dünn besetzt (je ein Verteidiger und Stürmer), genügt **eine** Strafe oder Verletzung; ebenso, wenn die Reihe vor dem nächsten Spiel herausgenommen wird | nachgestellt (Einzelaufruf von `ChangeLines`; im Review über normale Spieltage: Absturz bei 6 von 6 Startwerten, an Spieltag 2 bis 15); beheben, nicht nachbauen |
+| Z-05 | 0x36251 | Platzwahl beim Spielstart: Meistertitel und Europapokalplatz bleiben am Platz. Wer die Düsseldorfer EG wählt, gibt beides an den verdrängten Verein ab. Ebenso der Titel des DEB-Pokalsiegers (0x387, Startwert 7 = EV Landshut). | Beides hängt am Verein, die DEG spielt im ersten Jahr Europapokal (`NewGame.cs:PlaceInStartLeague`). Beim **Hinzufügen** eines Managers bleiben Pokale und Titel dagegen schon am Platz wie im Original (`GameState.AddManager.Swap.cs`); nur der Spielstart weicht ab. | jedes neue Spiel mit der DEG oder dem EV Landshut | im Review nachgebildet und nachgestellt (20 von 20 Starts), dort eher als P2 gesehen; Eigenheit oder Fehler entscheidet der Nutzer |
 
 ## P2 – Wirkung im Spiel, selten oder klein
 
 | Nr. | Zweige | Original | Remake | Wann |
 |---|---|---|---|---|
 | Z-06 | 0x3F091 0x3F093 0x3F098 | Am Monatsletzten wird die Kündigungssperre aller Versicherungen gelöscht (Handbuch: nach einem Monat kündbar). | `InsuranceLocked` bleibt, die Prämie läuft unkündbar weiter. | nach jedem Abschluss im Verhandlungsfenster |
-| Z-07 | ohne eigenen Zweig der vier Themen: 0x4A3BE, 0x4AD7D–0x4AD9F | Das Öffnen der Verhandlung verbraucht das Verlängerungsangebot, beim Schließen fällt die Meldung weg. | `Contracts.cs:Negotiate` setzt `Notice` nicht zurück: spätere Sperre trotz Verlängerung, altes Angebot nach Ablehnung weiter annehmbar. | jede Verhandlung nach einem Angebot |
+| Z-07 | 0x4A3B3 0x4AD81 | Das Öffnen der Verhandlung verbraucht das Verlängerungsangebot, beim Schließen fällt die Meldung weg. | `Contracts.cs:Negotiate` setzt `Notice` nicht zurück: spätere Sperre trotz Verlängerung, altes Angebot nach Ablehnung weiter annehmbar. | jede Verhandlung nach einem Angebot |
 | Z-08 | 0x4261C | Beim Anbieten auf dem Markt fällt die offene Meldung des Spielers weg. | `Transfer.Bidding.cs:Offer` lässt sie stehen, `HasOpenNotice` verhindert dann bis Saisonende jedes Gebot. | Verkauf mit offenem Verlängerungsangebot |
 | Z-09 | 0x37B39 0x37C6F 0x37D06 0x38563 0x32BD6 0x32BFE 0x32DAE 0x32DD6 | In der Verlängerung läuft die Live-Anzeige nur weiter, wenn eine markierte Paarung gleich steht. | `LiveMatchScreen.cs:Script` zeigt 61–70 auch für fremde Paarungen, verlangt einen Klick und zieht unter Geschwindigkeit 70 bis zu zehn zusätzliche Zufallszahlen. | live verfolgte Pokalspiele, vermutlich mehrmals je Saison (doppelt) |
 | Z-10 | 0x0585A 0x05863 | Die freien Spieler werden beim Spielstart nur bei endloser Dauer auf die Vereine der eigenen Liga verteilt, sonst behalten sie ihren Verein. | `DistributePoolAtStart` verteilt immer. | jeder Spielstart mit begrenzter Dauer oder „nur Weltkugel“ (doppelt; Auszählung FILE09/28/29 gegen FILE01/05/10/15) |
@@ -62,6 +73,23 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-23 | 0x0A858 0x0A87C 0x35908 0x549AA 0x549B9 | Leeres Tor gilt auch ohne Live-Verfolgung; keine Strafe unter acht **Eingesetzten der Aufstellung**; Belastung wird vor dem Spiel auf 50–150 begrenzt. | Leeres Tor nur mit Anzeigereihe; geprüft werden die Gesunden des ganzen Kaders vor dem Spiel; Begrenzung nach dem Spiel. | selten |
 | Z-24 | 0x07654 0x42D1C | Vereinsangebot verfällt nur mit offener Meldung; ein Spieler, dessen Platz schon dem eigenen Verein gehört, umgeht die Grenze von 29. | Verfall auch ohne Meldung; Grenze gilt immer. | sehr selten; das zweite ist vermutlich ein Fehler des Originals |
 | Z-25 | 0x35642 0x357C4 | Strafbank: Eintrag von Platz 1 bleibt stehen. | wird verschoben. | bekannt, #1412 |
+| Z-43 | 0x29CD5 0x29D7F | Platzwahl beim Spielstart: Gesperrt sind Platz 0 **und der Meisterplatz**, denn die Auslosung des Europapokals (0x298B1) läuft vorher. Gehört zu Z-05. | `NewGame.cs:PlaceInStartLeague` nimmt eine leere Tabelle an und sperrt nur Platz 0. Der Verein kann auf dem Meisterplatz landen, weitere Würfe fehlen. „Eine Saison, ein Manager“: Original Platz 0 oder Meisterplatz, Remake immer Platz 0. Der Kommentar „Tabelle noch leer“ (`[ORIGINAL]`) ist falsch. | etwa jeder zehnte Start in der Bundesliga; jedes Spiel über eine Saison |
+| Z-44 | 0x4A708 | Hat der Spieler von sich aus eine Verlängerung angeboten, sind Laufzeit und Gehalt gesperrt („ist im Moment nicht verhandlungsbereit“). Man kann das Angebot nur annehmen oder abbrechen. | `Contracts.cs:Availability` lässt neu verhandeln, auch über eine längere Laufzeit. | jede Verhandlung nach einem Angebot, bis zum Saisonende |
+| Z-45 | 0x4AC23 0x4AC28 0x4AC33 0x4AC35 0x4AC3A 0x4AA5A | Bleiben Laufzeit und Gehalt gleich, ist der Vertrag sofort angenommen. Ein leeres Gehaltsfeld heißt „bisheriges Gehalt“, auf das Drittel genau. | Nach einem Klick ins Gehaltsfeld ohne Eingabe (oder mit demselben Betrag) würfelt `Contracts.cs:Decide`: **meist abgelehnt und 10 bis 18 Tage gesperrt.** Bei einem Gehalt mit Drittelrest wird auch die leere Eingabe mit gleicher Laufzeit abgelehnt. | jeder Klick ins Gehaltsfeld ohne neue Laufzeit, gefolgt von „Mach' ich!“ |
+| Z-46 | 0x47A8F 0x47A98 | Scheitert die Vertragsverhandlung nach einem Kauf vom Computermarkt, auch durch „Abbruch“, ist der Spieler für diesen Manager gesperrt („Angebot wurde bereits abgelehnt.“). | `Transfer.Purchase.cs:Sign` und „Abbruch“ sperren nicht, der Kauf lässt sich beliebig oft neu versuchen. | jede gescheiterte Verhandlung nach einem Kauf |
+| Z-47 | 0x4128F 0x4129C | Im laufenden Spiel lässt sich nur aufstellen, wer vor dem Spiel eingesetzt war; bei den übrigen bleibt der Klick ohne Wirkung. | `Squad.Lineup.InMatch.cs:ClickPlayerInMatch` stellt jeden Spieler des Kaders auf, auch als 23. Mann (ebenso beim Land). | Eingriff im Live-Spiel, wenn nicht alle Spieler eingesetzt sind |
+| Z-48 | 0x4784C 0x47A42 | „Schon 29 Mann“ kommt erst nach der Annahme des Gebots und der Geldprüfung; ein zu niedriges Gebot wird vorher abgelehnt und sperrt. | `Transfer.Bidding.cs:Bid` prüft den Kader zuerst: keine Sperre, keine Würfe. | Gebot mit vollem Kader |
+
+**Beleg für Z-43 bis Z-48** (Original nachgebildet, Remake nachgestellt; Z-48 am Original nur gelesen):
+
+| Nr. | Original | Remake |
+|---|---|---|
+| Z-43 | Review PR #1496: gesperrt sind Platz 0 und der Meisterplatz | 60 Starts mit Köln: 7-mal auf dem Meisterplatz; eine Saison: 20 von 20 auf Platz 0 |
+| Z-44 | gemerkter Wert 102 an Tag 100: Meldung statt Eingabe; an Tag 233 frei | Angebot über 2 Jahre: Felder frei, 4 Jahre angenommen |
+| Z-45 | 2 Jahre und 9.000 Drittel unverändert: angenommen, 0x49A3B nicht gefragt | 500 Verhandlungen mit gleichem Gehalt: alle gewürfelt, 434 abgelehnt und gesperrt |
+| Z-46 | Marktplatz +0x1A danach 0x81; beim Kauf von einem Manager 0 | dreimal nacheinander geboten und gescheitert, nie gesperrt |
+| Z-47 | nicht eingesetzt, beide Maustasten: +0x0A und +0x15 bleiben 0 | aufgestellt, danach 23 Eingesetzte |
+| Z-48 | gelesen | 29 Mann, Gebot 1.000 DM: „Schon 29 Mann“ ohne Wurf und Sperre |
 
 ## P3 – Anzeige, Export, praktisch nie
 
@@ -84,12 +112,21 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-40 | 0x3E7D3 0x37831 0x0850F 0x0866B | Nur Export: gemerkte Einnahmen mit Zinsertrag, Strafbank des Landes nach dem Spiel (verwandt #1407), Linienwechsel-Modus, Energie an Tagen ohne eigenes Spiel (verwandt #1410). |
 | Z-41 | 0x54CC2 | Spielstart: eine zusätzliche Werbebewertung fehlt, nur die Zufallsfolge eines neuen Spiels verschiebt sich. |
 | Z-42 | 0x0A473 0x54217 0x50BDC 0x55AE8 0x55B34 0x56312 | Praktisch nie: Gegentore über 255; Tor mit unter vier Eingesetzten; Ligaspiel mit genau 30 Heimtoren; Bestenliste ab der 51. Saison; beide Pfeile bei doppeltem Zwangsabsteigerplatz (nur hergeleitet). |
+| Z-49 | 0x4A806 0x4AA5A | Verhandlung am Saisonende: Eine leere Eingabe nimmt die zuletzt eingegebene Laufzeit bzw. die Forderung dazu, im Remake Laufzeit und Gehalt vom Öffnen des Fensters. |
+| Z-50 | 0x4A640 0x4A646 0x4A765 0x4A76E | Verhandlung: Klicks wirken auch auf die Beschriftung der Zeile (x 3 bis 157), im Remake erst ab x 76. Steht die Maus nach der Absage genau auf (0, 0), lässt das Original die Eingabe trotz Sperre zu (versteckt). |
+| Z-51 | 0x46AAA 0x46AB0 0x46BE2 0x46C0C 0x46CDB 0x46CF8 0x46DA1 0x472B3 0x474EE 0x47AED | Transferliste: Rechtsklick auf einen Spieler zeigt im Original seine Daten, im Remake verlässt er den Bildschirm. Kauf und Leihe gelten im ganzen Eintrag (Grenze x 250), im Remake nur in der Preiszeile. Ein Linksklick verlässt den Bildschirm nur oberhalb von y 14, im Remake auch neben und unter den Fenstern. Die Herkunft heißt „von“ statt „vom“, bei Spielern eines Managers steht dessen Name. Ein leeres Gebot bricht still ab. Ohne eigenen Zweig: Verkaufen geschieht ohne Rückfrage; nach „unfair“ folgt noch „Ihr Angebot wurde abgelehnt.“. |
+| Z-52 | 0x40955 | Aufstellung: Linksklick oberhalb von y 14 verlässt den Bildschirm, im Remake nicht. |
+| Z-53 | 0x40E75 | Aufstellung: Ein Genesener trägt seine alte Reihe noch. Der erste Linksklick auf ihn prüft im Original weder Reihe noch Art, ein Torhüter kommt so in eine Feldreihe (nachgebildet; vermutlich ein Fehler des Originals). |
+| Z-54 | 0x285F2 0x285FB 0x28605 0x28672 0x2869D | Spielvorbereitung, versteckt: Rechtsklick genau auf (318, 239) startet sofort ein Spiel mit festem Managernamen (DGROUP 0x4B4B), Kopf 0 und dem Verein auf Platz 0. Fehlt ohne Marke. |
+| Z-55 | 0x284CA 0x289D4 0x289DA 0x289E1 0x289E7 0x28A05 | Spielvorbereitung: Der Notizblock unten links hängt nur, wenn die Einstellungen für die Bestenliste zählen, sonst bleibt ein leerer Haken (kb\1, zwei Bilder übereinander). Das Remake zeichnet immer den Block. |
+| Z-56 | 0x28B19 0x28B49 0x2926A 0x29273 0x29279 0x293EF 0x29438 0x29453 | Spielvorbereitung: Ein vergebener Kopf ist gesperrt, im Remake können zwei Manager denselben haben. Ein Name braucht mindestens zwei Zeichen. Eine geleerte Zeile bleibt leer stehen, im Remake rücken die übrigen auf. |
 
 ## Entscheidungen für den Nutzer (am Rundenende)
 
-1. **Eigenheit oder Fehler des Originals?** Z-05 (DEG verliert Titel und Europapokal), Z-12 (vierte Reihe), Z-24 (30. Spieler).
+1. **Eigenheit oder Fehler des Originals?** Z-05 mit Z-43 (DEG verliert Titel und Europapokal, EV Landshut den Pokaltitel; beim Hinzufügen eines Managers macht es
+   das Remake schon wie das Original), Z-12 (vierte Reihe), Z-24 (30. Spieler), Z-53 (Genesener).
 2. **A059/R21-E1 neu vorlegen** (Z-17): Die Begründung der Entscheidung ist widerlegt.
-3. **Dauerlauf** (Z-38): nachbauen oder als `[ABWEICHUNG]` weglassen.
+3. **Versteckte Klicks:** Dauerlauf (Z-38), Schnellstart (Z-54) und Verhandlung trotz Sperre (Z-50) nachbauen oder als `[ABWEICHUNG]` weglassen.
 
 ## Beifang ohne eigenen Zweig
 
@@ -97,19 +134,24 @@ Beim Vergleich aufgefallen, nicht weiter geprüft:
 
 - Platzzeile im Fenster „Saisonende“: Original „Deutscher Meister“ bzw. „Play-Off …“ (0x2C099), `SeasonEndSummaryScreen.cs:PlaceText` immer „n. Platz“.
 - Nachrichtenleiste 0x4B5F4 ist im Original eine eigene Warteschleife; im Remake öffnen Klicks darunter Kacheln.
-- `NewGame.PlaceInStartLeague` nimmt eine leere Europapokaltabelle an, die Auslosung (0x298B1) läuft aber vorher; der Ausschluss des Meisterplatzes fehlt dadurch.
 - Penaltyschießen mit Anzeige: Das Original zählt je Treffer eine Vorlage (0x5424C), das Remake nicht.
 - Freundschaftsspiele zählen im Original im Europapokal-Feld (Maske 8), im Remake in der Liga (`[APPROX]`, damit klärbar).
 - Offene Meldung je Spieler (0x076AF, 0x07853, 0x07A54, `[APPROX]`): mit `HasMessageAbout` genauer machbar.
 - Bestenliste: Die Begründung des `[APPROX]` zur Saisonzahl nennt nur Entlassene, betroffen sind auch später hinzugekommene Manager.
 - Handbuchfrage im Pokal-Halbfinale (0x34D97) und ab Saison 10 (0x5668C): Die entfallenen Zufallszüge sind am Code nicht vermerkt.
 - Stadionwert läuft im Original ab 21.846 Sitzplätzen über (16 Bit), im Remake nicht; es fehlt die Marke.
+- Zu Z-46: `docs/transfer.md` und `Transfer.Purchase.cs` nennen „Abbruch“ nach einem Kauf „ohne Sperre“; das gilt nur für die Verhandlungssperre des Spielers.
+- Zu Z-47: Der Test `LiveInterventionInMatchTests.Placing_InMatch_NoLimit22_RightClickPlacesLikeLeft` und `docs/archiv/analyse/re-livespiel.md` §15 beschreiben das Verhalten des
+  Remakes als Original. Die Grenze 22 gilt im Spiel tatsächlich nicht, sie wird aber nie erreicht, weil nur Eingesetzte auf einen Platz kommen.
+- Das `[APPROX]` in `Squad.Lineup.Club.cs` („zählt ihn das Original in seiner alten Reihe mit“) ist widerlegt: Der Rechtsklick auf einen Genesenen löscht die Reihe (0x4120D, nachgebildet).
+- Finanzen: Das `[APPROX]` zum stehen gebliebenen Betrag (0x5914B) hat im Original eine Wirkung: Betrag wählen, Maus weg, anderen Mitmanager anklicken, dann bucht ein
+  Klick in die Zeile sofort. Ein Klick bei x unter 47 und y 238 oder 239 wählt eine fünfte Aktie außerhalb der Tabelle (Fehler des Originals, im Remake ohne Wirkung).
+- Leihe eines Poolspielers, dessen Verein (+0x1D) der eigene ist: im Original möglich, `Transfer.Bidding.cs:Bid` meldet „findet nicht statt“.
 
 ## Grenzen
 
-- **3.237 Zweige der übrigen 170 Funktionen sind nicht zugeordnet.** Es sind vor allem Bildschirme (Transfermarkt, Verhandlung, Finanzen, Aufstellung,
-  Tabellen, Laden/Sichern). Dort liegen auch Regeln: Z-07 stammt aus dem Verhandlungsfenster 0x4A1DB (72 Zweige). Vorschlag für eine Folgespur in dieser Reihenfolge:
-  0x4A1DB, 0x465F1, 0x40364, 0x28165, 0x58A57.
+- **2.557 Zweige der übrigen 165 Funktionen sind nicht zugeordnet.** Es sind vor allem Bildschirme (Tabellen, Statistik, Werbung, Stadion, Laden/Sichern) und
+  Zeichenhilfen. In den fünf Bildschirmen mit Regeln fehlten 53 von 680 Zweigen (8 %), in den ersten vier Themen 126 von 2.698 (5 %).
 - Ein Zweig „umgesetzt“ heißt: dieselbe Entscheidung mit derselben Wirkung gelesen, nicht im Lauf verglichen.
 - Unterschiede ganz ohne Zweig (falsche Formel, falsche Reihenfolge, fehlender Aufruf) findet das Verfahren nur nebenbei.
 - Systemsegmente (C-Laufzeit, Grafik, Datei, Ton) sind nicht gezählt.
