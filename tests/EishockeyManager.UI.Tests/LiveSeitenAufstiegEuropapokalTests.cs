@@ -160,6 +160,81 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     }
 
     /// <summary>
+    /// Erster Tag der Play-offs und Aufstiegsgruppen ohne markierten Verein, alle Seiten nach 20 eingeschaltet. Teile: beide
+    /// Aufstiegsgruppen, dann die Play-offs, jeder als eigener Termin nach Minute 20.
+    /// </summary>
+    private static (GameState Game, LiveMatchDay Upper, LiveMatchDay Lower, LiveMatchDay Playoffs) PostseasonParts()
+    {
+        var game = Synthetic(2);
+        foreach (var i in new[] { 0, 1, 3, 6 })
+            game.Options.WritableReports[i] = true; // „Drittelpause“ je Liga; „Ergebnisse 1.Liga“ (1) für die Minutenschleife (Datei 0x37058)
+        PassTo(game, PromotionRoundScreen.DayOf(0));
+        foreach (var club in game.Clubs)
+            club.SetWatchMode(GameState.WatchOff);
+        game.Seasons.Playoffs!.PrepareDate(0);
+        var random = OriginalRandom.FromSeed(7);
+        LiveMatchDay Part(MatchCompetition competition, bool knockOut, IEnumerable<(int Home, int Away)> pairings)
+        {
+            var day = LiveMatchDay.Begin(game, pairings.Select(m =>
+                new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], competition, knockOut, random)).ToList());
+            StepTo(day, 20);
+            return day;
+        }
+        LiveMatchDay Group(League upper) => Part(MatchCompetition.Relegation, false,
+            game.Seasons.RelegationGroups.Single(g => g.Upper == upper).Rounds[0].Matches);
+        return (game, Group(League.Bundesliga), Group(League.ZweiteLiga),
+            Part(MatchCompetition.Playoff, true, game.Seasons.Playoffs.Rounds[0].Select(s => s.NextPairing)));
+    }
+
+    /// <summary>Ohne Anzeigereihe zeigt jeder Teil des Tages nur seine eigene Seite, zusammen jede genau einmal.</summary>
+    [Fact]
+    public void PostseasonDay_WithoutRow_EachPartShowsOnlyItsPage()
+    {
+        var (game, upper, lower, playoffs) = PostseasonParts();
+        Assert.Equal([new LivePage(LivePageKind.PromotionRound, League.ZweiteLiga)],
+            LivePageScreens.For(game, upper, 20).Select(p => p with { League = LivePageScreens.PromotionLeague(p) }));
+        Assert.Equal([new LivePage(LivePageKind.PromotionRound, League.Oberliga)], LivePageScreens.For(game, lower, 20));
+        Assert.Equal([LivePageKind.PlayoffGames], LivePageScreens.For(game, playoffs, 20).Select(p => p.Kind));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Der Seitenwähler läuft ohne Blick auf die Reihen (Datei 0x38616–0x386CD). Steht ein markierter Verein in einem anderen
+    /// Teil, zeigt dieser die Seiten; wird sein Spiel gewertet (auch wegen des Gegners), bekommt er keine Reihe und jeder Teil zeigt seine.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PostseasonDay_WatchedClubForfeits_PartsKeepTheirPages(bool inPlayoffs)
+    {
+        var (game, upper, lower, playoffs) = PostseasonParts();
+        LiveMatchDay[] others = inPlayoffs ? [upper, lower] : [upper, playoffs];
+        var match = (inPlayoffs ? playoffs : lower).Matches[0];
+        Assert.All(others, d => Assert.True(LivePageScreens.Any(game, d)));
+        match.Home.SetWatchMode(GameState.WatchLive);
+        Assert.All(others, d => Assert.False(LivePageScreens.Any(game, d)));
+        foreach (var club in new[] { match.Home, match.Away })
+        {
+            club.SetForfeitsMatch(true);
+            Assert.All(others, d => Assert.True(LivePageScreens.Any(game, d)));
+            club.SetForfeitsMatch(false);
+        }
+    }
+
+    /// <summary>[ORIGINAL] Schneller Weg: Zusatztore und eine Marke stehen schon im Ergebnis der Seite (Datei 0x3775D–0x377A0).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Score_FastPath_IncludesExtraGoalsAndOneMark(bool fast)
+    {
+        var game = Synthetic();
+        var report = new MatchReport { HomeGoals = 2, AwayGoals = 2, FastCupPath = fast, ShootoutGoals = (0, 1) };
+        var day = LiveMatchDay.Finished(game,
+            [new LiveFixture(game.Clubs[0], game.Clubs[1], MatchCompetition.WorldCup, KnockOut: true, OriginalRandom.FromSeed(1))], [report]);
+        Assert.Equal(fast ? new DebCupResult(2, 3, 1) : new DebCupResult(2, 2, 0), LivePageScreens.Score(day, 0, 1, 60, afterShootout: false));
+        Assert.Equal(fast ? new DebCupResult(3, 2, 1) : new DebCupResult(2, 2, 0), LivePageScreens.Score(day, 1, 0, 60, afterShootout: false));
+    }
+
+    /// <summary>
     /// Europapokal-Gruppe im Spielablauf am dritten Termin (zwei gespielt): nach 20 die Ergebnisse der Termine 1–2 und der laufende
     /// Stand des dritten, keine Termine, Tabelle ohne den laufenden Termin; nach 60 mit ihm; nach 65 ohne den laufenden Termin
     /// ([ORIGINAL] c = Terminzahl + Drittelpause, aufstieg_europapokal.py).

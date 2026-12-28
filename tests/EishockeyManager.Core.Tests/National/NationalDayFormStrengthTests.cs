@@ -187,6 +187,25 @@ public class NationalDayFormStrengthTests
     }
 
     /// <summary>
+    /// Leeres Tor des Landes ohne Reihe: Steht kein Torhüter in der Aufstellung, spielt das Land auch ohne Zusehen mit leerem Tor; mit
+    /// Reihe entscheidet der Spielkader.
+    /// </summary>
+    [Fact]
+    public void NationalLiveTeam_WithoutRow_OpenNetWithoutGoalie()
+    {
+        var game = CreateWorldOnly(seed: 7);
+        var coach = Appoint(game);
+        bool OpenNet(bool watched) => MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, watched).OpenNet;
+        Assert.True(MatchEngine.NationalSquad(game, coach).GoalieInLineup);
+        Assert.False(OpenNet(watched: false));
+        foreach (var m in coach.Squad.Where(m => m.Player.Role == Formats.PlayerRole.Goalkeeper))
+            m.Player.InjuredGames = 3;
+        Assert.False(MatchEngine.NationalSquad(game, coach).GoalieInLineup);
+        Assert.True(OpenNet(watched: false));
+        Assert.False(OpenNet(watched: true));
+    }
+
+    /// <summary>
     /// A424: [ORIGINAL] 0x38B8F verletzt auch Spieler des Bundestrainers (Satz 5 mit Verein DGROUP 0x9EDA ≤ 0x3F, Datei
     /// 0x38BE3–0x38BF0). Vorher rot: das Nationalteam hatte keinen Satz, es gab nie eine Verletzung.
     /// </summary>

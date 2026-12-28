@@ -72,6 +72,39 @@ public class ShootoutAssistTests
     }
 
     /// <summary>
+    /// Dasselbe für das Land des Bundestrainers in der WM-Endrunde: [ORIGINAL] 0x541D9 zählt die Vorlage im Poolfeld +0x1F des Spielers
+    /// (Datei 0x54248–0x542B5), kein Tor am Kaderplatz.
+    /// </summary>
+    [Fact]
+    public void WorldCupShootout_OfCoach_CreditsAssistsNotGoals()
+    {
+        var game = GameModeTests.Create(8, flag: false, globe: true, 5);
+        game.Continue();
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        int Assists() => coach.Squad.Sum(m => coach.SourceOf(m.Player).Assists);
+        int Goals() => coach.Squad.Sum(m => m.Player.SeasonGoals(CompetitionSlot.League));
+        int found = 0, extra = 0;
+        for (var seed = 1; seed <= 300 && found < 5; seed++)
+        {
+            foreach (var m in coach.Squad)
+                m.Player.InjuredGames = 0;
+            var (assists, goals) = (Assists(), Goals());
+            var report = MatchEngine.PlayWithEvents(game, game.National.RatedNation(coach.Nation), game.National.RatedNation(NationalTeams.First),
+                MatchCompetition.WorldCup, knockOut: true, OriginalRandom.FromSeed(seed));
+            var shootout = report.ShootoutGoals?.Home ?? 0;
+            // Ereignisse statt Endstand: Treffen in der Verlängerung beide in einer Minute, gilt im Ergebnis nur das Gasttor.
+            var scored = report.Events.Count(e => e is { Kind: MatchEventKind.Goal, Side: 0 });
+            Assert.Equal(goals + scored, Goals());
+            Assert.Equal(assists + scored + shootout, Assists());
+            found += report.ShootoutGoals is null ? 0 : 1;
+            extra += shootout;
+        }
+        Assert.Equal(5, found);
+        Assert.True(extra > 0);
+    }
+
+    /// <summary>
     /// Freundschaftsspiel des Bundestrainers: [ORIGINAL] Abrechnung mit Wettbewerb 8 (Datei 0x3039C), also Spiele im Europapokal-Feld
     /// (+0x08); die Tore zählen im Feld des letzten Spieltags (DGROUP 0xD0BF, 0x30365 setzt es nicht). FILE80 → FILE81: 16 Spieler +0x08 + 1,
     /// Tore +0x03 (Modus „nur Weltkugel“). Vorher zählten die Spiele in der Liga.

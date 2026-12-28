@@ -196,4 +196,101 @@ public sealed class SeitenOhneAnzeigeUiTests
             d.Frame();
         Assert.True(live.Done);
     }
+
+    /// <summary>
+    /// Europapokal-Gruppentermine über den Live-Tag der Session: Ist der eigene Verein nicht spielfähig (Spielwertung, keine Reihe), erscheinen
+    /// mit und ohne Markierung dieselben Seiten nach 20, 40 und 60. Vorher entfielen sie mit Markierung an jedem Termin.
+    /// </summary>
+    [GameDataFact]
+    public void EuropeanCup_WatchedClubForfeits_SamePagesAsUnwatched()
+    {
+        var unwatched = EuropeanCupPages(watched: false, forfeits: true);
+        var watched = EuropeanCupPages(watched: true, forfeits: true);
+        var playing = EuropeanCupPages(watched: true, forfeits: false);
+        Assert.Equal(0, unwatched.Rows);
+        Assert.Equal(0, watched.Rows);
+        Assert.Equal(3, playing.Rows);
+        Assert.Equal(SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Take(3).SelectMany(d => new[] { (d, 20), (d, 40), (d, 60) }), unwatched.Pages);
+        Assert.Equal(unwatched.Pages, watched.Pages);
+        Assert.Equal(unwatched.Pages, playing.Pages);
+    }
+
+    private static (List<(int Day, int Minute)> Pages, int Rows) EuropeanCupPages(bool watched, bool forfeits)
+    {
+        var session = new GameSession(Core.NewGame.Create(FlowTests.CreateDriver().Host.Assets.Database, Setup(), 1));
+        var game = session.Game;
+        (game.Options.ShowEuropeanCup, game.Options.WritableReports[0]) = (true, true);
+        game.Clubs[2].SetWatchMode(watched ? GameState.WatchLive : GameState.WatchOff);
+        var dates = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
+        var pages = new List<(int, int)>();
+        var rows = 0;
+        for (var guard = 0; game.CurrentDay <= dates[2]; guard++)
+        {
+            Assert.True(guard < 200, "dritter Europapokal-Termin nicht erreicht");
+            if (forfeits && dates.Contains(game.CurrentDay))
+                foreach (var p in game.Clubs[2].Players)
+                    p.InjuredGames = 5;
+            var run = session.StartLive(stopsAt: d => LivePageScreens.Any(game, d));
+            while (run.Day is { } day)
+            {
+                var europe = day.Matches[0].Competition == MatchCompetition.EuropeanCup;
+                rows += europe ? day.Matches.Count(m => m.Row is not null) : 0;
+                while (run.Step())
+                    if (europe && day.Minute is 20 or 40 or 60)
+                        Add(day);
+                if (europe && day.Minute == 60 && !pages.Contains((game.CurrentDay, 60)))
+                    Add(day);
+                run.Release();
+            }
+        }
+        return (pages, rows);
+
+        void Add(LiveMatchDay day) =>
+            pages.AddRange(LivePageScreens.For(game, day, day.Minute).Select(_ => (game.CurrentDay, day.Minute)));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Ein Banner je Spieltagsablauf (0x35D5D vor 0x36B5D): Play-offs und Aufstiegsgruppen eines Tages halten ohne Reihe je Teil,
+    /// „Play-Off / Aufstiegsrunden“ erscheint trotzdem nur einmal je Tag.
+    /// </summary>
+    [GameDataFact]
+    public void PostseasonDay_NotWatched_OneBannerPerDay()
+    {
+        var d = FlowTests.CreateDriver();
+        var game = Core.NewGame.Create(d.Host.Assets.Database, Setup(), 5);
+        game.Clubs[2].SetWatchMode(GameState.WatchOff);
+        foreach (var i in new[] { 0, 1, 3, 4, 6, 7 })
+            game.Options.WritableReports[i] = true;
+        var dates = SeasonCalendar.DaysOf(DayEvents.Playoffs);
+        while (game.CurrentDay <= dates[0]) // am ersten Tag kündigt ein eigener Schritt die Runden an
+            game.Continue();
+        d.Host.Start(game);
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        var text = SeasonInfo.BannerText(Competition.Playoffs);
+        var halts = new HashSet<LiveMatchDay>();
+        var days = new HashSet<int>();
+        var (banners, shown) = (0, false);
+        for (var i = 0; i < 20000 && (days.Count < 2 || d.Host.Current is not MainMenuScreen); i++)
+        {
+            if (d.Host.Current is MainMenuScreen)
+                d.NextDay();
+            else if (d.Host.Current is LiveMatchScreen live)
+            {
+                if (live.Session.Day is { } day && day.Matches[0].Competition is MatchCompetition.Playoff or MatchCompetition.Relegation)
+                {
+                    halts.Add(live.Session.Day!);
+                    days.Add(d.Game.CurrentDay);
+                }
+                d.Press(Key.Enter);
+            }
+            else
+                d.Frame(input => { input.MouseX = input.MouseY = 5; input.RightClick = d.Host.Current is not MatchDayScreen; });
+            var now = d.Host.Current is MatchDayScreen { CurrentBanner: { } banner } && banner == text;
+            banners += now && !shown ? 1 : 0;
+            shown = now;
+        }
+        Assert.True(days.Count >= 2 && halts.Count > days.Count, $"{halts.Count} Teile an {days.Count} Tagen");
+        Assert.Equal(days.Count, banners);
+    }
 }

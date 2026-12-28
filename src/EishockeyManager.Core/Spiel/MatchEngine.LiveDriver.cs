@@ -143,10 +143,7 @@ public static partial class MatchEngine
         for (var i = 0; i < fixtures.Count; i++)
         {
             var f = fixtures[i];
-            if (f.Home.ForfeitsMatch || f.Away.ForfeitsMatch || FastCupPath(game, f.Home, f.Away, f.Competition, f.KnockOut))
-                single.Add(i);
-            else
-                loop.Add(i);
+            (RunsInMinuteLoop(game, f.Home, f.Away, f.Competition, f.KnockOut) ? loop : single).Add(i);
         }
         if (loop.Count > 0)
         {
@@ -169,6 +166,17 @@ public static partial class MatchEngine
             RunDriver(LiveMatchDay.Finished(game, fixtures, reports));
         return reports;
     }
+
+    /// <summary>Läuft die Paarung eines Termins (<see cref="PlayDate"/>) durch die Minutenschleife, also weder Spielwertung noch schneller Weg?</summary>
+    private static bool RunsInMinuteLoop(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
+        !home.ForfeitsMatch && !away.ForfeitsMatch && !FastCupPath(game, home, away, competition, knockOut);
+
+    /// <summary>
+    /// Bekommt die Paarung am laufenden Tag eine Reihe der Live-Anzeige? [ORIGINAL] Die Reihe hängt 0x544C0 an, wenn ein Verein zum Zusehen
+    /// markiert ist (Datei 0x54BF7–0x54C23); eine Spielwertung kehrt vorher zurück (<see cref="BeginMatch"/>). Verändert nichts.
+    /// </summary>
+    public static bool GetsDisplayRow(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
+        (WatchedLive(game, home) || WatchedLive(game, away)) && RunsInMinuteLoop(game, home, away, competition, knockOut);
 
     private sealed class Restore(Action action) : IDisposable
     {

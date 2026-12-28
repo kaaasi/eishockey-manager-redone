@@ -71,20 +71,28 @@ public static class LivePageScreens
 
     /// <summary>
     /// Bekommt ein anderer Teil desselben Spieltagsablaufs (Play-offs und Aufstiegsgruppen, Europapokalgruppen) eine Anzeigereihe? Dann
-    /// zeigt er die Seiten (<see cref="For"/>).
+    /// zeigt er die Seiten (<see cref="For"/>). Es zählen die Paarungen des Tages: Ein markierter Verein, dessen Spiel gewertet wird,
+    /// bekommt keine Reihe (<see cref="MatchEngine.GetsDisplayRow"/>).
     /// </summary>
     private static bool RowInOtherPart(GameState game, LiveMatchDay day)
     {
-        bool Watched(int club) => game.Clubs[club].WatchedLive;
-        return day.Matches[0].Competition switch
+        bool HasRow(int home, int away, MatchCompetition competition, bool knockOut) =>
+            MatchEngine.GetsDisplayRow(game, game.Clubs[home], game.Clubs[away], competition, knockOut);
+        switch (day.Matches[0].Competition)
         {
-            MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game) => game.Cups.EuropeanCup!.Groups.Take(2).Any(g => g.Teams.Any(Watched)),
-            MatchCompetition.Playoff or MatchCompetition.Relegation =>
-                PlayoffGame(game) is 0 or 2 && game.Seasons.RelegationGroups.Any(g => g.Clubs.Any(Watched))
-                || game.Seasons.Playoffs!.Rounds[^1].Any(s => (Watched(s.HomeClub) || Watched(s.AwayClub))
-                    && (!s.IsDecided || s.Games[^1].Day == game.CurrentDay)),
-            _ => false,
-        };
+            case MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game):
+                var round = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay);
+                return game.Cups.EuropeanCup!.Groups.Any(g => g.Pairings(round).Any(p =>
+                    HasRow(p.Home, p.Away, MatchCompetition.EuropeanCup, knockOut: false)));
+            case MatchCompetition.Playoff or MatchCompetition.Relegation:
+                var date = SeasonCalendar.DaysOf(DayEvents.Playoffs).Count(d => d < game.CurrentDay);
+                return RelegationGroup.RoundOn(date) is >= 0 and var groupDay && game.Seasons.RelegationGroups.Any(g =>
+                        g.Rounds[groupDay].Matches.Any(m => HasRow(m.Home, m.Away, MatchCompetition.Relegation, knockOut: false)))
+                    || game.Seasons.Playoffs!.Rounds[^1].Any(s => (!s.IsDecided || s.Games[^1].Day == game.CurrentDay)
+                        && HasRow(s.HomeClub, s.AwayClub, MatchCompetition.Playoff, knockOut: true));
+            default:
+                return false;
+        }
     }
 
     /// <summary>

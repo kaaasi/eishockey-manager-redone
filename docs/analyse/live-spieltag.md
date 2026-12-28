@@ -283,4 +283,5 @@ Nachbildung: `tools/reverse-engineering/live/funde_spiel.py`; Seitenwähler wie 
   61–70 ohne Eis, Klick und Zwinkern; die Seiten nach 65 und 70 erscheinen trotzdem.
 - `[APPROX]` Das Remake rechnet die Teile eines Tages (Play-off, Aufstiegsrunde, Europapokal) nacheinander, das Original in einer
   gemeinsamen Minutenschleife. Hat ein Teil eine Reihe, zeigt er alle Seiten des Tages, sonst zeigt jeder Teil nur seine.
-- Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`.
+  Eine Spielwertung zählt nicht als Reihe, auch wenn der Verein zum Zusehen markiert ist (`MatchEngine.GetsDisplayRow`).
+- Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`, `LiveSeitenAufstiegEuropapokalTests`.
