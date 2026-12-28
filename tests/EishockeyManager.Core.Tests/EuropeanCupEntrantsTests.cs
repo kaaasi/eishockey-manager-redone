@@ -4,17 +4,18 @@ using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// Deutsche Europapokal-Teilnehmer der nächsten Saison am 29. April (<see cref="CompetitionModule.NextSeasonGermanEntrants"/>).
+/// Deutsche Europapokal-Teilnehmer nach der abgeschlossenen Saison (<see cref="EuropeanCup.Entrants"/>), wie das Fenster „Saisonende“ sie abfragt.
 /// [ORIGINAL] 0x346D5 bildet die Liste vor dem Fenster „Saisonende“ (Datei 0x56453 vor 0x5645D), 0x34872 fragt sie ab.
 /// </summary>
-public class NextSeasonGermanEntrantsTests
+public class EuropeanCupEntrantsTests
 {
     private static void PlayToSeasonEnd(GameState game, bool active)
     {
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
-            Assert.Empty(game.Cups.NextSeasonGermanEntrants); // vor dem 29. April steht nichts fest
+            if (game.Cups.EuropeanCup is { } cup)
+                Assert.Equal(cup.GermanEntrants, EuropeanCup.Entrants(game)); // vor dem 29. April die der laufenden Saison
             foreach (var m in game.Managers)
                 m.SetMoney(Math.Max(m.Money, 10_000_000));
             if (active)
@@ -43,14 +44,14 @@ public class NextSeasonGermanEntrantsTests
             var expected = new List<int> { titles[Title.GermanChampion] };
             if (titles.TryGetValue(Title.EuropeanCupWinner, out var holder) && holder < EuropeanCup.FirstOpponent && holder != expected[0])
                 expected.Add(holder);
-            Assert.Equal(expected, game.Cups.NextSeasonGermanEntrants);
+            Assert.Equal(expected, EuropeanCup.Entrants(game));
             var loaded = SaveGame.Load(SaveGame.Save(game));
             Assert.True(loaded.Success, loaded.Error);
-            Assert.Equal(expected, loaded.Game!.Cups.NextSeasonGermanEntrants);
+            Assert.Equal(expected, EuropeanCup.Entrants(loaded.Game!));
             if (change == 4)
                 break;
             game.Seasons.StartNextSeason();
-            Assert.Empty(game.Cups.NextSeasonGermanEntrants);
+            Assert.Equal(expected, EuropeanCup.Entrants(game));
             if (game.Cups.EuropeanCup is { GermanEntrants.Count: > 0 } cup)
                 Assert.Equal(expected, cup.GermanEntrants);
         }
@@ -72,6 +73,6 @@ public class NextSeasonGermanEntrantsTests
         var titles = game.Seasons.History[^1].WritableTitles;
         titles[Title.GermanChampion] = champion;
         titles[Title.EuropeanCupWinner] = winner;
-        Assert.Equal(expected, game.Cups.NextSeasonGermanEntrants);
+        Assert.Equal(expected, EuropeanCup.Entrants(game));
     }
 }

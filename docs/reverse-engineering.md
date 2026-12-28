@@ -1165,7 +1165,7 @@ deren Klassenkommentaren; Videovergleich in [wettbewerbe.md](wettbewerbe.md), Ab
   (x + 3 | y + 3), beides deckend (0x139C9, Maske 0xC0). Folge: Statusbits, Einzelprämien, Symbol 7 (Datei 0x2726D, Verein in
   der Liste der deutschen EC-Teilnehmer 0x34872), je Jugendspieler Symbol 9 (Datei 0x27302). Die Liste entsteht
   unmittelbar vor dem Fenster (0x346D5, Datei 0x56453 vor 0x5645D) aus Meister und deutschem Europacupsieger der beendeten Saison,
-  ohne Prüfung des Spielmodus; Remake `CompetitionModule.NextSeasonGermanEntrants`, Tests `SeasonEndEuropeanEntrantTests`.
+  ohne Prüfung des Spielmodus; Remake `EuropeanCup.Entrants`, Tests `SeasonEndEuropeanEntrantTests`.
 * **Fenster 0x26D9A:** 0x0B155 bei (4 | 80) mit 13 × 6 Teilen; „Ereignisse“ Schrift 2, x 0–321, Grundlinie 89, Farbe 0x0A,
   Schatten 0x1C; Linie (13 | 91)–(306 | 91) Farbe 7. Platzzeile x 0–320, Grundlinie 170; Prämie Grundlinie 180; „Keine
   besonderen Ereignisse...“ x 10–305, Grundlinie 100 (alle Farbe 7, Schatten 0).

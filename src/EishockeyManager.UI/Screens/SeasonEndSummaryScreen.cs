@@ -85,7 +85,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         icons.AddRange(result.Events.Where(IsSinglePremium).Select(EventIcon));
         // [ORIGINAL] Datei 0x2725D–0x27289: Steht der Verein in der Liste der deutschen Europapokal-Teilnehmer (0x34872), folgt Symbol 7 –
         // ohne Prämie, auch neben den Symbolen für Meister und Europacupsieger.
-        if (game.Cups.NextSeasonGermanEntrants.Contains(result.Club))
+        if (EuropeanCup.Entrants(game).Contains(result.Club))
             icons.Add(Symbol(EventSymbols.EuropeanCupEntrant));
         // [ORIGINAL] Datei 0x27302–0x2730F: je erfolgreichem Aufruf 0x20:0x89F (Jugend in den Kader) Symbol 9 an der nächsten Stelle.
         for (var i = 0; i < YouthJoined(result); i++)

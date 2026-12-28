@@ -139,20 +139,6 @@ public sealed partial class CompetitionModule
     /// <summary>Europapokal dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
     public EuropeanCup? EuropeanCup => _game.Seasons.Competitions.OfType<EuropeanCup>().FirstOrDefault();
 
-    /// <summary>
-    /// Deutsche Europapokal-Teilnehmer der nächsten Saison, sobald sie am 29. April feststehen (Meister und deutscher Europacupsieger der
-    /// abgelaufenen Saison); sonst leer. Reine Abfrage über <see cref="Core.EuropeanCup.Entrants"/>, kein eigener Zustand.
-    /// </summary>
-    /// <remarks>
-    /// [ORIGINAL] Die Liste DGROUP 0xA776 (Länge 0xA775) entsteht am 29. April in 0x346D5 (Aufruf Datei 0x56453), direkt vor dem Fenster
-    /// „Saisonende“ 0x26F20 (Aufruf Datei 0x5645D), das sie über 0x34872 abfragt: Es zählt der Titel der gerade beendeten Saison. Beide
-    /// Funktionen prüfen den Spielmodus nicht, der Meister steht also auch ohne Europapokal in der Liste.
-    /// </remarks>
-    public IReadOnlyList<int> NextSeasonGermanEntrants =>
-        _game.Seasons.Phase is SeasonPhase.SeasonOver or SeasonPhase.GameOver && _game.Seasons.History.Count > 0
-            ? Core.EuropeanCup.Entrants(_game)
-            : [];
-
     /// <summary>Weltmeisterschaft dieser Saison oder null (Spielmodus „Europapokal + WM aus“).</summary>
     public WorldCup? WorldCup => _game.Seasons.Competitions.OfType<WorldCup>().FirstOrDefault();
 
