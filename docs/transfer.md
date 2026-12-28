@@ -248,7 +248,7 @@ v1.0 vorgemerkt (`docs/anforderungen/zusatzfunktionen.md`, Abschnitt C). Gegenpr
 |---|---|---|
 | Kader der Managervereine zu Spielbeginn nach **Start-Liga** (`[0x11A] · 4 + Gruppe`), nicht nach Level: Bundesliga 2/10/13, 2. Liga 2/9/11, Oberliga 2/8/10 (Tabelle DGROUP 0x169, Datei 0x16F39) | 0x29A3F | `SquadSetup.ManagedSquadSize(League)`; Liga des Vereins wie bei der Startbasis (`[APPROX]` je Manager) |
 | Kauf und Leihe: „Kaderplatz anlegen“ (0x108:0x5C = 0x42CB1) mit Grenze 0x1D; bei mehr als 28 Spielern des Managers (Zählung 0xF8:0x75) „Schon 29 Mann / im Team.“ (DGROUP 0x127D) | 0x477CD, 0x42D1E–0x42D44 | `TransferMarket.MaxSquad` = 29 (vorher 22 aus der Meldung der Aufstellung); Besitz nach 0x3CCEB ohne Prüfung beim Spieler des eigenen Vereins (0x42CF7–0x42D1C), `TransferMarket.IsSquadFull` (F089, kader-rest Teil 2). `[ABWEICHUNG]` (Nutzer 28.12.2026): Mehr als 29 Kaderplätze gibt es auch dann nicht; das Original legt einen solchen Spieler auf den 30. Platz |
-| Poolsatz nach dem Wechsel | 0x42F95–0x42FBA, 0x4745B, 0x46F78 | +0x1D = Verein des Managers (Kauf und Leihe) bzw. Käufer (angenommenes Angebot), `TransferMarket.SetPoolClub`; gelesen von Umverteilung und Umbenennen am Saisonwechsel |
+| Poolsatz nach dem Wechsel | 0x42F95–0x42FBA, 0x4745B, 0x46F85 | +0x1D = Verein des Managers (Kauf und Leihe) bzw. Käufer (angenommenes Angebot), `TransferMarket.SetPoolClub`; gelesen von Umverteilung und Umbenennen am Saisonwechsel |
 | Beleg Spielstände | FILE01/09/10 (Bundesliga) 25 Plätze, FILE12 (Oberliga) 20; FILE05 → FILE07 Kauf als 26. Spieler | `KaderLigaGroesseTests` |
 
 ## Belegt und umgesetzt (Spur `kader-transfer`, Teil 2: Spielerdaten im Modell)

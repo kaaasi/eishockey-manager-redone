@@ -23,7 +23,7 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Verein im Poolsatz (+0x1D) nach einem Wechsel. [ORIGINAL] 0x42CB1 trägt mit jedem neuen Kaderplatz den Managerverein ein (Datei
-    /// 0x42F95–0x42FBA), die angenommenen Angebote den Käufer (Datei 0x4745B, 0x46F78). Ihn lesen Umverteilung und Umbenennen am
+    /// 0x42F95–0x42FBA), die angenommenen Angebote den Käufer (Datei 0x4745B, 0x46F85). Ihn lesen Umverteilung und Umbenennen am
     /// Saisonwechsel. Ohne Poolplatz geschieht nichts.
     /// </summary>
     internal void SetPoolClub(Player player, Club club)
