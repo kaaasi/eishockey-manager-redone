@@ -195,17 +195,30 @@ public static partial class OriginalMinutes
     /// mit dem Nationalteam), mehr als 3 eingesetzte Spieler der Aufstellung → Schütze 0x386D1(m, 0, Art), Vorlage
     /// 0x386D1(m, 1, 1) bis ungleich dem Schützen. Nur bei einem Tor zählen Vorlage (Spielerfeld 0x1F) und Tor (Spielerfeld
     /// 0x1B in Wettbewerb 0, Kaderplatz +0x22/+0x03 je Wettbewerb DGROUP 0xD0BF).
+    /// [ORIGINAL] Mit höchstens drei Eingesetzten wählt es niemanden (Datei 0x54217); ein Tor zählt trotzdem, auf dem Kaderplatz des
+    /// zuletzt gewählten Schützen [0xE2A7] (<see cref="ScorerRegister"/>) und ohne Vorlage. Bei Live-Anzeige kehrt die Szene ohne einen
+    /// einzigen Eingesetzten vorher zurück (Datei 0x53D73–0x53D89).
     /// </summary>
-    /// <returns>Schütze und Vorlage oder null (kein Kader, zu wenige Spieler).</returns>
-    internal static (LivePlayer Scorer, LivePlayer Assist)? ScoringPlayers(LiveTeam team, bool goal, RandomSource random)
+    /// <param name="listed">Steht der Verein in der Reihenliste DGROUP 0x233 (0x52B91, <see cref="ScorerIndex"/>)? Ohne Angabe wie
+    /// in den Minuten: mit <see cref="LiveTeam.Squad"/>.</param>
+    /// <returns>Schütze und Vorlage oder null (kein Kader, niemand gewählt).</returns>
+    internal static (LivePlayer Scorer, LivePlayer? Assist)? ScoringPlayers(LiveTeam team, bool goal, RandomSource random, bool? listed = null)
     {
-        if (team.PenaltyPlayers is not { } squad || LineupPlayers(squad) < MinimumLineupForScorers)
+        if (team.PenaltyPlayers is not { } squad)
             return null;
-        var scorer = ScorerIndex(team, squad, assist: false, formula: goal, random);
+        var onIce = listed ?? team.Squad is not null;
+        var count = LineupPlayers(squad);
+        if (count < MinimumLineupForScorers)
+        {
+            return goal && team.Scorers is { } last && last.Slot < squad.Players.Count && (count > 0 || Display is not { DayActive: true })
+                ? (squad.Players[last.Slot], null)
+                : null;
+        }
+        var scorer = ScorerIndex(team, squad, assist: false, formula: goal, random, onIce);
         int assist;
         var tries = 0;
         do
-            assist = ScorerIndex(team, squad, assist: true, formula: true, random);
+            assist = ScorerIndex(team, squad, assist: true, formula: true, random, onIce);
         while (assist == scorer && ++tries < MaxAssistDraws);
         if (team.Scorers is { } register)
             register.Slot = scorer; // [ORIGINAL] [0xE2A7] (Datei 0x5422C)
@@ -216,8 +229,9 @@ public static partial class OriginalMinutes
     /// Spielerwahl 0x386D1(Manager, Vorlage v, Schalter s). [ORIGINAL] Datei 0x386D1–0x388F5:
     /// <list type="number">
     /// <item>n = belegte Kaderplätze − 1 (0x120:0x66 Modus 0); höchstens 250 Züge Platz random(0, n).</item>
-    /// <item>Nur Feldspieler (Rollenwert ≠ 0), eingesetzt (+0x0A), in der Managerpaarung (0x130:0x4D, im Remake immer) in
-    ///   der Reihe ihres Teils auf dem Eis ((+0x15 &amp; 0x7F) − 1 = Vereinsfeld 0x2E + 2 · Sturm).</item>
+    /// <item>Nur Feldspieler (Rollenwert ≠ 0), eingesetzt (+0x0A); steht der Verein in der Reihenliste (0x52B91, Datei 0x387C2,
+    ///   <paramref name="onIce"/>), auch in der Reihe ihres Teils auf dem Eis ((+0x15 &amp; 0x7F) − 1 = Vereinsfeld 0x2E + 2 · Sturm).
+    ///   Ohne Reihe kommt jeder Eingesetzte in Frage, auch ein Reservist.</item>
     /// <item>Gewicht w = Technik · 3 / (5 − 3v) + Kondition / 5 + Form / 5 (mit v oder s, sonst random(120, 170))
     ///   + Gruppe (0x238:0, Rollenwert / 25 ≤ 2) · (72 − 17v) + Tore (+0x03) · 46 + 700 im Sturm (+0x15 Bit 7);
     ///   gewählt, wenn random(0, 3000) &lt; w.</item>
@@ -226,7 +240,7 @@ public static partial class OriginalMinutes
     /// [ORIGINAL] Tore (+0x03) = Ligatore der Saison (<see cref="Player.Goals"/> ohne Pokal und Europapokal) samt den Toren dieses
     /// Spiels, wenn es in der Liga zählt; Zähler je Wettbewerb DGROUP 0xD0BF (A135).
     /// </summary>
-    internal static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random)
+    internal static int ScorerIndex(LiveTeam team, LiveSquad squad, bool assist, bool formula, RandomSource random, bool onIce = true)
     {
         var n = squad.Players.Count - 1;
         var v = assist ? 1 : 0;
@@ -234,7 +248,7 @@ public static partial class OriginalMinutes
         {
             var index = OriginalMatch.Rnd(random, 0, n);
             var p = squad.Players[index];
-            if (p.Goalie || !p.Dressed || p.Line != team.Line(p.Part))
+            if (p.Goalie || !p.Dressed || (onIce && p.Line != team.Line(p.Part)))
                 continue;
             var player = p.Player;
             var weight = assist || formula

@@ -283,10 +283,11 @@ public static partial class OriginalMinutes
         // A832: [ORIGINAL] Tormeldung der Paarung ohne Reihe (Datei 0xAB47–0xAB4B → 0xABB4).
         if (!aborted && goal)
             GoalNotice(minute, report.HomeGoals, report.AwayGoals);
-        // [ORIGINAL] 0xAB47–0xAB90: in der Managerpaarung nach jedem Abschluss Szene/Torschütze 0x541D9 (ScoringPlayers).
-        var players = rules.ManagerMatch && !aborted ? ScoringPlayers(shooter, goal, random) : null;
-        if (players is { } named)
-            NameChance(side, named.Scorer.Player, named.Assist.Player); // A456: auch die vergebene Chance hat einen Schützen
+        // [ORIGINAL] 0xAB47–0xAB90: in der Paarung mit Reihe nach jedem Abschluss Szene/Torschütze 0x541D9 (ScoringPlayers); ohne Reihe
+        // (Datei 0xA9D6–0xAA04, [bp-9] = 0x1E) nur nach einem Tor eines Vereins mit Manager (Vereinsfeld 0x16 ≠ 0).
+        var players = !aborted && (rules.ManagerMatch || (goal && shooter.Managed)) ? ScoringPlayers(shooter, goal, random) : null;
+        if (rules.ManagerMatch && players is { Assist: { } named })
+            NameChance(side, players.Value.Scorer.Player, named.Player); // A456: auch die vergebene Chance hat einen Schützen
         if (!goal)
             return;
         // [ORIGINAL] Verein ohne eigenen Managersatz, aber mit Feld 965B + 0x14 eines freien Satzes: Tor auf dessen Platz [0xE2A7]
@@ -296,7 +297,7 @@ public static partial class OriginalMinutes
         if (players is { } scoring)
             scoring.Scorer.MatchGoals++;
         report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Goal, Player: players?.Scorer.Player,
-            Assist: players?.Assist.Player));
+            Assist: players?.Assist?.Player));
     }
 
     /// <summary>Testhaken: Zahl der Aufrufe des schnellen Wegs 0x3731F je Thread (kein Spielzustand, nicht gespeichert).</summary>
