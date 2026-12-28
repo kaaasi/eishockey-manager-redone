@@ -175,19 +175,25 @@ public class NationalDayFormStrengthTests
         Assert.Equal(0, team.ManagerValue);
         Assert.NotEqual(0, MatchEngine.ManagedTeamValues(team.Squad!).ManagerValue); // der Kader hätte einen Wert
 
-        // Andere Länder und das Land ohne Managerpaarung: ohne Satz.
+        // Andere Länder ohne Satz.
         var other = MatchEngine.NationalLiveTeam(game, NationalTeams.First, 50, 50, managerMatch: true);
         Assert.Null(other.InjuryManager);
         Assert.Null(other.PowerPlayCounts);
-        Assert.Null(MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, managerMatch: false).InjuryManager);
+
+        // [ORIGINAL] 0x38B8F prüft das Amt, nicht die Reihe (Datei 0x38BE3–0x38BF0): Satz 5 auch ohne Live-Bildschirm.
+        var unlisted = MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, managerMatch: false);
+        Assert.Null(unlisted.Squad);
+        Assert.Equal((NationalCoach.ManagerRecord, 0), (unlisted.InjuryManager, unlisted.ManagerValue));
     }
 
     /// <summary>
     /// A424: [ORIGINAL] 0x38B8F verletzt auch Spieler des Bundestrainers (Satz 5 mit Verein DGROUP 0x9EDA ≤ 0x3F, Datei
     /// 0x38BE3–0x38BF0). Vorher rot: das Nationalteam hatte keinen Satz, es gab nie eine Verletzung.
     /// </summary>
-    [Fact]
-    public void Injuries_HitNationalSquadOfCoach()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Injuries_HitNationalSquadOfCoach(bool watched)
     {
         var game = CreateWorldOnly(seed: 9);
         var coach = Appoint(game);
@@ -195,8 +201,8 @@ public class NationalDayFormStrengthTests
         var injured = 0;
         for (var tries = 0; tries < 20000 && injured == 0; tries++)
         {
-            var team = MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, managerMatch: true);
-            var opponent = MatchEngine.NationalLiveTeam(game, NationalTeams.First, 50, 50, managerMatch: true);
+            var team = MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, watched);
+            var opponent = MatchEngine.NationalLiveTeam(game, NationalTeams.First, 50, 50, watched);
             var report = new MatchReport();
             OriginalMinutes.Injuries(team, opponent, 10, report, random);
             injured += report.Events.Count(e => e.Kind == MatchEventKind.Injury && e.Side == 0);

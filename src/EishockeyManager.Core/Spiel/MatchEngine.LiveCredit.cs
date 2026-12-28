@@ -33,28 +33,36 @@ public static partial class MatchEngine
     /// <summary>
     /// Anschluss in <see cref="BeginMatch"/> nach dem Anlegen der Spielkader: die Aufgestellten eines Managervereins zählen ihr Spiel
     /// ([ORIGINAL] Datei 0x54910–0x5499E, vor den Minuten). Das Land des Bundestrainers zählt die Aufgestellten und Eingesetzten
-    /// seines Spielkaders (A874, Kaderplätze des Satzes 5). Ohne Spielkader (keine Managerpaarung: kein Eingriff möglich) und für
-    /// Computervereine nichts (deren Abrechnung bleibt am Spielende).
+    /// seines Spielkaders (A874, Kaderplätze des Satzes 5). Ein Managerverein ohne Reihe (kein Eingriff möglich) zählt dieselben
+    /// Aufgestellten am Spielende; für Computervereine nichts (deren Abrechnung bleibt am Spielende).
     /// </summary>
     private static void CountAtKickOff(GameState game, Club club, LiveTeam? team, MatchCompetition competition)
     {
         LiveCredits.Remove(club);
-        if (team?.Squad is not { } squad)
-            return;
-        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
+        var national = game.National.NationalCoach is { } trainer && club.Index == trainer.Nation ? trainer : null;
+        // [ORIGINAL] Dieselbe Kaderplatzschleife begrenzt die Belastung aller Plätze auf 50 … 150 (Datei 0x549A2–0x549BB; A184), also vor
+        // den Minuten; der Zuwachs dieses Spiels bleibt bis zur nächsten Begrenzung stehen. Die Energie des Spiels ist da schon gesetzt
+        // (0x84D7 am Anfang von 0x36B5D, Datei 0x36C4F).
+        if (national is not null)
+            TrainingRules.ClampStrain(national.Squad.Select(m => m.Player));
+        else if (club.Players.Count > 0 && IsManaged(game, club))
+            TrainingRules.ClampStrain(club.Players);
+        if (national is not null)
         {
-            if (!squad.NationalCoach)
+            if (team?.PenaltyPlayers is not { NationalCoach: true } nationalSquad)
                 return;
-            // [ORIGINAL] Datei 0x54910–0x5499E am Satz 5: +0x0A ≠ 0 und +0x15 ≠ 0, danach „hat gespielt“.
-            foreach (var p in squad.Players.Where(p => p.Position != 0 && p.Dressed))
+            // [ORIGINAL] Datei 0x54910–0x5499E am Satz 5, mit und ohne Reihe: +0x0A ≠ 0 und +0x15 ≠ 0, danach „hat gespielt“.
+            foreach (var p in nationalSquad.Players.Where(p => p.Position != 0 && p.Dressed))
             {
                 p.Played = true;
                 p.Player.CountGame(NationalSlot(competition));
             }
-            CountedSquads.AddOrUpdate(squad, squad);
+            CountedSquads.AddOrUpdate(nationalSquad, nationalSquad);
             LiveCredits.AddOrUpdate(club, new LiveCredit(team, competition, National: true));
             return;
         }
+        if (team?.Squad is not { } squad)
+            return;
         if (club.Index >= FirstForeignClub || club.Players.Count == 0 || !IsManaged(game, club))
             return;
         var slot = CompetitionSlots.Of(competition);
@@ -92,7 +100,7 @@ public static partial class MatchEngine
         competition == MatchCompetition.WorldCup ? CompetitionSlot.Europe : CompetitionSlot.League;
 
     /// <summary>Wurden die Spiele des Spielkaders der laufenden Paarung schon beim Spielbeginn gezählt (A874, Abrechnung am Spielende)?</summary>
-    private static bool CountedAtKickOff(LiveTeam? team) => team?.Squad is { } squad && CountedAtKickOff(squad);
+    private static bool CountedAtKickOff(LiveTeam? team) => team?.PenaltyPlayers is { } squad && CountedAtKickOff(squad);
 
     /// <summary>Hat die laufende Paarung des Vereins ihre Spiele schon gezählt (S07)?</summary>
     internal static bool CountsInMatch(Club club) => LiveCredits.TryGetValue(club, out _);
@@ -105,7 +113,7 @@ public static partial class MatchEngine
     ///   0x4DB6 (<see cref="MatchStatistics"/>); keine Strafen je Spieler. Gilt auch für eine Spielwertung 0:2 (das
     ///   Original wertet das gespeicherte Ergebnis).</item>
     /// <item>Managervereine: Spiele + 1 für die Aufstellung; Torhüter der Aufstellung bekommt die Gegentore (nur Liga)
-    ///   ([ORIGINAL] 0xA3F7: Torhüter auf dem Eis) und die Spielminuten 60/70 ([ORIGINAL] 0x874D zählt je Minute).
+    ///   ([ORIGINAL] 0xA3F7: Torhüter auf dem Eis) und die Ligaminuten ([ORIGINAL] 0x874D), beides je Minute gezählt.
     ///   [ORIGINAL] Torschütze und Vorlage aus 0x541D9/0x386D1 im Spiel (<see cref="OriginalMinutes.ScoringPlayers"/>);
     ///   die Strafe bekommt der Spieler aus 0x378C5 (Managerverein und Nationalteam des Bundestrainers).
     ///   Bei einer Spielwertung zählt hier nichts; Spiele und Belastung der Manager mit kleinerem Index als der nicht spielfähige
@@ -144,7 +152,7 @@ public static partial class MatchEngine
             }
             // Die Strafe zählt beim Spieler aus 0x378C5 (wie beim Managerverein), kein eigener Zufallszug mehr.
             CreditLineup(national.Players.ToList(), national.Goalkeeper, against, side, report, league: false,
-                squad: CountedAtKickOff(team) ? team!.Squad : null); // S07 A874: dann zählt nur der Spielkader (schon gezählt)
+                squad: CountedAtKickOff(team) ? team!.PenaltyPlayers : null); // S07 A874: dann zählt nur der Spielkader (schon gezählt)
             return;
         }
         if (club.Index >= FirstForeignClub)
@@ -177,9 +185,6 @@ public static partial class MatchEngine
         }
         if (club.Players.Count == 0 || report.Forfeit)
             return;
-        // [ORIGINAL] Spielabrechnung 0x544C0, Kaderplatzschleife ab Datei 0x548A8: Belastung aller Spieler 50 … 150
-        // (Datei 0x549A2–0x549BB; A184). Bei „nicht spielfähig“ endet die Abrechnung vorher.
-        TrainingRules.ClampStrain(club.Players);
         CreditLineup(club.Lineup.Players.ToList(), club.Lineup.Goalkeeper, against, side, report,
             competition == MatchCompetition.League, CompetitionSlots.Of(competition), team?.PenaltyPlayers, competition);
         PlayerInjuries.AfterMatch(club, injured: report.Events.Any(e => e.Kind == MatchEventKind.Injury && e.Side == side));
@@ -212,7 +217,16 @@ public static partial class MatchEngine
         // [ORIGINAL] Torhüterminuten (Spielerfeld 0x1F) zählt 0x874D je Minute für den eingesetzten, aufgestellten Torhüter des
         // Managervereins (Datei 0x87AE–0x87E8); gerufen nur aus der Minutenschleife der Ligen (0x28:0x68D an Datei 0x37F8B), nicht
         // aus den Pokalzeilen (Datei 0x38424 ruft nur die Energie 0x28:0x737). Mitschnitt FILE52 Tag 5/6: Minuten bleiben stehen.
-        if (keeper is { } goalie && league)
+        // Beides zählt die Minutenrechnung am Spielkader; ohne ihn (direkter Aufruf) der Torhüter der Aufstellung.
+        if (squad is not null)
+        {
+            foreach (var p in squad.Players)
+            {
+                p.Player.GoalsAgainst += p.GoalsAgainst;
+                p.Player.GoalieMinutes += p.GoalieMinutes;
+            }
+        }
+        else if (keeper is { } goalie && league)
         {
             goalie.GoalsAgainst += against;
             goalie.GoalieMinutes += MatchStatistics.MatchMinutes;

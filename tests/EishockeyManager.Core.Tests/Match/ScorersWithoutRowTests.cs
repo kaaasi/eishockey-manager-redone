@@ -84,4 +84,34 @@ public class ScorersWithoutRowTests
         Assert.Null(OriginalMinutes.ScoringPlayers(team, goal: false, random));
         Assert.Equal(before, random.Capture());
     }
+
+    /// <summary>
+    /// Land des Bundestrainers ohne Live-Verfolgung: Tore und Spiele zählen auf den Kaderplätzen wie mit Reihe (0x541D9 sucht auch
+    /// Satz 5, die Abrechnung 0x544C0 zählt die Spiele vor den Minuten).
+    /// </summary>
+    [Theory]
+    [InlineData(GameState.WatchOff)]
+    [InlineData(GameState.WatchLive)]
+    public void NationalTeamOfCoach_GoalsAndGamesCounted(int watch)
+    {
+        var game = GameModeTests.Create(8, flag: false, globe: true, 5);
+        game.Continue();
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        game.Clubs[coach.Nation].SetWatchMode(watch);
+        int goals = 0, games = 0;
+        var before = (Goals: coach.Squad.Sum(m => m.Player.Goals), Games: coach.Squad.Sum(m => m.Player.EuropeGames));
+        for (var i = 0; i < 5; i++)
+        {
+            var match = MatchEngine.BeginMatch(game, game.National.RatedNation(coach.Nation), game.National.RatedNation(NationalTeams.First + i),
+                MatchCompetition.WorldCup, knockOut: false, game.OriginalRandom);
+            Assert.Equal(watch == GameState.WatchLive, match.Row is not null);
+            games += match.HomeTeam.PenaltyPlayers!.Players.Count(p => p.Dressed && p.Position != 0);
+            MatchEngine.FinishMinuteLoop(match, OriginalMinutes.Play(match.HomeTeam, match.AwayTeam, match.Rules, game.OriginalRandom));
+            goals += MatchEngine.EndMatch(match).HomeGoals;
+        }
+        Assert.True(goals > 0);
+        Assert.Equal(goals, coach.Squad.Sum(m => m.Player.Goals) - before.Goals);
+        Assert.Equal(games, coach.Squad.Sum(m => m.Player.EuropeGames) - before.Games);
+    }
 }

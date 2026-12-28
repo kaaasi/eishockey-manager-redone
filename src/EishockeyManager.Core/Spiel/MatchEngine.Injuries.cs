@@ -152,8 +152,9 @@ public static partial class OriginalMinutes
     /// <item>random(0, 20 · clamp(60 − M, 0, 40) + 200 · (5 − Level) + 200) = 0 (M = Managerwert des Managers, Schalter
     ///   DGROUP 0x4E80 [ORIGINAL] immer aus: ohne Schreiber, Startwert 0, Datei 0x16DD0 + 0x4E80; Leser Datei 0x3797F) → Spieler 0x378C5 (<see cref="PenalizedPlayer"/>; keiner → nächster Manager).</item>
     /// <item>Ereignis 4 (0x130:0x7F = 0x53C57 → 0x5411E): Verletzung 0x05B1A mit Schalter Spiel
-    ///   (<see cref="PlayerInjuries.Inflict"/>), der Spieler geht vom Eis (+0x0A = 0). Versicherte Spieler: Zahlung 0x07089
-    /// (Kaderplatz +0x30 · 4 an den Manager) – nicht Teil dieser Methode.</item>
+    ///   (<see cref="PlayerInjuries.Inflict"/>), der Spieler geht vom Eis (+0x0A = 0).</item>
+    /// <item>Versicherte Spieler (+0x30/+0x32 ≠ 0, Datei 0x38D46–0x38D4E): sofort die Leistung 0x07089 mit Meldung an den Manager m
+    ///   (Datei 0x38D3B–0x38D75; <see cref="LiveTeam.PayInsurance"/>).</item>
     /// </list>
     /// </summary>
     internal static void Injuries(LiveTeam home, LiveTeam away, int minute, MatchReport report, RandomSource random)
@@ -180,6 +181,7 @@ public static partial class OriginalMinutes
                 continue;
             PlayerInjuries.Inflict(player.Player, inMatch: true, squad.Difficulty, random);
             player.Dressed = false;
+            team.PayInsurance?.Invoke(player.Player);
             // A071: [ORIGINAL] ohne Live-Anzeige setzt die Verletzung [0xA70E] = m (Datei 0x54197–0x5419A).
             if (turn is not null && !turn.LiveDisplay)
                 turn.Manager = team.InjuryManager!.Value;

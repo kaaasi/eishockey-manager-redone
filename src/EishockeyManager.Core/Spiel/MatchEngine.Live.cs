@@ -40,7 +40,7 @@ public static partial class MatchEngine
     /// <summary>[ORIGINAL] Statistik nach dem Spieltag nur für Vereine mit Index &lt; 0x40 (Datei 0x52CF).</summary>
     public const int FirstForeignClub = 0x40;
 
-    /// <summary>[ORIGINAL] Unter 8 fitten Spielern verhängt das Original gegen Managervereine keine Strafen (0x120:0x66).</summary>
+    /// <summary>[ORIGINAL] Unter 8 Eingesetzten der Aufstellung verhängt das Original gegen Managervereine keine Strafen (0x120:0x66 Modus 1).</summary>
     public const int MinimumFitForPenalties = 8;
 
     /// <summary>
@@ -159,7 +159,8 @@ public static partial class MatchEngine
             WorldCup: competition == MatchCompetition.WorldCup, // [ORIGINAL] DGROUP 0x12B nur in der WM (A008: nicht im Freundschaftsspiel)
             Playoff: competition is MatchCompetition.Playoff or MatchCompetition.Relegation,
             KnockOut: knockOut,
-            ManagerMatch: managerMatch);
+            ManagerMatch: managerMatch,
+            League: competition == MatchCompetition.League);
         var homeTeam = LiveTeamOf(game, home, away, homeManaged, managerMatch);
         var awayTeam = LiveTeamOf(game, away, home, awayManaged, managerMatch);
         foreach (var squad in new[] { homeTeam.Squad, awayTeam.Squad })
@@ -439,7 +440,6 @@ public static partial class MatchEngine
                 ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.Finances.IsShortHanded(nextClub)).ManagerValue
                 : 0;
         }
-        var fewFit = managed && club.Players.Count > 0 && club.Players.Count(p => p.Available) < MinimumFitForPenalties;
         var team = new LiveTeam
         {
             Defense = defense,
@@ -463,7 +463,8 @@ public static partial class MatchEngine
             PenaltyManagerValue = penaltyValue,
             TacticsStrength = value,
             TacticsOpponentStrength = opponentValue,
-            FewFitPlayers = fewFit,
+            OpenNet = squad is not null && !managerMatch && !squad.GoalieInLineup,
+            PayInsurance = squad is not null ? p => game.Transfers.PayInsurance(manager!, p, careerEnd: false) : null,
             // A840: [ORIGINAL] Verletzungen 0x38B8F für jeden Verein mit Vereinsfeld 0x16 ≠ 0 (Datei 0x37ECF–0x37F06), der Merker
             // [bp-0xF] geht als Argument mit, 0x38B8F liest ihn nicht.
             InjuryManager = squad is not null ? injuryManager : null,

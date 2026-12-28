@@ -55,8 +55,8 @@ public static partial class OriginalMinutes
     /// <item>Mit 1/4 (lrandom(0, 3) = 0, nur auf Platz 0 und nicht im Folgeaufruf) gleich danach ein Wurf für den Gegner –
     ///   der zählt dessen Strafbank ein zweites Mal herunter (übernommen).</item>
     /// </list>
-    /// Managervereine: [ORIGINAL] mit weniger als 8 fitten Spielern (0x120:0x66) keine Strafe, der Zug findet trotzdem
-    /// statt (<see cref="LiveTeam.FewFitPlayers"/>). Einsatz + Managerwert − 20 (<see cref="LiveTeam.PenaltyManagerValue"/>,
+    /// Managervereine: [ORIGINAL] mit weniger als 8 Eingesetzten der Aufstellung (0x120:0x66 Modus 1) keine Strafe, der Zug findet
+    /// trotzdem statt (<see cref="LiveTeam.TooFewForPenalty"/>). Einsatz + Managerwert − 20 (<see cref="LiveTeam.PenaltyManagerValue"/>,
     /// Datei 0x35873–0x358B4); Spieler aus 0x378C5 (<see cref="PenalizedPlayer"/>), Spielstrecke §13.
     /// </summary>
     /// <returns>Minuten der eigenen Strafe (0, 2 oder 5).</returns>
@@ -67,7 +67,7 @@ public static partial class OriginalMinutes
             return 0;
         var effort = club.Managed ? club.Effort + club.PenaltyManagerValue - 20 : club.Effort;
         var minutes = OriginalMatch.PenaltyMinutes(effort, count == 0, random);
-        if (minutes == 0 || club.FewFitPlayers)
+        if (minutes == 0 || club.TooFewForPenalty)
             return 0;
         // A071: [ORIGINAL] Datei 0x35ABC–0x35AC6: [0xA70E] = Vereinsfeld 0x16 des bestraften Vereins (− 1 bei einem Manager).
         if (club.TurnManager is { } turn)
@@ -207,6 +207,11 @@ public static partial class OriginalMinutes
             report.DecidedInOvertime = true;
             return;
         }
+        if (rules.League)
+        {
+            CountGoalieMinute(home);
+            CountGoalieMinute(away);
+        }
         var (x, y, sx, sy) = (home, away, 0, 1);
         if (rules.ManagerMatch)
         {
@@ -258,6 +263,34 @@ public static partial class OriginalMinutes
             team.AttackLevel = tactics.EffectiveAttack(0, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
     }
 
+    /// <summary>
+    /// Minute des Torhüters. [ORIGINAL] 0x874D für Heim und Gast nach den Abschlüssen jeder Ligaminute (Datei 0x37F87–0x37F93, nicht in
+    /// den Pokalzeilen): jeder eingesetzte (+0x0A), aufgestellte (+0x15 ≠ 0) Torhüter des Managervereins bekommt Spielerfeld 0x1F + 1
+    /// (Datei 0x87B3–0x87E8). Nach einem Wechsel oder einer Verletzung zählt also der, der gerade spielt; ohne Torhüter keiner.
+    /// </summary>
+    internal static void CountGoalieMinute(LiveTeam team)
+    {
+        if (team.PenaltyPlayers is not { } squad)
+            return;
+        foreach (var p in squad.Players)
+            if (p.Goalie && p.Dressed && p.Position != 0)
+                p.GoalieMinutes++;
+    }
+
+    /// <summary>
+    /// Gegentor beim Torhüter auf dem Eis. [ORIGINAL] 0xA3F7 (Datei 0xA9A5–0xA9D3, je Tor gegen einen Verein mit Manager), nur im
+    /// Ligaspiel (Datei 0xA3FD–0xA402): jeder eingesetzte, aufgestellte Torhüter Kaderplatz +0x03 + 1, solange das Byte unter 0xFF
+    /// steht (Datei 0xA447–0xA476).
+    /// </summary>
+    internal static void CountGoalAgainst(LiveTeam team)
+    {
+        if (team.PenaltyPlayers is not { } squad)
+            return;
+        foreach (var p in squad.Players)
+            if (p.Goalie && p.Dressed && p.Position != 0 && p.Player.GoalsAgainst + p.GoalsAgainst < byte.MaxValue)
+                p.GoalsAgainst++;
+    }
+
     private static void Score(LiveTeam home, LiveTeam away, int side, (int Normal, int Defensive, int Offensive) h,
         (int Normal, int Defensive, int Offensive) a, int minute, MatchRules rules, MatchReport report, int mark, RandomSource random)
     {
@@ -276,6 +309,8 @@ public static partial class OriginalMinutes
             else
                 report.AwayGoals++;
             GoalScored(home, away, side, homeSkaters, awaySkaters);
+            if (rules.League)
+                CountGoalAgainst(defender);
         }
         // A1/A4: [ORIGINAL] Torszene 0x53C57 bei Paarung mit Anzeigereihe (Datei 0xAB47–0xAB90).
         if (!aborted)

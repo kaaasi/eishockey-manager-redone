@@ -35,6 +35,12 @@ public sealed class LivePlayer
     /// <summary>Tore dieses Spiels (Gewicht der Schützenwahl 0x386D1, Kaderplatz +0x03 wächst im Original sofort).</summary>
     public int MatchGoals { get; internal set; }
 
+    /// <summary>Minuten als Torhüter in diesem Ligaspiel (Spielerfeld 0x1F, <see cref="OriginalMinutes.CountGoalieMinute"/>).</summary>
+    public int GoalieMinutes { get; internal set; }
+
+    /// <summary>Gegentore als Torhüter in diesem Ligaspiel (Kaderplatz +0x03, <see cref="OriginalMinutes.CountGoalAgainst"/>).</summary>
+    public int GoalsAgainst { get; internal set; }
+
     /// <summary>
     /// A677: Kennzeichen „hat gespielt“ (Spielerfeld +0x1A Bit 7): beim Anlegen für die Aufgestellten, im Spiel für jeden neu
     /// Aufgestellten (<see cref="LiveLineup.Apply"/>). Am Spielende zählt je Kennzeichen ein Spiel (<c>MatchEngine.CreditLineup</c>).
@@ -77,6 +83,9 @@ public sealed class LiveSquad
     /// Torhüter ist jeder gegnerische Abschluss ein Tor (0xA83E) und die Abwehr bricht zusammen (0x9C01).
     /// </summary>
     public bool HasGoalie { get; internal set; } = true;
+
+    /// <summary>Steht ein eingesetzter Torhüter auf +0x15 = 1? [ORIGINAL] Bedingung von DGROUP 0xDE16 (Datei 0x0995D–0x0999A).</summary>
+    internal bool GoalieInLineup => Players.Any(p => p.Dressed && p.Goalie && p.Position == 1);
 
     /// <summary>
     /// Feldspieler je Teil (DGROUP 0xCC37 + 2 · Manager + Teil). [ORIGINAL] geschrieben von der Neuzählung 0x38A36
