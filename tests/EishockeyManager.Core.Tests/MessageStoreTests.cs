@@ -163,15 +163,14 @@ public class MessageStoreTests
 
         game.AdvanceFinanceTo(game.Finances.FinanceDay + 1);
         Assert.Equal(unsorted, Shown(inbox));
-        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => SeasonCalendar.Events(d) == DayEvents.None));
-        Assert.Equal(unsorted, Shown(inbox));
-        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => !game.Seasons.ManagerPlaysOn(d)
-            && SeasonCalendar.Events(d) == DayEvents.EuropeanCup)); // Ereignis ohne Managerspiel: kein Menü (Datei 0x54EA0)
-        Assert.Equal(unsorted, Shown(inbox));
-        game.Finances.SortMessagesBeforeMenus(SeasonCalendar.ClubSeasonEnd + 1);
-        Assert.Equal(unsorted, Shown(inbox));
+        var days = Enumerable.Range(1, 200).ToList();
+        Assert.False(game.HasMainPathMenus(days.First(d => SeasonCalendar.Events(d) == DayEvents.None)));
+        Assert.False(game.HasMainPathMenus(SeasonCalendar.ClubSeasonEnd + 1));
+        Assert.False(game.HasMainPathMenus( // Ereignis ohne Managerspiel: kein Menü (Datei 0x54EA0)
+            days.First(d => SeasonCalendar.Events(d) == DayEvents.EuropeanCup && !game.Seasons.ManagerPlaysOn(d))));
+        Assert.True(game.HasMainPathMenus(days.First(d => SeasonCalendar.Events(d).HasFlag(DayEvents.League))));
 
-        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => SeasonCalendar.Events(d).HasFlag(DayEvents.League)));
+        game.Finances.SortMessages();
         Assert.Equal(["neu 1", "neu 2", "alt"], Shown(inbox)); // i = 0 tauscht mit Satz 1, i = 1 mit Satz 2
     }
 

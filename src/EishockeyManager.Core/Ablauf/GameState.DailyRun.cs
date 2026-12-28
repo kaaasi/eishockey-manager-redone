@@ -47,9 +47,18 @@ public sealed partial class GameState
     {
         if (National.WorldOnly || day >= SeasonCalendar.ClubSeasonEnd)
             return false;
-        var events = SeasonCalendar.Events(day);
+        var events = EventsOf(day);
         return events is not (DayEvents.None or DayEvents.SeasonEnd) && (byte)events != 9;
     }
+
+    private static DayEvents EventsOf(int day) => SeasonCalendar.Events(day);
+
+    /// <summary>
+    /// Baut der Hauptweg an diesem Tag Menüs auf? [ORIGINAL] Tag mit Ereignis (<see cref="IsListChangeDay"/>) und Tagesbyte &amp; 7 oder Halt
+    /// <c>[bp−0x1A]</c> (Datei 0x54E96–0x54EA0), im Remake: Ein Manager spielt.
+    /// </summary>
+    internal bool HasMainPathMenus(int day) =>
+        IsListChangeDay(day) && ((EventsOf(day) & DayEvents.League) != 0 || Seasons.ManagerPlaysOn(day));
 
     private void MainPathDailyRun(int day) => MainPathDailyRunAndBuild(day, stadiumWeek: false);
 
@@ -330,12 +339,14 @@ public sealed partial class GameState
             Transfers.TransferMarket.ListChangeTurn(this);
     }
 
+    private bool IsActiveSlot(int slot) => !Managers[slot].Dismissed;
+
     private int FirstActiveSlot
     {
         get
         {
             for (var i = 0; i < Managers.Count; i++)
-                if (!Managers[i].Dismissed)
+                if (IsActiveSlot(i))
                     return i;
             return 0;
         }
@@ -346,7 +357,7 @@ public sealed partial class GameState
         get
         {
             for (var i = Managers.Count - 1; i >= 0; i--)
-                if (!Managers[i].Dismissed)
+                if (IsActiveSlot(i))
                     return i;
             return Managers.Count - 1;
         }

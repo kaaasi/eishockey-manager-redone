@@ -70,7 +70,7 @@ public sealed partial class FinanceModule
     /// oberes Halbbyte Restlaufzeit, 0 = frei; +1 Sortierschlüssel (Tageszähler, höchstens 255); +2 Poolspieler; ab +3 der Text
     /// (<see cref="OriginalImport.ReadMessage"/>). FILE20: zwei Verletzungsmeldungen an Manager 0, Tageszähler 217 und 221.
     /// Die Satzfolge bleibt: Das Original zeigt die Sätze eines Managers in dieser Folge (0x4B9CD) und ordnet erst vor dem nächsten Menü
-    /// (<see cref="SortMessagesBeforeMenus"/>); FILE44 und FILE20 aus der WM-Schleife sind nicht nach dem Schlüssel geordnet.
+    /// (<see cref="SortMessages"/>); FILE44 und FILE20 aus der WM-Schleife sind nicht nach dem Schlüssel geordnet.
     /// [APPROX] Ohne Datumszeile gilt die laufende Saison. Sätze eines
     /// Managers, den es nicht gibt, entfallen. Die Nachrichten des Nachspielens entfallen.
     /// </summary>

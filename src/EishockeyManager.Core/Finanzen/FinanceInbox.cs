@@ -149,9 +149,11 @@ public sealed partial class FinanceModule
     /// </summary>
     internal void RemoveMessagesOf(Player player)
     {
-        foreach (var manager in _game.Managers)
-            _game.Finance(manager).WritableInbox.RemoveAll(m => ReferenceEquals(m.Player, player));
+        foreach (var inbox in Inboxes())
+            inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
     }
+
+    private IEnumerable<List<Message>> Inboxes() => _game.Managers.Select(m => _game.Finance(m).WritableInbox);
 
     /// <summary>Liegt eine Nachricht zu diesem Spieler vor? [ORIGINAL] Pool +0x1E ≠ 0 (Nummer der offenen Meldung, 0x4B2F6).</summary>
     public bool HasMessageAbout(Player player) =>
@@ -209,12 +211,19 @@ public sealed partial class FinanceModule
         return true;
     }
 
+    /// <summary>Nächster Finanztag: weiterzählen und die Posteingänge aufräumen (<see cref="ExpireMessages"/>).</summary>
+    internal int BeginFinanceDay()
+    {
+        FinanceDay++;
+        ExpireMessages();
+        return FinanceDay;
+    }
+
     /// <summary>Täglich: unbeantwortete Kreditanfragen verfallen nach einer Woche.</summary>
     internal void ExpireMessages()
     {
-        foreach (var manager in _game.Managers)
+        foreach (var inbox in Inboxes())
         {
-            var inbox = _game.Finance(manager).WritableInbox;
             foreach (var m in inbox)
                 if (!m.Done && MessageExpired(m, FinanceDay))
                     m.Done = true;
@@ -235,9 +244,8 @@ public sealed partial class FinanceModule
     /// </summary>
     internal void AgeMessagesAfterMenus()
     {
-        foreach (var manager in _game.Managers)
+        foreach (var inbox in Inboxes())
         {
-            var inbox = _game.Finance(manager).WritableInbox;
             foreach (var m in inbox.Where(m => m.Player is null && !m.IsQuestion))
                 m.DaysLeft--;
             inbox.RemoveAll(m => m.Player is null && !m.IsQuestion && m.DaysLeft <= 0);
@@ -246,17 +254,13 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Ordnet die Posteingänge vor dem Menü des ersten Managers (<see cref="SortInbox"/>). [ORIGINAL] Einziger Aufruf Datei 0x54EA9:
-    /// nach dem Tageswechsel, also mit den Meldungen des Tages, und nur, wenn der Tag Menüs hat – Tagesbyte &amp; 7 oder Halt
-    /// <c>[bp−0x1A]</c> (Datei 0x54E96–0x54EA0), ein Manager spielt. Die WM-Schleife und die Sommerpause ordnen nicht: Dort stehen neue
-    /// Meldungen hinter den alten (FILE20: Schlüssel 217 vor 221).
+    /// nach dem Tageswechsel, also mit den Meldungen des Tages, und nur an Tagen mit Menüs (Aufrufer <c>GameState.OnDayOpen</c>). Die
+    /// WM-Schleife und die Sommerpause ordnen nicht: Dort stehen neue Meldungen hinter den alten (FILE20: Schlüssel 217 vor 221).
     /// </summary>
-    internal void SortMessagesBeforeMenus(int day)
+    internal void SortMessages()
     {
-        if (!_game.IsListChangeDay(day)
-            || ((SeasonCalendar.Events(day) & DayEvents.League) == 0 && !_game.Seasons.ManagerPlaysOn(day)))
-            return;
-        foreach (var manager in _game.Managers)
-            SortInbox(_game.Finance(manager).WritableInbox);
+        foreach (var inbox in Inboxes())
+            SortInbox(inbox);
     }
 
     /// <summary>

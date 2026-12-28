@@ -268,8 +268,7 @@ public sealed partial class TransferModule
         {
             club.RemovePlayer(p);
             _game.Finances.RemoveMessagesOf(p);
-            foreach (var manager in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
-                _game.Finances.Notify(manager, SquadRules.RetirementText(p));
+            NotifyClub(club, SquadRules.RetirementText(p));
         }
         p.ContractYears = 0;
         p.MonthlySalary = 0;
