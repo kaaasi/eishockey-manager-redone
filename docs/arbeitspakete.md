@@ -8,16 +8,251 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 35 – Spielstände ab v1.0 abwärtskompatibel P7 und Testversion 0.91 (Plan offen)
+## Aktuelle Runde: Runde 35 – Spielstände abwärtskompatibel P7 und Testversion 0.91 (Plan, Entscheidungen und Go 28.12.2026)
 
 Runde 34 abgeschlossen am 28.12.2026: [archiv/runde-34.md](archiv/runde-34.md). Auftrag:
 [analyse/openem-uebernahme.md](analyse/openem-uebernahme.md) P7 (R30-D5 = A: Runde 35 P7 und Testversion 0.91).
 
-**Inhalt Runde 35:** P7, Generatorlauf und Testversion 0.91 (Release nur Windows), dazu die für Runde 35 vorgemerkten Punkte #1196, #1247, #1248 und die RE-Spur
-„Zweigabdeckung von em.exe“ (#1276). **Vorschlag der Leitstelle Runde 34, Umfang entscheidet der Nutzer im Plan:** Reste von P5
-(private Setter für `Player`, statische Felder, Unter-Namensräume, Projekte je Modul), Verlauf FILE84 und Saisonwechsel
-(#1407–#1412, #1428–#1430, #1437) und die gesammelten P3 (#1414 samt Gesamtreview Runde 34; #1361 auf Erledigtes prüfen), dazu der unzuverlässige Test #1487. Reste von P5,
-die das Spielstandformat berühren, gehören vor P7.
+**Inhalt:** Hauptthema ist P7. Davor werden alle Reste aus Runde 34 aufgeräumt (R35-D1 = D) und die für Runde 35 zugesagten Punkte
+umgesetzt (#1196, #1247, #1248); die Reste des Umbaus P5 folgen neben und nach P7. Die RE-Spur „Zweigabdeckung“ (#1276) läuft
+daneben, ohne Spielcode zu ändern. Am Ende stehen Generatorlauf, Gesamtreview und Testversion 0.91 (nur Windows). v1.0 folgt nach den Befunden aus 0.91, nicht in dieser Runde.
+
+**Ausgangslage (Base `main` `e1f1cfc`):**
+
+- Spielstand: Schema 77. `SaveGame.Load` nimmt nur 77 und 76 an; für 76 steht ein Einzelfall in `Reader.ReadFields`
+  (`Manager.Scrolling`). Fehlt ein Feld oder ist eins unbekannt, gilt die Datei als beschädigt. Eine Prüfsumme gibt es nicht.
+- Risiko beim Weglassen alter Felder: Objekte tragen fortlaufende Nummern, spätere Stellen verweisen darauf (`$id`, `$ref`). Wird
+  ein entfallenes Feld übersprungen, fehlen seine Nummern, und der Rest der Datei lädt nicht mehr.
+- Version 0.9 schrieb Schema 65; diese Stände lädt schon `main` nicht mehr.
+- Markerliste: 238 Stellen ohne Klasse, dazu viele Klassen zu entfallenen Stellen (`markerliste.py` endet mit Rückgabe 1).
+- Funktionskarte: 679 Funktionen, davon 360 „umgesetzt“, 4 „genähert“, 98 „dokumentiert“, 217 „unbekannt“ (22 von 310 KB). „Umgesetzt“
+  zählt je Funktion, nicht je Zweig (#1276).
+- `release.yml` baut noch Windows- und Linux-Pakete, `Version` ist 0.9.
+
+**Regeln der Runde:** Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens drei
+Fortsetzungen (Prüfpunkt der Leitstelle nach der zweiten), keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach
+`prozess/zusammenarbeit.md` §5 Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo.
+`markerliste.py --write` und `funktionskarte.py --write` nur in `version-091`. Zusätzlich:
+
+- **Schemawechsel** vor `spielstand-stufen` nur in `saison-reste` und `export-reste`, nacheinander; danach nur noch mit Umstellungsschritt.
+- **Umbauspuren** (`p5-spieler`, `p5-schnitt-2`) ändern kein Verhalten: `tools/umbau-nachweis/nachweis.py` meldet gegen die Base der Spur
+  im vollen Vergleich keinen Unterschied (`tag.ems` bytegleich, ohne `--schemaunabhaengig`). Verschieben und inhaltliche Änderung stehen nie im selben Commit.
+- **Funde bündeln:** weitere Unterschiede zum Original werden Issues und dem Nutzer einmal am Rundenende vorgelegt; sofort nur P0/P1.
+- **Verlauf:** FILE52 Tag 1–8 bleibt bei 0 Feldern, FILE84 Tag 1–6 und `file80-weltkugel` haben je Tag nicht mehr Felder als auf der Base; Zugfolgen gleich.
+
+**Entscheidungen** (Problem, Möglichkeiten, Empfehlung):
+
+- **R35-D1 – Reste aus Runde 34: Was kommt noch vor 0.91?** Offen sind drei Gruppen. (1) Unterschiede zum Original nach dem
+  Saisonwechsel, die im Spiel wirken **können**: Teamwerte Deutschlands (#1407), Saisonverlauf für die Bestenliste (#1408, #1429),
+  Energie der Kaderplätze (#1410), Aufstellung im Modus „nur Weltkugel“ (#1430), ein Wert, der nach dem Laden anders weiterläuft (#1437),
+  Reihenfolge der Nachrichten (#1414). (2) Unterschiede, die nach heutigem Stand nur im Export für das DOS-Spiel stehen (#1409, #1411,
+  #1428), und die Strafbank (#1412), für die erst ein Mitschnitt fehlt. (3) Reste des Umbaus P5: Schreibschutz für Spieler, statische Felder,
+  Unter-Namensräume, eigene Projekte; ohne Wirkung im Spiel und ohne Änderung am Spielstandformat (statische Felder, für die
+  das nicht geht, bleiben).
+  In jedem Fall dabei: der unzuverlässige Test #1487 und die P3 ohne Verhaltensänderung aus #1414 und #1361.
+  - A) **Keine der drei Gruppen.** + schnellster Weg zu 0.91; − bekannte, vielleicht sichtbare Unterschiede stecken in der Testversion.
+  - B) **Nur Gruppe 1**, Gruppen 2 und 3 nach v1.0. + alles, was der Spieler merken kann, ist vor dem Test geklärt; − der Export für das
+    DOS-Spiel behält kleine Reste.
+  - C) **Gruppen 1 und 2**, Gruppe 3 nach v1.0. + Verlauf FILE84 Tag 1 wird fast ganz gleich; − mehr Aufwand ohne Wirkung im Spiel, für
+    die Strafbank eine DOSBox-Session auf dem Rechner des Nutzers.
+  - D) **Alles.** + keine Altlasten; − zweiter großer Umbau in derselben Runde, 0.91 kommt deutlich später.
+  - **Empfehlung B.**
+  - **Entscheidung Nutzer 28.12.2026: D** (abweichend von der Empfehlung)**.**
+- **R35-D2 – Ab welcher Version bleiben Spielstände ladbar?** Beschlossen ist „ab v1.0“ (N3). Die Testversion 0.91 erscheint aber vorher, und
+  ihre Spielstände entstehen beim Testen.
+  - A) **Ab 0.91.** Stände aus 0.91 laden in jeder späteren Version. + Testspiele gehen nicht verloren, das neue Verfahren wird vor v1.0
+    im Alltag erprobt; − jede Formatänderung zwischen 0.91 und v1.0 braucht schon einen Umstellungsschritt.
+  - B) **Erst ab v1.0**, wie beschlossen. + bis v1.0 darf sich alles ändern; − laufende Testspiele enden womöglich mit der nächsten Version.
+  - C) **Ab 0.91 bis auf Widerruf:** Stände aus 0.91 laden, solange es wenig kostet. + wenig Bindung; − keine Zusage, auf die man sich
+    verlassen kann.
+  - D) **Schon ab 0.9.** + auch alte Stände laden; − zwölf Formatschritte nachträglich bauen und prüfen, vermutlich für niemanden.
+  - **Empfehlung A.**
+  - **Entscheidung Nutzer 28.12.2026: A.** Ersetzt N3 „ab v1.0“.
+- **R35-D3 – Wie erscheint 0.91?** Bei 0.9 zeigte erst die Probe des Pakets auf dem Rechner des Nutzers Fehler.
+  - A) **Erst Entwurf, dann öffentlich:** Der Nutzer probiert das Windows-Paket aus dem nicht öffentlichen Entwurf kurz aus und gibt es frei.
+    + grobe Fehler fallen vor der Veröffentlichung auf; − wartet auf die Probe.
+  - B) **Sofort öffentlich** nach dem Gesamtreview. + kein Warten; − grobe Fehler sind öffentlich.
+  - C) **Nur Entwurf**, nie öffentlich. + kein Risiko; − nur der Nutzer kann testen.
+  - **Empfehlung A.**
+  - **Entscheidung Nutzer 28.12.2026: A.**
+- **R35-D4 – Go Nutzer 28.12.2026** für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Erstreviews, Fixläufe, Nachprüfungen), Modelle wie im
+  Plan; Start nach Merge des Plans. Die durch D1 = D dazugekommenen Spuren nutzen dieselbe Aufteilung (Opus 5.6 für Kern, Disassembly und
+  Architektur).
+- **R35-E1 – Unter-Namensräume und eigene Projekte: wie weit?** Folgt nach `p5-konzept-2` als eigene Frage an den Nutzer. Grund: Projekte dürfen in C#
+  nicht im Kreis voneinander abhängen, die Module tun das heute (5.743 Zugriffe zwischen Modulen), und 14 Typen liegen über mehreren
+  Modulen. Was davon mit welchem Aufwand geht, ist noch nicht belegt.
+
+**Festlegungen der Leitstelle:** 0.91 wartet nicht auf `zweigabdeckung`; deren Liste geht mit den übrigen Funden am Rundenende an den
+Nutzer (P0/P1 sofort). Gesamtreview eng wie in Runde 34: Laden/Speichern über Stufen, Saisonwechsel, Verhaltensänderungen vor P7; durch ChatGPT
+GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
+
+**Folge:**
+
+- **Welle 1** parallel, Merge nach Fertigstellung, `saison-reste` als letzte Codespur (ändert Abdrücke und Schema).
+- **Welle 2** `export-reste` nach dem Merge der Codespuren von Welle 1 (`saison-reste`, `p3-reste-35`, `zusagen-35`).
+- **Welle 3** `spielstand-stufen` und `p5-spieler` parallel, disjunkte Dateien. `p5-spieler` wird zuerst gemergt, wenn beide fertig sind.
+- **Welle 4** `p5-schnitt-2` nach R35-E1, allein; solange ändert keine andere Spur `src/**` oder `tests/**`.
+- **Welle 5** `version-091`, dann Gesamtreview, dann Release nach R35-D3.
+- `zweigabdeckung`, `p5-konzept-2` und `dosbox-strafbank` ändern keinen Spielcode, starten in Welle 1 und halten keine Welle auf. Ausnahmen:
+  `p5-schnitt-2` braucht R35-E1; fehlt der Mitschnitt beim Start von `export-reste`, bleibt #1412 dort außen vor.
+
+| Spur | Welle | Inhalt | Modell | Grund |
+|---|---|---|---|---|
+| `saison-reste` | 1 | #1437, #1408 mit #1429, #1407, #1410, #1430 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Saisonwechsel, Schema |
+| `p3-reste-35` | 1 | #1487, #1414, Rest #1361 | Opus 5.6, Erstreview Opus 5.6 | Nachrichtenfolge aus em.exe, Rücksprung |
+| `zusagen-35` | 1 | #1196, #1247, #1248 | Opus 5.6, Erstreview Opus 5.6 | Regel im Kern, Dateizugriff unter Windows |
+| `zweigabdeckung` | 1 | #1276, nur Werkzeug und Liste | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
+| `p5-konzept-2` | 1 | Namensräume und Projekte, nur Doku | Opus 5.6, Erstreview Opus 5.6 | Architekturentscheidung |
+| `dosbox-strafbank` | 1 | Mitschnitt zu #1412 (lokal JK-NUC6CAY) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
+| `export-reste` | 2 | #1409, #1411, #1428, #1412 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, HOK-Export |
+| `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
+| `p5-spieler` | 3 | private Setter für `Player`, statische Felder | Opus 5.6, Erstreview Opus 5.6 | Zustand im ganzen Kern |
+| `p5-schnitt-2` | 4 | Umfang nach R35-E1 | Opus 5.6, Erstreview Opus 5.6 | Architektur |
+| `version-091` | 5 | Generatorlauf, Klassen, Release nur Windows, Changelog | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch; das Review prüft die Klassen |
+
+### Spur `saison-reste` – Unterschiede nach dem Saisonwechsel, die im Spiel wirken können
+
+- **Teile:** 1. #1437: den Merker suchen, der nicht im Spielstand steht; beide Verläufe (nahtlos, nach dem Laden) gleich. 2. #1408 mit
+  #1429: Schreiber von +0x1A und +0xF3, Suche nach dem Tabellenplatz im Modus „nur Weltkugel“; klären, ob ein Wert der Bestenliste daran
+  hängt. 3. #1407: Taktikfelder der Länder, Teamwerte Deutschlands; klären, ob die Spielrechnung betroffen ist. 4. #1410: Energie
+  der Kaderplätze. 5. #1430: Aufstellung von Satz 0 im Modus „nur Weltkugel“.
+- **Vorgehen:** je Teil zuerst am em.exe belegen, ob der Wert im Spiel gelesen wird. Wirkt er nur im Export und ist der Aufwand groß:
+  Beleg ins Issue, Code unverändert, weiter mit dem nächsten Teil.
+- **Dateien:** `src/EishockeyManager.Core/Saison/**`, `Kader/**`, `Nationalmannschaft/**`, `Statistik/**`, `Originalstand/**`,
+  `Spiel/**` nur für Taktikfelder und Energie, `Ablauf/**` minimal, `Spielstand/SaveGame*.cs` nur Schemanummer und Vorgänger-Sonderfall (Stände 76 und 77 dürfen
+  entfallen, müssen dann aber „falsche Version“ melden, nicht „beschädigt“); Tests und betroffene Doku. `Saison/**` nicht an der Stelle des Europacup-Teilnehmers (`zusagen-35`).
+  Nicht die Nachrichten (`p3-reste-35`).
+- **Abnahme:** je Teil rot → grün oder Beleg im Issue; FILE84 Tag 1: Restfelder mit Soll- und Ist-Zahl je Issue im PR, Zugfolge
+  unverändert; #1437 an allen 28 Ständen des Umbau-Nachweises (Zahl im PR); Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen.
+
+### Spur `p3-reste-35` – unzuverlässiger Test und gesammelte P3
+
+- **Teile:** 1. #1487: `Settle` in `SpielordnerMeldungTests` wartet auf das Ende der Auswahl statt auf eine feste Zahl Bilder; der Fehler
+  ist unter Last nachgestellt, danach 50 Läufe unter Last grün. 2. #1414 P3-1 und P3-2 aus #1405: Folge gleicher Schlüssel und
+  Zeitpunkt des Sortierens wie im Original (54EA9h). 3. P5A-01: ausgeschiedene Manager beim Rücksprung überspringen. 4. Ohne
+  Verhaltensänderung: übrige Punkte aus #1414 (Tests, Begründungen, Doku) samt Testlücke der Werbebuchung. 5. #1361 gegen den Code prüfen, Erledigtes im Issue
+  nennen, Rest erledigen.
+- **Dateien:** Nachrichten im Kern (`FinanceInbox.cs`, `OriginalImport.Messages.cs` und Export dazu), `TransferReferences`,
+  `Ablauf/GameState.Manager.cs` nur für den Zeitpunkt des Sortierens (minimal, Ereignis im Kern; `saison-reste` berührt diese Stelle nicht), Tests, Doku. Nicht `MainMenuScreen.cs` (`zusagen-35`). `tools/dosbox/**` nicht (nur lokal prüfbar, bleibt Issue).
+- **Abnahme:** Liste aller Punkte aus #1414 und #1361 im PR (Soll = erledigt + bleibt offen mit Grund); Nachrichtenfolge gleich dem
+  Original an FILE84 TAG02/TAG04, FILE44, FILE20; Rundreise der Nachrichten bytegleich; Mehrsaisonprobe passiv und aktiv
+  (Nachrichten, Kaderverweise, Werbebuchung).
+- **Status:** offen.
+
+### Spur `zusagen-35` – Europacup-Symbol, „und tschüß“, „.“ und „..“
+
+- **Teile:** 1. #1196: Der Kern liefert die deutschen Europacup-Teilnehmer der nächsten Saison (34872h), „Saisonende“ zeigt Symbol 7 an
+  der belegten Stelle der Folge (2726Dh). 2. #1247 (E5 = C): Kachelreihe der zuvor gewählten Kachel bleibt bei „und tschüß“ stehen.
+  3. #1248 (E6 = D): „.“ und „..“ beim Laden und Sichern anzeigen und wählbar; Wechsel aus dem Spielordner heraus samt Laufwerkswurzel,
+  fehlenden Rechten und Windows-Pfaden: Meldung statt Absturz.
+- **Dateien:** `src/EishockeyManager.Core/Wettbewerbe/**` und `Saison/**` nur für den Europacup-Teilnehmer, `UI/Screens/SeasonEndSummaryScreen.cs`,
+  `MainMenuScreen.cs` (minimal), `QuitQuestion.cs`, `UI/Screens/SaveLoad/**`; Tests, Bildschirmfoto-Abläufe, betroffene Doku. Kein neues Zustandsfeld; braucht es doch
+  eins, vorher an die Leitstelle.
+- **Abnahme:** je Punkt rot → grün; Bildvergleich `pixel_tschuess` ohne die 11.006 abweichenden Pixel des Befunds; Symbol 7 bei einem und bei keinem
+  Teilnehmer; Mehrsaisonprobe.
+- **Status:** offen.
+
+### Spur `zweigabdeckung` – Abdeckung von em.exe je Zweig (#1276, nur Werkzeug und Liste)
+
+- **Teile:** 1. Werkzeug auf Grundlage von `funktionskarte.py`: alle bedingten Sprünge und Sprungtabellen des Spielcodes mit Funktion und nächster
+  Fundstelle im Remake, Zahl je Bereich. 2. Zuordnung für Spiel, Tagesablauf, Saisonwechsel und Wettbewerbe: je Zweig
+  „umgesetzt“ (Stelle), „ohne Wirkung“ (Grund), „bewusst anders“ oder „fehlt“. 3. Liste der fehlenden Zweige mit Beleg und vermuteter Wirkung
+  im Spiel, nach Wirkung geordnet.
+- **Dateien:** `tools/reverse-engineering/zweige/**` (neu), `docs/analyse/zweigabdeckung.md` und `.csv` (neu, nur Adressen und eigene Worte). Kein
+  `src/**`, kein `--write` der bestehenden Werkzeuge.
+- **Abnahme:** Soll = Zahl der Zweige des Werkzeugs, Ist = Zahl der zugeordneten, je Bereich im PR; Gegenprobe: Der Zweig aus #1268 (Torsperre bei 29) erscheint als
+  eigener Zweig; Stichprobe des Reviews: 40 Zweige. Reicht die Spur nicht für alle Bereiche, gilt die Folge aus Teil 2, der Rest wird mit Zahl gemeldet.
+- **Status:** offen.
+
+### Spur `p5-konzept-2` – Unter-Namensräume und eigene Projekte (nur Doku)
+
+- **Teile:** 1. Messung am heutigen Stand: Abhängigkeiten je Modulpaar, Kreise, geteilte Typen, Mitglieder, die über Projektgrenzen `internal`
+  verlöre. 2. Je Thema drei bis fünf Möglichkeiten mit Aufwand, Gewinn und Risiko, darunter „nichts tun“ und ein Teilschnitt (nur
+  die Module, die ohne Kreis gehen). 3. Probe des empfohlenen Schnitts an einem Modul in einer Wegwerfkopie: baut, Umbau-Nachweis grün. 4. Spurschnitt
+  für `p5-schnitt-2` je Möglichkeit.
+- **Dateien:** `docs/analyse/p5-schnitt-2.md` (neu). Kein `src/**`.
+- **Abnahme:** jede Zahl mit Befehl nachprüfbar; höchstens 150 Zeilen; Zusammenfassung in einfacher Sprache für R35-E1.
+- **Status:** offen.
+
+### Spur `dosbox-strafbank` – Mitschnitt zur Strafbank (#1412, lokal JK-NUC6CAY)
+
+- **Frage:** Bleibt nach zwei gleichzeitigen Strafen der zweite Spieler eingetragen, und setzt ihn das Tagesende noch einmal ein (35686h, 550DEh–55194h)?
+- **Teile:** 1. Spieltage im Original mit Speicher-Haltepunkten auf DGROUP D095h mitschneiden, bis zwei gleichzeitige Strafen vorkommen; höchstens 30 Spieltage,
+  danach Ergebnis „nicht eingetreten“. 2. Folge für verletzte oder herausgenommene Spieler zeigen, wenn der Fall eintritt.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/…`). Kein `src/**`.
+- **Abnahme:** Zahl der gespielten Tage; Stand nach dem Mitschnitt inhaltlich gleich einem Lauf ohne Debugger; Kommentar in #1412 mit Pfad.
+- **Status:** offen, Start durch den Nutzer.
+
+### Spur `export-reste` – Reste im Export für das DOS-Spiel
+
+- **Teile:** 1. #1428: am Saisonwechsel den Verein eintragen, der jetzt auf der alten Satznummer steht. 2. #1411: Reihenfolge des Leerens der
+  Nachrichten im Saisonwechsel (4B101h, 4B127h). 3. #1409: je Block den Schreiber bestimmen und den Rest nachführen. 4. #1412 Punkt 1: nur mit Beleg
+  aus `dosbox-strafbank`. Eindeutiger Fehler nach `AGENTS.md` 2.9 bleibt behoben (Marke und Beleg ergänzen); im Zweifel Frage in die Übergabe, Code
+  unverändert. #1412 Punkt 2 wird nicht nachgebaut.
+- **Dateien:** `src/EishockeyManager.Core/Originalstand/**`, `Saison/**`, `Finanzen/FinanceInbox.cs`, `Spiel/**` nur für die Strafbank, `Spielstand/SaveGame*.cs` nur
+  Schemanummer und Vorgänger-Sonderfall wie bei `saison-reste`; Tests, betroffene Doku.
+- **Abnahme:** FILE84 Tag 1 bis auf die Ausnahmen aus R33-E4 = B feldgleich, jeder übrige Rest einzeln im PR begründet; Zugfolge unverändert; Rundreise weiter 0.
+- **Status:** offen, wartet auf Welle 1.
+
+### Spur `p5-spieler` – Schreibschutz für Spieler, statische Felder
+
+- **Teile:** 1. Private Setter für `Player` nach dem Muster von `Manager` und `Club`: Schreiben nur im `partial`-Teil des Besitzers (155 Stellen laut
+  `docs/analyse/p5-module.md`; Zahl zuerst neu messen). 2. Die veränderlichen statischen Felder des Kerns (11 laut
+  Konzept, neu messen) auflösen, soweit das ohne neues Instanzfeld in `GameState`, `Club`, `Manager`, `Player` oder den Modulen geht (z. B. als
+  Parameter oder eigenes Laufzeitobjekt außerhalb des Spielstands); die übrigen bleiben statisch und stehen einzeln begründet in der Liste des Architekturtests. 3. Architekturtest: kein neues veränderliches statisches Feld,
+  kein Setter von `Player` von außen (`init` ausgenommen).
+- **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
+- **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
+- **Status:** offen, wartet auf `export-reste`.
+
+### Spur `p5-schnitt-2` – Namensräume und Projekte
+
+- Teile, Dateien und Abnahme trägt die Leitstelle nach R35-E1 aus `p5-konzept-2` ein (Plan-Nachtrag). Fest steht: Umbau-Nachweis ohne
+  Unterschied, eingefrorene Spielstände aus `spielstand-stufen` laden unverändert.
+- **Status:** offen, wartet auf R35-E1 und Welle 3.
+
+### Spur `spielstand-stufen` – alte Spielstände laden (P7)
+
+- **Ziel:** Ab der ersten Stufe (Testversion 0.91, R35-D2 = A) lädt jede spätere Version jeden älteren Spielstand.
+- **Teile:** 1. **Stufenfolge:** je Formatänderung ein Schritt, der den Dateiinhalt vor dem Lesen auf die nächste Stufe bringt (neues Feld mit
+  Anfangswert, entfallenes Feld, umbenanntes Feld, geänderter Typ oder Aufzählungswert). Entfallene Felder werden so entfernt, dass spätere
+  Verweise auf Objekte darin gültig bleiben. Der Einzelfall für Schema 76 in `Reader.ReadFields` entfällt. 2. **Wächter:** Feldliste je Stufe
+  eingefroren im Testprojekt; weicht das Format ohne passenden Schritt ab, ist der Test rot und nennt Feld und Stufe. Kein neues Feld
+  bekommt still den Wert 0. Eingefroren werden auch Namen und Reihenfolge aller Aufzählungen, die als Index oder Zahl gespeichert werden und in keinem Feldtyp stehen (z. B.
+  `FinanceCategory`); die Spur sucht sie alle und nennt die Liste im PR. 3. **Prüfsumme** über den Inhalt; stimmt sie nicht, „beschädigt“ statt halb geladen. 4. **Eingefrorene
+  Spielstände** je Stufe, gepackt im Testprojekt, nur aus erfundenen Testdaten (`AGENTS.md` 2.1): zwei Dateien je Stufe – Saisonmitte mit laufenden Wettbewerben und zwei
+  Managern, Modus „nur Weltkugel“ – und zu jeder ein Soll-Abdruck der Werte. 5. **Anleitung** in `docs/formate/spielstand.md` (auf den heutigen Stand gebracht) und ein Satz in `AGENTS.md` §4:
+  was eine Spur bei einer Formatänderung tut.
+- **Festlegungen:** Innerhalb einer Stufe bleibt das Lesen streng (fehlende oder unbekannte Felder = beschädigt). Neuere Stände werden weiter mit
+  „falscher Version“ abgelehnt. Laden ändert die Datei nicht; erst Sichern schreibt die aktuelle Stufe. Stufen, die nie
+  veröffentlicht wurden, dürfen zusammengefasst werden. HOK-Import und -Export bleiben unberührt.
+- **Dateien:** `src/EishockeyManager.Core/Spielstand/**`, `UI/Screens/SaveLoad/**` nur für Meldungen, `HokCompareSnapshot.cs`/`HokCompareClasses.cs`
+  und `tools/umbau-nachweis/**` nur, falls Kopf oder Prüfsumme sie brechen; Tests, `docs/formate/spielstand.md`, `AGENTS.md` (ein Satz).
+- **Abnahme:** Test zählt Stufen und eingefrorene Stände (Soll = 2 × Stufen); nach dem Laden stimmen alle Werte mit dem Soll-Abdruck
+  überein, Abweichungen durch Umstellungsschritte sind je Stufe einzeln benannt; eine künstliche Stufe nur im Test belegt alle Arten von Schritten, darunter ein
+  entfallenes Feld, auf dessen Objekt später verwiesen wird; jeder eingefrorene Stand lädt, sichert, lädt gleich und spielt vier
+  Saisonwechsel; Gegenproben, je rot bzw. abgelehnt: Feld ohne Schritt, falscher
+  Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
+  (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
+  Fuzzing der Datei.
+- **Status:** offen, wartet auf `export-reste`.
+
+### Spur `version-091` – Generatorlauf und Testversion
+
+- **Teile:** 1. `markerliste.py --write` mit Klassen für alle offenen Stellen, entfallene Klassen entfernt; `funktionskarte.py --write`; ein Lauf je Werkzeug auf
+  dem letzten Codestand. 2. `release.yml`: nur noch `win-x64`, Texte in Paket, Release und `README.md` angepasst (Linux nur
+  für die Entwicklung). 3. `Version` 0.91, `CHANGELOG.md`: Änderungen seit 0.9 aus Sicht des Spielers, darunter behobene Fehler des Originals, F12-Fehlerbericht,
+  Zusage zu den Spielständen (R35-D2), Hinweis, dass Stände aus 0.9 nicht laden.
+- **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `.github/workflows/release.yml`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
+- **Abnahme:** `markerliste.py` endet mit Rückgabe 0, 0 Stellen ohne Klasse; `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein
+  Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh` (Änderung unter `.github/`).
+- **Status:** offen, wartet auf `p5-schnitt-2`.
+
+### Release 0.91 (Leitstelle, nach Gesamtreview und R35-D3)
+
+`release.yml` auf `main` mit `entwurf`, Probe des Nutzers nach kurzer Liste (Start mit Spielordner, neues Spiel, Spieltag live,
+Sichern/Laden, F12), danach `veroeffentlichen`. Befunde aus 0.91 bekommen das Label `nutzer-befund` und gehen in die nächste Runde.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
@@ -32,9 +267,6 @@ die das Spielstandformat berühren, gehören vor P7.
   (Runde 29) erledigt; Testversion 0.9 veröffentlicht. Nach R30-D5 = A: Testversion 0.91 in Runde 35, v1.0 danach.
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
-- **Runde 35 (Nutzer 11.12.2026):** #1196 (Europapokal-Symbol am Saisonende), #1247 („und tschüß“, E5 = C), #1248 („.“/„..“
-  beim Laden/Sichern, E6 = D).
-  Zusätzlich eigene RE-Spur „Zweigabdeckung von em.exe“ (#1276, Nutzer 12.12.2026; Abdeckung je Zweig statt je Funktion, Opus 5.6).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
   Ersatzdaten), Bugfixes der Community-Version V1.50 übernehmen und Extras untersuchen (#1170), Android-Version (#1171, nach #1169),
   Tooltips für Einstellungen (#1148), Native AOT zuletzt erneut diskutieren (#1172).
