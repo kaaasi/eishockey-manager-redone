@@ -24,3 +24,6 @@ sed -i 's|.*src\\EishockeyManager.Core\\EishockeyManager.Core.csproj" />|&\n    
 sed -i 's|.*EishockeyManager.Core.csproj" />|&\n    <Project Path="src/EishockeyManager.Session/EishockeyManager.Session.csproj" />|' EishockeyManager.slnx
 # Der Umbau-Nachweis liest das Schema aus der Assembly, in der SaveGame jetzt steht.
 sed -i 's|"schema", self.bin / "EishockeyManager.Core.dll"\]|"schema", next(d for d in (self.bin / "EishockeyManager.Session.dll", self.bin / "EishockeyManager.Core.dll") if d.is_file())]|' tools/umbau-nachweis/nachweis.py
+# Nach unten.sh angewandt (beide Schnitte): Die Sitzung benutzt auch internal-Mitglieder der Grundlagen.
+B=src/EishockeyManager.Basics/EishockeyManager.Basics.csproj
+if [ -f $B ]; then sed -i 's|    <InternalsVisibleTo Include="emtool" />|&\n    <InternalsVisibleTo Include="EishockeyManager.Session" />|' $B; fi
