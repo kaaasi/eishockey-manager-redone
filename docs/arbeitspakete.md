@@ -124,7 +124,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
   Nicht die Nachrichten (`p3-reste-35`).
 - **Abnahme:** je Teil rot → grün oder Beleg im Issue; FILE84 Tag 1: Restfelder mit Soll- und Ist-Zahl je Issue im PR, Zugfolge
   unverändert; #1437 an allen 28 Ständen des Umbau-Nachweises (Zahl im PR); Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** offen.
+- **Status:** fertig, alle fünf Teile behoben (PR #1493), Schema 78; wartet auf das Erstreview.
 
 ### Spur `p3-reste-35` – unzuverlässiger Test und gesammelte P3
 
