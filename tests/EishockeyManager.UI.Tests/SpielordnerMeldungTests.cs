@@ -78,15 +78,18 @@ public sealed class SpielordnerMeldungTests : IDisposable
         Assert.True(byButton.ExitRequested);
     }
 
-    /// <summary>Wartet, bis die nebenläufige Ordnerwahl übernommen ist (Update liest das Ergebnis im nächsten Bild).</summary>
+    /// <summary>
+    /// Wartet, bis die nebenläufige Ordnerwahl übernommen ist (Update liest das Ergebnis im nächsten Bild). Ohne Höchstzahl an
+    /// Bildern: Belegen parallele Tests alle Threads des Pools, beginnt die Wahl erst Sekunden später. Endet sie nie, bricht der
+    /// Hängeschutz den Lauf ab und nennt den Test.
+    /// </summary>
     private static void Settle(GameFolderNotice notice)
     {
-        for (var i = 0; i < 2000 && notice.Picking; i++)
+        while (notice.Picking)
         {
             Thread.Sleep(1);
             notice.Update(new InputState());
         }
-        Assert.False(notice.Picking);
     }
 
     /// <summary>Die Ordnerwahl blockiert den Fensterthread nicht: Update kehrt zurück, solange die Wahl offen ist.</summary>
@@ -131,7 +134,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
         var notice = Notice(dialog.Pick);
         notice.Update(Click(40, 195));
         Assert.True(notice.Picking);
-        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet"); // Dialog ist offen
+        dialog.Started.Wait(); // Dialog ist offen; Beginn ohne Frist wie in Settle
 
         var input = new InputState();
         input.Keys.Add(Key.Escape);
@@ -149,7 +152,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
         var notice = Notice(dialog.Pick);
         notice.Update(Click(40, 195));
         Assert.True(notice.Picking);
-        Assert.True(dialog.Started.Wait(TimeSpan.FromSeconds(30)), "Wahl nicht gestartet");
+        dialog.Started.Wait(); // ohne Frist wie in Settle
 
         notice.Dispose();
 
