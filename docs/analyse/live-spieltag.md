@@ -177,10 +177,7 @@ nach dem Penaltyschießen; „DEB-Pokalspiele“ und „Play-Off Spiele“ haben
 WM-Gruppenpaarungen nutzen ihre vorhandene. Tests: `LivePagesTests` (Filter, Werte aus `drittelseiten.py`), `LiveSeitenUiTests`
 (DEB-Pokaltag mit Anfangswerten und mit Drittelpause; rot vorher: keine Seite).
 
-**[APPROX]/offen:** (1) Ligapaarungen (Seite 7), Aufstiegsrunde (Seite 2) und Europapokal (Seite 3) haben keine Ansicht im
-Spielablauf – die Bildschirme (`LeaguePairingsScreen`, `PromotionRoundScreen`, `EuropeanCupScreen`) liegen außerhalb der
-Dateigrenzen; die Seiten entfallen. (2) Ohne Live-Anzeige („Spiele laufen“) rechnet das Remake den Tag vorab in
-`GameState.Continue`; die Seiten erscheinen nur im Live-Bildschirm. (3) Penalty-Anzeige 0x35CBE (F076) noch offen.
+**Erledigt:** Seiten 7, 2 und 3 in §10 und §11, Penalty-Anzeige in §10, Seiten ohne Live-Anzeige in §12.
 
 ## 9. Teil 4 (S05): Reporter und Tasten
 
@@ -273,3 +270,17 @@ Bildschirmfotos: Ablauf `live-aufstieg-europapokal` (`Tools/Scenarios/LiveSeiten
 „Liga“ der Aufstiegsseite öffnen die Ligapaarungen ohne Minute (Original: Seite 7 mit Minute). (3) Der Bildschirmfoto-Ablauf
 `pixel-europapokal` (`WettbewerbeVideo.cs`, außerhalb der Dateigrenzen) zeichnet `eisbaeren_f51_03346` und `eisbaeren_f58_01323`
 weiter als Hauptmenü und zeigt nun Termine; der Vergleich steht im neuen Ablauf.
+
+## 12. Seiten und Verlängerung ohne Live-Anzeige
+
+Nachbildung: `tools/reverse-engineering/live/funde_spiel.py`; Seitenwähler wie §8.
+
+- **Seiten ohne Anzeige:** Der Seitenwähler läuft auch dann, wenn kein Manager zusieht („Spiele laufen“). Der Kern rechnet den Tag
+  dafür schrittweise und hält nur an den Seiten (`LiveMatchDay.LiveDisplay` = falsch, `ILiveMatchDriver.StopsWithoutRow`); ohne Seite
+  läuft er durch. Ein Klick führt zur nächsten Seite. Termine des schnellen Wegs (WM-Endrunde ohne eigenes Land) zeigen ihre
+  Seite nach der Rechnung (`AlreadyPlayed`).
+- **Verlängerung:** [0x5A56] ist nach Minute 60 nur gesetzt, wenn eine eigene Paarung unentschieden steht. Sonst laufen die Minuten
+  61–70 ohne Eis, Klick und Zwinkern; die Seiten nach 65 und 70 erscheinen trotzdem.
+- `[APPROX]` Das Remake rechnet die Teile eines Tages (Play-off, Aufstiegsrunde, Europapokal) nacheinander, das Original in einer
+  gemeinsamen Minutenschleife. Hat ein Teil eine Reihe, zeigt er alle Seiten des Tages, sonst zeigt jeder Teil nur seine.
+- Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`.

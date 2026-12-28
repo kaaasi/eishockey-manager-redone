@@ -147,4 +147,53 @@ public sealed class SeitenOhneAnzeigeUiTests
         }
         Assert.Fail("keine Verlängerung nur fremder Paarungen in zwölf Startwerten");
     }
+
+    /// <summary>
+    /// WM-Endrunde ohne eigenes Land mit Schalter „WM-Spiele“: Die Paarungen nehmen den schnellen Weg 0x3731F, dessen Schluss (Datei 0x377C2 →
+    /// 0x3860D) zeigt „WM-Endrundenspiele“ mit Minute 60 und den fertigen Ergebnissen, ohne „Spiele laufen“. Vorher keine Seite.
+    /// </summary>
+    [GameDataFact]
+    public void WorldCupKnockout_WithoutOwnNation_PageAfterFastPath()
+    {
+        var d = FlowTests.CreateDriver();
+        var game = Core.NewGame.Create(d.Host.Assets.Database, Setup(), 5);
+        var first = SeasonCalendar.DaysOf(DayEvents.WorldCup)[WorldCup.GroupDates];
+        while (game.CurrentDay < first && game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver
+               && (game.Cups.WorldCup?.Groups.Sum(g => g.Results.Count) ?? 0) < 30)
+        {
+            var before = SaveGame.Save(game);
+            game.Continue();
+            if (game.Cups.WorldCup?.Knockout.Count > 0)
+            {
+                game = SaveGame.Load(before).Game!; // der Schritt mit der ersten Endrunde läuft über die Oberfläche
+                break;
+            }
+        }
+        Assert.Null(game.National.NationalCoach);
+        game.Options.ShowWorldCup = true;
+        d.Host.Start(game);
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        WorldCupKnockoutScreen? page = null;
+        LiveMatchScreen? live = null;
+        for (var i = 0; i < 20000 && page is null; i++)
+        {
+            live = d.Host.Current as LiveMatchScreen ?? live;
+            page = d.Host.Current as WorldCupKnockoutScreen;
+            if (d.Host.Current is MainMenuScreen)
+                d.NextDay();
+            else if (page is null)
+                d.Frame(input => { input.MouseX = input.MouseY = 5; input.RightClick = d.Host.Current is not (LiveMatchScreen or MatchDayScreen); });
+        }
+        Assert.NotNull(page);
+        Assert.Equal(60, live!.DisplayMinute);
+        Assert.False(live.ShowingRunning);
+        var day = live.Session.Day!;
+        Assert.True(day.AlreadyPlayed);
+        Assert.Equal(4, day.Matches.Count);
+        d.RightClick(5, 5);
+        for (var i = 0; i < 5 && !live.Done; i++)
+            d.Frame();
+        Assert.True(live.Done);
+    }
 }
