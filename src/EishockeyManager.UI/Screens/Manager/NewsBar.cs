@@ -25,9 +25,9 @@ public static class NewsBar
     private static StrongBox Of(GameState game) => Cursor.GetValue(game.Finance(game.ActiveManager), _ => new StrongBox());
 
     /// <summary>
-    /// Index der gezeigten Nachricht: zuletzt gewählte, sonst die neueste. Das Original hat kein Feld „gelesen“:
-    /// die Leiste zeigt die Nachricht, die das Kennzeichen „neue Nachricht“ ausgelöst hat (Datei 0x4B5F4 mit dem Platz der neuen
-    /// Nachricht), und blättert von dort (Datei 0x4B9CD). Ändert sich der Speicher, beginnt die Anzeige wieder bei der neuesten.
+    /// Index der gezeigten Nachricht: zuletzt gewählte, sonst die im ersten Satz des Managers (steht im Posteingang zuletzt). [ORIGINAL]
+    /// Das Hauptmenü ruft die Leiste 0x4B5F4 mit 0xFF (Datei 0x45291): Sie beginnt beim ersten Satz (Datei 0x4B69A → 0x4B9CD) und
+    /// blättert von dort. Ein Feld „gelesen“ gibt es nicht. Ändert sich der Speicher, beginnt die Anzeige wieder beim ersten Satz.
     /// </summary>
     public static int Shown(GameState game)
     {
@@ -36,7 +36,7 @@ public static class NewsBar
         var newest = inbox.Count > 0 ? inbox[^1] : null;
         var oldest = inbox.Count > 0 ? inbox[0] : null;
         // Fällt an einem Tag eine Meldung weg und kommt eine neue hinzu, bleibt die Anzahl gleich, der
-        // Index zeigte aber auf eine andere Nachricht. Deshalb gilt auch eine andere neueste bzw. älteste Nachricht als „Speicher
+        // Index zeigte aber auf eine andere Nachricht. Deshalb gilt auch eine andere erste bzw. letzte Nachricht als „Speicher
         // geändert“.
         if (box.Value < 0 || box.Value >= inbox.Count || box.Count != inbox.Count
             || !ReferenceEquals(box.Newest, newest) || !ReferenceEquals(box.Oldest, oldest))

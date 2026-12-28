@@ -62,6 +62,7 @@ public sealed partial class FinanceModule
     /// 23 und j = i + 1 … 23 tauscht es Satz i und j ganz, wenn Schlüssel +1 von j größer ist als der von i (Datei 0x4B184–0x4B191),
     /// und setzt Pool +0x1E der genannten Spieler auf Satz + 1 (Datei 0x4B200–0x4B24E). Verlauf FILE84: TAG03 freier Satz 5
     /// (Gastronomie) hinter den vier neuen Meldungen, TAG04 dazu Satz 4 (Kino, an Tag 4 abgelaufen).
+    /// Zuletzt stehen die Nachrichten jedes Managers in seinen Sätzen in der Folge seines Posteingangs, wie das Spiel sie zeigt.
     /// [APPROX] Der Export ordnet einmal am Ende; im Original ordnet jedes Menü von Manager 0, und neue Nachrichten zwischen zwei
     /// Menüs belegen freie Sätze in der Reihenfolge ihres Entstehens (hier je Manager in der Folge des Posteingangs, nach allen
     /// Freigaben). Die Bytes hinter dem Text bleiben vom Import stehen.
@@ -72,7 +73,7 @@ public sealed partial class FinanceModule
             return false;
         const int length = OriginalImport.MessageRecordLength;
         var bytes = residue.ToArray();
-        var open = _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Where(x => !x.Done).Select(x => (m, x))).ToList();
+        var open = _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Reverse().Where(x => !x.Done).Select(x => (m, x))).ToList();
         var slots = ImportedMessageSlots(residue, open);
 
         for (var k = 0; k < FinanceModule.MessageCapacity; k++)
@@ -107,6 +108,16 @@ public sealed partial class FinanceModule
                 tmp.CopyTo(bytes.AsSpan(j * length, length));
                 (slots[i], slots[j]) = (slots[j], slots[i]);
             }
+
+        for (var m = 0; m < _game.Managers.Count; m++)
+        {
+            var own = Enumerable.Range(0, FinanceModule.MessageCapacity)
+                .Where(k => slots[k] is { } s && open.Any(o => o.m == m && ReferenceEquals(o.x, s))).ToList();
+            var records = own.Select(k => (Message: slots[k]!, Bytes: bytes.AsSpan(k * length, length).ToArray())).ToList();
+            var order = open.Where(o => o.m == m).Select(o => records.Find(x => ReferenceEquals(x.Message, o.x))).Where(x => x.Message is not null);
+            foreach (var (k, record) in own.Zip(order))
+                record.Bytes.CopyTo(bytes.AsSpan(k * length, length));
+        }
 
         bytes.AsSpan(0, Math.Min(bytes.Length, block.Length)).CopyTo(block);
         for (var k = 0; k < FinanceModule.MessageCapacity; k++)

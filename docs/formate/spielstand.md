@@ -41,7 +41,7 @@ das Original kennt keine IDs). 0 heißt „noch nicht im Spiel“.
   Leere. `FindPlayer(id)` löst eine ID über Kader, Pool und `RetiredPlayers` auf.
 - **Für Teil `-format`** als ID zu sichern: Kader, Aufstellung/Blöcke, Transfermarkt (Angebote, Gebote), vertragsloser
   Pool, Leihe (Stammverein über Vereinsindex), Nationalkader und `RetiredPlayers`. Vereine über ihren Index, Manager
-  über ihre Position in `Managers`. Der Posteingang hält keine Objektverweise auf Spieler, nur Text.
+  über ihre Position in `Managers`. Der Posteingang verweist auf den Spieler eines Angebots (`Message.Player`).
 
 ## Datei (Teil `-format`)
 

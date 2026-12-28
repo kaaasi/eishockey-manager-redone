@@ -124,19 +124,55 @@ public class MessageStoreTests
         Assert.DoesNotContain(offerQ, game.Finances.Inbox(a));
     }
 
-    /// <summary>Tageslauf sortiert nach dem Tag (Datei 0x4B127, Schlüssel +1); gleiche Schlüssel behalten ihre Reihenfolge.</summary>
+    private static Message Make(int day, string text, int season = 0) =>
+        new() { Kind = MessageKind.Info, Day = day, Season = season, Lines = [text] };
+
+    /// <summary>Gezeigte Folge (erster Satz zuerst); der Posteingang führt sie umgekehrt.</summary>
+    private static IEnumerable<string> Shown(IEnumerable<Message> inbox) => inbox.Reverse().Select(m => m.Lines[0]);
+
+    /// <summary>
+    /// [ORIGINAL] Tauschsortierung 0x4B127, nicht stabil: Der höhere Schlüssel in Satz 3 tauscht mit Satz 0, „A“ landet hinter den beiden
+    /// anderen; ohne höheren Schlüssel bleibt die Satzfolge gleicher Schlüssel.
+    /// </summary>
     [Fact]
-    public void DailyRun_SortsByDay_Stable()
+    public void Sort_SwapsRecords_LikeOriginal()
+    {
+        List<Message> inbox = [Make(12, "C"), Make(10, "D"), Make(10, "B"), Make(10, "A")];
+        FinanceModule.SortInbox(inbox);
+        Assert.Equal(["C", "B", "D", "A"], Shown(inbox));
+        FinanceModule.SortInbox(inbox);
+        Assert.Equal(["C", "B", "D", "A"], Shown(inbox));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Geordnet wird nur unmittelbar vor den Menüs eines Tages (Datei 0x54EA9), nicht beim Tageswechsel der Finanzen: Eine
+    /// neue Meldung steht bis dahin im ersten freien Satz hinter den alten. Tage ohne Menü und Tage der WM-Schleife ordnen nicht.
+    /// </summary>
+    [Fact]
+    public void Sort_OnlyBeforeMenus()
     {
         var game = TwoManagers();
         var a = game.Managers[0];
         var inbox = game.Finance(a).WritableInbox;
-        Message Make(int day, string text) => new() { Kind = MessageKind.Info, Day = day, Lines = [text] };
-        var (late, early1, early2) = (Make(50, "spät"), Make(10, "früh 1"), Make(10, "früh 2"));
-        inbox.AddRange([late, early1, early2]);
+        inbox.Add(Make(1, "alt"));
+        Assert.NotNull(game.Finances.Notify(a, "neu 1"));
+        Assert.NotNull(game.Finances.Notify(a, "neu 2"));
+        foreach (var m in inbox.Where(m => m.Lines[0] != "alt").ToList())
+            inbox[inbox.IndexOf(m)] = Make(20, m.Lines[0]);
+        string[] unsorted = ["alt", "neu 1", "neu 2"];
 
-        Day(game);
-        Assert.Equal([early1, early2, late], inbox);
+        game.AdvanceFinanceTo(game.Finances.FinanceDay + 1);
+        Assert.Equal(unsorted, Shown(inbox));
+        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => SeasonCalendar.Events(d) == DayEvents.None));
+        Assert.Equal(unsorted, Shown(inbox));
+        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => !game.Seasons.ManagerPlaysOn(d)
+            && SeasonCalendar.Events(d) == DayEvents.EuropeanCup)); // Ereignis ohne Managerspiel: kein Menü (Datei 0x54EA0)
+        Assert.Equal(unsorted, Shown(inbox));
+        game.Finances.SortMessagesBeforeMenus(SeasonCalendar.ClubSeasonEnd + 1);
+        Assert.Equal(unsorted, Shown(inbox));
+
+        game.Finances.SortMessagesBeforeMenus(Enumerable.Range(1, 200).First(d => SeasonCalendar.Events(d).HasFlag(DayEvents.League)));
+        Assert.Equal(["neu 1", "neu 2", "alt"], Shown(inbox)); // i = 0 tauscht mit Satz 1, i = 1 mit Satz 2
     }
 
     /// <summary>
@@ -147,16 +183,15 @@ public class MessageStoreTests
     [Fact]
     public void Sort_IgnoresSeason_AndCapsKey()
     {
-        static Message Make(int season, int day) => new() { Kind = MessageKind.Info, Day = day, Season = season, Lines = [$"{day}"] };
-        var (april, september, summer, capped) = (Make(1993, 216), Make(1994, 3), Make(1993, 286), Make(1993, 254));
-        List<Message> inbox = [april, september, summer, capped];
+        List<Message> inbox = [Make(3, "September", 1994), Make(216, "April", 1993), Make(254, "gekappt", 1993), Make(286, "Sommer", 1993)];
         FinanceModule.SortInbox(inbox);
-        Assert.Equal([september, april, summer, capped], inbox);
+        Assert.Equal(["Sommer", "gekappt", "April", "September"], Shown(inbox));
     }
 
     /// <summary>
     /// Mehrsaisonprobe (vier Saisonwechsel, passiver und aktiver Manager): der Speicher überschreitet nie 24 Plätze, Meldungen
-    /// ohne Spieler liegen nie länger als drei Tage, und Sichern/Laden ändert nichts.
+    /// ohne Spieler liegen nie länger als drei Tage, stehen in den Menüs des Hauptwegs nach ihrem Schlüssel geordnet, Verweise auf Manager
+    /// und Kaderspieler finden im geladenen Stand ihr Gegenstück, und Sichern/Laden ändert nichts.
     /// </summary>
     [Fact]
     public void MultiSeason_FourChanges_StoreStaysWithinLimits()
@@ -164,7 +199,7 @@ public class MessageStoreTests
         var game = TwoManagers(5);
         var active = game.Managers[1];
         var firstSeason = game.Season;
-        var posted = 0;
+        var (posted, sorted, references) = (0, 0, 0);
         for (var change = 0; change < 4; change++)
         {
             for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
@@ -178,19 +213,47 @@ public class MessageStoreTests
                 Assert.InRange(game.Finances.MessagesStored, 0, FinanceModule.MessageCapacity);
                 foreach (var m in game.Managers)
                     Assert.All(game.Finances.Inbox(m), x => Assert.InRange(x.DaysLeft, 1, FinanceModule.MessageLifetimeDays));
+                // Halt mit Menüs im Hauptweg: gezeigte Folge nach dem Schlüssel absteigend (Datei 0x54EA9)
+                if (game.IsListChangeDay(game.CurrentDay) && game.Seasons.Phase == SeasonPhase.Running)
+                    foreach (var keys in game.Managers.Select(m => game.Finances.Inbox(m).Select(x => Math.Min(x.Day + 1, 255)).ToList()))
+                    {
+                        Assert.Equal(keys.Order(), keys);
+                        sorted += keys.Count > 1 ? 1 : 0;
+                    }
             }
             posted = MessageLog.For(game).All.Count;
+            references += CheckReferences(game);
             TestSeason.KeepSquad(game, game.Managers[0]);
             TestSeason.KeepSquad(game, active);
             game.Seasons.StartNextSeason();
         }
         Assert.Equal(firstSeason + 4, game.Season);
         Assert.True(posted > FinanceModule.MessageCapacity, $"nur {posted} Nachrichten in vier Saisons");
+        Assert.True(sorted > 20, $"nur {sorted} Halte mit mehreren Nachrichten");
+        Assert.True(references > 0, "keine Kaderverweise geprüft");
 
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);
         Assert.Equal(saved, SaveGame.Save(loaded.Game!));
+    }
+
+    /// <summary>Verweise in den geladenen Stand (wie nach einem Rücksprung): Manager und Kaderspieler finden ihr Gegenstück.</summary>
+    private static int CheckReferences(GameState game)
+    {
+        var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
+        var players = 0;
+        for (var m = 0; m < game.Managers.Count; m++)
+        {
+            Assert.Same(loaded.Managers[m], loaded.Find(game.Managers[m]));
+            var squad = loaded.Clubs[game.Managers[m].ClubIndex].Players;
+            foreach (var (old, i) in game.Clubs[game.Managers[m].ClubIndex].Players.Select((p, i) => (p, i)))
+            {
+                Assert.Same(squad[i], loaded.Current(old));
+                players++;
+            }
+        }
+        return players;
     }
 
     private static void Visit(JsonNode? node, Action<JsonObject> action)

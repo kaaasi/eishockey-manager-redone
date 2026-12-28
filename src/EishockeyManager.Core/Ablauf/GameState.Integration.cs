@@ -63,6 +63,7 @@ public sealed partial class GameState
         // Manager?“ sie bisher anlegte; Abfragen (Infoleiste, MatchOn) legen nichts an.
         if (SeasonCalendar.Events(day).HasFlag(DayEvents.Playoffs) && Seasons.ActiveManagers.Any())
             Seasons.Playoffs?.PrepareDate(SeasonModule.PlayoffDateIndex(day));
+        Finances.SortMessagesBeforeMenus(day); // Datei 0x54EA9, unmittelbar vor dem Menü von Manager 0
     }
 
     /// <summary>

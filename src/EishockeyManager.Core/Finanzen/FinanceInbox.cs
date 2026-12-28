@@ -74,7 +74,10 @@ public sealed class Message
 
 public sealed partial class ManagerFinance
 {
-    /// <summary>Posteingang, neueste Nachricht zuletzt.</summary>
+    /// <summary>
+    /// Posteingang in umgekehrter Satzfolge des Originals (DGROUP 0xD294): Die zuerst gezeigte Nachricht – der erste Satz des Managers,
+    /// Datei 0x4B69A → 0x4B9CD – steht zuletzt, eine neue Nachricht (<see cref="FinanceModule.Notify"/>) am Anfang.
+    /// </summary>
     public IReadOnlyList<Message> Inbox => WritableInbox;
 
     /// <summary>Schreibzugriff des Kerns auf <see cref="Inbox"/>; im Spielstand steht das Feld unter dessen Namen.</summary>
@@ -134,7 +137,8 @@ public sealed partial class FinanceModule
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = _game.Season;
-        _game.Finance(manager).WritableInbox.Add(message);
+        // [ORIGINAL] Erster freier Satz (0x4B101), hier hinter allen belegten; vor dem nächsten Menü ordnet SortMessagesBeforeMenus.
+        _game.Finance(manager).WritableInbox.Insert(0, message);
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
     }
@@ -219,7 +223,6 @@ public sealed partial class FinanceModule
             // Offen bleibt auch die Meldung zu einem Gebot für einen eigenen Spieler auf dem Markt (Pool +0x1E, Datei 0x073C2).
             inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
                 && !_game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p));
-            SortInbox(inbox);
         }
     }
 
@@ -242,18 +245,38 @@ public sealed partial class FinanceModule
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x4B127 (Aufruf Datei 0x54EA9, Tageslauf): Sortierung nach dem Schlüssel <c>+1</c> = (Vorrang &lt;&lt; 8) |
-    /// min(Tageszähler DGROUP 0x3B7, 255), absteigend. Das Remake führt den Posteingang mit der neuesten Nachricht zuletzt (Anzeige
-    /// kehrt um); der Schlüssel ist daher aufsteigend. Die Saison gehört nicht dazu: Nach dem Saisonwechsel steht eine Meldung vom
-    /// April (Schlüssel 217) weiter vor denen vom September (Schlüssel 4; Verlauf FILE84 TAG02, Satz 0 und Satz 2 ff.).
-    /// [APPROX] Vorrang 0 (Aufrufer 0x7169/0x26F20 nicht ausgewertet).
-    /// Die Sortierung ist stabil: gleiche Schlüssel behalten ihre Reihenfolge.
+    /// Ordnet die Posteingänge vor dem Menü des ersten Managers (<see cref="SortInbox"/>). [ORIGINAL] Einziger Aufruf Datei 0x54EA9:
+    /// nach dem Tageswechsel, also mit den Meldungen des Tages, und nur, wenn der Tag Menüs hat – Tagesbyte &amp; 7 oder Halt
+    /// <c>[bp−0x1A]</c> (Datei 0x54E96–0x54EA0), ein Manager spielt. Die WM-Schleife und die Sommerpause ordnen nicht: Dort stehen neue
+    /// Meldungen hinter den alten (FILE20: Schlüssel 217 vor 221).
+    /// </summary>
+    internal void SortMessagesBeforeMenus(int day)
+    {
+        if (!_game.IsListChangeDay(day)
+            || ((SeasonCalendar.Events(day) & DayEvents.League) == 0 && !_game.Seasons.ManagerPlaysOn(day)))
+            return;
+        foreach (var manager in _game.Managers)
+            SortInbox(_game.Finance(manager).WritableInbox);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x4B127: für i = 0 … 23 und j = i + 1 … 23 Tausch der Sätze i und j, wenn der Schlüssel <c>+1</c> von j größer
+    /// ist (Datei 0x4B184–0x4B191, nur das untere Byte: min(Tageszähler DGROUP 0x3B7, 255)). Der Tausch ist nicht stabil: Rückt eine
+    /// neue Meldung nach vorn, wandert die verdrängte hinter ihre Nachbarn mit gleichem Schlüssel. Die Saison gehört nicht zum
+    /// Schlüssel: Nach dem Saisonwechsel steht eine Meldung vom April (Schlüssel 217) weiter vor denen vom September (Schlüssel 4;
+    /// Verlauf FILE84 TAG02, Satz 0 und Satz 2 ff.).
+    /// [APPROX] Das Remake tauscht je Posteingang ohne freie Sätze. Das Original tauscht im gemeinsamen Speicher; Sätze anderer Manager
+    /// und Lücken gelöschter Meldungen können die Folge gleicher Schlüssel dort anders ausgehen lassen.
     /// </summary>
     internal static void SortInbox(List<Message> inbox)
     {
-        var sorted = inbox.OrderBy(m => Math.Min(m.Day + 1, 255)).ToList();
-        for (var i = 0; i < sorted.Count; i++)
-            inbox[i] = sorted[i];
+        // Satz k steht an Stelle Count − 1 − k.
+        for (var i = inbox.Count - 1; i >= 0; i--)
+            for (var j = i - 1; j >= 0; j--)
+                if (Key(inbox[j]) > Key(inbox[i]))
+                    (inbox[i], inbox[j]) = (inbox[j], inbox[i]);
+
+        static int Key(Message m) => Math.Min(m.Day + 1, 255);
     }
 
     private bool MessageExpired(Message message, int day) => message.Kind == MessageKind.LoanRequest

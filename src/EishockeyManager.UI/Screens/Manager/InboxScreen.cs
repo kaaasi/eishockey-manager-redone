@@ -3,7 +3,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.UI.Screens.ManagerArea;
 
 /// <summary>
-/// Posteingang (Klick auf die Nachrichtenleiste): alle Nachrichten, neueste oben; Fragen (Vertragsverlängerung, Kreditanfrage)
+/// Posteingang (Klick auf die Nachrichtenleiste): alle Nachrichten in Satzfolge wie die Leiste; Fragen (Vertragsverlängerung, Kreditanfrage)
 /// mit „Ja“ / „Nein“. [APPROX] Im UI-Video gibt es zu diesem Zeitpunkt keine Nachrichten – Layout im Stil der
 /// übrigen Fenster (oranger Rahmen, Knöpfe aus kb\2).
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class InboxScreen : Screen
 
     public InboxScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    /// <summary>Nachrichten der aktuellen Seite, neueste zuerst.</summary>
+    /// <summary>Nachrichten der aktuellen Seite in Satzfolge (der Posteingang führt den ersten Satz zuletzt).</summary>
     public IReadOnlyList<Message> Page => PageOf(Host.View.Game, _page);
 
     private static List<Message> PageOf(GameState game, int page) =>
@@ -57,7 +57,7 @@ public sealed class InboxScreen : Screen
             bool? yes = input.Clicked(YesButton(i)) ? true : input.Clicked(NoButton(i)) ? false : null;
             if (yes is not { } answer)
                 continue;
-            // Die Seiten zählen von der neuesten Nachricht, der Posteingang von der ältesten.
+            // Die Seiten zählen vom ersten Satz, der Posteingang vom letzten.
             actions.Finances.AnswerMessage(shown.Finances.Inbox(shown.ActiveManager).Count - 1 - (_page * PerPage + i), answer);
         }
         if (!Window.Contains(input.MouseX, input.MouseY))
