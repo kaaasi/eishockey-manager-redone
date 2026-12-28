@@ -30,6 +30,7 @@ public class FinanceWerbungScreenTests
         stadium.SetLevel(StadiumFeature.Ueberdachung, 1);
         stadium.SetLevel(StadiumFeature.Kuehlanlage, 2);
         game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche].Clear();
+        game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche2].Clear();
         game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche][0] = new SponsorOffer(AdSlotKind.Eisflaeche, 0, 12, 1, 2_000);
         game.Finances.Ads(me).Offers[AdSlotKind.Eisflaeche2][0] = new SponsorOffer(AdSlotKind.Eisflaeche2, 0, 12, 1, 2_500);
 
@@ -41,18 +42,18 @@ public class FinanceWerbungScreenTests
 
         Click(d, AdvertisingScreen.IceBoardRect(1));
         Assert.Equal(new AdSlot(AdSlotKind.Eisflaeche2), screen.SelectedSlot);
-        // [ORIGINAL] 0x2B3FD, 0x2BA49, 0x2B711: beide Tafeln zeigen die Angebotsreihe 3; die eigene Reihe der zweiten (2.500) liest niemand.
-        Assert.Equal(2_000, screen.CurrentOffer()!.MonthlyAmount);
-        Assert.Contains(screen.PanelTexts(), t => t.Text == ": 2.000 DM  pro Monat");
+        // [ABWEICHUNG] Die zweite Tafel zeigt ihre eigene Reihe 4; das Original liest für beide die Reihe 3 (0x2B3FD, 0x2BA49, 0x2B711).
+        Assert.Equal(2_500, screen.CurrentOffer()!.MonthlyAmount);
+        Assert.Contains(screen.PanelTexts(), t => t.Text == ": 2.500 DM  pro Monat");
         Click(d, AdvertisingScreen.AcceptButton);
         Assert.NotNull(game.Finances.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche2)));
         Assert.Null(game.Finances.Ads(me).ContractAt(new AdSlot(AdSlotKind.Eisflaeche)));
 
-        // Das Angebot ist für beide Tafeln vergeben (0x2BCC4).
+        // „Annehmen“ leert nur die Reihe der gewählten Tafel (0x2BCC4), die andere behält ihr Angebot.
         stadium.SetLevel(StadiumFeature.Ueberdachung, 2);
         Click(d, AdvertisingScreen.IceBoardRect(0));
         Assert.Equal(new AdSlot(AdSlotKind.Eisflaeche), screen.SelectedSlot);
-        Assert.Null(screen.CurrentOffer());
+        Assert.Equal(2_000, screen.CurrentOffer()!.MonthlyAmount);
     }
 
     [GameDataFact]

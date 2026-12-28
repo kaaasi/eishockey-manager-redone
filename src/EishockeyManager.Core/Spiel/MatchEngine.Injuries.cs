@@ -97,8 +97,8 @@ public static class PlayerInjuries
     /// (<see cref="Club.ApplyAutoLineup"/>); ohne sie nur nach einer Verletzung wie <see cref="RefillLineup"/>.
     /// [ORIGINAL] Das Remake stellt direkt nach dem Spiel des Vereins statt nach allen Spielen des Tages auf; gleichwertig, weil
     /// ein Verein je Tag nur ein Spiel hat und die Regel <see cref="AutoLineupRule"/> ohne Zufall arbeitet. Das Remake führt
-    /// das gesicherte Byte 0x376 nicht: Im Spiel wird es nach den Managerzügen aus 0x375 geschrieben (Datei 0x54FDC) und steht
-    /// nur während der Spiele anders. Beim Laden gilt es dagegen (Datei 0x54D84: FILE24 0x375 = 0, 0x376 = 1 → FILE25 an);
+    /// nur das gesicherte Byte 0x376 (<see cref="Manager.AutoLineupEnabled"/>): Im Original wird es nach den Managerzügen aus 0x375 geschrieben (Datei
+    /// 0x54FDC) und steht nur während der Spiele anders; dort liest und schreibt das Remake die Einstellung nicht (<see cref="Club.ClickPlayerInMatch"/>). Beim Laden gilt es dagegen (Datei 0x54D84: FILE24 0x375 = 0, 0x376 = 1 → FILE25 an);
     /// der Import liest deshalb 0x376 (<c>OriginalImport.ApplyTactics</c>, HOK 0x00844).
     /// Mit Live-Anzeige ruft das Original statt 0x426BC das Fenster 0x5434C (Datei 0x5416D–0x54192; Remake ohne Live-Anzeige).
     /// </summary>

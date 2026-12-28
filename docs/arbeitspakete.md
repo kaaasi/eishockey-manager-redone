@@ -497,6 +497,23 @@ der Werkzeugzugang der Tests; die neun Setter aus `SperreTests` setzt die Oberfl
   eigene Reihe für die zweite Tafel, das Original liest sie aber nirgends; Zugfolge, Schema und Spielstand bleiben gleich. Ob das ein Fehler
   des Originals ist, steht als Frage an den Nutzer in der Übergabe.
 
+### Spur `werbung-rest` – „automatisch aufstellen“ im Spiel, Verfall der Optionen, zweite Eistafel (J1 = A, J2 = B, J3 = B, J4 = A, Nutzer 27.12.2026)
+
+- **Teile, je ein Commit:**
+  1. #1482: Trefferflächen von Trikot und Fernseher wie im Original (x 4–79, y 86–161 und 162–239).
+  2. #1481 (J3 = B): Die zweite Eistafel zeigt und nimmt ihre eigene Angebotsreihe, die das Original würfelt, aber nie liest. Fehler des Originals, `[ABWEICHUNG]` mit Fundstelle. Zugfolge des Wurfs bleibt gleich. Das nimmt den Teil #1473 aus #1475 zurück; Doku und Tests mitziehen, die Lampe im Hauptmenü liest für die zweite Tafel ihre eigene Reihe.
+  3. #1480 (J2 = B): Verträge mit Restlaufzeit 0 und Option ≠ 0 verfallen am Zugende wie im Original (0x45996–0x45A4F), aber vorher kommt ein Hinweis (`[ABWEICHUNG]`): Verlässt der Manager das Hauptmenü mit solchen Verträgen, nennt eine Meldung im Stil des Spiels Fläche und Partner und lässt ihm die Wahl, zurückzugehen und zu verhandeln oder weiterzumachen; dann verfallen sie. Je Zug eine Meldung, auch bei mehreren Verträgen.
+  4. #1477 (J1 = A): „automatisch aufstellen“ gilt während der Spiele des Tageslaufs für alle Manager nicht und danach wieder (0x54FCE–0x54FE8, 0x54D8C–0x54D9A). Folgen wie im Original: Die Taktik zeigt im Spiel „MANUELL“, ein Eingriff in die Aufstellung schaltet die gesicherte Einstellung nicht ab und bringt keine Meldung.
+- **Regeln:** Fundstellen zuerst nachrechnen. Der Verfall ist ein Ereignis im Spielkern am Zugende, nicht im Bildschirm; der Hinweis zeichnet und fragt nur. Reihenfolge am Zugende gegenüber Einnahmen und Monatswechsel am em.exe belegen. Mehrere Manager: jeder bekommt nur seinen Hinweis. Teil 4 wirkt auch beim Speichern, Laden und Rücksprung während eines Spieltags richtig: Die gesicherte Einstellung geht nie verloren. Schreibwege nur über den Aktionskatalog. Zweifelsfälle in die Übergabe.
+- **Spielstand:** Schema nur erhöhen, wenn nötig. Schema 77 und 76 laden weiter; ein alter Stand mit längst abgelaufenen Optionsverträgen bekommt beim ersten Zugende den Hinweis wie jeder andere. Import und Export des Originalstands bleiben passend.
+- **Dateien:** `src/EishockeyManager.Core/Finanzen/**`, `Kader/**`, `Ablauf/**` nur für Zugende und Spieltag, `Spielstand/**` und `Originalstand/**` nur für diese Werte; `AdvertisingScreen.cs`, `MenuLamps.cs`, `MainMenuScreen.cs` (minimal), `TacticsScreen.cs`, Aufstellung im Spiel, neue Dateien in `src/EishockeyManager.UI/`; Tests, Bildschirmfoto-Abläufe, betroffene Doku.
+- **Abnahme:** je Teil roter Test zuerst; Mehrsaisonprobe über mindestens 4 Saisonwechsel, passiver und aktiver Manager; Umbau-Nachweis und Verlauf FILE52 und FILE84, jeder Unterschied erklärt; `tools/pruefen.sh --schnell` mit Originaldaten.
+- **Modell:** Opus 5.6, Erstreview Opus 5.6.
+- **Status (28.12.2026):** alle vier Teile umgesetzt, Erstreview von PR #1483 „Ja“, einziger Befund WR-01 (P3, Testlücke) behoben. Schema 77 bleibt, Verlauf FILE52 und FILE84 bytegleich. #1481:
+  Lampe 4 las schon den eigenen Vertrag der zweiten Tafel, Angebote liest sie nicht. #1480: Der Hinweis kommt bei jedem Klick auf „Tag weiter“, solange
+  Verträge verfallen würden, und nennt alle in einer Meldung. #1477: Das Remake hält durchgehend die gesicherte Einstellung; im Spiel zeigen und
+  ändern Taktik und Aufstellung sie nicht.
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.

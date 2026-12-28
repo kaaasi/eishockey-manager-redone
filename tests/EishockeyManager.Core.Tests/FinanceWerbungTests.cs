@@ -393,7 +393,7 @@ public class FinanceWerbungTests
                 Assert.False(g.Finances.AwaitsRenewal(contract));
             }
             foreach (var kind in Enum.GetValues<AdSlotKind>())
-                foreach (var offer in finance.Sponsoring.Offers.GetValueOrDefault(SponsorRules.OfferRow(kind))?.Values.ToList() ?? [])
+                foreach (var offer in finance.Sponsoring.Offers.GetValueOrDefault(kind)?.Values.ToList() ?? [])
                 {
                     var slot = kind == AdSlotKind.Bande ? new AdSlot(kind, finance.Sponsoring.FreeBoards().FirstOrDefault(-1)) : new AdSlot(kind);
                     if (slot.Index >= 0 && g.Finances.AcceptOffer(me, slot, offer.Sponsor) is not null)

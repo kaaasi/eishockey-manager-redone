@@ -139,23 +139,32 @@ public sealed class OriginalDialog
     {
         if (Closed)
             return;
-        Widgets.Frame(s, a, Window, FrameStyle.Orange);
-        Widgets.ShadowText(s, a.Flow, TitleCenter, TitleTop, Title, Colors.White, Colors.Black);
-        for (var i = 0; i < 2; i++)
-            Symbol(s, a, SymbolField(i));
-        s.HLine(109, 131, 99, Colors.White);
+        DrawWindow(s, a, Kind, Title, TextLines, Baselines, raised: 0);
+        if (HasButtons)
+            DrawButtons(s, a, LeftText, RightText);
+    }
 
-        var lines = TextLines;
-        var baselines = Baselines;
+    /// <summary>
+    /// Fenster ohne Knöpfe. <paramref name="raised"/>: Zeilen, um die es nach oben höher ist als das Original (nur <see cref="OptionLapseQuestion"/>,
+    /// Vielfaches der 19 Zeilen eines Rahmenteils); Kopf und Symbolfelder rücken mit, Linie unten und Knöpfe bleiben.
+    /// </summary>
+    internal static void DrawWindow(Surface s, Assets a, OriginalDialogKind kind, string title, IReadOnlyList<string> lines, IReadOnlyList<int> baselines,
+        int raised)
+    {
+        Widgets.Frame(s, a, new Rect(Window.X, Window.Y - raised, Window.W, Window.H + raised), FrameStyle.Orange);
+        Widgets.ShadowText(s, a.Flow, TitleCenter, TitleTop - raised, title, Colors.White, Colors.Black);
+        for (var i = 0; i < 2; i++)
+            Symbol(s, a, kind, SymbolField(i), raised);
+        s.HLine(109, 131 - raised, 99, Colors.White);
         for (var i = 0; i < lines.Count; i++)
             DrawLine(s, a, baselines[i] - TextTopOffset, lines[i]);
-
         s.HLine(80, 163, 158, Colors.Black);
-        if (HasButtons)
-        {
-            TeamUi.DialogButton(s, a, LeftButton.X, LeftButton.Y, LeftText);
-            TeamUi.DialogButton(s, a, RightButton.X, RightButton.Y, RightText);
-        }
+    }
+
+    internal static void DrawButtons(Surface s, Assets a, string left, string right)
+    {
+        TeamUi.DialogButton(s, a, LeftButton.X, LeftButton.Y, left);
+        TeamUi.DialogButton(s, a, RightButton.X, RightButton.Y, right);
     }
 
     /// <summary>
@@ -169,14 +178,15 @@ public sealed class OriginalDialog
         CompetitionWidgets.Draw(s, a.Mini, x, top, text, Colors.White);
     }
 
-    private void Symbol(Surface s, Assets a, Rect field)
+    private static void Symbol(Surface s, Assets a, OriginalDialogKind kind, Rect field, int raised)
     {
-        var question = Kind == OriginalDialogKind.Question;
+        var question = kind == OriginalDialogKind.Question;
+        field = field with { Y = field.Y - raised };
         s.Fill(field, question ? (byte)14 : (byte)17);
         s.Outline(new Rect(field.X + 1, field.Y + 1, field.W - 2, field.H - 2), question ? (byte)12 : (byte)16);
         // Zeichen zwischen x0 und x0 + 23 (Frage + 24)
         var center = field.X + (question ? 12 : 11);
-        s.TextCentered(a.Bold, center, SymbolTop, question ? "?" : "!", Colors.Black);
+        s.TextCentered(a.Bold, center, SymbolTop - raised, question ? "?" : "!", Colors.Black);
     }
 }
 

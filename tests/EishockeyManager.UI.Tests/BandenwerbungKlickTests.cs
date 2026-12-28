@@ -304,6 +304,35 @@ public class BandenwerbungKlickTests
     }
 
     /// <summary>
+    /// Trefferfläche von Trikot und Fernseher beim Zeigen und beim Klick: 3 &lt; x &lt; 0x50, y &gt; 0x55, ab y &gt; 0xA1 der Fernseher
+    /// (0x2B39C–0x2B3C1, 0x2B9E9–0x2BA0A), lückenlos bis zum unteren Rand.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(4, 86, AdSlotKind.Trikot)]
+    [InlineData(79, 161, AdSlotKind.Trikot)]
+    [InlineData(40, 160, AdSlotKind.Trikot)]
+    [InlineData(4, 162, AdSlotKind.Fernsehen)]
+    [InlineData(79, 239, AdSlotKind.Fernsehen)]
+    [InlineData(3, 86, null)]
+    [InlineData(3, 162, null)]
+    [InlineData(80, 161, null)]
+    [InlineData(80, 239, null)]
+    [InlineData(4, 85, null)]
+    public void TrikotUndFernseher_TrefferflaecheWieImOriginal(int x, int y, AdSlotKind? kind)
+    {
+        var (d, screen, ads) = Open();
+        AdSlot? expected = kind is { } k ? new AdSlot(k) : null;
+        d.Move(x, y);
+        Assert.Equal(expected, screen.SelectedSlot);
+
+        // Aus den Angeboten einer anderen Fläche: dieselben Grenzen.
+        Offer(ads, AdSlotKind.Bande, 5);
+        Click(d, AdvertisingScreen.BoardRect(3));
+        d.Click(x, y);
+        Assert.Equal(expected ?? new AdSlot(AdSlotKind.Bande, 3), screen.SelectedSlot);
+    }
+
+    /// <summary>
     /// Bei Frage, Absage und danach bleibt der alte Vertrag im Feld, denn nur ein Wechsel der Fläche zeichnet es neu (0x2B40A–0x2B412,
     /// 0x2B633). Das Logo auf der Fläche und die Summen folgen erst nach der Meldung (0x2B873, dann 0x2B905 und 0x2B91F).
     /// </summary>

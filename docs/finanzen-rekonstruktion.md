@@ -561,26 +561,30 @@ Sortiert wird nur hier: nicht bei Trikot, Fernsehen und Eis (0x2BACB), nicht bei
 Die Feldnummer lesen sonst nur Zeichnen (0x2A6D7), Lampe 4 (0x42BE9), Einnahmen (0x3E70C) und „Kündbar“ (0x2713F), jeweils über alle Felder
 und ohne Rücksicht auf die Reihenfolge; Werbebewertung (0x3F833) und Halle lesen die Verträge nicht.
 
-**Angebotsreihe der Eistafeln** (`SponsorRules.OfferRow`, Tests `EistafelAngebotTests`): Beide Tafeln zeigen und nehmen die Angebote der Reihe 3
-(0x2B3FD und 0x2BA49 setzen `[bp−0x2F]` = 2, 0x2B711 addiert 1). Leser der Tabelle DGROUP `0xC313` sind nur 0x2B96A (Suche des letzten Angebots) und
-0x2BE6F (Anzeige, „Annehmen“, Löschen 0x2BCC4), Schreiber der Wurf 0x3FB47, dazu Sichern und Laden (0x5C2B0, 0x5CCA1). Der Wurf füllt fünf
-Reihen zu zehn Plätzen, auch die Reihe 4 mit eigenen Zügen und demselben Faktor 15; gelesen wird sie nie. Zugfolge und Spielstand behalten
-sie deshalb, für den Spieler gibt es nur eine Reihe: Ein auf einer Tafel angenommenes Angebot fehlt danach auch auf der anderen. Ob das im
-Original Absicht war (die Reihe 4 spricht dagegen), ist offen; Geld aus dem Nichts, Datenverlust oder Absturz folgen daraus nicht.
+**Angebotsreihe der Eistafeln** (`Sponsoring.OfferFrom`, Tests `EistafelAngebotTests`): Im Original zeigen und nehmen beide Tafeln die Angebote der
+Reihe 3 (0x2B3FD und 0x2BA49 setzen `[bp−0x2F]` = 2, 0x2B711 addiert 1). Leser der Tabelle DGROUP `0xC313` sind nur 0x2B96A (Suche des letzten
+Angebots) und 0x2BE6F (Anzeige, „Annehmen“, Löschen 0x2BCC4), Schreiber der Wurf 0x3FB47, dazu Sichern und Laden (0x5C2B0, 0x5CCA1). Der Wurf
+füllt fünf Reihen zu zehn Plätzen, auch die Reihe 4 mit eigenen Zügen und demselben Faktor 15; gelesen wird sie nie. `[ABWEICHUNG]` (Fehler des
+Originals): Im Remake zeigt und nimmt die zweite Tafel ihre Reihe 4, „Annehmen“ leert nur die Reihe der gewählten Tafel. Wurf, Zugfolge und
+Spielstand sind die des Originals.
 
-**Restlücken (nicht umgesetzt, weil Spielzustand und Schema betroffen):**
+**Kündbar, Verfall, Trefferflächen; offen ist nur der letzte Punkt:**
 - **Kündbar** (umgesetzt, A582, Spur `einzelpunkte`): Beim Aufstieg (Zweig der Aufstiegsprämie 0x270A8, gemeinsamer Abschluss 0x27131)
   setzt 0x2713F in allen elf Verträgen Bit 0x80 der Option (`SponsorContract.Cancellable`, `FinanceModule.MarkContractsCancellable`).
   Solche Verträge zeigen im Vertragsfeld „Kündbar.“ (x 275, 0x2AC84), zählen als freie Fläche bzw. freie Bande (0x2BAF3, 0x2BECD,
   `Sponsoring.IsFree`) und werden beim Annehmen eines neuen Angebots überschrieben (0x2BB3E). Lampe 4 im Hauptmenü zählt sie als belegt,
   sie prüft nur den Betrag (0x42BFF–0x42C07). „Ja“ in der Verhandlung löscht mit der Option auch „Kündbar“ (0x2B88C). `[ABWEICHUNG]` Das
   Original übernimmt Bit 0x80 dabei in die Restlaufzeit (0x2B825: 140 statt 12 Monate); das Remake verlängert nur um die Option. `[APPROX]` „Kündbar.“ hat Vorrang vor „! Option !“.
-- **Verfall offener Optionen:** Beim Verlassen des Hauptmenüs (Ende des Zuges, 0x45996–0x45A4F) löscht das Original jeden
-  Vertrag mit Restlaufzeit 0 und Option ≠ 0. Wer die Verlängerung nicht im selben Zug durch Klick verhandelt, verliert den
-  Vertrag; im Remake bleibt er bis zum Klick und zahlt weiter.
-- Trefferflächen: Banden wie im Original (0x24 < x < 0x11A, 0x1C < y < 0x36, 0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
-  über und zwei Spalten links vom gezeichneten Feld. Offen: Trikot und Fernseher teilen sich im Original 3 < x < 0x50 ab y > 0x55
-  lückenlos, Grenze bei y 0xA1 (0x2B39C–0x2B3C1); das Remake nimmt die gezeichneten Felder (eine bis drei Zeilen und Spalten Unterschied).
+- **Verfall offener Optionen** (umgesetzt, `FinanceModule.LapseOptions`, Tests `OptionsverfallTests`): Als Letztes im Hauptmenü, nach „weiter“ und nicht
+  beim Rücksprung aus einem Bildschirm (0x4596A), setzt 0x459A2–0x45A4F bei jeder der elf Flächen mit Restlaufzeit 0 und Feld +6 ≠ 0 Betrag und Option
+  auf 0 – nur beim Manager am Zug und nur bei Zug < Zahl der Manager, also nicht im Zug des Bundestrainers. Reihenfolge: Der Monatserste zählt die
+  Laufzeit im Tageswechsel vor den Menüs herunter (0x3EF52), gebucht wird erst am Monatsletzten (0x3F02C). Wer nicht im selben Zug verhandelt,
+  verliert den Vertrag, bevor er noch einmal zahlt; nur in Zeiten ohne Menü (Sommerpause) zahlt er weiter. Nachgerechnet mit den Bytes von em.exe im
+  16-Bit-Emulator (300 Zufallsfälle gleich). `[ABWEICHUNG]` Das Original löscht ohne ein Wort; das Remake fragt vorher (`OptionLapseQuestion`,
+  Tests `OptionsverfallHinweisTests`): eine Frage je Klick auf „Tag weiter“ mit Fläche und Partner aller betroffenen Verträge, „Zurück“ ändert nichts.
+- Trefferflächen (umgesetzt): Banden 0x24 < x < 0x11A, 0x1C < y < 0x36 (0x2B372–0x2B395; `AdvertisingScreen.BoardHit`), also fünf Zeilen
+  über und zwei Spalten links vom gezeichneten Feld. Trikot und Fernseher teilen sich 3 < x < 0x50 ab y > 0x55 lückenlos bis zum unteren
+  Rand, ab y > 0xA1 der Fernseher (0x2B39C–0x2B3C1, beim Blättern 0x2B9E9–0x2BA0A; `JerseyPanel`, `TvPanel`).
 - Summenzeilen (0x2AE8A) und Knöpfe „Info“/„Annehmen“ (0x120:0x75) nicht nachgemessen.
 
 **Pixelvergleich** (normierte Kreuzkorrelation der Graustufen, Remake weichgezeichnet gegen Videobild; vorher Base

@@ -836,8 +836,10 @@ Regel nach `docs/archiv/analyse/re-nachtrag.md` §3 (Review #446), Remake `Core/
   Freundschaftsspiele: Das Original startet sie aus dem Hauptmenü im offenen Zug (0x44E22 → 0x457D9 → 0x3B8F7 → 0x3C05E → 0x30365), dort steht 0x37F
   noch auf der Einstellung des Zugs (0x5559C). Das Remake rechnet sie ohne Live-Bildschirm (`NationalModule.PlayFriendly`), deshalb ohne Wirkung;
   bekommen sie einen, muss die Taktik dort die Einstellung des Zugs zeigen. Verlassen stellt im Spiel niemanden
-  neu auf (0x4905C–0x4906F; Tests `TaktikImSpielNationalUndVereinTests`). `[APPROX]` Beim Verein zeigt das Remake im Spiel die Einstellung
-  des Managers; im Original ist auch dieses Byte dann 0.
+  neu auf (0x4905C–0x4906F; Tests `TaktikImSpielNationalUndVereinTests`). Beim Verein gilt dasselbe:
+  Die Schleife 0x54FA1–0x55001 sichert und löscht 0x375 + 2 · Manager für alle Manager, zurück kommt es vor den Zügen des nächsten Tages mit Ereignis
+  (0x54D8C–0x54D9A, am 13. April 0x552F9–0x55307). Ein Eingriff in die Aufstellung im Spiel (0x40ACF, 0x40DD5) schaltet deshalb nichts ab
+  und meldet nichts; nach dem Spieltag stellt die Einstellung wieder neu auf (Tests `AutomatikImSpielTests`, `AutomatikSpieltagTests`).
 - **0x426BC:** ohne Einstellung nichts. Sonst alle nicht eingesetzt, dann Torhüter (1 × 1), Abwehr (3 × 2), Sturm
   (3 × 3) mit 0x42838, Block endet ohne Kandidat; danach Ersatz reihum Sturm, Abwehr, Torhüter bis 22 Eingesetzte oder
   leere Torhütersuche. Ein Feldspieler aus der Ausweichrolle steht auf dem Platz der gesuchten Rolle (`Lineup.Place`);

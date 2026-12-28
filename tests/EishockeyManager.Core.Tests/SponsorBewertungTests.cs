@@ -276,7 +276,7 @@ public class SponsorBewertungTests
             var slots = kind == AdSlotKind.Bande ? ads.FreeBoards().Select(b => new AdSlot(kind, b)).ToList() : [new AdSlot(kind)];
             foreach (var slot in slots)
             {
-                if (ads.ContractAt(slot) is not null || !ads.Offers.TryGetValue(SponsorRules.OfferRow(kind), out var offers) || offers.Count == 0)
+                if (ads.ContractAt(slot) is not null || !ads.Offers.TryGetValue(kind, out var offers) || offers.Count == 0)
                     continue;
                 var best = offers.Values.OrderByDescending(o => o.MonthlyAmount).First();
                 if (game.Finances.AcceptOffer(me, slot, best.Sponsor) is not null)

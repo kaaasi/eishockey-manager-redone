@@ -25,8 +25,7 @@ public class AdvertisingLampTests
         var ads = game.Finances.Ads(me);
         void Take(AdSlot slot, int boards = 1)
         {
-            var row = SponsorRules.OfferRow(slot.Kind); // beide Eistafeln lesen eine Reihe (0x2B711)
-            ads.Offers[row] = new() { [1] = new SponsorOffer(row, 1, 12, boards, 1_000) };
+            ads.Offers[slot.Kind] = new() { [1] = new SponsorOffer(slot.Kind, 1, 12, boards, 1_000) };
             Assert.NotNull(game.Finances.AcceptOffer(me, slot, 1));
         }
         foreach (var board in ads.FreeBoards().ToArray())

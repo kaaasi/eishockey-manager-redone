@@ -195,6 +195,9 @@ public sealed class ScreenDriver
             Host.Actions.National.AutoNominate();
             Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
         }
+        // Hinweis auf verfallende Werbeoptionen: weitermachen.
+        if (Host.Current is MainMenuScreen { LapseQuestion: not null })
+            Click(OptionLapseQuestion.ContinueButton.X + 5, OptionLapseQuestion.ContinueButton.Y + 3);
     }
 
     /// <summary>

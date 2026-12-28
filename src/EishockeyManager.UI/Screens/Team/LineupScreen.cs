@@ -143,7 +143,8 @@ public sealed class LineupScreen : Screen
         // [ORIGINAL] em.exe Datei 0x40ADE: Ein Eingriff von Hand schaltet die
         // Einstellung „automatisch aufstellen“ ab und meldet „Auto-Aufstellung / ist deaktiviert !“ (DGROUP 0x124D; Texte
         // Datei 0x1AE4B/0x1AE5C). [ORIGINAL] Kommt eine zweite Meldung hinzu (Datei 0x40B55, 0x40EB9), steht „ist deaktiviert !“
-        // vorn, die zweite danach – auch wenn der Klick nichts ändert (A807, Beleg `k07_meldung.py`, Datei 0x40ACF–0x40B55).
+        // vorn, die zweite danach – auch wenn der Klick nichts ändert (A807, Beleg `k07_meldung.py`, Datei 0x40ACF–0x40B55). Im Spiel
+        // fehlt sie: Dort ist die Einstellung aus und bleibt unberührt (Datei 0x54FCE–0x54FE8, <see cref="Club.ClickPlayerInMatch"/>).
         if (wasAuto && !Club.AutoLineupEnabled)
         {
             if (_message.Short is { } second)
@@ -211,7 +212,7 @@ public sealed class LineupScreen : Screen
     /// Linksklick rechts neben der Liste. [ORIGINAL] Datei 0x40890–0x40943: ein Block bzw. der Torhüterkasten wählt die Reihe.
     /// Datei 0x4095E–0x40D0D: Klick auf einen belegten Platz – Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0, +0x09 &amp; 3 ≠ 0):
     /// Kurzmeldung „Spieler ist“ / „noch gesperrt !“ (Datei 0x40B37–0x40B55, auch für Verletzte); sonst Platz leeren, der Spieler
-    /// ist nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). Beides schaltet „automatisch aufstellen“ ab (Datei 0x40ACF–0x40ADE); ein
+    /// ist nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). Beides schaltet außerhalb des Spiels „automatisch aufstellen“ ab (Datei 0x40ACF–0x40ADE); ein
     /// leerer Platz ändert nichts (Datei 0x40AC4). Im Remake nehmen Verletzung und Sperre den Spieler schon aus der Aufstellung –
     /// die Meldung tritt nur auf, wenn der Status nach dem Aufstellen entsteht.
     /// </summary>
@@ -223,7 +224,8 @@ public sealed class LineupScreen : Screen
             return;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(Club, placed) > 0) // A808: Strafbank im Spiel
         {
-            actions.Squads.SwitchOffAutoLineup();
+            if (!InMatch) // im Spiel ist die Einstellung schon aus (Datei 0x54FE8)
+                actions.Squads.SwitchOffAutoLineup();
             _message.ShowShort("Spieler ist", "noch gesperrt !");
             return;
         }

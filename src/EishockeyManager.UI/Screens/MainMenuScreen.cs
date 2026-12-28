@@ -133,6 +133,9 @@ public sealed class MainMenuScreen : Screen
     /// <summary>Offene Sicherheitsfrage von „und tschüß…“ oder null.</summary>
     public QuitQuestion? QuitQuestion { get; private set; }
 
+    /// <summary>Offener Hinweis auf Werbeverträge, die mit „Tag weiter“ verfallen, oder null.</summary>
+    public OptionLapseQuestion? LapseQuestion { get; private set; }
+
     /// <summary>Der laufende Spielstand, gelesen über die Lesesicht des Hosts (<see cref="ScreenHost.View"/>).</summary>
     private GameState Game => Host.View.Game;
 
@@ -171,6 +174,15 @@ public sealed class MainMenuScreen : Screen
                     QuitQuestion = null;
                     break;
             }
+            return;
+        }
+        if (LapseQuestion is not null)
+        {
+            var outcome = OptionLapseQuestion.Evaluate(input);
+            if (outcome != OptionLapseQuestion.Outcome.None)
+                LapseQuestion = null;
+            if (outcome == OptionLapseQuestion.Outcome.Continue)
+                Continue_(actions);
             return;
         }
         if (CoachMessage is { } coachMessage)
@@ -227,6 +239,12 @@ public sealed class MainMenuScreen : Screen
             if (actions.RequestDay() == DayRequest.WorldCupSquadTooSmall)
             {
                 CoachMessage = new ShortMessage(Game.ActiveManager.Name, CoachWarning[0], CoachWarning[1]);
+                return;
+            }
+            // [ABWEICHUNG] Vor dem Verfall offener Werbeoptionen (0x45996–0x45A4F) fragt das Remake nach.
+            if (Game.Finances.OptionsLapsingThisTurn() is { Count: > 0 } lapsing)
+            {
+                LapseQuestion = new OptionLapseQuestion(Game.ActiveManager.Name, lapsing);
                 return;
             }
             Continue_(actions);
@@ -336,6 +354,7 @@ public sealed class MainMenuScreen : Screen
 
         InfoWindows.Draw(s, Assets, Game);
         QuitQuestion?.Draw(s, Assets);
+        LapseQuestion?.Draw(s, Assets);
         CoachMessage?.Draw(s, Assets);
     }
 

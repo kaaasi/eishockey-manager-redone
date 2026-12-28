@@ -1099,7 +1099,7 @@ sich aus der Tabelle, geprüft).
 | Managerdarlehen | `965B+0x19B` + 4 · i (i = 0–3) | negativer Eintrag i im Satz m → Darlehen Gläubiger i, Schuldner m, / 3 `[APPROX]` | Gegenbuchung beim Bankkredit FILE08 (Satz 4 Eintrag 0 = +2.103.000); Managerdarlehen an keinem Stand |
 | Börse | `D0F4`, `01FD`, `A891`, `A895` | Verlauf 36 Wörter / 3, Kurs = letzter Wert; Basiswert, Restdauer, Tendenz | FILE01: 84 / 119 / 135 / 147 DM |
 | Aktienbesitz | `D214` + 32 · m + 8 · i | +0 Kaufpreis / 3, +4 Stück | an keinem Stand belegt (alle 0) |
-| Werbeangebote | `C313` + 0x1F4 · m + 0x64 · k + 10 · p | Art k 0 Bande, 1 Trikot, 2 Fernsehen, 3 Eis (beide Tafeln), 4 gewürfelt, aber nie gelesen; Betrag 0 = kein Angebot `[APPROX]`; +4 Banden, +5 Laufzeit, +6 Option, +7 Logo (= p), +8 Bewertung | FILE05 |
+| Werbeangebote | `C313` + 0x1F4 · m + 0x64 · k + 10 · p | Art k 0 Bande, 1 Trikot, 2 Fernsehen, 3/4 Eistafel 1/2 (das Original liest Art 4 nie); Betrag 0 = kein Angebot `[APPROX]`; +4 Banden, +5 Laufzeit, +6 Option, +7 Logo (= p), +8 Bewertung | FILE05 |
 | Werbeverträge | `C15B` + 0x6E · m + 10 · Fläche | Flächen 0–6 Bande (gleicher Partner, Betrag, Restlaufzeit = ein Vertrag `[APPROX]`), 7 Trikot, 8 Fernsehen, 9/10 Eis; +6 Bit 0x80 = „Kündbar.“ (`SponsorContract.Cancellable`, A582) | finanzen-rekonstruktion.md; an keinem Stand ein Vertrag |
 | Training | `A8A1` + 28 · m | Einheit Tag · 4 + Einheit; Preisindex `02BC` (überall 100) | FILE05 = Standardplan, FILE08 Einheit 8 = 1, FILE09 alles frei |
 | Taktik | `A6FB`, `A707`, `A701`, `CAE9` + 0x30 · m, `CC43` + 8 · m | Modi; Einsatz Block · 6 + Spielstand, Angriff + 0x18; Minuten 4 · Teil + Reihe | FILE24/FILE40 (Block 0 mit Automatikwerten) |
