@@ -224,7 +224,8 @@ public sealed class HokImportAccessTests : IDisposable
 
     /// <summary>
     /// Auch der Speichern-Dialog übernimmt den Namen eines Original-Spielstands (0x5E66A–0x5E6AA ohne Abfrage des Modus). Sichern schreibt daneben
-    /// die eigene <c>.ems</c> und überschreibt nie eine <c>*.HOK</c>; vor einer vorhandenen <c>.ems</c> steht die Rückfrage.
+    /// die eigene <c>.ems</c> und überschreibt nie eine <c>*.HOK</c>; vor einer vorhandenen <c>.ems</c> steht die Rückfrage. Dabei nennt
+    /// „FILENAME“ die Datei, die überschrieben wird, und die Liste hebt sie hervor, auch noch nach „Bloß nicht !“.
     /// </summary>
     [GameDataTheory]
     [InlineData("FILE05.HOK", "FILE05.ems", false)]
@@ -249,12 +250,49 @@ public sealed class HokImportAccessTests : IDisposable
                 d.Click(rect.X + 3, rect.Y + 3);
             Assert.Equal(round == 0 ? null : written.ToUpperInvariant(), screen.ConfirmFileName);
             if (round == 1)
+            {
+                Assert.Equal(written.ToUpperInvariant(), screen.ShownFileName);
+                var before = File.ReadAllBytes(Path.Combine(_directory, written));
+                d.Click(OriginalDialog.RightButton.X + 5, OriginalDialog.RightButton.Y + 5);
+                Assert.Equal(written.ToUpperInvariant(), screen.ShownFileName);
+                Assert.True(IsHighlighted(d, EntryRectOf(_directory, written)));
+                Assert.False(IsHighlighted(d, rect));
+                Assert.Equal(before, File.ReadAllBytes(Path.Combine(_directory, written)));
+                d.Press(Key.Enter);
+                Assert.Equal(written.ToUpperInvariant(), screen.ConfirmFileName);
                 d.Click(OriginalDialog.LeftButton.X + 5, OriginalDialog.LeftButton.Y + 5);
+            }
             Assert.IsType<MainMenuScreen>(d.Host.Current);
             Assert.Equal(original, File.ReadAllBytes(Path.Combine(_directory, hok)));
             Assert.NotNull(SaveGame.Load(File.ReadAllBytes(Path.Combine(_directory, written))).Game);
             Assert.Equal(2, Directory.GetFiles(_directory).Length);
         }
+    }
+
+    /// <summary>Ein getippter Name ohne Endung bleibt nach „Bloß nicht !“ stehen und lässt sich weiter ergänzen.</summary>
+    [GameDataFact]
+    public void SaveDialog_TypedName_StaysEditableAfterNo()
+    {
+        var d = NewDriver();
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(Path.Combine(_directory, "SPIEL.ems"), "alt");
+        d.OpenTile("Sichern");
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        d.Type("spiel");
+        d.Press(Key.Enter);
+        Assert.Equal("SPIEL.EMS", screen.ConfirmFileName);
+        d.Press(Key.Escape);
+        d.Type("2");
+        Assert.Equal("SPIEL2", screen.ShownFileName);
+    }
+
+    private static bool IsHighlighted(ScreenDriver d, Rect entry)
+    {
+        for (var y = entry.Y; y < entry.Bottom; y++)
+            for (var x = entry.X; x < entry.Right; x++)
+                if (d.Surface.Pixels[y * Surface.Width + x] == Colors.White)
+                    return true;
+        return false;
     }
 
     /// <summary>

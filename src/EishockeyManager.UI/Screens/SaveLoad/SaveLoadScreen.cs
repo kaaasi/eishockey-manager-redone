@@ -20,7 +20,8 @@ public enum SaveLoadMode
 /// darunter „VERZEICHNIS:“, „FILENAME :“, Laufwerksknöpfe „A:“–„G:“ und „LÖSCHEN“. Spielstände gelb, alles andere grau.
 /// Texte aus em.exe: „Laden“ (DGROUP 0x3787), „Speichern“ (0x377D), „VERZEICHNIS: “ (0x26EE), „FILENAME      :“ (0x26FC),
 /// „LÖSCHEN“ (0x2714), „Die Datei … kann nicht geladen werden.“ (0x40CD), „Achtung ! Fehler beim
-/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), „Mach schon!“, „Lieber nicht.“; zu „LÖSCHEN“ siehe <see cref="AskDelete"/>.
+/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), die Rückfragen stehen bei <see cref="AskOverwrite"/> und
+/// <see cref="AskDelete"/>.
 /// </para>
 /// <para>
 /// <b>Bedienung [ORIGINAL]</b> (em.exe 0x5DBE5, A338/A339, <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6):
@@ -704,10 +705,17 @@ public sealed class SaveLoadScreen : Screen
     /// <summary>
     /// Gibt es die Datei schon, fragt das Spiel vor dem Überschreiben. [ORIGINAL] Datei 0x5BA94–0x5BAEC: Fragefenster 0x4C246, Modus 1, mit „File
     /// existiert“ (DGROUP 0x12F9), „bereits.“ (0x12FD), „Überschreiben ?“ (0x1301), „Ach bitte !“ (0x1321) und „Bloß nicht !“ (0x1325); bei Nein
-    /// zurück in den Dialog, ohne zu schreiben.
+    /// zurück in den Dialog, ohne zu schreiben. [REMAKE] Das Fenster nennt keine Datei; der Spieler liest sie hinter „FILENAME“. Zu einem angeklickten
+    /// <c>NAME.HOK</c> ist das Ziel <c>NAME.ems</c>, deshalb zeigen Namensfeld und Liste ab hier das Ziel. Ein getippter Name bleibt, wie er ist.
     /// </summary>
     private void AskOverwrite(string path)
     {
+        if (_extension.Length > 0)
+        {
+            var target = Path.GetFileName(path);
+            SetFile(target);
+            _selected = _entries.ToList().FindIndex(e => e.FileName == target);
+        }
         _pending = Pending.Overwrite;
         _pendingPath = path;
         _question = new OriginalDialog(OriginalDialogKind.Question, ManagerName, "File existiert", "bereits.", "Überschreiben ?", "Ach bitte !",

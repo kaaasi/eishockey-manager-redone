@@ -328,7 +328,7 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
   4. **Aus der Nachprüfung von #1525:** AR-05 („Los jetzt!“ ohne Spielmodus nennt den Grund, `[REMAKE]`) und AR-06 („Sichern“ schreibt in die angeklickte `*.ems`, auch bei `NAME.ems` neben `name.ems`).
 - **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
 - **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 5).
-- **Status:** fertig, wartet auf Erstreview (#1539, 29.12.2026): fünf von fünf Punkten.
+- **Status:** Fixlauf nach dem Erstreview fertig, wartet auf die Delta-Prüfung (#1539, 29.12.2026): fünf von fünf Punkten.
 
 ### Spur `verletzung-reste` – Funde aus dem Fixlauf von `verlauf-reste` (#1535)
 

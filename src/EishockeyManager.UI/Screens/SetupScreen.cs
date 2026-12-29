@@ -165,8 +165,11 @@ public sealed class SetupScreen : Screen
     /// </summary>
     private bool WithoutClub => !_adds && _setup.Mode == GameMode.WorldOnly;
 
-    /// <summary>Zeile, deren Namensfeld eine Eingabe öffnet; eine Zeile nur mit Verein wirkt bei „nur Weltkugel“ leer.</summary>
-    private bool IsNameable(ManagerSetup? row) => row is not null && (!WithoutClub || row.Head >= 0 || row.Name.Length > 0);
+    /// <summary>
+    /// Steht in der Zeile ein Manager? Bei „nur Weltkugel“ sieht eine Zeile, in der nur ein Verein steht, leer aus und zählt nicht: Ihr Namensfeld
+    /// öffnet keine Eingabe, „Los jetzt!“ übergeht sie. Mit der Fahne ist sie wieder da.
+    /// </summary>
+    private bool IsManager(ManagerSetup? row) => row is not null && (!WithoutClub || row.Head >= 0 || row.Name.Length > 0);
 
     private ManagerSetup? Selected => _selected >= 0 ? _rows[_selected] : null;
 
@@ -240,8 +243,8 @@ public sealed class SetupScreen : Screen
             // [ABWEICHUNG] Ein Klick auf das Namensfeld ändert den Namen, solange der Manager nicht im Spiel ist, auch bei „nur Weltkugel“ in jeder
             // gefüllten Zeile. Im Original öffnet das Feld keine Eingabe (Datei 0x28A8F–0x28A9C, 0x28F5E–0x28FD2): Dort lässt sich ein Tippfehler nur
             // über eine neue Kopfwahl beheben.
-            var named = IsNameable(_rows[row - Existing]) ? row - Existing : i;
-            if (_rows[named] is { } renamed && IsNameable(renamed) && input.Clicked(NameArea(row)))
+            var named = IsManager(_rows[row - Existing]) ? row - Existing : i;
+            if (_rows[named] is { } renamed && IsManager(renamed) && input.Clicked(NameArea(row)))
             {
                 _selected = named;
                 BeginNameEntry(renamed);
@@ -325,7 +328,7 @@ public sealed class SetupScreen : Screen
     {
         for (var i = 0; i < _rows.Length; i++)
         {
-            if (_rows[i] is not { } m)
+            if (_rows[i] is not { } m || !IsManager(m))
                 continue;
             var missing = new List<string>();
             if (m.Head < 0)
@@ -363,7 +366,8 @@ public sealed class SetupScreen : Screen
 
     private void TryStart()
     {
-        if (_setup.Managers.Count == 0)
+        var managers = _setup.Managers.Count(IsManager);
+        if (managers == 0)
         {
             _message = "Bitte zuerst einen Manager anlegen.";
             return;
@@ -377,7 +381,7 @@ public sealed class SetupScreen : Screen
         // [ORIGINAL] A056: Bei „nur Weltkugel“ wirkt jeder Klick auf Zeile 1 (ManagerRowFor, Datei 0x28ACF). Steht der einzige Manager in einer
         // tieferen Zeile, entsteht dort trotzdem ein zweiter. [APPROX] Das Original prüft das beim Start nicht; das Remake startet nicht
         // (GameSetup.CanStart) und nennt den Grund.
-        if (mode == GameMode.WorldOnly && _setup.Managers.Count > 1)
+        if (mode == GameMode.WorldOnly && managers > 1)
         {
             _message = "Nur ein Manager kann Bundestrainer sein.";
             return;
@@ -389,8 +393,11 @@ public sealed class SetupScreen : Screen
         }
 
         if (WithoutClub)
+        {
+            _setup.Managers.RemoveAll(m => !IsManager(m));
             foreach (var manager in _setup.Managers)
                 manager.ClubIndex = null; // vor dem Wechsel des Modus gewählt
+        }
         var game = NewGame.Create(Assets.Database, _setup, _seed);
         var session = SessionReplace.Start(Host, game);
         // [ORIGINAL] Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung

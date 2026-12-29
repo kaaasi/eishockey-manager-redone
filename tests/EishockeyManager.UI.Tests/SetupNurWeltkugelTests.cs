@@ -162,7 +162,10 @@ public class SetupNurWeltkugelTests
             Assert.Equal(2, manager.ClubIndex);
     }
 
-    /// <summary>Kopf und Name bleiben auch bei „nur Weltkugel“ Pflicht; eine Zeile, in der nur ein Verein steht, wird nicht stillschweigend gelöscht.</summary>
+    /// <summary>
+    /// Kopf und Name bleiben auch bei „nur Weltkugel“ Pflicht: Eine Zeile, in der nur ein Verein steht, sieht leer aus und ist kein Manager. Gelöscht
+    /// wird sie dabei nicht.
+    /// </summary>
     [GameDataFact]
     public void NurWeltkugel_VerlangtKopfUndName()
     {
@@ -171,7 +174,7 @@ public class SetupNurWeltkugelTests
         Click(d, SetupScreen.ModeFlagHit);
         Start(d, key: true);
         Assert.Same(screen, d.Host.Current);
-        Assert.Equal("Manager 1: Kopf fehlt noch.", screen.Message);
+        Assert.Equal("Bitte zuerst einen Manager anlegen.", screen.Message);
         Assert.Equal(5, Assert.Single(screen.Setup.Managers).ClubIndex);
         Click(d, SetupScreen.NameArea(0)); // die Zeile wirkt leer: keine Eingabe
         d.Type("Nein");
@@ -179,6 +182,51 @@ public class SetupNurWeltkugelTests
         Add(d, 0, 4, "Trainer");
         Start(d, key: true);
         Assert.Equal("Trainer", Assert.Single(d.Host.View.Game.Managers).Name);
+    }
+
+    /// <summary>
+    /// „Los jetzt!“ übergeht bei „nur Weltkugel“ Zeilen, in denen nur ein Verein steht, über und unter dem Manager; mit Fahne sind sie wieder da
+    /// und unvollständig.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    [InlineData(2, 0, 1, 3)]
+    public void NurWeltkugel_ZeilenNurMitVerein_ZaehlenNicht(int managerRow, params int[] clubRows)
+    {
+        var (d, screen) = Open();
+        foreach (var row in clubRows)
+            d.ChooseClub(5 + row, row);
+        Add(d, managerRow, 4, "Trainer");
+        d.ChooseClub(2, managerRow);
+        Start(d, key: true);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal($"Manager {clubRows[0] + 1}: Kopf fehlt noch.", screen.Message);
+        Assert.Equal(clubRows.Length + 1, screen.Setup.Managers.Count);
+
+        Click(d, SetupScreen.ModeFlagHit);
+        Start(d, key: false);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        var game = d.Host.View.Game;
+        Assert.Equal(GameMode.WorldOnly, game.National.Mode);
+        Assert.Equal(("Trainer", 4), (Assert.Single(game.Managers).Name, game.Managers[0].Head));
+        Assert.Equal("Trainer", Assert.Single(game.Setup.Managers).Name);
+    }
+
+    /// <summary>Zwei Manager und eine Zeile nur mit Verein: Die Meldung zu den zwei Managern bleibt, keine Zeile geht verloren.</summary>
+    [GameDataFact]
+    public void NurWeltkugel_ZweiManagerUndZeileNurMitVerein_StartetNicht()
+    {
+        var (d, screen) = Open();
+        Add(d, 1, 4, "Zweiter");
+        d.ChooseClub(5, 2);
+        Click(d, SetupScreen.ModeFlagHit);
+        Add(d, 0, 6, "Erster");
+        Start(d, key: true);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal("Nur ein Manager kann Bundestrainer sein.", screen.Message);
+        Assert.Equal(["Erster", "Zweiter", ""], screen.Setup.Managers.Select(m => m.Name));
+        Assert.Equal(5, screen.Setup.Managers[2].ClubIndex);
     }
 
     /// <summary>[REMAKE] Ohne Spielmodus nennt „Los jetzt!“ den Grund, mit vollständiger und mit unvollständiger Zeile.</summary>
