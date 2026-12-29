@@ -57,6 +57,21 @@ public class TransferBuyWindowDosboxTests
         Assert.Equal(4, At(166, 29));
         Assert.Equal(4, At(2, 71));
         Assert.Equal(0, At(166, 71));
+        // Herkunftszeile unter dem Kader wie ohne Fenster an derselben Stelle (`file40_08`: „von FRANKREICH“, x 7–163, y 211–217)
+        d.Move(buy.X + 5, buy.Y + 2);
+        var open = (byte[])d.Surface.Pixels.Clone();
+        d.Press(Key.Escape);
+        d.Move(buy.X + 5, buy.Y + 2);
+        Assert.Null(screen.Dialog);
+        var white = 0;
+        for (var y = 211; y <= 217; y++)
+            for (var x = 7; x <= 163; x++)
+            {
+                Assert.Equal(d.Surface.Pixels[y * Surface.Width + x], open[y * Surface.Width + x]);
+                white += open[y * Surface.Width + x] == 196 ? 1 : 0;
+            }
+        Assert.True(white > 20);
+        d.Click(buy.X + 5, buy.Y + 2);
         // keine Knöpfe – auch nicht in der linken oberen Ecke: Bereich (0 | 0)–(60 | 12) wie ohne Fenster
         Assert.Equal(new Rect(0, 0, 0, 0), screen.Dialog!.ConfirmButton);
         for (var y = 0; y <= 12; y++)

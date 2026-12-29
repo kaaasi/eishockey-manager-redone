@@ -9,7 +9,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// </summary>
 public sealed class TransferDialog
 {
-    public enum DialogKind { Buy, Loan, Sale, Bid, Talent, Offer, Subsidy, Seller }
+    public enum DialogKind { Buy, Loan, Sale, Bid, Talent, Offer, Subsidy, Seller, Unfair }
 
     public enum Outcome { None, Confirm, Cancel }
 
@@ -33,8 +33,8 @@ public sealed class TransferDialog
     /// <summary>Höchstzahl der Ziffern eines Gebots (Datei 0x47257).</summary>
     public const int AmountDigits = 7;
 
-    /// <summary>Fragefenster (Talentsuche, Sponsorzuschuss, Frage an den Verkäufer) statt Verhandlungsdialog?</summary>
-    public bool IsQuestion => Kind is DialogKind.Talent or DialogKind.Subsidy or DialogKind.Seller;
+    /// <summary>Fragefenster (Talentsuche, Sponsorzuschuss, Frage an den Verkäufer, unfaires Gebot) statt Verhandlungsdialog?</summary>
+    public bool IsQuestion => Kind is DialogKind.Talent or DialogKind.Subsidy or DialogKind.Seller or DialogKind.Unfair;
 
     /// <summary>Angebotsfenster 0x491F9 (unaufgefordertes Angebot, Argument 1, bzw. Angebot für einen Spieler auf dem Markt, Argument 0)?</summary>
     public bool IsOfferWindow => Kind is DialogKind.Offer or DialogKind.Bid;
@@ -139,6 +139,17 @@ public sealed class TransferDialog
     /// <summary>Offene Frage an den Verkäufer (nur <see cref="DialogKind.Seller"/>).</summary>
     public SellerQuestion? Question { get; private set; }
 
+    /// <summary>
+    /// Unfaires Gebot an einen anderen Manager. [ORIGINAL] Datei 0x475DD–0x4764B: Fragefenster 0x4C246 (Modus 1) mit dem Namen des Verkäufers,
+    /// „Dieser Betrag ist“ / „nicht erlaubt (unfair) !“ (DGROUP 0xD90/0xD94), Knöpfe „Nie“ (0x12CD) und „Nein“ (0x12D1). Die Antwort wertet
+    /// das Original nicht aus (Datei 0x4764E): Beide Knöpfe lehnen das Gebot ab.
+    /// </summary>
+    public static TransferDialog ForUnfair(TransferListing listing) => new(DialogKind.Unfair)
+    {
+        Listing = listing,
+        Player = listing.Player,
+    };
+
     /// <summary>Rückfrage zur Talentsuche mit dem Preis (<see cref="FinanceModule.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB).</summary>
     public static TransferDialog ForTalent(long price) => new(DialogKind.Talent) { Price = price };
 
@@ -164,6 +175,7 @@ public sealed class TransferDialog
         DialogKind.Sale or DialogKind.Offer or DialogKind.Bid => "Verkaufen",
         DialogKind.Talent or DialogKind.Subsidy => "Aber immer!",
         DialogKind.Seller => "Na gut.",
+        DialogKind.Unfair => "Nie",
         _ => "Mach' ich!",
     };
 
@@ -172,6 +184,7 @@ public sealed class TransferDialog
         DialogKind.Sale or DialogKind.Offer or DialogKind.Bid => "Behalten",
         DialogKind.Talent or DialogKind.Subsidy => "Lieber nicht.",
         DialogKind.Seller => "Nein !",
+        DialogKind.Unfair => "Nein",
         _ => "Abbruch",
     };
 
@@ -291,27 +304,29 @@ public sealed class TransferDialog
     /// <see cref="OriginalDialog"/> (A376, A378, A379). [ORIGINAL] Aufbau und Lage der Frage
     /// 0x4C246 (<c>re-meldungen.md</c> §C): „?“-Felder bei x 83 und 212, y 112, untere Linie einfarbig, Knöpfe 94/164 | 166.
     /// </summary>
-    private void DrawQuestion(Surface s, Assets a) => AsDialog(Title).Draw(s, a);
+    private void DrawQuestion(Surface s, Assets a) => AsDialog().Draw(s, a);
 
     private string Title => Kind switch
     {
         DialogKind.Talent => "LetsShow",
         DialogKind.Subsidy => Subsidy!.Manager.Name,
         DialogKind.Seller => Question!.Seller.Name,
+        DialogKind.Unfair => Listing!.Seller!.Name,
         _ => "ANGEBOT von " + Bid!.Buyer.Name,
     };
 
     /// <summary>Frage als Baustein: Überschrift, drei Zeilen, links Zusage (Zeile 4), rechts Absage (Zeile 5).</summary>
-    public OriginalDialog AsDialog(string title)
+    public OriginalDialog AsDialog(string? title = null)
     {
         string[] lines = Kind switch
         {
             DialogKind.Talent => ["Möchten Sie, daß Ihr 'Spion'", "für Sie auf Talentsuche geht?", "Preis: " + GameState.FormatMoney(Price)],
             DialogKind.Subsidy => ["Nehmen Sie einen Sponsor-", "zuschuß von", GameState.FormatMoney(Price) + " an ?"],
             DialogKind.Seller => [$"Nehmen Sie das Angebot ({GameState.FormatMoney(Price)})", $"für {Player!.Name} an ?"],
+            DialogKind.Unfair => TransferMarket.Message(TransferResult.Unfair),
             _ => ["Nehmen Sie das Angebot", $"({GameState.FormatMoney(Price)}) für", Player!.Name + " an ?"],
         };
-        return new OriginalDialog(OriginalDialogKind.Question, title, lines[0], lines[1], lines.Length > 2 ? lines[2] : "",
+        return new OriginalDialog(OriginalDialogKind.Question, title ?? Title, lines[0], lines[1], lines.Length > 2 ? lines[2] : "",
             ConfirmText, CancelText);
     }
 }
