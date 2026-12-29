@@ -261,7 +261,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x07314,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,ohne Wirkung,,"Testschalter DGROUP 0x4860 ist in der Datei 0 und hat keinen Schreiber, nur drei Leser; dieser Wurf wird nie erreicht"
 0x07327,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.Original.cs:BidRoll,
 0x0733C,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.Original.cs:BidRoll,
-0x07353,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,bewusst anders,Transfer.cs:HasOpenNotice,"[APPROX] prüft Meldung und zusätzlich das Gebot: bei vollem Nachrichtenspeicher bleibt das erste Gebot, das Original überschreibt es"
+0x07353,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.cs:AdvanceBids,Nur die offene Meldung verhindert ein neues Gebot; ein älteres Gebot ohne Meldung wird ersetzt.
 0x073CC,0x07169,Basis 0x46e,Tagesablauf,Schleife,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.cs:AdvanceBids;GameState.DailyRun.cs:DailyRunMarket,nur Markt-Plätze im Besitz des Managers am Zug
 0x073E8,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.Squads.cs:AnnounceContractEnds;Transfer.Contract.cs:AfterSeasonEnd,Zähler unter 233; der Tageslauf wird im Original wie im Remake nur bis 232 gerufen
 0x073ED,0x07169,Basis 0x46e,Tagesablauf,Bedingung,CupsNational.WorldCupLoop.cs,0,umgesetzt,Transfer.Squads.cs:AnnounceContractEnds;Transfer.Contract.cs:AfterSeasonEnd,Zähler unter 233; der Tageslauf wird im Original wie im Remake nur bis 232 gerufen
@@ -3919,8 +3919,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x46AE8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,22,umgesetzt,TransferScreen.cs:HoveredEntry,Eintrag unter der Maus.
 0x46AF3,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,11,umgesetzt,TransferScreen.cs:TrackHoverEntry,Markierungslinien.
 0x46AFC,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,2,umgesetzt,TransferScreen.cs:TrackHoverEntry,Markierungslinien.
-0x46BE2,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,51,fehlt,Transfer.cs:OriginText,Z-51: Statuszeile „von“ statt „vom“; bei Spielern eines Managers steht dessen Name statt des Vereins.
-0x46C0C,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,93,fehlt,Transfer.cs:OriginText,Z-51: Statuszeile „von“ statt „vom“; bei Spielern eines Managers steht dessen Name statt des Vereins.
+0x46BE2,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,51,umgesetzt,TransferScreen.cs:OriginText,Statuszeile „von“ bzw. „aus“ bei Nationalspielern.
+0x46C0C,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,93,umgesetzt,TransferScreen.cs:OriginText,Bei Spielern eines Managers steht dessen Name.
 0x46CD5,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,259,umgesetzt,TransferScreen.cs:Update,Linksklick auf einen Eintrag.
 0x46CDB,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,253,fehlt,TransferScreen.cs:EntryBuy,"Z-51: Kauf oder Leihe gilt im ganzen Eintrag (Grenze x 250); im Remake nur in der Preiszeile, die Namenszeile öffnet die Spielerdaten."
 0x46CF8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,Transfer.Bidding.cs,224,fehlt,TransferScreen.cs:Update,Z-51: Rechtsklick auf einen Spieler (Liste oder eigener Kader) öffnet die Spielerdaten; im Remake verlässt er den Bildschirm.
