@@ -121,7 +121,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `funde-ablauf` | 1b | Z-01 und Funde zu Tag, Saison, Wettbewerben | Opus 5.6, Erstreview Opus 5.6 | Regeln, Geld, Wettbewerbe |
 | `funde-vertrag` | 1b | Funde zu Verträgen, Transfermarkt, Versicherung | Opus 5.6, Erstreview Opus 5.6 | Regeln, Geld, Zufallsfolge |
 | `funde-anzeige` | 1b | P3 der Anzeige, Laufwerksknöpfe, P3 aus den Reviews | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Dateizugriff |
-| `export-reste` | 2 | #1409, #1411, #1428, #1412, Z-25, Z-40 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, HOK-Export |
+| `export-reste` | 2 | #1409, #1411, #1428, #1412, Z-25, Z-40, Nachrichtenspeicher 40 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, HOK-Export |
 | `anzeige-reste` | 2 | acht Unterschiede aus #1515, „Wer weiß...“ ohne Kopf | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Bedienung |
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
@@ -298,11 +298,15 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   Nachrichten im Saisonwechsel (4B101h, 4B127h). 3. #1409: je Block den Schreiber bestimmen und den Rest nachführen. 4. Z-40 (nur Export). 5. #1412 Punkt 1 (Z-25): nur mit Beleg
   aus `dosbox-strafbank`. Eindeutiger Fehler nach `AGENTS.md` 2.9 bleibt behoben (Marke und Beleg ergänzen); im Zweifel Frage in die Übergabe, Code
   unverändert. #1412 Punkt 2 wird nicht nachgebaut.
+  6. **Nachrichtenspeicher 40 statt 24 Plätze (R35-E8, Nutzer 29.12.2026):** weiter gemeinsam für alle Manager; Marke `[ABWEICHUNG]`. Das Fassungsvermögen im Spiel (40) von der Satzzahl des
+  HOK-Blocks D294h (24) trennen: Import, Export und `MessageResidue.cs` bleiben bei 24. Sind beim Export mehr als 24 Nachrichten offen, zuerst die mit offenem Angebot schreiben, dann die neuesten; für
+  entfallene bleibt Pool +1Eh = 0. Posteingang und Nachrichtenleiste (`InboxScreen.cs`, `NewsBar.cs`) mit 40 Nachrichten eines Managers prüfen. Datumswurf bleibt auch bei vollem Speicher. Verlaufsvergleiche mit dem Original
+  rechnen, wenn nötig, mit 24. Ein Vereinsangebot ohne Meldung verfällt weiterhin (`[ABWEICHUNG]` an 07654h bestätigt).
 - **Dateien:** `src/EishockeyManager.Core/Originalstand/**`, `Saison/**`, `Finanzen/FinanceInbox.cs`, `Spiel/**` nur für Strafbank und Z-40,
-  `Finanzen/FinanceMonthly.cs`, `Kader/**` und `Ablauf/**` nur für die Felder aus Z-40, `Spielstand/SaveGame*.cs` nur
+  `Finanzen/FinanceMonthly.cs`, `Kader/**` und `Ablauf/**` nur für die Felder aus Z-40, für Teil 6 bei Bedarf `InboxScreen.cs` und `NewsBar.cs`, `Spielstand/SaveGame*.cs` nur
   Schemanummer und Vorgänger-Sonderfall wie bei `saison-reste`; Tests, betroffene Doku.
 - **Abnahme:** FILE84 Tag 1 bis auf die Ausnahmen aus R33-E4 = B feldgleich, jeder übrige Rest einzeln im PR begründet; die vier Punkte aus Z-40 und Z-25 einzeln mit Test oder
-  Beleg „schon erledigt“; Zugfolge unverändert; Rundreise weiter 0.
+  Beleg „schon erledigt“; Teil 6: Tests für die 40. und 41. Nachricht, Export mit mehr als 24 und Bildprobe mit 40; Zugfolge unverändert, solange höchstens 24 Nachrichten liegen; Rundreise weiter 0.
 - **Status:** offen, wartet auf Welle 1b.
 
 ### Spur `p5-spieler` – Schreibschutz für Spieler, statische Felder
