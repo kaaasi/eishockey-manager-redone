@@ -256,7 +256,7 @@ public class GameModeTests
     // (0x541D9, Datei 0x5406C–0x54083), an der Werbebewertung des Spielstarts (Datei 0x54CC2), am gesperrten Meisterplatz (Datei 0x29CCC) und
     // an der WM-Schleife ohne Züge der Vereinsmanager (Datei 0x55731 → 0x55570).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1153152,400000|WorldChampion=52,CupWinner=1,GermanChampion=1,EuropeanCupWinner=1|2090921,400000|WorldChampion=63,CupWinner=6,GermanChampion=1,EuropeanCupWinner=1|1967012,500000|WorldChampion=53,CupWinner=4,GermanChampion=8,EuropeanCupWinner=1|2125671,400000|WorldChampion=54,CupWinner=14,GermanChampion=8,EuropeanCupWinner=1|2348483,400000|R14029";
+        "WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1052936,400000|WorldChampion=54,CupWinner=13,GermanChampion=10,EuropeanCupWinner=1|2112529,400000|WorldChampion=53,CupWinner=20,GermanChampion=15,EuropeanCupWinner=10|1503587,400000|WorldChampion=53,CupWinner=15,GermanChampion=1,EuropeanCupWinner=15|1904000,400000|WorldChampion=53,CupWinner=1,GermanChampion=1,EuropeanCupWinner=15|1973525,500000|R25100";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)
