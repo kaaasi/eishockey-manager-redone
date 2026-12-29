@@ -55,6 +55,12 @@ public enum SeasonEvent
     /// Ohne Prämie.
     /// </summary>
     YouthJoined,
+
+    /// <summary>
+    /// Ein Spieler des Kaders beendet seine Laufbahn oder ist Sportinvalide (Symbol 11, einmal je Manager an fester Stelle;
+    /// Datei 0x27677–0x2768E). Ohne Prämie.
+    /// </summary>
+    CareerEnded,
 }
 
 /// <summary>
@@ -75,7 +81,7 @@ public sealed class SeasonRecord
     /// <summary>Abschlusstabellen der Hauptrunde (Vereinsindizes, Platz 1 zuerst).</summary>
     public required IReadOnlyDictionary<League, IReadOnlyList<int>> FinalTables { get; init; }
 
-    /// <summary>Titelträger; fehlt ein Titel (Wettbewerb nicht ausgetragen), zeigt das Original „Wer weiß...“.</summary>
+    /// <summary>Titelträger; fehlt ein Titel (Wettbewerb nicht ausgetragen), zeigt das Original „Wer weiß...“ (nur beim Weltmeister im Modus „nur Fahne“, Datei 0x4C994–0x4C9B2).</summary>
     public IReadOnlyDictionary<Title, int> Titles => WritableTitles;
 
     /// <summary>Schreibzugriff des Kerns auf <see cref="Titles"/>; im Spielstand steht das Feld unter dessen Namen.</summary>

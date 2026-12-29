@@ -17,8 +17,8 @@ public sealed class GoalSceneCallZweiterTagTests
     private static List<GoalSceneRequest> PlayMatchDays(int count)
     {
         // Saat 1994: Werbung, Börse, Zuschauer, Talentsuche, Jugend und Baufirmen ziehen aus dem gemeinsamen Strom (Werbeangebote des Spielstarts
-        // Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5). Bei Saat 1993 gibt es in sechs (und bis zu zehn) Spieltagen keinen Fall „Chance nach Tor in derselben Minute“, 1994–1999 erfüllen alle Proben der Klasse.
-        var d = FlowTests.CreateDriver(1994);
+        // Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5). Bei 1991, 1993, 1994 und 2000 gibt es in sechs Spieltagen keinen Fall „Chance nach Tor in derselben Minute“, 1992, 1995–1999 und 2001 erfüllen alle Proben der Klasse.
+        var d = FlowTests.CreateDriver(1995);
         d.StartNewGame();
         var game = d.Host.View.Game;
         game.Options.MatchSpeed = 60;

@@ -163,7 +163,16 @@ public sealed partial class Playoffs
 
     public IReadOnlyList<int> Seeds { get; }
     public IReadOnlyList<IReadOnlyList<PlayoffSeries>> Rounds => _rounds;
-    public int? Champion => _rounds.Count == 3 ? _rounds[2][0].Winner : null;
+
+    /// <summary>
+    /// Deutscher Meister nach dem letzten Endspieltermin, vorher null. [ORIGINAL] DGROUP 0xD0E6 und das Siegerfoto schreibt der Play-off-Tag
+    /// 0x31934 erst am fünften Termin der dritten Runde (0xCCA3 = 4 und 0x7B0 = 2, Datei 0x31C8F–0x31CCA), auch wenn die Serie schon
+    /// nach drei oder vier Spielen entschieden ist.
+    /// </summary>
+    public int? Champion => DatesPlayed >= RoundNames.Length * DatesPerRound ? _rounds[^1][0].Winner : null;
+
+    /// <summary>Gespielte Termine (0–15); jede Runde belegt fünf, auch nach entschiedenen Serien.</summary>
+    public int DatesPlayed { get; internal set; }
 
     /// <summary>Legt im Tageswechsel die Runde des Termins <paramref name="dateIndex"/> an, sobald die vorige entschieden ist.</summary>
     internal void PrepareDate(int dateIndex) => Prepare(dateIndex / DatesPerRound);
@@ -208,6 +217,7 @@ public sealed partial class Playoffs
         var played = new List<KnockoutMatch>();
         if (round >= _rounds.Count)
             return played;
+        DatesPlayed = dateIndex + 1;
         // [ORIGINAL] Pokalzeile 2 – je Minute alle offenen Serien des Termins in Platzfolge
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jedes Spiel wird eingetragen, sobald es gerechnet ist.
         var open = _rounds[round].Where(s => !s.IsDecided).ToList();

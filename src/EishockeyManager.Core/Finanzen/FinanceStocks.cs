@@ -318,6 +318,21 @@ public sealed partial class FinanceModule
     /// <summary>Spielstart: Kurse = Basiswert / 50, dann 90 Börsentage aus dem Strom ([ORIGINAL] Datei 0x43AA4–0x43AE0).</summary>
     internal void CreateStartStocks() => _stocks = StockMarket.Create(_game.OriginalRandom);
 
+    /// <summary>
+    /// Finanzen am Ende des Spielstarts: Börse, dann die Werbebewertung des letzten Managers <paramref name="last"/>
+    /// (<paramref name="beforeRating"/>: Stromstand für Tests).
+    /// [ORIGINAL] Datei 0x54CC2–0x54CEB: Der Tageslauf 0x54C9F eines neuen Spiels bewertet zuerst den Verein des letzten Managers mit
+    /// 0x3F833 und schreibt das Ergebnis nach 0x97CE – in jedem Spielmodus, vor dem Sprung zur WM. DGROUP 0xA70E steht noch auf dem letzten
+    /// Platz: Der Listenwechsel davor setzt es auf 0xA70D (Datei 0x49812), das die Managerschleife zuletzt geschrieben hat (Datei 0x29B69).
+    /// </summary>
+    internal void FinishGameStart(Manager? last, Action? beforeRating)
+    {
+        CreateStartStocks(); // Datei 0x43AA4–0x43AE0: Startkurse, 90 Börsentage 0x5784A
+        beforeRating?.Invoke();
+        if (last is not null)
+            UpdateSponsorRating(last);
+    }
+
     /// <summary>Letzter abgerechneter Tag (−1 = noch keiner).</summary>
     public int FinanceDay { get; internal set; } = -1;
 }

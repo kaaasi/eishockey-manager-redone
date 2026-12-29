@@ -136,8 +136,8 @@ public sealed class WeltkugelSaisonwechselTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Saisonverlauf ohne Ligaspiele (Datei 0x55B48–0x55CC4): Platz 1 der Bundesliga wird zur Play-off-Stufe 0x33, DEB-Pokal 1 aus
-    /// der Auslosung. Kaderplätze 16 und 17: Nach dem Training des letzten WM-Tags stellt 0x07169 Satz 0 neu auf (Datei 0x07C07).
+    /// [ABWEICHUNG] Saisonverlauf ohne Ligaspiele: Das Original (Datei 0x55B48–0x55CC4) schreibt eine Play-off-Stufe 0x33 und DEB-Pokal 1 aus der
+    /// Auslosung, obwohl nichts gespielt wurde; das Remake schreibt Platz 1 und keine Pokalteilnahme (30). [ORIGINAL] Kaderplätze 16 und 17: Nach dem Training des letzten WM-Tags stellt 0x07169 Satz 0 neu auf (Datei 0x07C07).
     /// </summary>
     [GameDataFact]
     public void Tag06BisTag07_VerlaufUndAufstellungWieOriginal()
@@ -145,7 +145,7 @@ public sealed class WeltkugelSaisonwechselTests
         var (game, _) = PlayTag07();
         Assert.True(game.Managers[0].AutoLineupEnabled);
         Assert.Equal(new byte[] { 0x33, 0x00, 0x01, 0x00 }, Tag07Block("965B")[0x18..0x1C]);
-        Assert.Equal(Tag07Block("965B")[0x18..0x1C], Block(game, "965B")[0x18..0x1C]);
+        Assert.Equal(new byte[] { 0x01, 0x00, 0x1E, 0x00 }, Block(game, "965B")[0x18..0x1C]);
 
         static List<byte> Lines(byte[] squad) => [.. Enumerable.Range(0, 25).Select(k => squad[k * OriginalSaveGame.SquadSlotLength + 0x15])];
         Assert.Equal((0x83, 0x00), (Lines(Tag07Block("5DC3"))[16], Lines(Tag07Block("5DC3"))[17]));

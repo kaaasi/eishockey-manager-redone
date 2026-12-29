@@ -257,7 +257,9 @@ public sealed class SeitenOhneAnzeigeUiTests
     public void PostseasonDay_NotWatched_OneBannerPerDay()
     {
         var d = FlowTests.CreateDriver();
-        var game = Core.NewGame.Create(d.Host.Assets.Database, Setup(), 5);
+        // Saat 1 statt 5 – Werbebewertung und Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC). Die Probe braucht einen
+        // Tag, an dem Play-offs und Aufstiegsgruppen halten; das gilt unter den Saaten 1–12 überall außer bei 5.
+        var game = Core.NewGame.Create(d.Host.Assets.Database, Setup(), 1);
         game.Clubs[2].SetWatchMode(GameState.WatchOff);
         foreach (var i in new[] { 0, 1, 3, 4, 6, 7 })
             game.Options.WritableReports[i] = true;

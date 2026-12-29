@@ -107,7 +107,7 @@ public sealed class RuecksprungVerweiseTests
     {
         byte[] Run(bool first, bool second)
         {
-            var (host, screen) = Open(NewGame());
+            var (host, screen) = Open(NewGame(2)); // Saat 2: Der Verkäufer nimmt die Forderung an (unter 1–11 auch 1, 5, 6, 9 und 11)
             var i = ComputerListing(host.View.Game);
             Assert.True(i >= 0);
             var id = host.View.Game.Transfers.TransferMarket.Listings[i].Player.Id;
@@ -137,7 +137,7 @@ public sealed class RuecksprungVerweiseTests
     [Fact]
     public void Kauf_AbfragenDesDialogsAmNeuenStand()
     {
-        var (host, screen) = Open(NewGame());
+        var (host, screen) = Open(NewGame(2)); // Saat 2: Der Verkäufer nimmt die Forderung an (unter 1–11 auch 1, 5, 6, 9 und 11)
         var i = ComputerListing(host.View.Game);
         var old = host.View.Game.Transfers.TransferMarket.Listings[i].Player;
         host.Update(Click(TransferScreen.EntryBuy(i)));

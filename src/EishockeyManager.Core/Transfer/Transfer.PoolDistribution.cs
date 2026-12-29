@@ -66,19 +66,28 @@ public sealed partial class TransferMarket
     /// 0x28165 und vor dem ersten Listenwechsel 0x43A9F): Soll je Liga aus <see cref="PoolQuotas"/>; für jeden Platz 1 … 178
     /// (Schleife bis 0xB3 ausschließlich), dessen Verein (+0x1D) kein Managerverein ist: für jede Liga q = 0 … 2 mit Soll ≠ 0
     /// Verein = <see cref="NextPoolClub"/>(q), Soll − 1 – ohne Abbruch nach der ersten Liga, ein Spieler zählt also bei allen
-    /// Ligen mit Rest und landet in der letzten. Die Vereinslisten 0x07F6B werden nicht benutzt (F015). Die Prüfung auf das Jahr
-    /// (DGROUP 0x5A18 = 0) greift im Spiel nie.
+    /// Ligen mit Rest und landet in der letzten. Die Vereinslisten 0x07F6B werden nicht benutzt (F015).
+    /// <para>[ORIGINAL] Verteilt werden nur Plätze <b>ohne Verein</b> (+0x1D = 0xFF): Das Jahr (DGROUP 0x5A18, Prüfung Datei 0x0585C–0x05863)
+    /// setzt erst der Tageslauf (0x367B1), beim Spielstart steht dort 0. Ohne Verein lässt der Poolaufbau die benannten Plätze nur bei
+    /// endloser Dauer (Endjahr DGROUP 0x5A14 &gt; 2000, Datei 0x5B369–0x5B37F) und nicht im Modus „nur Weltkugel“ (Datei 0x5B362); sonst
+    /// behält jeder freie Spieler den Verein, aus dem sein Name stammt. Auszählung der Vereine der Plätze 1–179: FILE01, FILE05, FILE10, FILE12
+    /// und FILE15 (endlos) stehen fast ganz in der Liga des Managers, FILE09, FILE28 und FILE29 (begrenzt) sowie FILE11 und FILE18 (nur Weltkugel)
+    /// verteilt.</para>
     /// </summary>
     internal void DistributePoolAtStart(GameState game, RandomSource random)
     {
         if (_pool.Count == 0)
             return;
         var layout = PoolLayout;
-        var quotas = PoolQuotas(game, random);
+        // Plätze ohne Verein (0xFF); PoolQuotas nimmt die heraus, denen es einen gibt.
+        var clubless = game.Seasons.SeasonLimit is null && !game.National.WorldOnly
+            ? _pool.Where(s => s.Index < layout.LeagueLast && s.Owner == PoolOwner.Free).ToHashSet()
+            : [];
+        var quotas = PoolQuotas(game, random, clubless);
         for (var i = 1; i < layout.LeagueLast; i++)
         {
             var slot = _pool[i - 1];
-            if (IsManaged(game, game.Clubs[slot.Club]))
+            if (!clubless.Contains(slot))
                 continue;
             for (var q = 0; q < quotas.Length; q++)
             {
@@ -173,8 +182,17 @@ public sealed partial class TransferMarket
     /// [ABWEICHUNG] Ohne passenden Verein (synthetische Datenbank) bleibt der Verein; nach 100.000 verworfenen Zügen endet die
     /// Schleife (im Original ohne Grenze), damit sie nicht endlos zieht.
     /// </summary>
-    internal int[] PoolQuotas(GameState game, RandomSource random)
+    /// <param name="clubless">Plätze ohne Verein (+0x1D = 0xFF, nur beim Spielstart; <see cref="DistributePoolAtStart"/>): weder Ausland
+    /// (Datei 0x0561D, 0x05682, 0x05752) noch Managerverein (Datei 0x056B5). Wer hier einen Verein bekommt, fällt aus der Menge.</param>
+    internal int[] PoolQuotas(GameState game, RandomSource random, HashSet<PoolSlot>? clubless = null)
     {
+        bool IsForeign(PoolSlot s) => clubless?.Contains(s) != true && IsForeignPoolClub(s.Club);
+        bool IsManagedSlot(PoolSlot s) => clubless?.Contains(s) != true && IsManaged(game, game.Clubs[s.Club]);
+        void GiveClub(PoolSlot s)
+        {
+            s.Club = PoolBidder(game, s, random);
+            clubless?.Remove(s);
+        }
         var layout = PoolLayout;
         var slots = new int[3];
         foreach (var m in game.Seasons.ActiveManagers)
@@ -189,7 +207,7 @@ public sealed partial class TransferMarket
             var condition = PoolDistributionRules.Drift(poolCondition, random);
             var technique = PoolDistributionRules.Drift(poolTechnique, random);
             slot.Player.SetPoolStrengths(condition, technique, slotted.Contains(slot.Player));
-            if (slot.Index <= layout.LeagueLast && IsForeignPoolClub(slot.Club))
+            if (slot.Index <= layout.LeagueLast && IsForeign(slot))
                 foreign++;
         }
 
@@ -199,22 +217,22 @@ public sealed partial class TransferMarket
             for (var attempt = 0; attempt < 100_000; attempt++)
             {
                 var slot = _pool[TransferRules.Random16(random, 1, layout.LeagueLast) - 1];
-                var club = slot.Club;
+                var managed = IsManagedSlot(slot);
                 var taken = true;
-                if (foreign > PoolDistributionRules.MaxForeign && IsForeignPoolClub(club))
+                if (foreign > PoolDistributionRules.MaxForeign && IsForeign(slot))
                 {
                     foreign--;
-                    slot.Club = PoolBidder(game, slot, random);
+                    GiveClub(slot);
                     taken = false;
                 }
-                if (IsManaged(game, game.Clubs[club]) || !taken || foreign > PoolDistributionRules.MaxForeign)
+                if (managed || !taken || foreign > PoolDistributionRules.MaxForeign)
                     continue;
-                slot.Club = PoolBidder(game, slot, random);
+                GiveClub(slot);
                 break;
             }
         }
 
-        foreign = _pool.Count(s => s.Index <= layout.LeagueLast && IsForeignPoolClub(s.Club));
+        foreign = _pool.Count(s => s.Index <= layout.LeagueLast && IsForeign(s));
         return PoolDistributionRules.Quotas(slots, foreign, layout.LeagueLast);
     }
 

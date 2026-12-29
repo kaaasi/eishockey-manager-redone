@@ -93,7 +93,7 @@ public sealed partial class StatisticsModule
     /// <item>[ORIGINAL] Schreiber am Saisonende Datei 0x55AE1–0x55DBD: Eintrag i = Saisonzähler DGROUP 0x3BD (ab 50 Saisons rücken
     ///   die Einträge um eins nach vorn und der neue steht auf 49), je 4 Byte ab 965B+0x18: +0 Platz + DGROUP 0x7C0[Liga] bzw.
     ///   Play-off-Stufe 0x33–0x35, Meister Bit 7; +1 Liga-Stufe 965B+0xEB (0 Bundesliga, 1 2. Liga, 2 Oberliga); +2 DEB-Pokal
-    ///   (Runde, Sieger Bit 7, 0x1E nicht im Wettbewerb); +3 Europapokal (8 + Stufe, 0x8D Sieger, 0 nicht im Wettbewerb).</item>
+    ///   (Runde, Sieger Bit 7, 0x1E nicht im Wettbewerb); +3 Europapokal (8 + Stufe: 10 Gruppe, 12 Endrunde, 0x8D Sieger, 0 nicht im Wettbewerb).</item>
     /// <item>[ORIGINAL] FILE85 Manager 1: 0x0D 0x01 0x1E 0x00 = „1993 1. Platz der Zweite Liga“, DEB-Pokal nicht im Wettbewerb.</item>
     /// <item>[APPROX] Der Verein einer Saison steht nicht im Eintrag; das Remake setzt den heutigen Verein des Managers. Rang bei
     ///   Meister und Play-off-Aus 0 (die Anzeige nennt dort keinen Platz). Einträge mit Ligabyte 0xFF (Manager kam später dazu)
@@ -141,7 +141,7 @@ public sealed partial class StatisticsModule
             SeasonCodes.EuropeWinner => CupOutcome.Winner,
             _ => CupOutcome.Eliminated,
         };
-        return new ManagerSeasonHistory(season, club, league, rank, outcome, deb, debRound, europe, europe == CupOutcome.Eliminated && code[3] - 8 >= 2);
+        return new ManagerSeasonHistory(season, club, league, rank, outcome, deb, debRound, europe, europe == CupOutcome.Eliminated && code[3] - 8 >= EuropeanCup.FinalRoundStage);
     }
 
     /// <summary>

@@ -223,10 +223,11 @@ public sealed class OriginalImportPostseasonTests(ITestOutputHelper output)
                         Assert.Equal(GameState.ClubsPerLeague, game.Clubs.Count(c => c.League == league));
             }
             output.WriteLine($"{Path.GetFileName(path)}: {start} → {game.Season}, {changes} Wechsel, {game.Seasons.Phase}, Dauer {game.Setup.Duration}");
+            // [ORIGINAL] Die Spieldauer zählt ab der ersten Saison des Spiels (Kalenderjahr), auch vor dem Import gespielte Saisons.
             // GameOver nur, wenn die Spieldauer des Stands erreicht ist, sonst vier echte Wechsel; Gegenprobe
             // StartNextSeason → GameOver ohne Wechsel → rot
             if (game.Seasons.Phase == SeasonPhase.GameOver)
-                Assert.True(game.Seasons.SeasonLimit is { } limit && game.Seasons.History.Count >= limit,
+                Assert.True(game.Seasons.SeasonLimit is { } limit && game.Season - GameState.FirstSeason + 1 >= limit,
                     $"{Path.GetFileName(path)}: vorzeitiges Spielende in {game.Season} (Dauer {game.Setup.Duration}, {game.Seasons.History.Count} Saisons)");
             else
                 Assert.Equal((start + 4, 4), (game.Season, changes));

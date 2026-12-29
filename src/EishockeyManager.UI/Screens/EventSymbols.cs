@@ -30,6 +30,9 @@ public static class EventSymbols
     /// <summary>Symbol 10 (Vertrag): Kachel rechts unten hinter den Verhandlungen am Saisonende (Datei 0x27CA7).</summary>
     public const int Contract = 10;
 
+    /// <summary>Symbol 11: ein Spieler beendet seine Laufbahn oder ist Sportinvalide, an fester Stelle (Datei 0x27677–0x2768E).</summary>
+    public const int CareerEnd = 11, CareerEndX = 76, CareerEndY = 161;
+
     /// <summary>
     /// Quelle der Symbolnummer <paramref name="n"/> in kb\13. [ORIGINAL] Datei 0x06D21–0x06D35: <c>while (n &gt; 5) { n -= 6;
     /// y += 21; }</c>, x = n · 24 – sechs Zellen je Zeile.

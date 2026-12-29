@@ -151,7 +151,8 @@ public readonly record struct SeasonCodes(byte League, byte Deb, byte Europe)
 
     /// <summary>
     /// Kennzahlen aus dem Saisonverlauf des Remakes. [ORIGINAL] Aufbau beim Saisonwechsel Datei 0x55B36–0x55DBD.
-    /// [APPROX] Die Play-Off-Stufe des Meisters (0x35) und die Europapokal-Stufen (Gruppe 1, Endrunde 2) sind aus dem Code erschlossen.
+    /// Europapokal: 8 + Stufe des Managers (<see cref="EuropeanCup.StageOf"/>: 2 Gruppe, 4 Endrunde; Datei 0x55D31–0x55D6D).
+    /// [APPROX] Die Play-Off-Stufe des Meisters (0x35) ist aus dem Code erschlossen.
     /// </summary>
     public static SeasonCodes Of(ManagerSeasonHistory h)
     {
@@ -171,7 +172,7 @@ public readonly record struct SeasonCodes(byte League, byte Deb, byte Europe)
         {
             CupOutcome.NotParticipating => (byte)0,
             CupOutcome.Winner => EuropeWinner,
-            _ => (byte)(8 + (h.EuropeFinalRound ? 2 : 1)),
+            _ => (byte)(8 + (h.EuropeFinalRound ? EuropeanCup.FinalRoundStage : EuropeanCup.GroupStage)),
         };
         return new SeasonCodes(league, deb, europe);
     }
@@ -233,7 +234,7 @@ public sealed class HighscoreInputs
 ///   Bewertung und die Spielerwerte rechnen beim Öffnen und am Spielende mit festen Zufallsströmen, damit das Öffnen des
 ///   Bildschirms nichts verändert (A061); beim Saisonwechsel ziehen sie wie im Original aus dem gemeinsamen Strom
 ///   (<see cref="AddSeasonChangeEntries"/>).</item>
-/// <item>Der Europapokal-Stand (Gruppe 1, Endrunde 2) und die zwei weiteren Pokalbytes sind nicht abgebildet (das vierte, 0x9744 = 1
+/// <item>Das dritte Pokalbyte 0x9743 ist nicht abgebildet (kein Schreiber außer der Vorbelegung 30, zählt nie; das vierte, 0x9744 = 1
 ///   bei einem Manager im Spieljahr 1994, schon: <see cref="Manager.OneSeasonFlag"/>, A847); Meister-Kennzahl 0x80 | 0x35 statt der Play-Off-Stufe des Brackets.</item>
 /// </list>
 /// Die Formel enthält Eigenheiten, die wie im Original übernommen sind: Der Meister erhält durch die Kennzahl 0x80 + … einen
@@ -337,9 +338,9 @@ public static class HighscoreRules
             if (v is > 0 and < 7)
                 sum += 150L * v;
 
-        // [APPROX] Saisonzahl = Länge des Verlaufs dieses Managers. Das Original zählt den globalen Saisonzähler
-        // (DGROUP 0x3BD, höchstens 50, Teiler + 1, 0x5D3A3); der Unterschied wirkt nur bei entlassenen Managern.
-        var seasons = Math.Min(50, input.History.Count);
+        // [ORIGINAL] Saisonzahl = Saisonzähler des Spiels (DGROUP 0x3BD, höchstens 50, Teiler + 1, Datei 0x5D3A3–0x5D3B3, 0x5D47F), nicht die
+        // Zahl der Saisons des Managers (HistoryCodes).
+        var seasons = Math.Min(MaxSeasons, input.History.Count);
         long past = 0;
         for (var i = 0; i < seasons; i++)
         {
@@ -418,8 +419,7 @@ public static class HighscoreRules
 
         var cups = new int[4];
         cups[0] = m.DebCupStage; // [ORIGINAL] erstes Byte (0x9741), auch aus dem importierten Stand
-        if (game.Cups.EuropeanCup is { } europe && europe.Draw.Contains(club.Index))
-            cups[1] = europe.FinalRound?.Contains(club.Index) ?? false ? 2 : 1;
+        cups[1] = game.Cups.EuropeanCup?.StageOf(club.Index) ?? EuropeanCup.NoStage; // [ORIGINAL] zweites Byte (0x9742)
         cups[3] = m.OneSeasonFlag ? 1 : 0; // [ORIGINAL] A847: viertes Byte (0x9744), Datei 0x5D351
 
         return new HighscoreInputs
@@ -432,8 +432,26 @@ public static class HighscoreRules
             Rank0 = rank0,
             LeagueOffset = offset,
             Cups = cups,
-            History = game.Statistics.ManagerHistory(manager).Select(SeasonCodes.Of).ToList(),
+            History = HistoryCodes(game, manager),
         };
+    }
+
+    /// <summary>Verlaufseinträge je Manager. [ORIGINAL] 50 zu 4 Byte (Managersatz +0x18).</summary>
+    public const int MaxSeasons = 50;
+
+    /// <summary>
+    /// Verlauf eines Managers, wie ihn die Punkteformel liest: je abgeschlossene Saison des Spiels ein Eintrag, höchstens die letzten 50.
+    /// [ORIGINAL] Ab der 51. Saison rücken die Einträge um einen Platz nach vorn, der älteste fällt weg (Datei 0x55AE1–0x55B45). Ein
+    /// später hinzugekommener Manager hat für die Saisons davor leere Einträge (Ligabyte 0xFF, Pokalbytes 0; Datei 0x29913–0x29938): Sie
+    /// bringen keine Punkte, zählen aber im Teiler mit.
+    /// </summary>
+    private static List<SeasonCodes> HistoryCodes(GameState game, int manager)
+    {
+        var bySeason = game.Statistics.ManagerHistory(manager).ToDictionary(h => h.Season, SeasonCodes.Of);
+        var current = game.Season;
+        var count = Math.Min(current - GameState.FirstSeason, MaxSeasons);
+        return [.. Enumerable.Range(current - count, count)
+            .Select(season => bySeason.GetValueOrDefault(season, new SeasonCodes(SeasonCodes.Empty, 0, 0)))];
     }
 
     /// <summary>Punkte ohne Titelzuschlag.</summary>

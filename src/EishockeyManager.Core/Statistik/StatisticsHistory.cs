@@ -180,8 +180,16 @@ public sealed partial class StatisticsModule
             var league = _game.Clubs[club].League ?? League.Oberliga;
             var rank = record.FinalTables[league].ToList().IndexOf(club) + 1;
             var outcome = LeagueOutcomeOf(club, leagueChampion);
+            // [ABWEICHUNG] Ohne Vereinssaison (Modus „nur Weltkugel“) steht im Verlauf nur „1. Platz“, keine Play-offs und kein Pokal, denn
+            // beides wurde nicht gespielt. Das Original schreibt den Eintrag ohne Prüfung des Spielmodus (Datei 0x55B48–0x55D26): ein
+            // Ausscheiden im Viertelfinale (Satz 0 im Endspiel, Datei 0x55B91–0x55BD2) und die erste Pokalrunde, dem Verein des
+            // stehenden Titelträgers jede Saison Meisterschaft und Pokalsieg.
             if (worldOnly)
-                (rank, outcome) = (1, WorldOnlyLeagueOutcome(club, league));
+            {
+                list.Add(new ManagerSeasonHistory(record.Season, club, league, 1, LeagueOutcome.Rank, CupOutcome.NotParticipating, 0,
+                    CupOutcome.NotParticipating, false));
+                continue;
+            }
             // [ORIGINAL] Datei 0x55C87–0x55CC4: Byte +0xE6 des Managers, Bit 7 für den Verein in DGROUP 0x387 (Pokalsieger).
             var inDebCup = manager.DebCupStage != Manager.NotInDebCup;
             list.Add(new ManagerSeasonHistory(_game.Season, club, league, rank, outcome,
@@ -247,19 +255,6 @@ public sealed partial class StatisticsModule
             if (europeWinner == club) entry.EuropeanCupWins++;
         }
     }
-
-    /// <summary>
-    /// Ligaeintrag des Verlaufs im Modus „nur Weltkugel“. [ORIGINAL] Der Saisonwechsel schreibt ihn ohne Prüfung des Spielmodus (Datei
-    /// 0x55B48–0x55C52): Das Platzfeld des letzten Spieltags (0x43BED) ist ohne Ligaspiele 0, also Platz 1. In der Bundesliga
-    /// sucht er dann den Vereinssatz auf den Play-off-Plätzen DGROUP 0x5D3B + 13 … 8 (Datei 0x55B91–0x55BD2); dort stehen Nullen, Satz 0 trifft
-    /// sofort (0x35 „ENDSPIEL“), jeder andere nie (0x33 „VIERTELFINALE“; Beleg file80-weltkugel TAG06 → TAG07).
-    /// [ABWEICHUNG] Ist der Verein der Titelträger des Ausgangsstands (DGROUP 0xD0E6, 0x387), schreibt ihm das Original jede Saison
-    /// Meisterschaft und Pokalsieg gut; das Remake nicht, wie in der Ewigen Tabelle (<see cref="RecordSeasonStatistics"/>).
-    /// </summary>
-    private LeagueOutcome WorldOnlyLeagueOutcome(int club, League league) =>
-        league != League.Bundesliga ? LeagueOutcome.Rank
-        : _game.Seasons.ClubRecordOrder()[0] == club ? LeagueOutcome.PlayoffFinal
-        : LeagueOutcome.PlayoffQuarterFinal;
 
     private LeagueOutcome LeagueOutcomeOf(int club, int? champion)
     {

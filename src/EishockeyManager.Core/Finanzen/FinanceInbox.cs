@@ -52,6 +52,9 @@ public sealed class Message
     /// </summary>
     public int DaysLeft { get; internal set; } = FinanceModule.MessageLifetimeDays;
 
+    /// <summary>Setzt die Restlaufzeit einer eben angelegten Meldung.</summary>
+    internal void LimitDays(int days) => DaysLeft = days;
+
     /// <summary>
     /// [ORIGINAL] Poolspieler der Nachricht (Satz <c>+2</c>, Pool <c>+0x1E</c> = „offene Meldung“, Datei 0x4B2F6): Angebote
     /// („bietet Ihnen an“, „ist an … interessiert“). Solche Nachrichten bleiben, bis das Angebot erledigt ist
@@ -137,7 +140,7 @@ public sealed partial class FinanceModule
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = _game.Season;
-        // [ORIGINAL] Erster freier Satz (0x4B101), hier hinter allen belegten; vor dem nächsten Menü ordnet SortMessagesBeforeMenus.
+        // [ORIGINAL] Erster freier Satz (0x4B101), hier hinter allen belegten; vor dem nächsten Menü ordnet SortMessages.
         _game.Finance(manager).WritableInbox.Insert(0, message);
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
@@ -236,9 +239,10 @@ public sealed partial class FinanceModule
     }
 
     /// <summary>
-    /// Restlaufzeit der Meldungen ohne Spieler nach den Menüs eines Tages im Hauptweg. [ORIGINAL] Datei 0x54EF7–0x54F94: nach der
-    /// Schleife der Managermenüs (0x54E3F–0x54EF4) zählt das obere Halbbyte jedes Satzes mit Bit 3 (ohne Spieler) einmal herunter,
-    /// bei 0 wird der Platz frei (+0 bis +2 = 0). Tage ohne Menüs (Kalendermarke 0xFF, Datei 0x54E8C → 0x55374) und die
+    /// Restlaufzeit der Meldungen ohne Spieler an einem Tag mit Ereignis im Hauptweg (<see cref="GameState.IsListChangeDay"/>). [ORIGINAL]
+    /// Datei 0x54EF7–0x54F94: nach der Schleife der Managerzüge (0x54E3F–0x54EF4) zählt das obere Halbbyte jedes Satzes mit Bit 3 (ohne
+    /// Spieler) einmal herunter, bei 0 wird der Platz frei (+0 bis +2 = 0) – auch wenn an dem Tag kein Manager spielt und kein Menü
+    /// erscheint (Datei 0x54EA0 → 0x54EB8). Tage ohne Ereignis (Datei 0x54D5C), der Markierungstag (Datei 0x54E8C → 0x55374) und die
     /// WM-Schleife zählen nicht. Beleg Verlauf FILE84: TAG01 (16.04. → 10.09., WM-Schleife und Saisonwechsel) behält die
     /// Restlaufzeiten 3 und 2 der Stadion-Meldungen, TAG02 (10.09. → 13.09., Menüs nur am 10.09.) zählt sie einmal auf 2 und 1.
     /// </summary>
@@ -270,7 +274,9 @@ public sealed partial class FinanceModule
     /// Schlüssel: Nach dem Saisonwechsel steht eine Meldung vom April (Schlüssel 217) weiter vor denen vom September (Schlüssel 4;
     /// Verlauf FILE84 TAG02, Satz 0 und Satz 2 ff.).
     /// [APPROX] Das Remake tauscht je Posteingang ohne freie Sätze. Das Original tauscht im gemeinsamen Speicher; Sätze anderer Manager
-    /// und Lücken gelöschter Meldungen können die Folge gleicher Schlüssel dort anders ausgehen lassen.
+    /// und Lücken gelöschter Meldungen können die Folge gleicher Schlüssel dort anders ausgehen lassen. Wo nicht geordnet wird (WM-Schleife,
+    /// Sommerpause), kann eine neue Meldung im Original auch in einer Lücke vor älteren stehen (0x4B101: erster freier Satz); das
+    /// Remake stellt sie immer dahinter.
     /// </summary>
     internal static void SortInbox(List<Message> inbox)
     {

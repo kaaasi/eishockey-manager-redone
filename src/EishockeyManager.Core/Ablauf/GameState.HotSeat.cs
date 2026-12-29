@@ -20,7 +20,7 @@ public sealed partial class GameState
 
     /// <summary>Spielt das nächste <see cref="Continue"/> den Tag (alle anderen aktiven Manager sind bereit)?</summary>
     public bool IsLastTurnOfDay =>
-        Seasons.ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
+        ActiveManagers.All(m => m == ActiveManager || _readyManagers.Contains(m));
 
     /// <summary>
     /// „und tschüß…“ des Managers am Zug. Im Hot-Seat gibt es zunächst nur den Zug an den nächsten aktiven Manager
@@ -34,7 +34,7 @@ public sealed partial class GameState
             throw new InvalidOperationException("Die Saison ist zu Ende – zuerst StartNextSeason() aufrufen.");
         Seasons.CompleteSeasonStart(); // offene Verhandlungen am Saisonende enden vor dem ersten Tag wie „Abbruch“
         Finances.LapseOptions(); // Ende des Hauptmenüs 0x44E22 (Datei 0x45996–0x45A4F), vor dem Zug des nächsten Managers und vor den Spielen
-        if (PassTurn() || National.PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
+        if (PassTurn() || PassNationalTurn()) // Zug des Bundestrainers im Modus 4:
             return [];
 
         List<SeasonStep> steps;
@@ -55,12 +55,33 @@ public sealed partial class GameState
         return steps;
     }
 
-    /// <summary>Neue Bereitschaftsphase: niemand bereit, am Zug ist der erste aktive Manager.</summary>
+    /// <summary>
+    /// Neue Bereitschaftsphase: niemand bereit, am Zug ist der erste aktive Manager – in der WM-Schleife nur der Bundestrainer.
+    /// </summary>
+    /// <remarks>
+    /// [ORIGINAL] Die Vereinsmanager haben ihr letztes Menü am 14. April (Schleife Datei 0x55399–0x553A0 nach dem Markierungstag). Danach springt
+    /// die Tagesschleife an jedem WM-Tag von Datei 0x55731 direkt nach 0x55570: Dort ruft sie nur das Menü des Bundestrainers auf (Satz 5,
+    /// Datei 0x5557F–0x555A3), die Managerschleife 0x54E3F liegt davor.
+    /// </remarks>
     internal void StartTurns()
     {
-        if (ResetTurns())
-            BeginManagerTurn();
+        if (!ResetTurns())
+            return;
+        if (InWorldCupLoop(CurrentDay))
+        {
+            _readyManagers.UnionWith(ActiveManagers);
+            if (PassNationalTurn())
+                return;
+            _readyManagers.Clear();
+        }
+        BeginManagerTurn();
     }
+
+    /// <summary>Manager, die noch im Amt sind (<see cref="SeasonModule.ActiveManagers"/>).</summary>
+    private IEnumerable<Manager> ActiveManagers => Seasons.ActiveManagers;
+
+    /// <summary>Zug des Bundestrainers (<see cref="NationalModule.PassNationalTurn"/>).</summary>
+    private bool PassNationalTurn() => National.PassNationalTurn();
 
     /// <summary>Niemand bereit, der erste aktive Manager ist dran, sein Zug beginnt aber noch nicht; false ohne aktiven Manager.</summary>
     private bool ResetTurns()

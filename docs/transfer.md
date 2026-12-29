@@ -342,7 +342,7 @@ verhandle vor dem Zurücksetzen und je Manager nach dessen Prämien, war falsch:
 | Soll je Liga | Datei 0x05521 (aus 0x057E3 und 0x07C7E) | k[l] = belegte Kaderplätze (0x4BE17) der Manager in Liga l = 0 … 2; je Platz 1 … 199 Drift von +0x15 und +0x16 (0x054D9); Plätze &lt; 180 mit Verein ≥ 64 sind „im Ausland“; random(5, 15)-mal Platz random(1, 179): bei mehr als 4 im Ausland bekommt ein gezogener Auslandsspieler einen Verein über 0x059B8 (Schalter 0) und der Zug zählt nicht; Spieler eines Managervereins und, solange mehr als 4 im Ausland sind, alle anderen werden verworfen; sonst neuer Verein über 0x059B8. Dann T = Σ k + Ausland, R = 179 − T, T = 0 → 1, s[l] = (100 · k[l] / T) · R / 100 (Langzahlen) |
 | Drift | Datei 0x054D9 | Wert + random(1, 7) − 4, begrenzt 30 … 99 (0x4BD35) |
 | Zielverein | Datei 0x07EF1 | Liga &gt; 2: random(64, 150); sonst Ligaanfang DGROUP 0x7C0[l] + DGROUP 0x48FE[z], z = DGROUP 0x48FB[l] (dann z + 1, nach 17 → 0; Startwert 0); Managerverein → nächstes z. 0x48FE = 0 0 1 1 2 2 3 3 4 4 5 6 7 8 9 10 11 |
-| Spielstart | Datei 0x057E3 (Aufruf 0x43A83, nach 0x28165 und vor dem ersten Listenwechsel 0x43A9F) | für Platz 1 … 178 ohne Managerverein: für jede Liga q = 0 … 2 mit s[q] ≠ 0 Verein = Zielverein(q), s[q] − 1 – **ohne Abbruch**: ein Spieler zählt bei allen Ligen mit Rest und landet in der letzten |
+| Spielstart | Datei 0x057E3 (Aufruf 0x43A83, nach 0x28165 und vor dem ersten Listenwechsel 0x43A9F) | nur Plätze ohne Verein (+0x1D = 0xFF), also nur bei endloser Dauer und nicht im Modus „nur Weltkugel“ (Poolaufbau Datei 0x5B362–0x5B37F; das Jahr 0x5A18 steht beim Spielstart noch auf 0, Datei 0x0585C); sonst behält jeder freie Spieler den Verein seines Namens. Für Platz 1 … 178: für jede Liga q = 0 … 2 mit s[q] ≠ 0 Verein = Zielverein(q), s[q] − 1 – **ohne Abbruch**: ein Spieler zählt bei allen Ligen mit Rest und landet in der letzten |
 | Saisonwechsel | Datei 0x07C7E (Aufruf 0x56631, nach 0x56467/0x56470) | s[3] = 0; Gruppen q = 0 … 3 (Indexbereiche DGROUP 0x7C6/0x7C7: 0–11, 12–23, 24–35, 36–42): je Platz 1 … 179 im Bereich s[q] − 1 (nicht unter 0), Besitzer &gt; 3 → Liste frei[q]; für l = 0 … 3 solange s[l] &gt; 0 (höchstens 1000 Durchgänge) aus jeder anderen Gruppe q zufällige Listenplätze (random(0, Länge − 1), bis 1000 Wiederholungen) mit Zielverein(l) |
 | Vereinslisten | Datei 0x07F6B | Vereine einer Liga nach Stärke sortiert; Ergebnis ungenutzt (0x07EF1 liest das Argument nicht) – nicht abgebildet (F015) |
 
@@ -547,12 +547,13 @@ Werbebewertung mit einem Spieler mit Angebot (SW-01). Jeder Test wurde gegen die
 - **U15-a und U15-b umgesetzt (Runde 13, Spur `kader-start` Teil 2, L1, L13 = A):** `NewGame.PlaceInStartLeague`
   (Datei 0x29C3B–0x29CF2): Ein fest gewählter Verein bleibt nur, wenn die Start-Liga nicht die Bundesliga ist, er schon in ihr
   spielt und sein Platz ≤ 35 ist; sonst tauscht er mit einem Zufallsplatz der Start-Liga (nie der Verein eines früheren
-  Managers, nie Platz 0: Der Europapokal-Filter 0x45CD0(r, 1) sieht beim Spielstart eine leere Tabelle, Runde 14). Die Teamwerte (`Club.Strength`) bleiben am Platz, der Verdrängte übernimmt Liga
-  bzw. „ohne Liga“ des Managervereins; ein Verein ohne Liga landet direkt in der Start-Liga (A112 „rückt in die Oberliga“
+  Managers, nie Platz 0 und nie der Platz des Deutschen Meisters: Der Europapokal-Filter 0x45CD0(r, 1) sieht beim
+  Spielstart nur den Meister in seiner Zeile, der Rest ist 0; die Auslosung 0x298B1 läuft vorher, nachgebildet in `r35_ablauf.py`).
+  Die Teamwerte (`Club.Strength`) bleiben am Platz, der Verdrängte übernimmt Liga bzw. „ohne Liga“ des Managervereins; ein Verein ohne Liga landet direkt in der Start-Liga (A112 „rückt in die Oberliga“
   entfällt). Belege FILE27/FILE28/FILE15 (`docs/archiv/analyse/re-runde-13.md`), Tests `StartLeagueClubPlacementTests`. Die Sperre „eine
   Saison“ nur mit Bundesliga prüft `GameSetup.Step` (Datei 0x2890E–0x2891C). `[APPROX]`: Zufallsquelle `GameState.Random`;
   gezogen wird in Indexfolge, solange die Satzfolge erst nach der Vergabe entsteht (R-K5, Teil 3). U15-c umgesetzt (Runde 14, `kader-start` Teil 2, L2 aufgehoben): Ein Manager und eine Saison → der Managerverein
-  tauscht auf Platz 0 der Bundesliga (Datei 0x29CFA–0x29D9C, FILE29; `NewGame.OneSeasonSingleManager`); das Managerfeld
+  tauscht auf Platz 0 der Bundesliga oder auf den Meisterplatz (Datei 0x29CFA–0x29D9C, FILE29; `NewGame.OneSeasonSingleManager`); das Managerfeld
   DGROUP 0x9744 = 1 ist nicht abgebildet (`docs/archiv/analyse/re-runde-14.md`).
 
 ## Probe-Rückfallweg (WS-05, Runde 12)

@@ -32,23 +32,24 @@ public class StartLeagueWorldOnlyTests
     }
 
     /// <summary>
-    /// U15-c, FILE29: ein Manager, eine Saison → der Managerverein steht auf Platz 0 der Bundesliga, mit den Teamwerten von
-    /// Platz 0 (Datei 0x29CFA–0x29D9C). Vorher blieb er auf dem Zufallsplatz aus U15-a.
+    /// U15-c, FILE29: ein Manager, eine Saison → der Managerverein steht auf Platz 0 der Bundesliga oder auf dem Platz des Deutschen
+    /// Meisters, mit den Teamwerten dieses Platzes (Datei 0x29CFA–0x29D9C; die Europapokal-Tabelle ist schon ausgelost).
     /// </summary>
     [Theory]
     [InlineData(1, 5)]
     [InlineData(4, 17)]
     [InlineData(9, 40)]
     [InlineData(13, null)]
-    public void OneSeason_SingleManager_ClubOnPlaceZero(int seed, int? club)
+    public void OneSeason_SingleManager_ClubOnPlaceZeroOrChampionPlace(int seed, int? club)
     {
-        var placeZero = NewGame.StartOrder(seed)[0];
+        var order = NewGame.StartOrder(seed);
         var game = NewGame.Create(TestGames.CreateDatabase(), Setup(GameDuration.EineSaison, club), seed);
 
         var own = game.Managers[0].ClubIndex;
-        Assert.Equal(own, game.Seasons.LeagueSlots(League.Bundesliga)[0]);
+        var place = game.Seasons.LeagueSlots(League.Bundesliga).ToList().IndexOf(own);
+        Assert.Contains(place, new[] { 0, order.ToList().IndexOf(EuropeanCup.InitialChampion) });
         Assert.Equal(League.Bundesliga, game.Clubs[own].League);
-        Assert.Equal(DatabaseStrength(placeZero), game.Clubs[own].Strength);
+        Assert.Equal(DatabaseStrength(order[place]), game.Clubs[own].Strength);
         Assert.All(Enum.GetValues<League>(), l => Assert.Equal(12, game.LeagueClubs(l).Count()));
     }
 
@@ -69,13 +70,12 @@ public class StartLeagueWorldOnlyTests
     }
 
     /// <summary>
-    /// U15-a mit dem Filter aus U15-c: Der Zufallsplatz der Bundesliga ist nie Platz 0 (Datei 0x29CCC, leere Tabelle DGROUP
-    /// 0x5CFB beim Spielstart), wohl aber der Deutsche Meister (Verein 2). Vorher war Verein 2 ausgeschlossen.
+    /// U15-a mit dem Filter aus U15-c: Der Zufallsplatz der Bundesliga ist nie Platz 0 und nie der Platz des Deutschen Meisters
+    /// (Verein 2): Die Europapokal-Tabelle DGROUP 0x5CFB ist vor der Managerschleife ausgelost (Datei 0x298B1), Zeile 1 hält den Meister.
     /// </summary>
     [Fact]
-    public void StartLeagueDraw_NeverPlaceZero_ChampionPossible()
+    public void StartLeagueDraw_NeverPlaceZero_NeverChampion()
     {
-        var championDrawn = false;
         for (var seed = 0; seed < 300; seed++)
         {
             var order = NewGame.StartOrder(seed);
@@ -84,10 +84,8 @@ public class StartLeagueWorldOnlyTests
             var slots = game.Seasons.LeagueSlots(League.Bundesliga);
             Assert.NotEqual(own, slots[0]);
             Assert.Equal(order[0], slots[0]);
-            if (game.Clubs[EuropeanCup.InitialChampion].League == League.Oberliga)
-                championDrawn = true;
+            Assert.Equal(League.Bundesliga, game.Clubs[EuropeanCup.InitialChampion].League);
         }
-        Assert.True(championDrawn);
     }
 
     /// <summary>

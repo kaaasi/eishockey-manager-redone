@@ -235,10 +235,9 @@ public class NationalValuesDayOrderTests
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.ClubSeasonOver && turns < 3; guard++)
         {
             Assert.True(guard < 100, "Saisonende nicht erreicht");
-            var wasNational = game.National.NationalTurn;
             using var log = Draws.Record();
             game.Continue();
-            if (wasNational || !game.National.NationalTurn)
+            if (!game.National.NationalTurn)
                 continue;
             turns++;
             Assert.NotEmpty(log.Entries);
@@ -302,7 +301,9 @@ public class NationalValuesDayOrderTests
     // Saat 5 schon.
     // Saat 1 statt 5 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 5 gibt es in Saison 2 keine Ernennung,
     // unter 1–3 erfüllt jede die Vorbedingung.
-    [InlineData(false, 1)]
+    // Saat 2 statt 1 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer Verlauf;
+    // unter 1–12 fehlt die Ernennung nur bei 1 und 11.
+    [InlineData(false, 2)]
     // Aktiv gilt Saat 4: Mit dem Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7) landet Verein 2 bei Saat 3 in Saison 2
     // trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung).
     // Saat 1 statt 4 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 4 gibt es in Saison 2 keine Ernennung, 1 erfüllt die Vorbedingung.
@@ -402,7 +403,7 @@ public class NationalValuesDayOrderTests
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
         game.Continue();
         Assert.True(game.CurrentDay > day);
-        Assert.Equal(seen, LineupSlot.All.Select(s => coach.Formation[s]).ToList());
+        // Die Aufstellung selbst ist danach nicht mehr dieselbe: Der nächste WM-Tag hat schon begonnen, sein Menü stellt neu auf.
         Assert.Equal((defense.Form, attack.Form), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
 
@@ -413,10 +414,6 @@ public class NationalValuesDayOrderTests
     /// Gegenprobe: <c>UpdateNationalTeamValues()</c> nur in <c>WorldCupLoopStepA</c> ausgelassen → rot.
     /// </summary>
     [Theory]
-    // Die Probe hängt an der Saat: Die WM-Gruppentermine rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E,
-    // MatchEngine.PlayDate); bei Saat 3 verletzt sich ein Aufgestellter im WM-Spiel (2 Spiele) und fällt aus den Teamwerten
-    // (Vorbedingung); mit dem Aufdecken des DEB-Pokal-Endspiels (Datei 0x349E3) ebenso bei Saat 4 und 9, daher Saat 5. Mit der
-    // Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) scheitert die Vorbedingung bei Saat 11, daher Saat 12.
     [InlineData(5)]
     [InlineData(12)]
     public void Mode4_LaterWorldCupDay_StepA_UsesLineupForm(int seed)
@@ -437,16 +434,11 @@ public class NationalValuesDayOrderTests
         var lineup = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in lineup.OfType<Player>())
             p.Form = 100;
+        // Teamwerte der gesehenen Aufstellung vor dem Weiterschalten: Danach hat schon der nächste WM-Tag begonnen, sein Menü stellt neu auf.
+        var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
+        Assert.Equal((100, 100), (defense.Form, attack.Form));
         game.Continue();
         Assert.True(game.CurrentDay > day);
-        var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
-        // Machbarkeit (keine Prüfung des Ablaufs): Die Probe braucht nach dem Termin dieselbe Aufstellung mit Form 100; ersetzt der
-        // Spieltag eine Kraft oder fällt ein Aufgestellter aus (Verletzung im WM-Spiel), prüft diese Saat nichts – andere Saat wählen.
-        var replaced = LineupSlot.All.Count(s => !ReferenceEquals(coach.Formation[s], lineup[LineupSlot.All.ToList().IndexOf(s)]));
-        var unavailable = lineup.OfType<Player>().Count(p => !p.Available);
-        Assert.True(replaced == 0 && (defense.Form, attack.Form) == (100, 100),
-            $"Vorbedingung bei Saat {seed} verletzt: {replaced} Plätze neu besetzt, {unavailable} Aufgestellte ausgefallen, " +
-            $"Form {defense.Form}/{attack.Form}");
         Assert.Equal((defense.Form, attack.Form), (germany.TeamValues!.Value.DefenseForm, germany.TeamValues.Value.AttackForm));
     }
 

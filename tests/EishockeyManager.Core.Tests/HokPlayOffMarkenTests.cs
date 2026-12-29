@@ -166,15 +166,16 @@ public sealed class HokPlayOffMarkenTests
             series.WritableGames.Add(new KnockoutMatch(g, home, away, homeWins ? 2 : 1, homeWins ? 1 : 2));
             series.Marks.Add(g == 4 ? PlayoffSeries.TieMarks : 0);
         }
+        game.Seasons.Playoffs!.DatesPlayed = winners.Length; // Ergebnisse oben direkt eingetragen, nicht über die Termine
         Assert.Equal(3, series.Wins(h));
         Assert.Equal(2, series.Wins(a));
 
         var save = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var results = save.Block("CCB2");
 
-        // Länge der laufenden Runde = 5 Spiele (ungerade): Tausch, der Heimverein der Paarung steht auf Platz p + 1.
-        Assert.Equal(PlayoffSeries.TieMarks, results[14 * 4 + 1] / 30);
-        Assert.Equal(0, results[14 * 4 + 0] / 30);
+        // [ORIGINAL] Vier Tauschvorgänge nach den Spielen 1–4, keiner nach dem fünften: Der Heimverein der Paarung steht wieder auf Platz p.
+        Assert.Equal(PlayoffSeries.TieMarks, results[14 * 4 + 0] / 30);
+        Assert.Equal(0, results[14 * 4 + 1] / 30);
     }
 
     /// <summary>Spielstand mit mindestens einer offenen Viertelfinalrunde (Termine 1–2 gespielt).</summary>

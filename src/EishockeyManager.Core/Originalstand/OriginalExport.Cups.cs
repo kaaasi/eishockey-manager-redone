@@ -4,7 +4,10 @@ namespace EishockeyManager.Core;
 
 public sealed partial class CompetitionModule
 {
-    /// <summary>Vorjahressieger des DEB-Pokals beim Spielstart. [ORIGINAL] FILE01/FILE05: DGROUP 0x387 = EV LANDSHUT.</summary>
+    /// <summary>
+    /// Vorjahressieger des DEB-Pokals beim Spielstart. [ORIGINAL] FILE01/FILE05: DGROUP 0x387 = EV LANDSHUT. [ABWEICHUNG] Der Titel bleibt
+    /// beim EV Landshut, auch wenn ein Manager ihn wählt; im Original bliebe er am Vereinsplatz (wie <see cref="EuropeanCup.InitialChampion"/>).
+    /// </summary>
     public const string InitialDebCupWinnerName = "EV LANDSHUT";
 
     internal int InitialDebCupWinner => _game.Clubs.FirstOrDefault(c => c.Name == InitialDebCupWinnerName)?.Index ?? 0;
@@ -279,10 +282,10 @@ public sealed partial class Playoffs
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
         var round = _rounds.Count - 1;
         var current = _rounds[round];
-        var game = current.Max(s => s.Games.Count);
-        var roundOpen = current.Any(s => !s.IsDecided);
-        if (!roundOpen)
-            game = DatesPerRound;
+        // [ORIGINAL] 0xCCA3 zählt jeden Termin der Runde, auch nach entschiedenen Serien; das Spiel steht dann auf 100 (0x31800), die
+        // Paarung tauscht weiter (0x31505).
+        var game = Math.Clamp(DatesPlayed - DatesPerRound * round, 0, DatesPerRound);
+        var roundOpen = game < DatesPerRound;
         for (var r = 0; r <= round; r++)
         {
             var open = r == round && roundOpen;

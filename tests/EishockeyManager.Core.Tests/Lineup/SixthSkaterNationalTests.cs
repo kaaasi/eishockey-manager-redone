@@ -129,7 +129,9 @@ public class SixthSkaterNationalTests
         // Saat 3 statt 1 – Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF), anderer Verlauf
         // ab dem ersten 29. April; bei 1 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen 3, 4, 6–9 und
         // 14–16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(3);
+        // Saat 1 statt 3 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC),
+        // anderer Verlauf; unter 1–12 erfüllen 1, 2, 5, 9 und 11 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

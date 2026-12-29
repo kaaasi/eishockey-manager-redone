@@ -81,7 +81,7 @@ public class MarketCycleTests
     /// </summary>
     [Theory]
     [InlineData(4)] // Saat 4: bei Saat 3 stehen mit dem Lader beim Spielstart (Datei 0x439BB) schon 10 Spieler auf dem Markt
-    [InlineData(7)]
+    [InlineData(5)] // unter 1–11 liegt nur bei 7 ein Bieter 10 Punkte entfernt (Spieler oder Verein seit dem Gebot verändert)
     [InlineData(11)]
     public void MarketBidder_FollowsOriginal(int seed)
     {

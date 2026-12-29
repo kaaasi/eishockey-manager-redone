@@ -100,6 +100,24 @@ public sealed class GameOptions
         WritableReports[ReportIndex(kind, league)] ^= true;
 
     /// <summary>
+    /// Meldungsmatrix am Saisonende an die neuen Ligen der Manager anpassen. [ORIGINAL] Fenster „Saisonende“ 0x26F20, Datei 0x27AAD–0x27B41,
+    /// nach der Managerschleife: Ein Feld einer Liga ohne Manager geht aus; ein ausgeschaltetes Feld einer Liga mit Manager geht an,
+    /// wenn dieselbe Zeile vorher in irgendeiner Liga an war. Die Managerschleife zählt die Manager je Liga (Datei 0x26FD5–0x26FE6); im
+    /// Modus „nur Weltkugel“ läuft sie nicht, dann gehen alle Felder aus.
+    /// </summary>
+    /// <param name="managerLeagues">Liga jedes Managers in der neuen Saison.</param>
+    internal void FollowLeagues(IEnumerable<League> managerLeagues)
+    {
+        var managed = managerLeagues.ToHashSet();
+        foreach (var kind in Enum.GetValues<ReportKind>())
+        {
+            var shown = Enum.GetValues<League>().Any(league => ShowsReport(kind, league));
+            foreach (var league in Enum.GetValues<League>())
+                WritableReports[ReportIndex(kind, league)] = shown && managed.Contains(league);
+        }
+    }
+
+    /// <summary>
     /// [ORIGINAL] Klick auf Index 9: <c>inc</c>, bei 3 → 0 (Datei 0x2D32A ff.). Das Original setzt 2 außerdem sofort auf 0
     /// zurück, wenn DGROUP 0x5A56 ≠ 0 – dafür steht <paramref name="permanentRinkBlocked"/> ([ORIGINAL] Bedeutung von 0x5A56
     /// siehe re-livespiel.md §13 A1, Datei 0x54BF7–0x54C23, 0x54C63–0x54C94; 0x36B5D löscht).

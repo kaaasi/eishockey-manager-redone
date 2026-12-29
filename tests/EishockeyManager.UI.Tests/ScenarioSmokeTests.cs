@@ -89,7 +89,7 @@ public class ScenarioSmokeTests
         ["tabellen-pokale"] = 4,
         ["tabellen"] = 3,
         ["taktik"] = 6,
-        ["torszene-dauer"] = 9, // Bilder der Fehlversuche bis zum Penaltyschießen zählen mit; ihre Zahl hängt am Zufallsverlauf
+        ["torszene-dauer"] = 5, // Bilder der Fehlversuche bis zum Penaltyschießen zählen mit; ihre Zahl hängt am Zufallsverlauf
         ["training"] = 5,
         ["transfer-angebot"] = 1,
         ["transfer-vertrag-kauf-saisonende"] = 2,

@@ -216,8 +216,6 @@ public sealed partial class SeasonModule
         {
             OpenDay(day);
             DayOpened = false;
-            if (turnsTaken && Phase == SeasonPhase.Running)
-                _game.Finances.AgeMessagesAfterMenus();
             using (Draws.Scope(DrawScopes.ListChange))
                 _game.MainPathRemainingListChanges(day, turnsTaken);
             ProcessDayCore(day, steps);

@@ -28,6 +28,7 @@ Das Hauptmenü zeigt den Tag **T** des nächsten eigenen Spiels.
 |---|---|---|
 | 0 | Ende jedes Managerzugs, auch beim Abgeben an den nächsten: offene Werbeoptionen verfallen (0x459A2–0x45A4F, nicht im Zug des Bundestrainers) | `GameState.Continue` → `FinanceModule.LapseOptions` |
 | 1 | Nach den Menüs: Länderwerte 0x952C (Hauptweg) bzw. Schritt (a) der WM-Schleife, Ernennung am Tag mit Markierung 255 | `GameState.Integration.cs` → `OnDayManager(day)` |
+| 1a | An jedem Tag mit Ereignis zählt die Restlaufzeit der Meldungen ohne Spieler herunter, auch wenn kein Manager spielt und kein Menü kommt (Datei 0x54EF7–0x54F94) | `FinanceModule.AgeMessagesAfterMenus()` (aus `GameState.MainPathRemainingListChanges`) |
 | 2 | Ausgeschiedene Manager überspringen (keine Entlassung wegen Schulden, #688 R688S-03) | `SeasonFlow.CheckDismissed` |
 | 3 | Ende der Vereinssaison / Saisonende | `SeasonFlow.ProcessDay` |
 | 4 | Spiele des Tages: Liga (mit Spieltagsabrechnung), Play-Offs/Aufstiegsrunde, weitere Wettbewerbe | `SeasonFlow.ProcessDay` |
@@ -41,6 +42,9 @@ Kalendertag vom 1. Mai bis 9. September (Zähler 234–365: Datei 0x26F55 setzt 
 Tagesabschluss 0x3ED01 (Zinsen, Werbung, Börse, Monatsabschlüsse Ende Mai bis August mit Gehältern und Unterhalt) und Heilung;
 danach die Werbeangebote des Saisonbeginns (0x56650). Gebucht wird im Buch der neuen Saison. Der 30. April hat im Original keinen
 Tagesabschluss (die WM-Schleife schließt zuletzt den 29. April ab, Zähler 232; R688S-01): elf Monatsabschlüsse je Jahr, kein April.
+
+Am Markierungstag (Tageswechsel zum 14. April) folgen nach Schritt 6 je Manager Neuaufstellung und Teamwerte 0x952C (Datei 0x552E3–0x55329). An den
+WM-Tagen danach kommt nur der Bundestrainer an den Zug (`GameState.StartTurns`, Datei 0x55731 → 0x55570).
 
 Nach dem 13. April ersetzt die WM-Schleife die Schritte 5–7 (`CupsNational.WorldCupLoop.cs`: (c) des Vortags, (d)). **Tag 0**
 (#699, `[ORIGINAL]` Datei 0x565A7/0x43A93 → 0x54D5C → 0x55073 → 0x55204): Ein neues Spiel (`BeginFirstTurn`) und jeder

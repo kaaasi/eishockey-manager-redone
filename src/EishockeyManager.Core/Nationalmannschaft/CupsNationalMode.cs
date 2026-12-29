@@ -70,8 +70,9 @@ public sealed partial class NationalModule
 
     /// <summary>
     /// Modus 4: Ist gerade der Bundestrainer am Zug? [ORIGINAL] Datei 0x55587–0x555D6: Hat das Nationalteam einen
-    /// menschlichen Bundestrainer, folgt an WM-Tagen (Ereignis 0x10) nach den Vereinsmanagern ein eigener Zug
-    /// „Manager 5“ (DGROUP 0xA70D = 0xA70E = 5) mit dem Menü des Bundestrainers (Hauptmenü 0x28:0x146C).
+    /// menschlichen Bundestrainer, kommt an WM-Tagen (Ereignis 0x10) ein eigener Zug „Manager 5“
+    /// (DGROUP 0xA70D = 0xA70E = 5) mit dem Menü des Bundestrainers (Hauptmenü 0x28:0x146C): am ersten nach den
+    /// Vereinsmanagern (Datei 0x55399–0x553A0), an den übrigen nur er (Datei 0x55731 → 0x55570).
     /// Manager 5 trägt den Namen des ernannten Managers (Datei 0x55475, strcpy nach DGROUP 0x9EC6);
     /// <see cref="GameState.CurrentManager"/> zeigt deshalb auf ihn.
     /// </summary>
@@ -151,9 +152,10 @@ public sealed partial class NationalModule
     }
 
     /// <summary>
-    /// Modus 4: Zug des Bundestrainers nach den Vereinsmanagern (aus <see cref="GameState.Continue"/>, nachdem der letzte
-    /// Vereinsmanager bestätigt hat). Liefert true, wenn der Zug an den Bundestrainer geht (Tag noch nicht spielen),
-    /// false, wenn der Tag gespielt werden soll – auch nach dem Zug des Bundestrainers.
+    /// Modus 4: Zug des Bundestrainers, am ersten WM-Tag aus <see cref="GameState.Continue"/>, nachdem der letzte Vereinsmanager
+    /// bestätigt hat, an den übrigen gleich zu Beginn des Tages (<see cref="GameState.StartTurns"/>). Liefert true, wenn
+    /// der Zug an den Bundestrainer geht (Tag noch nicht spielen), false, wenn der Tag gespielt werden soll – auch nach dem Zug
+    /// des Bundestrainers.
     /// </summary>
     internal bool PassNationalTurn()
     {

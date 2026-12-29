@@ -19,6 +19,13 @@ public sealed class SeasonEndSummaryScreen : Screen
     private readonly MainMenuScreen _menu;
     private int _index;
 
+    /// <summary>
+    /// Steht Symbol 11 (Laufbahnende, Sportinvalide) schon im Fenster? [ORIGINAL] Es kommt erst nach dem Klick auf das Fenster dazu (Warten Datei
+    /// 0x2740C, Poolschleife, Zeichnen 0x2768E) und verlangt einen zweiten Klick – aber nur beim letzten Manager (Datei 0x27B43–0x27B53); bei
+    /// den Managern davor malt das Fenster des nächsten sofort darüber.
+    /// </summary>
+    private bool _careerEndShown;
+
     public SeasonEndSummaryScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
 
     /// <summary>
@@ -78,7 +85,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     public static List<Rect> Icons(GameState game, SeasonRecord record, ManagerSeasonResult result)
     {
         // Symbol 9 kommt nicht aus den Statusbits, sondern zählt je Neuzugang am Ende (sonst fiele es auf Symbol 6).
-        var icons = result.Events.Where(e => !IsSinglePremium(e) && e != SeasonEvent.YouthJoined).Select(EventIcon).ToList();
+        var icons = result.Events.Where(e => !IsSinglePremium(e) && e is not (SeasonEvent.YouthJoined or SeasonEvent.CareerEnded)).Select(EventIcon).ToList();
         if (game.Seasons.HasTopFiveStatus(record, result))
             icons.Add(TopFiveIcon);
         // [ORIGINAL] Datei 0x2717F–0x2725D: nach den Statusbits 0–6 die Einzelprämien in der Folge Torhüter, Topscorer, Fair-Play.
@@ -118,8 +125,14 @@ public sealed class SeasonEndSummaryScreen : Screen
     {
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0))
             return;
-        _index++;
         var game = actions.View.Game;
+        var managers = game.Seasons.History[^1].Managers;
+        if (!_careerEndShown && _index == managers.Count - 1 && managers[_index].Events.Contains(SeasonEvent.CareerEnded))
+        {
+            _careerEndShown = true;
+            return;
+        }
+        _index++;
         if (_index < game.Seasons.History[^1].Managers.Count)
         {
             actions.Seasons.ShowSeasonEndManager(_index); // Eingabe löst den Managerwechsel aus, nicht Enter/Draw
@@ -167,7 +180,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         // 503.307 DM = 17.523.876 DM bei 100.000 DM Prämie). Das Remake bucht im Spielkern vorher und zieht sie hier für die
         // Anzeige ab.
         _menu.InfoMoney = result is not null && !game.National.NationalCoachMenu && game.CurrentManager == result.Manager
-            ? game.ActiveManager.Money - result.Premium
+            ? game.ActiveManager.Money - result.Premium + SeasonModule.EarlyPremium(result.Events) // Pokalprämie steht schon vorher auf dem Konto (Datei 0x55CC4)
             : null;
         _menu.SeasonEndInfoBar = true;
         try
@@ -211,5 +224,8 @@ public sealed class SeasonEndSummaryScreen : Screen
         CompetitionWidgets.Centered(s, flow, 0, 320, 170, PlaceText(result), Colors.White, 0);
         var premium = result.Premium > 0 ? GameState.FormatMoney(result.Premium) : "keine";
         CompetitionWidgets.Centered(s, flow, 0, 320, 180, $"Erhaltene Prämien: {premium}", Colors.White, 0);
+        // [ORIGINAL] Datei 0x27677–0x2768E: Symbol 11 an fester Stelle, über Text und Symbolen, die dort schon stehen.
+        if (_careerEndShown)
+            EventSymbols.Draw(s, Assets, Symbol(EventSymbols.CareerEnd), EventSymbols.CareerEndX, EventSymbols.CareerEndY);
     }
 }

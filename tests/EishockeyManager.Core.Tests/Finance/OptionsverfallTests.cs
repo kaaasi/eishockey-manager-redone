@@ -126,8 +126,8 @@ public class OptionsverfallTests
     }
 
     /// <summary>
-    /// Modus „beide Wettbewerbe“: An WM-Tagen folgt nach den Vereinsmanagern der Zug des Bundestrainers (Datei 0x55587–0x555D6, Manager am Zug
-    /// 5). Dort bleibt ein abgelaufener Optionsvertrag des ernannten Managers stehen (0x459A5), erst am Ende seines Vereinszugs verfällt er.
+    /// Modus „beide Wettbewerbe“: Zug des Bundestrainers nach den Vereinsmanagern (Datei 0x55587–0x555D6, Manager am Zug 5).
+    /// Dort bleibt ein abgelaufener Optionsvertrag des ernannten Managers stehen (0x459A5), erst am Ende seines Vereinszugs verfällt er.
     /// </summary>
     [Fact]
     public void ZugDesBundestrainers_BeideWettbewerbe_VerfallErstImVereinszug()

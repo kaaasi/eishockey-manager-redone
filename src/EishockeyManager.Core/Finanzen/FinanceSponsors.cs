@@ -522,7 +522,8 @@ public sealed partial class FinanceModule
             else if (!notified)
             {
                 notified = true;
-                Notify(manager, "Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch.");
+                // [ORIGINAL] Datei 0x3EFED–0x3F00B: Restlaufzeit 1 statt 3.
+                Notify(manager, "Ein Werbepartner mit Verlängerungsoption", "bittet Sie an den Verhandlungstisch.")?.LimitDays(1);
             }
         }
     }

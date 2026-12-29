@@ -43,8 +43,16 @@ Belege aus `em.exe` (Datei-Offsets; Overlay-Stub Highscore = 0x140:0x7A).
   dazu 8·Meister + 6·Pokal + 10·Europa.
 - **DEB-Byte** (Managersatz +0xE6, `Manager.DebCupStage`): 1 nach der Auslosung (Datei 0x34333), Runde + 1 nach jedem Sieg (Datei 0x34D8D), 30 bei einem
   hinzugekommenen Manager bis zum nächsten Sieg seines Vereins (Datei 0x29905). Es zählt als laufender Pokalstand (1–6) und wandert am Saisonende in den
-  Verlauf (Datei 0x55C87). Im Modus „nur Weltkugel“ trägt der Verlauf ohne Ligaspiele Platz 1, in der Bundesliga also 0x33 „VIERTELFINALE“ (Datei
-  0x55B91–0x55BD2; file80-weltkugel TAG07), und DEB-Pokal 1 „Erste Runde“; die Bestenliste rechnet dort nicht damit.
+  Verlauf (Datei 0x55C87). Im Modus „nur Weltkugel“ schreibt das Original ohne Ligaspiele Platz 1, in der Bundesliga also 0x33 „VIERTELFINALE“ (Datei
+  0x55B91–0x55BD2; file80-weltkugel TAG07), und DEB-Pokal 1 „Erste Runde“. `[ABWEICHUNG]` Das Remake trägt dort nur „1. Platz“ ein, keine Play-offs und
+  keinen Pokal, denn beides wurde nicht gespielt; die Bestenliste rechnet in diesem Modus nicht mit dem Verlauf.
+- **Europapokal-Byte** (Managersatz +0xE7, `EuropeanCup.StageOf`): 30 nach jeder Auslosung (Datei 0x3428C), 2 nach einem Gruppen-, 4 nach einem
+  Endrundenspiel (Datei 0x3094A–0x309A2, nachgebildet in `r35_ablauf.py`). Es zählt als laufender Pokalstand; in den Verlauf kommt 8 + Stufe, beim Sieger
+  0x8D (Datei 0x55D31–0x55DBD).
+- **Saisonzahl:** Saisonzähler des Spiels DGROUP 0x3BD, höchstens 50 (Teiler + 1, 0x5D3A3). Ab der 51. Saison fällt der älteste Eintrag weg (Datei
+  0x55AE1–0x55B45); ein hinzugekommener Manager hat davor leere Einträge (Ligabyte 0xFF), die nur im Teiler zählen (`HighscoreRules.HistoryCodes`).
+  Am Spielende schreibt das Original die Liste (Datei 0x5642E), bevor es den Zähler erhöht (Datei 0x56476): Die letzte Saison zählt im Verlauf also
+  nicht mit (Test `Highscore_AtGameEnd_LeavesOutTheLastSeason`).
 - **Nur Weltkugel** (DGROUP 0xD0B9 = 1, Datei 0x5D59B–0x5D607, `HighscoreRules.WorldOnlyScore`, #826): statt der Formel
   Σ (9 − Byte) über die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · Land (Plätze 1 … 8, sonst 11 → −2 je WM),
   mindestens 1; Titel 0/0/0, Verein = Land. Beleg DOSBox FILE54 (Platz 4 → 5) und FILE20 (Gruppe → 1),
@@ -56,16 +64,14 @@ Belege aus `em.exe` (Datei-Offsets; Overlay-Stub Highscore = 0x140:0x7A).
 - Spielerwerte: Formel 0x49D36 belegt (`PlayerValue`, `docs/reverse-engineering.md`), aber mit den Eingängen des Remakes:
   Tore und Spiele nur gesamt (alles im ersten Wettbewerb), Tendenz als Mitte der drei Stufen, Angebot = Gebot auf der
   Transferliste; eigener fester Zufallsstrom für Spieler mit Angebot.
-- Europapokal-Stufe auf Pokalbyte 1 abgebildet, Pokalbytes 2–3 und Meisterschafts-Bracketcode 0x35 nicht belegt.
+- Meisterschafts-Bracketcode 0x35 nicht belegt.
 - Stempel = Sitzungsstempel; Level/Liga/Stärke des Schlüssels vom ersten Manager.
 - Speicherort: Ordner „Bestenliste“ neben dem Benutzerordner der Speicherstände.
 - Titel „Highscore“: Der Originalaufruf (0x5D9B8–0x5D9D6) zentriert zwischen 0 und 0x140 = 320. `CompetitionWidgets.Centered` setzt
   den Titel damit 1 Pixel zu weit links (x = 116 … 201 statt 117 … 202). Korrektur nur für diesen Aufruf mit rechter Grenze 321
   (wie `DebCupDrawScreen`); die Rundungsregel des Originals bei ungerader Textbreite ist nicht belegt, `Centered` bleibt unverändert.
-- Punkteformel, drei Abweichungen von `Inputs`/`Entry` (Review Runde 4 Teil 2, H2-04):
-  1. **Saisonzahl:** Das Original zählt den globalen Saisonzähler (DGROUP 0x3BD, höchstens 50, Teiler + 1, 0x5D3A3), das Remake die
-     Länge des Verlaufs des Managers. Gleich, außer bei entlassenen Managern (deren Verlauf endet früher).
-  2. **Platzierungsterm vor dem ersten Spieltag:** 0 statt des Platzbytes des Vereins.
-  3. **Titelzähler und Gesamtpunkte:** Titel aus dem Saisonverlauf statt aus den Bytes Manager + 0x15–0x17 (0x5D545–0x5D56D); die
+- Punkteformel, zwei Abweichungen von `Inputs`/`Entry` (Review Runde 4 Teil 2, H2-04):
+  1. **Platzierungsterm vor dem ersten Spieltag:** 0 statt des Platzbytes des Vereins.
+  2. **Titelzähler und Gesamtpunkte:** Titel aus dem Saisonverlauf statt aus den Bytes Manager + 0x15–0x17 (0x5D545–0x5D56D); die
      Gesamtpunkte sind auf 1 … 32767 begrenzt, im Original laufen sie als 16-Bit-Wert über. Die Emulator-Fälle liegen bei etwa
      3000–4000 Punkten; ob 32767 im Spiel erreichbar ist, wurde nicht geprüft.

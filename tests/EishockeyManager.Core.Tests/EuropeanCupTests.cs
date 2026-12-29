@@ -183,13 +183,15 @@ public class EuropeanCupTests
     }
 
     [Fact]
-    public void EuropeOff_NoEuropeanCup()
+    public void WorldCupOff_EuropeanCupStillPlayed()
     {
+        // [ORIGINAL] Auslosung und Termine des Europapokals prüfen den Spielmodus nicht; ohne Weltkugel entfällt nur die WM.
         var game = Create(4, false, EuropeanCup.InitialChampion);
-        Assert.Null(game.Cups.EuropeanCup);
+        Assert.NotNull(game.Cups.EuropeanCup);
+        Assert.Null(game.Cups.WorldCup);
         PlayToSeasonEnd(game);
-        Assert.False(game.Seasons.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner));
-        Assert.DoesNotContain(game.Cups.CupMatches, m => m.Involves(EuropeanCup.InitialChampion) && SeasonCalendar.Events(m.Day).HasFlag(DayEvents.EuropeanCup));
+        Assert.True(game.Seasons.History[^1].Titles.ContainsKey(Title.EuropeanCupWinner));
+        Assert.Contains(game.Cups.CupMatches, m => m.Involves(EuropeanCup.InitialChampion) && SeasonCalendar.Events(m.Day).HasFlag(DayEvents.EuropeanCup));
     }
 
     [Fact]

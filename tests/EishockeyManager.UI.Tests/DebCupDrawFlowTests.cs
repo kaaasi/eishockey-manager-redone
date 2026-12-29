@@ -327,9 +327,10 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // anderer Zufallsverlauf ab dem Spielstart.
     // Saisonende je Manager (0x26F20), neue Namen 0x5ACA0, DEB-Pokal-Auslosung und Poolverteilung über die Vereinssätze, neuer
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem Spielstart.
+    // Spielstart: Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
     private const string ReferenceWithDisplay =
-        "1993: DEB 8, DM 9, Tab 15592 | 1994: DEB 23, DM 9, Tab 15297 | 1995: DEB 11, DM 11, Tab 15829 | 1996: DEB 5, DM 8, Tab 15456";
+        "1993: DEB 5, DM 2, Tab 15560 | 1994: DEB 2, DM 2, Tab 15579 | 1995: DEB 3, DM 3, Tab 15440 | 1996: DEB 12, DM 9, Tab 15099";
 
     private const string Reference =
-        "1993: DEB 3, DM 2, Tab 15475 | 1994: DEB 5, DM 5, Tab 16073 | 1995: DEB 7, DM 7, Tab 15574 | 1996: DEB 23, DM 2, Tab 15664";
+        "1993: DEB 23, DM 1, Tab 15612 | 1994: DEB 3, DM 10, Tab 15669 | 1995: DEB 5, DM 5, Tab 15703 | 1996: DEB 1, DM 5, Tab 15671";
 }

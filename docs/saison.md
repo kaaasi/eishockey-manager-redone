@@ -52,10 +52,13 @@ spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/9
 3. **13. April**: Ende der Vereinssaison, Auf- und Abstieg stehen fest. Die beiden Letzten der Oberliga
    verlassen die Liga, zwei Vereine ohne Liga (Datenbank 36–47) rücken nach `[APPROX]` (Manager-Vereine ausgenommen).
 4. **14.–28. April**: WM-Termine (Paket `wettbewerbe`).
-5. **29. April**: Saisonende – Titel, Prämien (`[APPROX]`, belegt nur 1. Platz Oberliga = 400.000 DM),
+   Der Meister steht wie im Original erst am fünften Endspieltermin (5. April) fest, auch nach einem 3:0 (Datei 0x31C8F–0x31CCA).
+5. **29. April**: Saisonende – Pokalprämie (500.000 DM, Datei 0x55CC4, vor der Schuldenprüfung des Zwangsabstiegs), Titel, Prämien (`[APPROX]`, belegt nur 1. Platz Oberliga = 400.000 DM),
    Ereignisse je Manager (0x26F20): je Zug Prämien, Jugend und Alterswurf der Poolplätze; im Zug von Manager 0 dazu Altern,
    Laufzeit − 1 und Rückkehr von Leihe und Markt für alle Poolplätze. Dann neue Saison: Verhandlungen (0x27B64), neue Namen
-   (0x5ACA0), Sommerpause, Auslosungen, Umverteilung (0x07C7E), Bestenliste, 10. September – oder Spielende nach der gewählten Dauer.
+   (0x5ACA0), Sommerpause, Auslosungen, Umverteilung (0x07C7E), Bestenliste, 10. September – oder Spielende
+   im Endjahr (Datei 0x5641A–0x56429, nach dem Kalenderjahr). Am Ende des Fensters folgen die Meldungsschalter den neuen Ligen der Manager
+   (`GameOptions.FollowLeagues`, Datei 0x27AAD–0x27B41).
 
 **Keine Entlassung wegen Schulden** (#688, R688S-03; `SeasonFlow.Zwangsabstieg.cs`): em.exe vergleicht das Konto nur in der
 Vermögensrechnung „Verein“ (Datei 0x2E20C), im Stadionaufbau (0x3E11A), beim Stadionauftrag (0x3EADB), bei den Sollzinsen
@@ -80,7 +83,8 @@ gesetzte Bit 0–6 ein Symbol aus `kb\13` (Schleife Datei `0x2714F`, Tabelle DGR
 | 2 (0x04) | 0 | – (nicht abgebildet, Setzen bei 0x55F87) | Tabelle 0x4B2E |
 | 3 (0x08) | 5 | `GermanChampion` – Symbol 5 (Spur statistik-anzeige, B25) | Setzen bei 0x55C09 |
 | 4 (0x10) | 4 Fahne | `CupWinner` | Setzen bei 0x55D12 (Prämie 1.500.000 Drittel) |
-| 5 (0x20) | 6 Landkarte mit Pokal | `EuropeanCupWinner` | Setzen bei 0x55DAD |
+| 5 (0x20) | 6 Landkarte mit Pokal | `EuropeanCupWinner` | Setzen bei 0x55DAD (Stufe +0xE7 weder 0 noch 30) |
+| – | 11 (76 \| 161) | `CareerEnded`: Laufbahnende oder Sportinvalide im Kader | Datei 0x27443–0x2748A, 0x27677–0x2768E |
 | 6 (0x40) | 8 Weltkugel | abgeleitet: `SeasonModule.HasTopFiveStatus` (kein `SeasonEvent`, nicht gespeichert) | Setzen bei 0x553ED |
 
 **Symbolnummer → Zelle** (Zeichenroutine Datei `0x6CA6` + `0x39`, `while (n > 5) { n -= 6; y += 21; }`, `x = n · 24`): sechs Zellen

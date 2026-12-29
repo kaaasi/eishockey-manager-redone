@@ -128,6 +128,31 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 2. **A059/R21-E1 neu vorlegen** (Z-17): Die Begründung der Entscheidung ist widerlegt.
 3. **Versteckte Klicks:** Dauerlauf (Z-38), Schnellstart (Z-54) und Verhandlung trotz Sperre (Z-50) nachbauen oder als `[ABWEICHUNG]` weglassen.
 
+## Umsetzung
+
+Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Listen oben beschreiben den Stand davor; der Stand je Zweig steht in
+[zweigabdeckung.csv](zweigabdeckung.csv). Nachbildung am Original: `tools/reverse-engineering/abweichungen/r35_ablauf.py`, Tests: `AblaufSaisonFundeTests`,
+`HokNachrichtenfolgeTests`, `SeasonEndCareerEndSymbolTests`.
+
+| Nr. | Ergebnis | Code |
+|---|---|---|
+| Z-01, Z-30 („Wer weiß...“) | umgesetzt: Europapokal in jeder Vereinssaison | `CompetitionModule.RegisterCompetitions` |
+| Z-05 | bewusst anders (`[ABWEICHUNG]`): Titel und Europapokalplatz bleiben beim gewählten Verein, ebenso der Pokaltitel des EV Landshut | `EuropeanCup.InitialChampion`, `CompetitionModule.InitialDebCupWinnerName` |
+| Z-10 | umgesetzt: Verteilung nur bei endloser Dauer mit Vereinssaison | `TransferMarket.DistributePoolAtStart` |
+| Z-13 | umgesetzt | `GameOptions.FollowLeagues` |
+| Z-14 | bestätigt und umgesetzt: ab dem zweiten WM-Tag nur der Bundestrainer | `GameState.StartTurns` |
+| Z-15 | umgesetzt: Spielende nach dem Kalenderjahr | `SeasonModule.FinishSeason` |
+| Z-17 | umgesetzt: Stufe 2 und 4; A059/R21-E1 widerlegt | `EuropeanCup.StageOf`, Export +0xE7 |
+| Z-18 | mit Test bestätigt (schon vorher behoben) | `Manager.DebCupStage` |
+| Z-19 | umgesetzt: Meister erst am fünften Endspieltermin | `Playoffs.Champion`, `Playoffs.DatesPlayed` |
+| Z-21, Z-22 | umgesetzt | `SeasonModule.BookCupWinnerPremium`, `GameState.MainPathEventDayLineups` |
+| Z-28 | umgesetzt: Symbol 11 nach dem Klick beim letzten Manager | `Club.HasCareerEnd`, `SeasonEndSummaryScreen` |
+| Z-33 | umgesetzt | `GameState.MainPathRemainingListChanges`, `FinanceModule.CountDownSponsorContracts` |
+| Z-41 | umgesetzt: Bewertung für den letzten Manager | `FinanceModule.FinishGameStart` |
+| Z-42 | 0x55AE8, 0x55B34, 0x56312 umgesetzt; 0x50BDC (genau 30 Heimtore) bewusst anders; 0x0A473 und 0x54217 gehören zur Spielrechnung | `HighscoreRules`, `SeasonModule.MovedUpAndDown` |
+| Z-43 | umgesetzt: Platz 0 und Meisterplatz gesperrt | `NewGame.PlaceInStartLeague` |
+| Beifang | Saisonzahl der Bestenliste umgesetzt; Handbuchfrage und Stadionwert als `[ABWEICHUNG]` vermerkt | `HighscoreRules`, `CupsDeb.cs`, `SponsorRating` |
+
 ## Beifang ohne eigenen Zweig
 
 Beim Vergleich aufgefallen, nicht weiter geprüft:

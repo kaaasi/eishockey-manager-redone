@@ -32,7 +32,8 @@ public class OfferExpiryTests
 
     /// <summary>
     /// [ORIGINAL] Datei 0x0767A–0x076E3: Ein offenes Verlängerungsangebot (+0x18 &gt; 99) verfällt mit random(0, 5) = 0 (1/6 je Tag);
-    /// +0x18 = random(9, 17) (Verhandlungssperre in Tagen), die Meldung ist gelöscht.
+    /// +0x18 = random(9, 17) (Verhandlungssperre in Tagen), die Meldung ist gelöscht. Ohne offene Meldung (Pool +0x1E = 0) verfällt es nicht
+    /// (Datei 0x076AA), deshalb legt der Aufbau sie wie im Spiel mit dem Angebot an.
     /// </summary>
     [Fact]
     public void OfferedExtension_Expires_WithLockOfNineToSeventeenDays()
@@ -43,6 +44,7 @@ public class OfferExpiryTests
         p.Notice = ContractNotice.Offered;
         p.NoticeYears = 3;
         p.NegotiationLock = 0;
+        game.Finances.NotifyAbout(game.ActiveManager, p, SquadRules.OfferText(p, p.NoticeYears));
 
         var days = 0;
         while (p.Notice == ContractNotice.Offered && days++ < MaxDays)
@@ -51,6 +53,7 @@ public class OfferExpiryTests
         Assert.NotEqual(ContractNotice.Offered, p.Notice);
         Assert.Equal(0, p.NoticeYears);
         Assert.InRange(p.NegotiationLock, 9, 17);
+        Assert.False(game.Finances.HasMessageAbout(p));
     }
 
     /// <summary>

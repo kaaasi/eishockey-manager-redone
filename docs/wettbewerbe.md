@@ -79,6 +79,8 @@ Seit Runde 6 auch gegen die neuen Reihen vermessen (Frage `folge01_00217`, `duel
 | Deutsche Teilnehmer: Deutscher Meister (zu Spielbeginn Verein 2) und Titelverteidiger, wenn deutsch (zu Spielbeginn 64 = kein deutscher Verein); jeder ersetzt einen zufälligen Platz eines ausländischen Gegners | 0x346D5, 0x43A12, DGROUP 0x388 |
 | Gruppe 1 = Plätze 0–3, Gruppe 2 = 4–7; Endrunde = Erster und Zweiter von Gruppe 1, dann von Gruppe 2 | 0x30427 |
 | Spielplan Vierergruppe „abcd / dabc / acbd“ (Sechsergruppe „abcdef / dafcbe / afcebd / cafbed / eabcdf“) | DGROUP 0x474 ff., 0x450 ff.; Video 13:11 |
+| Gespielt in jedem Modus mit Vereinssaison, auch „nur Fahne“: Der Tageslauf fragt am Europapokaltag (Ereignis 0x20) den Modus nicht ab | Datei 0x55053–0x5505D (`r35_ablauf.py`); Video `folge04_01241`/`01243` mit gesperrter WM |
+| `[ABWEICHUNG]` Wählt ein Manager beim Spielstart die Düsseldorfer EG (Meister) oder den EV Landshut (DEB-Pokalsieger), behält der Verein Titel und Europapokalplatz; im Original bleiben sie am Vereinsplatz und gehen an den verdrängten Verein | 0x36169 mit Schalter 0x80, Datei 0x3624D |
 | Termine 0–5 Gruppen, 6–11 Endrunde; Sieger nach Termin 11, Meisterfoto nur für einen deutschen Sieger | 0x3139F; Karriere 29:41 |
 | `[APPROX]` Rückrunde mit getauschtem Heimrecht; Tabelle nach 0x30852 (`CupGroup.Standings`, Spur tabellen-original-2); Gruppenspiele mit Unentschieden | – |
 
@@ -258,7 +260,7 @@ wenn ein Manager ernannt wurde (Abschnitt „Bundestrainer im Modus 4“ unten).
 
 **Spielmodus** (Spielvorbereitung, Datei 0x28506/0x2985C): zwei Knöpfe aus kb\1 (57 × 13, Quelle x = 113), links die
 deutsche Fahne (Bit 0, y = 76/89), rechts die Weltkugel (Bit 1, y = 102/115), Vorgabe beide an. Daraus DGROUP 0xD0B9:
-nur Fahne → 2 (Liga und DEB-Pokal, kein Europapokal/WM), beide → 4, **nur Weltkugel → 1**. Im Modus 1 wird keine Liga
+nur Fahne → 2 (Liga, DEB-Pokal und Europapokal, keine WM), beide → 4, **nur Weltkugel → 1**. Im Modus 1 wird keine Liga
 gespielt (z. B. Datei 0x4C759, 0x5D4F6): Der Tageszähler springt bis zum Ereignis 0x10, Manager 0 wird Bundestrainer
 (DGROUP 0xD0BA, Datei 0x54D19/0x55809) und bekommt am Saisonende-Abschnitt die Nation DGROUP 0x6AC samt Etat
 (DGROUP 0xA055 += 0x29C, Datei 0x554A6). Umgesetzt mit der Spur `wettbewerbe-weltkugel` (Abschnitt unten).
@@ -471,7 +473,7 @@ und zum Saisonende (0x55809) sowie in jedem Modus über die Tabellensuche 0xE8:0
 | An Tagen mit Markierung 255 (13. und 29. April), solange Deutschland keinen Bundestrainer hat: nach dem Tageswechsel die ersten fünf Plätze der 1. Liga von oben durchsuchen (DGROUP 0x5CCB = Liga · 12 + Platz, Vereinsfeld 0x16 = Manager + 1); der erste Verein mit Manager bestimmt den Bundestrainer | Datei 0x55364–0x553AE, 0x34769–0x347EE |
 | Ernennung wie im Modus 1 (Etat aufs Nationalkonto, Name des Managers für „Manager 5“), Modus 2 ernennt nie | 0x55436–0x554BA |
 | Gibt es danach weiter keinen Bundestrainer, werden die Werte Deutschlands ausgewürfelt | 0x554CF ff. |
-| An WM-Tagen (Ereignis 0x10) folgt nach den Vereinsmanagern der Zug „Manager 5“ (DGROUP 0xA70D = 0xA70E = 5) mit dem Menü des Bundestrainers | 0x55587–0x555D6 |
+| Am ersten WM-Tag (14. April) folgt nach den Vereinsmanagern der Zug „Manager 5“ (DGROUP 0xA70D = 0xA70E = 5) mit dem Menü des Bundestrainers; an den WM-Tagen 2–8 kommt nur er an den Zug, denn die Tagesschleife springt an der Managerschleife vorbei | 0x55399–0x553A0, 0x55587–0x555D6, 0x55724–0x55731 → 0x55570 (`r35_ablauf.py`) |
 | Sperrtabelle im Zug „Manager 5“ wie im Modus 1 (DGROUP 0x5159 + 42); „Highscore“ im Modus 4 ausdrücklich gesperrt (Wert = 0x256 = 0 oder Bundestrainer und Modus 4); im Modus 1 offen (Schlüssel 30000, 0x2899D; DOSBox `dosbox/nur-weltkugel/07`) | 0x45020–0x4504A |
 | Am Saisonende kehren die Kaderspieler zurück, das Amt endet (in allen Modi); nur Modus 1 setzt 0xD0BA[0] neu | 0x557A5–0x5580E |
 | Infoleiste im Zug des Bundestrainers: WM-Gegner Deutschlands und Nationalkonto (wie Modus 1, Video `bundestrainer_00026`) | – |
@@ -481,7 +483,7 @@ und zum Saisonende (0x55809) sowie in jedem Modus über die Tabellensuche 0xE8:0
 
 Unterschiede zu Modus 1: keine Ernennung zu Saisonbeginn und kein Sprung – die Vereinssaison läuft normal; Ernennung
 erst am 13. April und nur für einen Manager unter den ersten fünf der 1. Liga; das Vereinsmenü bleibt, der Bundestrainer
-bekommt an WM-Tagen einen zusätzlichen Zug; ohne Ernennung spielt Deutschland mit ausgewürfelten Werten. Spielstand
+bekommt am ersten WM-Tag einen zusätzlichen Zug, an den übrigen den einzigen; ohne Ernennung spielt Deutschland mit ausgewürfelten Werten. Spielstand
 Schema 5 (`_nationalTurn`, Migration `SaveGame.Migration4.cs`). Bildschirmfotos: `emtool screens gamedata ~/work/screens
 bundestrainer-modus4`.
 

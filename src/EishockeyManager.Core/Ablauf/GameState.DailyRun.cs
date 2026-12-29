@@ -244,14 +244,17 @@ public sealed partial class GameState
     /// (<c>OnDayNationalTeam</c>). Einen Bundestrainer gibt es im Hauptweg nur in Tests (Ernennung erst am 13. April, danach
     /// WM-Schleife). [ORIGINAL] 0x952C(Satz, 0) der Managersätze (Datei 0x54DAA in derselben Schleife) schreibt die Felder
     /// 0x18–0x1D der Managervereine aus der Aufstellung (<see cref="UpdateManagerTeamValues"/>).
+    /// [ORIGINAL] Am Markierungstag (14. April) folgen Neuaufstellung und 0x952C(m, 0) je Manager auf den Takt (Datei 0x552D5–0x55329): Die
+    /// Teamwerte stehen danach wieder auf der Aufstellung, nicht auf der Wanderung. Satz 5 ist dort nicht dabei.
     /// </summary>
     private void MainPathEventDayLineups(int day)
     {
-        if (!IsListChangeDay(day))
+        var eventDay = IsListChangeDay(day);
+        if (!eventDay && day != SeasonCalendar.ClubSeasonEnd + 1)
             return;
         Squads.ApplyAutoLineups();
         UpdateManagerTeamValues();
-        if (National.NationalCoach is { } coach)
+        if (eventDay && National.NationalCoach is { } coach)
         {
             coach.OnEventDay();
             National.UpdateNationalTeamValues();
@@ -275,7 +278,7 @@ public sealed partial class GameState
     {
         if (National.WorldOnly)
             return;
-        foreach (var manager in Seasons.ActiveManagers)
+        foreach (var manager in ActiveManagers)
         {
             if (manager.ClubIndex is >= 0 and < NationalTeams.First)
             {
@@ -326,14 +329,19 @@ public sealed partial class GameState
     /// <summary>
     /// Vor den Spielen eines Tages die Würfe, die noch fehlen: nach dem letzten Managerzug die Plätze dahinter
     /// (<paramref name="turnsTaken"/>), an Tagen ohne Halt alle nach dem ersten aktiven Manager. Je Tag mit Ereignis würfelt so jeder
-    /// Platz genau einmal.
+    /// Platz genau einmal. Danach zählt die Restlaufzeit der Meldungen (Datei 0x54EF7–0x54F94,
+    /// <see cref="FinanceModule.AgeMessagesAfterMenus"/>).
     /// </summary>
-    internal void MainPathRemainingListChanges(int day, bool turnsTaken) =>
+    internal void MainPathRemainingListChanges(int day, bool turnsTaken)
+    {
         RollListChanges(day, (turnsTaken ? LastActiveSlot : FirstActiveSlot) + 1, Managers.Count - 1);
+        if (IsListChangeDay(day))
+            Finances.AgeMessagesAfterMenus();
+    }
 
     private void RollListChanges(int day, int first, int last)
     {
-        if (National.WorldOnly || National.InWorldCupLoop(day) || !IsListChangeDay(day))
+        if (National.WorldOnly || InWorldCupLoop(day) || !IsListChangeDay(day))
             return;
         for (var i = first; i <= last; i++)
             Transfers.TransferMarket.ListChangeTurn(this);

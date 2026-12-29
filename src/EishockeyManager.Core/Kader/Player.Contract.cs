@@ -341,3 +341,15 @@ public sealed partial class SquadModule
         _game.Transfers.BeginExpiredRenewals();
     }
 }
+
+public sealed partial class Club
+{
+    /// <summary>
+    /// Symbol 11 des Fensters „Saisonende“: Hört ein Spieler des Kaders jetzt auf? [ORIGINAL] Erste Poolschleife im Zug jedes Managers (Datei
+    /// 0x27443–0x2748A): ein Kaderplatz mit Laufzeit 0 und angekündigtem Ruhestand (+0x0B = 0, +0x18 &amp; 0x80) oder ein Sportinvalide
+    /// (+0x0D = 0xFF). Die Laufzeit zählt dieselbe Schleife im Zug von Manager 0 erst nach der Prüfung herunter (Datei 0x27500): Bei ihm
+    /// zeigt das Original deshalb nur Sportinvaliden an, bei den übrigen Managern auch das Laufbahnende.
+    /// </summary>
+    internal bool HasCareerEnd => Players.Any(p => p.InjuredGames == PlayerInjuries.Permanent
+        || p.ContractYears == 0 && p.Notice == ContractNotice.Retiring);
+}
