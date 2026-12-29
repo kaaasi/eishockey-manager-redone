@@ -166,7 +166,9 @@ public class VereinsfensterTests
     [GameDataFact]
     public void Render_CurveAxesAtTheOriginalPlace()
     {
-        var d = ScreenDriver.Create(TestGameData.Load());
+        // Startwert ohne offene Nachrichtenleiste nach dem zweiten Spieltag: Sie nimmt den ersten Klick. Der Verlauf hängt an der Neuzählung nach
+        // einer Verletzung mit Live-Anzeige (Datei 0x543D8).
+        var d = ScreenDriver.Create(TestGameData.Load(), seed: 1);
         d.StartNewGame();
         d.PlayMatchDay();
         d.PlayMatchDay();
