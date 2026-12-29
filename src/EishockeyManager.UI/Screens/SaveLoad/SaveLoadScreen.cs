@@ -20,7 +20,8 @@ public enum SaveLoadMode
 /// darunter „VERZEICHNIS:“, „FILENAME :“, Laufwerksknöpfe „A:“–„G:“ und „LÖSCHEN“. Spielstände gelb, alles andere grau.
 /// Texte aus em.exe: „Laden“ (DGROUP 0x3787), „Speichern“ (0x377D), „VERZEICHNIS: “ (0x26EE), „FILENAME      :“ (0x26FC),
 /// „LÖSCHEN“ (0x2714), „Die Datei … kann nicht geladen werden.“ (0x40CD), „Achtung ! Fehler beim
-/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), „Mach schon!“, „Lieber nicht.“; zu „LÖSCHEN“ siehe <see cref="AskDelete"/>.
+/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), die Rückfragen stehen bei <see cref="AskOverwrite"/> und
+/// <see cref="AskDelete"/>.
 /// </para>
 /// <para>
 /// <b>Bedienung [ORIGINAL]</b> (em.exe 0x5DBE5, A338/A339, <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6):
@@ -125,11 +126,6 @@ public sealed class SaveLoadScreen : Screen
 
     public static Rect DriveButton(int index) => ButtonRect(index / 4, index % 4);
 
-    // Rückfrage vor dem Überschreiben; „LÖSCHEN“ fragt mit dem Fragefenster OriginalDialog
-    public static readonly Rect ConfirmFrame = new(70, 84, 180, 70);
-    public static readonly Rect YesButton = Widgets.ButtonRect(84, 134);
-    public static readonly Rect NoButton = Widgets.ButtonRect(179, 134);
-
     // ---- Farben der Standardpalette (aus den Referenzbildern zugeordnet) --------------------------
 
     private const byte Fill = 4;
@@ -159,9 +155,8 @@ public sealed class SaveLoadScreen : Screen
     private bool _typingName;
     private string? _directoryInput;
     private Pending _pending;
-    private string _pendingName = ""; // Überschreiben: Name ohne Endung
-    private string _pendingPath = ""; // Löschen: genau diese Datei
-    private OriginalDialog? _deleteQuestion;
+    private string _pendingPath = ""; // genau diese Datei wird überschrieben oder gelöscht
+    private OriginalDialog? _question;
 
     public SaveLoadScreen(ScreenHost host, Screen back, SaveLoadMode mode) : base(host)
     {
@@ -195,15 +190,10 @@ public sealed class SaveLoadScreen : Screen
     public bool IsConfirming => _pending != Pending.None;
 
     /// <summary>Dateiname mit Endung in der offenen Rückfrage oder <c>null</c> (für Tests).</summary>
-    public string? ConfirmFileName => _pending switch
-    {
-        Pending.Overwrite => SaveFiles.FileNameOf(_pendingName).ToUpperInvariant(),
-        Pending.Delete => Path.GetFileName(_pendingPath).ToUpperInvariant(),
-        _ => null,
-    };
+    public string? ConfirmFileName => _pending == Pending.None ? null : Path.GetFileName(_pendingPath).ToUpperInvariant();
 
-    /// <summary>Offene Rückfrage zu „LÖSCHEN“ oder <c>null</c> (für Tests).</summary>
-    public OriginalDialog? DeleteQuestion => _deleteQuestion;
+    /// <summary>Offene Rückfrage vor dem Überschreiben oder Löschen oder <c>null</c> (für Tests).</summary>
+    public OriginalDialog? Question => _question;
 
     public IReadOnlyList<SaveEntry> Entries => _entries;
 
@@ -692,13 +682,44 @@ public sealed class SaveLoadScreen : Screen
             else
                 Load(path);
         }
-        else if (SaveFiles.Exists(directory, name))
-        {
-            _pending = Pending.Overwrite;
-            _pendingName = name;
-        }
         else
-            Save(directory, name, view);
+        {
+            var path = PathToSave(directory, name);
+            if (File.Exists(path))
+                AskOverwrite(path);
+            else
+                Save(directory, path, view);
+        }
+    }
+
+    /// <summary>
+    /// Ziel beim Sichern: die angeklickte oder vorbelegte <c>*.ems</c> in genau ihrer Schreibweise (neben <c>name.ems</c> kann <c>NAME.ems</c>
+    /// liegen), sonst die Datei zum Namen.
+    /// </summary>
+    private string PathToSave(string directory, string name)
+    {
+        var shown = SaveFiles.IsSaveFileName(_file) && _extension.Length > 0 ? SaveFiles.FindFile(directory, _file) : "";
+        return File.Exists(shown) ? shown : SaveFiles.PathOf(directory, name);
+    }
+
+    /// <summary>
+    /// Gibt es die Datei schon, fragt das Spiel vor dem Überschreiben. [ORIGINAL] Datei 0x5BA94–0x5BAEC: Fragefenster 0x4C246, Modus 1, mit „File
+    /// existiert“ (DGROUP 0x12F9), „bereits.“ (0x12FD), „Überschreiben ?“ (0x1301), „Ach bitte !“ (0x1321) und „Bloß nicht !“ (0x1325); bei Nein
+    /// zurück in den Dialog, ohne zu schreiben. [REMAKE] Das Fenster nennt keine Datei; der Spieler liest sie hinter „FILENAME“. Zu einem angeklickten
+    /// <c>NAME.HOK</c> ist das Ziel <c>NAME.ems</c>, deshalb zeigen Namensfeld und Liste ab hier das Ziel. Ein getippter Name bleibt, wie er ist.
+    /// </summary>
+    private void AskOverwrite(string path)
+    {
+        if (_extension.Length > 0)
+        {
+            var target = Path.GetFileName(path);
+            SetFile(target);
+            _selected = _entries.ToList().FindIndex(e => e.FileName == target);
+        }
+        _pending = Pending.Overwrite;
+        _pendingPath = path;
+        _question = new OriginalDialog(OriginalDialogKind.Question, ManagerName, "File existiert", "bereits.", "Überschreiben ?", "Ach bitte !",
+            "Bloß nicht !");
     }
 
     private void Warn(params string[] lines) => _message.Show(lines);
@@ -729,25 +750,25 @@ public sealed class SaveLoadScreen : Screen
             return;
         _pending = Pending.Delete;
         _pendingPath = path;
-        _deleteQuestion = new OriginalDialog(OriginalDialogKind.Question, ManagerName, "FILE", ConfirmFileName!, "Wirklich löschen ?", "Mach schon!",
+        _question = new OriginalDialog(OriginalDialogKind.Question, ManagerName, "FILE", ConfirmFileName!, "Wirklich löschen ?", "Mach schon!",
             "Oh nein!");
     }
 
     /// <summary>Rückfrage auswerten. [REMAKE] Auch Enter (ja), Esc und Rechtsklick (nein); das Original kennt nur die Knöpfe.</summary>
     private void UpdateConfirm(InputState input, GameView view)
     {
-        _deleteQuestion?.Update(input);
-        var yes = input.Pressed(Key.Enter) || (_deleteQuestion is null ? input.Clicked(YesButton) : _deleteQuestion.Result == 1);
-        var no = input.Pressed(Key.Escape) || input.RightClick || (_deleteQuestion is null ? input.Clicked(NoButton) : _deleteQuestion.Result == 0);
+        _question!.Update(input);
+        var yes = input.Pressed(Key.Enter) || _question.Result == 1;
+        var no = input.Pressed(Key.Escape) || input.RightClick || _question.Result == 0;
         if (!yes && !no)
             return;
         var what = _pending;
         _pending = Pending.None;
-        _deleteQuestion = null;
+        _question = null;
         if (!yes || Directory is not { } directory)
             return;
         if (what == Pending.Overwrite)
-            Save(directory, _pendingName, view);
+            Save(directory, _pendingPath, view);
         else
             Delete(_pendingPath);
     }
@@ -839,14 +860,13 @@ public sealed class SaveLoadScreen : Screen
         ShowLoadedGame(path);
     }
 
-    private void Save(string directory, string name, GameView view)
+    private void Save(string directory, string path, GameView view)
     {
         if (view.GameOrNull is not { } game)
         {
             Warn("Achtung !", "Es läuft kein Spiel.", "Vorgang abgebrochen.");
             return;
         }
-        var path = SaveFiles.PathOf(directory, name);
         byte[] data;
         try
         {
@@ -933,10 +953,7 @@ public sealed class SaveLoadScreen : Screen
         Widgets.Frame(s, Assets, Panel, FrameStyle.Orange, Fill);
         DrawPanel(s);
 
-        if (_deleteQuestion is { } question)
-            question.Draw(s, Assets);
-        else if (_pending == Pending.Overwrite)
-            DrawConfirm(s);
+        _question?.Draw(s, Assets);
         DrawInfo(s);
         _message.Draw(s, Assets);
     }
@@ -1072,15 +1089,6 @@ public sealed class SaveLoadScreen : Screen
         while (shown.Length > 4 && LabelX + Assets.Mini.Measure(SaveFiles.Glyphs("VERZEICHNIS: " + shown)) > Panel.Right - 6)
             shown = SaveFiles.DisplayPath(directory, shown.Length - 1);
         return shown;
-    }
-
-    private void DrawConfirm(Surface s)
-    {
-        Widgets.Frame(s, Assets, ConfirmFrame, FrameStyle.Orange, Fill);
-        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 16, ConfirmFileName ?? "", Colors.Yellow);
-        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 28, "überschreiben ?", Colors.White);
-        TeamUi.DialogButton(s, Assets, YesButton.X, YesButton.Y, "Mach schon!");
-        TeamUi.DialogButton(s, Assets, NoButton.X, NoButton.Y, "Lieber nicht.");
     }
 }
 

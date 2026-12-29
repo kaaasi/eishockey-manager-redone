@@ -903,7 +903,7 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         var screen = Open(d, tile);
         ClickEntry(d, screen, "SPIEL.HOK");
         d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
-        var question = screen.DeleteQuestion!;
+        var question = screen.Question!;
         Assert.Equal(OriginalDialogKind.Question, question.Kind);
         Assert.Equal(d.Host.View.Game.ActiveManager.Name, question.Title);
         Assert.Equal(["FILE", "SPIEL.HOK", "Wirklich löschen ?"], question.TextLines);
@@ -920,10 +920,100 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         var button = yes ? OriginalDialog.LeftButton : OriginalDialog.RightButton;
         d.Click(button.X + 5, button.Y + 5);
         Assert.False(screen.IsConfirming);
-        Assert.Null(screen.DeleteQuestion);
+        Assert.Null(screen.Question);
         Assert.Equal(!yes, File.Exists(path));
         Assert.Equal(yes ? "" : "SPIEL.HOK", screen.ShownFileName);
         Assert.Same(screen, d.Host.Current);
+    }
+
+    /// <summary>
+    /// Vor dem Überschreiben fragt dasselbe Fenster „File existiert“, „bereits.“, „Überschreiben ?“, „Ach bitte !“ / „Bloß nicht !“
+    /// (0x5BAB1–0x5BAEA). Nur „Ach bitte !“ (oder Enter) schreibt; danach und nach Nein ist der Dialog wie im Original.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("links", true)]
+    [InlineData("enter", true)]
+    [InlineData("rechts", false)]
+    [InlineData("esc", false)]
+    [InlineData("rechtsklick", false)]
+    public void Overwrite_AsksInTheOriginalWindow(string answer, bool yes)
+    {
+        var path = Path.Combine(Game, "SPIEL.ems");
+        File.WriteAllText(path, "alt");
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        d.Type("spiel");
+        d.Press(Key.Enter);
+        var question = screen.Question!;
+        Assert.Equal((OriginalDialogKind.Question, d.Host.View.Game.ActiveManager.Name), (question.Kind, question.Title));
+        Assert.Equal(["File existiert", "bereits.", "Überschreiben ?"], question.TextLines);
+        Assert.Equal(("Ach bitte !", "Bloß nicht !"), (question.LeftText, question.RightText));
+        var expected = new Surface();
+        question.Draw(expected, d.Host.Assets);
+        var w = OriginalDialog.Window;
+        for (var y = w.Y + 1; y < w.Bottom - 1; y++)
+            for (var x = w.X + 1; x < w.Right - 1; x++)
+                Assert.True(expected.Pixels[y * Surface.Width + x] == d.Surface.Pixels[y * Surface.Width + x], $"({x} | {y})");
+        d.Click(w.X + 30, w.Y + 40); // daneben: bleibt offen
+        Assert.True(screen.IsConfirming);
+        Assert.Equal("alt", File.ReadAllText(path));
+
+        switch (answer)
+        {
+            case "links": d.Click(OriginalDialog.LeftButton.X + 5, OriginalDialog.LeftButton.Y + 5); break;
+            case "rechts": d.Click(OriginalDialog.RightButton.X + 5, OriginalDialog.RightButton.Y + 5); break;
+            case "enter": d.Press(Key.Enter); break;
+            case "esc": d.Press(Key.Escape); break;
+            default: d.RightClick(5, 5); break;
+        }
+        Assert.Null(screen.Question);
+        Assert.Equal([path], Directory.GetFiles(Game));
+        if (yes)
+        {
+            Assert.IsType<MainMenuScreen>(d.Host.Current);
+            Assert.NotNull(SaveGame.Load(File.ReadAllBytes(path)).Game);
+        }
+        else
+        {
+            Assert.Same(screen, d.Host.Current);
+            Assert.False(screen.IsConfirming);
+            Assert.Equal("alt", File.ReadAllText(path));
+        }
+    }
+
+    /// <summary>
+    /// „Sichern“ schreibt in die angeklickte <c>*.ems</c>, auch wenn daneben eine liegt, deren Name sich nur in der Schreibweise unterscheidet; ein
+    /// getippter Name meint die Datei in Großbuchstaben.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("NAME.ems", "name.ems", false)]
+    [InlineData("name.ems", "NAME.ems", false)]
+    [InlineData("name.EMS", "NAME.ems", false)]
+    [InlineData("NAME.ems", "name.ems", true)]
+    public void Save_NamesDifferingOnlyInCase_WritesTheClickedFile(string meant, string other, bool typed)
+    {
+        File.WriteAllText(Path.Combine(Game, meant), "gemeint");
+        File.WriteAllText(Path.Combine(Game, other), "Zwilling");
+        if (Directory.GetFiles(Game).Length < 2)
+            return; // Dateisystem ohne Unterscheidung: den Fall gibt es dort nicht
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        if (typed)
+            d.Type("name");
+        else
+            ClickEntry(d, screen, meant);
+        for (var round = 0; round < 2; round++) // danach ist dieselbe Datei vorbelegt
+        {
+            d.Press(Key.Enter);
+            Assert.True(screen.IsConfirming);
+            d.Press(Key.Enter);
+            Assert.IsType<MainMenuScreen>(d.Host.Current);
+            Assert.NotNull(SaveGame.Load(File.ReadAllBytes(Path.Combine(Game, meant))).Game);
+            Assert.Equal("Zwilling", File.ReadAllText(Path.Combine(Game, other)));
+            Assert.Equal(2, Directory.GetFiles(Game).Length);
+            File.WriteAllText(Path.Combine(Game, meant), "gemeint");
+            screen = Open(d, "Sichern");
+        }
     }
 
     /// <summary>

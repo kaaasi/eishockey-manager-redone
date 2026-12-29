@@ -157,6 +157,20 @@ public sealed class SetupScreen : Screen
 
     private bool IsHeadTaken(int head) => _setup.IsHeadTaken(head) || RunningGame?.Managers.Any(m => m.Head == head) == true;
 
+    /// <summary>
+    /// Modus „nur Weltkugel“ gewählt? Der Spieler trainiert dann nur die Nationalmannschaft und wählt keinen Verein: Das Wappenfeld nimmt keinen
+    /// Klick an und bleibt leer, „Los jetzt!“ verlangt keinen. [ABWEICHUNG] Das Original verlangt ihn in jedem Modus (Datei 0x29617–0x29693, ohne
+    /// Abfrage des Modus). Den Verein, den der Managersatz intern braucht, vergibt der Spielstart (<see cref="NewGame.AssignClubs"/>); der Spieler
+    /// sieht ihn nirgends als seinen. Ein vorher gewählter Verein erscheint wieder, sobald die Fahne an ist.
+    /// </summary>
+    private bool WithoutClub => !_adds && _setup.Mode == GameMode.WorldOnly;
+
+    /// <summary>
+    /// Steht in der Zeile ein Manager? Bei „nur Weltkugel“ sieht eine Zeile, in der nur ein Verein steht, leer aus und zählt nicht: Ihr Namensfeld
+    /// öffnet keine Eingabe, „Los jetzt!“ übergeht sie. Mit der Fahne ist sie wieder da.
+    /// </summary>
+    private bool IsManager(ManagerSetup? row) => row is not null && (!WithoutClub || row.Head >= 0 || row.Name.Length > 0);
+
     private ManagerSetup? Selected => _selected >= 0 ? _rows[_selected] : null;
 
     public override void Update(InputState input, GameActions actions)
@@ -225,29 +239,39 @@ public sealed class SetupScreen : Screen
         {
             // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0.
             var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
+            var logoClicked = !WithoutClub && input.Clicked(LogoArea(row));
+            // [ABWEICHUNG] Ein Klick auf das Namensfeld ändert den Namen, solange der Manager nicht im Spiel ist, auch bei „nur Weltkugel“ in jeder
+            // gefüllten Zeile. Im Original öffnet das Feld keine Eingabe (Datei 0x28A8F–0x28A9C, 0x28F5E–0x28FD2): Dort lässt sich ein Tippfehler nur
+            // über eine neue Kopfwahl beheben.
+            var named = IsManager(_rows[row - Existing]) ? row - Existing : i;
+            if (_rows[named] is { } renamed && IsManager(renamed) && input.Clicked(NameArea(row)))
+            {
+                _selected = named;
+                BeginNameEntry(renamed);
+                return;
+            }
             if (_rows[i] is { } manager)
             {
                 // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
                 // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
                 // dieselben wie beim Linksklick auf Kopf und Wappen.
-                if (input.RightClicked(HeadArea(row)) || input.RightClicked(LogoArea(row)))
+                if (input.RightClicked(HeadArea(row)) || (!WithoutClub && input.RightClicked(LogoArea(row))))
                 {
                     _setup.Managers.Remove(manager);
                     _rows[i] = null;
                     return;
                 }
                 if (input.Clicked(HeadArea(row))) { _selected = i; _mode = Mode.HeadPicker; return; }
-                if (input.Clicked(NameArea(row))) { _selected = i; BeginNameEntry(manager); return; }
-                if (input.Clicked(LogoArea(row))) { _selected = i; OpenClubPicker(); return; }
+                if (logoClicked) { _selected = i; OpenClubPicker(); return; }
             }
-            else if (input.Clicked(HeadArea(row)) || input.Clicked(LogoArea(row)))
+            else if (input.Clicked(HeadArea(row)) || logoClicked)
             {
                 // Im Original bleibt das Kopffeld bis zur Auswahl leer; die Start-Liga gilt für alle Manager (L1, DGROUP 0x11A).
                 _rows[i] = _setup.InsertManager(_rows.Take(i).Count(m => m is not null), new ManagerSetup { Head = -1 });
                 _selected = i;
                 // [ORIGINAL] Datei 0x28A8F–0x28AC4: Das Feld bestimmt das Fenster, auch in einer leeren Zeile: Wappenfeld Vereinswahl, Kopffeld
                 // Kopfwahl; das Namensfeld (x 45 … 136) öffnet keines.
-                if (input.Clicked(LogoArea(row)))
+                if (logoClicked)
                     OpenClubPicker();
                 else
                     _mode = Mode.HeadPicker;
@@ -296,21 +320,22 @@ public sealed class SetupScreen : Screen
     /// <summary>
     /// Meldung zur ersten unvollständigen Zeile oder <c>null</c>. [ORIGINAL] Datei 0x29617–0x29693, beim neuen Spiel und bei der Kachel „Neuer“:
     /// Jede Zeile braucht Kopf und Verein oder keins von beiden, eine Zeile ohne Namen keins von beiden; sonst nimmt „Los jetzt!“ den Klick
-    /// nicht an. [REMAKE] Das Remake nennt den Grund, das Original schweigt. [APPROX] Eine Zeile mit Namen braucht hier immer Kopf und Verein (im
-    /// Original legte ein Name ohne beides einen Manager ohne Verein an; der Name folgt aber auf die Kopfwahl).
+    /// nicht an (ohne Verein bei „nur Weltkugel“: <see cref="WithoutClub"/>). [REMAKE] Das Remake nennt den Grund, das Original schweigt.
+    /// [APPROX] Eine Zeile mit Namen braucht hier sonst immer Kopf und Verein (im Original legte ein Name ohne beides einen Manager ohne Verein an;
+    /// der Name folgt aber auf die Kopfwahl).
     /// </summary>
     private string? IncompleteRow()
     {
         for (var i = 0; i < _rows.Length; i++)
         {
-            if (_rows[i] is not { } m)
+            if (_rows[i] is not { } m || !IsManager(m))
                 continue;
             var missing = new List<string>();
             if (m.Head < 0)
                 missing.Add("Kopf");
             else if (m.Name.Length == 0)
                 missing.Add("Name");
-            if (m.ClubIndex is null)
+            if (m.ClubIndex is null && !WithoutClub)
                 missing.Add("Verein");
             if (missing.Count > 0)
                 return $"Manager {Existing + i + 1}: {string.Join(" und ", missing)} {(missing.Count == 1 ? "fehlt" : "fehlen")} noch.";
@@ -341,18 +366,22 @@ public sealed class SetupScreen : Screen
 
     private void TryStart()
     {
-        if (_setup.Managers.Count == 0)
+        var managers = _setup.Managers.Count(IsManager);
+        if (managers == 0)
         {
             _message = "Bitte zuerst einen Manager anlegen.";
             return;
         }
-        // [ORIGINAL] Datei 0x295DF: Ohne Spielmodus nimmt „Los jetzt!“ keinen Klick an (keine Meldung).
+        // [ORIGINAL] Datei 0x295DF: Ohne Spielmodus nimmt „Los jetzt!“ keinen Klick an. [REMAKE] Das Remake nennt den Grund, das Original schweigt.
         if (_setup.Mode is not { } mode)
+        {
+            _message = "Bitte einen Spielmodus wählen.";
             return;
+        }
         // [ORIGINAL] A056: Bei „nur Weltkugel“ wirkt jeder Klick auf Zeile 1 (ManagerRowFor, Datei 0x28ACF). Steht der einzige Manager in einer
         // tieferen Zeile, entsteht dort trotzdem ein zweiter. [APPROX] Das Original prüft das beim Start nicht; das Remake startet nicht
         // (GameSetup.CanStart) und nennt den Grund.
-        if (mode == GameMode.WorldOnly && _setup.Managers.Count > 1)
+        if (mode == GameMode.WorldOnly && managers > 1)
         {
             _message = "Nur ein Manager kann Bundestrainer sein.";
             return;
@@ -363,6 +392,12 @@ public sealed class SetupScreen : Screen
             return;
         }
 
+        if (WithoutClub)
+        {
+            _setup.Managers.RemoveAll(m => !IsManager(m));
+            foreach (var manager in _setup.Managers)
+                manager.ClubIndex = null; // vor dem Wechsel des Modus gewählt
+        }
         var game = NewGame.Create(Assets.Database, _setup, _seed);
         var session = SessionReplace.Start(Host, game);
         // [ORIGINAL] Im Modus „nur Weltkugel“ läuft nach „Los jetzt!“ zuerst die Tagesfunktion Datei 0x54C9F (Sprung
@@ -554,7 +589,7 @@ public sealed class SetupScreen : Screen
                 Widgets.Head(s, Assets, m.Head, 5, y);
             if (_mode != Mode.NameEntry || i != _selected)
                 s.TextCentered(Assets.Mini, 90, y + 4, m.Name, Colors.White);
-            if (m.ClubIndex is { } c)
+            if (m.ClubIndex is { } c && !WithoutClub)
             {
                 s.TextCentered(Assets.Mini, 90, y + 12, db[c].Name, Colors.White);
                 Widgets.Logo(s, Assets, db[c].LogoGraphic, 138, y + 1);

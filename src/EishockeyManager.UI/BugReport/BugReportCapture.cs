@@ -146,7 +146,7 @@ public sealed class BugReportCapture
             Line("Datum", () => string.Create(CultureInfo.InvariantCulture, $"{game.DateText.Trim()} (Tag {game.Day})"));
             Line("Modus", () => game.Setup.Mode?.ToString() ?? "unbekannt");
             Line("Manager am Zug", () => string.Create(CultureInfo.InvariantCulture,
-                $"{game.CurrentManager + 1} von {game.Managers.Count} ({game.Clubs[game.ActiveManager.ClubIndex].Name})"));
+                $"{game.CurrentManager + 1} von {game.Managers.Count} ({game.Clubs[game.National.WorldOnly ? NationalTeams.Germany : game.ActiveManager.ClubIndex].Name})"));
             Line("Tageswechsel läuft", () => YesNo(!rolledBack && host!.Session!.InTransaction) + " (ja: Live-Spiel)");
         }
         else

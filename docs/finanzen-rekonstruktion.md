@@ -697,6 +697,7 @@ Funktion Datei 0x5DBE5–0x5E88F (Ov 0x140), `SaveLoadScreen.cs`. Maustaste in `
 | DOS-Suche `*.*` mit Attribut 0x10: versteckte und Systemeinträge fehlen, „.“ und „..“ stehen vorn | 0x5DF2F, 0x030BA | umgesetzt (sortiert statt Folge des Dateisystems) |
 | Laufwerk und Verzeichnis des Dialogs werden beim Verlassen gemerkt (auch nach Abbruch) und beim nächsten Öffnen wiederhergestellt; das Programmverzeichnis bleibt | 0x5DC6C–0x5DC87, 0x5E806–0x5E835 | umgesetzt (`SaveContext.DialogDirectory`) |
 | Hover: Eintrag unter der Maus wird hervorgehoben (Farbe 0 / 3), ohne Taste | 0x5DE45–0x5DF2C | nicht umgesetzt, offen |
+| Sichern über eine vorhandene Datei: Fragefenster 0x4C246 „File existiert“, „bereits.“, „Überschreiben ?“, „Ach bitte !“ / „Bloß nicht !“; bei Nein zurück in den Dialog | 0x5BA94–0x5BAEC | umgesetzt (Runde 35); geschrieben wird genau die angeklickte `*.ems` |
 | Beenden: Name ohne „.HOK“ wird um „.HOK“ ergänzt | 0x5DB4B–0x5DB7F | Remake nutzt „.ems“ |
 
 Tests: `SaveLoadScreenTests.RightClickOnEntry_TakesNameButDoesNotLeaveOrLoad`, `LeftClickOnEntry_WithSameNameTyped_LoadsAtOnce` (beide vor dem Fix rot). Zeichnung unverändert; Pixelvergleich nicht neu erhoben (Referenzbilder `oberflaeche_0100`–`_0103` wie in der Klassenbeschreibung).

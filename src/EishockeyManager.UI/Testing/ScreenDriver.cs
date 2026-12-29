@@ -81,8 +81,8 @@ public sealed class ScreenDriver
     // ---- Häufige Abläufe ------------------------------------------------------------------
 
     /// <summary>
-    /// Spielvorbereitung: Verein in Zeile <paramref name="row"/> wählen. Ohne Verein nimmt „Los jetzt!“ eine Zeile in keinem Modus an (Datei
-    /// 0x2964C–0x29693).
+    /// Spielvorbereitung: Verein in Zeile <paramref name="row"/> wählen. Ohne Verein nimmt „Los jetzt!“ eine Zeile nur bei „nur Weltkugel“ an;
+    /// dort nimmt das Wappenfeld keinen Klick an (<see cref="SetupScreen"/>).
     /// </summary>
     public void ChooseClub(int clubIndex, int row = 0)
     {

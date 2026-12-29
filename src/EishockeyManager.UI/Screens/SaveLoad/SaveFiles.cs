@@ -220,8 +220,6 @@ public static class SaveFiles
         return found ?? Path.Combine(directory, wanted);
     }
 
-    public static bool Exists(string directory, string baseName) => File.Exists(PathOf(directory, baseName));
-
     /// <summary>Endung der Zwischendatei beim Schreiben.</summary>
     public const string TempSuffix = ".tmp";
 
