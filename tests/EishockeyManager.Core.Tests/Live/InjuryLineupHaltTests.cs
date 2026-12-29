@@ -401,16 +401,28 @@ public sealed class InjuryLineupHaltTests
 
     /// <summary>
     /// Vier Saisonwechsel mit Live-Tagen: Der passive Manager verlässt jede Aufstellung ohne Änderung (bytegleich mit dem Zwilling ohne
-    /// Halt), der aktive ersetzt jeden Verletzten von der Bank. Kein Hänger; Verletzte stehen nach dem Tag nicht in der Aufstellung.
+    /// Halt), der aktive ersetzt jeden Verletzten von der Bank. Mit <paramref name="rowless"/> spielen zwei weitere Manager ohne eigene Reihe. Kein Hänger; Verletzte stehen nach dem Tag nicht in der Aufstellung.
     /// </summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void VierSaisonwechsel_MitHalten(bool active)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void VierSaisonwechsel_MitHalten(bool active, bool rowless)
     {
-        var session = new GameSession(NewGame(3, managers: 1));
-        var twin = active ? null : new GameSession(NewGame(3, managers: 1));
-        var (injuries, replaced) = (0, 0);
+        GameSession Start() => new(NewGame(3, managers: rowless ? 3 : 1));
+        void Prepare(GameState game)
+        {
+            InjuryLineupHaltTests.Prepare(game);
+            foreach (var manager in game.Managers.Skip(1))
+            {
+                game.Clubs[manager.ClubIndex].SetWatchMode(GameState.WatchOff);
+                manager.SetMoney(Math.Max(manager.Money, 1_000_000)); // im Amt halten
+            }
+        }
+        var session = Start();
+        var twin = active ? null : Start();
+        var (injuries, replaced, withoutRow) = (0, 0, 0);
         for (var season = 0; season < 4; season++)
         {
             for (var guard = 0; session.Game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
@@ -427,6 +439,7 @@ public sealed class InjuryLineupHaltTests
                         while (run.Injury is { } injury)
                         {
                             injuries++;
+                            withoutRow += injury.Match.Row is null ? 1 : 0;
                             if (run.BeginIntervention(injury.Team, injury.Club) == false && active && Replace(injury))
                                 replaced++;
                             run.EndIntervention();
@@ -448,6 +461,7 @@ public sealed class InjuryLineupHaltTests
         }
         Assert.True(injuries > 4, $"{injuries} Verletzungen");
         Assert.Equal(active, replaced > 0);
+        Assert.Equal(rowless, withoutRow > 0);
     }
 
     private static void Prepare(GameState game)
