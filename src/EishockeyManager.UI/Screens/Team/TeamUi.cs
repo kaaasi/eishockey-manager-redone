@@ -202,6 +202,15 @@ public static class TeamUi
         _ => "RESERVE",
     };
 
+    /// <summary>
+    /// Status eines Bestraften während des Spiels: „GESP.(2)“. [ORIGINAL] Status 1 mit den Strafminuten +0x0D in Klammern, Farbe 0x10 (Datei
+    /// 0x422C6–0x4232F; DOSBox `file36_1`).
+    /// </summary>
+    public static string PenaltyText(int minutes) => $"{StatusText(PlayerStatus.Suspended)}({minutes})";
+
+    /// <summary>[ORIGINAL] Farbe von <see cref="PenaltyText"/> (Datei 0x422E3).</summary>
+    public const byte PenaltyColor = 0x10;
+
     /// <summary>Verein des aktiven Managers.</summary>
     public static Club OwnClub(GameView view) => view.Game.Clubs[view.Game.ActiveManager.ClubIndex];
 

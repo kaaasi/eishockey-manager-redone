@@ -45,15 +45,18 @@ public sealed partial class Club
     private readonly HashSet<int> _dressed = [];
     private bool _dressedByHand;
 
-    /// <summary>Eingesetzte Spieler des Kaders (siehe Klassenbemerkung).</summary>
+    /// <summary>
+    /// Eingesetzte Spieler des Kaders (siehe Klassenbemerkung), nie ein Verletzter: [ORIGINAL] Die Verletzung löscht +0x0A (Datei 0x5C50), auch
+    /// solange er im laufenden Spiel noch auf seinem Platz geführt wird.
+    /// </summary>
     public IReadOnlyList<Player> Dressed
     {
         get
         {
             var squad = Players.ToList();
             if (!_dressedByHand)
-                return AutoDressed(squad);
-            return squad.Where(p => Lineup.Contains(p) || _dressed.Contains(p.Id)).ToList();
+                return AutoDressed(squad).Where(p => p.InjuredGames == 0).ToList();
+            return squad.Where(p => p.InjuredGames == 0 && (Lineup.Contains(p) || _dressed.Contains(p.Id))).ToList();
         }
     }
 

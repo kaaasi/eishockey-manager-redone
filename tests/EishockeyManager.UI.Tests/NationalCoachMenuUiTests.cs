@@ -242,7 +242,7 @@ public class NationalCoachMenuUiTests
         NationalLineupScreenTests.ClickSlot(d, slot);
         Assert.IsType<NationalLineupScreen>(d.Host.Current);
         Assert.Same(placed, coach.Formation[slot]);
-        Assert.True(coach.IsDressed(placed));
+        Assert.Equal(suspended, coach.IsDressed(placed)); // [ORIGINAL] die Verletzung löscht +0x0A (Datei 0x5C50)
         Assert.Equal(!suspended, coach.AutoLineupEnabled);
         Assert.Equal(suspended ? ["Spieler ist", "noch gesperrt !"] : [], screen.Message.Lines);
     }
