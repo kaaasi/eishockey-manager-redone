@@ -125,6 +125,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `anzeige-reste` | 2 | acht Unterschiede aus #1515, „Wer weiß...“ ohne Kopf | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Bedienung |
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `verlauf-reste` | 2 | drei Funde aus #1524, veraltete Fundstellen der Zweigliste | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
+| `vorbereitung-reste` | 2 | Spielvorbereitung bei „nur Weltkugel“, Namensfeld, Überschreiben-Rückfrage | Opus 5.6, Erstreview Opus 5.6 | Bedienung, Bildvergleich |
 | `dosbox-file73` | 2 | Mitschnitt rand/lrandom ab FILE73, 15 Tage (lokal JK-NUC6CAY) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-file73` | 2 | Ursache der 300 bis 1.065 abweichenden Felder ab FILE73 | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt, Disassembly |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
@@ -314,6 +315,19 @@ Umfang nach R35-E2 (alle Funde vor 0.91).
   12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
 - **Status:** offen, wartet auf den Merge von `verlauf-strafbank` (#1524).
 
+### Spur `vorbereitung-reste` – Spielvorbereitung bei „nur Weltkugel“, Überschreiben-Rückfrage
+
+Entscheidungen des Nutzers vom 29.12.2026 (14:45).
+
+- **Teile:** 1. **Modus „nur Weltkugel“ (R35-E15):** Der Spieler trainiert nur die Nationalmannschaft, also wird kein Verein verlangt und „Los jetzt!“ meldet keinen fehlenden. Das Wappenfeld nimmt in diesem Modus keinen Klick an und bleibt
+  leer. Intern braucht der Managersatz einen Verein: Das Remake vergibt ihn selbst wie vor #1525. Marke `[ABWEICHUNG]` (das Original verlangt den Verein in jedem Modus, Datei 0x29617–0x29693, ohne Prüfung des Modus). Der vergebene Verein darf in diesem Modus nirgends als Verein des
+  Spielers erscheinen; Stellen, an denen das Original ihn zeigt, im PR nennen. Es gibt genau einen Manager: Stehen durch einen Moduswechsel mehrere in den Zeilen, startet das Spiel nicht und nennt den Grund (Meldung aus #1515); keine Zeile wird
+  stillschweigend gelöscht. 2. **Namensfeld (R35-E16):** Das Namensfeld einer gefüllten Zeile öffnet keine Eingabe, ein Klick dort schließt nur eine offene Auswahl (0x28A8F–0x28A9C, 0x28F5E–0x28FD2); ändern lässt sich der Name über die Kopfwahl. 3. **Überschreiben
+  (R35-E17):** Vor dem Überschreiben eines Spielstands kommt das Fragefenster 0x4C246 („File existiert“, „bereits.“, „Überschreiben ?“, „Ach bitte !“ / „Bloß nicht !“, 0x5BAB1–0x5BAEA).
+- **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
+- **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“; nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 3).
+- **Status:** offen, wartet auf den Merge von `anzeige-reste` (#1525).
+
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
 
 Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von rand nach dem Laden hebt sich im Vergleich ab FILE73 kein Startwert ab (`docs/reviews/2026-12-29-verlauf-strafbank.md`, Hinweis).
@@ -359,7 +373,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** offen, wartet auf `export-reste` und `verlauf-reste`.
+- **Status:** offen, wartet auf `verlauf-reste` (`export-reste` gemergt).
 
 ### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
@@ -397,7 +411,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
   (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
-- **Status:** offen, wartet auf `export-reste` und `verlauf-reste`.
+- **Status:** offen, wartet auf `verlauf-reste` (`export-reste` gemergt).
 
 ### Spur `version-091` – Generatorlauf und Testversion
 
