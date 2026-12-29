@@ -38,4 +38,27 @@ public class ContractDialogSalaryZeroScreenTests
         zero.Draw(b, d.Host.Assets);
         Assert.Equal(b.Pixels, a.Pixels);
     }
+
+    /// <summary>[ORIGINAL] Mehrzahl erst ab 2 (Datei 0x4A4BB): Laufzeit 0 zeigt „0 Jahr“.</summary>
+    [GameDataTheory]
+    [InlineData(0, "0 Jahr")]
+    [InlineData(1, "1 Jahr")]
+    [InlineData(2, "2 Jahre")]
+    public void ContractDialog_Years_ShowsSingularBelowTwo(int years, string text)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var game = d.Host.View.Game;
+        var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
+        var dialog = new ContractDialog(p, ContractsScreen.DialogRect(24), ContractFields.Open(years, 30_000), 0, () => 0,
+            (fields, _) => fields, () => null);
+        var drawn = new Surface();
+        dialog.Draw(drawn, d.Host.Assets);
+        var expected = new Surface();
+        var field = dialog.YearsField;
+        expected.Text(d.Host.Assets.Mini, 81, field.Y + 1, text, Colors.White);
+        for (var y = field.Y; y < field.Bottom; y++)
+            for (var x = 81; x < field.Right; x++)
+                Assert.Equal(expected.Pixels[y * Surface.Width + x] == Colors.White, drawn.Pixels[y * Surface.Width + x] == Colors.White);
+    }
 }

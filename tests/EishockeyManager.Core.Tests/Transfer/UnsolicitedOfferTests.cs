@@ -101,12 +101,14 @@ public class UnsolicitedOfferTests
         var offer = game.Transfers.OpenUnsolicitedOffer(manager, offered);
         Assert.NotNull(offer);
         Assert.Null(offered.UnsolicitedOffer); // Bit 0x40 ist mit dem Anklicken weg
+        Assert.False(game.Finances.HasMessageAbout(offered)); // die Meldung ebenso, vor der Antwort (0x46E04–0x46ED2)
         Assert.Null(game.Transfers.OpenUnsolicitedOffer(manager, offered));
         Assert.Equal(0, offer.Amount % 100);
         Assert.True(offer.Amount > 0);
 
         Assert.Equal(TransferResult.Accepted, game.Transfers.AcceptUnsolicitedOffer(offer));
         Assert.Equal(money + offer.Amount, manager.Money);
+        Assert.Equal(buyer.Index, game.Transfers.TransferMarket.Pool.Single(s => s.Player == offered).Club); // Pool +0x1D (0x46F3C–0x46FCF)
         Assert.DoesNotContain(offered, club.Players);
         Assert.False(club.Lineup.Contains(offered));
         if (buyer.Index < UnsolicitedOfferRules.FirstForeignClub)

@@ -104,6 +104,58 @@ public class PurchaseRefusalTests
         _ = seller;
     }
 
+    private static TransferBid OpenBid(GameState game, Manager seller, TransferListing listing)
+    {
+        var buyer = game.Clubs.First(c => c.League is not null && !game.Seasons.IsClubManaged(c.Index));
+        var bid = new TransferBid(listing, buyer, 90_000);
+        Field<TransferBid>(game.Transfers.TransferMarket, "_bids").Add(bid);
+        game.Finances.NotifyAbout(seller, listing.Player, UnsolicitedOfferRules.MessageText(buyer, listing.Player));
+        Assert.True(game.Finances.HasMessageAbout(listing.Player));
+        return bid;
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Ein gescheiterter Kauf löscht die offene Meldung des Spielers (0x47A51 → 0x42617), das Gebot eines Computervereins bleibt. Ohne
+    /// Meldung verfällt es nicht (0x07242), verhindert aber auch kein neues (0x0734E): Das neue ersetzt es (0x07355–0x073C2).
+    /// </summary>
+    [Fact]
+    public void FailedContract_WithManagerAsSeller_NewBidReplacesTheSilentOne()
+    {
+        var (game, seller, listing) = OwnListing();
+        var market = game.Transfers.TransferMarket;
+        var old = OpenBid(game, seller, listing);
+        market.Bid(game, game.Managers[1], listing, listing.Price, false, out _, out _, out var question);
+        Assert.Equal(TransferResult.Accepted, market.AnswerSeller(game, question!, accept: true, out var purchase, out _));
+
+        market.CancelPurchase(game, purchase!);
+
+        Assert.False(game.Finances.HasMessageAbout(listing.Player));
+        Assert.Same(old, Assert.Single(market.Bids));
+        for (var n = 0; n < 2_000 && !game.Finances.HasMessageAbout(listing.Player); n++)
+        {
+            Assert.Same(old, Assert.Single(market.Bids)); // verfällt ohne Meldung nicht
+            game.DailyRunMarket(game.CurrentDay, seller);
+        }
+        Assert.True(game.Finances.HasMessageAbout(listing.Player), "kein neues Gebot");
+        var bid = Assert.Single(market.Bids);
+        Assert.NotSame(old, bid);
+        Assert.False(bid.IsRolled); // Höhe erst beim Anklicken (0x47347)
+    }
+
+    /// <summary>[ORIGINAL] 0x425B6: Mit dem Markt-Platz fällt beim Verkauf an einen Manager auch die Meldung zum Gebot eines Computervereins.</summary>
+    [Fact]
+    public void SaleToAManager_DropsTheOpenMessage()
+    {
+        var (game, seller, listing) = OwnListing();
+        var market = game.Transfers.TransferMarket;
+        OpenBid(game, seller, listing);
+
+        Assert.Equal(TransferResult.Accepted, market.Buy(game, game.Managers[1], listing, listing.Price, loan: false));
+
+        Assert.False(game.Finances.HasMessageAbout(listing.Player));
+        Assert.Empty(market.Bids);
+    }
+
     /// <summary>[ORIGINAL] Der verkaufende Manager wird gefragt, bevor der volle Kader des Käufers auffällt (0x4773E vor 0x477E7).</summary>
     [Fact]
     public void FullSquad_SellerIsAskedFirst()
@@ -186,8 +238,10 @@ public class PurchaseRefusalTests
             Assert.Equal(game.Clubs[borrower.ClubIndex].Players.Count + market.OwnListingsOutsideSquad(game.Clubs[borrower.ClubIndex]).Count(),
                 game.Finances.OwnedPlayers(borrower));
             Assert.Empty(g.Squads.ValidatePlayerIdentity());
+            (player.InjuredGames, player.SuspendedGames) = (40, 3); // führt nur der Kaderplatz
         }))
             LifecycleRegressionTests.FinishSeason(game);
+        Assert.Equal((0, 0), (player.InjuredGames, player.SuspendedGames));
         game.Seasons.StartNextSeason();
 
         Assert.Null(player.Loan);

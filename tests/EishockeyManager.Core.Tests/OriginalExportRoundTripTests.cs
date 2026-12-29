@@ -270,6 +270,35 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// Eine im Remake geschlossene Leihe vom Computermarkt behält im Export Besitzer 4 (Datei 0x479B9–0x479C5 überspringt das Schreiben), ein Kauf
+    /// trägt den Manager ein; der Import liest daraus wieder, wem der Spieler gehört.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MarketPurchase_ExportsPoolOwner(bool loan)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var database = ClubDatabase.Parse(raw);
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 20 });
+        var game = NewGame.Create(database, setup, seed: 5);
+        var manager = game.Managers[0];
+        manager.SetMoney(100_000_000);
+        var market = game.Transfers.TransferMarket;
+        var listing = market.Listings.First(l => l.FromPool);
+        Assert.Equal(TransferResult.Accepted, market.Buy(game, manager, listing, (loan ? listing.LoanFee : listing.Price) * 2, loan));
+        var index = market.Pool.Single(s => s.Player == listing.Player).Index;
+
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
+
+        Assert.Equal(loan ? OriginalImport.PoolOwnerMarket : 0, OriginalImport.PoolEntry(exported, index)[0x1A]);
+        var again = GameState.ImportOriginal(exported, database, Seed, resumeTurn: false);
+        var player = Assert.Single(again.Clubs[again.Managers[0].ClubIndex].Players, p => p.Name == listing.Player.Name);
+        Assert.Equal((loan, loan), (player.OnLoan, player.Loan?.FromMarket ?? false));
+    }
+
+    /// <summary>
     /// Gegentore bzw. Tore (+0x1B) und Spiele (+0x1C) der Poolplätze ohne Managerkader überstehen die
     /// HOK-Rundreise. [ORIGINAL] FILE84 Pool 12 DIETZSCH (frei, ES WEIßWASSER): 103 Gegentore, 42 Spiele, 2640 Minuten – bester
     /// Torhüter der 2. Liga vor DE RAAF (221 Gegentore, 38 Spiele). Vorher schrieb der Export +0x1B/+0x1C als 0: nach Export und

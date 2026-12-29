@@ -225,7 +225,7 @@ public sealed partial class TransferMarket
             ListedDay = game.Cups.PlayedMatchDays,
         });
         // [ORIGINAL] 0x425B6 löscht beim Freigeben des Kaderplatzes die offene Meldung (Pool +0x1E, Datei 0x42617–0x42635); der Platz auf dem
-        // Markt behält sein +0x18. Eine stehen gebliebene Meldung verhinderte sonst jedes Gebot (HasOpenNotice).
+        // Markt behält sein +0x18. Eine stehen gebliebene Meldung verhinderte sonst jedes Gebot (0x0734E).
         game.Transfers.DropOpenMessage(player);
         club.ForgetDressed(player); // +0x0A = 0 (Datei 0x47093)
         club.RemovePlayer(player); // Platz frei, Aufstellung ohne ihn, Nummern rücken auf (0x425B6)
