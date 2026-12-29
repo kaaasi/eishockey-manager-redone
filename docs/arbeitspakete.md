@@ -374,7 +374,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** in Arbeit (29.12.2026, Claude Code). Läuft neben `verlauf-file73`: Wer später mergt, rebased.
+- **Status:** fertig, wartet auf das Erstreview (#1550, 30.12.2026). Läuft neben `verlauf-file73`: Wer später mergt, rebased.
 
 ### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
