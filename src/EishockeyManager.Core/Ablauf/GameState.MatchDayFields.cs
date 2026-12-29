@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 /// <remarks>
 /// [ORIGINAL] 0x36B5D (Datei 0x36B8E–0x36BBD) setzt je Anzeigereihe p = 0 … 3 DGROUP 0x233 + 2p = 0xFF und 0xA88D + p = 0xFF
 /// (<see cref="CompetitionModule.ResetShownRows"/>); danach (Datei 0x36C4F) 0x84D7(0) für alle Vereinsplätze (Schleife bis 0x96) und alle
-/// Kaderplätze (<see cref="SquadModule.PrepareMatchDayEnergy"/>).
+/// Kaderplätze (<see cref="SquadModule.PrepareMatchDayEnergy"/>, <see cref="SquadModule.PrepareMatchDayRecords"/>).
 /// </remarks>
 public sealed partial class GameState
 {
@@ -16,6 +16,7 @@ public sealed partial class GameState
     {
         Cups.ResetShownRows();
         Squads.PrepareMatchDayEnergy(preparedEnergy);
+        Squads.PrepareMatchDayRecords();
     }
 }
 

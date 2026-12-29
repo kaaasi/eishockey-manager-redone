@@ -134,6 +134,12 @@ public sealed class PenaltyBox
         Occupants[slot] = null;
     }
 
+    /// <summary>
+    /// Spieler von Platz 1 nach Platz 0. [ABWEICHUNG] Das Original kopiert den Satz (Datei 0x3563A–0x35686, 0x357BD–0x35806), ohne
+    /// Platz 1 zu löschen: Der Spieler bleibt dort eingetragen, und das Tagesende setzt ihn ein zweites Mal ein (Datei 0x550DE–0x55194:
+    /// +0x0A = 1, +0x0D = 0). Hat er sich im selben Spiel verletzt, ist er danach gesund und eingesetzt (Mitschnitt FILE84 TAG02:
+    /// drei Fälle, schreibende Befehle 0x55186 und 0x55168). Das ist ein Fehler des Originals; hier ist Platz 1 danach leer.
+    /// </summary>
     private void MoveOccupant()
     {
         Record?.MoveUp();

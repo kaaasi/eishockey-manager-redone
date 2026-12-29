@@ -116,14 +116,14 @@ public sealed partial class FinanceModule
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
     internal Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines, Player = player }, dated: true);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = MessageDay, Lines = lines, Player = player }, dated: true);
 
     /// <summary>
     /// Meldung, die im Original nicht über 0x4B2F6 entsteht und deshalb keinen Datumswurf zieht (z. B. „nicht spielfähig“,
     /// Datei 0x54462 → 0x4BCCC).
     /// </summary>
     internal Message? NotifyUndated(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: false);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = MessageDay, Lines = lines }, dated: false);
 
     /// <summary>
     /// Meldung der Poolschleife am Saisonende. [ORIGINAL] 0x4B2F6 mit „sofort zeigen“ (Aufruf Datei 0x2790B): Datumswurf und freier Satz wie
@@ -134,7 +134,35 @@ public sealed partial class FinanceModule
 
     /// <summary><see cref="ShowAtSeasonEnd"/> oder <see cref="Notify(Manager, string[])"/>.</summary>
     internal Message? Notify(Manager manager, bool showNow, string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true, showNow);
+        Post(manager, new Message { Kind = MessageKind.Info, Day = MessageDay, Lines = lines }, dated: true, showNow);
+
+    /// <summary>
+    /// Tag einer neuen Nachricht. [ORIGINAL] Datum (DGROUP 0x5A20 aus 0x367B1) und Sortierschlüssel (Datei 0x4B57D) kommen aus dem
+    /// Tageszähler, nach dem Laden am Markierungstag also mit dessen Versatz (<see cref="GameState.LoadCounterOffset"/>). In Schritt (c)
+    /// der WM-Schleife steht der Zähler noch auf dem Tag der Spiele (<see cref="DatePreviousDay"/>). Verlauf FILE84 Tag 1: Zähler 231
+    /// (28. April), Datumswurf 2, „26. April 1994“.
+    /// </summary>
+    private int MessageDay => _game.Day + _game.LoadCounterOffset - s_messageDaysBack;
+
+    [ThreadStatic]
+    private static int s_messageDaysBack;
+
+    /// <summary>
+    /// Tagesteil, den das Original vor dem Weiterzählen rechnet, das Remake am Anfang des Folgetags (Schritt (c) der WM-Schleife, Datei
+    /// 0x5565C vor 0x55670): Neue Nachrichten tragen den Vortag.
+    /// </summary>
+    internal static void DatePreviousDay(Action run)
+    {
+        s_messageDaysBack = 1;
+        try
+        {
+            run();
+        }
+        finally
+        {
+            s_messageDaysBack = 0;
+        }
+    }
 
     /// <summary>
     /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
@@ -154,10 +182,12 @@ public sealed partial class FinanceModule
         if (showNow)
         {
             MatchModule.runningSteps?.Add(new SeasonEndMessageStep(message.Day, IndexOf(manager), message));
+            StoreChanged(shown: message);
             return message;
         }
         // [ORIGINAL] Erster freier Satz (0x4B101), hier hinter allen belegten; vor dem nächsten Menü ordnet SortMessages.
         _game.Finance(manager).WritableInbox.Insert(0, message);
+        StoreChanged();
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)
         return message;
     }
@@ -170,7 +200,11 @@ public sealed partial class FinanceModule
     {
         foreach (var inbox in Inboxes())
             inbox.RemoveAll(m => ReferenceEquals(m.Player, player));
+        StoreChanged();
     }
+
+    /// <summary>Der Export führt die Sätze eines importierten Stands bei jeder Änderung mit (<see cref="FollowMessageStore"/>).</summary>
+    private void StoreChanged(bool sorted = false, Message? shown = null) => FollowMessageStore(sorted, shown);
 
     private IEnumerable<List<Message>> Inboxes() => _game.Managers.Select(m => _game.Finance(m).WritableInbox);
 
@@ -252,6 +286,7 @@ public sealed partial class FinanceModule
             inbox.RemoveAll(m => m.Player is { } p && p.UnsolicitedOffer is null && p.Notice != ContractNotice.Offered
                 && !_game.Transfers.TransferMarket.Bids.Any(b => b.Listing.Player == p));
         }
+        StoreChanged();
     }
 
     /// <summary>
@@ -270,6 +305,7 @@ public sealed partial class FinanceModule
                 m.DaysLeft--;
             inbox.RemoveAll(m => m.Player is null && !m.IsQuestion && m.DaysLeft <= 0);
         }
+        StoreChanged();
     }
 
     /// <summary>
@@ -281,6 +317,7 @@ public sealed partial class FinanceModule
     {
         foreach (var inbox in Inboxes())
             SortInbox(inbox);
+        StoreChanged(sorted: true);
     }
 
     /// <summary>

@@ -105,8 +105,9 @@ public sealed partial class ManagerFinance
     // [ORIGINAL] 0x3E657 („Einnahmen“: Grundeinnahmen, Werbeverträge, Zinsertrag auf Forderungen) schreibt die Summe, nach unten auf 0
     // begrenzt, in 0x97F2 + 0x1AF · Manager (Datei 0x3E7D8–0x3E805). Aufrufer: Tagesabschluss 0x3ED01 am Monatsletzten (Datei
     // 0x3F09E; Verlauf FILE52 Tag 7 = 30. September → 40125 = Grundeinnahmen, docs/analyse/dosbox-debug.md §4) sowie die
-    // Anzeigen Finanzen und Statistik (Datei 0x2AF09, 0x2DDE4). Belege: FILE36/FILE39/FILE21 = Grundeinnahmen des Stands, FILE76
-    // 133741 = 28140 + 94726 Werbung + 10875 Zinsertrag.
+    // Anzeigen Finanzen und Statistik (Datei 0x2AF09, 0x2DDE4). Der Monatsabschluss ruft ohne Zinsertrag (Argument 0, Datei 0x3F09A;
+    // Abfrage Datei 0x3E7CF–0x3E7D3), die Zinsen bucht er getrennt. Belege: FILE36/FILE39/FILE21 = Grundeinnahmen des Stands; FILE76
+    // 133741 = 28140 + 94726 Werbung + 10875 Zinsertrag stammt aus einer Anzeige.
     // [ABWEICHUNG] Das Remake rechnet den Wert nur am Monatsletzten; die Anzeigen ändern keinen Spielzustand (AGENTS.md §4), ein Stand nach
     // dem Öffnen der Finanzen trägt im Original deshalb einen neueren Wert.
 
@@ -198,10 +199,12 @@ public sealed partial class FinanceModule
         manager.SetMoneyThirds(Math.Clamp(manager.MoneyThirds, -FinanceRules.BalanceLimitThirds, FinanceRules.BalanceLimitThirds));
     }
 
-    /// <summary>[ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen festhalten (siehe <see cref="ManagerFinance.LastIncomeThirds"/>).</summary>
+    /// <summary>
+    /// [ORIGINAL] 0x3E657 am Monatsletzten: Einnahmen ohne Zinsertrag festhalten (Argument 0, Datei 0x3F09A–0x3F09E;
+    /// <see cref="ManagerFinance.LastIncomeThirds"/>).
+    /// </summary>
     internal void KeepLastIncome(Manager manager) =>
-        _game.Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + _game.Finance(manager).Sponsoring.MonthlyIncomeThirds
-                                                        + MonthlyReceivableInterestThirds(manager));
+        _game.Finance(manager).LastIncomeThirds = Math.Max(0, MonthlyBaseIncomeThirds(manager) + _game.Finance(manager).Sponsoring.MonthlyIncomeThirds);
 
     /// <summary>
     /// [ORIGINAL] Pokalprämie 500.000 DM: em.exe Datei 0x55CD3–0x55D02 prüft den Verein gegen DGROUP 0x387 und bucht

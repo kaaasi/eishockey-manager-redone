@@ -21,6 +21,7 @@ public sealed partial class SquadModule
         var pool = save.Block("far:8253");
         var old = club.Players.ToList();
         var players = new List<(Player Player, int Line, bool Forward, bool Dressed)>();
+        var onMarket = new List<Player>();
         var lastLines = new Dictionary<Player, int>();
         // [ORIGINAL] N2: Der Satz hat 30 Plätze (0x618 / 0x34). Regulär belegt 0x42CB1 nur 29 (Grenze 0x1D, Suche über
         // +0x0F ≠ 0, Datei 0x42D6E–0x42DA1); das Einsortieren schiebt den letzten aber bis auf Index 29 (A706, Rückkehr von der
@@ -60,7 +61,11 @@ public sealed partial class SquadModule
             player.RoleValue = entry[0x18]; // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
             squadPlayers[slot[0x0F]] = player;
             if (listed)
-                continue; // A380: nur auf dem Markt-Platz
+            {
+                onMarket.Add(player); // A380: nur auf dem Markt-Platz
+                lastLines[player] = slot[0x15]; // die Rückkehr kopiert den Platz (0x34 Byte, Datei 0x275D2)
+                continue;
+            }
             players.Add((player, slot[0x15] & 0x0F, (slot[0x15] & 0x80) != 0, slot[0x0A] != 0));
             lastLines[player] = slot[0x15];
         }
@@ -101,6 +106,9 @@ public sealed partial class SquadModule
         foreach (var (player, _, _, dressed) in players)
             if (dressed && !club.Lineup.Contains(player) && club.DressedCount < Club.MaxDressed)
                 club.Dress(player);
+        // Der Spieler auf dem Markt-Platz stand im Hilfsaufbau noch im Kader: Er ist nicht mehr eingesetzt (+0x0A = 0, Datei 0x47093).
+        foreach (var player in onMarket)
+            club.ForgetDressed(player);
         // A939: +0x15 der Plätze ohne Platz in der Aufstellung (Verletzte, nicht Ausgewählte der Neuaufstellung) bleibt erhalten
         // (Player.LastLine, Squad.LastLine.cs); der Export schreibt es zurück (Club.SlotLine).
         foreach (var (player, line) in lastLines)

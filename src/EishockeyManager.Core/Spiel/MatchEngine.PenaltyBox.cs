@@ -56,22 +56,27 @@ public static partial class MatchEngine
     // ihre Strafbank bis zur nächsten Vorbereitung (Squad.Tactics.MatchCarryOver.cs). Beleg: Verlauf FILE52 Tag 5, ES WEIßWASSER nach der
     // in 60 Minuten entschiedenen Pokalpaarung 0x32/0x33 = 4/9 → 5/0 (Mitschnitt tag05-schreiber: 0x32 04 → 05 in 0x38A36,
     // Kette über 0x35691, vor der Pokalwertung 0x34B76).
+    // Schon am Ende jedes Spieltagsablaufs 0x36B5D läuft dieselbe Leerung für die Vereine der Managersätze 0 … 5 (Datei 0x377F7–0x37831,
+    // zusammen höchstens 2.000 Aufrufe): Satz 5 trägt das Land des Bundestrainers (0xFD ohne Amt, 0x35540 kehrt dann zurück), ein
+    // Managersatz ohne Manager den Vereinssatz 0 (+0x14 = 0, FILE01, FILE52, FILE84). Ein Land ohne Bundestrainer und die übrigen
+    // Computervereine behalten ihre Strafbank.
     // [APPROX] Das Remake leert sie am Ende der Paarung (nach Tabelle und Statistik des Termins) statt nach allen Wettbewerben des
     // Tages; dazwischen liest nichts die Felder (ein Managerverein spielt einmal am Tag).
 
     /// <summary>[ORIGINAL] Höchstens 250 Aufrufe je Manager (Datei 0x550BA: <c>cmp [bp-1], 0xFA</c>).</summary>
     private const int MaxPenaltyBoxTicks = 250;
 
-    /// <summary>Strafbank des Managervereins <paramref name="club"/> leeren und die Felder vom Spielende neu festhalten.</summary>
+    /// <summary>Strafbank eines Vereins der sechs Managersätze leeren und die Felder vom Spielende neu festhalten (siehe oben).</summary>
     private static void EmptyManagerPenaltyBox(GameState game, Club club, LiveTeam team)
     {
-        if (IsNation(club) || !game.Managers.Any(m => m.ClubIndex == club.Index))
+        if (!game.Squads.InManagerRecord(club))
             return;
         for (var i = 0; i < MaxPenaltyBoxTicks && team.Box.Tick() != 0; i++)
         {
         }
         team.Box.Record?.EndDay();
-        club.Tactics.RecordMatchEnd(club.Tactics.MatchLineMode, club.Tactics.MatchFavorite, club.Tactics.MatchLineMinutes(0),
-            club.Tactics.MatchLineMinutes(1), team.Box.Skaters, team.Box.State, team.GoaliePulled);
+        var tactics = FieldTactics(game, club);
+        tactics.RecordMatchEnd(tactics.MatchLineMode, tactics.MatchFavorite, tactics.MatchLineMinutes(0), tactics.MatchLineMinutes(1),
+            team.Box.Skaters, team.Box.State, team.GoaliePulled);
     }
 }

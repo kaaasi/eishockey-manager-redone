@@ -115,9 +115,9 @@ public sealed partial class CompetitionModule
     /// </summary>
     internal void StartCompetitionSeasons()
     {
-        var recordFill = _game.National.RecordFillClubs();
+        var clubsBySlot = OriginalExport.ClubsBySlot(_game);
         WorldCup?.StartSeason(_game);
-        _game.National.MoveRecordFill(recordFill); // [REMAKE] Die Ländersätze wechseln hier, die Vereinssätze schon in StartNextSeason
+        _game.MoveSlotNumbers(clubsBySlot); // [REMAKE] Die Ländersätze wechseln hier, die Vereinssätze schon in StartNextSeason
         using (Draws.Scope(DrawScopes.EuropeanCupDraw))
             DrawEuropeanCup();
         using (Draws.Scope(DrawScopes.DebCupDraw))

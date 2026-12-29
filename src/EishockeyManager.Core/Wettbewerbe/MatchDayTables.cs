@@ -99,6 +99,14 @@ public sealed partial class CompetitionModule
 
     internal void SetShownRowHome(int row, int value) => _shownRowHome[row] = value;
 
+    /// <summary>Saisonwechsel: Die Bytes behalten die Satznummer (<see cref="GameState.MoveSlotNumbers"/>).</summary>
+    internal void MoveShownRows(int[] successor)
+    {
+        for (var row = 0; row < _shownRowHome.Length; row++)
+            if (_shownRowHome[row] >= 0)
+                _shownRowHome[row] = successor[_shownRowHome[row]];
+    }
+
     /// <summary>Beginn des Spieltagsablaufs (<see cref="GameState.BeginMatchDayFields"/>).</summary>
     internal void ResetShownRows() => Array.Fill(_shownRowHome, ShownRowEmpty);
 

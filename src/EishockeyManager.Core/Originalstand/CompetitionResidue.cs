@@ -37,7 +37,38 @@ public sealed partial class CompetitionModule
     /// Gruppen am Saisonwechsel in jedem Modus neu (TAG06 → TAG07: 5CFB +0x00–0x27, CFFC +0x8, CED8 +0x90). Sie ersetzen die Reste des
     /// importierten Stands; ohne Import gibt es keine.
     /// </summary>
-    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export)
+    private void KeepUnplayedDraw(Action<OriginalSaveWriter, int[]> export) => KeepInGroupResidue(export);
+
+    /// <summary>
+    /// Saisonwechsel, solange die Sätze der alten Saison gelten: die Aufstiegsrunden in die Reste übernehmen. [ORIGINAL] Der Saisonwechsel
+    /// löscht sie nicht und schreibt die Satznummern nicht um (0x36169 fasst 0xCFFC und 0xCED8 nicht an). Einen Zwangsabstieg trägt 0x54C9F
+    /// in die Paarungen des ersten Termins ein (0xCED8 + 0x48 + 0x24 · Gruppe + Teilnehmer, Datei 0x5602D–0x560B4), aus denen der
+    /// Austausch die Vereine liest (Datei 0x5618D, 0x561F9). Beleg FILE84 → TAG01: 0xCED8 +0x48 0 → 3 und +0x6C 17 → 16.
+    /// </summary>
+    private void KeepRelegationGroups(SeasonRecord record)
+    {
+        var groups = _game.Seasons.RelegationGroups.Take(2).ToList();
+        if (groups.Count == 0)
+            return;
+        var forced = record.Managers.Where(m => m.Events.Contains(SeasonEvent.ForcedRelegation)).Select(m => m.Club).ToList();
+        KeepInGroupResidue((w, slotOf) =>
+        {
+            for (var g = 0; g < groups.Count; g++)
+            {
+                var group = groups[g];
+                group.ExportOriginal(w, slotOf, g, _game.Clubs);
+                var table = group.Table(_game.Clubs).Select(r => r.Club.Index).ToList();
+                var places = table.ToArray();
+                var count = 0;
+                foreach (var club in forced.Where(c => _game.Clubs[c].League == group.Upper))
+                    SeasonModule.InsertForcedRelegation(places, count++, club, c => _game.Clubs[c].League == group.Upper);
+                for (var p = 0; count > 0 && p < places.Length; p++)
+                    w.Block("CED8")[0x48 + 0x24 * g + group.Clubs.ToList().IndexOf(table[p])] = (byte)slotOf[places[p]];
+            }
+        });
+    }
+
+    private void KeepInGroupResidue(Action<OriginalSaveWriter, int[]> export)
     {
         if (_groupResidue is null)
             return;
@@ -68,8 +99,8 @@ public sealed partial class CompetitionModule
     // die Ligen verlässt, behält die Werte seiner letzten Saison (FILE17 Satz 36, FILE44B Satz 38/39: Punkte und Tore der Vorsaison).
     // Die Länder tragen dort im Modus „nur Weltkugel“ ihre WM-Gruppentabellen samt Bilanz der Gruppe (FILE20, FILE48). Der Import hält die Sätze dieser Vereine
     // fest (je Verein), der Export schreibt sie unter die Felder, die er selbst führt (Bilanz außer bei den Ländern, Tabellenfeld,
-    // Platzfelder, Strafminuten). [APPROX] Steigt ein Verein im Remake aus den Ligen ab, steht dort der Rest des importierten Stands (bzw. 0), nicht
-    // die Werte seiner letzten Saison. Die laufende WM-Gruppe schreibt WorldCup.ExportTables darüber.
+    // Platzfelder, Strafminuten). Steigt ein Verein ab, bleiben am Saisonwechsel nur die Sicherungen stehen (KeepRelegatedTables).
+    // Die laufende WM-Gruppe schreibt WorldCup.ExportTables darüber.
 
     /// <summary>Tabellensatz je Verein ohne Liga (Satz 36–63) aus dem importierten Stand.</summary>
     private readonly Dictionary<int, byte[]> _tableResidue = [];
@@ -84,6 +115,42 @@ public sealed partial class CompetitionModule
             // Der Block endet 3 Byte vor dem Ende des letzten Satzes (Block 0x8257, Sätze ab 0x825A).
             var at = OriginalImport.TableField(0x825A, slot);
             _tableResidue[clubOf[slot]] = table.AsSpan(at, Math.Min(OriginalImport.TableRecordLength, table.Length - at)).ToArray();
+        }
+    }
+
+    /// <summary>Saisonwechsel, vor jeder Änderung der Ligen: Aufstiegsrunden und Tabellen der Absteiger in die Reste übernehmen.</summary>
+    internal void KeepFinishedSeason(SeasonRecord record)
+    {
+        KeepRelegationGroups(record);
+        KeepRelegatedTables(c => c.Index < NewGame.SelectableClubs && record.NextLeague(c.Index, c.League) is null);
+    }
+
+    /// <summary>
+    /// Sicherungen eines Tabellensatzes: Punkte +0x02/+0x03, Tore +0x18/+0x19, Gegentore +0x1C/+0x1D, Siege +0x28, Niederlagen +0x2C.
+    /// </summary>
+    private static readonly int[] TableBackupFields = [0x02, 0x03, 0x18, 0x19, 0x1C, 0x1D, 0x28, 0x2C];
+
+    /// <summary>
+    /// Saisonwechsel, solange die Tabelle der alten Saison steht: Tabellensätze der Vereine, die die Ligen verlassen. [ORIGINAL] Der
+    /// Saisonwechsel leert in allen Sätzen nur die laufenden Felder; die Sicherungen (0x4F325) schreibt erst wieder ein Spieltag, und nur für
+    /// Ligavereine. Beleg FILE84 → TAG01: Sätze 39 und 41, die beiden Absteiger der Oberliga.
+    /// </summary>
+    private void KeepRelegatedTables(Func<Club, bool> leaves)
+    {
+        var relegated = _game.Clubs.Where(c => c.League is not null && leaves(c)).ToList();
+        if (relegated.Count == 0 || !OriginalExport.HasOriginalLeagues(_game))
+            return;
+        var w = new OriginalSaveWriter();
+        var slotOf = OriginalExport.Slots(_game);
+        WriteLeague(w, slotOf);
+        var table = w.Block("8257");
+        foreach (var club in relegated)
+        {
+            var record = new byte[OriginalImport.TableRecordLength];
+            var at = OriginalImport.TableField(0x825A, slotOf[club.Index]);
+            foreach (var field in TableBackupFields)
+                record[field] = table[at + field];
+            _tableResidue[club.Index] = record;
         }
     }
 

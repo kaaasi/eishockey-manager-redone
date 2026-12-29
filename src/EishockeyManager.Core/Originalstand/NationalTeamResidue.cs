@@ -89,18 +89,6 @@ public sealed partial class NationalModule
     // Satztausch 0x36169 wie jeden Vereinsindex mitführt (über 0x36146). Beleg FILE84 → TAG01 (Verlauf Tag 1): alle Füllbytes 4 stehen
     // danach auf 3, dem neuen Satz desselben Vereins.
 
-    /// <summary>Verein je Satznummer vor dem Saisonwechsel; null ohne Import (dann gibt es keine Füllbytes).</summary>
-    internal int[]? RecordFillClubs()
-    {
-        if (_recordOpponentFill is null)
-            return null;
-        var clubs = new int[_game.Clubs.Count];
-        var slotOf = OriginalExport.Slots(_game);
-        for (var club = 0; club < slotOf.Length; club++)
-            clubs[slotOf[club]] = club;
-        return clubs;
-    }
-
     /// <summary>
     /// Füllbytes der Rekordgegner auf die Sätze der neuen Saison umschreiben: Der Satztausch 0x36169 führt die Zeile des Vereins und
     /// darin jede Satznummer mit (TAG06 → TAG07: Zeile 53 mit Füllwert 4 steht danach auf Zeile 55 mit 7).
