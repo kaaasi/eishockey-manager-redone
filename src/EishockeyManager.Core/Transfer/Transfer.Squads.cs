@@ -233,8 +233,9 @@ public sealed partial class TransferModule
         if (TransferRules.Random16(_game.OriginalRandom, 0, InjuryOutsideMatchLimit(eventDay + 1, p.Strain, difficulty)) != 0)
             return;
         var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, _game.OriginalRandom);
-        _game.Finances.Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name}  ({InjuryKinds.Name(kind)})");
-        PayInsurance(manager, p, careerEnd: false);
+        var text = $"{p.Name}  ({InjuryKinds.Name(kind)})";
+        _game.Finances.Notify(manager, "Verletzung außerhalb des Spieles:", text);
+        PayInsurance(manager, p, careerEnd: false, text); // [ORIGINAL] derselbe Puffer (Datei 0x0753B–0x07540)
         PlayerInjuries.RefillLineup(club);
     }
 

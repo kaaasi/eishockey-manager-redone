@@ -181,6 +181,9 @@ public class PoolSlotTests
             lines += texts.Count;
             // [ORIGINAL] „NAME  (Art)“: Leerzeichen (DGROUP 0x490F), dann „ (“ und „)“ um die Art (0x4855/0x4858, Datei 0x05C55–0x05C99).
             Assert.Equal(club.Players.Where(p => p.InjuredGames != 0).Select(p => $"{p.Name}  ({p.InjuryName})").Order(), texts.Order());
+            // [ORIGINAL] Die Versicherung bekommt denselben Text (Datei 0x0753B–0x07540, Nachbildung r35_verletzung.py).
+            Assert.Equal(texts.Select(t => t + " ist verletzt.").Order(), game.Finances.Inbox(manager)
+                .Where(m => m.Lines.Count > 1 && m.Lines[1].StartsWith("Ein Fall für die Versicherung", StringComparison.Ordinal)).Select(m => m.Lines[0]).Order());
             game.Finance(manager).WritableInbox.Clear();
             foreach (var p in club.Players)
             {

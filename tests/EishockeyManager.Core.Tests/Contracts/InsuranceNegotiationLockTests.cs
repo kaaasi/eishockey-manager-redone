@@ -95,10 +95,10 @@ public class InsuranceNegotiationLockTests
         Assert.Equal(money + 1_000, manager.Money);
         Assert.Equal(before + 1_000, book.Current(FinanceCategory.Versicherung));
         Assert.Equal([p.Name + " ist verletzt.", "Ein Fall für die Versicherung: Sie zahlt Ihnen 1.000 DM"],
-            TransferModule.InsuranceMessage(p, 1_000, careerEnd: false));
+            TransferModule.InsuranceMessage(p.Name, 1_000, careerEnd: false));
 
         Assert.Equal(15_000, game.Transfers.PayInsurance(manager, p, careerEnd: true));
-        Assert.Equal(p.Name + " ist invalide.", TransferModule.InsuranceMessage(p, 15_000, careerEnd: true)[0]);
+        Assert.Equal(p.Name + " ist invalide.", TransferModule.InsuranceMessage(p.Name, 15_000, careerEnd: true)[0]);
     }
 
     /// <summary>
