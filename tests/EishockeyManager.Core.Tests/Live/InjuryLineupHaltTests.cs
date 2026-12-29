@@ -25,7 +25,9 @@ public sealed class InjuryLineupHaltTests
     /// „Tag weiter“ bis zu einem Ligaspieltag, dessen erste Paarung genau einen Managerverein hat: Dort ist die Verletzungsprüfung der
     /// erste Zug der Minute, <see cref="ForceInjury"/> kann sie also herstellen.
     /// </summary>
-    private static LiveRun StartDay(GameSession session)
+    private static LiveRun StartDay(GameSession session) => StartDay(session, first => first.Row is not null);
+
+    private static LiveRun StartDay(GameSession session, Func<LiveMatch, bool> suitable)
     {
         for (var day = 0; day < 60; day++)
         {
@@ -33,7 +35,7 @@ public sealed class InjuryLineupHaltTests
             while (!run.Completed)
             {
                 var first = run.Day!.Matches[0];
-                if (first.Row is not null && first.HomeTeam!.Managed != first.AwayTeam!.Managed && run.Day.LiveDisplay)
+                if (first.HomeTeam is not null && first.HomeTeam.Managed != first.AwayTeam!.Managed && run.Day.LiveDisplay && suitable(first))
                 {
                     Assert.True(run.Step()); // Minute 1 zieht vorher das Aufwärmen
                     return run;
@@ -50,9 +52,10 @@ public sealed class InjuryLineupHaltTests
     /// Stellt den Zufall so, dass die nächste Minute mit der Verletzung eines Spielers der ersten Paarung beginnt: sucht einen Zustand,
     /// mit dem der Wurf 0 ergibt und die Spielerwahl einen Torhüter bzw. Feldspieler trifft.
     /// </summary>
-    private static void ForceInjury(GameState game, LiveRun run, bool goalie)
+    private static void ForceInjury(GameState game, LiveRun run, bool goalie) => ForceInjury(game, Managed(run.Day!.Matches[0]), goalie);
+
+    private static void ForceInjury(GameState game, LiveTeam team, bool goalie)
     {
-        var team = Managed(run.Day!.Matches[0]);
         var limit = 20 * Math.Clamp(60 - team.ManagerValue, 0, 40) + 200 * team.PenaltyPlayers!.Difficulty + 200;
         for (var seed = 0; seed < 2_000_000; seed++)
         {
@@ -219,8 +222,163 @@ public sealed class InjuryLineupHaltTests
         Assert.False(run.BeginIntervention(injury.Team, injury.Club));
         Assert.Throws<InvalidOperationException>(() => run.Resume());
         Assert.True(run.EndIntervention());
-        run.Release();
+        var day = run.Day;
+        run.Release(); // ein Aufruf genügt: Rest der Minute und Rückgabe an den Spielkern
         Assert.Null(run.Injury);
+        Assert.NotSame(day, run.Day);
+        Finish(run);
+    }
+
+    /// <summary>
+    /// Managerverein ohne eigene Reihe, während eine andere Paarung live läuft: Der Ersatz gilt noch in derselben Minute. Strafen,
+    /// Verletzungen und Torschützen wählen ihn ([ORIGINAL] 0x378C5 und 0x386D1 lesen dieselben Kaderplätze), sein Spiel zählt sofort und
+    /// nur einmal (Datei 0x415B7–0x41622). Die Vereinsfelder 0x18–0x1D und das leere Tor folgen der Aufstellung (0x952C, Datei 0x4151A).
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OhneReihe_ErsatzGiltSofort(bool goalie)
+    {
+        var session = new GameSession(WithoutRows());
+        var run = StartDay(session, first => first.Row is null);
+        ForceInjury(session.Game, run, goalie);
+        Assert.True(run.Step(haltAtInjuries: true));
+        var (_, team, club, injured) = Assert.IsType<LiveInjury>(run.Injury);
+        Assert.Null(team.Squad);
+        var slot = club.Lineup.FindSlot(injured)!.Value;
+        var position = club.Lineup.PositionOf(injured);
+        var bench = club.Players.First(p => p.Role == injured.Role && p.Available && club.IsDressed(p) && !club.Lineup.Contains(p));
+        var games = bench.Games;
+
+        Assert.False(run.BeginIntervention(team, club));
+        int? line = Lineup.LineOf(slot);
+        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(bench, ref line, right: false, LineupGrid.Build(club.Lineup)));
+        Assert.Equal(games + 1, bench.Games);
+        Assert.True(run.EndIntervention());
+
+        var live = team.PenaltyPlayers!.Players.Single(p => p.Player == bench);
+        Assert.True(live.Dressed);
+        Assert.Equal(position, live.Position);
+        Assert.False(team.PenaltyPlayers.Players.Single(p => p.Player == injured).Dressed);
+        Assert.True(run.Resume(haltAtInjuries: false));
+        Assert.False(team.OpenNet);
+        var (defense, attack, _) = MatchEngine.ManagedTeamValues(team.PenaltyPlayers);
+        Assert.Equal((defense, attack), (team.Defense, team.Attack));
+        Assert.Equal((defense, attack), MatchEngine.ClubFieldValues(club));
+        Finish(run);
+        Assert.Equal(games + 1, bench.Games);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Ohne Ersatz für den Torhüter ist das Tor des Vereins ohne Reihe ab dem Verlassen der Aufstellung offen: 0x952C setzt
+    /// DGROUP 0xDE16 = 0 (Nachbildung <c>r35_verletzung.py</c>, Abschnitt 4). Dasselbe rechnet der Spielkern ohne Halt.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OhneReihe_TorhueterOhneErsatz_TorOffen(bool halt)
+    {
+        var session = new GameSession(WithoutRows());
+        var run = StartDay(session, first => first.Row is null);
+        var team = Managed(run.Day!.Matches[0]);
+        var before = team.Defense;
+        Assert.False(team.OpenNet);
+        ForceInjury(session.Game, run, goalie: true);
+        Assert.True(run.Step(haltAtInjuries: halt));
+        if (halt)
+        {
+            var injury = Assert.IsType<LiveInjury>(run.Injury);
+            Assert.False(run.BeginIntervention(injury.Team, injury.Club));
+            Assert.True(run.EndIntervention());
+            Assert.True(run.Resume());
+        }
+        Assert.True(team.OpenNet);
+        Assert.True(team.Defense.Condition < before.Condition);
+        Finish(run);
+    }
+
+    private static GameState WithoutRows()
+    {
+        var game = NewGame(1);
+        foreach (var club in ManagedClubs.Skip(1))
+            game.Clubs[club].SetWatchMode(0);
+        return game;
+    }
+
+    /// <summary>
+    /// Bundestrainer in der WM, Torhüter bzw. Feldspieler verletzt: Der Ersatz kommt auf den Platz des Verletzten und spielt noch in
+    /// derselben Minute, auch ohne Reihe (Land nicht zum Zusehen markiert, eine andere Paarung läuft live).
+    /// </summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public void Bundestrainer_ErsatzGiltSofort(bool goalie, bool row)
+    {
+        var game = GameModeTests.Create(7, flag: false, globe: true, 5);
+        game.Continue();
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        coach.AutoFormation();
+        coach.SetAutoLineup(false);
+        // Das Land in der ersten Paarung (dort beginnt die Minute mit der Verletzungsprüfung), dahinter eine live gezeigte.
+        var others = Enumerable.Range(NationalTeams.First, 12).Where(n => n != coach.Nation).Take(3).ToList();
+        game.Clubs[coach.Nation].SetWatchMode(row ? GameState.WatchLive : GameState.WatchOff);
+        game.Clubs[others[1]].SetWatchMode(GameState.WatchLive);
+        LiveFixture Fixture(int home, int away) => new(game.National.RatedNation(home), game.National.RatedNation(away),
+            MatchCompetition.WorldCup, KnockOut: false, game.OriginalRandom);
+        var day = LiveMatchDay.Begin(game, [Fixture(coach.Nation, others[0]), Fixture(others[1], others[2])]);
+        Assert.True(day.LiveDisplay);
+        var match = day.Matches[0];
+        Assert.Equal(row, match.Row is not null);
+        Assert.True(day.Step());
+        while (match.HomeTeam!.DefenseLine != 0)
+            Assert.True(day.Step());
+
+        ForceInjury(game, match.HomeTeam, goalie);
+        Player? bench = null;
+        var slot = default(LineupSlot);
+        Assert.True(day.Step(injury =>
+        {
+            Assert.Null(bench);
+            var (_, team, nationClub, injured) = injury;
+            Assert.Equal(goalie, injured.Role == PlayerRole.Goalkeeper);
+            slot = coach.Formation.FindSlot(injured)!.Value;
+            Assert.False(coach.IsDressed(injured));
+            var dressed = coach.DressedCount;
+            Assert.Equal(NationalCoach.MaxDressed - 1, dressed);
+            bench = coach.Rows.First(p => p.Role == injured.Role && coach.IsDressed(p) && !coach.Formation.Contains(p));
+            int? line = Lineup.LineOf(slot);
+            Assert.Equal(LineupResult.Assigned, coach.ClickPlayerInMatch(bench, ref line, right: false, nationClub));
+            Assert.Equal(dressed, coach.DressedCount);
+            MatchEngine.ApplyNationalLineup(team, coach);
+        }));
+        Assert.Same(Assert.IsType<Player>(bench), coach.Formation[slot]);
+        var live = match.HomeTeam.PenaltyPlayers!.Players.Single(p => p.Player == bench);
+        Assert.True(live is { Dressed: true, Played: true });
+        Assert.Equal(LiveSquad.PositionOf(slot), live.Position);
+        Assert.False(match.HomeTeam.OpenNet);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] „Eingesetzt: n“ zählt +0x0A (Datei 0x4BE99), das die Verletzung löscht (Datei 0x5C50): in der Aufstellung nach der Verletzung
+    /// einer weniger, und der Verletzte hat keine Nummer mehr. Sein Platz bleibt leer, bis der Ersatz darauf steht.
+    /// </summary>
+    [Fact]
+    public void Eingesetzt_OhneDenVerletzten()
+    {
+        var session = new GameSession(NewGame(1));
+        var run = StartDay(session);
+        var before = Managed(run.Day!.Matches[0]);
+        ForceInjury(session.Game, run, goalie: false);
+        var counts = session.Game.Managers.Select(m => session.Game.Clubs[m.ClubIndex]).ToDictionary(c => c, c => c.DressedCount);
+        Assert.True(run.Step(haltAtInjuries: true));
+        var (_, team, club, injured) = Assert.IsType<LiveInjury>(run.Injury);
+        Assert.Same(before, team);
+        Assert.True(club.Lineup.Contains(injured));
+        Assert.False(club.IsDressed(injured));
+        Assert.Equal(counts[club] - 1, club.DressedCount);
         Finish(run);
     }
 

@@ -169,6 +169,175 @@ public sealed class InjuryLineupUiTests
     }
 
     /// <summary>
+    /// Enter, während der Reporter die Verletzung noch meldet: Der Rest der Minute und des Tages läuft ohne Anzeige und ohne Aufstellung
+    /// durch, der Bildschirm wirft nicht.
+    /// </summary>
+    [GameDataFact]
+    public void Enter_InUnterbrochenerMinute_SpultVor()
+    {
+        var (d, live) = StartDay(speed: 50);
+        for (var guard = 0; live.ReporterState.Busy; guard++)
+        {
+            Assert.True(guard < 50000);
+            d.Frame();
+        }
+        ForceInjury(live, d.Host.View.Game, goalie: false);
+        for (var guard = 0; live.Session.Run.Injury is null || !live.ReporterState.Busy; guard++)
+        {
+            Assert.True(guard < 5000, "keine Meldung im Halt");
+            d.Frame();
+        }
+        Assert.False(live.Session.Run.Intervening);
+        d.Press(Key.Enter);
+        Assert.True(live.Done);
+        Assert.Null(live.Session.Run.Injury);
+        Assert.Equal(0, live.InjuryLineups);
+        for (var guard = 0; d.Host.Current is not MainMenuScreen; guard++)
+        {
+            Assert.True(guard < 5000, "Hänger");
+            d.Press(Key.Enter);
+        }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Die Paarungen rechnen und melden je Minute in ihrer Reihenfolge (0x37A62). Verletzt sich ein Spieler in einer späteren
+    /// Paarung, sind die Meldungen der früheren schon gezeigt, wenn sich die Aufstellung öffnet, und kommen danach nicht noch einmal.
+    /// Gesucht wird über viele Live-Tage im Schnelldurchlauf, bis der Fall mit Meldungen und mit einem Tor einer früheren Paarung vorkam.
+    /// </summary>
+    [GameDataFact]
+    public void VerletzungInSpaetererPaarung_MeldungenInReihenfolgeUndEinmal()
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        foreach (var club in new[] { 2, 5, 8, 11 })
+            setup.Managers.Add(new ManagerSetup { Name = $"M{club}", Head = 0, ClubIndex = club });
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
+        game.Options.MatchSpeed = LiveClock.FastSpeed;
+        d.Host.Start(game);
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        var (later, afterGoal) = (0, 0);
+        for (var guard = 0; later == 0 || afterGoal == 0; guard++)
+        {
+            Assert.True(guard < 400_000, $"{later} Verletzungen in einer späteren Paarung, {afterGoal} nach einem Tor");
+            if (d.Host.Current is MainMenuScreen)
+            {
+                if (d.Host.View.Game.Seasons.Phase == SeasonPhase.SeasonOver)
+                    break;
+                d.NextDay();
+                continue;
+            }
+            if (LiveIntervention.Current(d.Host) is LineupScreen { InMatch: true })
+            {
+                d.RightClick(5, 5);
+                continue;
+            }
+            if (d.Host.Current is not LiveMatchScreen { Session.Day: { } day } live)
+            {
+                d.Press(Key.Escape);
+                continue;
+            }
+            var shown = live.MessagesShown.Count;
+            var minute = day.Minute;
+            d.Frame();
+            if (live.Session.Run.Injury is { } injury)
+            {
+                // Bei offener Aufstellung: alles der früheren Paarungen, dann genau diese Verletzung.
+                var index = day.Matches.ToList().IndexOf(injury.Match);
+                var before = day.Matches.Take(index).SelectMany(m => Expected(m, day.Minute)).ToList();
+                if (injury.Match.Row is not null && live.Session.Run.Intervening && before.Count > 0 && Injuries(day) == 1)
+                {
+                    later++;
+                    afterGoal += before.Any(m => m.Event == ReporterEvent.Goal) ? 1 : 0;
+                    Assert.Equal([.. before, (day.Minute, injury.Match.Home.Index, ReporterEvent.Injury)],
+                        live.MessagesShown.Where(m => m.Minute == day.Minute));
+                }
+            }
+            else if (day.Minute > 0 && live.MessagesShown.Count > shown && Injuries(day) > 0)
+            {
+                // Am Ende der Minute: jede Meldung genau einmal in Paarungsreihenfolge.
+                Assert.Equal(day.Matches.SelectMany(m => Expected(m, day.Minute)), live.MessagesShown.Where(m => m.Minute == day.Minute));
+            }
+        }
+        Assert.True(later > 0 && afterGoal > 0);
+
+        static int Injuries(LiveMatchDay day) => day.Matches.Sum(m => m.Report.Events.Count(e => e.Minute == day.Minute && e.Kind == MatchEventKind.Injury));
+    }
+
+    /// <summary>Meldungen einer Paarung mit Reihe in einer Minute: Verletzungen, Chancen, Strafen; ohne Reihe keine des Reporters.</summary>
+    private static IEnumerable<(int Minute, int HomeClub, ReporterEvent Event)> Expected(LiveMatch match, int minute)
+    {
+        if (match.Row is not { } row)
+            return [];
+        var events = match.Report.Events.Where(e => e.Minute == minute).ToList();
+        return events.Where(e => e.Kind == MatchEventKind.Injury).Select(_ => ReporterEvent.Injury)
+            .Concat(row.ChanceList.Where(c => c.Minute == minute).Select(c => c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed))
+            .Concat(events.Where(e => e.Kind == MatchEventKind.Penalty).Select(e => e.PenaltyMinutes == 5 ? ReporterEvent.Major : ReporterEvent.Minor))
+            .Select(e => (minute, match.Home.Index, e));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] „Eingesetzt: n“, NR und STATUS in der Aufstellung im Spiel (DOSBox <c>file36_1</c>: 22 vor dem Spiel, ein Verletzter mit „VERL.“,
+    /// ein Bestrafter mit „GESP.(2)“, beide ohne NR → „Eingesetzt: 20“; Datei 0x4BE99, 0x4202A, 0x422C6–0x4232F).
+    /// </summary>
+    [GameDataFact]
+    public void Aufstellung_ZaehltVerletzteUndBestrafteNicht()
+    {
+        var (d, live) = StartDay(LiveClock.FastSpeed);
+        while (Managed(live.Session.Day!.Matches[0]).Box.Count > 0)
+            d.Frame();
+        ForceInjury(live, d.Host.View.Game, goalie: false);
+        var screen = RunToLineup(d, live);
+        var (_, team, club, injured) = live.Session.Run.Injury!;
+        var boxed = team.Squad!.Players.First(p => p.Dressed && p.Position != 0 && !p.Goalie);
+        team.Box.Add(0, 2);
+        (boxed.Dressed, boxed.PenaltyMinutes, team.Box.Occupants[0]) = (false, 2, boxed);
+        var expected = club.Players.Count(p => club.IsDressed(p)) - 1;
+
+        screen.Draw(d.Surface, d.Host.View);
+        AssertText(d, s => s.TextCentered(d.Host.Assets.Mini, 282, 189, $"Eingesetzt: {expected}", LineupScreen.DressedColor), new Rect(250, 187, 64, 9));
+        var rows = TeamUi.Rows(club).ToList();
+        int Y(Player p) => LineupScreen.FirstRowY + rows.IndexOf(p) * LineupScreen.RowPitch;
+        AssertText(d, s => s.Text(d.Host.Assets.Mini, 185, Y(boxed.Player), "GESP.(2)", TeamUi.PenaltyColor), new Rect(185, Y(boxed.Player), 36, 5));
+        foreach (var p in new[] { boxed.Player, injured })
+            AssertText(d, _ => { }, new Rect(8, Y(p), 9, 5), TeamUi.RoleColor(p.Role));
+    }
+
+    /// <summary>Im Ausschnitt stehen genau die Punkte von <paramref name="draw"/> in deren Farbe (ohne Vorgabe jede gezeichnete Farbe).</summary>
+    private static void AssertText(ScreenDriver d, Action<Surface> draw, Rect area, byte? color = null)
+    {
+        const byte empty = 0xEE;
+        var plain = new Surface();
+        plain.Fill(new Rect(0, 0, Surface.Width, Surface.Height), empty);
+        draw(plain);
+        var ink = color ?? plain.Pixels.First(p => p != empty);
+        for (var y = area.Y; y < area.Y + area.H; y++)
+            for (var x = area.X; x < area.X + area.W; x++)
+                Assert.True((plain.Pixels[y * Surface.Width + x] == ink) == (d.Surface.Pixels[y * Surface.Width + x] == ink), $"({x} | {y})");
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Zwinkerzüge lrandom(0, 1) je Meldung 0x52520 (Nachbildung <c>r35_verletzung.py</c>, Abschnitt 1): Kopftext, Verein,
+    /// Ereignistext, Spieler und zweite Zeile je einer, mit Darstellung 1 nur die beiden letzten. Die Verletzung hat keine zweite Zeile.
+    /// </summary>
+    [Theory]
+    [InlineData(0, new[] { 5, 5, 5, 5, 3, 4, 4 })]
+    [InlineData(1, new[] { 2, 2, 2, 2, 1, 1, 1 })]
+    public void Zwinkerzuege_WieImOriginal(int liveMode, int[] draws)
+    {
+        var options = new GameOptions { MatchSpeed = 50, LiveMode = liveMode };
+        for (var e = 0; e < draws.Length; e++)
+        {
+            var (shared, expected) = (new LRandom(4711), new LRandom(4711));
+            var kind = (ReporterEvent)e;
+            _ = new LiveReporter(options, shared).Message("VEREIN", kind, "SPIELER", e < 2 ? "ZWEITER" : null, " (Rippenbruch)").Count();
+            for (var i = 0; i < draws[e]; i++)
+                expected.Next(0, 1);
+            Assert.True(expected.State == shared.State, $"{kind}");
+        }
+    }
+
+    /// <summary>
     /// Meldungen in einer unterbrochenen Minute lassen den gemeinsamen lrandom-Strom stehen; am Minutenende sind dieselben Züge gefallen
     /// wie ohne Unterbrechung.
     /// </summary>
