@@ -79,6 +79,7 @@ internal sealed class SaveTree
     {
         if (value is null)
             return null;
+        type = SaveSchema.Plain(type);
         if (type.StartsWith("Nullable<", StringComparison.Ordinal))
             return Walk(value, SaveSchema.Arguments(type)[0], onObject, onEnum);
         if (_schema.IsEnum(type))

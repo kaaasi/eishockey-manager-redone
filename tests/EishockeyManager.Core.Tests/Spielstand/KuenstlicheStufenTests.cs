@@ -13,7 +13,7 @@ public class KuenstlicheStufenTests
     private const int Aktuell = SaveGame.SchemaVersion, Erste = Aktuell - 2, Zweite = Aktuell - 1;
 
     private static readonly string[] AltePraemie =
-        ["AltePraemie.Betrag: Int32", "AltePraemie.Pokal: Pokal", "AltePraemie.Tafeln: Int32[]", "AltePraemie.Vertrag: SponsorContract"];
+        ["AltePraemie.Betrag: Int32", "AltePraemie.Pokal: Pokal?", "AltePraemie.Tafeln: Int32[]?", "AltePraemie.Vertrag: SponsorContract"];
 
     private static readonly string[] Kategorien = [.. Enum.GetNames<FinanceCategory>().Reverse()];
 
@@ -234,6 +234,38 @@ public class KuenstlicheStufenTests
             abgelehnt++;
         }
         Assert.True(abgelehnt > Proben / 2, $"nur {abgelehnt} abgelehnt");
+    }
+
+    /// <summary>
+    /// Wer eine Liste mit Objekten umrechnet, verwendet deren Knoten weiter; Kopien hätten dieselbe Objektnummer wie das Original
+    /// (Anleitung „Format ändern“).
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UmgerechneteListeMitObjekten_BrauchtDieUrspruenglichenKnoten(bool kopieren)
+    {
+        var root = JsonNode.Parse(AktuellerStand())!;
+        root["schema"] = Zweite;
+        var stufen = new SaveStages(Aktuell, SaveGame.SchemaDescription,
+            new SaveStage(Zweite, new ConvertField("Sponsoring", "Contracts", "List<SponsorContract>", Umrechnen)));
+
+        var loaded = SaveGame.Load(SaveText.Sealed(root), stufen);
+
+        if (kopieren)
+            Assert.Matches("^Der Spielstand ist beschädigt: Objektnummer [0-9]+ doppelt.$", loaded.Error);
+        else
+            Assert.Equal(AktuellerStand(), SaveGame.Save(loaded.Game!));
+
+        JsonNode? Umrechnen(JsonNode? feld, SaveTree tree)
+        {
+            var alt = feld!["items"]!.AsArray();
+            var einträge = alt.ToList();
+            if (kopieren)
+                return tree.NewItems(einträge.Select(n => n!.DeepClone()));
+            alt.Clear(); // löst die Knoten aus der alten Liste
+            return tree.NewItems(einträge);
+        }
     }
 
     // ---------- Feldliste rückwärts ----------

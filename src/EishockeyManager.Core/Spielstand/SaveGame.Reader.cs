@@ -115,6 +115,8 @@ public static partial class SaveGame
 
             // Gleiche Reihenfolge wie beim Sichern, damit die Objektnummern übereinstimmen.
             Body(_game, typeof(GameState), Property(root, "spiel"), "spiel");
+            CheckComplete(nameof(GameState.Clubs), "$verein", _clubs.Length);
+            CheckComplete(nameof(GameState.Managers), "$manager", _managers.Length);
             var i = 0;
             foreach (var entry in clubs.EnumerateArray())
                 Body(_clubs[i], typeof(Club), entry, $"Verein {i++}");
@@ -132,6 +134,17 @@ public static partial class SaveGame
                 if (!expected.Remove(property.Name))
                     throw Error($"Unbekannter Abschnitt {property.Name}.");
             return _game;
+        }
+
+        /// <summary>
+        /// Vereine und Manager werden über ihren Platz verwiesen: Die Liste muss jeden genau einmal in Dateireihenfolge nennen, sonst ließe
+        /// sich der geladene Stand nicht mehr sichern.
+        /// </summary>
+        private void CheckComplete(string field, string reference, int count)
+        {
+            var items = Property(Property(Property(root, "spiel"), field), "items");
+            if (!items.EnumerateArray().Select(e => Reference(e, reference)).SequenceEqual(Enumerable.Range(0, count)))
+                throw new FormatException($"spiel.{field}: Die Liste nennt nicht jeden Eintrag genau einmal.");
         }
 
         /// <summary>Probe für <see cref="CoverageProbe"/>: liest die Felder eines einzelnen Objekts.</summary>
@@ -189,20 +202,13 @@ public static partial class SaveGame
             return info;
         }
 
-        /// <summary>Nullbarkeit eines Elements (Index 0) bzw. von Schlüssel (0) und Wert (1) einer Sammlung.</summary>
-        private static NullabilityInfo? Argument(NullabilityInfo? info, Type declared, int index) =>
-            info is null ? null
-            : declared.IsArray ? info.ElementType
-            : index < info.GenericTypeArguments.Length ? info.GenericTypeArguments[index]
-            : null;
-
         private object? ReadValue(JsonElement element, Type declared, NullabilityInfo? nullability)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
                 if (declared.IsValueType && Nullable.GetUnderlyingType(declared) is null)
                     throw Error($"Wert für {TypeName(declared)} fehlt.");
-                if (checkNullability && nullability?.ReadState == NullabilityState.NotNull)
+                if (checkNullability && !MayBeEmpty(nullability))
                     throw Error($"{TypeName(declared)} darf nicht leer sein.");
                 return null;
             }
@@ -273,11 +279,12 @@ public static partial class SaveGame
                 {
                     var elementType = declared.GetElementType()!;
                     var dims = Property(element, "dims").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                    var items = Property(element, "items");
+                    // Vor dem Anlegen: Eine falsche Größe würde sonst Gigabytes belegen.
+                    if (dims is not [>= 0, >= 0] || (long)dims[0] * dims[1] != items.GetArrayLength())
+                        throw Error("Feldgröße passt nicht.");
                     var array = Array.CreateInstance(elementType, dims[0], dims[1]);
                     Register(array);
-                    var items = Property(element, "items");
-                    if (items.GetArrayLength() != dims[0] * dims[1])
-                        throw Error("Feldgröße passt nicht.");
                     var i = 0;
                     foreach (var item in items.EnumerateArray())
                     {

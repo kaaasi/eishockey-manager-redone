@@ -75,7 +75,7 @@ internal static class EingefroreneStaende
 
     /// <summary>
     /// Zweite Saison, zwei Manager, Liga, DEB-Pokal und Europapokal laufen; belegt sind auch Bank, Kredit zwischen Managern, Aktien, Werbung,
-    /// Bauauftrag, Talentsuche, Transferliste und Bundestrainer.
+    /// Bauauftrag, Talentsuche, Transferliste, eine Nachricht ohne Spieler und Bundestrainer.
     /// </summary>
     internal static GameState SpieleSaisonmitte()
     {
@@ -109,6 +109,7 @@ internal static class EingefroreneStaende
         Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(NationalTeams.First + 3, home: true));
         Tag();
         Tag();
+        Assert.NotNull(game.Finances.Notify(first, "NACHRICHT OHNE SPIELER"));
         return game;
 
         void Tag()

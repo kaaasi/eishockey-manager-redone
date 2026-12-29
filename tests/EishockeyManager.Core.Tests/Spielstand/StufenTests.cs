@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
 
@@ -45,6 +46,82 @@ public class StufenTests
     [Fact]
     public void Feldliste_ZerlegtUndZusammengesetzt_IstGleich() =>
         Assert.Equal(SaveGame.SchemaDescription(), SaveGame.Stages.Describe(SaveGame.SchemaVersion));
+
+    /// <summary>
+    /// Ob ein Verweis leer sein darf, entscheidet beim Laden mit. Ohne passenden Schritt ist deshalb auch das „?“ eine Abweichung, ebenso eine
+    /// Klasse, die zur Struktur wird: Sie steht ohne Objektnummer in der Datei.
+    /// </summary>
+    [Theory]
+    [InlineData("Message.Player: Player?", "Message.Player: Player")]
+    [InlineData(null, "InnerMove : struct")]
+    [InlineData("Lineup._forwards: Player?[,]", "Lineup._forwards: Player[,]")]
+    [InlineData("ClubTeamValues : struct", null)]
+    public void GeaenderterVerweisOderTypart_MachtDenWaechterRot(string? bisher, string? neu)
+    {
+        var eingefroren = EingefroreneStaende.LiesFeldliste(SaveGame.SchemaVersion);
+        Assert.True(bisher is null || eingefroren.Contains(bisher), $"„{bisher}“ steht nicht in der Feldliste");
+        var geaendert = new SaveStages(SaveGame.SchemaVersion, () => SaveGame.SchemaDescription().Where(z => z != bisher).Concat(neu is null ? [] : [neu]));
+
+        var abweichung = Abweichung(SaveGame.SchemaVersion, eingefroren, geaendert.Describe(SaveGame.SchemaVersion));
+
+        string[] soll = [.. neu is null ? [] : new[] { $"Stufe {SaveGame.SchemaVersion}, ohne passenden Schritt neu: {neu}" },
+            .. bisher is null ? [] : new[] { $"Stufe {SaveGame.SchemaVersion}, ohne passenden Schritt entfallen: {bisher}" }];
+        Assert.Equal(string.Join('\n', soll), abweichung);
+    }
+
+    /// <summary>Das „?“ der Feldliste sagt dasselbe wie der Leser: Nur wo es steht, lädt ein Stand mit leerem Verweis.</summary>
+    [Theory]
+    [InlineData("Message", "Player", "Player?", false, EingefroreneStaende.Weltkugel)]
+    [InlineData("ManagerFinance", "TalentSearch", "TalentSearch?")]
+    [InlineData("TransferListing", "Player", "Player")]
+    [InlineData("Club", "Lineup", "Lineup")]
+    [InlineData("MatchDay", "Matches", "IReadOnlyList<ValueTuple<Int32,Int32>>")]
+    [InlineData("Lineup", "_forwards", "Player?[,]", true)]
+    [InlineData("NationalCoach", "_squad", "List<NationalSquadMember>", true)]
+    [InlineData("Sponsoring", "Contracts", "List<SponsorContract>", true)]
+    public void LeererVerweis_LaedtNurMitFragezeichen(string typ, string feld, string feldtyp, bool eintrag = false, string art = EingefroreneStaende.Saisonmitte)
+    {
+        Assert.Contains($"{typ}.{feld}: {feldtyp}", SaveGame.SchemaDescription());
+        var root = JsonNode.Parse(EingefroreneStaende.LiesStand(SaveGame.SchemaVersion, art))!.AsObject();
+        var tree = new SaveTree(root, new SaveSchema(SaveGame.SchemaDescription()));
+        var objekt = tree.Objects(typ).First(o => o[feld] is JsonObject wert && (!eintrag || wert["items"] is JsonArray { Count: > 0 }));
+        if (eintrag)
+            objekt[feld]!["items"]![0] = null;
+        else
+            objekt[feld] = null;
+        tree.Renumber();
+
+        var loaded = SaveGame.Load(SaveText.Sealed(root));
+
+        if (feldtyp.Contains('?'))
+            Assert.True(loaded.Success, loaded.Error);
+        else
+            Assert.EndsWith("darf nicht leer sein.", loaded.Error);
+    }
+
+    /// <summary>Genau die Typen mit der Zeile „Typ : struct“ stehen ohne Objektnummer in der Datei (Verein, Manager und Spieler haben eigene Abschnitte).</summary>
+    [Fact]
+    public void StrukturInDerFeldliste_StehtOhneObjektnummerImStand()
+    {
+        var feldliste = SaveGame.SchemaDescription();
+        var typen = SaveGame.CoverageProbe().Keys.Except(["GameState", "Club", "Manager", "Player"]).ToList();
+        var gesehen = new HashSet<bool>();
+        foreach (var art in EingefroreneStaende.Arten)
+        {
+            var tree = new SaveTree(JsonNode.Parse(EingefroreneStaende.LiesStand(SaveGame.SchemaVersion, art))!.AsObject(), new SaveSchema(feldliste));
+            foreach (var typ in typen)
+            {
+                var struktur = feldliste.Contains($"{typ} : struct");
+                foreach (var objekt in tree.Objects(typ))
+                {
+                    Assert.True(struktur != objekt.ContainsKey("$id"), typ);
+                    gesehen.Add(struktur);
+                }
+            }
+        }
+        Assert.Equal(2, gesehen.Count);
+        Assert.DoesNotContain("InnerMove : struct", feldliste);
+    }
 
     /// <summary>
     /// Aufzählungen des Kerns, die nie im Spielstand stehen, weder als Name noch als Zahl oder Index. Eine neue Aufzählung kommt hierher oder,
@@ -118,6 +195,61 @@ public class StufenTests
         var typen = SaveGame.CoverageProbe().Keys;
         Assert.Equal("InnerMove, PlayoffSeries, Playoffs, PoolDatabaseName, RelegationGroup, TransferBid, ValueTuple<Byte,Byte>, ValueTuple<Byte,UInt32>",
             string.Join(", ", typen.Where(t => !belegt.Contains(t))));
+    }
+
+    // ---------- Falscher Inhalt mit passender Prüfsumme ----------
+
+    /// <summary>
+    /// Eine falsche Größe eines zweidimensionalen Feldes ergibt eine Meldung, bevor das Feld angelegt wird. Vorher belegten diese Werte bis zu
+    /// 2 GB, oder die Ausnahme verließ das Laden.
+    /// </summary>
+    [Theory]
+    [InlineData(2147483591, 1)]
+    [InlineData(65536, 65536)]
+    [InlineData(100000000, 1)]
+    [InlineData(-1, -1)]
+    [InlineData(1)]
+    [InlineData(1, 1, 1)]
+    public void FalscheFeldgroesse_WirdVorDemAnlegenAbgelehnt(params int[] dims)
+    {
+        var root = JsonNode.Parse(EingefroreneStaende.LiesStand(SaveGame.SchemaVersion, EingefroreneStaende.Saisonmitte))!;
+        var gut = SaveText.Sealed(root);
+        root["spiel"]!["_poolResidue"]!["dims"] = new JsonArray([.. dims.Select(d => JsonValue.Create(d))]);
+        var falsch = SaveText.Sealed(root);
+        Assert.True(SaveGame.Load(gut).Success);
+        var vorher = GC.GetAllocatedBytesForCurrentThread();
+        Assert.True(SaveGame.Load(gut).Success);
+        var normal = GC.GetAllocatedBytesForCurrentThread() - vorher;
+
+        vorher = GC.GetAllocatedBytesForCurrentThread();
+        var loaded = SaveGame.Load(falsch);
+        var belegt = GC.GetAllocatedBytesForCurrentThread() - vorher;
+
+        Assert.EndsWith("_poolResidue: Feldgröße passt nicht.", loaded.Error);
+        Assert.True(belegt <= normal, $"{belegt} Bytes belegt, ein gültiger Stand braucht {normal}");
+    }
+
+    /// <summary>
+    /// Nennt die Liste der Vereine oder Manager einen doppelt, in anderer Reihenfolge oder gar nicht, gilt der Stand als beschädigt. Vorher lud
+    /// er mit einem doppelten Manager und ließ sich danach nicht mehr sichern.
+    /// </summary>
+    [Theory]
+    [InlineData("Managers", "$manager", 0, 0)]
+    [InlineData("Managers", "$manager", 1, 0)]
+    [InlineData("Managers", "$manager", 0)]
+    [InlineData("Clubs", "$verein", 0, 0)]
+    public void ListeNenntNichtJedenGenauEinmal_WirdAbgelehnt(string feld, string verweis, params int[] anfang)
+    {
+        var root = JsonNode.Parse(EingefroreneStaende.LiesStand(SaveGame.SchemaVersion, EingefroreneStaende.Saisonmitte))!;
+        var liste = root["spiel"]![feld]!["items"]!.AsArray();
+        for (var i = 0; i < 2; i++)
+            liste.RemoveAt(0);
+        for (var i = 0; i < anfang.Length; i++)
+            liste.Insert(i, new JsonObject { [verweis] = anfang[i] });
+
+        var loaded = SaveGame.Load(SaveText.Sealed(root));
+
+        Assert.Equal($"Der Spielstand ist beschädigt: spiel.{feld}: Die Liste nennt nicht jeden Eintrag genau einmal.", loaded.Error);
     }
 
     // ---------- Prüfsumme ----------

@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// [REMAKE] Feldliste einer Stufe des Spielstandformats, zerlegt aus den Zeilen von <see cref="SaveGame.SchemaDescription()"/>:
-/// Felder je Typ, Aufzählungen und Klassen je Schnittstelle. Frühere Stufen entstehen daraus, indem die Umstellungsschritte rückwärts
+/// Felder je Typ, Aufzählungen, Klassen je Schnittstelle und Strukturen (wie eine Klasse namens „struct“). Frühere Stufen entstehen daraus, indem die Umstellungsschritte rückwärts
 /// angewendet werden (<see cref="SaveStep.Undo"/>); die Klassen des Programms kennen nur die aktuelle Stufe.
 /// </summary>
 internal sealed class SaveSchema
@@ -119,8 +119,9 @@ internal sealed class SaveSchema
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var queue = new Queue<string>([nameof(GameState), .. SaveGame.IndexedEnums.Select(SaveGame.TypeName)]);
-        while (queue.TryDequeue(out var type))
+        while (queue.TryDequeue(out var declared))
         {
+            var type = Plain(declared);
             if (!seen.Add(type))
                 continue;
             foreach (var argument in Arguments(type))
@@ -133,9 +134,13 @@ internal sealed class SaveSchema
         return [.. Lines(seen.Contains).Order(StringComparer.Ordinal)];
     }
 
+    /// <summary>Feldtyp ohne das „?“ eines Verweises, der leer sein darf („List&lt;Player?&gt;?“ → „List&lt;Player?&gt;“).</summary>
+    public static string Plain(string type) => type.TrimEnd('?');
+
     /// <summary>Elementtyp eines Feldes bzw. Typargumente („Dictionary&lt;Int32,List&lt;Club&gt;&gt;“ → „Int32“, „List&lt;Club&gt;“).</summary>
     public static IReadOnlyList<string> Arguments(string type)
     {
+        type = Plain(type);
         if (type.EndsWith(']'))
             return [type[..type.LastIndexOf('[')]];
         var open = type.IndexOf('<');

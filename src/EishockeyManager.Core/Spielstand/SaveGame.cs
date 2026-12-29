@@ -399,12 +399,14 @@ public static partial class SaveGame
             System.Text.Encoding.UTF8.GetBytes(string.Join("\n", SchemaDescription()))))[..16];
 
     /// <summary>
-    /// Schema als Text, sortiert: eine Zeile je Feld („Typ.Feld: Feldtyp“), je Aufzählung („Typ = Namen“, abweichende Zahlenwerte als
-    /// „Name#Wert“) und je Klasse einer Schnittstelle („Schnittstelle : Klasse“).
+    /// Schema als Text, sortiert: eine Zeile je Feld („Typ.Feld: Feldtyp“, mit „?“ an jedem Verweis, der leer sein darf), je Aufzählung
+    /// („Typ = Namen“, abweichende Zahlenwerte als „Name#Wert“), je Klasse einer Schnittstelle („Schnittstelle : Klasse“) und je Struktur
+    /// („Typ : struct“; sie steht anders als eine Klasse ohne Objektnummer in der Datei).
     /// </summary>
     public static IReadOnlyList<string> SchemaDescription()
     {
         var lines = new SortedSet<string>(IndexedEnums.Select(EnumLine), StringComparer.Ordinal);
+        var nullability = new NullabilityInfoContext();
         var seen = new HashSet<Type>();
         var queue = new Queue<Type>([typeof(GameState)]);
         while (queue.Count > 0)
@@ -417,7 +419,10 @@ public static partial class SaveGame
                 lines.Add(EnumLine(type));
                 continue;
             }
-            switch (Classify(type))
+            var kind = Classify(type);
+            if (kind == Kind.Struct)
+                lines.Add($"{TypeName(type)} : struct");
+            switch (kind)
             {
                 case Kind.Nullable:
                     queue.Enqueue(Nullable.GetUnderlyingType(type)!);
@@ -436,7 +441,7 @@ public static partial class SaveGame
                 case Kind.Object or Kind.Struct or Kind.Player or Kind.Club or Kind.Manager or Kind.Game:
                     foreach (var field in Fields(type))
                     {
-                        lines.Add($"{TypeName(type)}.{FieldName(field)}: {TypeName(field.FieldType)}");
+                        lines.Add($"{TypeName(type)}.{FieldName(field)}: {FieldTypeName(field.FieldType, nullability.Create(field))}");
                         queue.Enqueue(field.FieldType);
                     }
                     break;
@@ -444,6 +449,32 @@ public static partial class SaveGame
         }
         return [.. lines];
     }
+
+    /// <summary>
+    /// Feldtyp in der Feldliste: <see cref="TypeName"/>, dazu „?“ an jedem Verweis, den der Leser leer annimmt, auch an Einträgen von
+    /// Sammlungen („List&lt;Player?&gt;“).
+    /// </summary>
+    private static string FieldTypeName(Type type, NullabilityInfo? nullability)
+    {
+        var name = TypeName(type);
+        if (type.IsArray)
+            name = FieldTypeName(type.GetElementType()!, Argument(nullability, type, 0)) + name[name.LastIndexOf('[')..];
+        else if (Classify(type) is Kind.List or Kind.HashSet or Kind.ReadOnlySequence)
+            name = $"{name[..name.IndexOf('<')]}<{FieldTypeName(Arguments(type)[0], Argument(nullability, type, 0))}>";
+        else if (Classify(type) is Kind.Dictionary or Kind.ReadOnlyMap) // ein Schlüssel ist nie leer
+            name = $"{name[..name.IndexOf('<')]}<{TypeName(Arguments(type)[0])},{FieldTypeName(Arguments(type)[1], Argument(nullability, type, 1))}>";
+        return !type.IsValueType && MayBeEmpty(nullability) ? name + "?" : name;
+    }
+
+    /// <summary>Ob der Leser einen leeren Verweis annimmt: überall, wo die Nullable-Annotation ihn nicht ausschließt.</summary>
+    private static bool MayBeEmpty(NullabilityInfo? nullability) => nullability?.ReadState != NullabilityState.NotNull;
+
+    /// <summary>Nullbarkeit eines Elements (Index 0) bzw. von Schlüssel (0) und Wert (1) einer Sammlung.</summary>
+    private static NullabilityInfo? Argument(NullabilityInfo? info, Type declared, int index) =>
+        info is null ? null
+        : declared.IsArray ? info.ElementType
+        : index < info.GenericTypeArguments.Length ? info.GenericTypeArguments[index]
+        : null;
 
     private static string EnumLine(Type type)
     {

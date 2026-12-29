@@ -111,7 +111,8 @@ nennt `[StateName]` den Namen in der Datei.
   einen neuen Spielstand und prüft ihn ebenso – der laufende bleibt bei einem Fehler unverändert.
 
 **Prüfung des Formats:** `SaveGame.SchemaDescription()` ist die Feldliste: alle erreichbaren Typen, Felder, Feldtypen und
-Aufzählungsnamen. `CheckSchemaCoverage()` meldet Felder, deren Typ das Format nicht kennt (z. B. Delegaten), und – über
+Aufzählungsnamen. Ein „?“ steht an jedem Verweis, der leer sein darf, auch an Einträgen (`Message.Player: Player?`,
+`Lineup._forwards: Player?[,]`); eine Struktur hat zusätzlich die Zeile `Typ : struct`, denn sie steht ohne `$id` in der Datei. `CheckSchemaCoverage()` meldet Felder, deren Typ das Format nicht kennt (z. B. Delegaten), und – über
 `SaveGame.CoverageProbe()` – jedes Feld, das der Writer nicht schreibt oder der Reader nicht zurückliest. Die Probe
 schreibt für **jeden** erreichbaren Typ ein leeres Objekt, auch für Typen, die in keinem Beispielspielstand vorkommen (#81).
 
@@ -141,8 +142,8 @@ früheren Versionen (0.9: Schema 65) laden nicht.
 
 ### Format ändern: Was ist zu tun?
 
-Betroffen ist jede Änderung an einem Zustandsfeld (neu, entfallen, umbenannt, anderer Typ oder andere Bedeutung), an einer gespeicherten
-Aufzählung und am Namen einer Zustandsklasse. Der Wächter meldet alle außer einer: Ändert sich nur die **Bedeutung** eines Werts,
+Betroffen ist jede Änderung an einem Zustandsfeld (neu, entfallen, umbenannt, anderer Typ oder andere Bedeutung, Verweis darf leer sein oder
+nicht mehr), an einer gespeicherten Aufzählung, am Namen einer Zustandsklasse und der Wechsel zwischen Klasse und Struktur. Der Wächter meldet alle außer einer: Ändert sich nur die **Bedeutung** eines Werts,
 nicht sein Typ, muss die Spur selbst daran denken.
 
 1. **Stufe:** `SaveGame.SchemaVersion` um 1 erhöhen und in `SaveGame.Stages` die Stufe ergänzen, z. B. für 81 → 82:
@@ -164,12 +165,18 @@ nicht sein Typ, muss die Spur selbst daran denken.
    | entfallenes Feld | `RemoveField` mit dem alten Feldtyp; entfallen damit auch Typen, dazu deren alte Zeilen der Feldliste. |
    | umbenanntes Feld | `RenameField` |
    | anderer Typ oder andere Bedeutung | `ConvertField` mit Umrechnung |
+   | Verweis darf leer sein oder nicht mehr (`Player?` ↔ `Player`) | `ConvertField` mit dem alten Feldtyp samt „?“; ein leerer Wert braucht einen Ersatz |
+   | Klasse wird Struktur oder umgekehrt | eigener Schritt: Zeile `Typ : struct` ergänzen oder entfernen, `$id` und `$ref` der Objekte umstellen |
    | Aufzählung geändert | `ChangeEnum` mit allen alten Namen; steht sie als Zahl im Stand, zusätzlich `ConvertField` je Feld |
    | Klasse umbenannt | `RenameType` |
    | neue Klasse einer Schnittstelle | `AddImplementation` |
 
    Werte stehen in der Datei wie unter „Datei“ beschrieben (Kommazahlen als Zeichenkette, Aufzählungen als Name). Ein geerbtes Feld braucht den
    Schritt für jede Klasse, die der Wächter nennt. Passt kein Schritt, eine eigene Klasse von `SaveStep` ableiten.
+
+   Wer mit `ConvertField` eine Liste mit Objekten umrechnet, verwendet deren ursprüngliche Knoten weiter (aus der alten Liste lösen, dann
+   `tree.NewItems`). Mit `DeepClone` kopierte Objekte haben dieselbe Objektnummer wie das Original, und kein alter Stand lädt mehr
+   („Objektnummer … doppelt“); Beispiel: `KuenstlicheStufenTests.UmgerechneteListeMitObjekten_BrauchtDieUrspruenglichenKnoten`.
 3. **Wächter grün:** `dotnet test tests/EishockeyManager.Core.Tests --filter Spielstand`. Für die neue Stufe schreibt der Wächter einen Entwurf aller
    Dateien und nennt den Ordner; prüfen und nach `Spielstand/Stufen/` kopieren. Bei einer unveröffentlichten Stufe
    ersetzt er deren Dateien.

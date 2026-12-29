@@ -22,6 +22,7 @@ Club._dressedByHand: Boolean
 Club._lineEnergy: Int32[]
 Club._rankSlots: Int32[]
 Club._tableRank: Int32
+ClubTeamValues : struct
 ClubTeamValues.AttackCondition: Int32
 ClubTeamValues.AttackForm: Int32
 ClubTeamValues.AttackTechnique: Int32
@@ -48,7 +49,7 @@ EternalEntry.Club: Int32
 EternalEntry.CupWins: Int32
 EternalEntry.EuropeanCupWins: Int32
 EternalEntry.Points: Int64
-EuropeanCup.FinalRound: CupGroup
+EuropeanCup.FinalRound: CupGroup?
 EuropeanCup.GermanEntrants: IReadOnlyList<Int32>
 EuropeanCup.Winner: Nullable<Int32>
 EuropeanCup._draw: List<Int32>
@@ -82,7 +83,7 @@ GameState.Clubs: IReadOnlyList<Club>
 GameState.Competitions: List<ISeasonCompetition>
 GameState.CurrentDay: Int32
 GameState.CurrentManager: Int32
-GameState.CurrentRecord: SeasonRecord
+GameState.CurrentRecord: SeasonRecord?
 GameState.DayOpened: Boolean
 GameState.FinanceDay: Int32
 GameState.History: List<SeasonRecord>
@@ -92,13 +93,13 @@ GameState.Managers: IReadOnlyList<Manager>
 GameState.NationalAccount: Int64
 GameState.NationalBookings: List<NationalBooking>
 GameState.NationalBudget: Int64
-GameState.NationalCoach: NationalCoach
+GameState.NationalCoach: NationalCoach?
 GameState.NextPlayerId: Int32
 GameState.OriginalRandom: OriginalRandom
 GameState.Phase: SeasonPhase
 GameState.PlayedMatchDays: Int32
 GameState.PlayoffResults: List<KnockoutMatch>
-GameState.Playoffs: Playoffs
+GameState.Playoffs: Playoffs?
 GameState.RankSlotsRecorded: Int32
 GameState.RelegationGroups: List<RelegationGroup>
 GameState.Results: List<MatchResult>
@@ -111,16 +112,16 @@ GameState.TrainedUntil: ValueTuple<Int32,Int32>
 GameState.TransferMarket: TransferMarket
 GameState._autoLineupResidue: Dictionary<Int32,ValueTuple<Byte,Byte>>
 GameState._autoLineupResidueAt: ValueTuple<Int32,Int32>
-GameState._contractRandom: OriginalRandom
+GameState._contractRandom: OriginalRandom?
 GameState._contractTurnFactor: Int32
 GameState._dayRunMonth: Int32
 GameState._debCupRunnerUp: Int32
 GameState._eternal: Dictionary<Int32,EternalEntry>
 GameState._foreignNames: List<String>
-GameState._friendlyResidue: FriendlyMatch[]
-GameState._friendlyRow: FriendlyMatch
+GameState._friendlyResidue: FriendlyMatch?[]
+GameState._friendlyRow: FriendlyMatch?
 GameState._germanyRatings: Nullable<ValueTuple<Int32,Int32,Int32,Int32>>
-GameState._groupResidue: Byte[][]
+GameState._groupResidue: Byte[][]?
 GameState._headToHead: Int32[]
 GameState._historyEmptyManagers: HashSet<Int32>
 GameState._importedHighscoreKey: Nullable<Int32>
@@ -133,37 +134,37 @@ GameState._leagueSlots: List<Int32>
 GameState._lineResidue: Dictionary<Int32,ValueTuple<Byte,Byte>>
 GameState._managerBalance: Dictionary<Int32,ValueTuple<MatchBalance,MatchBalance>>
 GameState._managerHistory: Dictionary<Int32,List<ManagerSeasonHistory>>
-GameState._messageResidue: Byte[]
-GameState._messageResiduePrint: String
+GameState._messageResidue: Byte[]?
+GameState._messageResiduePrint: String?
 GameState._nationRecordResidue: Dictionary<Int32,Byte[]>
-GameState._nationSlotOrder: Int32[]
+GameState._nationSlotOrder: Int32[]?
 GameState._nationalAutoLineupSaved: Boolean
 GameState._nationalForm: Int32[]
 GameState._nationalPowerPlayResidue: Int32[]
 GameState._nationalPriceResidue: Dictionary<Int32,ValueTuple<Byte,UInt32>>
 GameState._nationalTurn: Boolean
 GameState._nextLeagueSlots: List<Int32>
-GameState._outsideSlotOrder: Int32[]
+GameState._outsideSlotOrder: Int32[]?
 GameState._outsideSlotOrderSeason: Int32
-GameState._pairsResidue: Byte[]
+GameState._pairsResidue: Byte[]?
 GameState._pairsResidueAt: ValueTuple<Int32,Int32,Int32>
 GameState._penaltyBoxDressed: Boolean[]
 GameState._penaltyBoxEntered: Boolean[]
 GameState._poolResidue: Byte[,]
 GameState._poolResidueKept: Boolean
 GameState._readyManagers: HashSet<Manager>
-GameState._recordOpponentFill: Byte[]
+GameState._recordOpponentFill: Byte[]?
 GameState._scorerRegister: ScorerRegister
 GameState._seasonEndYouthPending: Boolean
 GameState._shownRowHome: Int32[]
 GameState._squadResidue: Byte[]
-GameState._stocks: StockMarket
+GameState._stocks: StockMarket?
 GameState._tableBackupCurrentSeason: Int32
 GameState._tableResidue: Dictionary<Int32,Byte[]>
 GameState._tacticsBlock: Int32[]
 GameState._teamRecordOpponents: Int32[]
 GameState._teamRecords: Int32[]
-GameState._vacantNationalTactics: Tactics
+GameState._vacantNationalTactics: Tactics?
 GameState._worldCupLastPenaltyCoachDay: Int32
 GameState._worldCupOptionBackup: Nullable<Boolean>
 GameState._worldCupOptionSaved: Boolean
@@ -186,15 +187,15 @@ LRandom.State: Int32
 League = Bundesliga,ZweiteLiga,Oberliga
 LeagueOutcome = Rank,PlayoffQuarterFinal,PlayoffSemiFinal,PlayoffFinal,GermanChampion
 LineChangeMode = Automatic,TwoLinesOnly,StrongestBlock,ByOpponentLine,MinutesPreset,FullyManual
-Lineup._defenders: Player[,]
-Lineup._forwards: Player[,]
-Lineup._goalkeeper: Player
-Lineup._sixthSkater: Player
+Lineup._defenders: Player?[,]
+Lineup._forwards: Player?[,]
+Lineup._goalkeeper: Player?
+Lineup._sixthSkater: Player?
 Manager.AutoLineupEnabled: Boolean
 Manager.ClubIndex: Int32
 Manager.DebCupStage: Int32
 Manager.Dismissed: Boolean
-Manager.FinanceData: ManagerFinance
+Manager.FinanceData: ManagerFinance?
 Manager.Head: Int32
 Manager.Level: Int32
 Manager.MoneyThirds: Int64
@@ -220,9 +221,9 @@ ManagerFinance.SponsorRating: Int32
 ManagerFinance.Sponsoring: Sponsoring
 ManagerFinance.Stadium: Stadium
 ManagerFinance.TalentPrice: Int64
-ManagerFinance.TalentSearch: TalentSearch
+ManagerFinance.TalentSearch: TalentSearch?
 ManagerFinance.Youth: YouthTeam[]
-ManagerFinance._homeStatistics: StadiumStatistics
+ManagerFinance._homeStatistics: StadiumStatistics?
 ManagerLoan.AmountThirds: Int64
 ManagerLoan.Borrower: Int32
 ManagerLoan.Lender: Int32
@@ -264,14 +265,14 @@ MatchResult.League: League
 MatchResult.MatchDay: Int32
 Message.Amount: Int64
 Message.Borrower: Int32
-Message.Contract: SponsorContract
+Message.Contract: SponsorContract?
 Message.DateBack: Int32
 Message.Day: Int32
 Message.DaysLeft: Int32
 Message.Done: Boolean
 Message.Kind: MessageKind
 Message.Lines: String[]
-Message.Player: Player
+Message.Player: Player?
 Message.Season: Int32
 MessageKind = Info,SponsorRenewal,LoanRequest
 NationalBooking.Amount: Int64
@@ -323,14 +324,14 @@ Player.InsuranceLocked: Boolean
 Player.InsurancePremiumThirds: Int32
 Player.IsForeigner: Boolean
 Player.LastLine: Int32
-Player.Loan: PlayerLoan
+Player.Loan: PlayerLoan?
 Player.MonthlySalaryThirds: Int32
 Player.Name: String
 Player.NegotiationLock: Int32
 Player.Notice: ContractNotice
 Player.NoticeYears: Int32
 Player.Number: Int32
-Player.OfferClubResidue: Club
+Player.OfferClubResidue: Club?
 Player.OnLoan: Boolean
 Player.Penalties2: Int32
 Player.Penalties5: Int32
@@ -351,7 +352,7 @@ Player.TrendScore: Int32
 Player._matchEnergy: Int32
 Player._playedLastMatch: Boolean
 Player._roleValue: Int32
-Player._unsolicitedOffer: Club
+Player._unsolicitedOffer: Club?
 PlayerLoan.ContractYears: Int32
 PlayerLoan.FromMarket: Boolean
 PlayerLoan.Insured: Boolean
@@ -461,8 +462,8 @@ Tactics._matchPenaltyBox: Int32
 Tactics._matchSkaters: Int32
 Tactics._minuteQuotaSaved: Boolean
 Tactics._minutes: Int32[,]
-Tactics._shownAutoAttack: Int32[]
-Tactics._shownAutoEffort: Int32[]
+Tactics._shownAutoAttack: Int32[]?
+Tactics._shownAutoEffort: Int32[]?
 TalentSearch.TicksLeft: Int32
 TeamRecordKind = HomeWin,HomeLoss,HomeGoalsFor,HomeGoalsAgainst,AwayWin,AwayLoss,AwayGoalsFor,AwayGoalsAgainst
 Title = WorldChampion,CupWinner,GermanChampion,EuropeanCupWinner
@@ -481,7 +482,7 @@ TransferListing.ListedDay: Int32
 TransferListing.Player: Player
 TransferListing.Price: Int64
 TransferListing.RejectedBy: Int32
-TransferListing.Seller: Manager
+TransferListing.Seller: Manager?
 TransferListing.SlotContract: Int32
 TransferListing.SlotGames: Int32
 TransferListing.SlotGoals: Int32
@@ -495,29 +496,36 @@ TransferMarket._pool: List<PoolSlot>
 TransferMarket._poolTurnBundesliga: Int32
 TransferMarket._poolTurnOberliga: Int32
 TransferMarket._poolTurnZweiteLiga: Int32
+ValueTuple<Byte,Byte> : struct
 ValueTuple<Byte,Byte>.Item1: Byte
 ValueTuple<Byte,Byte>.Item2: Byte
+ValueTuple<Byte,UInt32> : struct
 ValueTuple<Byte,UInt32>.Item1: Byte
 ValueTuple<Byte,UInt32>.Item2: UInt32
+ValueTuple<Int32,Int32,Int32,Int32> : struct
 ValueTuple<Int32,Int32,Int32,Int32>.Item1: Int32
 ValueTuple<Int32,Int32,Int32,Int32>.Item2: Int32
 ValueTuple<Int32,Int32,Int32,Int32>.Item3: Int32
 ValueTuple<Int32,Int32,Int32,Int32>.Item4: Int32
+ValueTuple<Int32,Int32,Int32> : struct
 ValueTuple<Int32,Int32,Int32>.Item1: Int32
 ValueTuple<Int32,Int32,Int32>.Item2: Int32
 ValueTuple<Int32,Int32,Int32>.Item3: Int32
+ValueTuple<Int32,Int32> : struct
 ValueTuple<Int32,Int32>.Item1: Int32
 ValueTuple<Int32,Int32>.Item2: Int32
+ValueTuple<Int32,Int64> : struct
 ValueTuple<Int32,Int64>.Item1: Int32
 ValueTuple<Int32,Int64>.Item2: Int64
-ValueTuple<MatchBalance,MatchBalance>.Item1: MatchBalance
-ValueTuple<MatchBalance,MatchBalance>.Item2: MatchBalance
+ValueTuple<MatchBalance,MatchBalance> : struct
+ValueTuple<MatchBalance,MatchBalance>.Item1: MatchBalance?
+ValueTuple<MatchBalance,MatchBalance>.Item2: MatchBalance?
 WorldCup.Ranking: IReadOnlyList<Int32>
 WorldCup.Winner: Nullable<Int32>
 WorldCup._groups: List<CupGroup>
 WorldCup._knockout: List<List<KnockoutMatch>>
 WorldCup._knockoutMarks: List<List<Int32>>
-WorldCup._nextOrder: List<Int32>
+WorldCup._nextOrder: List<Int32>?
 WorldCup._order: List<Int32>
 WorldCup._slots: Nullable<Int32>[]
 YouthTeam.Funding: Int64
