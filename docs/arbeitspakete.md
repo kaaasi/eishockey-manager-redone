@@ -264,7 +264,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   (Z-29, Z-32) nur, wenn nötig, minimal und mit Begründung; kein neues Zustandsfeld ohne Rücksprache.
 - **Abnahme:** je umgesetztem Fund Test rot → grün, Bildvergleich, wo ein Original-Bild vorliegt (im PR nennen, wo nicht); Öffnen ändert keinen Zustand; Pfade unter Windows am
   Code und mit Tests, Probe auf echtem Windows durch den Nutzer vor 0.91.
-- **Status:** PR #1515: alle Teile fertig, Erstreview ja (29.12.2026), FA-01 bis FA-06 (P3) im Fixlauf behoben; wartet auf die Delta-Prüfung der Leitstelle.
+- **Status:** gemergt 29.12.2026 (#1515, Erstreview ja, FA-01 bis FA-06 behoben).
 
 ### Spur `anzeige-reste` – Reste der Anzeige und Bedienung vor 0.91
 
@@ -275,10 +275,12 @@ Nutzer 29.12.2026: R35-E5 = Kopf bei „Wer weiß...“ weglassen, R35-E6 = alle
   3. (c) Laden: Verzeichniszeile per Klick editierbar, Rechtsklick auf Verzeichnis- oder Namenszeile führt aus. (d) Blättern in der Leiste am Saisonende.
   (e) Glyphe „ß“ (7Fh im Original, 7Eh hier) prüfen. 4. (f) Bei offenem Kauffenster bleibt die Herkunftszeile stehen (`file40_08`). (g) „unfair“ ist ein Fragefenster mit „Nie“ und „Nein“ (4C246h).
   (h) Spielvorbereitung: Klick auf das leere Wappenfeld öffnet die Vereinswahl; nach jeder Kopfwahl wird der Name neu gefragt.
+  5. **DOS-Spielstände löschen (R35-E9, Nutzer 29.12.2026):** „LÖSCHEN“ löscht auch `*.HOK` wie im Original; die Rückfrage nennt den vollen Dateinamen mit Endung, gelöscht wird genau diese Datei, nie die
+  gleichnamige `.ems` (und umgekehrt). Marke `[ABWEICHUNG]` und Meldung aus #1515 entfallen. 6. `TransferScreen.ShowPlayerData` zeigt bei einem selbst angebotenen Spieler das Gehalt, die Rangliste verbirgt es: am em.exe prüfen, angleichen.
 - **Vor dem Umbau** je Punkt am em.exe bestätigen (die Übergaben in #1515 nennen sie nur). Hat die Antwort auf (g) eine Folge im Spiel, diese mit umsetzen und im PR nennen.
 - **Dateien:** `src/EishockeyManager.UI/**`, Tests, Bildschirmfoto-Abläufe, Doku; im Kern nur, wenn (g) es verlangt, minimal und mit Begründung.
-- **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 9).
-- **Status:** offen, wartet auf den Merge von `funde-anzeige` (#1515).
+- **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 11).
+- **Status:** offen, startet nach #1515 (gemergt 29.12.2026).
 
 ### Spur `verlauf-strafbank` – Abweichung beim Strafbank-Vergleich klären
 
