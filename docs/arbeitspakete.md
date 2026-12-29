@@ -126,7 +126,6 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `verlauf-reste` | 2 | drei Funde aus #1524, veraltete Fundstellen der Zweigliste | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
 | `vorbereitung-reste` | 2 | Spielvorbereitung bei „nur Weltkugel“, Namensfeld, Überschreiben-Rückfrage | Opus 5.6, Erstreview Opus 5.6 | Bedienung, Bildvergleich |
-| `verletzung-reste` | 2 | vier Funde aus dem Fixlauf von #1535 | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
 | `dosbox-file73` | 2 | Mitschnitt rand/lrandom ab FILE73, 15 Tage (lokal JK-NUC6CAY) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-file73` | 2 | Ursache der 300 bis 1.065 abweichenden Felder ab FILE73 | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt, Disassembly |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
@@ -330,16 +329,6 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
 - **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 5).
 - **Status:** Fixlauf nach dem Erstreview fertig, wartet auf die Delta-Prüfung (#1539, 29.12.2026): fünf von fünf Punkten.
 
-### Spur `verletzung-reste` – Funde aus dem Fixlauf von `verlauf-reste` (#1535)
-
-Nutzer 29.12.2026 (R35-E18, geändert 20:58): Diese vier kommen noch vor 0.91. Was Spuren der Runde 35 danach neu finden, wird erst in Runde 36 behoben: in der Übergabe melden, nicht beheben. Ausgenommen sind Befunde eines Reviews am eigenen PR.
-
-- **Teile** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Ein nicht ersetzter Verletzter ist nach der
-  Heilung nicht von selbst wieder eingesetzt (Nationalteam ohne „automatisch aufstellen“; verletzter Reservist beim Verein). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3).
-- **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Kader/**`, `Nationalmannschaft/**`, `Originalstand/**` nur für +0x15, Bildschirm der Aufstellung, Tests.
-- **Abnahme:** je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder zu 12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet; Nummernliste im PR (Soll 4).
-- **Status:** offen, wartet auf den Merge von `verlauf-reste` (#1535).
-
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
 
 Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von rand nach dem Laden hebt sich im Vergleich ab FILE73 kein Startwert ab (`docs/reviews/2026-12-29-verlauf-strafbank.md`, Hinweis).
@@ -456,6 +445,8 @@ Sichern/Laden samt anderem Laufwerk und gesperrtem Ordner, F12), danach `veroeff
   der Rundenplan zur Entscheidung vor. Dazu kommen die Funde aus Runde 35, die nach dem 29.12.2026, 20:58 gemeldet oder in #1511 dafür vorgemerkt sind. Vorgemerkte Wege: (1) **Zweigabdeckung schließen:** die 2.557 noch nicht zugeordneten Zweige von em.exe (165 Funktionen, vor allem Bildschirme, `docs/analyse/zweigabdeckung.md`). (2) **Duell im Emulator:** em.exe Tag für Tag aus
   einem HOK-Stand mit festem Zufall gegen das Remake laufen lassen und jede Abweichung melden. Zuerst ein Machbarkeitsversuch, denn `emu16.py` führt bisher nur einzelne Funktionen aus; Ausbau erst nach Entscheidung. (3) Nur bei Bedarf: zweite, blinde Zuordnung (Stichprobe von 40: ein
   übersehener Unterschied) und gezielte DOSBox-Aufnahmen. Vorschlag für das Ende der Suche: alle Zweige zugeordnet, und das Duell läuft über eine im Plan festgelegte Zahl von Tagen ohne unerklärte Abweichung. Formatänderungen brauchen ab 0.91 einen Umstellungsschritt (P7).
+- **Regel für Funde (Nutzer 29.12.2026, R35-E18):** Was Spuren der Runde 35 neu finden, wird in der Übergabe gemeldet und erst in Runde 36 behoben, ausgenommen Befunde eines Reviews am eigenen PR.
+- **Für Runde 36, Funde aus dem Fixlauf von `verlauf-reste` (#1535)** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Ein nicht ersetzter Verletzter ist nach der Heilung nicht von selbst wieder eingesetzt (Nationalteam ohne „automatisch aufstellen“; verletzter Reservist beim Verein). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3). Abnahme: je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche und FILE84 Tag 1 nicht schlechter.
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
