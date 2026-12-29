@@ -87,6 +87,7 @@ public class SeasonEndTitleManagerTests
         {
             Assert.Equal(manager, game.CurrentManager);
             Assert.Null(window.OpenMessage);
+            Assert.False(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
             var names = invalid.Skip(2 * manager).Take(2).Select(p => p.Name).ToHashSet();
             for (var i = 0; i < 2; i++)
             {
@@ -97,6 +98,7 @@ public class SeasonEndTitleManagerTests
                 var expected = new Surface();
                 Screens.ManagerArea.NewsBar.Draw(expected, d.Host.Assets, window.OpenMessage);
                 d.Move(0, 239);
+                Assert.True(SeasonEndCareerEndSymbolTests.ShowsSymbol(d)); // Symbol 11 steht schon, während die Meldungen laufen (0x2768E)
                 var area = Screens.ManagerArea.NewsBar.Area;
                 for (var y = area.Y; y < area.Bottom; y++)
                     for (var x = area.X; x < area.Right; x++)
@@ -107,6 +109,12 @@ public class SeasonEndTitleManagerTests
             }
             d.Click(160, 100);
         }
+        // Nach den Meldungen des letzten Managers wartet das Fenster mit Symbol 11 noch einmal (0x27B43–0x27B53).
+        Assert.Same(window, d.Host.Current);
+        Assert.Null(window.OpenMessage);
+        d.Frame();
+        Assert.True(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
+        d.Click(160, 100);
         Assert.NotSame(window, d.Host.Current);
     }
 

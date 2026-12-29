@@ -79,7 +79,7 @@ public class ScenarioSmokeTests
         ["spielerinfo"] = 10,
         ["spieltag"] = 4,
         ["stadion"] = 8,
-        ["spielvorbereitung"] = 13,
+        ["spielvorbereitung"] = 14,
         ["staerken"] = 5,
         ["statistik"] = 4,
         ["statistiken-verein"] = 5,
