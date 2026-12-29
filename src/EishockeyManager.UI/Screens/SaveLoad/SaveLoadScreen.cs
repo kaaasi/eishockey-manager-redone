@@ -20,7 +20,7 @@ public enum SaveLoadMode
 /// darunter „VERZEICHNIS:“, „FILENAME :“, Laufwerksknöpfe „A:“–„G:“ und „LÖSCHEN“. Spielstände gelb, alles andere grau.
 /// Texte aus em.exe: „Laden“ (DGROUP 0x3787), „Speichern“ (0x377D), „VERZEICHNIS: “ (0x26EE), „FILENAME      :“ (0x26FC),
 /// „LÖSCHEN“ (0x2714), „Die Datei … kann nicht geladen werden.“ (0x40CD), „Achtung ! Fehler beim
-/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), „löschen ?“, „Mach schon!“, „Lieber nicht.“.
+/// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), „Mach schon!“, „Lieber nicht.“; zu „LÖSCHEN“ siehe <see cref="AskDelete"/>.
 /// </para>
 /// <para>
 /// <b>Bedienung [ORIGINAL]</b> (em.exe 0x5DBE5, A338/A339, <c>docs/archiv/analyse/re-runde-14.md</c> Sitzung 6):
@@ -32,7 +32,13 @@ public enum SaveLoadMode
 /// (<see cref="SaveInfo"/>) nur, solange die rechte Taste gehalten wird, und lässt Namensfeld, Auswahl und Dialog unverändert;
 /// Rechtsklick sonst bricht ab. Links- oder Rechtsklick auf ein Verzeichnis, auch „.“ und „..“, wechselt dorthin und liest die Liste neu
 /// (Datei 0x5E59A–0x5E5DF); das Namensfeld bleibt. Der Dialog öffnet wieder im zuletzt gezeigten Verzeichnis
-/// (<see cref="SaveContext.DialogDirectory"/>).
+/// (<see cref="SaveContext.DialogDirectory"/>). Linksklick auf <see cref="DirectoryLine"/> nimmt ein getipptes Verzeichnis an, Linksklick auf
+/// <see cref="FileNameLine"/> beginnt einen neuen Namen; Rechtsklick auf eine der beiden Zeilen führt aus, ohne Namen geschieht nichts
+/// (Datei 0x5E42E–0x5E594).
+/// </para>
+/// <para>
+/// <b>Tastatur [ORIGINAL]:</b> Esc in der Namenszeile leert den Namen, der Dialog bleibt offen (Datei 0x0BBEF, 0x5E53B, 0x5E594). [REMAKE] Tippen geht
+/// ohne Klick in die Zeile; Esc außerhalb einer Eingabe bricht ab (das Original liest dort keine Tasten).
 /// </para>
 /// <para>
 /// <b>Abweichungen [APPROX]:</b> Das Video zeigt nur das Laden-Bild; das Bild des Speichern-Dialogs ist erst durch <c>a338_*</c>
@@ -45,9 +51,10 @@ public enum SaveLoadMode
 /// beginnt einen neuen Namen (0x0BAFB leert das Feld zu Beginn der Eingabe).
 /// </para>
 /// <para>
-/// <b>Original-Spielstände:</b> Der Dialog listet auch <c>*.HOK</c>. Beim Laden sind sie gelb und
-/// werden importiert (<see cref="OriginalImport.TryImport"/>); beim Sichern sind sie grau. Eine falsche Prüfsumme zeigt
-/// „Der kleine Mogelguru“ und lädt nichts.
+/// <b>Original-Spielstände:</b> Der Dialog listet auch <c>*.HOK</c>, in beiden Modi gelb, anklickbar und löschbar ([ORIGINAL] Datei
+/// 0x5E66A–0x5E6AA und 0x5E720–0x5E783 fragen keinen Modus ab). Beim Laden werden sie importiert (<see cref="OriginalImport.TryImport"/>); eine
+/// falsche Prüfsumme zeigt „Der kleine Mogelguru“ und lädt nichts. [REMAKE] Sichern schreibt unter dem Namen eines angeklickten <c>NAME.HOK</c>
+/// die Datei <c>NAME.ems</c>: Das Remake schreibt kein HOK und überschreibt keins.
 /// </para>
 /// <para>
 /// Das Öffnen und Abbrechen ändert den Spielzustand nicht (Test <c>OpenAndCancel_ChangesNoGameState</c>); ein Fehler beim
@@ -92,6 +99,17 @@ public sealed class SaveLoadScreen : Screen
     /// <summary>Spielstand-Info 0x5B661: Fenster (71 | 71), 8 × 3 Kacheln = 192 × 57 Pixel (Datei 0x5B73C–0x5B764).</summary>
     public static readonly Rect InfoFrame = new(71, 71, 192, 57);
 
+    /// <summary>[ORIGINAL] Klickfeld der Verzeichniszeile: 42 &lt; x &lt; 266, 183 &lt; y ≤ 193 (Datei 0x5E43F–0x5E471).</summary>
+    public static readonly Rect DirectoryLine = new(43, 184, 223, 10);
+
+    /// <summary>[ORIGINAL] Klickfeld der Namenszeile: 42 &lt; x &lt; 266, 193 &lt; y &lt; 203 (Datei 0x5E43F–0x5E471).</summary>
+    public static readonly Rect FileNameLine = new(43, 194, 223, 9);
+
+    /// <summary>[ORIGINAL] Eingabe des Verzeichnisses: höchstens 60 Zeichen, Breite unter 140 Pixel (Datei 0x5E4D3/0x5E4D7, Prüfung 0x0BCAD–0x0BCFC).</summary>
+    public const int MaxDirectoryInput = 60;
+    /// <inheritdoc cref="MaxDirectoryInput"/>
+    public const int MaxDirectoryInputWidth = 140;
+
     private const int LabelX = 35;
     private const int DirectoryY = 188;
     private const int FileNameY = 198;
@@ -107,7 +125,7 @@ public sealed class SaveLoadScreen : Screen
 
     public static Rect DriveButton(int index) => ButtonRect(index / 4, index % 4);
 
-    // Rückfrage (Überschreiben, Löschen)
+    // Rückfrage vor dem Überschreiben; „LÖSCHEN“ fragt mit dem Fragefenster OriginalDialog
     public static readonly Rect ConfirmFrame = new(70, 84, 180, 70);
     public static readonly Rect YesButton = Widgets.ButtonRect(84, 134);
     public static readonly Rect NoButton = Widgets.ButtonRect(179, 134);
@@ -137,34 +155,55 @@ public sealed class SaveLoadScreen : Screen
     private int _selected = -1;
     private string _name = "";
     private string _extension = ""; // Endung eines vorbelegten oder angeklickten Namens; ein getippter Name hat keine
+    private string _file = ""; // vorbelegte oder angeklickte Datei in der Schreibweise der Platte; gilt nur mit _extension
+    private bool _typingName;
+    private string? _directoryInput;
     private Pending _pending;
-    private string _pendingName = "";
+    private string _pendingName = ""; // Überschreiben: Name ohne Endung
+    private string _pendingPath = ""; // Löschen: genau diese Datei
+    private OriginalDialog? _deleteQuestion;
 
     public SaveLoadScreen(ScreenHost host, Screen back, SaveLoadMode mode) : base(host)
     {
         _back = back;
-        _message = new(() => host.View.GameOrNull?.ActiveManager.Name ?? "");
+        _message = new(() => ManagerName);
         Mode = mode;
-        SetFile(Context.LastFileName);
+        var last = Context.LastFileName;
+        // [REMAKE] Beim Sichern ist nach dem Laden eines Original-Spielstands die eigene Datei vorbelegt: Das Remake schreibt kein HOK.
+        if (mode == SaveLoadMode.Save && SaveFiles.IsOriginalFileName(last))
+            last = SaveFiles.FileNameOf(SaveFiles.NormalizeName(Path.GetFileNameWithoutExtension(last))!);
+        SetFile(last);
     }
+
+    private string ManagerName => Host.View.GameOrNull?.ActiveManager.Name ?? "";
 
     public SaveLoadMode Mode { get; }
 
     /// <summary>Eingetippter bzw. gewählter Name (für Tests).</summary>
     public string FileName => _name;
 
-    /// <summary>
-    /// Text hinter „FILENAME“: vorbelegte und angeklickte Namen mit Endung wie im Original. [REMAKE] Beim Sichern steht dort
-    /// <c>.EMS</c>, auch nach dem Laden eines Original-Spielstands: Das Remake schreibt kein HOK.
-    /// </summary>
-    public string ShownFileName => _extension.Length == 0 ? _name
-        : _name + (Mode == SaveLoadMode.Save ? SaveGame.FileExtension.ToUpperInvariant() : _extension);
+    /// <summary>Text hinter „FILENAME“: vorbelegte und angeklickte Namen mit Endung wie im Original.</summary>
+    public string ShownFileName => _name + _extension;
+
+    /// <summary>Verzeichnis, das gerade getippt wird, oder <c>null</c> (für Tests).</summary>
+    public string? DirectoryInput => _directoryInput;
 
     /// <summary>Gerade angezeigte Meldung oder leer (für Tests).</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
 
     /// <summary>Fragt der Dialog gerade nach, ob überschrieben oder gelöscht werden soll (für Tests)?</summary>
     public bool IsConfirming => _pending != Pending.None;
+
+    /// <summary>Dateiname mit Endung in der offenen Rückfrage oder <c>null</c> (für Tests).</summary>
+    public string? ConfirmFileName => _pending switch
+    {
+        Pending.Overwrite => SaveFiles.FileNameOf(_pendingName).ToUpperInvariant(),
+        Pending.Delete => Path.GetFileName(_pendingPath).ToUpperInvariant(),
+        _ => null,
+    };
+
+    /// <summary>Offene Rückfrage zu „LÖSCHEN“ oder <c>null</c> (für Tests).</summary>
+    public OriginalDialog? DeleteQuestion => _deleteQuestion;
 
     public IReadOnlyList<SaveEntry> Entries => _entries;
 
@@ -239,6 +278,91 @@ public sealed class SaveLoadScreen : Screen
         ShowFromStart();
     }
 
+    /// <summary>
+    /// Eingabe der Verzeichniszeile. [ORIGINAL] Wie jede Texteingabe (Datei 0x0BAFB) liest sie nur die Tastatur: Enter wechselt, Esc leert den
+    /// Text; die Liste wird in beiden Fällen neu gelesen (Datei 0x5E4F9 → 0x5E5D8). [REMAKE] Alle druckbaren Zeichen sind erlaubt, weil
+    /// heutige Ordner sie benutzen; das Original kennt Buchstaben, Ziffern, Leerzeichen und <c>. , ' : _ \</c> (0x0BE71).
+    /// </summary>
+    private void UpdateDirectoryInput(string typed, InputState input)
+    {
+        if (input.Pressed(Key.Escape))
+        {
+            _directoryInput = null;
+            ShowFromStart();
+            return;
+        }
+        foreach (var ch in input.Text)
+        {
+            var next = typed + ch;
+            if (!char.IsControl(ch) && SaveFiles.Printable(next) == next && typed.Length < MaxDirectoryInput
+                && Assets.Mini.Measure(SaveFiles.Glyphs(next)) < MaxDirectoryInputWidth)
+                typed = next;
+        }
+        if (input.Pressed(Key.Backspace) && typed.Length > 0)
+            typed = typed[..^1];
+        _directoryInput = typed;
+        if (!input.Pressed(Key.Enter))
+            return;
+        _directoryInput = null;
+        EnterDirectory(typed.Trim());
+        ShowFromStart();
+    }
+
+    /// <summary>
+    /// Wechselt in ein getipptes Verzeichnis. [ORIGINAL] INT 21h/3Bh (Datei 0x020F7): relativ zum gezeigten Verzeichnis bzw. zu dem, das sich das
+    /// genannte Laufwerk gemerkt hat. [ABWEICHUNG] Ein Pfad mit einem anderen Laufwerk wird sofort gezeigt; im Original ändert er nur dessen
+    /// Verzeichnis, das erst der Laufwerksknopf zeigt – der Spieler sähe zunächst nichts, und ab „H:“ gibt es keinen Knopf. [ABWEICHUNG] Einen
+    /// Fehler meldet das Remake wie in <see cref="ChangeDirectory"/>.
+    /// </summary>
+    private void EnterDirectory(string typed)
+    {
+        if (Directory is not { } directory || typed.Length == 0)
+            return;
+        var context = Context;
+        var current = DriveOf(directory);
+        var rest = typed.Replace('\\', Path.DirectorySeparatorChar);
+        var letter = rest.Length >= 2 && rest[1] == ':' && char.IsAsciiLetter(rest[0]) ? char.ToUpperInvariant(rest[0]) : (char?)null;
+        var root = Path.GetPathRoot(Path.GetFullPath(directory))!;
+        if ((letter ?? current) is { } drive)
+        {
+            if (context.DriveRoot(drive) is not { } driveRoot)
+            {
+                WarnDrive(drive);
+                return;
+            }
+            root = driveRoot;
+        }
+        if (letter is not null)
+            rest = rest[2..];
+        var other = letter is not null && letter != current;
+        var start = other ? context.DriveDirectories.GetValueOrDefault(letter!.Value, root) : directory;
+        if (other && rest.Length == 0 && !IsAvailable(start))
+            start = root; // gemerktes Verzeichnis gelöscht, wie beim Laufwerksknopf
+        var network = false;
+        string target;
+        try
+        {
+            network = letter is null && OperatingSystem.IsWindows() && rest.StartsWith(@"\\", StringComparison.Ordinal);
+            target = network ? rest
+                : rest.StartsWith(Path.DirectorySeparatorChar) ? Path.Combine(root, rest.TrimStart(Path.DirectorySeparatorChar))
+                : Path.Combine(start, rest);
+            target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(target));
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException)
+        {
+            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            return;
+        }
+        if (!IsAvailable(target))
+        {
+            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            return;
+        }
+        if ((other || network) && current is { } old)
+            context.DriveDirectories[old] = directory;
+        context.DialogDirectory = target;
+    }
+
     private void ShowFromStart()
     {
         _page = 0;
@@ -290,15 +414,14 @@ public sealed class SaveLoadScreen : Screen
 
     private void WarnDrive(char letter) => Warn("Achtung !", $"Kein Zugriff auf Laufwerk {letter}: !", "Vorgang abgebrochen.");
 
-    /// <summary>Laufwerk der Knöpfe, auf dem ein Verzeichnis liegt, oder <c>null</c> (anderes Laufwerk, Netzfreigabe, kein Verzeichnis).</summary>
+    /// <summary>Laufwerk, auf dem ein Verzeichnis liegt, auch eines ohne Knopf, oder <c>null</c> (Netzfreigabe, kein Verzeichnis).</summary>
     private char? DriveOf(string? directory)
     {
         if (directory is null)
             return null;
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)) + Path.DirectorySeparatorChar;
-        for (var i = 0; i < DriveCount; i++)
+        for (var letter = 'A'; letter <= 'Z'; letter++)
         {
-            var letter = (char)('A' + i);
             if (Context.DriveRoot(letter) is { } root
                 && full.StartsWith(Path.TrimEndingDirectorySeparator(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
                     StringComparison.OrdinalIgnoreCase))
@@ -340,14 +463,25 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
+        if (_directoryInput is { } typed)
+        {
+            UpdateDirectoryInput(typed, input);
+            return;
+        }
+
         if (input.Pressed(Key.Escape))
         {
-            Cancel();
+            if (_typingName)
+                SetFile("");
+            else
+                Cancel();
             return;
         }
         if (input.RightClick)
         {
-            if (!TryRightClickEntry(input))
+            if (input.RightClicked(DirectoryLine) || input.RightClicked(FileNameLine))
+                Execute(view); // ohne Namen ohne Wirkung (Datei 0x5E53B, 0x5E594)
+            else if (!TryRightClickEntry(input))
                 Cancel();
             return;
         }
@@ -361,6 +495,7 @@ public sealed class SaveLoadScreen : Screen
                 continue;
             if (_extension.Length > 0)
                 SetFile("");
+            _typingName = true;
             if (_name.Length < SaveFiles.MaxNameLength)
             {
                 _name += char.ToUpperInvariant(ch);
@@ -371,14 +506,27 @@ public sealed class SaveLoadScreen : Screen
         {
             _name = _name[..^1];
             _extension = "";
+            _typingName = true;
             _selected = -1;
         }
         if (input.Pressed(Key.Enter))
         {
+            _typingName = false;
             Execute(view);
             return;
         }
 
+        if (input.Clicked(DirectoryLine))
+        {
+            _directoryInput = "";
+            return;
+        }
+        if (input.Clicked(FileNameLine))
+        {
+            SetFile("");
+            _typingName = true;
+            return;
+        }
         if (input.Clicked(DeleteButton))
         {
             AskDelete();
@@ -481,11 +629,9 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Als Datei wählbar (gelb) sind Remake-Spielstände und – nur beim Laden – Original-Spielstände <c>*.HOK</c> (Import).
-    /// [REMAKE] Beim Sichern sind sie grau: das Remake schreibt kein HOK (Export erst).
+    /// Als Datei wählbar (gelb) sind Remake- und Original-Spielstände (<c>*.HOK</c>), beim Laden wie beim Sichern.
     /// </summary>
-    private bool IsSelectable(SaveEntry entry) =>
-        entry.Kind == SaveEntryKind.Save || (entry.Kind == SaveEntryKind.Original && Mode == SaveLoadMode.Load);
+    private static bool IsSelectable(SaveEntry entry) => entry.Kind is SaveEntryKind.Save or SaveEntryKind.Original;
 
     private void ChangePage(int delta) => _page = Math.Clamp(_page + delta, 0, PageCount - 1);
 
@@ -496,22 +642,20 @@ public sealed class SaveLoadScreen : Screen
     private void ClickEntry(int index, SaveEntry entry, GameView view)
     {
         // [ORIGINAL] em.exe 0x5E66A–0x5E68C: gleicher Name wie im Feld → ausführen, sonst Name übernehmen.
-        var extension = Path.GetExtension(entry.FileName).ToUpperInvariant();
-        if (_selected == index || (string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase)
-                && (_extension.Length == 0 || _extension == extension)))
-        {
-            _selected = index; // die angeklickte Datei gilt (gleicher Name als .ems und .HOK)
-            _extension = extension;
-            Execute(view);
-            return;
-        }
-        SetFile(entry.FileName);
+        var same = _selected == index || (_extension.Length == 0
+            ? string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase)
+            : Path.GetFileName(SaveFiles.FindFile(Directory!, _file)) == entry.FileName);
+        SetFile(entry.FileName); // die angeklickte Datei gilt (gleicher Name als .ems und .HOK oder in anderer Schreibweise)
         _selected = index;
+        if (same)
+            Execute(view);
     }
 
     /// <summary>Setzt das Namensfeld auf einen Dateinamen mit Endung (leer = neue Eingabe); die Auswahl in der Liste entfällt.</summary>
     private void SetFile(string fileName)
     {
+        _file = fileName;
+        _typingName = false;
         _name = Path.GetFileNameWithoutExtension(fileName).ToUpperInvariant();
         _extension = Path.GetExtension(fileName).ToUpperInvariant();
         _selected = -1;
@@ -540,67 +684,79 @@ public sealed class SaveLoadScreen : Screen
 
         if (Mode == SaveLoadMode.Load)
         {
-            if (SaveFiles.IsOriginalFileName(name + _extension) && File.Exists(SaveFiles.OriginalPathOf(directory, name)))
-                Import(SaveFiles.OriginalPathOf(directory, name));
-            else if (!SaveFiles.Exists(directory, name) && File.Exists(SaveFiles.OriginalPathOf(directory, name)))
-                Import(SaveFiles.OriginalPathOf(directory, name));
+            var path = _extension.Length > 0 ? SaveFiles.FindFile(directory, _file) : "";
+            if (!File.Exists(path))
+                path = PathOfTyped(directory, name);
+            if (SaveFiles.IsOriginalFileName(Path.GetFileName(path)))
+                Import(path);
             else
-                Load(directory, name);
+                Load(path);
         }
         else if (SaveFiles.Exists(directory, name))
-            Ask(Pending.Overwrite, name);
+        {
+            _pending = Pending.Overwrite;
+            _pendingName = name;
+        }
         else
             Save(directory, name, view);
     }
 
     private void Warn(params string[] lines) => _message.Show(lines);
 
-    private void Ask(Pending what, string name)
+    /// <summary>
+    /// Datei zu einem getippten Namen ohne Endung: der Remake-Spielstand; beim Laden der gleichnamige Original-Spielstand, wenn es nur ihn gibt.
+    /// </summary>
+    private string PathOfTyped(string directory, string name)
     {
-        _pending = what;
-        _pendingName = name;
+        var path = SaveFiles.PathOf(directory, name);
+        var original = SaveFiles.OriginalPathOf(directory, name);
+        return Mode == SaveLoadMode.Load && !File.Exists(path) && File.Exists(original) ? original : path;
     }
 
     /// <summary>
-    /// „LÖSCHEN“ gilt der Datei hinter „FILENAME“ (<see cref="ShownFileName"/>). [ABWEICHUNG] Das Original löscht jeden Spielstand der Liste; das
-    /// Remake lässt Original-Spielstände (<c>*.HOK</c>) stehen und sagt das.
+    /// „LÖSCHEN“ gilt genau der Datei hinter „FILENAME“, auch einem Original-Spielstand ([ORIGINAL] Datei 0x5E720–0x5E783: Fragefenster 0x4C246,
+    /// Modus 1, mit „FILE“ (DGROUP 0x564F), dem Namen, „Wirklich löschen ?“ (0x1305), „Mach schon!“ (0x1309) und „Oh nein!“ (0x130D); dann löschen und
+    /// die Liste neu lesen). Ein getippter Name ohne Endung wird wie in <see cref="Execute"/> aufgelöst. [REMAKE] Gibt es die Datei nicht, geschieht
+    /// nichts.
     /// </summary>
     private void AskDelete()
     {
-        if (Directory is not { } directory)
+        if (Directory is not { } directory || _name.Length == 0)
             return;
-        if (SaveFiles.IsOriginalFileName(ShownFileName))
-        {
-            Warn("Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen.");
+        var path = _extension.Length > 0 ? SaveFiles.FindFile(directory, _file)
+            : SaveFiles.NormalizeName(_name) is { } name ? PathOfTyped(directory, name) : "";
+        if (!File.Exists(path))
             return;
-        }
-        if (SaveFiles.NormalizeName(_name) is { } name && SaveFiles.Exists(directory, name))
-            Ask(Pending.Delete, name);
+        _pending = Pending.Delete;
+        _pendingPath = path;
+        _deleteQuestion = new OriginalDialog(OriginalDialogKind.Question, ManagerName, "FILE", ConfirmFileName!, "Wirklich löschen ?", "Mach schon!",
+            "Oh nein!");
     }
 
+    /// <summary>Rückfrage auswerten. [REMAKE] Auch Enter (ja), Esc und Rechtsklick (nein); das Original kennt nur die Knöpfe.</summary>
     private void UpdateConfirm(InputState input, GameView view)
     {
-        var yes = input.Pressed(Key.Enter) || input.Clicked(YesButton);
-        var no = input.Pressed(Key.Escape) || input.RightClick || input.Clicked(NoButton);
+        _deleteQuestion?.Update(input);
+        var yes = input.Pressed(Key.Enter) || (_deleteQuestion is null ? input.Clicked(YesButton) : _deleteQuestion.Result == 1);
+        var no = input.Pressed(Key.Escape) || input.RightClick || (_deleteQuestion is null ? input.Clicked(NoButton) : _deleteQuestion.Result == 0);
         if (!yes && !no)
             return;
         var what = _pending;
-        var name = _pendingName;
         _pending = Pending.None;
+        _deleteQuestion = null;
         if (!yes || Directory is not { } directory)
             return;
         if (what == Pending.Overwrite)
-            Save(directory, name, view);
+            Save(directory, _pendingName, view);
         else
-            Delete(directory, name);
+            Delete(_pendingPath);
     }
 
     // ---- Laden, Sichern, Löschen -------------------------------------------------------------------
 
-    private void Load(string directory, string name)
+    private void Load(string path)
     {
-        var shown = SaveFiles.FileNameOf(name).ToUpperInvariant();
-        var path = SaveFiles.PathOf(directory, name);
+        var shown = Path.GetFileName(path).ToUpperInvariant();
         byte[] data;
         try
         {
@@ -633,16 +789,16 @@ public sealed class SaveLoadScreen : Screen
         // „WM-Spiele“, Markierung Deutschlands; ohne Etat, siehe dort); beim HOK-Import steckt das im Import.
         if (game.National.WorldOnly)
             Host.Actions.National.ReappointCoachAfterLoad();
-        ShowLoadedGame(shown);
+        ShowLoadedGame(path);
     }
 
     /// <summary>
     /// Nach dem Laden das Hauptmenü. [ORIGINAL] Aus dem Hauptmenü geladen bleibt die Kachel „Gemischtes“ mit ihrer Reihe gewählt (Datei
     /// 0x458F3–0x4590F springt hinter die Vorbelegung bei 0x44E2C); aus der Spielvorbereitung geladen ist nichts gewählt.
     /// </summary>
-    private void ShowLoadedGame(string shown)
+    private void ShowLoadedGame(string path)
     {
-        Context.LastFileName = shown;
+        Context.LastFileName = Path.GetFileName(path);
         Host.Show(new MainMenuScreen(Host) { SelectedBigTile = (_back as MainMenuScreen)?.SelectedBigTile ?? -1 });
     }
 
@@ -680,7 +836,7 @@ public sealed class SaveLoadScreen : Screen
         }
 
         SessionReplace.Start(Host, game);
-        ShowLoadedGame(shown);
+        ShowLoadedGame(path);
     }
 
     private void Save(string directory, string name, GameView view)
@@ -690,6 +846,7 @@ public sealed class SaveLoadScreen : Screen
             Warn("Achtung !", "Es läuft kein Spiel.", "Vorgang abgebrochen.");
             return;
         }
+        var path = SaveFiles.PathOf(directory, name);
         byte[] data;
         try
         {
@@ -703,7 +860,7 @@ public sealed class SaveLoadScreen : Screen
         try
         {
             // [REMAKE] Nur der eigene Spielstandordner entsteht beim Sichern; ein fremder Ordner, den es nicht mehr gibt, ist ein Zugriffsfehler.
-            SaveFiles.WriteAtomic(SaveFiles.PathOf(directory, name), data, createDirectory: directory == Context.Directory);
+            SaveFiles.WriteAtomic(path, data, createDirectory: directory == Context.Directory);
         }
         catch (IOException)
         {
@@ -711,15 +868,15 @@ public sealed class SaveLoadScreen : Screen
             Warn("Achtung !", "Fehler beim Dateizugriff !", "Vorgang abgebrochen.");
             return;
         }
-        Context.LastFileName = SaveFiles.FileNameOf(name).ToUpperInvariant();
+        Context.LastFileName = Path.GetFileName(path);
         Host.Show(_back);
     }
 
-    private void Delete(string directory, string name)
+    private void Delete(string path)
     {
         try
         {
-            File.Delete(SaveFiles.PathOf(directory, name));
+            File.Delete(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -776,7 +933,9 @@ public sealed class SaveLoadScreen : Screen
         Widgets.Frame(s, Assets, Panel, FrameStyle.Orange, Fill);
         DrawPanel(s);
 
-        if (_pending != Pending.None)
+        if (_deleteQuestion is { } question)
+            question.Draw(s, Assets);
+        else if (_pending == Pending.Overwrite)
             DrawConfirm(s);
         DrawInfo(s);
         _message.Draw(s, Assets);
@@ -884,10 +1043,18 @@ public sealed class SaveLoadScreen : Screen
     private void DrawPanel(Surface s)
     {
         var mini = Assets.Mini;
-        s.Text(mini, LabelX, DirectoryY, SaveFiles.Glyphs("VERZEICHNIS: " + ShownDirectory()), LabelColor);
+        if (_directoryInput is { } typed)
+        {
+            // [ORIGINAL] Der alte Text wird ab x 85 gelöscht, die Eingabe beginnt bei x 88 (Datei 0x5E47E–0x5E4BC, 0x5E4DF).
+            s.Text(mini, LabelX, DirectoryY, "VERZEICHNIS: ", LabelColor);
+            var cursor = s.Text(mini, FileNameX, DirectoryY, SaveFiles.Glyphs(typed), LabelColor);
+            s.HLine(cursor + 1, DirectoryY + 6, 5, Colors.Yellow);
+        }
+        else
+            s.Text(mini, LabelX, DirectoryY, SaveFiles.Glyphs("VERZEICHNIS: " + ShownDirectory()), LabelColor);
         s.Text(mini, LabelX, FileNameY, "FILENAME      :", LabelColor);
         var end = s.Text(mini, FileNameX, FileNameY, SaveFiles.Glyphs(ShownFileName), LabelColor);
-        if (_extension.Length == 0 && _pending == Pending.None && !_message.Visible)
+        if (_extension.Length == 0 && _directoryInput is null && _pending == Pending.None && !_message.Visible)
             s.HLine(end + 1, FileNameY + 6, 5, Colors.Yellow); // [REMAKE] Eingabemarke: Tippen geht ohne vorherigen Klick in die Zeile
 
         for (var i = 0; i < DriveCount; i++)
@@ -910,9 +1077,8 @@ public sealed class SaveLoadScreen : Screen
     private void DrawConfirm(Surface s)
     {
         Widgets.Frame(s, Assets, ConfirmFrame, FrameStyle.Orange, Fill);
-        var shown = SaveFiles.FileNameOf(_pendingName).ToUpperInvariant();
-        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 16, shown, Colors.Yellow);
-        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 28, _pending == Pending.Delete ? "löschen ?" : "überschreiben ?", Colors.White);
+        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 16, ConfirmFileName ?? "", Colors.Yellow);
+        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 28, "überschreiben ?", Colors.White);
         TeamUi.DialogButton(s, Assets, YesButton.X, YesButton.Y, "Mach schon!");
         TeamUi.DialogButton(s, Assets, NoButton.X, NoButton.Y, "Lieber nicht.");
     }

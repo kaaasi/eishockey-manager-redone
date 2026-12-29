@@ -20,7 +20,9 @@ public sealed class TransferScreen : Screen
     public const int HeaderY = 19; // [ORIGINAL] vermessen an DOSBox `pixel_transfer`
     public const int FirstRowY = 29;
     public const int RowPitch = 6;
-    public const int StatusY = 213;
+
+    /// <summary>Grundlinie der Zeile unter dem Kader. [ORIGINAL] Datei 0x46A6C und 0x46CB2.</summary>
+    public const int StatusBaseline = 0xD8;
 
     public const int ListHeaderY = 30;
     public const int FirstEntryY = 40;
@@ -73,6 +75,7 @@ public sealed class TransferScreen : Screen
     private TransferPurchase? _purchase;
     private ContractDialog? _contract;
     private int _mouseX = -1, _mouseY = -1;
+    private StatusLine? _statusBehindWindow;
     private int _version; // Stand der Session, zu dem Fenster und Kauf gehören
 
     public TransferScreen(ScreenHost host, Screen back) : base(host)
@@ -97,7 +100,13 @@ public sealed class TransferScreen : Screen
     public ContractDialog? Contract => _contract;
 
     /// <summary>Text der Statuszeile unter der Maus (Herkunft eines Markt-Spielers bzw. Hinweiszeile 0x41683 des Kaders).</summary>
-    public string? Status => StatusText(Club, TeamUi.Rows(Club), Market.Listings);
+    public string? Status => (WindowOpen ? _statusBehindWindow : StatusUnderMouse(Club, TeamUi.Rows(Club), Market.Listings))?.Text;
+
+    /// <summary>
+    /// Steht ein Fenster über der Liste? [ORIGINAL] Die Fenster haben eigene Warteschleifen; Herkunfts- und Hinweiszeile zeichnet nur die Schleife
+    /// der Liste (Datei 0x46A83, 0x46BB2–0x46CC8). Darunter bleibt deshalb die Zeile vom Augenblick des Klicks stehen (<c>file40_08</c>).
+    /// </summary>
+    private bool WindowOpen => _dialog is not null || _contract is not null || _info.Visible || _message.Visible;
 
     /// <summary>Offene Meldung (z. B. „Der Transfer findet nicht statt.“).</summary>
     public MessageBox Message => _message;
@@ -129,7 +138,7 @@ public sealed class TransferScreen : Screen
     /// [ORIGINAL] Datei 0x46A4D „genug Geld“, 0x47106 „Schon 3 Spieler auf“, 0x472EC und 0x47AAE „wurde abgelehnt“, 0x47A80 „findet nicht
     /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1), 0x47106 auch „nur ausgeliehen“ (Sprung aus 0x470F4) und
     /// 0x42CE3 „Schon 11 Mann auf“.
-    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, Vertrag) gehen im Original
+    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, Vertrag) gehen im Original
     /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Der Aufruf 0x46DEF („Dieser Spieler hört am Saisonende auf.“) hat im Remake
     /// keine Entsprechung.
     /// </summary>
@@ -159,6 +168,8 @@ public sealed class TransferScreen : Screen
         _mouseY = input.MouseY;
         Reattach(actions.View);
         TrackHoverEntry();
+        if (!WindowOpen)
+            _statusBehindWindow = StatusUnderMouse(Club, TeamUi.Rows(Club), Market.Listings);
         if (_message.Update(input))
         {
             if (!_message.Visible && _messages.TryDequeue(out var lines))
@@ -218,7 +229,8 @@ public sealed class TransferScreen : Screen
 
     /// <summary>
     /// Rechtsklick auf einen Spieler: Spielerdaten-Fenster 0x041AC (Kader Datei 0x46DA7, Transferliste Datei 0x46CFD–0x46D06) mit Sichtbarkeit
-    /// nach Verein: Marktspieler gehören nicht zum eigenen Verein, vertragslose zu keinem. False, wenn dort kein Spieler steht.
+    /// nach Verein: In der Transferliste öffnet es wie in der Rangliste als Satz 4 ohne Verein, das Gehalt bleibt also auch beim selbst angebotenen
+    /// Spieler verborgen (<see cref="Statistics.PlayerStatisticsScreen.OpenPlayerData"/>). False, wenn dort kein Spieler steht.
     /// </summary>
     private bool ShowPlayerData(IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings, int x, int y)
     {
@@ -227,7 +239,8 @@ public sealed class TransferScreen : Screen
         if (EntryAt(x, y, listings.Count) is var entry and >= 0)
         {
             var l = listings[entry];
-            _info.Show(l.Player, l.Price, PlayerDataContext.Create(Game, l.Player, l.IsFreeAgent ? null : l.From, Club, Manager.Level));
+            _info.Show(l.Player, l.Price,
+                PlayerDataContext.Create(Game, l.Player, l.IsFreeAgent ? null : l.From, Club, Manager.Level) with { SameClub = false });
             return true;
         }
         return false;
@@ -293,12 +306,17 @@ public sealed class TransferScreen : Screen
                 var (bid, purchase, subsidy, question) = actions.Transfers.Bid(listing, amount, loan);
                 if (question is not null)
                     _dialog = TransferDialog.ForSeller(question); // [ORIGINAL] 0x47655: Frage an den verkaufenden Manager
+                else if (bid == TransferResult.Unfair && listing.Seller is not null)
+                    _dialog = TransferDialog.ForUnfair(listing);
                 else
                     ShowBidResult(bid, purchase, subsidy);
                 break;
             case TransferDialog.DialogKind.Seller:
                 var (answer, sold, soldSubsidy) = actions.Transfers.AnswerSeller(d.Question!, accept: true);
                 ShowBidResult(answer, sold, soldSubsidy);
+                break;
+            case TransferDialog.DialogKind.Unfair:
+                SayRejected();
                 break;
             case TransferDialog.DialogKind.Sale:
                 break; // „Verkaufen“ bei einem Spieler auf dem Markt: bleibt auf dem Markt
@@ -329,10 +347,10 @@ public sealed class TransferScreen : Screen
             ShowAccepted(subsidy); // Leihe
         else
             Say(TransferMarket.Message(bid));
-        // [ORIGINAL] Datei 0x4764E–0x47AAE: Nach „nicht erlaubt (unfair) !“ folgt „Ihr Angebot wurde abgelehnt.“, ohne Sperre (0x47AC6).
-        if (bid == TransferResult.Unfair)
-            _messages.Enqueue(TransferMarket.Message(TransferResult.Rejected));
     }
+
+    /// <summary>[ORIGINAL] Datei 0x4764E–0x47AAE: Nach „nicht erlaubt (unfair) !“ folgt „Ihr Angebot wurde abgelehnt.“, ohne Sperre (0x47AC6).</summary>
+    private void SayRejected() => Say(TransferMarket.Message(TransferResult.Rejected));
 
     /// <summary>
     /// Abschluss eines Kaufs bzw. einer Leihe: zuerst die Frage nach dem Sponsorzuschuss, falls gewürfelt (Datei 0x47A34),
@@ -404,6 +422,8 @@ public sealed class TransferScreen : Screen
             AnswerSubsidy(actions, d.Subsidy!, accept: false);
         else if (d.Kind == TransferDialog.DialogKind.Seller) // „Nein !“: abgelehnt und gesperrt (0x47AC8)
             Say(TransferMarket.Message(actions.Transfers.AnswerSeller(d.Question!, accept: false).Result));
+        else if (d.Kind == TransferDialog.DialogKind.Unfair) // „Nein“ wirkt wie „Nie“
+            SayRejected();
     }
 
     public override void Draw(Surface s, GameView view)
@@ -492,8 +512,8 @@ public sealed class TransferScreen : Screen
             if (i == hoverEntry || _dialog?.Listing == listings[i])
                 HoverEntry(s, FirstEntryY + EntryPitch * i);
 
-        if (StatusText(club, rows, listings) is { } status)
-            TeamUi.LabelCentered(s, Assets, 86, StatusY, status, 196, 5); // Video: hell mit Schatten
+        if ((WindowOpen ? _statusBehindWindow : StatusUnderMouse(club, rows, listings)) is { } status)
+            CompetitionWidgets.Centered(s, mini, status.X1, status.X2, StatusBaseline, status.Text, status.Color, 0);
         DrawAccountBar(s, game);
 
         _dialog?.Draw(s, Assets);
@@ -502,12 +522,20 @@ public sealed class TransferScreen : Screen
         _message.Draw(s, Assets);
     }
 
-    private string? StatusText(Club club, IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
+    /// <summary>Zeile unter dem Kader mit Rändern und Farbe, Schatten 0.</summary>
+    private readonly record struct StatusLine(string Text, int X1, int X2, byte Color)
     {
-        if (_dialog is not null || _info.Visible)
-            return null;
+        /// <summary>[ORIGINAL] Herkunft: x 1 … 168, Farbe 7 (Datei 0x46CA9–0x46CC8), <c>file40_08</c>.</summary>
+        public static StatusLine Origin(string text) => new(text, 1, 0xA8, Colors.White);
+
+        /// <summary>[ORIGINAL] Hinweiszeile 0x41683: x 7 … 155, Farbe 1 (Datei 0x46A70, 0x46A7F, 0x41BD6–0x41BF2).</summary>
+        public static StatusLine Hint(string text) => new(text, 7, 0x9B, 1);
+    }
+
+    private StatusLine? StatusUnderMouse(Club club, IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
+    {
         if (HoveredEntry(listings) is var entry and >= 0)
-            return OriginText(Market, listings[entry]);
+            return StatusLine.Origin(OriginText(Market, listings[entry]));
         if (SquadWindow.Contains(_mouseX, _mouseY))
         {
             // [ORIGINAL] Hinweiszeile 0x41683, Aufruf 0x46A83: Ursprung 7 | 29, Maske 0x90C6, Rand 155.
@@ -516,7 +544,7 @@ public sealed class TransferScreen : Screen
             var column = PlayerHintLine.Column(layout, _mouseX);
             if (row >= 0 && row < rows.Count && column >= 0)
                 return PlayerHintLine.Text(rows[row], column, new PlayerHintInfo(club.IsDressed(rows[row]), LineOf(club, rows[row])),
-                    showExhaustion: false);
+                    showExhaustion: false) is { } hint ? StatusLine.Hint(hint) : null;
         }
         return null;
     }

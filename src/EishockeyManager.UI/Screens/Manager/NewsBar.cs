@@ -78,17 +78,24 @@ public static class NewsBar
         var game = host.View.Game;
         if (Messages(game).Count == 0)
             return false;
-        if (input.Wheel != 0 && Area.Contains(input.MouseX, input.MouseY))
-            return Scroll(game, -Math.Sign(input.Wheel));
+        if (ScrollStep(input) is var step and not 0)
+            return Scroll(game, step);
         if (!input.LeftClick || !Area.Contains(input.MouseX, input.MouseY))
             return false;
-        if (ScrollUp.Contains(input.MouseX, input.MouseY))
-            return Scroll(game, -1);
-        if (ScrollDown.Contains(input.MouseX, input.MouseY))
-            return Scroll(game, +1);
         host.Show(new InboxScreen(host, menu));
         return true;
     }
+
+    /// <summary>
+    /// Blättern dieser Eingabe im Posteingang: −1 = ▲, +1 = ▼, 0 = keins. [ORIGINAL] ▲ sucht den nächsten Satz des Managers nach oben, ▼ nach
+    /// unten (Datei 0x4B893–0x4B8AC → 0x4B9CD); der Posteingang steht in umgekehrter Satzfolge. [REMAKE] Das Mausrad blättert ebenso.
+    /// </summary>
+    public static int ScrollStep(InputState input) =>
+        !Area.Contains(input.MouseX, input.MouseY) ? 0
+        : input.Wheel != 0 ? -Math.Sign(input.Wheel)
+        : input.Clicked(ScrollUp) ? -1
+        : input.Clicked(ScrollDown) ? 1
+        : 0;
 
     private static bool Scroll(GameState game, int delta)
     {

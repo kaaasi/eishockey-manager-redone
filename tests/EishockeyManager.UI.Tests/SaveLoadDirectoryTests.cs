@@ -200,6 +200,251 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
+    private static void ClickLine(ScreenDriver d, Rect line, bool right = false)
+    {
+        if (right)
+            d.RightClick(line.Right - 1, line.Bottom - 1);
+        else
+            d.Click(line.X, line.Y);
+    }
+
+    /// <summary>
+    /// Linksklick auf die Verzeichniszeile leert sie und nimmt ein getipptes Verzeichnis an, relativ oder ganz ([ORIGINAL] Datei
+    /// 0x5E4BF–0x5E4FF → 0x5E5D8); Namensfeld und Spielzustand bleiben. Esc lässt das Verzeichnis stehen und liest die Liste neu.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden")]
+    [InlineData("Sichern")]
+    public void DirectoryLine_IsEditableByClick(string tile)
+    {
+        var d = NewDriver();
+        var before = StateFingerprint.Of(d.Host.View.Game);
+        var screen = Open(d, tile);
+        d.Type("name");
+        void Go(string path, string expected)
+        {
+            ClickLine(d, SaveLoadScreen.DirectoryLine);
+            Assert.Equal("", screen.DirectoryInput);
+            d.Type(path);
+            Assert.Equal(path, screen.DirectoryInput);
+            d.Press(Key.Enter);
+            Assert.Null(screen.DirectoryInput);
+            Assert.Empty(screen.MessageLines);
+            Assert.Equal(expected, screen.Directory);
+            Assert.Equal("NAME", screen.FileName);
+            Assert.Same(screen, d.Host.Current);
+        }
+
+        Go("..", World);
+        Assert.Contains(screen.Entries, e => e.FileName == "spiel");
+        Go("spiel", Game);
+        Go(@"..\spiel\..", World); // „\“ trennt auf jeder Plattform
+        if (Game.Length <= SaveLoadScreen.MaxDirectoryInput && d.Host.Assets.Mini.Measure(Game) < SaveLoadScreen.MaxDirectoryInputWidth)
+            Go(Game, Game);
+        else
+            Go("spiel", Game);
+
+        File.WriteAllBytes(Path.Combine(Game, "NEU.ems"), []);
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type("..x");
+        d.Press(Key.Backspace);
+        Assert.Equal("..", screen.DirectoryInput);
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5); // die Eingabe liest nur die Tastatur
+        d.RightClick(5, 5);
+        Assert.Equal("..", screen.DirectoryInput);
+        d.Press(Key.Escape);
+        Assert.Null(screen.DirectoryInput);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(Game, screen.Directory);
+        Assert.Contains(screen.Entries, e => e.FileName == "NEU.ems");
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
+    }
+
+    /// <summary>Ein unbekanntes Verzeichnis meldet der Dialog und bleibt; die Eingabe endet nach 60 Zeichen und vor 140 Pixeln.</summary>
+    [GameDataFact]
+    public void DirectoryLine_UnknownDirectory_AndLimits()
+    {
+        var d = NewDriver();
+        var screen = Open(d, "Laden");
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type("fehlt\0\n");
+        Assert.Equal("fehlt", screen.DirectoryInput); // keine Steuerzeichen
+        d.Press(Key.Enter);
+        Assert.Equal(["Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen."], screen.MessageLines);
+        Assert.Equal(Game, screen.Directory);
+        d.CloseMessage();
+
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type(new string('.', 80));
+        Assert.Equal(60, screen.DirectoryInput!.Length);
+        d.Press(Key.Escape);
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type(new string('W', 80));
+        var width = d.Host.Assets.Mini.Measure(screen.DirectoryInput!);
+        Assert.InRange(width, 140 - d.Host.Assets.Mini.Measure("W"), 139);
+    }
+
+    /// <summary>
+    /// Ein getippter Pfad auf einem anderen Laufwerk wird sofort gezeigt, auch ohne Knopf (ab „H:“). Das verlassene Verzeichnis bleibt je Laufwerk
+    /// gemerkt: für die Knöpfe und für Pfade relativ zum Laufwerk (INT 21h/3Bh, Datei 0x020F7).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData('E')]
+    [InlineData('H')]
+    [InlineData('Z')]
+    public void DirectoryLine_WithOtherDrive_IsShownAtOnce(char other)
+    {
+        var root = Path.Combine(_base, "LW" + other);
+        Directory.CreateDirectory(Path.Combine(root, "OBEN", "UNTEN"));
+        var d = NewDriver();
+        SaveContext.For(d.Host).DriveRoot = letter => letter == 'C' ? World + Path.DirectorySeparatorChar
+            : letter == other ? root + Path.DirectorySeparatorChar : null;
+        var screen = Open(d, "Laden");
+        void Enter(string path, string expected)
+        {
+            ClickLine(d, SaveLoadScreen.DirectoryLine);
+            d.Type(path);
+            d.Press(Key.Enter);
+            Assert.Empty(screen.MessageLines);
+            Assert.Equal(expected, Path.TrimEndingDirectorySeparator(screen.Directory!));
+        }
+
+        var above = Path.Combine(root, "OBEN");
+        Enter(char.ToLowerInvariant(other) + @":\OBEN", above);
+        Assert.Contains(screen.Entries, e => e.FileName == "UNTEN");
+        ClickDrive(d, 'C');
+        Assert.Equal(Game, screen.Directory); // dort stand der Dialog auf C:
+        Enter(other + ":", above);
+        Enter(other + ":UNTEN", Path.Combine(above, "UNTEN"));
+        Enter("..", above);
+        Enter("C:..", World);
+        Enter(other + ":UNTEN", Path.Combine(above, "UNTEN"));
+        Enter("C:", World);
+        Enter(@"\spiel", Game);
+
+        Directory.Delete(Path.Combine(above, "UNTEN"));
+        Enter(other + ":", root); // gemerktes Verzeichnis gelöscht: Wurzel
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type("G:");
+        d.Press(Key.Enter);
+        Assert.Equal(["Achtung !", "Kein Zugriff auf Laufwerk G: !", "Vorgang abgebrochen."], screen.MessageLines);
+        Assert.Equal(root, Path.TrimEndingDirectorySeparator(screen.Directory!));
+    }
+
+    /// <summary>Lage der Klickfelder: x 43 … 265, y 184 … 193 Verzeichnis, y 194 … 202 Name (0x5E43F–0x5E471).</summary>
+    [GameDataFact]
+    public void InputLines_HaveTheOriginalEdges()
+    {
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        foreach (var (x, y, hit) in new[]
+                 { (43, 184, true), (265, 193, true), (42, 184, false), (266, 193, false), (43, 183, false), (265, 194, false) })
+        {
+            d.Click(x, y);
+            Assert.True(hit == (screen.DirectoryInput is not null), $"Verzeichnis ({x} | {y})");
+            if (hit)
+                d.Press(Key.Escape);
+        }
+        foreach (var (x, y, hit) in new[]
+                 { (43, 194, true), (265, 202, true), (42, 194, false), (266, 202, false), (43, 203, false) })
+        {
+            d.Type("alt");
+            d.Click(x, y);
+            Assert.True(hit == (screen.FileName.Length == 0), $"Name ({x} | {y})");
+            d.Click(43, 194);
+        }
+        Assert.Same(screen, d.Host.Current);
+    }
+
+    /// <summary>
+    /// Esc in der Namenszeile leert den Namen und lässt den Dialog offen (0x0BBEF, 0x5E53B, 0x5E594), gleich ob die Eingabe mit einem Klick oder mit
+    /// dem Tippen begann. Ohne Eingabe bricht Esc ab.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden")]
+    [InlineData("Sichern")]
+    public void Escape_InNameLine_KeepsDialogOpen(string tile)
+    {
+        File.WriteAllBytes(Path.Combine(Game, "DA.ems"), []);
+        var d = NewDriver();
+        var screen = Open(d, tile);
+        void EscapeEmpties()
+        {
+            d.Press(Key.Escape);
+            Assert.Same(screen, d.Host.Current);
+            Assert.Equal("", screen.ShownFileName);
+        }
+        d.Type("name");
+        EscapeEmpties();
+        ClickLine(d, SaveLoadScreen.FileNameLine);
+        EscapeEmpties();
+        ClickEntry(d, screen, "DA.ems");
+        d.Press(Key.Backspace);
+        EscapeEmpties();
+        ClickEntry(d, screen, "DA.ems"); // gewählt, nicht getippt
+        d.Press(Key.Escape);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Single(Directory.GetFiles(Game));
+    }
+
+    /// <summary>
+    /// Rechtsklick auf Verzeichnis- oder Namenszeile führt mit dem Namen im Feld aus; ohne Namen bleibt der Dialog offen
+    /// ([ORIGINAL] Datei 0x5E42E–0x5E594).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RightClickOnLines_Executes(bool nameLine)
+    {
+        var line = nameLine ? SaveLoadScreen.FileNameLine : SaveLoadScreen.DirectoryLine;
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        ClickLine(d, line, right: true);
+        Assert.Same(screen, d.Host.Current);
+        d.Type("rechts");
+        ClickLine(d, line, right: true);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.True(File.Exists(Path.Combine(Game, "RECHTS.ems")));
+
+        Open(d, "Sichern");
+        d.RightClick(line.X - 1, line.Y); // daneben: Abbruch
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+
+        screen = Open(d, "Laden");
+        d.Type("alt");
+        ClickLine(d, SaveLoadScreen.FileNameLine); // Linksklick auf die Namenszeile beginnt einen neuen Namen
+        Assert.Equal("", screen.FileName);
+        d.Type("rechts");
+        ClickLine(d, line, right: true);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Equal("RECHTS.ems", SaveContext.For(d.Host).LastFileName);
+    }
+
+    /// <summary>Während der Eingabe steht der Text ab x 88 mit Eingabemarke; das gezeigte Verzeichnis ist weg.</summary>
+    [GameDataFact]
+    public void DirectoryLine_DrawsInput()
+    {
+        var d = NewDriver();
+        Open(d, "Laden");
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Move(0, 239);
+        var line = SaveLoadScreen.DirectoryLine;
+        int Pixels(byte color)
+        {
+            var count = 0;
+            for (var y = 187; y < 195; y++)
+                for (var x = 88; x < line.Right + 30; x++)
+                    if (d.Surface.Pixels[y * Surface.Width + x] == color)
+                        count++;
+            return count;
+        }
+        Assert.Equal(0, Pixels(1));
+        Assert.Equal(5, Pixels(Colors.Yellow));
+        d.Type(@"A\B");
+        d.Move(0, 239);
+        Assert.True(Pixels(1) > 0);
+    }
+
     /// <summary>
     /// Sichern und Laden außerhalb des Spielstandordners. Der Dialog öffnet wieder dort ([ORIGINAL] DGROUP 0x5570, auch nach Abbruch), das
     /// automatische Speichern bleibt im Spielstandordner.
@@ -476,6 +721,7 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         Assert.Equal(Path.Combine(roots['G'], "TIEF"), screen.Directory);
         Assert.Equal("NAME", screen.FileName);
 
+        d.Press(Key.Escape); // leert den getippten Namen
         d.Press(Key.Escape);
         screen = Open(d, tile);
         Assert.Equal(Path.Combine(roots['G'], "TIEF"), screen.Directory);
@@ -569,36 +815,150 @@ public sealed class SaveLoadDirectoryTests : IDisposable
     }
 
     /// <summary>
-    /// „LÖSCHEN“ meint die Datei hinter „FILENAME“: Steht dort ein Original-Spielstand, bietet es nicht den gleichnamigen Remake-Stand an,
-    /// sondern sagt, dass das Remake ihn nicht löscht.
+    /// „LÖSCHEN“ löscht nach der Rückfrage genau die Datei hinter „FILENAME“, auch einen Original-Spielstand ([ORIGINAL] Datei 0x5E720–0x5E783),
+    /// nie den gleichnamigen der anderen Art. Die Rückfrage nennt den Namen mit Endung.
     /// </summary>
     [GameDataTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Delete_MeansTheShownFile(bool twin)
+    [InlineData("Laden", "SPIEL.HOK", "SPIEL.ems")]
+    [InlineData("Laden", "SPIEL.ems", "SPIEL.HOK")]
+    [InlineData("Laden", "spiel.hok", "SPIEL.ems")]
+    [InlineData("Laden", "SPIEL.HOK", null)]
+    [InlineData("Laden", "SPIEL.ems.HOK", "SPIEL.HOK")]
+    [InlineData("Laden", "SPIEL.HOK", "SPIEL.ems.HOK")]
+    [InlineData("Sichern", "SPIEL.HOK", "SPIEL.ems")]
+    [InlineData("Sichern", "SPIEL.ems", "SPIEL.HOK")]
+    [InlineData("Sichern", "SPIEL.ems.HOK", "SPIEL.HOK")]
+    [InlineData("Sichern", "SPIEL.ems.HOK", "SPIEL.ems")]
+    public void Delete_RemovesExactlyTheShownFile(string tile, string shown, string? twin)
+    {
+        File.WriteAllText(Path.Combine(Game, shown), "gemeint");
+        if (twin is not null)
+            File.WriteAllText(Path.Combine(Game, twin), "Zwilling");
+        File.WriteAllText(Path.Combine(World, shown), "anderes Verzeichnis");
+        var d = NewDriver();
+        var screen = Open(d, tile);
+        void Delete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        ClickEntry(d, screen, shown);
+        Delete();
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(shown.ToUpperInvariant(), screen.ConfirmFileName);
+        d.Press(Key.Escape);
+        Assert.True(File.Exists(Path.Combine(Game, shown)));
+        Delete();
+        d.Press(Key.Enter);
+        Assert.False(screen.IsConfirming);
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(twin is null ? [] : new[] { Path.Combine(Game, twin) }, Directory.GetFiles(Game));
+        Assert.True(File.Exists(Path.Combine(World, shown)));
+        Assert.Equal("", screen.FileName);
+        Assert.DoesNotContain(screen.Entries, e => e.FileName == shown);
+        Delete(); // ohne Namen ohne Wirkung
+        Assert.False(screen.IsConfirming);
+    }
+
+    /// <summary>
+    /// Liegen auf einem Dateisystem mit Groß-/Kleinschreibung zwei Namen nebeneinander, die sich nur darin unterscheiden, gilt die angeklickte
+    /// Datei: beim Löschen, auch nach einem Umweg über ein anderes Verzeichnis, und beim Laden.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden", "NAME.HOK", "name.hok")]
+    [InlineData("Laden", "name.hok", "NAME.HOK")]
+    [InlineData("Sichern", "NAME.HOK", "name.hok")]
+    [InlineData("Sichern", "name.hok", "NAME.HOK")]
+    [InlineData("Sichern", "name.ems", "NAME.ems")]
+    [InlineData("Sichern", "NAME.ems", "name.ems")]
+    public void Delete_NamesDifferingOnlyInCase_RemovesTheClickedFile(string tile, string clicked, string other)
+    {
+        File.WriteAllText(Path.Combine(Game, clicked), "gemeint");
+        File.WriteAllText(Path.Combine(Game, other), "Zwilling");
+        if (Directory.GetFiles(Game).Length < 2)
+            return; // Dateisystem ohne Unterscheidung: den Fall gibt es dort nicht
+        var d = NewDriver();
+        var screen = Open(d, tile);
+        ClickEntry(d, screen, other);
+        ClickEntry(d, screen, clicked); // eine andere Datei: wählt nur
+        Assert.Empty(screen.MessageLines);
+        Assert.False(screen.IsConfirming);
+        ClickEntry(d, screen, "..");
+        ClickEntry(d, screen, "spiel");
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        d.Press(Key.Enter);
+        Assert.Equal([Path.Combine(Game, other)], Directory.GetFiles(Game));
+    }
+
+    /// <summary>
+    /// Die Rückfrage ist das Fragefenster 0x4C246 mit „FILE“, dem Namen und „Wirklich löschen ?“, Knöpfe „Mach schon!“ und „Oh nein!“ (0x5E729–0x5E75B);
+    /// ein Klick daneben lässt sie offen.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden", true)]
+    [InlineData("Laden", false)]
+    [InlineData("Sichern", true)]
+    [InlineData("Sichern", false)]
+    public void Delete_AsksInTheOriginalWindow(string tile, bool yes)
+    {
+        var path = Path.Combine(Game, "SPIEL.HOK");
+        File.WriteAllText(path, "original");
+        var d = NewDriver();
+        var screen = Open(d, tile);
+        ClickEntry(d, screen, "SPIEL.HOK");
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        var question = screen.DeleteQuestion!;
+        Assert.Equal(OriginalDialogKind.Question, question.Kind);
+        Assert.Equal(d.Host.View.Game.ActiveManager.Name, question.Title);
+        Assert.Equal(["FILE", "SPIEL.HOK", "Wirklich löschen ?"], question.TextLines);
+        Assert.Equal(("Mach schon!", "Oh nein!"), (question.LeftText, question.RightText));
+        var expected = new Surface();
+        expected.Palette = d.Surface.Palette;
+        question.Draw(expected, d.Host.Assets);
+        var w = OriginalDialog.Window;
+        for (var y = w.Y + 1; y < w.Bottom - 1; y++)
+            for (var x = w.X + 1; x < w.Right - 1; x++)
+                Assert.True(expected.Pixels[y * Surface.Width + x] == d.Surface.Pixels[y * Surface.Width + x], $"({x} | {y})");
+        d.Click(SaveLoadScreen.DeleteButton.X + 30, SaveLoadScreen.DeleteButton.Y + 5);
+        Assert.True(screen.IsConfirming);
+        var button = yes ? OriginalDialog.LeftButton : OriginalDialog.RightButton;
+        d.Click(button.X + 5, button.Y + 5);
+        Assert.False(screen.IsConfirming);
+        Assert.Null(screen.DeleteQuestion);
+        Assert.Equal(!yes, File.Exists(path));
+        Assert.Equal(yes ? "" : "SPIEL.HOK", screen.ShownFileName);
+        Assert.Same(screen, d.Host.Current);
+    }
+
+    /// <summary>
+    /// Ein getippter Name ohne Endung meint beim Laden wie „Ausführen“ zuerst den Remake-, sonst den Original-Spielstand; beim Sichern steht
+    /// er nur für den Remake-Stand.
+    /// </summary>
+    [GameDataFact]
+    public void Delete_TypedName_FollowsExecute()
     {
         var original = Path.Combine(Game, "SPIEL.HOK");
-        var own = Path.Combine(Game, "SPIEL.ems");
         File.WriteAllText(original, "original");
-        if (twin)
-            File.WriteAllText(own, "remake");
+        File.WriteAllText(Path.Combine(Game, "SPIEL.ems"), "remake");
         var d = NewDriver();
         var screen = Open(d, "Laden");
         void Delete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
-        ClickEntry(d, screen, "SPIEL.HOK");
+        d.Type("spiel");
+        Delete();
+        Assert.Equal("SPIEL.EMS", screen.ConfirmFileName);
+        d.Press(Key.Enter);
+        Assert.Equal([original], Directory.GetFiles(Game));
+        d.Press(Key.Escape);
+
+        screen = Open(d, "Sichern");
+        d.Type("spiel");
         Delete();
         Assert.False(screen.IsConfirming);
-        Assert.Equal(["Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen."], screen.MessageLines);
-        d.CloseMessage();
-        if (twin)
-        {
-            ClickEntry(d, screen, "SPIEL.ems");
-            Delete();
-            Assert.True(screen.IsConfirming);
-            d.Press(Key.Enter);
-            Assert.False(File.Exists(own));
-        }
-        Assert.Equal("original", File.ReadAllText(original));
+        d.Press(Key.Escape); // leert den getippten Namen
+        d.Press(Key.Escape);
+
+        screen = Open(d, "Laden");
+        d.Type("spiel");
+        Delete();
+        Assert.Equal("SPIEL.HOK", screen.ConfirmFileName);
+        d.Press(Key.Enter);
+        Assert.Empty(Directory.GetFiles(Game));
     }
 
     /// <summary>Ohne Testersatz: Laufwerke gibt es nur unter Windows, dort mit der Wurzel <c>X:\</c>.</summary>

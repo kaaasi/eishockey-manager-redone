@@ -194,7 +194,7 @@ public sealed class SetupScreen : Screen
         // Namenseingabe des Originals ist nicht auf diesen Fall geprüft.
         if (!_adds && _mode != Mode.NameEntry && input.Clicked(HeaderLoadHit))
         {
-            _mode = Mode.Normal;
+            LeavePicker();
             Host.Show(new SaveLoad.SaveLoadScreen(Host, this, SaveLoad.SaveLoadMode.Load));
             return;
         }
@@ -223,7 +223,6 @@ public sealed class SetupScreen : Screen
 
         for (var row = Existing; row < GameSetup.MaxManagers; row++)
         {
-            var slot = new Rect(3, 38 + row * SlotPitch, 175, 44);
             // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0.
             var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
             if (_rows[i] is { } manager)
@@ -241,12 +240,17 @@ public sealed class SetupScreen : Screen
                 if (input.Clicked(NameArea(row))) { _selected = i; BeginNameEntry(manager); return; }
                 if (input.Clicked(LogoArea(row))) { _selected = i; OpenClubPicker(); return; }
             }
-            else if (input.Clicked(slot))
+            else if (input.Clicked(HeadArea(row)) || input.Clicked(LogoArea(row)))
             {
                 // Im Original bleibt das Kopffeld bis zur Auswahl leer; die Start-Liga gilt für alle Manager (L1, DGROUP 0x11A).
                 _rows[i] = _setup.InsertManager(_rows.Take(i).Count(m => m is not null), new ManagerSetup { Head = -1 });
                 _selected = i;
-                _mode = Mode.HeadPicker;
+                // [ORIGINAL] Datei 0x28A8F–0x28AC4: Das Feld bestimmt das Fenster, auch in einer leeren Zeile: Wappenfeld Vereinswahl, Kopffeld
+                // Kopfwahl; das Namensfeld (x 45 … 136) öffnet keines.
+                if (input.Clicked(LogoArea(row)))
+                    OpenClubPicker();
+                else
+                    _mode = Mode.HeadPicker;
                 return;
             }
         }
@@ -289,30 +293,49 @@ public sealed class SetupScreen : Screen
 
     private static int[] Values(GameSetup setup) => [setup.Level, (int)setup.Duration, (int)setup.StartLeague, (int)setup.StartStrength];
 
-    private int FirstFreeHead()
+    /// <summary>
+    /// Meldung zur ersten unvollständigen Zeile oder <c>null</c>. [ORIGINAL] Datei 0x29617–0x29693, beim neuen Spiel und bei der Kachel „Neuer“:
+    /// Jede Zeile braucht Kopf und Verein oder keins von beiden, eine Zeile ohne Namen keins von beiden; sonst nimmt „Los jetzt!“ den Klick
+    /// nicht an. [REMAKE] Das Remake nennt den Grund, das Original schweigt. [APPROX] Eine Zeile mit Namen braucht hier immer Kopf und Verein (im
+    /// Original legte ein Name ohne beides einen Manager ohne Verein an; der Name folgt aber auf die Kopfwahl).
+    /// </summary>
+    private string? IncompleteRow()
     {
-        for (var h = 0; h < ManagerSetup.HeadCount; h++)
-            if (!IsHeadTaken(h))
-                return h;
-        return 0;
+        for (var i = 0; i < _rows.Length; i++)
+        {
+            if (_rows[i] is not { } m)
+                continue;
+            var missing = new List<string>();
+            if (m.Head < 0)
+                missing.Add("Kopf");
+            else if (m.Name.Length == 0)
+                missing.Add("Name");
+            if (m.ClubIndex is null)
+                missing.Add("Verein");
+            if (missing.Count > 0)
+                return $"Manager {Existing + i + 1}: {string.Join(" und ", missing)} {(missing.Count == 1 ? "fehlt" : "fehlen")} noch.";
+        }
+        return null;
     }
 
     /// <summary>
-    /// „Los jetzt!“ im Hinzufügen-Modus. [ORIGINAL] Datei 0x29617–0x29693: Jede Zeile braucht Kopf und Verein oder keins von
-    /// beiden, eine Zeile ohne Namen keins von beiden; sonst bleibt der Klick ohne Wirkung (keine Meldung). Danach richtet
-    /// 0x28165 nur die neuen Manager ein (Datei 0x29B57) und kehrt ins Hauptmenü zurück. [APPROX] Das Remake verlangt für eine
-    /// Zeile mit Namen Kopf und Verein (im Original legte ein Name ohne beides einen Manager ohne Verein an); leere Zeilen
-    /// (weder Name noch Kopf noch Verein) entfallen.
+    /// „Los jetzt!“ im Hinzufügen-Modus. [ORIGINAL] Sind alle Zeilen vollständig (<see cref="IncompleteRow"/>), richtet 0x28165 nur die neuen
+    /// Manager ein (Datei 0x29B57) und kehrt ins Hauptmenü zurück, auch ohne neue Manager.
     /// </summary>
     private void TryAdd(GameActions actions)
     {
-        var rows = _setup.Managers.Where(m => m.Name.Length > 0 || m.Head >= 0 || m.ClubIndex is not null).ToList();
-        if (rows.Any(m => m.Name.Length == 0 || m.Head < 0 || m.ClubIndex is null))
+        if (IncompleteRow() is { } reason)
+        {
+            _message = reason;
             return;
-        var setups = rows.Select(m => new ManagerSetup { Name = m.Name, Head = m.Head, ClubIndex = m.ClubIndex }).ToList();
-        // Lehnt der Kern ab, bleibt der Klick wie im Original ohne Wirkung (kein Absturz, Spiel unverändert).
+        }
+        var setups = _setup.Managers.Select(m => new ManagerSetup { Name = m.Name, Head = m.Head, ClubIndex = m.ClubIndex }).ToList();
+        // [REMAKE] Lehnt der Kern ab, bleibt das Spiel unverändert.
         if (!actions.Seasons.TryAddManagers(setups))
+        {
+            _message = "Kein weiterer Manager möglich.";
             return;
+        }
         Host.Show(_back!);
     }
 
@@ -334,12 +357,10 @@ public sealed class SetupScreen : Screen
             _message = "Nur ein Manager kann Bundestrainer sein.";
             return;
         }
-        for (var i = 0; i < _setup.Managers.Count; i++)
+        if (IncompleteRow() is { } reason)
         {
-            if (_setup.Managers[i].Name.Length == 0)
-                _setup.Managers[i].Name = $"Manager {i + 1}";
-            if (_setup.Managers[i].Head < 0)
-                _setup.Managers[i].Head = FirstFreeHead();
+            _message = reason;
+            return;
         }
 
         var game = NewGame.Create(Assets.Database, _setup, _seed);
@@ -356,13 +377,7 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            // [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt ohne Kopf leer.
-            if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
-            {
-                _setup.Managers.Remove(unfinished);
-                _rows[_selected] = null;
-            }
-            _mode = Mode.Normal;
+            LeavePicker();
             return;
         }
         for (var h = 0; h < ManagerSetup.HeadCount; h++)
@@ -371,12 +386,26 @@ public sealed class SetupScreen : Screen
             if (input.Clicked(HeadCell(h)) && Selected is { } m && !IsHeadTaken(h))
             {
                 m.Head = h;
-                _mode = Mode.Normal;
-                if (m.Name.Length == 0)
-                    BeginNameEntry(m);
+                // [ORIGINAL] Nach jeder Kopfwahl fragt das Spiel den Namen neu (Datei 0x2931A–0x29455); die Eingabe 0x0BAFB beginnt leer.
+                BeginNameEntry(m);
+                m.Name = "";
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// Auswahlfenster ohne Wahl schließen. [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt
+    /// ohne Kopf und Verein leer.
+    /// </summary>
+    private void LeavePicker()
+    {
+        if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
+        {
+            _setup.Managers.Remove(unfinished);
+            _rows[_selected] = null;
+        }
+        _mode = Mode.Normal;
     }
 
     private void BeginNameEntry(ManagerSetup m)
@@ -387,7 +416,7 @@ public sealed class SetupScreen : Screen
 
     /// <summary>
     /// Namenseingabe. [ORIGINAL] Datei 0x2931A–0x29455: Ein Name braucht mindestens zwei Zeichen. Bei weniger gilt der vorige Name; ist auch
-    /// er zu kurz, beginnt die Eingabe neu.
+    /// er zu kurz, beginnt die Eingabe neu. Esc verwirft das Getippte (Datei 0x0BBEF–0x0BBFD), danach gilt dieselbe Regel.
     /// </summary>
     private void UpdateNameEntry(InputState input, string text)
     {
@@ -403,6 +432,8 @@ public sealed class SetupScreen : Screen
         }
         if (input.Pressed(Key.Backspace) && m.Name.Length > 0)
             m.Name = m.Name[..^1];
+        if (input.Pressed(Key.Escape))
+            m.Name = "";
         if (input.Pressed(Key.Enter) || input.Pressed(Key.Escape) || (input.LeftClick && !input.Hover(NameInput(Existing + _selected))))
         {
             if (m.Name.Length < MinNameLength)
@@ -428,7 +459,7 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            _mode = Mode.Normal;
+            LeavePicker();
             return;
         }
 

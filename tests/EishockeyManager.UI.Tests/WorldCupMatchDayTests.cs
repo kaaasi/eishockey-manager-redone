@@ -7,7 +7,7 @@ using EishockeyManager.UI.Testing;
 namespace EishockeyManager.UI.Tests;
 
 /// <summary>
-/// WM und Europapokal im Tagesablauf ohne eigenes Spiel: Banner an jedem Termin (em.exe Datei 0x30E8E, 0x313AD), mit „WM-Spiele“ danach die Tabellen
+/// WM, Europapokal und DEB-Pokal im Tagesablauf ohne eigenes Spiel: Banner an jedem Termin (em.exe Datei 0x30E8E, 0x313AD, 0x35E4C), mit „WM-Spiele“ danach die Tabellen
 /// beider Gruppen (Datei 0x30FEE–0x3100D).
 /// </summary>
 public class WorldCupMatchDayTests
@@ -23,7 +23,7 @@ public class WorldCupMatchDayTests
         game.Options.ShowWorldCup = show;
         var pages = new List<(int Group, List<int> Points)>();
         var tableSteps = new List<IReadOnlyList<IReadOnlyList<TableRow>>>();
-        var (worldDates, europeDates) = (0, 0);
+        var dates = new Dictionary<Competition, int> { [Competition.WorldCup] = 0, [Competition.EuropeanCup] = 0, [Competition.DebCup] = 0 };
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 3000, "Saisonende nicht erreicht");
@@ -31,20 +31,21 @@ public class WorldCupMatchDayTests
             game.ActiveManager.SetMoney(Math.Max(game.ActiveManager.Money, 10_000_000));
             var steps = game.Continue();
             tableSteps.AddRange(steps.OfType<MatchesStep>().Select(m => m.GroupTables).OfType<IReadOnlyList<IReadOnlyList<TableRow>>>());
-            foreach (var competition in new[] { Competition.WorldCup, Competition.EuropeanCup })
+            foreach (var competition in dates.Keys)
             {
                 // Ein Aufruf kann über mehrere Termine ohne eigenes Spiel laufen.
                 var matches = steps.OfType<MatchesStep>().Where(m => m.Competition == competition && !m.ManagerInvolved).ToList();
                 if (matches.Count == 0)
                     continue;
-                if (competition == Competition.WorldCup) worldDates += matches.Count; else europeDates += matches.Count;
+                dates[competition] += matches.Count;
                 var (banners, tables) = Show(d, matches);
                 Assert.Equal(matches.Select(_ => SeasonInfo.BannerText(competition)), banners);
                 pages.AddRange(tables);
             }
         }
-        Assert.True(europeDates > 0);
-        Assert.True(worldDates > WorldCup.GroupDates);
+        Assert.True(dates[Competition.EuropeanCup] > 0);
+        Assert.True(dates[Competition.DebCup] > 0);
+        Assert.True(dates[Competition.WorldCup] > WorldCup.GroupDates);
         if (!show)
         {
             Assert.Empty(pages);

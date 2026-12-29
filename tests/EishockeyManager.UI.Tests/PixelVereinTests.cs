@@ -194,6 +194,7 @@ public class PixelVereinTests
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         Assert.Equal(Core.GameMode.WorldOnly, d.Host.View.Game.National.Mode);

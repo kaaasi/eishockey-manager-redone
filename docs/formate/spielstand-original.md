@@ -1328,8 +1328,8 @@ liegt bei den genannten Spuren.
 - **Werkzeug:** `emtool hok import <hok> <ziel> [--gamedata ordner] [--seed n] [--force]` schreibt den importierten Stand als
   Remake-Spielstand (`*.ems`; ohne Endung wird sie ergänzt). Saat ohne `--seed` fest 1993 `[APPROX]` (wiederholbar).
   Rückgabe 0 = geschrieben, 1 = kein Original-Spielstand oder nicht importierbar, 3 = Prüfsumme falsch (nichts geschrieben).
-- **Laden-Dialog** (`UI/Screens/SaveLoad/`): listet `*.HOK` mit gültigem 8.3-Namen; beim Laden gelb und wählbar, beim
-  Sichern grau (das Remake schreibt kein HOK; Export Runde 15). Getippter Name: der Remake-Stand `*.ems` geht vor, sonst
+- **Laden-Dialog** (`UI/Screens/SaveLoad/`): listet `*.HOK` mit gültigem 8.3-Namen; in beiden Modi gelb,
+  anklickbar und löschbar wie im Original; Sichern schreibt daneben `*.ems` und überschreibt nie ein HOK. Getippter Name: der Remake-Stand `*.ems` geht vor, sonst
   der gleichnamige HOK; ein Klick auf den HOK-Eintrag importiert immer diesen. Kern: `OriginalImport.TryImport` in
   `Core/Originalstand/OriginalImport.Access.cs` (keine Ausnahme nach außen; Saat `ScreenHost.Seed`, sonst die Uhr wie beim neuen Spiel).
 - **Falsche Prüfsumme:** Bildschirm „Der kleine Mogelguru“ (`MogelguruScreen`, Texte und Bild oben), es wird nichts geladen,

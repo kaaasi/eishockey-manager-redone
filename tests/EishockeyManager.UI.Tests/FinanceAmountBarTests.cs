@@ -106,7 +106,7 @@ public class FinanceAmountBarTests
         d.Drag(Enumerable.Repeat((FinanceScreen.RightPlus.X + 2, FinanceScreen.RightPlus.Y + 2), 30).ToArray());
         var steps = (screen.Amount!.Value - start) / 1_000;
         Assert.InRange(steps, 4, 29);
-        d.Move(150, 80);
+        d.Move(170, 80); // rechte Hälfte: Seite und Betrag bleiben
         Assert.Equal(steps * 1_000 + start, screen.Amount);
 
         // Balken rechts 160 … 159 + s in Farbe 9, links davon Farbe 0, Knopf unverändert
@@ -153,12 +153,12 @@ public class FinanceAmountBarTests
     {
         var (d, screen, _) = TwoManagers();
         d.Click(95, 30);
-        d.Move(150, 80);
+        d.Move(150, 60);
         var baseline = d.Surface.Pixels.ToArray();
-        d.Move(60, 92); // Überfahren zeigt nichts
-        Assert.Equal(baseline, d.Surface.Pixels);
-        d.Click(230, 92);
-        d.Move(150, 80);
+        d.Move(60, 92); // Überfahren zeigt den Hinweis der Hälfte unter der Maus (Datei 0x59531)
+        Assert.Contains(FinanceScreen.BarTextColor, Row(d, 77, 40, 152));
+        Assert.Equal(baseline[(77 * 320 + 160)..(77 * 320 + 282)], Row(d, 77, 160, 282));
+        d.Move(230, 92);
         Assert.Contains(FinanceScreen.BarTextColor, Row(d, 77, 167, 282));
         Assert.Equal(baseline[(77 * 320 + 40)..(77 * 320 + 160)], Row(d, 77, 40, 160));
         Assert.Equal(("Geld aufs Sparbuch", "einzahlen (1#)"), (screen.Hints().Right[0], screen.Hints().Right[1]));

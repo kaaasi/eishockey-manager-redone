@@ -103,9 +103,12 @@ public static class TeamUi
         s.Set(r.X + r.W - 1, r.Y + r.H - 1, 0);
     }
 
-    /// <summary>Titel eines Dialogs (Video: beige, Index 10, mit dunklem Schatten).</summary>
+    /// <summary>
+    /// Titel eines Dialogs. [ORIGINAL] Farbe 0x0A, Schatten 0x1C (Datei 0x491B5–0x491DA); (20 | 12 | 8) in `file40_08` (Kauffenster und
+    /// „Transferliste“) und `file46_3` (Vertragsfenster).
+    /// </summary>
     public static void DialogTitle(Surface s, Assets a, int centerX, int y, string text) =>
-        Widgets.ShadowText(s, a.Flow, centerX, y, text, 10, 8);
+        Widgets.ShadowText(s, a.Flow, centerX, y, text, 0x0A, 0x1C);
 
     /// <summary>
     /// Knopf aus kb\2 in Dialogen: Ecken transparent, Beschriftung dunkel (200) mit hellem Schatten (1) – angepasst

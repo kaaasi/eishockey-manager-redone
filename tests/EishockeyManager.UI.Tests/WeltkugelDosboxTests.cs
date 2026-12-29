@@ -101,6 +101,7 @@ public class WeltkugelDosboxTests
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         var game = d.Host.View.Game;
@@ -169,6 +170,7 @@ public class WeltkugelDosboxTests
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)
@@ -264,6 +266,7 @@ public class WeltkugelDosboxTests
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // „Los jetzt!“ springt schon zum ersten WM-Termin (Ernennung)

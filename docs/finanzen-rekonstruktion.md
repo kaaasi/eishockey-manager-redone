@@ -635,7 +635,7 @@ Bildschirmschleife Datei 0x58A57 (Ov 0x138), Betragsbalken Datei 0x58409 (Regel 
 gedrückt, 2 = losgelassen, 3 = rechts (Ende). Zustand: Auswahl `[bp-0x16]` (0xFF = keine, anfangs keine), Seite
 `[bp-0x1c]` (0 / 36 / 167), Betrag `[bp-0x2a]` (−1 = keiner), Höchstwert `[bp-0x2e]`, q `[bp-0x32]`.
 
-| Klick (Reihenfolge der Prüfung) | Fundstelle | Wirkung |
+| Klick (Reihenfolge der Prüfung; die letzten beiden Zeilen auch ohne Klick) | Fundstelle | Wirkung |
 |---|---|---|
 | Seite gewählt, Taste 1, Mauszeile 74–87, Spalte 4–34 (links) bzw. 284–314 (rechts) | 0x58F50–0x590A1 | Knopf „+“ (x < 19 bzw. x > 299) oder „−“: ±3.000 Drittel bzw. ±1 Stück, gehalten wiederholt (Pause (8 − k) / 3 Takte nach dem k-ten Schritt); ohne Betrag (−1) nichts |
 | Seite gewählt, Spalte 4–314 außer 159, Zeile 90–98 | 0x590AD–0x5911A | Balken: s = x − 160 bzw. 158 − x (andere Hälfte: s < 0 → Höchstwert) |
@@ -652,7 +652,7 @@ gilt nur bei positivem Darlehensfeld (Datei 0x597FE, 0x59924), links ist die eig
 
 **Stehen gebliebener Betrag:** Im Original bleibt er im Speicher, wirkt aber nie mehr: Ohne Seite überspringt die Schleife die Buchungszeile
 (0x58F5A–0x58F60), jede neue Seite löscht ihn zuerst (0x596B8). Nachbildung: `tools/reverse-engineering/abweichungen/finanzen_betrag.py`. Die Seite
-wird dort schon beim Überfahren des Streifens gewählt, im Remake erst beim Klick.
+wird schon beim Überfahren des Streifens gewählt, ohne Taste (0x59531 fragt `[0x5A16]` nicht ab); seit Runde 35 auch im Remake.
 
 **`[APPROX]`:** Gehaltene Knöpfe: Takte in Bilder bei 60 Hz
 umgerechnet. Negatives s zeichnet keinen Balken; die Balkenlänge ist auf 0–154 begrenzt. Im Video wird nicht gebucht
@@ -688,13 +688,14 @@ Funktion Datei 0x5DBE5–0x5E88F (Ov 0x140), `SaveLoadScreen.cs`. Maustaste in `
 | Befund | Fundstelle | Remake |
 |---|---|---|
 | Liste: DOS-Suche, Verzeichnisse (Attribut 0x10) zuerst (höchstens 19), Dateien danach (höchstens 199); 3 Spalten × 16 Zeilen = 48 je Seite, Zeilenabstand 7, Spaltenabstand 80 | 0x5DD7D–0x5DFD5, 0x5E0C5 | stimmt (`EntryRect`) |
-| Laufwerksknöpfe: Anzahl aus `[0xE349]` (nur vorhandene), Lage x 53 + 59·i, y 207/220; LÖSCHEN = Knopf 7 mit Rückfrage | 0x5DD62, 0x5E705–0x5E77B | umgesetzt (Runde 35); ein fehlendes Laufwerk meldet das Remake |
+| Laufwerksknöpfe: Anzahl aus `[0xE349]` (nur vorhandene), Lage x 53 + 59·i, y 207/220; LÖSCHEN = Knopf 7 mit Rückfrage, löscht die Datei hinter „FILENAME“ | 0x5DD62, 0x5E705–0x5E783 | umgesetzt (Runde 35), auch für `*.HOK` und im Dialog „Sichern“, Fragefenster 0x4C246 mit „FILE“, Name, „Wirklich löschen ?“; gelöscht wird genau die angeklickte Datei; ein fehlendes Laufwerk meldet das Remake |
 | Linksklick auf Datei: Name im Feld gleich Eintrag → übernehmen und beenden, sonst Name ins Feld | 0x5E66A–0x5E6AF | umgesetzt (vorher nur „zweiter Klick auf denselben“) |
 | Rechtsklick auf Datei: Spielstand-Info 0x5B661 (Kopf bzw. „Kein Eishockey Manager Spielstand.“), Namensfeld unverändert, Dialog bleibt | 0x5E5ED–0x5E667 | Feld und Dialog unverändert; Infofeld fehlt `[APPROX]` (R9I-F1, #326) |
+| Links- oder Rechtsklick auf die beiden Zeilen, 42 < x < 266: y 184–193 Verzeichnis, 194–202 Name. Links: Feld leeren und tippen (nur Tastatur, höchstens 60 Zeichen, unter 140 Pixel), dann Verzeichnis wechseln bzw. ausführen. Rechts: ausführen, ohne Namen nichts | 0x5E42E–0x5E594 | umgesetzt (Runde 35), Esc leert den Namen und lässt den Dialog offen (0x0BBEF); ein Fehler des Wechsels wird gemeldet und ein Pfad auf einem anderen Laufwerk sofort gezeigt, beides `[ABWEICHUNG]` |
 | Rechtsklick sonst: Name leeren, beenden (Abbruch) | 0x5E79F | stimmt |
 | Links- oder Rechtsklick auf Verzeichnis, auch „.“ und „..“: wechseln und Liste ab Seite 1 neu lesen, Namensfeld bleibt; Fehler des Wechsels wertet das Original nicht aus | 0x5E59A–0x5E5DF, 0x020F7 | umgesetzt; bei Fehler oder in der Wurzel zusätzlich eine Meldung `[ABWEICHUNG]` |
 | DOS-Suche `*.*` mit Attribut 0x10: versteckte und Systemeinträge fehlen, „.“ und „..“ stehen vorn | 0x5DF2F, 0x030BA | umgesetzt (sortiert statt Folge des Dateisystems) |
-| Laufwerk und Verzeichnis des Dialogs werden beim Verlassen gemerkt (auch nach Abbruch) und beim nächsten Öffnen wiederhergestellt; das Programmverzeichnis bleibt | 0x5DC6C–0x5DC87, 0x5E806–0x5E835 | umgesetzt ohne Laufwerk (`SaveContext.DialogDirectory`) |
+| Laufwerk und Verzeichnis des Dialogs werden beim Verlassen gemerkt (auch nach Abbruch) und beim nächsten Öffnen wiederhergestellt; das Programmverzeichnis bleibt | 0x5DC6C–0x5DC87, 0x5E806–0x5E835 | umgesetzt (`SaveContext.DialogDirectory`) |
 | Hover: Eintrag unter der Maus wird hervorgehoben (Farbe 0 / 3), ohne Taste | 0x5DE45–0x5DF2C | nicht umgesetzt, offen |
 | Beenden: Name ohne „.HOK“ wird um „.HOK“ ergänzt | 0x5DB4B–0x5DB7F | Remake nutzt „.ems“ |
 

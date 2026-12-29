@@ -25,6 +25,7 @@ internal static class Nationalteam
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("Joerg");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
         var game = d.Game;
@@ -57,6 +58,7 @@ internal static class Nationalteam
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("Joerg");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         d.OpenTile("WM");
@@ -96,6 +98,7 @@ internal static class Nationalteam
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("Joerg");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         d.OpenTile("WM-Statistik");

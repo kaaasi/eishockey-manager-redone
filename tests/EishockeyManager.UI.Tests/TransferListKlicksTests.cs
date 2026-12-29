@@ -59,6 +59,87 @@ public class TransferListKlicksTests
         Assert.Same(screen, host.Current);
     }
 
+    /// <summary>
+    /// Das Spielerdaten-Fenster der Transferliste öffnet als Satz 4 (0x46CFD–0x46D06) ohne Verein (+0x14 = 0xFD, 0x54CC4): Das Gehalt bleibt
+    /// auch beim selbst angebotenen Spieler verborgen (0x04982–0x049AD), im eigenen Kader steht es da.
+    /// </summary>
+    [Fact]
+    public void Rechtsklick_EigenerMarktspieler_OhneGehalt()
+    {
+        var game = NewGame();
+        var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First(p => !p.OnLoan);
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, game.ActiveManager, player));
+        var (host, screen, _) = Open(game);
+        var i = game.Transfers.TransferMarket.Listings.ToList().FindIndex(l => ReferenceEquals(l.Player, player));
+        NoAction(host, Right(200, 36 + 16 * i + 8));
+        Assert.Same(player, screen.Info.Player);
+        Assert.False(screen.Info.Context.ShowSalary);
+        Assert.Equal(game.Transfers.TransferMarket.Listings[i].Price, screen.Info.Price);
+        NoAction(host, Click(PlayerInfoPopup.AhaButton));
+        NoAction(host, Right(60, 41));
+        Assert.True(screen.Info.Context.ShowSalary);
+    }
+
+    /// <summary>
+    /// Die Zeile unter dem Kader bleibt stehen, solange ein Fenster offen ist, gleich wo die Maus steht (<c>file40_08</c>: „von FRANKREICH“ unter
+    /// dem Kauffenster); nur die Listenschleife zeichnet sie neu (0x46BB2–0x46CC8, Hinweiszeile 0x46A83).
+    /// </summary>
+    [Fact]
+    public void Herkunftszeile_BleibtBeiOffenemFenster()
+    {
+        var (host, screen, _) = Open();
+        var game = host.View.Game;
+        var i = Computer(game);
+        var origin = TransferScreen.OriginText(game.Transfers.TransferMarket, game.Transfers.TransferMarket.Listings[i]);
+        NoAction(host, Click(TransferScreen.EntryBuy(i)));
+        Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
+        Assert.Equal(origin, screen.Status);
+        NoAction(host, new InputState { MouseX = 60, MouseY = 41 });
+        Assert.Equal(origin, screen.Status);
+        NoAction(host, Press(Key.Escape));
+        NoAction(host, new InputState { MouseX = 60, MouseY = 41 });
+        var hint = screen.Status;
+        Assert.NotNull(hint);
+        Assert.NotEqual(origin, hint);
+
+        NoAction(host, Right(60, 41));
+        Assert.True(screen.Info.Visible);
+        NoAction(host, new InputState { MouseX = 200, MouseY = 36 + 16 * i + 8 });
+        Assert.Equal(hint, screen.Status);
+        NoAction(host, Click(PlayerInfoPopup.AhaButton));
+        NoAction(host, new InputState { MouseX = 200, MouseY = 36 + 16 * i + 8 });
+        Assert.Equal(origin, screen.Status);
+    }
+
+    /// <summary>Auch unter Verhandlung und Meldung bleibt die Zeile stehen (0x46A83, 0x46BB2–0x46CC8).</summary>
+    [Fact]
+    public void Herkunftszeile_BleibtBeiVerhandlungUndMeldung()
+    {
+        var (host, screen, _) = Open();
+        var game = host.View.Game;
+        var i = Computer(game);
+        var listing = game.Transfers.TransferMarket.Listings[i];
+        var origin = TransferScreen.OriginText(game.Transfers.TransferMarket, listing);
+        var elsewhere = new InputState { MouseX = 60, MouseY = 41 };
+        host.Update(Click(TransferScreen.EntryBuy(i)));
+        host.Update(Typed((listing.Price * 3).ToString()));
+        Assert.NotNull(screen.Contract);
+        Assert.False(screen.Message.Visible);
+        host.Update(elsewhere);
+        Assert.Equal(origin, screen.Status);
+        host.Update(Press(Key.Escape));
+        Assert.Null(screen.Contract);
+        Assert.True(screen.Message.Visible);
+        host.Update(elsewhere);
+        Assert.True(screen.Message.Visible);
+        Assert.Equal(origin, screen.Status);
+        for (var n = 0; n < 200 && screen.Message.Visible; n++)
+            host.Update(elsewhere);
+        host.Update(elsewhere);
+        Assert.NotNull(screen.Status);
+        Assert.NotEqual(origin, screen.Status);
+    }
+
     /// <summary>Beide Tasten im selben Bild: Der Rechtsklick zeigt nur die Daten, der Linksklick verkauft oder kauft nichts.</summary>
     [Theory]
     [InlineData(false)]
@@ -205,17 +286,30 @@ public class TransferListKlicksTests
         Assert.Equal(123_456, screen.Dialog.Amount);
     }
 
-    /// <summary>„nicht erlaubt (unfair) !“, danach „Ihr Angebot wurde abgelehnt.“ als Kurzmeldung, ohne Sperre (0x475DD–0x47AC6).</summary>
-    [Fact]
-    public void Unfair_DanachAbgelehnt_OhneSperre()
+    /// <summary>
+    /// „nicht erlaubt (unfair) !“ ist ein Fragefenster mit dem Namen des Verkäufers, „Nie“ und „Nein“ (0x475DD–0x4764B). Beide Antworten
+    /// führen zu „Ihr Angebot wurde abgelehnt.“ als Kurzmeldung, ohne Sperre (0x4764E–0x47AC6), und ändern nichts.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Unfair_FragtNieOderNein_DanachAbgelehnt_OhneSperre(bool right)
     {
         var (game, i) = WithManagerListing();
         var (host, screen, _) = Open(game);
         host.Update(Click(TransferScreen.EntryBuy(i)));
         host.Update(Typed("1"));
-        Assert.Equal(TransferMarket.Message(TransferResult.Unfair), screen.Message.Lines);
-        for (var guard = 0; guard < 5 && screen.Message.Short is null; guard++)
-            host.Update(Click(160, 120));
+        Assert.False(screen.Message.Visible);
+        Assert.Equal(TransferDialog.DialogKind.Unfair, screen.Dialog?.Kind);
+        var question = screen.Dialog!.AsDialog();
+        Assert.Equal(OriginalDialogKind.Question, question.Kind);
+        Assert.Equal(game.Managers[1].Name, question.Title);
+        Assert.Equal(["Dieser Betrag ist", "nicht erlaubt (unfair) !"], question.TextLines);
+        Assert.Equal(("Nie", "Nein"), (question.LeftText, question.RightText));
+        NoAction(host, Click(160, 120)); // nur die Knöpfe schließen
+        Assert.NotNull(screen.Dialog);
+        NoAction(host, Click(right ? OriginalDialog.RightButton : OriginalDialog.LeftButton));
+        Assert.Null(screen.Dialog);
         Assert.Equal(TransferMarket.Message(TransferResult.Rejected), screen.Message.Lines);
         Assert.NotNull(screen.Message.Short);
         Assert.False(TransferMarket.IsLocked(host.View.Game, host.View.Game.ActiveManager, host.View.Game.Transfers.TransferMarket.Listings[i]));

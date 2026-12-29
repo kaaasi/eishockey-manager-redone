@@ -29,6 +29,13 @@ public sealed class SeasonEndSummaryScreen : Screen
     private bool _messageOpen;
 
     /// <summary>
+    /// Gezeigte Nachricht: 0 = die Meldung selbst, danach der Posteingang des Managers. [ORIGINAL] Die Leiste 0x4B5F4 beginnt beim Satz der
+    /// Meldung (Datei 0x4B5CD) und blättert wie im Hauptmenü durch alle Sätze des Managers; die Meldung liegt im ersten freien Satz (Datei
+    /// 0x4B53D), im Remake also hinter allen anderen (Stelle 0 der umgekehrten Folge).
+    /// </summary>
+    private int _shown;
+
+    /// <summary>
     /// Steht Symbol 11 (Laufbahnende, Sportinvalide) schon im Fenster? [ORIGINAL] Es kommt erst nach dem Klick auf das Fenster dazu (Warten Datei
     /// 0x27404, Zeichnen 0x2768E) und steht schon, während die Meldungen laufen.
     /// </summary>
@@ -47,7 +54,14 @@ public sealed class SeasonEndSummaryScreen : Screen
     }
 
     /// <summary>Gerade gezeigte Meldung oder null (für Tests).</summary>
-    public Message? OpenMessage => _messageOpen ? MessagesOf(Host.View.Game)[_messagesShown - 1].Message : null;
+    public Message? OpenMessage => _messageOpen ? Browsable(Host.View.Game)[_shown] : null;
+
+    /// <summary>Meldung und Posteingang, durch die die offene Leiste blättert (<see cref="_shown"/>).</summary>
+    private List<Message> Browsable(GameState game)
+    {
+        var step = MessagesOf(game)[_messagesShown - 1];
+        return [step.Message, .. game.Finances.Inbox(game.Managers[step.Manager])];
+    }
 
     private List<SeasonEndMessageStep> MessagesOf(GameState game)
     {
@@ -156,6 +170,11 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
+        if (_messageOpen && ManagerArea.NewsBar.ScrollStep(input) is var step and not 0)
+        {
+            _shown = Math.Clamp(_shown + step, 0, Browsable(actions.View.Game).Count - 1);
+            return;
+        }
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0) || (_messageOpen && !ManagerArea.NewsBar.Closes(input)))
             return;
         var game = actions.View.Game;
@@ -165,6 +184,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         if (_messageOpen)
         {
             _messagesShown++;
+            _shown = 0;
             return;
         }
         if (_careerEndShown && !_lastWait && _index == managers.Count - 1)

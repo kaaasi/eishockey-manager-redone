@@ -69,9 +69,10 @@ public class AddManagerScreenTests
         d.Click(head.X + 5, head.Y + 5);
         d.Type("Zweiter");
         d.Press(Key.Enter);
-        // Ohne Verein nimmt „Los jetzt!“ keinen Klick an (Datei 0x29617–0x29693).
+        // Ohne Verein nimmt „Los jetzt!“ keinen Klick an (Datei 0x29617–0x29693) und nennt den Grund.
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         Assert.Same(setup, d.Host.Current);
+        Assert.Equal("Manager 2: Verein fehlt noch.", setup.Message);
         Assert.Single(game.Managers);
 
         d.Click(150, Row(1) + 5); // Logo → Vereinsauswahl in Satzfolge des Spiels

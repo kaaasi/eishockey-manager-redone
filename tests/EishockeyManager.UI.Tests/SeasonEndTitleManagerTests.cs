@@ -88,6 +88,12 @@ public class SeasonEndTitleManagerTests
             Assert.Equal(manager, game.CurrentManager);
             Assert.Null(window.OpenMessage);
             Assert.False(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
+            foreach (var m in game.Managers)
+            {
+                game.Finance(m).WritableInbox.Clear();
+                Assert.NotNull(game.Finances.Notify(m, m.Name + " alt"));
+                Assert.NotNull(game.Finances.Notify(m, m.Name + " neu"));
+            }
             var names = invalid.Skip(2 * manager).Take(2).Select(p => p.Name).ToHashSet();
             for (var i = 0; i < 2; i++)
             {
@@ -106,6 +112,7 @@ public class SeasonEndTitleManagerTests
                 d.Click(area.X + 20, area.Y + 20); // auf der Leiste selbst geht es nicht weiter
                 d.RightClick(160, 100);
                 Assert.Equal(line, window.OpenMessage?.Lines[0]);
+                MessageBar_Pages(d, window, line, game.Managers[manager].Name);
             }
             d.Click(160, 100);
         }
@@ -116,6 +123,27 @@ public class SeasonEndTitleManagerTests
         Assert.True(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
         d.Click(160, 100);
         Assert.NotSame(window, d.Host.Current);
+    }
+
+    /// <summary>
+    /// ▲▼ blättern von der gezeigten Meldung zu den Nachrichten des Managers: Sie steht im ersten freien Satz (Datei 0x4B53D), also hinter
+    /// allen; ▼ geht zu den Sätzen davor, ▲ zurück (Datei 0x4B893–0x4B8AC). An den Enden bleibt die Leiste, der Posteingang unverändert.
+    /// </summary>
+    private static void MessageBar_Pages(ScreenDriver d, SeasonEndSummaryScreen window, string line, string manager)
+    {
+        var (up, down) = (Screens.ManagerArea.NewsBar.ScrollUp, Screens.ManagerArea.NewsBar.ScrollDown);
+        var before = SaveGame.Save(d.Host.View.Game);
+        void Expect(Rect arrow, string text)
+        {
+            d.Click(arrow.X + 5, arrow.Y + 5);
+            Assert.Equal(text, window.OpenMessage?.Lines[0]);
+        }
+        Expect(up, line);
+        Expect(down, manager + " neu");
+        Expect(down, manager + " alt");
+        Expect(down, manager + " alt");
+        Expect(up, manager + " neu");
+        Assert.Equal(before, SaveGame.Save(d.Host.View.Game));
     }
 
     private static void ManagerHeadAndName_AppearBelowTheirTitles(ScreenDriver d, GameState game, SeasonRecord record)
@@ -143,28 +171,25 @@ public class SeasonEndTitleManagerTests
     }
 
     /// <summary>
-    /// Modus „nur Fahne“: Ohne Weltmeisterschaft gilt Satz 0 als Titelträger (DGROUP 0xD0F3 bleibt 0), sein Manager steht unter „Wer weiß...“
-    /// (Video <c>folge23_02259</c>).
+    /// [ABWEICHUNG] Modus „nur Fahne“: Unter „Weltmeister – Wer weiß...“ steht niemand. Das Original zeigt dort den Manager auf Satz 0, weil
+    /// DGROUP 0xD0F3 nie geschrieben wird (Datei 0x4CB2D–0x4CB3D, Video <c>folge23_02259</c>).
     /// </summary>
     [GameDataFact]
-    public void ClubOnly_ManagerOfFirstRecord_StandsBelowWorldChampion()
+    public void ClubOnly_NobodyStandsBelowWorldChampion()
     {
         var (d, game, record) = AtSeasonEnd(GameMode.ClubOnly);
         Assert.False(record.Titles.ContainsKey(Title.WorldChampion));
+        // Der Verein auf Satz 0 steigt ab, Berts Verein sitzt nach dem Austausch dort.
         var first = game.Seasons.ClubRecordOrder()[0];
         record.RelegatedInto[League.ZweiteLiga].Clear();
         record.PromotedInto[League.Bundesliga].Clear();
-        Assert.DoesNotContain(game.Managers, m => m.ClubIndex == first);
-        Assert.Equal(first, SeasonEndScreen.TitleClub(game, record, Title.WorldChampion));
-        Assert.Empty(SeasonEndScreen.ManagersAt(game, record, Title.WorldChampion));
-
-        // Steigt der Verein auf Satz 0 ab, sitzt dort der Aufsteiger derselben Stelle.
         record.RelegatedInto[League.ZweiteLiga].AddRange([3, first]);
         record.PromotedInto[League.Bundesliga].AddRange([20, 14]);
-        Assert.Equal([game.Managers[1]], SeasonEndScreen.ManagersAt(game, record, Title.WorldChampion));
         d.Frame();
-        Assert.True(HasHead(d, 0, 7));
-        Assert.Null(SeasonEndScreen.TitleClub(game, new SeasonRecord { Season = 0, FinalTables = record.FinalTables }, Title.CupWinner));
+        Assert.False(HasHead(d, 0, 7));
+        Assert.Equal(0, TextPixels(d, 0, 122));
+        Assert.True(TextPixels(d, 0, 68) > 0); // „Wer weiß...“ bleibt
+        Assert.Empty(SeasonEndScreen.ManagersAt(game, record, Title.WorldChampion));
     }
 
     /// <summary>Beim Europapokalsieger endet eine lange zweite Zeile nach 60 Pixeln („PREUSSEN BERLI“, Video <c>folge13_01556</c>), sonst nach 70.</summary>

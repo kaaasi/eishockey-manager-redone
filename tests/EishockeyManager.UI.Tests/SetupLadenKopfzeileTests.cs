@@ -59,13 +59,19 @@ public class SetupLadenKopfzeileTests
     [GameDataFact]
     public void KlickAufKopfzeile_BeiOffenerKopfwahl_OeffnetLaden()
     {
-        var (d, _) = Open();
-        var area = SetupScreen.NameArea(0);
-        d.Click(area.X + 5, area.Y + 5);
+        var (d, screen) = Open();
+        foreach (var area in new[] { SetupScreen.HeadArea(0), SetupScreen.LogoArea(1) })
+        {
+            d.Click(area.X + 5, area.Y + 5);
+            Assert.Single(screen.Setup.Managers);
 
-        d.Click(160, 10);
+            d.Click(160, 10);
 
-        Assert.IsType<SaveLoadScreen>(d.Host.Current);
+            Assert.IsType<SaveLoadScreen>(d.Host.Current);
+            Assert.Empty(screen.Setup.Managers); // die angefangene Zeile bleibt leer (0x28ED2)
+            d.Press(Key.Escape);
+            Assert.Same(screen, d.Host.Current);
+        }
     }
 
     [GameDataFact]

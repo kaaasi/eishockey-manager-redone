@@ -39,6 +39,7 @@ public class SaveDialogWorldOnlyMenuTests : IDisposable
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // Fahne aus → nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.IsType<MainMenuScreen>(d.Host.Current);

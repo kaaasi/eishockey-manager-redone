@@ -71,6 +71,42 @@ public class FinanceScreenTests
         Assert.Equal(FinanceRules.StartMoneyThirds(me.Level) - cost + value - FinanceRules.StockFeeThirds(value), me.MoneyThirds);
     }
 
+    /// <summary>
+    /// Mit einer Auswahl wählt schon das Überfahren des Streifens y 73–100 die Seite samt Hinweis und Vorgabe (Datei 0x59531–0x59ADB, ohne
+    /// Prüfung der Taste); ohne Auswahl geschieht nichts. Ein Klick in die Buchungszeile bucht dann sofort.
+    /// </summary>
+    [GameDataFact]
+    public void ActionBar_SelectsSideWhileHovering()
+    {
+        var (d, screen) = Open();
+        var game = d.Host.View.Game;
+        var bank = game.Finance(game.ActiveManager).Bank;
+        bank.Savings = 30_000;
+
+        d.Move(60, 92);
+        Assert.Null(screen.ActiveSide);
+        d.Click(95, 30);
+        d.Move(60, 72);
+        Assert.Null(screen.ActiveSide);
+        d.Move(159, 73);
+        Assert.False(screen.ActiveSide);
+        Assert.Equal(30_000, screen.Amount);
+        d.Move(160, 100);
+        Assert.True(screen.ActiveSide);
+        Assert.Null(screen.Amount);
+        d.Move(160, 101);
+        Assert.Null(screen.ActiveSide);
+        Assert.Equal(FinanceScreen.SelectionKind.Bank, screen.Selected.Kind);
+
+        d.Move(60, 80);
+        Assert.Equal(30_000, bank.Savings);
+        d.Click(60, 80);
+        Assert.Equal(0, bank.Savings);
+        Assert.Equal(FinanceScreen.SelectionKind.None, screen.Selected.Kind);
+        d.Move(60, 81);
+        Assert.Null(screen.ActiveSide);
+    }
+
     /// <summary>Bank: rechts einzahlen mit „+“ in 1.000-DM-Schritten, links holen mit der Vorgabe Sparbuch (Datei 0x59872).</summary>
     [GameDataFact]
     public void Bank_DepositAndWithdraw()
