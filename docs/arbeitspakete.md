@@ -125,6 +125,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `anzeige-reste` | 2 | acht Unterschiede aus #1515, „Wer weiß...“ ohne Kopf | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Bedienung |
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `verlauf-reste` | 2 | drei Funde aus #1524, veraltete Fundstellen der Zweigliste | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
+| `dosbox-file73` | 2 | Mitschnitt rand/lrandom ab FILE73, 15 Tage (lokal JK-NUC6CAY) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
+| `verlauf-file73` | 2 | Ursache der 300 bis 1.065 abweichenden Felder ab FILE73 | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt, Disassembly |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
 | `p5-spieler` | 3 | private Setter für `Player`, statische Felder | Opus 5.6, Erstreview Opus 5.6 | Zustand im ganzen Kern |
 | `p5-schnitt-2` | 4 | Projekte Sitzung und Grundlagen (P-C) | Opus 5.6, Erstreview Opus 5.6 | Architektur |
@@ -279,6 +281,8 @@ Nutzer 29.12.2026: R35-E5 = Kopf bei „Wer weiß...“ weglassen, R35-E6 = alle
   5. **DOS-Spielstände löschen (R35-E9, Nutzer 29.12.2026):** „LÖSCHEN“ löscht auch `*.HOK` wie im Original; die Rückfrage nennt den vollen Dateinamen mit Endung, gelöscht wird genau diese Datei, nie die
   gleichnamige `.ems` (und umgekehrt). Marke `[ABWEICHUNG]` und Meldung aus #1515 entfallen. 6. `TransferScreen.ShowPlayerData` zeigt bei einem selbst angebotenen Spieler das Gehalt, die Rangliste verbirgt es: am em.exe prüfen, angleichen.
 - **Vor dem Umbau** je Punkt am em.exe bestätigen (die Übergaben in #1515 nennen sie nur). Hat die Antwort auf (g) eine Folge im Spiel, diese mit umsetzen und im PR nennen.
+  **Nachtrag für den Fixlauf (Nutzer 29.12.2026):** R35-E11 = ein getippter Pfad auf einem anderen Laufwerk (`D:\SPIELE`) wird sofort gezeigt (`[ABWEICHUNG]`); R35-E12 = DOS-Spielstände auch im Dialog „Sichern“ anklickbar und
+  löschbar; R35-E13 = Unterschiede (i), (k), (l), (m) der Übergabe beheben, bei unvollständigen Zeilen nennt „Los jetzt!“ den Grund (`[REMAKE]`), auch bei der Kachel „Neuer“.
 - **Dateien:** `src/EishockeyManager.UI/**`, Tests, Bildschirmfoto-Abläufe, Doku; im Kern nur, wenn (g) es verlangt, minimal und mit Begründung.
 - **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 11).
 - **Status:** offen, startet nach #1515 (gemergt 29.12.2026).
@@ -307,6 +311,25 @@ Umfang nach R35-E2 (alle Funde vor 0.91).
 - **Abnahme:** je Teil Test rot → grün; Teil 3 mit mehreren Managern, Ausfall des Torhüters und zwei Verletzungen in einem Spiel, kein Hänger, Rücksprung und Spielstand während des Spieltags unverändert; Felder zu
   12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
 - **Status:** offen, wartet auf den Merge von `verlauf-strafbank` (#1524).
+
+### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
+
+Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von rand nach dem Laden hebt sich im Vergleich ab FILE73 kein Startwert ab (`docs/reviews/2026-12-29-verlauf-strafbank.md`, Hinweis).
+
+- **Teile:** 1. Zustand des Originals nach dem Laden und nach dem Tag (`tag-zustand`) und Mitschnitt von srand, rand und lrandom (`tag-mitschnitt`) für alle 15 Tage: Start je Tag aus FILE73 bzw. dem abgelegten
+  `verlauf/file73/TAG<k−1>.HOK`, DOS-Datum und Startuhr wie in `verlauf/file73/verlauf.txt` (08:00:10). Zuerst Tag 1 vollständig ablegen und mergen, dann die übrigen. 2. Je Tag prüfen, dass der danach gesicherte Stand
+  bytegleich mit dem abgelegten `TAG<k>.HOK` ist; weicht er ab, Startuhr, Handbuchfrage und Neustarts nennen und den Tag wiederholen.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`; Daten nur im Referenz-Repo unter `original/spielstaende/verlauf/file73/mitschnitt/tag<NN>/` (Aufbau wie `file84/mitschnitt/tag03/`). Kein `src/**`, keine Auswertung.
+- **Abnahme:** 15 Tage mit Zugliste, Zustand und Prüfsumme; Tabelle Tag, Züge, bytegleich ja/nein im Bericht.
+- **Status:** offen, startet der Nutzer.
+
+### Spur `verlauf-file73` – Abweichungen ab FILE73 klären
+
+- **Teile:** 1. `srand` und rand-Zustand aus dem Mitschnitt in den Vergleich übernehmen, Tag 1 neu messen. 2. Ersten abweichenden Zug bestimmen, Ursache am em.exe belegen und beheben (erst roter Test); wiederholen, bis Tag 1 bis auf
+  begründete Reste gleich ist. 3. Dasselbe für die übrigen Tage, jeder Tag aus dem Stand des Originals vom Vortag. Liegt ein Unterschied an den Grenzen des Imports, benennen statt nachbauen.
+- **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
+- **Abnahme:** Felderzahl je Tag vorher und nachher, jeder Rest begründet; FILE52, FILE84 und `file80-weltkugel` nicht schlechter; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen, wartet auf `dosbox-file73` (mindestens Tag 1) und `verlauf-reste`.
 
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
