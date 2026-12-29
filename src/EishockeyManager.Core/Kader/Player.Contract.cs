@@ -103,6 +103,8 @@ public sealed partial class Player
     /// </summary>
     public int NegotiationLock { get; internal set; }
 
+    private Club? _unsolicitedOffer;
+
     /// <summary>
     /// Unaufgefordertes Angebot eines Vereins (Kaderplatz +0x09 Bit 0x40, Verein in +0x16), sonst null. Gesetzt im Tagesablauf
     /// (<see cref="TransferModule.RollUnsolicitedOffers"/>), gelöscht beim Anklicken (<see cref="TransferModule.OpenUnsolicitedOffer"/>).

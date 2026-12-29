@@ -383,8 +383,6 @@ public sealed partial class TransferMarket
 /// </remarks>
 public sealed partial class Player
 {
-    private Club? _unsolicitedOffer;
-
     /// <summary>Verein des zuletzt gesetzten Angebots (+0x16), null ohne Angebot seit dem Beginn des Kaderplatzes.</summary>
     public Club? OfferClubResidue { get; internal set; }
 }
