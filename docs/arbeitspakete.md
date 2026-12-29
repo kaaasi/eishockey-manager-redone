@@ -286,7 +286,7 @@ Nutzer 29.12.2026: R35-E5 = Kopf bei „Wer weiß...“ weglassen, R35-E6 = alle
   löschbar; R35-E13 = Unterschiede (i), (k), (l), (m) der Übergabe beheben, bei unvollständigen Zeilen nennt „Los jetzt!“ den Grund (`[REMAKE]`), auch bei der Kachel „Neuer“.
 - **Dateien:** `src/EishockeyManager.UI/**`, Tests, Bildschirmfoto-Abläufe, Doku; im Kern nur, wenn (g) es verlangt, minimal und mit Begründung.
 - **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 11).
-- **Status:** Erstreview ja (#1525, 29.12.2026), Fixlauf fertig: AR-01 bis AR-04, R35-E11 bis E13 umgesetzt; wartet auf Nachprüfung.
+- **Status:** gemergt 29.12.2026 (#1525, Nachprüfung ja; AR-05 und AR-06 in `vorbereitung-reste` erledigt).
 
 ### Spur `verlauf-strafbank` – Abweichung beim Strafbank-Vergleich klären
 
@@ -311,7 +311,7 @@ Umfang nach R35-E2 (alle Funde vor 0.91).
 - **Dateien:** `src/EishockeyManager.Core/Kader/**`, `Transfer/**`, `Spiel/**`, Bildschirme des Livespiels und der Aufstellung, `docs/analyse/zweigabdeckung.*`, Tests.
 - **Abnahme:** je Teil Test rot → grün; Teil 3 mit mehreren Managern, Ausfall des Torhüters und zwei Verletzungen in einem Spiel, kein Hänger, Rücksprung und Spielstand während des Spieltags unverändert; Felder zu
   12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** Erstreview nein (zwei P2, zwei P3), alle vier und die vier weiteren Unterschiede behoben oder geklärt; Nachprüfung nein (N-P2-1), behoben; Delta-Prüfung offen (#1535, 29.12.2026). N-P3-1 nach Runde 36.
+- **Status:** gemergt 29.12.2026 (#1535; Erstreview und Nachprüfung nein, alle Befunde behoben, Delta-Prüfung ja). N-P3-1 nach Runde 36.
 
 ### Spur `vorbereitung-reste` – Spielvorbereitung bei „nur Weltkugel“, Überschreiben-Rückfrage
 
@@ -327,7 +327,7 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
   4. **Aus der Nachprüfung von #1525:** AR-05 („Los jetzt!“ ohne Spielmodus nennt den Grund, `[REMAKE]`) und AR-06 („Sichern“ schreibt in die angeklickte `*.ems`, auch bei `NAME.ems` neben `name.ems`).
 - **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
 - **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 5).
-- **Status:** Fixlauf nach dem Erstreview fertig, wartet auf die Delta-Prüfung (#1539, 29.12.2026): fünf von fünf Punkten.
+- **Status:** gemergt 29.12.2026 (#1539): fünf von fünf Punkten.
 
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
 
@@ -338,7 +338,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   bytegleich mit dem abgelegten `TAG<k>.HOK` ist; weicht er ab, Startuhr, Handbuchfrage und Neustarts nennen und den Tag wiederholen.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`; Daten nur im Referenz-Repo unter `original/spielstaende/verlauf/file73/mitschnitt/tag<NN>/` (Aufbau wie `file84/mitschnitt/tag03/`). Kein `src/**`, keine Auswertung.
 - **Abnahme:** 15 Tage mit Zugliste, Zustand und Prüfsumme; Tabelle Tag, Züge, bytegleich ja/nein im Bericht.
-- **Status:** fertig zur Prüfung (Claude Code lokal, 29.12.2026); 15 von 15 Tagen, 12 bytegleich, Tag 2, 12 und 14 nur Speicherreste anders.
+- **Status:** gemergt 29.12.2026 (#1533, Review ja); 15 von 15 Tagen, 12 bytegleich, Tag 2, 12 und 14 nur Speicherreste anders.
 
 ### Spur `verlauf-file73` – Abweichungen ab FILE73 klären
 
@@ -346,7 +346,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   begründete Reste gleich ist. 3. Dasselbe für die übrigen Tage, jeder Tag aus dem Stand des Originals vom Vortag. Liegt ein Unterschied an den Grenzen des Imports, benennen statt nachbauen.
 - **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
 - **Abnahme:** Felderzahl je Tag vorher und nachher, jeder Rest begründet; FILE52, FILE84 und `file80-weltkugel` nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** offen, wartet auf `dosbox-file73` (mindestens Tag 1) und `verlauf-reste`.
+- **Status:** freigegeben 29.12.2026. Läuft neben `p5-spieler`: Wer später mergt, rebased. Tag 15, Zug 7205 (lrandom) hat ungültige Grenzen und wird nicht verglichen.
 
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
@@ -374,7 +374,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** offen, wartet auf `verlauf-reste` (`export-reste` gemergt).
+- **Status:** freigegeben 29.12.2026. Läuft neben `verlauf-file73`: Wer später mergt, rebased.
 
 ### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
@@ -412,7 +412,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
   (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
-- **Status:** offen, wartet auf `verlauf-reste` (`export-reste` gemergt).
+- **Status:** in Arbeit (#1547, 29.12.2026).
 
 ### Spur `version-091` – Generatorlauf und Testversion
 
@@ -446,7 +446,7 @@ Sichern/Laden samt anderem Laufwerk und gesperrtem Ordner, F12), danach `veroeff
   einem HOK-Stand mit festem Zufall gegen das Remake laufen lassen und jede Abweichung melden. Zuerst ein Machbarkeitsversuch, denn `emu16.py` führt bisher nur einzelne Funktionen aus; Ausbau erst nach Entscheidung. (3) Nur bei Bedarf: zweite, blinde Zuordnung (Stichprobe von 40: ein
   übersehener Unterschied) und gezielte DOSBox-Aufnahmen. Vorschlag für das Ende der Suche: alle Zweige zugeordnet, und das Duell läuft über eine im Plan festgelegte Zahl von Tagen ohne unerklärte Abweichung. Formatänderungen brauchen ab 0.91 einen Umstellungsschritt (P7).
 - **Regel für Funde (Nutzer 29.12.2026, R35-E18):** Was Spuren der Runde 35 neu finden, wird in der Übergabe gemeldet und erst in Runde 36 behoben, ausgenommen Befunde eines Reviews am eigenen PR.
-- **Für Runde 36, Funde aus dem Fixlauf von `verlauf-reste` (#1535)** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Ein nicht ersetzter Verletzter ist nach der Heilung nicht von selbst wieder eingesetzt (Nationalteam ohne „automatisch aufstellen“; verletzter Reservist beim Verein). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3). Abnahme: je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche und FILE84 Tag 1 nicht schlechter.
+- **Für Runde 36, Funde aus dem Fixlauf von `verlauf-reste` (#1535)** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Nach einem Eingriff per Klick auf Kopf oder Logo die Vereinsfelder 0x18–0x1D neu berechnen (0x952C bei jedem Verlassen der Aufstellung, Datei 0x41513–0x4151A; N-P3-1 der Nachprüfung). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3). Abnahme: je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche und FILE84 Tag 1 nicht schlechter.
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
