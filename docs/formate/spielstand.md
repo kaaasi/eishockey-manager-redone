@@ -154,7 +154,8 @@ nicht sein Typ, muss die Spur selbst daran denken.
            new RenameField("Stadium", "Seats", "Places")));
    ```
 
-   Ist die aktuelle Stufe noch nicht veröffentlicht, kommt der Schritt in die vorhandene Stufe; die Nummer bleibt.
+   Ist die aktuelle Stufe noch nicht veröffentlicht, kommt der Schritt in die vorhandene Stufe; die Nummer bleibt. Vor der ersten
+   Stufe 81 gibt es keine ältere: Bis 0.91 erscheint, genügt es, sie neu einzufrieren.
 2. **Schritte** (`SaveStep.cs`), in der Reihenfolge, in der sie auf den alten Inhalt wirken:
 
    | Änderung | Schritt |
@@ -174,7 +175,7 @@ nicht sein Typ, muss die Spur selbst daran denken.
    ersetzt er deren Dateien.
 4. **Abweichungen benennen:** In `EingefroreneStaende.Abweichungen` für die alte Stufe eintragen, was die Schritte an den Werten ändern, je Feld
    einzeln, z. B. `[81] = [WertAbdruck.NeuesFeld("Club.Mascot", "0")]`. Alles andere muss gleich bleiben.
-5. **Doku:** Zeile in der Tabelle unten, Feldkarte in `spielstand-original.md` und Klasse in `HokCompareClasses.cs`.
+5. **Doku:** Zeile in der Tabelle unten, Feldkarte in `spielstand-original.md` (samt Schemanummer in der Überschrift) und Klasse in `HokCompareClasses.cs`.
 
 | Stufe | Version | Änderung |
 |---|---|---|
