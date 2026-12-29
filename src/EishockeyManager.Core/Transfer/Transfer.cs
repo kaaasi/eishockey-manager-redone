@@ -336,13 +336,21 @@ public sealed partial class TransferMarket
     /// die Nummer des Markt-Platzes ([bp−2], Platz DGROUP 0x7623 + 0x34 · k) statt der Poolnummer (+0x0F, in si); 0x059B8 liest
     /// damit die Grundwerte +0x15–0x17 des Pooleintrags k (Datei 0x059E2–0x05A34): (Kondition + Technik + Form) / 3 des Pools
     /// (Mitschnitt FILE84 Tag 1 Nr 3715: Satz 15 mit Vereinsstärke gleich der Stärke des Angebots abgelehnt).
-    /// [APPROX] Für Platz 0 (Pooleintrag 0, im Remake nicht geführt) nimmt das Remake die Stärke des Spielers selbst.
     /// </summary>
-    internal int BidderPlayerStrength(TransferListing listing)
+    internal int BidderPlayerStrength(TransferListing listing) => SlotNumberStrength(_listings.IndexOf(listing), listing.Player);
+
+    /// <summary>
+    /// Stärke des Pooleintrags mit der Nummer eines Platzes, wie 0x059B8 sie liest (<see cref="BidderPlayerStrength"/>,
+    /// <see cref="TransferModule.RollUnsolicitedOffers"/>). [ORIGINAL] Pooleintrag 0 hat keine Grundwerte (+0x15–0x17 = 0 in allen Ständen): Für den
+    /// ersten Platz passt kein Verein, das Original nimmt erst nach mehr als 300 Versuchen den nächsten. [REMAKE] Ohne Pool
+    /// (synthetische Spielstände) die Stärke von <paramref name="player"/>.
+    /// </summary>
+    internal int SlotNumberStrength(int k, Player player)
     {
-        var k = _listings.IndexOf(listing);
-        if (k <= 0 || _pool.FirstOrDefault(s => s.Index == k) is not { } slot)
-            return listing.Player.Strength;
+        if (k == 0 && _pool.Count > 0)
+            return 0;
+        if (_pool.FirstOrDefault(s => s.Index == k) is not { } slot)
+            return player.Strength;
         var p = slot.Player;
         return (p.PoolStrengths.Condition + p.PoolStrengths.Technique + (p.PoolForm ?? p.Form)) / 3;
     }

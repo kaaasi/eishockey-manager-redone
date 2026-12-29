@@ -361,13 +361,15 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Aktiv: Verhandlung mit leeren Feldern (0x4A1DB); passiv unverändert.
     // - Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten
     //   Verletzung. Sollwerte neu und Saat 8 statt 5: unter 1–12 erfüllen 8 und 11 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "2973EC0F2D02FAA3")]
-    [InlineData(true, "A663352BB3AB94EE")]
+    // - Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf. Sollwerte neu und Saat 1
+    //   statt 8: unter 1–10 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "D9F1432C929C19B7")]
+    [InlineData(true, "DA3108DDFB02E1E5")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).

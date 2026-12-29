@@ -31,6 +31,14 @@ public sealed partial class Club
         return position != 0 ? position : player.LastLine;
     }
 
+    /// <summary>
+    /// Zählt der Spieler als eingesetzt und aufgestellt? [ORIGINAL] Spiel, Teamwerte 0x952C und die Neun-Spieler-Regel lesen nur +0x0A ≠ 0 und
+    /// +0x15 ≠ 0 des Kaderplatzes (Datei 0x09958–0x099D4, 0x388F6): Auch ein Spieler ohne eigene Zelle im Gitter spielt in seiner Reihe mit, z. B. ein
+    /// dritter Verteidiger der Reihe 3 (FILE73, Manager 1: SEYLLER, DENISIUK und T.STERFLING mit +0x15 = 3).
+    /// </summary>
+    internal bool IsFielded(Player player) =>
+        player.Available && (Lineup.Contains(player) || (player.LastLine != 0 && IsDressed(player)));
+
     /// <summary>Plätze der Aufgestellten vor einer Neuaufstellung oder Bereinigung (für <see cref="KeepLastLines"/>).</summary>
     private Dictionary<Player, int> LineupPositions() =>
         Lineup.Players.Distinct().ToDictionary(p => p, Lineup.PositionOf);

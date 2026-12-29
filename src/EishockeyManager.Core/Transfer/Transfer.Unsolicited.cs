@@ -53,8 +53,8 @@ public static class UnsolicitedOfferRules
     /// (+0x16 ≠ 0) → neuer Versuch ohne zweiten Wurf; Vereinsstärke = (Kondition + Technik von Abwehr und Sturm + 100) / 6
     /// (Felder 0x18–0x1B); nach mehr als 300 Versuchen angenommen, sonst wenn |Vereinsstärke − s| &lt; random(2, 10 · t) mit
     /// t = 1, ab Versuch 100 t = 2, ab 200 t = 3.
-    /// [APPROX] Das Original übergibt die Nummer des Kaderplatzes statt der Poolnummer (0x07A81), misst also die Grundstärken
-    /// eines fremden Pooleintrags; das Remake nimmt die Stärke des Spielers selbst (<see cref="Player.Strength"/>).
+    /// Das Original übergibt die Nummer des Kaderplatzes statt der Poolnummer (Datei 0x07A81), misst also die Grundstärken eines fremden
+    /// Pooleintrags (<see cref="TransferMarket.SlotNumberStrength"/>; Mitschnitt FILE73 TAG02 Nr 30879: Verein 30 angenommen).
     /// Ohne passenden Verein im Bereich (synthetische Spielstände) liefert das Remake nach 10.000 Versuchen −1.
     /// [ORIGINAL] Der Wurf ist eine Satznummer (Vereinssatz DGROUP 0x9657 + 0x3D · Satz): Mit <paramref name="recordOrder"/>
     /// (<see cref="SeasonModule.ClubRecordOrder"/>) wird sie auf den Verein dieses Satzes abgebildet – nach der Ligamischung ist
@@ -126,16 +126,18 @@ public sealed partial class TransferModule
         foreach (var manager in _game.Seasons.ActiveManagers.Where(m => only is null || m == only))
         {
             var club = _game.Clubs[manager.ClubIndex];
-            foreach (var p in club.Players.ToArray())
+            var slots = club.Players.ToArray(); // Kaderplatz = Stelle (Datei 0x07996–0x079AB)
+            for (var k = 0; k < slots.Length; k++)
             {
+                var p = slots[k];
                 if (p.OnLoan || p.Notice == ContractNotice.Retiring)
                     continue;
                 var value = _game.Squads.PlayerValueOf(p, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
                 if (!UnsolicitedOfferRules.Roll(value, _game.OriginalRandom) || HasOpenMessage(p))
                     continue;
                 var foreign = UnsolicitedOfferRules.Foreign(value, _game.OriginalRandom);
-                var buyer = UnsolicitedOfferRules.Bidder(p.Strength, foreign, BidderStrength, _game.OriginalRandom,
-                    _game.Seasons.ClubRecordOrder());
+                var buyer = UnsolicitedOfferRules.Bidder(TransferMarket.SlotNumberStrength(k, p), foreign, BidderStrength,
+                    _game.OriginalRandom, _game.Seasons.ClubRecordOrder());
                 if (buyer < 0)
                     continue;
                 var bidder = _game.Clubs.First(c => c.Index == buyer);

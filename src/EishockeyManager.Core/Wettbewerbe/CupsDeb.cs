@@ -182,6 +182,9 @@ public sealed partial class DebCup : ISeasonCompetition
         game.Cups.SettleCupMatches(played, importance: 1); // gemeinsame Spielabrechnung, genau einmal je Spiel
         // [ORIGINAL] 0x34B76 trägt jedes gespielte Spiel über 0x50283 ein (Datei 0x34C5C, Endstand ohne Marke:
         // 0x34C06–0x34C2A zieht 30 ab, solange das Heimbyte > 29) – Begegnungstabelle.
+        // [ABWEICHUNG] Am dritten Termin überschreibt 0x34B3E die Marke „nicht auszutragen“ (0x64) mit dem leeren Ergebnis, bevor die Schleife sie
+        // prüft (Datei 0x34B90, 0x34BE2): Das Original trägt für jede schon entschiedene Paarung ein 0:0 ein, das nie gespielt wurde (FILE73 TAG06,
+        // München gegen Berlin). Das ist ein Fehler des Originals; hier zählen nur gespielte Spiele.
         game.Cups.RecordMeetings(played);
 
         if (played.Count > 0)

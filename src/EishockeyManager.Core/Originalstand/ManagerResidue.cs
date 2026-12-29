@@ -12,8 +12,8 @@ namespace EishockeyManager.Core;
 /// 97291 verschwindet, 01 0C 00 01 42 00 bleibt), TAG07 Fernsehen Partner 0–2 (Betrag 0, Bytes der Angebote von Tag 2).
 /// [ORIGINAL] 0x3FB47 bedient je Art zehn Plätze, auch Fernsehen 5–9 (nur fünf Sender): ohne Würfel (Spielstart, Saisonwechsel)
 /// mit Angebot, mit Würfeln nach random(0, 2p/3) = 0 gelöscht (Datei 0x3FBDA → 0x3FDB5). Diese Angebote zeigt und übernimmt das
-/// Remake nicht (FILE09, FILE29–FILE31). [APPROX] Das Remake bedient Fernsehen 5–9 nicht; der Import behält ihre Bytes samt Betrag
-/// als Rest.
+/// Remake nicht (FILE09, FILE29–FILE31). Der Import behält ihre Bytes samt Betrag als Rest,
+/// der Wurf löscht den Betrag (<see cref="ClearOfferAmount"/>; Verlauf FILE73 TAG11: Fernsehen 5 und 9).
 /// </remarks>
 public sealed partial class Sponsoring
 {
@@ -55,6 +55,13 @@ public sealed partial class Sponsoring
         bytes[8] = (byte)offer.Rating;
         bytes[9] = (byte)(offer.Rating >> 8);
         SetOfferResidue(OfferTableKind(offer.Kind), offer.Sponsor, bytes);
+    }
+
+    /// <summary>[ORIGINAL] Datei 0x3FDB5–0x3FDBE auf einem Platz ohne Angebot des Remakes (Fernsehen 5–9): Betrag +0…+3 = 0.</summary>
+    internal void ClearOfferAmount(AdSlotKind kind, int partner)
+    {
+        for (var b = 0; b < 4; b++)
+            _offerResidue[OfferTableKind(kind), partner * OfferLength + b] = 0;
     }
 
     /// <summary>Import: Bytes eines Platzes ohne übernommenes Angebot.</summary>

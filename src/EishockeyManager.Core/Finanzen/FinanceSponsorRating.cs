@@ -297,14 +297,16 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Platzfeld i eines Vereins ([ORIGINAL] 0x43BED; 0 = Platz 1). Felder gespielter Spieltage der laufenden Saison
-    /// aus der Tabelle (wie <see cref="GameState.RankHistory"/>), übrige aus dem gespeicherten Verlauf (Vorsaison bzw. 0).
+    /// aus dem gespeicherten Verlauf, soweit festgehalten (<see cref="RankSlotsRecorded"/>), sonst aus der Tabelle; übrige aus dem gespeicherten
+    /// Verlauf (Vorsaison bzw. 0). [ORIGINAL] Gelesen wird immer das gespeicherte Halbbyte: Bei vollem Gleichstand hängt der Platz von der Platzliste
+    /// jenes Spieltags ab (FILE73 TAG03: Spieltag 2 gespeichert Platz 10, aus den Ergebnissen neu gerechnet 11).
     /// Feld 44 und 45 liegen im Original hinter dem Verlauf im unteren Byte der Strafminuten (DGROUP 0x82A1, Halbbyte
     /// unten bzw. oben; <see cref="Club.LeaguePenaltyMinutes"/>); gelesen wird Feld 44 nach dem 44. Spieltag (N = 45).
     /// [APPROX] Felder ab 46 kommen im Remake nicht vor (höchstens 44 Ligaspieltage) und zählen als 0.
     /// </summary>
     public int RankSlot(Club club, int slot)
     {
-        if (club.League is { } league && slot < LeagueMatchDayCounter(league) - 1 && slot < RankSlotCount)
+        if (club.League is { } league && slot >= RankSlotsRecorded && slot < LeagueMatchDayCounter(league) - 1 && slot < RankSlotCount)
             return LeagueTable.Compute(_game, league, TableView.Gesamt, slot + 1).First(r => r.Club.Index == club.Index).Rank - 1;
         return slot switch
         {
@@ -324,6 +326,12 @@ public sealed partial class FinanceModule
         var counter = club.League is { } league ? LeagueMatchDayCounter(league) : 1;
         return SponsorRating.AverageRank(counter, i => RankSlot(club, i));
     }
+
+    /// <summary>
+    /// Import: Platzfelder (DGROUP 0x828B) und Tabellenfeld (0x8288) des Stands gelten für alle gespielten Spieltage; [ORIGINAL] 0x51049
+    /// schreibt sie nur am Spieltag selbst.
+    /// </summary>
+    internal void KeepRankSlots() => RankSlotsRecorded = _game.Cups.PlayedMatchDays;
 
     /// <summary>
     /// Platzfelder der gespielten Ligaspieltage speichern ([ORIGINAL] Datei 0x51049 aus der Minutenschleife, je

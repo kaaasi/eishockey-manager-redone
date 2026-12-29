@@ -4,6 +4,60 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Verlauf ab FILE73 geklärt (Runde 35, Spur `verlauf-file73`)
+
+Stand 29.12.2026. **Ergebnis: Alle rand- und lrandom-Züge der 15 Tage sind gleich dem Mitschnitt** (Grenzen und Ergebnis; Tag 1 Nr 26180 und Tag 15
+Nr 7205 haben unlesbare Grenzen und zählen nur als Zug). Der Zustand nach dem Laden war schon vorher an allen Tagen gleich
+(rand `0xB7F391E9`, lrandom 3.204.375). Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff`.
+
+| Tag | Felder vorher | nachher | erste Abweichung vorher (Zug des Tags) |
+|---:|---:|---:|---:|
+| 1 | 1.065 | 5 | 406 |
+| 2 | 974 | 24 | 409 |
+| 3 | 731 | 0 | 368 |
+| 4 | 358 | 0 | 551 |
+| 5 | 351 | 0 | 589 |
+| 6 | 905 | 3 | 519 |
+| 7 | 1.027 | 0 | 442 |
+| 8 | 785 | 0 | 489 |
+| 9 | 1.031 | 0 | 432 |
+| 10 | 820 | 0 | 435 |
+| 11 | 1.041 | 0 | 437 |
+| 12 | 814 | 7 | 346 |
+| 13 | 771 | 0 | 417 |
+| 14 | 310 | 7 | 264 |
+| 15 | 299 | 0 | 251 |
+
+**Ursachen:**
+
+| Ursache im Remake | em.exe | Tage |
+|---|---|---|
+| Der dritte Verteidiger der Reihe 3 (Manager 1: T.STERFLING, +0x15 = 3, eingesetzt) fiel beim Import aus der Reihe: Managerwert 21 statt 22, andere Strafen, Verletzungen und Teamwerte | 0x952C, 0x98F8 (lesen nur +0x0A und +0x15) | alle |
+| Dieselbe Reihe fehlte in den Teamwerten der Zuschauerformel | 0x545AB → 0x3F185 | 4, 5, 8, 11, 15 |
+| Vergangene Platzfelder wurden aus den Ergebnissen neu gerechnet; bei Gleichstand kam ein anderer Platz heraus als am Spieltag | 0x51049 (Schreiber), 0x43BED (Leser) | 3–5 (Werbebewertung) |
+| Bietender Verein beim unaufgeforderten Angebot: Das Original misst den Pooleintrag mit der Nummer des Kaderplatzes | 0x07A81 → 0x059B8 | 2 |
+| Betrag der Fernsehangebote 5–9 blieb beim Erneuern stehen | 0x3FBDA → 0x3FDB5 | 11 |
+
+**Fehler des Originals, im Spiel nicht nachgebaut:**
+
+- **Strafbank überschreibt Paarungen (Tag 1, 6, 12):** Sitzt bei Manager 0 eine Strafe ohne Eintrag ab (Torhüter), schreibt 0x35691 vor den ersten
+  Kadersatz, also in die Paarungen der Oberliga (DGROUP 0x5D98, 0x5D99, 0x5D9C). Die vierte Paarung spielt dann mit Vereinssatz 0 oder 1 als Heim weiter,
+  die fünfte mit Satz 0 als Gast. Für den Vergleich schaltet `PenaltyBoxRecord.OriginalPairOverwrite` das ein (`verlauf-tag`: an; aus mit
+  `EM_VERLAUF_PAARUNGSLISTE_SPIEL=1`). Ohne Schalter bleiben an diesen Tagen rund 800, 750 und 800 Felder.
+- **0:0 im Pokal (Tag 6):** Am dritten Termin überschreibt 0x34B3E die Marke 0x64 der schon entschiedenen Paarungen; 0x34C5C trägt dafür ein 0:0 in
+  die Begegnungstabelle ein.
+
+**Verbleibende Felder:**
+
+| Tag | Felder | Grund |
+|---:|---:|---|
+| 1, 12 | 5, 3 | Tore in den überschriebenen Paarungen: Der Schalter schreibt sie wie in einer Managerpaarung auf freie Kaderplätze (Satz 2) und Pool 0 gut, das Original nicht. Nur Vergleichsschalter |
+| 6 | 2 | 0:0 der Pokalpaarung München gegen Berlin (Fehler des Originals, oben) |
+| 6 | 1 | Verein 3 +0x32: 0x952C zählt die Feldspieler auch außerhalb des Spiels neu (0x9567 → 0x38A36); das Remake schreibt das Feld nur im Spiel, die nächste Vorbereitung setzt es ohnehin |
+| 2, 12, 14 | 24, 4, 7 | Speicherreste hinter dem Text im Nachrichtenblock D294; sie sind in jedem Lauf des Originals andere |
+
+FILE52 (0), FILE84 (156, 30, 23, 1, 1, 1) und `file80-weltkugel` haben an jedem Tag gleich viele Felder wie vorher.
+
 ## Mitschnitte FILE73 (Runde 35, Spur `dosbox-file73`, R35-E14)
 
 Stand 29.12.2026. Jeder der 15 Tage ab FILE73 hat jetzt Zugliste, Zufallszustand nach dem Laden und nach dem Tag und Prüfsumme. Soll 15,
@@ -143,8 +197,7 @@ FILE84 Tag 1–6 und FILE52 unverändert. Im Spiel öffnet sich nach der Verletz
 rechnet wie nach dem Verlassen ohne Änderung. Nach dem Review (Vereine ohne Reihe, Vereinsfelder beim Verlassen der Aufstellung) sind alle Zahlen
 gleich geblieben, auch FILE73 Tag 1–15, FILE52 Tag 1–8 und `file80-weltkugel` Tag 1–10.
 
-**Nicht erklärt:** `file73/` TAG01–TAG15 weichen in rund 300 bis 1.065 Feldern ab, vorher wie nachher (TAG13: 752 → 771, Zugfolge
-geändert). Dort gibt es keinen Mitschnitt; andere Sekunden für `srand` (+1, +3, +4 s; TAG05 und TAG15) passen nicht besser.
+**Damals nicht erklärt:** `file73/` TAG01–TAG15 mit rund 300 bis 1.065 Feldern; geklärt im Abschnitt „Verlauf ab FILE73 geklärt“.
 
 **FILE84 Tag 1: 6 Felder mit `EM_VERLAUF_MEISTERREST=1`, 156 ohne** (Stand mit `export-reste`). Die 6 Felder sind dieselben wie dort (Abschnitt „Nachrechnung
 `export-reste`“): Rekordgegner +0x114/+0x115 und vier Zeilen Stapelreste. Ohne `export-reste` stieg die Zahl durch die Neuzählung um ein Feld (mit Schalter

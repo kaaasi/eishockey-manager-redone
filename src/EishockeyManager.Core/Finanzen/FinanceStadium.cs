@@ -457,7 +457,7 @@ public sealed partial class FinanceModule
     {
         if (club.League is not { } league)
             return 0;
-        if (matchDay <= 1)
+        if (matchDay <= 1 || matchDay - 1 == RankSlotsRecorded)
             return club.StoredTableRank;
         var row = LeagueTable.Compute(_game, league, TableView.Gesamt, matchDay - 1).FirstOrDefault(r => r.Club.Index == club.Index);
         return row is null ? 5 : row.Rank - 1;

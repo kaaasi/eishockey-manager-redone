@@ -134,7 +134,7 @@ public sealed partial class FinanceModule
     /// und bei Verletzung außerhalb des Spiels belegt (FILE36 MENDE, FILE37 HEISS: +0x0A gelöscht, Reihe bleibt; re-runde-14.md).
     /// [ORIGINAL] Gesperrte: kein Stand mit Sperre über Spiele (FILE34–41: „GESP.“ nur im Spiel); die Auswahl 0x42838 schließt +0x09 &amp; 3 (beide Bits) aus; die Sperre löscht +0x0A (Datei 0x35BFD–0x35C0C, 0x07612–0x0761C), Zählung Datei 0x3896F–0x38986.
     /// </summary>
-    public bool IsShortHanded(Club club) => club.Lineup.Players.Count(p => p.Available) < MinimumPlayers;
+    public bool IsShortHanded(Club club) => club.Players.Count(club.IsFielded) < MinimumPlayers;
 
     /// <summary>
     /// Spielwertung bei weniger als neun Spielern, vor den Spielen eines Tages (Aufruf aus <c>ProcessDay</c>):

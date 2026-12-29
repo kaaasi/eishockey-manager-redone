@@ -197,7 +197,7 @@ public sealed class LiveTeam
     /// Spielvorbereitung). Nur in Managerpaarungen: [ORIGINAL] 0x939A läuft in geraden Minuten der Managerpaarung für beide
     /// Vereine (Datei 0x3803F ff.); 0x80CB in ungeraden setzt nur Linienwechsel-Modus und Torhüter.
     /// </summary>
-    public Tactics? Tactics { get; init; }
+    public Tactics? Tactics { get; internal set; }
 
     /// <summary>
     /// Eigene und gegnerische Stärke für die Automatik der Taktik (Datei 0x8365, doppelte Differenz; 0x939A liest die von

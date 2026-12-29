@@ -30,6 +30,15 @@ public sealed class LiveMatch
 
     internal MatchEngine.MatchSetup Setup { get; }
 
+    /// <summary>Heimmannschaft der Minutenrechnung nach dem Überschreiben der Paarung (<see cref="PenaltyBoxRecord.OriginalPairOverwrite"/>), sonst null.</summary>
+    internal LiveTeam? OverwrittenHome { get; set; }
+
+    /// <summary>Gastmannschaft wie <see cref="OverwrittenHome"/>.</summary>
+    internal LiveTeam? OverwrittenAway { get; set; }
+
+    /// <summary>Regeln der Managerpaarung nach dem Überschreiben ([ORIGINAL] Datei 0x37E77–0x37EBB: nur der Heimverein entscheidet), sonst null.</summary>
+    internal bool? OverwrittenManagerMatch { get; set; }
+
     public Club Home => Setup.Home;
     public Club Away => Setup.Away;
     public MatchCompetition Competition => Setup.Competition;
@@ -83,13 +92,15 @@ public sealed class LiveMatch
     /// </summary>
     internal bool Play(int minute, GameOptions options, bool skip, Action<LiveInjury>? injury = null)
     {
-        var home = Setup.HomeTeam;
-        var away = Setup.AwayTeam;
+        var home = OverwrittenHome ?? Setup.HomeTeam;
+        var away = OverwrittenAway ?? Setup.AwayTeam;
+        var rules = OverwrittenManagerMatch is { } managerMatch ? Setup.Rules with { ManagerMatch = managerMatch } : Setup.Rules;
         if (minute is 21 or 41 or 61 or 66)
         {
             // [ORIGINAL] 0x37A86: in jeder Drittelpause (auch vor der Verlängerung) 0x84D7(1) – wie OriginalMinutes.PlayPeriod.
-            OriginalMinutes.RecoverEnergy(home);
-            OriginalMinutes.RecoverEnergy(away);
+            // Je Verein einmal, auch wenn er nach dem Überschreiben in zwei Paarungen spielt.
+            OriginalMinutes.RecoverEnergy(Setup.HomeTeam);
+            OriginalMinutes.RecoverEnergy(Setup.AwayTeam);
         }
         if (skip)
             return EndOfMinute(minute);
@@ -110,7 +121,7 @@ public sealed class LiveMatch
         };
         try
         {
-            OriginalMinutes.PlayMinute(home, away, Setup.Rules, minute, periodEnd, Report, Setup.Random);
+            OriginalMinutes.PlayMinute(home, away, rules, minute, periodEnd, Report, Setup.Random);
         }
         finally
         {
@@ -247,7 +258,39 @@ public sealed class LiveMatchDay
                 awayRegister.LiveDisplay = dayActive && !OriginalMinutes.PermanentRink(game.Options);
             match.Notice = MatchEngine.NoticeTarget(match.Setup);
         }
+        if (PenaltyBoxRecord.IsOriginalPairOverwrite)
+            FollowPairOverwrite(game, list);
         return new LiveMatchDay(game, list) { LiveDisplay = list.Any(m => m.Stepped && m.Row is not null) };
+    }
+
+    /// <summary>
+    /// Vergleichsschalter <see cref="PenaltyBoxRecord.OriginalPairOverwrite"/>. [ORIGINAL] 0x35691 schreibt bei Manager 0 ohne Eintrag auf DGROUP
+    /// 0x5D98 (Bit 0 gelöscht), 0x5D99 (altes 0xD096) und 0x5D9C (0) (Datei 0x35791–0x3579A). Das sind im Ligaspieltag (0x5D7B + 2 · Paarung)
+    /// der Gast von Paarung 14, das Heim von Paarung 15 und der Gast von Paarung 16; die Zahlen sind Vereinssätze.
+    /// </summary>
+    private static void FollowPairOverwrite(GameState game, List<LiveMatch> matches)
+    {
+        const int LeaguePairs = 18;
+        if (matches.Count != LeaguePairs || matches.Any(m => m.Competition != MatchCompetition.League))
+            return;
+        var records = game.Seasons.ClubRecordOrder().ToList();
+        LiveTeam? Team(int record) => matches.Select(m => m.TeamOf(records[record])).FirstOrDefault(t => t is not null);
+        void Overwrite(bool dressed)
+        {
+            matches[14].OverwrittenAway = Team(records.IndexOf(matches[14].Away.Index) & 0xFE);
+            var home = dressed ? 1 : 0;
+            matches[15].OverwrittenHome = Team(home);
+            matches[15].OverwrittenManagerMatch = matches.Any(m => m.Setup.Rules.ManagerMatch && m.TeamOf(records[home]) is not null);
+            matches[15].Setup.AwayTeam.Tactics ??= matches[15].Away.Tactics; // 0x939A führt auch den Gast nach
+            matches[16].OverwrittenAway = Team(0);
+        }
+        foreach (var match in matches)
+        {
+            if (match.HomeTeam is { ManagerSlot: 0, Box.Record: { } home })
+                home.PairOverwrite = Overwrite;
+            if (match.AwayTeam is { ManagerSlot: 0, Box.Record: { } away })
+                away.PairOverwrite = Overwrite;
+        }
     }
 
     /// <summary>Termin, dessen Paarungen alle über den schnellen Weg 0x3731F gerechnet sind (nur für die Seiten der Minute 60).</summary>
