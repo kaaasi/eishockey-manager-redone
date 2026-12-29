@@ -190,11 +190,12 @@ public static partial class OriginalMinutes
             // [ORIGINAL] Reporter-Meldung (Datei 0x54141–0x5416A) vor der Aufstellung: Das Ereignis steht beim Halt schon im Bericht.
             report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
             // [ORIGINAL] Mit Live-Anzeige öffnet sich die Aufstellung (Datei 0x5416D–0x54192 → 0x5434C, Modus 1); die Rückkehr zählt die
-            // Feldspieler neu (0x38A36, Datei 0x543D8), erst danach zahlt die Versicherung (Datei 0x38D6A).
+            // Feldspieler neu (0x38A36, Datei 0x543D8), erst danach zahlt die Versicherung (Datei 0x38D6A). Das Verlassen der Aufstellung
+            // schreibt die Vereinsfelder neu (0x952C, Datei 0x4151A), auch ohne Änderung.
             if (turn is { LiveDisplay: true })
             {
                 Display?.InjuryHalt?.Invoke(team, player.Player);
-                MatchEngine.RecountSkaters(team);
+                MatchEngine.OnLineupLeftInMatch(team);
             }
             team.PayInsurance?.Invoke(player.Player);
             // A071: [ORIGINAL] ohne Live-Anzeige setzt die Verletzung [0xA70E] = m (Datei 0x54197–0x5419A).

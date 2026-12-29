@@ -178,10 +178,10 @@ public readonly record struct MatchEvent(int Minute, int Side, MatchEventKind Ki
 public sealed class LiveTeam
 {
     /// <summary>Teamwerte Abwehr (Vereinsfelder 0x18, 0x1A, 0x1C) für <see cref="OriginalMatch.LineValues"/>.</summary>
-    public PartValues Defense { get; init; }
+    public PartValues Defense { get; internal set; }
 
     /// <summary>Teamwerte Sturm (Vereinsfelder 0x19, 0x1B, 0x1D).</summary>
-    public PartValues Attack { get; init; }
+    public PartValues Attack { get; internal set; }
 
     /// <summary>Tagesform (Vereinsfeld 0x17, beim Spielbeginn random(47, 53)).</summary>
     public int ClubForm { get; init; } = 50;
@@ -279,8 +279,8 @@ public sealed class LiveTeam
     /// <summary>
     /// Nur Managervereine: im Original setzt ein Gegner jeden Abschluss ins Tor, wenn DGROUP 0xDE15 + Vereinsfeld 0x16 = 0
     /// (Datei 0xA83E–0xA883: kein eingesetzter Torhüter auf +0x15 = 1). Mit Reihe bildet 0x98F8 den Wert je Minute neu
-    /// (<see cref="OriginalMinutes.Strengths"/>); ohne Reihe gilt der Stand des Tageslaufs vor den Spielen (0x952C, Datei 0x54FBF) das
-    /// ganze Spiel.
+    /// (<see cref="OriginalMinutes.Strengths"/>); ohne Reihe gilt der Stand des Tageslaufs vor den Spielen (0x952C, Datei 0x54FBF), bis im
+    /// Spiel eine Aufstellung verlassen wird (<see cref="MatchEngine.OnLineupLeftInMatch"/>).
     /// </summary>
     public bool OpenNet { get; internal set; }
 
@@ -311,6 +311,12 @@ public sealed class LiveTeam
     /// Manager. Satz 5 des Bundestrainers hat keine Prämien (+0x30 = 0 nach dem Leeren des Platzes, Datei 0x42E3A).
     /// </summary>
     internal Action<Player>? PayInsurance { get; init; }
+
+    /// <summary>
+    /// Schreibt die Vereinsfelder 0x18–0x1D (Abwehr, Sturm) in den Verein bzw. das Land (<see cref="MatchEngine.OnLineupLeftInMatch"/>);
+    /// null ohne Manager.
+    /// </summary>
+    internal Action<PartValues, PartValues>? StoreTeamValues { get; set; }
 
     /// <summary>
     /// Vereinsfeld 0x16 − 1: Managersatz des Vereins, null ohne Manager (A071, <see cref="TurnManagerRegister"/>); das Land des

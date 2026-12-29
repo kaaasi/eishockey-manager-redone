@@ -265,6 +265,20 @@ public static partial class MatchEngine
             new PartValues(value + v.AttackCondition, value + v.AttackTechnique, v.AttackForm));
     }
 
+    /// <summary>Vereinsfelder 0x18–0x1D eines Managervereins auf die Werte von 0x952C setzen (Gegenstück zu <see cref="ClubFieldValues"/>).</summary>
+    internal static void StoreTeamValues(Club club, PartValues defense, PartValues attack)
+    {
+        if (club.TeamValues is not { } values || club.Index >= NationalTeams.First)
+            return;
+        var b = ComputerTeamValue(club);
+        club.SetTeamValues(values with
+        {
+            DefenseCondition = defense.Condition - b, AttackCondition = attack.Condition - b,
+            DefenseTechnique = defense.Technique - b, AttackTechnique = attack.Technique - b,
+            DefenseForm = defense.Form, AttackForm = attack.Form,
+        });
+    }
+
     /// <summary>
     /// Tagesform nach einem Ligaspiel. [ORIGINAL] em.exe Datei 0x4F527 (Ov 0x128, gerufen aus der Tabellenrechnung
     /// 0x50283 mit d = eigene − gegnerische Tore, nur bei Wettbewerbscode [0xD0C2] = 7 Liga bzw. 8 WM-Gruppe):

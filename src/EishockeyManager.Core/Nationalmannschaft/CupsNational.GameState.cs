@@ -104,11 +104,18 @@ public sealed partial class NationalModule
     {
         if (NationalCoach is not { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach)
             return;
-        var lineup = coach.TeamValueFormation();
+        var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.TeamValueFormation());
+        StoreNationalTeamValues(defense, attack);
+    }
+
+    /// <summary>Länderwerte 0x18–0x1D des Landes des Bundestrainers setzen (<see cref="UpdateNationalTeamValues"/>).</summary>
+    internal void StoreNationalTeamValues(PartValues defense, PartValues attack)
+    {
+        if (NationalCoach is not { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach)
+            return;
         var club = _game.Clubs[coach.Nation];
         if (club.TeamValues is null)
             MatchEngine.EnsureTeamValues(_game);
-        var (defense, attack, _) = MatchEngine.LineupTeamValues(lineup);
         _germanyRatings = (defense.Condition, defense.Technique, attack.Condition, attack.Technique);
         club.SetTeamValues(MatchEngine.TeamValuesOf(club) with { DefenseForm = defense.Form, AttackForm = attack.Form });
     }

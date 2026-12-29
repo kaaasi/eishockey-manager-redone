@@ -63,7 +63,10 @@ public static partial class MatchEngine
         };
         // [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); wie bei den Managervereinen (LiveTeamOf).
         if (managed)
+        {
             team.Box.Released = () => RecountSkaters(team);
+            team.StoreTeamValues = game.National.StoreNationalTeamValues;
+        }
         return team;
     }
 
@@ -191,7 +194,7 @@ public static partial class MatchEngine
     /// </summary>
     internal static void ApplyNationalLineup(LiveTeam team, NationalCoach coach)
     {
-        if (!team.Managed || team.Squad is not { NationalCoach: true } squad)
+        if (!team.Managed || team.PenaltyPlayers is not { NationalCoach: true } squad)
             return;
         var standIn = coach.UsesStandInLineup ? coach.StandInFormation() : default;
         var formation = standIn.Formation ?? coach.Formation;

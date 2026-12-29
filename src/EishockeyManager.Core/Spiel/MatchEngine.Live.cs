@@ -474,6 +474,7 @@ public static partial class MatchEngine
             PowerPlayCounts = managed ? manager?.WritablePowerPlayCounts : null,
             Scorers = game.Matches.ScorerRegister,
             VacantRecord = managerMatch ? game.Matches.VacantScorerRecord(club) : null,
+            StoreTeamValues = squad is not null ? (d, a) => StoreTeamValues(club, d, a) : null,
         };
         // A089/A070: [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); nur Managervereine (siehe Methode).
         team.Box.Released = () => RecountSkaters(team);
