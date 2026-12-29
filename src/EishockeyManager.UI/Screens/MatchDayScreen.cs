@@ -185,9 +185,10 @@ public sealed class MatchDayScreen : Screen
                     _items.Enqueue(new BannerItem(SeasonInfo.BannerText(m.Competition)));
                     _items.Enqueue(new RunningItem());
                     break;
-                // [ORIGINAL] WM und Europapokal melden sich an jedem Termin mit dem Banner, auch ohne eigenes Spiel (Datei 0x30E8E–0x30E9C,
-                // 0x313AD–0x313BB).
-                case MatchesStep { Competition: Competition.WorldCup or Competition.EuropeanCup } m:
+                // [ORIGINAL] WM, Europapokal und DEB-Pokal melden sich an jedem Termin mit dem Banner, auch ohne eigenes Spiel (Datei
+                // 0x30E8E–0x30E9C, 0x313AD–0x313BB, 0x35E4C–0x35E68). Beim DEB-Pokal fällt es nur am zweiten und dritten Termin einer Runde aus,
+                // wenn alle Paarungen entschieden sind (DGROUP 0xD0E4 = 0); dann meldet der Spielkern kein MatchesStep.
+                case MatchesStep { Competition: Competition.WorldCup or Competition.EuropeanCup or Competition.DebCup } m:
                     _items.Enqueue(new BannerItem(SeasonInfo.BannerText(m.Competition)));
                     break;
                 case BannerStep b:

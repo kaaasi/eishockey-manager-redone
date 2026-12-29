@@ -154,29 +154,13 @@ public sealed class SeasonEndScreen : Screen
 
     /// <summary>
     /// Manager, deren Kopf unter dem Titel steht: alle, deren Verein ihn gewonnen hat. [ORIGINAL] Datei 0x4CB2D–0x4CB3D vergleicht nur die
-    /// Satznummer mit dem Titelträger. Ohne Weltmeisterschaft (Modus „nur Fahne“) steht dort nie geschrieben die 0 (DGROUP 0xD0F3, einziger
-    /// Schreiber Datei 0x3136F): Der Manager auf Satz 0 erscheint unter „Weltmeister – Wer weiß...“ (Video <c>folge23_02259</c>, Berliner SC).
+    /// Satznummer mit dem Titelträger.
+    /// [ABWEICHUNG] Ohne Weltmeisterschaft (Modus „nur Fahne“) steht unter „Weltmeister – Wer weiß...“ kein Kopf. Im Original bleibt der
+    /// Titelträger dort 0 (DGROUP 0xD0F3, einziger Schreiber Datei 0x3136F), und der Manager auf Satz 0 erscheint, obwohl er nichts gewonnen
+    /// hat (Video <c>folge23_02259</c>, Berliner SC) – ein Fehler des Originals.
     /// </summary>
-    public static IReadOnlyList<Manager> ManagersAt(GameState game, SeasonRecord record, Title title)
-    {
-        var winner = TitleClub(game, record, title);
-        return [.. game.Managers.Where(m => !m.Dismissed && m.ClubIndex == winner)];
-    }
-
-    /// <summary>Verein, mit dem <see cref="ManagersAt"/> vergleicht, oder <c>null</c>.</summary>
-    public static int? TitleClub(GameState game, SeasonRecord record, Title title) =>
-        record.Titles.TryGetValue(title, out var club) ? club
-        : title == Title.WorldChampion && game.National.Mode == GameMode.ClubOnly ? FirstRecordClub(game, record)
-        : null;
-
-    /// <summary>Verein auf Satz 0 nach dem Austausch (Datei 0x563AF ruft das Fenster danach): Steigt er ab, sitzt dort sein Tauschpartner.</summary>
-    private static int FirstRecordClub(GameState game, SeasonRecord record)
-    {
-        var first = game.Seasons.ClubRecordOrder()[0];
-        var down = SeasonModule.ShownRelegatedInto(record, League.ZweiteLiga).ToList().IndexOf(first);
-        var up = SeasonModule.ShownPromotedInto(record, League.Bundesliga).ToList();
-        return down >= 0 && down < up.Count ? up[down] : first;
-    }
+    public static IReadOnlyList<Manager> ManagersAt(GameState game, SeasonRecord record, Title title) =>
+        record.Titles.TryGetValue(title, out var winner) ? [.. game.Managers.Where(m => !m.Dismissed && m.ClubIndex == winner)] : [];
 
     private static string Shorten(Formats.BitmapFont font, string text, int width)
     {

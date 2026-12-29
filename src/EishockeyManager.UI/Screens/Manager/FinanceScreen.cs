@@ -7,7 +7,7 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// <list type="bullet">
 /// <item>Oben die Bank und drei Kästen für die Mitmanager (Kopf), darunter Saldo und Zinsen pro Monat.</item>
 /// <item>Mitte: Knöpfe [+][−] links und [−][+] rechts, Pfeile ◄ ►, darunter der Betragsbalken (em.exe Datei 0x58409).
-///   Ein Klick in die linke bzw. rechte Hälfte wählt die Seite und zeigt ihren Hinweis („Geld von der Bank
+///   Überfahren der linken bzw. rechten Hälfte wählt die Seite und zeigt ihren Hinweis („Geld von der Bank
 ///   abheben/leihen (4%).“, „Aktien von … kaufen.“). Linke Hälfte = holen/leihen/kaufen, rechte = einzahlen/verleihen/verkaufen.</item>
 /// <item>Unten die vier Aktien (Kurs, Zahl, Kauf, Wert), der Kursverlauf und rechts die Übersicht.</item>
 /// </list>
@@ -18,7 +18,7 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// [ORIGINAL] Bank, Mitmanager und Aktie werden erst per Klick gewählt (em.exe 0x59B2D, Befund NB-02 Klickfelder
 /// <see cref="BankSelectArea"/>, <see cref="PartnerSelectArea"/>, <see cref="StockSelectArea"/>), Überfahren ändert nichts.
 /// [ORIGINAL] Bedienung nach em.exe Datei 0x58A57 (docs/finanzen-rekonstruktion.md, „Bedienung“):
-/// Klick in den Streifen y 73–100 wählt die Seite (Vorgabe je Auswahl im Balken), [+]/[−] ändern den Betrag um 1.000 DM
+/// Überfahren des Streifens y 73–100 wählt die Seite (Vorgabe je Auswahl im Balken), [+]/[−] ändern den Betrag um 1.000 DM
 /// bzw. 1 Stück (gehalten wiederholt), ein Klick auf den Balken setzt Pixel · q, ein Klick in die Zeile y 73–88 bucht.
 /// Leihen beim Mitmanager geht sofort (Entscheidung E2).
 /// </remarks>
@@ -347,9 +347,12 @@ public sealed class FinanceScreen : Screen
         // ohne Klick (Datei 0x59531–0x5955F → 0x59ADD; DOSBox-Sitzung 2, `file41_2…8`; A313).
         if (_side is not null && !ActionBar.Contains(input.MouseX, input.MouseY))
             Deactivate();
-        if (!input.LeftClick)
-            return;
         var (x, y) = (input.MouseX, input.MouseY);
+        if (!input.LeftClick)
+        {
+            SelectSide(x, y);
+            return;
+        }
         if (regulator)
         {
             // [ORIGINAL] Nach dem Regler (Datei 0x58F46 ff.) gilt die Taste als losgelassen: Seite aus, Auswahl bleibt.
@@ -367,6 +370,7 @@ public sealed class FinanceScreen : Screen
         if (_side is { } side && AmountBarArea.Contains(x, y) && x != 159)
         {
             SetPixels(side ? x - 160 : 158 - x);
+            SelectSide(x, y); // andere Hälfte: danach wechselt die Seite (Datei 0x59562)
             return;
         }
         if (BookingRow.Contains(x, y) && _side is not null && _amount is > 0 && _selection.Kind != SelectionKind.None)
@@ -378,8 +382,7 @@ public sealed class FinanceScreen : Screen
         }
         if (ActionBar.Contains(x, y))
         {
-            if (_selection.Kind != SelectionKind.None && _side != x > 159)
-                Activate(x > 159);
+            SelectSide(x, y);
             return;
         }
         if (BookButton.Contains(x, y))
@@ -441,6 +444,16 @@ public sealed class FinanceScreen : Screen
     }
 
     private bool IsStock => _selection.Kind == SelectionKind.Stock;
+
+    /// <summary>
+    /// [ORIGINAL] Mit einer Auswahl wählt die Maus im Streifen y 73–100 die Seite ihrer Hälfte, auch ohne Taste (Datei 0x59531–0x5957E fragt
+    /// <c>[0x5A16]</c> nicht ab); auf der schon gewählten Seite geschieht nichts.
+    /// </summary>
+    private void SelectSide(int x, int y)
+    {
+        if (ActionBar.Contains(x, y) && _selection.Kind != SelectionKind.None && _side != x > 159)
+            Activate(x > 159);
+    }
 
     /// <summary>
     /// [ORIGINAL] Seite wählen (Datei 0x59562–0x59A60): Hinweis zeigen, Höchstwert und Vorgabe bestimmen, Balken mit der

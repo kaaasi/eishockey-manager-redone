@@ -635,7 +635,7 @@ Bildschirmschleife Datei 0x58A57 (Ov 0x138), Betragsbalken Datei 0x58409 (Regel 
 gedrückt, 2 = losgelassen, 3 = rechts (Ende). Zustand: Auswahl `[bp-0x16]` (0xFF = keine, anfangs keine), Seite
 `[bp-0x1c]` (0 / 36 / 167), Betrag `[bp-0x2a]` (−1 = keiner), Höchstwert `[bp-0x2e]`, q `[bp-0x32]`.
 
-| Klick (Reihenfolge der Prüfung) | Fundstelle | Wirkung |
+| Klick (Reihenfolge der Prüfung; die letzten beiden Zeilen auch ohne Klick) | Fundstelle | Wirkung |
 |---|---|---|
 | Seite gewählt, Taste 1, Mauszeile 74–87, Spalte 4–34 (links) bzw. 284–314 (rechts) | 0x58F50–0x590A1 | Knopf „+“ (x < 19 bzw. x > 299) oder „−“: ±3.000 Drittel bzw. ±1 Stück, gehalten wiederholt (Pause (8 − k) / 3 Takte nach dem k-ten Schritt); ohne Betrag (−1) nichts |
 | Seite gewählt, Spalte 4–314 außer 159, Zeile 90–98 | 0x590AD–0x5911A | Balken: s = x − 160 bzw. 158 − x (andere Hälfte: s < 0 → Höchstwert) |
@@ -652,7 +652,7 @@ gilt nur bei positivem Darlehensfeld (Datei 0x597FE, 0x59924), links ist die eig
 
 **Stehen gebliebener Betrag:** Im Original bleibt er im Speicher, wirkt aber nie mehr: Ohne Seite überspringt die Schleife die Buchungszeile
 (0x58F5A–0x58F60), jede neue Seite löscht ihn zuerst (0x596B8). Nachbildung: `tools/reverse-engineering/abweichungen/finanzen_betrag.py`. Die Seite
-wird dort schon beim Überfahren des Streifens gewählt, im Remake erst beim Klick.
+wird schon beim Überfahren des Streifens gewählt, ohne Taste (0x59531 fragt `[0x5A16]` nicht ab); seit Runde 35 auch im Remake.
 
 **`[APPROX]`:** Gehaltene Knöpfe: Takte in Bilder bei 60 Hz
 umgerechnet. Negatives s zeichnet keinen Balken; die Balkenlänge ist auf 0–154 begrenzt. Im Video wird nicht gebucht
