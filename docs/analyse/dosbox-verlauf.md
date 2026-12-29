@@ -4,6 +4,47 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Mitschnitte FILE73 (Runde 35, Spur `dosbox-file73`, R35-E14)
+
+Stand 29.12.2026. Jeder der 15 Tage ab FILE73 hat jetzt Zugliste, Zufallszustand nach dem Laden und nach dem Tag und Prüfsumme. Soll 15,
+Ist 15. Bytegleich mit dem abgelegten Stand sind 12; Tag 2, 12 und 14 weichen nur in Speicherresten ab (unten). Ablage: Referenz-Repo
+`original/spielstaende/verlauf/file73/mitschnitt/tag<NN>/` (kaaasi/eishockey-manager-referenz#70, kaaasi/eishockey-manager-referenz#71).
+
+Startuhr an allen Tagen 09/10/1993 08:00:10; Zustand nach dem Laden an allen Tagen rand `0xB7F391E9`, lrandom 3.204.375.
+
+| Tag | Ausgang | rand | lrandom | Zustand nach dem Tag (rand / lrandom) | bytegleich | Läufe |
+|---:|---|---:|---:|---|---|---|
+| 1 | FILE73 | 3.568 | 28.834 | `0xFCE14CB9` / 2.191.383 | ja | 1 |
+| 2 | TAG01 | 3.357 | 27.299 | `0x268A4B02` / 1.795.863 | nein (nur Reste) | 3, alle ungleich |
+| 3 | TAG02 | 2.274 | 28.316 | `0xB777EB77` / 2.260.247 | ja | 1 |
+| 4 | TAG03 | 2.693 | 23.951 | `0x58D82D1A` / 2.636.567 | ja | 1 |
+| 5 | TAG04 | 2.933 | 25.091 | `0xF25BFA2A` / 2.337.047 | ja | 1 |
+| 6 | TAG05 | 3.388 | 31.179 | `0xD3D3FB7D` / 2.419.223 | ja | 4 (3 abgebrochen) |
+| 7 | TAG06 | 3.014 | 28.685 | `0xA02F1023` / 2.729.495 | ja | 1 |
+| 8 | TAG07 | 2.799 | 27.940 | `0x919E5BD8` / 159.255 | ja | 1 |
+| 9 | TAG08 | 2.986 | 28.929 | `0x71A82A0F` / 3.507.223 | ja | 1 |
+| 10 | TAG09 | 2.894 | 28.389 | `0x9BCEAB7B` / 2.552.343 | ja | 1 |
+| 11 | TAG10 | 3.446 | 28.447 | `0x4A2C2CB3` / 2.182.679 | ja | 1 |
+| 12 | TAG11 | 3.254 | 28.968 | `0xC3599473` / 430.871 | nein (nur Reste) | 3, alle ungleich |
+| 13 | TAG12 | 2.598 | 27.744 | `0xAE6C1643` / 2.810.903 | ja | 2 (1. mit anderer Startzahl) |
+| 14 | TAG13 | 1.309 | 13.657 | `0x8DDD5302` / 3.250.199 | nein (nur Reste) | 3, alle ungleich |
+| 15 | TAG14 | 1.928 | 13.418 | `0x047D8981` / 3.285.271 | ja | 1 |
+
+Gezählt sind die Züge ab dem Hauptmenü nach dem Laden bis zum Hauptmenü nach dem Tag.
+
+- **Tag 2, 12, 14 nicht bytegleich:** je drei Läufe, entschlüsselt verglichen. Anders sind nur Bytes hinter dem Textende im
+  Nachrichtenblock D294 (Tag 2: Satz 0 und 1, sonst Satz 0) und dadurch die Prüfsumme. Diese Bytes sind in jedem Lauf andere, der
+  Zufallszustand nach dem Tag ist in allen drei gleich. Das sind dieselben Speicherreste wie bei FILE84 (Abschnitt „Verlauf
+  Saisonwechsel“). Beim jeweiligen Tag liegen `abweichung.txt` und der eigene Stand `tag.HOK`.
+- **Tag 6, drei Abbrüche:** Das Spielfenster war nicht mehr vorn (gemeldet: Debugger- bzw. Spielfenster von DOSBox). Ursache nicht
+  geklärt; der vierte Lauf lief durch. Die Frage nach der Pokalauslosung wurde verneint.
+- **Tag 13, erster Lauf:** nach dem Laden rand `0x6139600E` statt `0xB7F391E9` (andere Startzeit von `srand`), der Stand wich deshalb
+  ab. Der zweite Lauf ist bytegleich.
+- **Einschränkung Tag 15, Nr 7205 (lrandom):** Der Stapel wurde verschoben gelesen; Stelle und Grenzen sind ungültig, der Zustand
+  stimmt. An Tag 14 traf das Lauf 1 und 2 an je einem Zug; abgelegt ist Lauf 3 ohne diesen Fehler, sonst mit gleicher Zugfolge.
+- **Zustand:** Er stammt aus dem Mitschnittlauf selbst; einen getrennten Lauf `tag-zustand` gab es nicht.
+- **Handbuchfrage:** an keinem Tag. **Laufzeit:** 13–30 min je Tag.
+
 ## Strafbank: stehengebliebener Eintrag (Runde 35, Spur `dosbox-strafbank`, #1412 Punkt 1)
 
 Stand 28.12.2026. **Ergebnis: ja.** Nach zwei gleichzeitigen Strafen bleibt der zweite Spieler eingetragen, und das Tagesende setzt ihn
