@@ -13,7 +13,7 @@ eigene Spieler auf dem Markt stehen dort mit Besitzer = Manager (Pool +0x1A). Um
 | Leihgebühr „(L)“ | 0x462EB | (+0x2C / 3) / 3 DM, also Kaufpreis in DM / 3 |
 | Annahme eines Gebots (Computermarkt) | 0x4991D–0x49A3A, gerufen 0x472C8 | P = +0x2C (bei Leihe / 3); Gebot &lt; P · random(75, 85) / 100 → abgelehnt; &gt; P · random(110, 130) / 100 → angenommen; sonst angenommen, wenn random(70, 120) &lt; Gebot · 100 / P |
 | Reihenfolge | 0x472C8 vor 0x474F0 | Annahme vor der Geldprüfung |
-| Gebot an anderen Manager | 0x47546–0x475DB | Wert frisch (bei Leihe / 3); unter 60 % oder über 140 % „Dieser Betrag ist nicht erlaubt (unfair) !“; sonst Rückfrage an den Verkäufer „Nehmen Sie das Angebot (… DM) für … an ?“ (DGROUP 0xD98) |
+| Gebot an anderen Manager | 0x47546–0x475DB | Wert frisch (bei Leihe / 3); unter 60 % oder über 140 % „Dieser Betrag ist nicht erlaubt (unfair) !“ als Fragefenster mit „Nie“/„Nein“ (0x475DD–0x4764B, Antwort ohne Folge, dann abgelehnt ohne Sperre); sonst Rückfrage an den Verkäufer „Nehmen Sie das Angebot (… DM) für … an ?“ (DGROUP 0xD98) |
 | Angebot für eigenen Spieler auf dem Markt (Tageswurf) | 0x072DD–0x073C2 | w = Wert / 10000; random(0, 180) &lt; w und random(0, 2) ≠ 0 und keine offene Meldung (Pool +0x1E) → +0x09 Bit 0x80, Verein in +0x16 (0x238:0x1838) |
 | Höhe dieses Angebots | 0x47347–0x473DF | V = Wert (mit Angebot: · random(95, 100) / 100 bzw. · 1,6); V + random(V/20, V/10) − V/15; · random(85, 115) / 30000 · 300 |
 | random(a, b) | 0xC037 (0x99F:0x847) | 16-Bit-Grenzen, bei b &lt; a getauscht, rand() mod (hi + 1 − lo) + lo |
