@@ -249,7 +249,7 @@ public sealed class HokImportAccessTests : IDisposable
                 d.Click(rect.X + 3, rect.Y + 3);
             Assert.Equal(round == 0 ? null : written.ToUpperInvariant(), screen.ConfirmFileName);
             if (round == 1)
-                d.Click(SaveLoadScreen.YesButton.X + 5, SaveLoadScreen.YesButton.Y + 5);
+                d.Click(OriginalDialog.LeftButton.X + 5, OriginalDialog.LeftButton.Y + 5);
             Assert.IsType<MainMenuScreen>(d.Host.Current);
             Assert.Equal(original, File.ReadAllBytes(Path.Combine(_directory, hok)));
             Assert.NotNull(SaveGame.Load(File.ReadAllBytes(Path.Combine(_directory, written))).Game);

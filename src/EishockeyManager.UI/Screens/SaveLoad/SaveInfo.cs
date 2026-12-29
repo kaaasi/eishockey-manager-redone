@@ -43,7 +43,8 @@ public sealed record SaveInfo(int Year, int MatchDay, IReadOnlyList<SaveInfoMana
         var managers = game.Managers
             .Select(m =>
             {
-                var club = game.Clubs[m.ClubIndex];
+                // [ORIGINAL] Bei „nur Weltkugel“ steht im Kopf des Spielstands das Land; der Verein des Managersatzes ist nur intern.
+                var club = game.Clubs[worldOnly ? NationalTeams.Germany : m.ClubIndex];
                 return new SaveInfoManager(m.Name, club.Name.ToUpperInvariant(), worldOnly || club.League is not { } league ? null : LeagueName((int)league));
             })
             .ToList();

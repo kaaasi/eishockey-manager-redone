@@ -103,6 +103,9 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 * **Jugend:** Talentsuche („Spion“) und junge Spieler bis 21 Jahre.
 * **Neuer:** Spielvorbereitung im Hinzufügen-Modus wie im Original (Datei 0x45755 → 0x28165, R18-E3 = A, #841). Der
   Posteingang mit Angeboten (Transfer, Werbung) und Meldungen öffnet über die Nachrichtenleiste.
+* **Spielvorbereitung, bewusst anders als im Original:** Bei „nur Weltkugel“ gibt es keine Vereinswahl (Wappenfeld leer und ohne Klick, das
+  Original verlangt einen Verein, Datei 0x29617–0x29693); den Verein des Managersatzes vergibt das Spiel und zeigt ihn nicht. Ein Klick auf das
+  Namensfeld ändert den Namen, solange der Manager nicht im Spiel ist. „Los jetzt!“ nennt den Grund, wenn es nicht startet.
 ### Statistiken, Tabellen, Paarungen, Stärken
 * **Tabelle:** Fenster (5,38,309×150), „TABELLE Gesamt 38.Spieltag“, Spalten PL. TD VEREIN BILANZ S-U-N PUNKTE TORE
   TORDIFF.; Knöpfe Heim / Gesamt / Auswärts bei y = 162. Punkte nach der 2-Punkte-Regel als Plus:Minus („65:11“),
