@@ -157,8 +157,10 @@ public sealed partial class Player
     /// <summary>
     /// Felder eines neu angelegten Kaderplatzes (Datei 0x42CB1, siehe <see cref="SquadSlotRules"/>): Belastung und Tendenz aus
     /// <paramref name="start"/>, Über-/Unterzahl 0 (memset; A674), Liga-Tore und -Spiele aus dem Pool (+0x1B/+0x1C, höchstens 255;
-    /// A545), Pokal- und Europapokalzähler 0, beim Torhüter keine Gegentore (Pool +0x1B hat für ihn keinen Schreiber), Ankündigung und
-    /// Sperre +0x18 = 0, Stärken aus dem Pool (<see cref="AdoptPoolValues"/>). Strafen, Verletzung und eingespielte Reihe (+0x00, +0x01, +0x09, +0x0D,
+    /// A545), beim Torhüter statt der Tore die Gegentore (Datei 0x42E93–0x42E9A kopiert Pool +0x1B für jede Rolle), Pokal- und
+    /// Europapokalzähler 0, Ankündigung und Sperre +0x18 = 0, Stärken aus dem Pool (<see cref="AdoptPoolValues"/>). [APPROX] Torhüter eines
+    /// Managers (<paramref name="fromManager"/>) beginnen mit 0 Gegentoren: Ihr Poolsatz +0x1B bekommt den Wert im Original erst durch die
+    /// Anzeige der Rangliste (Datei 0x25E6E), die das Remake nicht nachbildet. Strafen, Verletzung und eingespielte Reihe (+0x00, +0x01, +0x09, +0x0D,
     /// +0x17, +0x02) übernimmt nur der Kauf von einem Manager (<paramref name="fromManager"/>, Datei 0x4787D–0x478CB).
     /// </summary>
     internal void ApplyNewSlot(SlotStart start, bool fromManager)
@@ -170,7 +172,7 @@ public sealed partial class Player
         Goals = leagueGoals;
         CupGames = EuropeGames = CupGoals = EuropeGoals = PlayoffGames = 0;
         if (Role == PlayerRole.Goalkeeper)
-            GoalsAgainst = 0;
+            GoalsAgainst = fromManager ? 0 : Math.Min(SquadSlotRules.CounterMax, GoalsAgainst);
         if (!fromManager)
         {
             Penalties2 = Penalties5 = 0;

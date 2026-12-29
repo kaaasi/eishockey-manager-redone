@@ -132,7 +132,7 @@ public class SlotValuesTests
 
     /// <summary>A545: Liga-Tore und -Spiele eines neuen Kaderplatzes höchstens 255 (Pool +0x1B/+0x1C sind Bytes, Datei 0x542D5).</summary>
     [Fact]
-    public void ApplyNewSlot_CapsLeagueCounters_GoalieWithoutGoalsAgainst()
+    public void ApplyNewSlot_CapsLeagueCounters_GoalieFromManagerWithoutGoalsAgainst()
     {
         var p = new Player { Name = "X", Role = PlayerRole.Forward, Games = 300, Goals = 280, CupGoals = 10 };
         p.ApplyNewSlot(new SlotStart(90, 50, 0x25), fromManager: false);
@@ -143,5 +143,19 @@ public class SlotValuesTests
         g.ApplyNewSlot(new SlotStart(100, 40, 0x11), fromManager: true);
         Assert.Equal((0, 0), (g.GoalsAgainst, g.Goals));
         Assert.Equal((3, 1), (g.InjuredGames, g.Penalties2)); // vom Manager: Verletzung und Strafen kopiert (0x4787D–0x478CB)
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x42E93–0x42E9A: Der neue Kaderplatz kopiert Pool +0x1B nach +0x03 ohne Blick auf die Rolle; beim Torhüter sind das
+    /// die Gegentore (ein Byte). Vorher verlor ein Torhüter sie beim Wechsel vom Pool auf die Transferliste.
+    /// </summary>
+    [Theory]
+    [InlineData(12, 12)]
+    [InlineData(300, 255)]
+    public void ApplyNewSlot_GoalieFromPool_KeepsGoalsAgainst(int before, int after)
+    {
+        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper, GoalsAgainst = before };
+        TransferPoolRules.RollSlotFields(g, OriginalRandom.FromSeed(1));
+        Assert.Equal((after, 0), (g.GoalsAgainst, g.Goals));
     }
 }
