@@ -99,7 +99,8 @@ Zeile. Die dritte Zeile ist nur gelesen.
 **Nachtrag (Spur `verlauf-reste`, 29.12.2026):** Ein Torhüter vom Pool behält auf der Transferliste seine Gegentore, und die Meldung zur Verletzung
 außerhalb des Spieles lautet „NAME  (Art)“. Felder danach, ohne und mit `EM_VERLAUF_MEISTERREST=1`: 12:00:00 37 und 18, 16:37:00 34 und 11, 18:26:00 31 und 4;
 FILE84 Tag 1–6 und FILE52 unverändert. Im Spiel öffnet sich nach der Verletzung jetzt auch die Aufstellung; `verlauf-tag` spult mit Enter vor und
-rechnet wie nach dem Verlassen ohne Änderung.
+rechnet wie nach dem Verlassen ohne Änderung. Nach dem Review (Vereine ohne Reihe, Vereinsfelder beim Verlassen der Aufstellung) sind alle Zahlen
+gleich geblieben, auch FILE73 Tag 1–15, FILE52 Tag 1–8 und `file80-weltkugel` Tag 1–10.
 
 **Nicht erklärt:** `file73/` TAG01–TAG15 weichen in rund 300 bis 1.065 Feldern ab, vorher wie nachher (TAG13: 752 → 771, Zugfolge
 geändert). Dort gibt es keinen Mitschnitt; andere Sekunden für `srand` (+1, +3, +4 s; TAG05 und TAG15) passen nicht besser.
