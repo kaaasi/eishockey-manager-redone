@@ -124,6 +124,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `export-reste` | 2 | #1409, #1411, #1428, #1412, Z-25, Z-40, Nachrichtenspeicher 40 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, HOK-Export |
 | `anzeige-reste` | 2 | acht Unterschiede aus #1515, „Wer weiß...“ ohne Kopf | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Bedienung |
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
+| `verlauf-reste` | 2 | drei Funde aus #1524, veraltete Fundstellen der Zweigliste | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
 | `p5-spieler` | 3 | private Setter für `Player`, statische Felder | Opus 5.6, Erstreview Opus 5.6 | Zustand im ganzen Kern |
 | `p5-schnitt-2` | 4 | Projekte Sitzung und Grundlagen (P-C) | Opus 5.6, Erstreview Opus 5.6 | Architektur |
@@ -294,6 +295,19 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
 - **Abnahme:** Felderzahl je Startuhr vorher und nachher; übrige Verlaufsvergleiche nicht schlechter; geänderte Abdrücke je Testdatei begründet. Nach zwei Teilen ohne Ursache: Stand dokumentieren und enden.
 - **Status:** offen.
 
+### Spur `verlauf-reste` – Funde aus `verlauf-strafbank` (#1524)
+
+Umfang nach R35-E2 (alle Funde vor 0.91).
+
+- **Teile:** 1. Ein Torhüter behält beim Wechsel vom Pool auf die Transferliste seine Gegentore (`Player.ApplyNewSlot`; Original kopiert sie, Datei 0x42E93–0x42E9A). 2. Text der Meldung
+  „Verletzung außerhalb des Spieles“ wie im Original „NAME  (Art)“ (DGROUP 0x4855/0x4858); das `[APPROX]` dort entfällt. 3. Nach einer Verletzung eines eigenen Spielers im live gezeigten Spiel öffnet sich die
+  Aufstellung von selbst (0x5418F → 0x5434C); danach läuft das Spiel mit der geänderten Aufstellung weiter. Verlässt der Spieler sie ohne Änderung, bleiben Ergebnis und Zufallsfolge wie nach #1524. Ohne Live-Anzeige
+  ändert sich nichts. Das `[APPROX]` in `MatchEngine.Injuries.cs` entfällt. 4. `zweige.py pruefen` ohne Fehler: veraltete Fundstellen in `Transfer.cs` (0x07353, 0x46BE2, 0x46C0C) und zu den DEB-Pokal-Membern nachziehen.
+- **Dateien:** `src/EishockeyManager.Core/Kader/**`, `Transfer/**`, `Spiel/**`, Bildschirme des Livespiels und der Aufstellung, `docs/analyse/zweigabdeckung.*`, Tests.
+- **Abnahme:** je Teil Test rot → grün; Teil 3 mit mehreren Managern, Ausfall des Torhüters und zwei Verletzungen in einem Spiel, kein Hänger, Rücksprung und Spielstand während des Spieltags unverändert; Felder zu
+  12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen, wartet auf den Merge von `verlauf-strafbank` (#1524).
+
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
 - **Teile:** 1. #1428: am Saisonwechsel den Verein eintragen, der jetzt auf der alten Satznummer steht. 2. #1411: Reihenfolge des Leerens der
@@ -320,7 +334,7 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** offen, wartet auf `export-reste`.
+- **Status:** offen, wartet auf `export-reste` und `verlauf-reste`.
 
 ### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
@@ -358,7 +372,7 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
   (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
-- **Status:** offen, wartet auf `export-reste`.
+- **Status:** offen, wartet auf `export-reste` und `verlauf-reste`.
 
 ### Spur `version-091` – Generatorlauf und Testversion
 
