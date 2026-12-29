@@ -338,7 +338,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   bytegleich mit dem abgelegten `TAG<k>.HOK` ist; weicht er ab, Startuhr, Handbuchfrage und Neustarts nennen und den Tag wiederholen.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`; Daten nur im Referenz-Repo unter `original/spielstaende/verlauf/file73/mitschnitt/tag<NN>/` (Aufbau wie `file84/mitschnitt/tag03/`). Kein `src/**`, keine Auswertung.
 - **Abnahme:** 15 Tage mit Zugliste, Zustand und Prüfsumme; Tabelle Tag, Züge, bytegleich ja/nein im Bericht.
-- **Status:** offen, startet der Nutzer.
+- **Status:** fertig zur Prüfung (Claude Code lokal, 29.12.2026); 15 von 15 Tagen, 12 bytegleich, Tag 2, 12 und 14 nur Speicherreste anders.
 
 ### Spur `verlauf-file73` – Abweichungen ab FILE73 klären
 
