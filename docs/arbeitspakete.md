@@ -322,10 +322,12 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
 - **Teile:** 1. **Modus „nur Weltkugel“ (R35-E15):** Der Spieler trainiert nur die Nationalmannschaft, also wird kein Verein verlangt und „Los jetzt!“ meldet keinen fehlenden. Das Wappenfeld nimmt in diesem Modus keinen Klick an und bleibt
   leer. Intern braucht der Managersatz einen Verein: Das Remake vergibt ihn selbst wie vor #1525. Marke `[ABWEICHUNG]` (das Original verlangt den Verein in jedem Modus, Datei 0x29617–0x29693, ohne Prüfung des Modus). Der vergebene Verein darf in diesem Modus nirgends als Verein des
   Spielers erscheinen; Stellen, an denen das Original ihn zeigt, im PR nennen. Es gibt genau einen Manager: Stehen durch einen Moduswechsel mehrere in den Zeilen, startet das Spiel nicht und nennt den Grund (Meldung aus #1515); keine Zeile wird
-  stillschweigend gelöscht. 2. **Namensfeld (R35-E16):** Das Namensfeld einer gefüllten Zeile öffnet keine Eingabe, ein Klick dort schließt nur eine offene Auswahl (0x28A8F–0x28A9C, 0x28F5E–0x28FD2); ändern lässt sich der Name über die Kopfwahl. 3. **Überschreiben
+  stillschweigend gelöscht. 2. **Namensfeld (R35-E16, geändert 14:49):** Der Name eines Managers bleibt per Klick auf das
+  Namensfeld änderbar, solange er nicht im Spiel ist: vor „Los jetzt!“ bei jeder Zeile, bei der Kachel „Neuer“ nur bei der neu hinzugefügten. Namen von Managern eines laufenden Spiels sind nirgends änderbar. Marke `[ABWEICHUNG]` (im Original öffnet
+  das Feld keine Eingabe, 0x28A8F–0x28A9C, 0x28F5E–0x28FD2). Ist das schon so, genügen die Tests. 3. **Überschreiben
   (R35-E17):** Vor dem Überschreiben eines Spielstands kommt das Fragefenster 0x4C246 („File existiert“, „bereits.“, „Überschreiben ?“, „Ach bitte !“ / „Bloß nicht !“, 0x5BAB1–0x5BAEA).
 - **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
-- **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“; nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 3).
+- **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 3).
 - **Status:** offen, wartet auf den Merge von `anzeige-reste` (#1525).
 
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
