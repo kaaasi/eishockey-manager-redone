@@ -114,6 +114,70 @@ public class SetupZeilenTests
     }
 
     /// <summary>
+    /// Ein Klick auf das Wappenfeld einer leeren Zeile öffnet die Vereinswahl, nicht die Kopfwahl (0x28A9F–0x28AC4: Feld 2 gleich, was in der
+    /// Zeile steht). Der Verein bleibt ohne Kopf und Namen stehen; ohne Wahl bleibt die Zeile leer.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LeeresWappenfeld_OeffnetDieVereinswahl(bool rightClick)
+    {
+        var (d, screen) = Open();
+        var empty = Row(d, 1);
+        void ClickLogo() => d.Click(SetupScreen.LogoArea(1).X + 10, SetupScreen.LogoArea(1).Y + 10);
+        ClickLogo();
+        Assert.Equal(-1, Assert.Single(screen.Setup.Managers).Head);
+        if (rightClick)
+            d.RightClick(250, 150);
+        else
+            d.Press(Key.Escape);
+        Assert.Empty(screen.Setup.Managers);
+        Assert.Equal(empty, Row(d, 1));
+
+        ClickLogo();
+        var cell = SetupScreen.ClubCell(4);
+        d.Click(cell.X + 5, cell.Y + 5);
+        var manager = Assert.Single(screen.Setup.Managers);
+        Assert.Equal((-1, ""), (manager.Head, manager.Name));
+        Assert.Equal((0, 4), screen.CellOf(manager.ClubIndex!.Value));
+        Assert.NotEqual(empty, Row(d, 1));
+
+        d.Click(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+        ClickHead(d, 6);
+        d.Type("Neu");
+        d.Press(Key.Enter);
+        Assert.Same(manager, Assert.Single(screen.Setup.Managers));
+        Assert.Equal((6, "Neu"), (manager.Head, manager.Name));
+        Assert.NotNull(manager.ClubIndex);
+    }
+
+    /// <summary>
+    /// Nach jeder Kopfwahl fragt das Spiel den Namen neu: Das Feld beginnt leer (0x0BB4F), der alte Name gilt nur weiter, wenn weniger als zwei
+    /// Zeichen kommen (0x2931A–0x29455).
+    /// </summary>
+    [GameDataFact]
+    public void Kopfwahl_FragtDenNamenNeu()
+    {
+        var (d, screen) = Open();
+        Add(d, 0, 4, "Erster");
+        var manager = Assert.Single(screen.Setup.Managers);
+        d.Click(SetupScreen.HeadArea(0).X + 5, SetupScreen.HeadArea(0).Y + 5);
+        ClickHead(d, 7);
+        Assert.Equal((7, ""), (manager.Head, manager.Name));
+        d.Type("Anders");
+        d.Press(Key.Enter);
+        Assert.Equal("Anders", manager.Name);
+
+        d.Click(SetupScreen.HeadArea(0).X + 5, SetupScreen.HeadArea(0).Y + 5);
+        ClickHead(d, 8);
+        d.Type("X");
+        d.Press(Key.Enter);
+        Assert.Equal((8, "Anders"), (manager.Head, manager.Name));
+        d.Type("Y"); // die Eingabe ist zu Ende
+        Assert.Equal("Anders", manager.Name);
+    }
+
+    /// <summary>
     /// Rechtsklick leert die Zeile; die übrigen bleiben an ihrem Platz (0x28B7F–0x28B90). Die Reihenfolge der Manager folgt den Zeilen,
     /// auch wenn die leere Zeile wieder gefüllt wird (0x2969B–0x297C7).
     /// </summary>

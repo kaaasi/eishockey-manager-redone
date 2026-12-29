@@ -194,7 +194,7 @@ public sealed class SetupScreen : Screen
         // Namenseingabe des Originals ist nicht auf diesen Fall geprüft.
         if (!_adds && _mode != Mode.NameEntry && input.Clicked(HeaderLoadHit))
         {
-            _mode = Mode.Normal;
+            LeavePicker();
             Host.Show(new SaveLoad.SaveLoadScreen(Host, this, SaveLoad.SaveLoadMode.Load));
             return;
         }
@@ -246,7 +246,12 @@ public sealed class SetupScreen : Screen
                 // Im Original bleibt das Kopffeld bis zur Auswahl leer; die Start-Liga gilt für alle Manager (L1, DGROUP 0x11A).
                 _rows[i] = _setup.InsertManager(_rows.Take(i).Count(m => m is not null), new ManagerSetup { Head = -1 });
                 _selected = i;
-                _mode = Mode.HeadPicker;
+                // [ORIGINAL] Datei 0x28A8F–0x28AC4: Das Feld bestimmt das Fenster, auch in einer leeren Zeile: Wappenfeld Vereinswahl, Kopffeld
+                // Kopfwahl. [REMAKE] Das Namensfeld einer leeren Zeile öffnet ebenfalls die Kopfwahl (im Original ohne Wirkung).
+                if (input.Clicked(LogoArea(row)))
+                    OpenClubPicker();
+                else
+                    _mode = Mode.HeadPicker;
                 return;
             }
         }
@@ -356,13 +361,7 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            // [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt ohne Kopf leer.
-            if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
-            {
-                _setup.Managers.Remove(unfinished);
-                _rows[_selected] = null;
-            }
-            _mode = Mode.Normal;
+            LeavePicker();
             return;
         }
         for (var h = 0; h < ManagerSetup.HeadCount; h++)
@@ -371,12 +370,26 @@ public sealed class SetupScreen : Screen
             if (input.Clicked(HeadCell(h)) && Selected is { } m && !IsHeadTaken(h))
             {
                 m.Head = h;
-                _mode = Mode.Normal;
-                if (m.Name.Length == 0)
-                    BeginNameEntry(m);
+                // [ORIGINAL] Nach jeder Kopfwahl fragt das Spiel den Namen neu (Datei 0x2931A–0x29455); die Eingabe 0x0BAFB beginnt leer.
+                BeginNameEntry(m);
+                m.Name = "";
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// Auswahlfenster ohne Wahl schließen. [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt
+    /// ohne Kopf und Verein leer.
+    /// </summary>
+    private void LeavePicker()
+    {
+        if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
+        {
+            _setup.Managers.Remove(unfinished);
+            _rows[_selected] = null;
+        }
+        _mode = Mode.Normal;
     }
 
     private void BeginNameEntry(ManagerSetup m)
@@ -428,7 +441,7 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            _mode = Mode.Normal;
+            LeavePicker();
             return;
         }
 
