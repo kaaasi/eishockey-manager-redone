@@ -157,7 +157,8 @@ public static partial class OriginalMinutes
     ///   0x5434C, Modus 1) und zählt danach dessen Feldspieler neu (0x38A36, Datei 0x543D8), noch vor den Torchancen 0x9F5C dieser Minute.
     ///   Ohne Live-Anzeige bleibt die Zählung vom Anfang der Minute stehen (Datei 0x54197–0x5419D). Mitschnitt FILE84 TAG02, Startuhr
     ///   16:37:00, Nr 27911–27925: Heim in Unterzahl, Verletzung beim Gast, danach vier gegen vier (Torbudget 3 : 1 nicht geviertelt).
-    ///   [APPROX] Das Remake öffnet die Aufstellung nicht von selbst; es rechnet wie nach dem Verlassen ohne Änderung.</item>
+    ///   Der Live-Bildschirm öffnet sie an dieser Stelle über <see cref="LiveDisplay.InjuryHalt"/> (<see cref="LiveRun.Injury"/>); ohne ihn
+    ///   rechnet der Spielkern wie nach dem Verlassen ohne Änderung.</item>
     /// <item>Versicherte Spieler (+0x30/+0x32 ≠ 0, Datei 0x38D46–0x38D4E): sofort die Leistung 0x07089 mit Meldung an den Manager m
     ///   (Datei 0x38D3B–0x38D75; <see cref="LiveTeam.PayInsurance"/>).</item>
     /// </list>
@@ -186,14 +187,19 @@ public static partial class OriginalMinutes
                 continue;
             PlayerInjuries.Inflict(player.Player, inMatch: true, squad.Difficulty, random);
             player.Dressed = false;
-            // [ORIGINAL] Mit Live-Anzeige zählt die Rückkehr aus der Aufstellung die Feldspieler neu (0x5434C → 0x38A36, Datei 0x543D8).
+            // [ORIGINAL] Reporter-Meldung (Datei 0x54141–0x5416A) vor der Aufstellung: Das Ereignis steht beim Halt schon im Bericht.
+            report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
+            // [ORIGINAL] Mit Live-Anzeige öffnet sich die Aufstellung (Datei 0x5416D–0x54192 → 0x5434C, Modus 1); die Rückkehr zählt die
+            // Feldspieler neu (0x38A36, Datei 0x543D8), erst danach zahlt die Versicherung (Datei 0x38D6A).
             if (turn is { LiveDisplay: true })
+            {
+                Display?.InjuryHalt?.Invoke(team, player.Player);
                 MatchEngine.RecountSkaters(team);
+            }
             team.PayInsurance?.Invoke(player.Player);
             // A071: [ORIGINAL] ohne Live-Anzeige setzt die Verletzung [0xA70E] = m (Datei 0x54197–0x5419A).
             if (turn is not null && !turn.LiveDisplay)
                 turn.Manager = team.InjuryManager!.Value;
-            report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
         }
     }
 

@@ -85,13 +85,45 @@ public sealed class LiveReporter
     };
 
     private readonly GameOptions _options;
-    private readonly LRandom _wink;
+    private readonly LRandom _shared;
+    private LRandom _wink;
+    private int _detachedDraws;
     private readonly List<ReporterLine> _lines = [];
 
     public LiveReporter(GameOptions options, LRandom wink)
     {
         _options = options;
-        _wink = wink;
+        _shared = _wink = wink;
+    }
+
+    /// <summary>
+    /// Meldungen einer noch laufenden Minute: Das Zwinkern zieht bis <see cref="AttachWink"/> aus einer Kopie des gemeinsamen
+    /// lrandom-Stroms, der Rest der Minute rechnet also mit derselben Zufallsfolge wie ohne Unterbrechung.
+    /// </summary>
+    public void DetachWink()
+    {
+        if (ReferenceEquals(_wink, _shared))
+            _wink = new LRandom(_shared.State);
+    }
+
+    /// <summary>
+    /// Ende der unterbrochenen Minute: holt die Züge des Zwinkerns im gemeinsamen Strom nach. [APPROX] Im Original fallen sie bei der
+    /// Meldung, also mitten in der Minutenrechnung; das Remake zieht sie für alle Meldungen einer Minute nach ihrer Rechnung
+    /// (<see cref="LiveClock.ReporterWinks"/>).
+    /// </summary>
+    public void AttachWink()
+    {
+        _wink = _shared;
+        for (; _detachedDraws > 0; _detachedDraws--)
+            _shared.Next(0, 1);
+    }
+
+    /// <summary>[ORIGINAL] <c>lrandom(0, 1)</c> = 0 (0x52430, Datei 0x52567–0x526DB).</summary>
+    private bool DrawWink()
+    {
+        if (!ReferenceEquals(_wink, _shared))
+            _detachedDraws++;
+        return _wink.Next(0, 1) == 0;
     }
 
     /// <summary>Inhalt des Kastens (leer = nur der Hintergrund aus kb\19).</summary>
@@ -181,7 +213,7 @@ public sealed class LiveReporter
         _lines.Add(line);
         yield return true;
         var seq = MouthSequence(line.Text);
-        if (_wink.Next(0, 1) == 0)
+        if (DrawWink())
             foreach (var f in Wink())
                 yield return f;
         if (Speed > 40)
@@ -213,7 +245,7 @@ public sealed class LiveReporter
             // [ORIGINAL] Datei 0x52567–0x526DB: Kopftext zweimal aufblinken, Mundfolge des Kopftexts.
             var header = HeaderText(e);
             var seq = MouthSequence(header);
-            if (_wink.Next(0, 1) == 0)
+            if (DrawWink())
                 foreach (var f in Wink())
                     yield return f;
             var count = g == 60 ? 2 : 4;

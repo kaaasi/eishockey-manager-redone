@@ -34,13 +34,15 @@ public sealed partial class GameSession
 /// <para>
 /// Es rechnet immer nur ein Thread: der Aufrufer wartet, während der Spielkern rechnet, und umgekehrt. Eingriffe während eines Halts
 /// (<see cref="BeginIntervention"/>, <see cref="EndIntervention"/>) und andere Aktionen der Session gehören zur Transaktion des Tages.
+/// Mit <see cref="Step"/>(haltAtInjuries) hält der Spielkern auch innerhalb einer Minute, wenn sich ein Managerspieler bei
+/// Live-Anzeige verletzt (<see cref="Injury"/>); <see cref="Resume"/> rechnet die Minute weiter.
 /// <see cref="Abort"/> bricht den Tag ab; die Session springt dann auf den Stand vor dem Tag zurück, ebenso bei einer Ausnahme im
 /// Spielkern (die <see cref="Step"/>, <see cref="Skip"/> bzw. <see cref="Release"/> weiterwerfen).
 /// </para>
 /// </summary>
 public sealed class LiveRun : ILiveMatchDriver
 {
-    private enum Command { None, Step, Skip, Release, Abort }
+    private enum Command { None, Step, Skip, Resume, Release, Abort }
 
     private readonly SemaphoreSlim _toWorker = new(0, 1);
     private readonly SemaphoreSlim _toUi = new(0, 1);
@@ -49,6 +51,7 @@ public sealed class LiveRun : ILiveMatchDriver
     private readonly Func<LiveMatchDay, bool>? _stopsAt;
     private Command _command;
     private bool _stepResult;
+    private bool _haltAtInjuries;
     private Exception? _error;
     private (LiveTeam Team, Club Club, int Manager, NationalCoach? Coach)? _intervention;
 
@@ -83,6 +86,13 @@ public sealed class LiveRun : ILiveMatchDriver
     /// <summary>Läuft ein Eingriff (<see cref="BeginIntervention"/> ohne <see cref="EndIntervention"/>)?</summary>
     public bool Intervening => _intervention is not null;
 
+    /// <summary>
+    /// Verletzung, an der die laufende Minute hält (<see cref="Step"/> mit haltAtInjuries), sonst null. [ORIGINAL] Datei 0x5416D–0x54192:
+    /// An dieser Stelle öffnet sich die Aufstellung (<see cref="BeginIntervention"/>, <see cref="EndIntervention"/>); danach geht die
+    /// Minute mit <see cref="Resume"/> weiter.
+    /// </summary>
+    public LiveInjury? Injury { get; private set; }
+
     internal void Start()
     {
         var thread = new Thread(Work) { IsBackground = true, Name = "Tag weiter (Live)" };
@@ -90,14 +100,56 @@ public sealed class LiveRun : ILiveMatchDriver
         WaitForWorker();
     }
 
-    /// <summary>Rechnet die nächste Minute (<see cref="LiveMatchDay.Step"/>) im Spielkern; false, wenn das Spiel aus ist.</summary>
-    public bool Step() => Send(Command.Step);
+    /// <summary>
+    /// Rechnet die nächste Minute (<see cref="LiveMatchDay.Step"/>) im Spielkern; false, wenn das Spiel aus ist. Mit
+    /// <paramref name="haltAtInjuries"/> kehrt der Aufruf auch mitten in der Minute zurück, dann ist <see cref="Injury"/> gesetzt.
+    /// </summary>
+    public bool Step(bool haltAtInjuries = false)
+    {
+        EnsureNoInjury();
+        _haltAtInjuries = haltAtInjuries;
+        return Send(Command.Step);
+    }
+
+    /// <summary>
+    /// Rechnet die an <see cref="Injury"/> unterbrochene Minute weiter bis zur nächsten Verletzung (nur mit
+    /// <paramref name="haltAtInjuries"/>) oder bis zu ihrem Ende; Ergebnis wie <see cref="Step"/>, nach einem Abbruch false.
+    /// </summary>
+    public bool Resume(bool haltAtInjuries = false)
+    {
+        if (Day is null)
+            return false;
+        if (Injury is null)
+            throw new InvalidOperationException("Keine unterbrochene Minute.");
+        if (_intervention is not null)
+            throw new InvalidOperationException("Es läuft noch ein Eingriff.");
+        _haltAtInjuries = haltAtInjuries;
+        return Send(Command.Resume);
+    }
+
+    private void EnsureNoInjury()
+    {
+        if (Injury is not null)
+            throw new InvalidOperationException("Die laufende Minute ist an einer Verletzung unterbrochen.");
+    }
 
     /// <summary>Lässt die nächste Minute ohne Rechnung vergehen (<see cref="LiveMatchDay.Skip"/>); false, wenn das Spiel aus ist.</summary>
-    public bool Skip() => Send(Command.Skip);
+    public bool Skip()
+    {
+        EnsureNoInjury();
+        return Send(Command.Skip);
+    }
 
-    /// <summary>Gibt die Paarung an den Spielkern zurück (Abschluss, restliche Minuten) und wartet auf den nächsten Halt.</summary>
-    public void Release() => Send(Command.Release);
+    /// <summary>
+    /// Gibt die Paarung an den Spielkern zurück (Abschluss, restliche Minuten) und wartet auf den nächsten Halt. Eine an
+    /// <see cref="Injury"/> unterbrochene Minute rechnet er vorher ohne weiteren Halt zu Ende.
+    /// </summary>
+    public void Release()
+    {
+        if (Injury is not null)
+            Resume();
+        Send(Command.Release);
+    }
 
     /// <summary>
     /// Bricht den Tag an einem Halt ab: Der Spielkern wirft <see cref="OperationCanceledException"/>, die Session springt auf den Stand
@@ -197,11 +249,25 @@ public sealed class LiveRun : ILiveMatchDriver
                     Day = null;
                     throw new OperationCanceledException("Tag weiter (Live) abgebrochen.");
                 default:
-                    _stepResult = _command == Command.Skip ? day.Skip() : day.Step();
+                    _stepResult = _command == Command.Skip ? day.Skip() : day.Step(HaltAtInjury);
                     _toUi.Release();
                     break;
             }
         }
+    }
+
+    /// <summary>Halt mitten in der Minute (Thread des Spielkerns): wartet auf <see cref="Resume"/> oder <see cref="Abort"/>.</summary>
+    private void HaltAtInjury(LiveInjury injury)
+    {
+        if (!_haltAtInjuries)
+            return;
+        Injury = injury;
+        _stepResult = true;
+        _toUi.Release();
+        _toWorker.Wait();
+        Injury = null;
+        if (_command == Command.Abort)
+            throw new OperationCanceledException("Tag weiter (Live) abgebrochen.");
     }
 
     private void Work()

@@ -60,6 +60,9 @@ public sealed partial class NationalCoach
         // [ORIGINAL] Datei 0x41287–0x4129E: im Spiel nur Eingesetzte, beide Tasten ohne Meldung (wie Club.ClickPlayerInMatch).
         if (!IsDressed(player))
             return LineupResult.Unchanged;
+        // [ORIGINAL] Der Platz eines im Spiel Verletzten ist frei (Datei 0x403FA–0x4041F, LineupGrid.PlayerAt).
+        foreach (var (injured, _) in Formation.TakeInjuredOut())
+            _dressed.Remove(injured);
         if (!fits)
         {
             // A678: [ORIGINAL] dieselbe Aufstellung 0x40364 – rechts im Spiel ohne Art-Prüfung (Lineup.PlaceInMatchRight).

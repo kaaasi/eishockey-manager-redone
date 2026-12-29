@@ -418,6 +418,7 @@ public sealed class RuecksprungVerweiseTests
         ["Live.LivePenaltyScreen._home"] = LiveDay,
         ["Live.LivePenaltyScreen._away"] = LiveDay,
         ["Live.LiveReporter._options"] = LiveDay,
+        ["Live.LiveReporter._shared"] = LiveDay,
         ["Live.LiveReporter._wink"] = LiveDay,
         ["Live.LiveSession._run"] = LiveDay,
         ["Live.LiveSession._shown"] = LiveDay,

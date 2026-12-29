@@ -152,7 +152,7 @@ public sealed class NationalLineupScreen : Screen
     {
         if (LineAt(x, y) is { } line)
             _selectedLine = line;
-        if (!OnSlot(coach, x, y, out var slot) || coach.Formation[slot] is not { } placed)
+        if (!OnSlot(coach, x, y, out var slot) || LineupGrid.Shown(coach.Formation[slot]) is not { } placed)
             return;
         var wasAuto = coach.AutoLineupEnabled;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(coach, placed) > 0) // K2: Strafbank im Spiel
@@ -309,7 +309,7 @@ public sealed class NationalLineupScreen : Screen
             var r = LineupScreen.SlotButton(slot, coach.Formation.SixthSkaterOpen); // A875: wie beim Verein
             if (r.W == 0)
                 continue;
-            var number = coach.Formation[slot] is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";
+            var number = LineupGrid.Shown(coach.Formation[slot]) is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";
             TeamUi.SmallButton(s, Assets, r.X, r.Y, number, pressed: false);
         }
 
@@ -342,7 +342,7 @@ public sealed class NationalLineupScreen : Screen
     private string? HoverText(NationalCoach coach, IReadOnlyList<Player> rows)
     {
         if (OnSlot(coach, _mouseX, _mouseY, out var slot))
-            return coach.Formation[slot] is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
+            return LineupGrid.Shown(coach.Formation[slot]) is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
         var layout = PlayerListLayout.Lineup(rows.Count);
         var row = PlayerHintLine.Row(layout, _mouseY);
         var column = PlayerHintLine.Column(layout, _mouseX);

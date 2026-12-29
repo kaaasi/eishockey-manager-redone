@@ -630,8 +630,8 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
 5. Spieler 0x378C5(m) (Reihe auf dem Eis, §13); keiner (100) → nächster Manager.
 6. Szene 0x130:0x7F (= 0x53C57) mit Ereignis 4 → 0x5411E: Verletzung **0x05B1A**(Kaderplatz, Text, 1), Anzeige nur mit
    Live-Anzeige ([0x5A56]). Mit Live-Anzeige danach die Aufstellung des verletzten Managers (Datei 0x5416D–0x54192 → 0x5434C) und nach
-   der Rückkehr 0x38A36 für seinen Verein (Datei 0x543D8), noch vor den Torchancen der Minute; umgesetzt ist die Neuzählung, die
-   Aufstellung öffnet das Remake nicht von selbst (`[APPROX]`). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
+   der Rückkehr 0x38A36 für seinen Verein (Datei 0x543D8), noch vor den Torchancen der Minute (umgesetzt: `LiveRun.Injury`,
+   `LiveMatchScreen.InjuryLineup`). Der Platz des Verletzten ist dort leer (Datei 0x403FA–0x4041F). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
    DGROUP 0x97EA + 0x1AF · Manager („Ein Fall für die Versicherung“) – umgesetzt (`LiveTeam.PayInsurance`, §24).
 
 **Verletzung 0x05B1A** (Basis 0x238 + 0x199A; auch aus dem Tageslauf 0x07169 an 0x74A9 mit Schalter 0, Wurf

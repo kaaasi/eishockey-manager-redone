@@ -223,8 +223,8 @@ public sealed class LineupScreen : Screen
     /// Datei 0x4095E–0x40D0D: Klick auf einen belegten Platz – Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0, +0x09 &amp; 3 ≠ 0):
     /// Kurzmeldung „Spieler ist“ / „noch gesperrt !“ (Datei 0x40B37–0x40B55, auch für Verletzte); sonst Platz leeren, der Spieler
     /// ist nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). Beides schaltet außerhalb des Spiels „automatisch aufstellen“ ab (Datei 0x40ACF–0x40ADE); ein
-    /// leerer Platz ändert nichts (Datei 0x40AC4). Im Remake nehmen Verletzung und Sperre den Spieler schon aus der Aufstellung –
-    /// die Meldung tritt nur auf, wenn der Status nach dem Aufstellen entsteht.
+    /// leerer Platz ändert nichts (Datei 0x40AC4); leer ist auch der Platz eines Verletzten (<see cref="LineupGrid.PlayerAt"/>). Im Remake
+    /// nimmt die Sperre den Spieler schon aus der Aufstellung – die Meldung tritt nur auf, wenn sie nach dem Aufstellen entsteht.
     /// </summary>
     private void ClickLines(GameActions actions, int x, int y)
     {

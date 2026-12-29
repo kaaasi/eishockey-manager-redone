@@ -6,6 +6,17 @@ namespace EishockeyManager.Core;
 /// </summary>
 public readonly record struct LiveFixture(Club Home, Club Away, MatchCompetition Competition, bool KnockOut, RandomSource Random);
 
+/// <summary>
+/// Verletzung eines Managerspielers im live gezeigten Spiel, nach der das Original die Aufstellung öffnet ([ORIGINAL] Datei
+/// 0x5416D–0x54192 → 0x5434C, Modus 1). Die Minute ist an dieser Stelle unterbrochen: Paarungen davor sind gerechnet, von
+/// <paramref name="Match"/> nur die Verletzungen bis hierher.
+/// </summary>
+/// <param name="Match">Paarung der Verletzung.</param>
+/// <param name="Team">Mannschaft des Verletzten.</param>
+/// <param name="Club">Verein des Verletzten (beim Bundestrainer das Land).</param>
+/// <param name="Player">Der Verletzte.</param>
+public sealed record LiveInjury(LiveMatch Match, LiveTeam Team, Club Club, Player Player);
+
 /// <summary>Zustand einer Paarung im Minutenschritt.</summary>
 public sealed class LiveMatch
 {
@@ -63,13 +74,14 @@ public sealed class LiveMatch
     /// Rechnet eine Minute dieser Paarung. Liefert true, wenn die Minutenschleife der Paarung mit dieser Minute endet; den
     /// Abschluss (<see cref="Complete"/>) macht <see cref="LiveMatchDay.Step"/> erst nach der Minute aller Paarungen.
     /// </summary>
-    internal bool Play(int minute, GameOptions options) => Play(minute, options, skip: false);
+    /// <param name="injury">Halt nach einer Verletzung mit Live-Anzeige (<see cref="LiveDisplay.InjuryHalt"/>).</param>
+    internal bool Play(int minute, GameOptions options, Action<LiveInjury>? injury = null) => Play(minute, options, skip: false, injury);
 
     /// <summary>
-    /// Wie <see cref="Play(int, GameOptions)"/>; mit <paramref name="skip"/> entfällt die Rechnung der Minute (Leertaste, S05),
+    /// Wie <see cref="Play(int, GameOptions, Action{LiveInjury})"/>; mit <paramref name="skip"/> entfällt die Rechnung der Minute (Leertaste, S05),
     /// Drittelpause und Ende der Schleife bleiben ([ORIGINAL] 0x37A86 vor der Minutenschleife, 0x32AA3 nach ihr).
     /// </summary>
-    internal bool Play(int minute, GameOptions options, bool skip)
+    internal bool Play(int minute, GameOptions options, bool skip, Action<LiveInjury>? injury = null)
     {
         var home = Setup.HomeTeam;
         var away = Setup.AwayTeam;
@@ -90,7 +102,12 @@ public sealed class LiveMatch
             _ => 70,
         };
         var previous = OriginalMinutes.Display;
-        OriginalMinutes.Display = new LiveDisplay(Row, Setup.DayActive || Row is not null, options, Notice);
+        OriginalMinutes.Display = new LiveDisplay(Row, Setup.DayActive || Row is not null, options, Notice)
+        {
+            InjuryHalt = injury is null
+                ? null
+                : (team, player) => injury(new LiveInjury(this, team, ReferenceEquals(team, home) ? Home : Away, player)),
+        };
         try
         {
             OriginalMinutes.PlayMinute(home, away, Setup.Rules, minute, periodEnd, Report, Setup.Random);
@@ -264,7 +281,8 @@ public sealed class LiveMatchDay
     /// Rechnet die nächste Minute aller laufenden Paarungen. Liefert false, wenn keine Paarung mehr läuft (dann rechnet der
     /// Schritt nichts). Paarungen ohne Verlängerung enden mit Minute 60 (<see cref="LiveMatch.Running"/> = false).
     /// </summary>
-    internal bool Step()
+    /// <param name="injury">Halt innerhalb der Minute nach einer Verletzung mit Live-Anzeige; die Minute geht nach der Rückkehr weiter.</param>
+    internal bool Step(Action<LiveInjury>? injury = null)
     {
         if (ended || !Running || Minute >= LastMinute)
             return false;
@@ -277,7 +295,7 @@ public sealed class LiveMatchDay
         {
             if (!match.Running)
                 continue; // A766: [ORIGINAL] entschiedene Paarung rechnet in der Verlängerung nicht (Datei 0x3825F–0x3826C)
-            if (match.Play(Minute, game.Options))
+            if (match.Play(Minute, game.Options, injury))
                 completed.Add(match);
         }
         // [ORIGINAL] 0x36B5D: Ende der Schleife erst nach der Minute aller Paarungen (0x32AA3 nach Minute 60 Datei 0x37211, mit

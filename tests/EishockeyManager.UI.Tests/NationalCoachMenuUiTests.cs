@@ -216,13 +216,14 @@ public class NationalCoachMenuUiTests
 
     /// <summary>
     /// Regressionstest gegen die Mutation „Bedingung nie wahr“. [ORIGINAL] Datei 0x40ACF–0x40AF3
-    /// schaltet „automatisch aufstellen“ ab, Datei 0x40B37–0x40B5D: ein Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0,
-    /// +0x09 &amp; 3 ≠ 0) bleibt auf dem Platz, Meldung „Spieler ist“ / „noch gesperrt !“ (DGROUP 0x1255/0x1251).
+    /// schaltet „automatisch aufstellen“ ab, Datei 0x40B37–0x40B5D: ein Gesperrter mit Restdauer (+0x0D ≠ 0,
+    /// +0x09 &amp; 3 ≠ 0) bleibt auf dem Platz, Meldung „Spieler ist“ / „noch gesperrt !“ (DGROUP 0x1255/0x1251). Einen Verletzten
+    /// (Status 2) überspringt der Aufbau (Datei 0x403FA–0x4041F): Sein Platz ist leer, der Klick ändert nichts (Datei 0x40AC4).
     /// </summary>
     [GameDataTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void NationalLineup_LeftClickOnInjuredOrSuspended_StaysWithMessage(bool suspended)
+    public void NationalLineup_LeftClickOnInjuredOrSuspended_Stays_MessageOnlyForSuspended(bool suspended)
     {
         var (d, game) = NationalLineupScreenTests.StartWorldOnly();
         game.National.AutoNominate();
@@ -242,7 +243,7 @@ public class NationalCoachMenuUiTests
         Assert.IsType<NationalLineupScreen>(d.Host.Current);
         Assert.Same(placed, coach.Formation[slot]);
         Assert.True(coach.IsDressed(placed));
-        Assert.False(coach.AutoLineupEnabled);
-        Assert.Equal(["Spieler ist", "noch gesperrt !"], screen.Message.Lines);
+        Assert.Equal(!suspended, coach.AutoLineupEnabled);
+        Assert.Equal(suspended ? ["Spieler ist", "noch gesperrt !"] : [], screen.Message.Lines);
     }
 }
