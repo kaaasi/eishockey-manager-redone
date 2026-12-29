@@ -63,6 +63,33 @@ public class HauptmenueMeldungenTests
         Assert.Equal(1, menu.SelectedBigTile);
     }
 
+    /// <summary>Jedes Öffnen beginnt beim ersten Satz, auch wenn die Leiste zuletzt woanders stand (Datei 0x4B68C–0x4B69C).</summary>
+    [GameDataFact]
+    public void NewsBar_ReopensAtFirstRecord()
+    {
+        var (d, game, menu) = Start();
+        foreach (var line in new[] { "Erste", "Zweite", "Dritte" })
+            game.Finances.Notify(game.ActiveManager, line, "Nachricht");
+        menu.Enter();
+        var first = NewsBar.Shown(game);
+        var (upX, upY) = Center(NewsBar.ScrollUp);
+        d.Click(upX, upY);
+        Assert.Equal(first - 1, NewsBar.Shown(game));
+        d.Click(160, 150);
+        Assert.False(menu.NewsBarVisible);
+        var (x, y) = Center(MainMenuScreen.ManagerHead);
+        d.Click(x, y);
+        Assert.True(menu.NewsBarVisible);
+        Assert.Equal(first, NewsBar.Shown(game));
+    }
+
+    /// <summary>Die Leiste schließt nur oberhalb von y 201 (Datei 0x4B7F6–0x4B956); auf ihrer ersten Zeile nicht.</summary>
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(201, false)]
+    public void NewsBar_ClosesAboveItsFirstRow(int y, bool closes) =>
+        Assert.Equal(closes, NewsBar.Closes(new InputState { MouseX = 160, MouseY = y, LeftClick = true }));
+
     /// <summary>Ein weiterer Klick auf die gewählte Kachel ändert nichts (Datei 0x45568 → 0x4569B → 0x45927).</summary>
     [GameDataFact]
     public void ClickOnSelectedTile_ChangesNothing()

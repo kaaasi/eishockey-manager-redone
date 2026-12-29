@@ -234,10 +234,24 @@ public sealed class SaveLoadScreen : Screen
             }
             Context.DialogDirectory = target;
         }
+        else if (!IsAvailable(directory))
+            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+        ShowFromStart();
+    }
+
+    private void ShowFromStart()
+    {
         _page = 0;
         _selected = -1;
         Refresh();
     }
+
+    /// <summary>
+    /// Lässt sich das Verzeichnis lesen? [REMAKE] Der eigene Spielstandordner gilt auch als vorhanden, solange er noch nicht angelegt ist (erstes
+    /// Sichern).
+    /// </summary>
+    private bool IsAvailable(string directory) =>
+        SaveFiles.TryList(directory) is not null || (directory == Context.Directory && !System.IO.Directory.Exists(directory));
 
     /// <summary>
     /// Wechselt auf ein Laufwerk (0 = „A:“) in dessen zuletzt gezeigtes Verzeichnis; dasselbe Laufwerk liest nur neu ([ORIGINAL] Datei
@@ -254,23 +268,24 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
         var current = DriveOf(Directory);
-        if (current != letter)
+        var same = current == letter;
+        if (!same || !IsAvailable(Directory!))
         {
-            var target = context.DriveDirectories.GetValueOrDefault(letter, root);
+            var target = same ? Directory! : context.DriveDirectories.GetValueOrDefault(letter, root);
             if (SaveFiles.TryList(target) is null)
-                target = root; // gemerktes Verzeichnis gelöscht
+                target = root; // gezeigtes oder gemerktes Verzeichnis gelöscht
             if (SaveFiles.TryList(target) is null)
             {
                 WarnDrive(letter);
+                if (same)
+                    ShowFromStart(); // die Liste des entfernten Datenträgers gilt nicht mehr
                 return;
             }
-            if (current is { } old)
+            if (!same && current is { } old)
                 context.DriveDirectories[old] = Directory!;
             context.DialogDirectory = target;
         }
-        _page = 0;
-        _selected = -1;
-        Refresh();
+        ShowFromStart();
     }
 
     private void WarnDrive(char letter) => Warn("Achtung !", $"Kein Zugriff auf Laufwerk {letter}: !", "Vorgang abgebrochen.");
@@ -546,10 +561,19 @@ public sealed class SaveLoadScreen : Screen
         _pendingName = name;
     }
 
+    /// <summary>
+    /// „LÖSCHEN“ gilt der Datei hinter „FILENAME“ (<see cref="ShownFileName"/>). [ABWEICHUNG] Das Original löscht jeden Spielstand der Liste; das
+    /// Remake lässt Original-Spielstände (<c>*.HOK</c>) stehen und sagt das.
+    /// </summary>
     private void AskDelete()
     {
         if (Directory is not { } directory)
             return;
+        if (SaveFiles.IsOriginalFileName(ShownFileName))
+        {
+            Warn("Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen.");
+            return;
+        }
         if (SaveFiles.NormalizeName(_name) is { } name && SaveFiles.Exists(directory, name))
             Ask(Pending.Delete, name);
     }

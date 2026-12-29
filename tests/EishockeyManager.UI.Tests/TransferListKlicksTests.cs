@@ -59,6 +59,23 @@ public class TransferListKlicksTests
         Assert.Same(screen, host.Current);
     }
 
+    /// <summary>Beide Tasten im selben Bild: Der Rechtsklick zeigt nur die Daten, der Linksklick verkauft oder kauft nichts.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BeideTasten_ZeigenNurDieDaten(bool inList)
+    {
+        var (host, screen, _) = Open();
+        var (x, y) = inList ? (200, 36 + 16 * Computer(host.View.Game) + 8) : (60, 41);
+        var squad = Own(host).Players.Count;
+        var both = Right(x, y);
+        both.LeftClick = both.LeftDown = true;
+        NoAction(host, both);
+        Assert.True(screen.Info.Visible);
+        Assert.Null(screen.Dialog);
+        Assert.Equal(squad, Own(host).Players.Count);
+    }
+
     /// <summary>Ohne Spieler unter der Maus verlässt der Rechtsklick den Bildschirm (0x46899).</summary>
     [Theory]
     [InlineData(156, 41)] // rechts vom Rand des Kaders
@@ -159,6 +176,19 @@ public class TransferListKlicksTests
         NoAction(host, Press(Key.Escape));
         Assert.Null(screen.Dialog);
         Assert.False(screen.Message.Visible);
+    }
+
+    /// <summary>[REMAKE] Vertragslose kosten nichts: Bei ihnen ist das leere Gebot ein Gebot über 0, kein Abbruch.</summary>
+    [Fact]
+    public void LeeresGebot_AufVertragslosen_Gilt()
+    {
+        var game = NewGame();
+        var listing = game.Transfers.TransferMarket.Listings[Computer(game)];
+        foreach (var free in new[] { true, false })
+        {
+            var dialog = TransferDialog.ForBuy(new TransferListing { Player = listing.Player, From = listing.From, Price = 0, IsFreeAgent = free }, loan: false);
+            Assert.Equal(free ? TransferDialog.Outcome.Confirm : TransferDialog.Outcome.Cancel, dialog.Update(Press(Key.Enter), null!));
+        }
     }
 
     /// <summary>Höchstens 7 Ziffern (0x47257), nur Ziffern, Rücktaste löscht.</summary>

@@ -104,6 +104,10 @@ public sealed class SetupScreen : Screen
     private int _mouseX = -1, _mouseY = -1;
     private int _frame;
     private string? _message;
+
+    /// <summary>Hinweis am unteren Rand oder <c>null</c> (für Tests).</summary>
+    public string? Message => _message;
+
     private (int Row, int Delta)? _pressed;
     private SetupRoll? _roll;
     private string _textAfterRoll = "";
@@ -322,11 +326,14 @@ public sealed class SetupScreen : Screen
         // [ORIGINAL] Datei 0x295DF: Ohne Spielmodus nimmt „Los jetzt!“ keinen Klick an (keine Meldung).
         if (_setup.Mode is not { } mode)
             return;
-        // [ORIGINAL] A056: Ein zweiter Manager entsteht bei „nur Weltkugel“ nicht (ManagerRowFor, Datei 0x28ACF), eine
-        // Meldung gibt es nicht. [APPROX] Absicherung ohne Meldung für den Rest-Fall (zweiter, unbenannter Manager vor dem
-        // Abschalten der Fahne), siehe GameSetup.CanStart.
+        // [ORIGINAL] A056: Bei „nur Weltkugel“ wirkt jeder Klick auf Zeile 1 (ManagerRowFor, Datei 0x28ACF). Steht der einzige Manager in einer
+        // tieferen Zeile, entsteht dort trotzdem ein zweiter. [APPROX] Das Original prüft das beim Start nicht; das Remake startet nicht
+        // (GameSetup.CanStart) und nennt den Grund.
         if (mode == GameMode.WorldOnly && _setup.Managers.Count > 1)
+        {
+            _message = "Nur ein Manager kann Bundestrainer sein.";
             return;
+        }
         for (var i = 0; i < _setup.Managers.Count; i++)
         {
             if (_setup.Managers[i].Name.Length == 0)
@@ -349,6 +356,12 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
+            // [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt ohne Kopf leer.
+            if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
+            {
+                _setup.Managers.Remove(unfinished);
+                _rows[_selected] = null;
+            }
             _mode = Mode.Normal;
             return;
         }

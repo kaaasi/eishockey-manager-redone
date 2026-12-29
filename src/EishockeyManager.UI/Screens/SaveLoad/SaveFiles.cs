@@ -225,9 +225,12 @@ public static class SaveFiles
     /// <param name="data">Inhalt.</param>
     /// <param name="createDirectory">Fehlenden Ordner anlegen; nur für den eigenen Spielstandordner, der erst beim ersten Sichern entsteht.</param>
     /// <exception cref="IOException">Schreiben nicht möglich.</exception>
-    public static void WriteAtomic(string path, byte[] data, bool createDirectory = true)
+    public static void WriteAtomic(string path, byte[] data, bool createDirectory = true) =>
+        WriteAtomic(path, $"{path}.{Guid.NewGuid():N}{TempSuffix}", data, createDirectory, (stream, bytes) => stream.Write(bytes));
+
+    /// <summary>Kern von <see cref="WriteAtomic(string, byte[], bool)"/> mit festem Zwischennamen und austauschbarem Schreiben (Tests).</summary>
+    public static void WriteAtomic(string path, string temp, byte[] data, bool createDirectory, Action<Stream, byte[]> write)
     {
-        var temp = $"{path}.{Guid.NewGuid():N}{TempSuffix}";
         var created = false;
         try
         {
@@ -238,8 +241,11 @@ public static class SaveFiles
             using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
             {
                 created = true;
-                stream.Write(data);
+                write(stream, data);
             }
+            // [REMAKE] Meldet das System ein Teilschreiben auf einem vollen Datenträger als Erfolg (Wine), zählt die Länge.
+            if (new FileInfo(temp).Length != data.Length)
+                throw new IOException("Die Datei wurde nicht vollständig geschrieben.");
             File.Move(temp, path, overwrite: true);
             created = false;
         }

@@ -47,6 +47,24 @@ public class MessageStoreTests
         Assert.False(b.HasNewMessage);
     }
 
+    /// <summary>
+    /// Auch eine Meldung der Poolschleife am Saisonende braucht einen freien Satz (Datei 0x4B544 springt vor den Aufruf der Leiste 0x4B5C7): Bei
+    /// vollem Speicher erscheint sie nicht, der Datumswurf ist trotzdem gezogen (0x4B33E).
+    /// </summary>
+    [Fact]
+    public void FullStore_DropsMessageShownAtOnce()
+    {
+        var game = TwoManagers();
+        var a = game.Managers[0];
+        Assert.NotNull(game.Finances.Notify(a, showNow: true, ["sofort"]));
+        Assert.Equal(0, game.Finances.MessagesStored);
+        for (var i = 0; i < FinanceModule.MessageCapacity; i++)
+            Assert.NotNull(game.Finances.Notify(a, $"A {i}"));
+        var before = game.OriginalRandom.Capture();
+        Assert.Null(game.Finances.Notify(a, showNow: true, ["zu viel"]));
+        Assert.NotEqual(before, game.OriginalRandom.Capture());
+    }
+
     /// <summary>Meldungen ohne Spieler zählen im Tageslauf von 3 herunter und geben den Platz bei 0 frei.</summary>
     [Fact]
     public void InfoMessage_LeavesTheStoreAfterThreeDays()

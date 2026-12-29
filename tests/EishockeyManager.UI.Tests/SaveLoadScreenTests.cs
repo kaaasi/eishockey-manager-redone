@@ -88,6 +88,33 @@ public class SaveLoadScreenTests : IDisposable
     }
 
     /// <summary>
+    /// Kommt nur ein Teil auf dem Datenträger an, ohne dass das Schreiben scheitert, ist das ein Dateizugriffsfehler: Die alte Datei bleibt, die
+    /// Zwischendatei verschwindet.
+    /// </summary>
+    [Fact]
+    public void WriteAtomic_IncompleteWrite_KeepsOldFile()
+    {
+        var path = Path.Combine(_directory, "X.ems");
+        SaveFiles.WriteAtomic(path, [1, 2, 3]);
+        Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, path + ".neu", [4, 5, 6, 7], createDirectory: true,
+            (stream, data) => stream.Write(data.AsSpan(0, 2))));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(path));
+        Assert.Equal([path], Directory.GetFiles(_directory));
+    }
+
+    /// <summary>Gibt es den Zwischennamen schon, scheitert das Schreiben; die fremde Datei bleibt unverändert stehen.</summary>
+    [Fact]
+    public void WriteAtomic_ForeignFileAtTempName_IsKept()
+    {
+        var path = Path.Combine(_directory, "X.ems");
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(path + ".neu", "fremd");
+        Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, path + ".neu", [1], createDirectory: true, (stream, data) => stream.Write(data)));
+        Assert.Equal("fremd", File.ReadAllText(path + ".neu"));
+        Assert.False(File.Exists(path));
+    }
+
+    /// <summary>
     /// Ordner ohne Schreibrecht anlegen → <see cref="IOException"/> (Meldung „Fehler beim Dateizugriff !“), keine
     /// <see cref="UnauthorizedAccessException"/>. <c>/sys/kernel</c> verweigert das Anlegen auch dem Superuser (EPERM).
     /// </summary>

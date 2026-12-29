@@ -505,6 +505,102 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// Der Datenträger des gezeigten Laufwerks ist weg: Derselbe Laufwerksknopf und „.“ melden es, statt eine leere Liste zu zeigen. Fehlt nur
+    /// das gezeigte Verzeichnis, führt der Knopf in die Wurzel.
+    /// </summary>
+    [GameDataFact]
+    public void ShownDriveRemoved_ShowsMessage()
+    {
+        var root = Path.Combine(_base, "LWE");
+        Directory.CreateDirectory(Path.Combine(root, "TIEF"));
+        File.WriteAllBytes(Path.Combine(root, "X.ems"), []);
+        var d = NewDriver();
+        SaveContext.For(d.Host).DriveRoot = letter => letter == 'E' ? root + Path.DirectorySeparatorChar : null;
+        var screen = Open(d, "Laden");
+        ClickDrive(d, 'E');
+        ClickEntry(d, screen, "TIEF");
+        Directory.Delete(Path.Combine(root, "TIEF"));
+        ClickDrive(d, 'E');
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(root + Path.DirectorySeparatorChar, screen.Directory);
+        Assert.Contains(screen.Entries, e => e.FileName == "X.ems");
+
+        Directory.Delete(root, recursive: true);
+        ClickDrive(d, 'E');
+        Assert.Equal(["Achtung !", "Kein Zugriff auf Laufwerk E: !", "Vorgang abgebrochen."], screen.MessageLines);
+        Assert.Equal([".", ".."], screen.Entries.Select(e => e.FileName));
+        d.CloseMessage();
+        ClickEntry(d, screen, ".");
+        Assert.Equal(["Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen."], screen.MessageLines);
+        d.CloseMessage();
+        Assert.Same(screen, d.Host.Current);
+    }
+
+    /// <summary>Der eigene Spielstandordner entsteht erst beim ersten Sichern: Sein Laufwerksknopf meldet nichts und bleibt dort.</summary>
+    [GameDataFact]
+    public void MissingSaveFolder_OwnDriveButton_StaysSilently()
+    {
+        var missing = Path.Combine(World, "PROFIL");
+        var d = NewDriver(missing);
+        SaveContext.For(d.Host).DriveRoot = letter => letter == 'C' ? World + Path.DirectorySeparatorChar : null;
+        var screen = Open(d, "Sichern");
+        ClickDrive(d, 'C');
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(missing, screen.Directory);
+    }
+
+    /// <summary>Ein Laufwerkswechsel hebt die Auswahl auf: Der erste Klick auf die Datei an derselben Stelle wählt nur.</summary>
+    [GameDataFact]
+    public void ChangeDrive_ResetsSelection()
+    {
+        var other = Path.Combine(_base, "LWB");
+        Directory.CreateDirectory(other);
+        File.WriteAllBytes(Path.Combine(Game, "EINS.ems"), []);
+        File.WriteAllBytes(Path.Combine(other, "ZWEI.ems"), []);
+        var d = NewDriver();
+        SaveContext.For(d.Host).DriveRoot = letter => letter == 'B' ? other + Path.DirectorySeparatorChar : null;
+        var screen = Open(d, "Laden");
+        ClickEntry(d, screen, "EINS.ems");
+        ClickDrive(d, 'B');
+        ClickEntry(d, screen, "ZWEI.ems");
+        Assert.Empty(screen.MessageLines); // ein Ladeversuch der leeren Datei gäbe eine Meldung
+        Assert.Equal("ZWEI.EMS", screen.ShownFileName);
+    }
+
+    /// <summary>
+    /// „LÖSCHEN“ meint die Datei hinter „FILENAME“: Steht dort ein Original-Spielstand, bietet es nicht den gleichnamigen Remake-Stand an,
+    /// sondern sagt, dass das Remake ihn nicht löscht.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Delete_MeansTheShownFile(bool twin)
+    {
+        var original = Path.Combine(Game, "SPIEL.HOK");
+        var own = Path.Combine(Game, "SPIEL.ems");
+        File.WriteAllText(original, "original");
+        if (twin)
+            File.WriteAllText(own, "remake");
+        var d = NewDriver();
+        var screen = Open(d, "Laden");
+        void Delete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        ClickEntry(d, screen, "SPIEL.HOK");
+        Delete();
+        Assert.False(screen.IsConfirming);
+        Assert.Equal(["Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen."], screen.MessageLines);
+        d.CloseMessage();
+        if (twin)
+        {
+            ClickEntry(d, screen, "SPIEL.ems");
+            Delete();
+            Assert.True(screen.IsConfirming);
+            d.Press(Key.Enter);
+            Assert.False(File.Exists(own));
+        }
+        Assert.Equal("original", File.ReadAllText(original));
+    }
+
     /// <summary>Ohne Testersatz: Laufwerke gibt es nur unter Windows, dort mit der Wurzel <c>X:\</c>.</summary>
     [GameDataFact]
     public void DefaultDrives_FollowPlatform()
@@ -594,7 +690,10 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         Open(d, "Laden");
         d.Press(Key.Enter);
         Assert.IsType<MainMenuScreen>(d.Host.Current);
-        Assert.Equal("FILE85.EMS", Open(d, "Sichern").ShownFileName);
+        screen = Open(d, "Sichern");
+        Assert.Equal("FILE85.EMS", screen.ShownFileName);
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5); // gemeint ist die gezeigte Datei
+        Assert.True(screen.IsConfirming);
     }
 
     /// <summary>

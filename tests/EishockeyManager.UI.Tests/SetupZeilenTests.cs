@@ -150,6 +150,60 @@ public class SetupZeilenTests
     }
 
     /// <summary>
+    /// Endet die Kopfwahl einer neuen Zeile ohne Kopf, bleibt die Zeile leer: „Los jetzt!“ überspringt sie (0x296AA–0x296B1). Eine schon
+    /// gefüllte Zeile bleibt unverändert.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void KopfwahlOhneKopf_LaesstDieZeileLeer(bool worldOnly, bool rightClick)
+    {
+        var (d, screen) = Open();
+        Add(d, 1, 4, "Zweiter");
+        if (worldOnly)
+            d.Click(SetupScreen.ModeFlagHit.X + 5, SetupScreen.ModeFlagHit.Y + 5);
+        void Cancel()
+        {
+            if (rightClick)
+                d.RightClick(250, 150);
+            else
+                d.Press(Key.Escape);
+        }
+        var clicked = worldOnly ? 1 : 0; // bei „nur Weltkugel“ wirkt jede Zeile auf die erste (0x28ACF)
+        d.Click(SetupScreen.NameArea(clicked).X + 5, SetupScreen.NameArea(clicked).Y + 20);
+        Assert.Equal(2, screen.Setup.Managers.Count);
+        Cancel();
+        Assert.Equal(["Zweiter"], Names(screen));
+        if (!worldOnly)
+        {
+            d.Click(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+            Cancel();
+            Assert.Equal(4, Assert.Single(screen.Setup.Managers).Head);
+        }
+        d.Press(Key.Enter);
+        Assert.Equal(["Zweiter"], d.Host.View.Game.Managers.Select(m => m.Name));
+    }
+
+    /// <summary>[REMAKE] Zwei Manager bei „nur Weltkugel“: „Los jetzt!“ startet nicht und nennt den Grund.</summary>
+    [GameDataFact]
+    public void NurWeltkugel_MitZweiManagern_NenntDenGrund()
+    {
+        var (d, screen) = Open();
+        Add(d, 1, 4, "Zweiter");
+        d.Click(SetupScreen.ModeFlagHit.X + 5, SetupScreen.ModeFlagHit.Y + 5);
+        Add(d, 1, 5, "Erster");
+        Assert.Equal(["Erster", "Zweiter"], Names(screen));
+        d.Press(Key.Enter);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal("Nur ein Manager kann Bundestrainer sein.", screen.Message);
+        d.RightClick(SetupScreen.HeadArea(0).X + 5, SetupScreen.HeadArea(0).Y + 5);
+        d.Press(Key.Enter);
+        Assert.Equal(["Zweiter"], d.Host.View.Game.Managers.Select(m => m.Name));
+    }
+
+    /// <summary>
     /// Unten links hängt der Notizblock nur, wenn die Einstellungen für die Bestenliste zählen, sonst der leere Haken: kb\1 (113 | 38) und
     /// (113 | 0) (0x284CA, 0x2899D–0x28A23), auch ohne Manager.
     /// </summary>

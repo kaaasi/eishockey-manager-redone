@@ -51,6 +51,21 @@ public class PlayerStatisticsPurchasePriceTests
         Assert.False(info.Visible);
     }
 
+    /// <summary>Auch ein Marktspieler, der vom eigenen Verein kommt, gehört ihm dort nicht mehr: Das Gehalt bleibt verborgen.</summary>
+    [GameDataFact]
+    public void OpenPlayerData_OwnPlayerOnTheTransferList_HidesSalary()
+    {
+        var game = CreateGame();
+        var manager = game.Managers[0];
+        var market = game.Transfers.TransferMarket;
+        var player = game.Clubs[manager.ClubIndex].Players.First(p => !p.OnLoan && p.UnsolicitedOffer is null);
+        Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, player));
+        Assert.Equal(manager.ClubIndex, market.ListingOf(player)!.From.Index);
+        var info = new PlayerInfoPopup();
+        Assert.True(PlayerStatisticsScreen.OpenPlayerData(info, game, player));
+        Assert.False(info.Context.ShowSalary);
+    }
+
     /// <summary>Zeilenklicks zählen nur mit der Maus im Fenster, x 30–294 ([ORIGINAL] Datei 0x26ADA–0x26B0E, 0x0B0E6).</summary>
     [GameDataFact]
     public void RowClick_CountsOnlyInsideTheWindow()

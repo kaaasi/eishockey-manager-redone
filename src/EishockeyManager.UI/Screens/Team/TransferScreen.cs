@@ -190,9 +190,11 @@ public sealed class TransferScreen : Screen
         var y = input.MouseY;
         var listings = Market.Listings;
         var rows = TeamUi.Rows(Club);
-        if (input.Pressed(Key.Escape) || input.RightClick && !ShowPlayerData(rows, listings, x, y))
+        // Der Rechtsklick geht vor: Kommen beide Tasten im selben Bild, zeigt er nur die Daten, der Linksklick verkauft oder kauft nichts.
+        if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            Leave(actions);
+            if (input.Pressed(Key.Escape) || !ShowPlayerData(rows, listings, x, y))
+                Leave(actions);
             return;
         }
         if (!input.LeftClick)
