@@ -346,7 +346,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   begründete Reste gleich ist. 3. Dasselbe für die übrigen Tage, jeder Tag aus dem Stand des Originals vom Vortag. Liegt ein Unterschied an den Grenzen des Imports, benennen statt nachbauen.
 - **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
 - **Abnahme:** Felderzahl je Tag vorher und nachher, jeder Rest begründet; FILE52, FILE84 und `file80-weltkugel` nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** freigegeben 29.12.2026. Läuft neben `p5-spieler`: Wer später mergt, rebased. Tag 15, Zug 7205 (lrandom) hat ungültige Grenzen und wird nicht verglichen.
+- **Status:** in Arbeit seit 29.12.2026 (Branch `paket/verlauf-file73`). Läuft neben `p5-spieler`: Wer später mergt, rebased. Tag 15, Zug 7205 (lrandom) hat ungültige Grenzen und wird nicht verglichen.
 
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
