@@ -250,7 +250,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Spielstand vor den Toren der Minute (0x80CB/0x939A). Verletzungen und Schützenwahl (0x38B8F, 0x386D1) sowie das
     // Penaltyschießen der Play-offs mit Manager (0x3901B) folgen dem Original. Die Belastung (+0x13) + 1 in Managerpaarungen
     // (Datei 0x8C82) und die Grenzen nach dem Spiel (0x549A2) bestimmen die Kaderenergie (A184). Der Managerverein wird täglich
-    // automatisch aufgestellt (0x426BC), die Feldspieler werden neu gezählt (0x38A36; A068, A089/A070). Die 5-Minuten-Strafe
+    // automatisch aufgestellt (0x426BC), die Feldspieler werden neu gezählt (0x38A36; A068, A089/A070), nach
+    // einer Verletzung mit Live-Anzeige noch in derselben Minute (Datei 0x543D8). Die 5-Minuten-Strafe
     // folgt der Häufigkeit des lrandom-Zyklus (lrandom-Strom, Datei 0xBFD5, Züge 0x358B7–0x3592D unmittelbar hintereinander),
     // die Reihen auf dem Eis bleiben aus dem Vorspiel stehen (Vereinsfelder 0x2E/0x30, Datei 0x84EB–0x857D). Die Spielabrechnung
     // 0x544C0 würfelt vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4) (Datei 0x548A8–0x548E7, eingespielte Reihe
@@ -329,8 +330,8 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem Spielstart.
     // Spielstart: Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
     private const string ReferenceWithDisplay =
-        "1993: DEB 5, DM 2, Tab 15560 | 1994: DEB 2, DM 2, Tab 15579 | 1995: DEB 3, DM 3, Tab 15440 | 1996: DEB 12, DM 9, Tab 15099";
+        "1993: DEB 5, DM 2, Tab 15560 | 1994: DEB 2, DM 2, Tab 15543 | 1995: DEB 2, DM 2, Tab 15198 | 1996: DEB 7, DM 11, Tab 16297";
 
     private const string Reference =
-        "1993: DEB 23, DM 1, Tab 15612 | 1994: DEB 3, DM 10, Tab 15669 | 1995: DEB 5, DM 5, Tab 15703 | 1996: DEB 1, DM 5, Tab 15671";
+        "1993: DEB 4, DM 2, Tab 15599 | 1994: DEB 2, DM 2, Tab 15776 | 1995: DEB 2, DM 2, Tab 16560 | 1996: DEB 8, DM 7, Tab 16382";
 }

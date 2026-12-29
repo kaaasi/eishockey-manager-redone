@@ -200,7 +200,8 @@ public class TagestaktHauptwegTests
         // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E, Schütze und Vorlage
         // im Penaltyschießen Datei 0x5406C–0x54083) und ist unter den Saaten 1–30 nur bei 6, 15, 18, 19, 24, 25, 28 und 29
         // erfüllt; die Probe hängt an der Saat.
-        foreach (var seed in new[] { 6, 15 })
+        // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8): unter 1–30 jetzt nur bei 4, 5, 7, 8, 18–21, 24 und 30.
+        foreach (var seed in new[] { 4, 5 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);

@@ -629,7 +629,9 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
    random(0, 20 · v + 200 · [0xED8] + 200) = 0 (0xED8 = 5 − Level).
 5. Spieler 0x378C5(m) (Reihe auf dem Eis, §13); keiner (100) → nächster Manager.
 6. Szene 0x130:0x7F (= 0x53C57) mit Ereignis 4 → 0x5411E: Verletzung **0x05B1A**(Kaderplatz, Text, 1), Anzeige nur mit
-   Live-Anzeige ([0x5A56]). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
+   Live-Anzeige ([0x5A56]). Mit Live-Anzeige danach die Aufstellung des verletzten Managers (Datei 0x5416D–0x54192 → 0x5434C) und nach
+   der Rückkehr 0x38A36 für seinen Verein (Datei 0x543D8), noch vor den Torchancen der Minute; umgesetzt ist die Neuzählung, die
+   Aufstellung öffnet das Remake nicht von selbst (`[APPROX]`). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
    DGROUP 0x97EA + 0x1AF · Manager („Ein Fall für die Versicherung“) – umgesetzt (`LiveTeam.PayInsurance`, §24).
 
 **Verletzung 0x05B1A** (Basis 0x238 + 0x199A; auch aus dem Tageslauf 0x07169 an 0x74A9 mit Schalter 0, Wurf
@@ -816,7 +818,8 @@ Geprüft an `em.exe` (`tools/reverse-engineering/disasm.py`), Tests `MinuteQuota
   Grenze 6 (ohne Torhüter und mit < 6 Feldspielern 5); Torhüter + Abwehr + Sturm + belegte Strafbankplätze (0x35540
   Schalter 0) über der Grenze → Sturm = 3 − Überschuss; DGROUP 0xCC37 + 2·m = Abwehr, +1 = Sturm; Vereinsfeld 0x32 =
   Abwehr + Sturm; 0x2C Bit 3 bei genau 6, sonst gelöscht. Aufrufe im Spiel: je Minute zu Beginn von 0x38B8F für beide
-  Vereine (Datei 0x38BA9–0x38BBA) und beim Freiwerden 0x35691 (Datei 0x35810); dazu 0x952C (Datei 0x9567).
+  Vereine (Datei 0x38BA9–0x38BBA), beim Freiwerden 0x35691 (Datei 0x35810) und nach einer Verletzung mit Live-Anzeige (§17 Nr. 6); dazu 0x952C
+  (Datei 0x9567).
   Angeschlossen in Teil 8 (`MatchEngine.RecountSkaters`, `CountOnIce`): zu Beginn von `OriginalMinutes.Injuries` für
   beide Vereine (nur Managervereine mit Kader) und über `PenaltyBox.Released` beim Freiwerden; schreibt
   `SkatersPerPart`, `PenaltyBox.Skaters` (0x32) und `GoaliePulled` (0x2C Bit 3). `[APPROX]` Startwert 2/3 je Spiel,

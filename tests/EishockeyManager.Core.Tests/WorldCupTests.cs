@@ -178,7 +178,9 @@ public class WorldCupTests
         // Saat 4 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
         // anderer Verlauf; bei 3 sperrt ein Stadionschaden in Saison 4 die Sitzplätze, bei 1 in Saison 3. Unter 1, 4, 5, 6
         // erfüllen 4, 5, 6 die Vorbedingung.
-        var game = Create(4, true, 33, 4);
+        // Saat 6 statt 4 – Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); bei 4, 5 und 11 sperrt ein
+        // Stadionschaden die Sitzplätze, die übrigen unter 1–12 erfüllen die Vorbedingung.
+        var game = Create(6, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

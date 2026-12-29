@@ -74,8 +74,9 @@ public class RngTwinProbeTests
     // Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
     // Verlängerungsangebote und Vereinsangebote hängen an der offenen Meldung (Datei 0x0784E, 0x076AA; Pool +0x1E); im aktiven Lauf dazu die
     // Verhandlung mit leeren Feldern (0x4A1DB). Anderer Zufallsverlauf ab dem ersten Angebot.
-    [InlineData(false, 3, "E7B02A1BF8308EC1")]
-    [InlineData(true, 3, "76837D627FCD0BFB")]
+    // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten Verletzung.
+    [InlineData(false, 3, "9A53D8125E90FD46")]
+    [InlineData(true, 3, "0C9961D422E5E257")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
@@ -83,8 +84,9 @@ public class RngTwinProbeTests
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
     // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
     // Angebote und offene Meldung (siehe oben).
-    [InlineData(false, 11, "2AF0A8EE2BC60769")]
-    [InlineData(true, 11, "EA71BB4AF6B1DC7D")]
+    // Verletzung mit Live-Anzeige (siehe oben).
+    [InlineData(false, 11, "D383865A0942EFAA")]
+    [InlineData(true, 11, "74CAE24F893D594F")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -108,9 +110,10 @@ public class RngTwinProbeTests
     // Neuer Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); im Listenwechsel zieht der Ersatzverein über den Vereinssatz der
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.GameState.cs).
-    [InlineData(false, "4D234958341F2841")]
+    // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten Verletzung.
+    [InlineData(false, "D96BEBF761F46314")]
     // Aktiv: Angebote nach der offenen Meldung (Datei 0x0784E, 0x076AA) und Verhandlung mit leeren Feldern (0x4A1DB).
-    [InlineData(true, "3A7D34E3E9183527")]
+    [InlineData(true, "B64C36E8E7AB9385")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

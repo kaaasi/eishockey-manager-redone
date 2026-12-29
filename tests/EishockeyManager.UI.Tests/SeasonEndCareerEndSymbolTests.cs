@@ -12,7 +12,9 @@ public class SeasonEndCareerEndSymbolTests
 
     private static (ScreenDriver Driver, GameState Game, List<ManagerSeasonResult> Results) AtSummary()
     {
-        var d = FlowTests.CreateDriver();
+        // Startwert ohne Laufbahnende im Kader: Dessen Meldung bräuchte einen eigenen Klick (Datei 0x27906–0x2790E). Der Saisonverlauf hängt an der
+        // Neuzählung nach einer Verletzung mit Live-Anzeige (Datei 0x543D8).
+        var d = FlowTests.CreateDriver(seed: 1);
         d.StartNewGame();
         for (var guard = 0; d.Host.Current is not SeasonEndSummaryScreen && guard++ < 20000;)
             d.Advance();

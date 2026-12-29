@@ -297,7 +297,9 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   und Vorschlag in der Übergabe. Liegt es am Vergleich, Werkzeug oder Beschreibung berichtigen.
 - **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Ablauf/**`, `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`. Nicht `Originalstand/**` (`export-reste`) und nicht `UI/**` (`anzeige-reste`).
 - **Abnahme:** Felderzahl je Startuhr vorher und nachher; übrige Verlaufsvergleiche nicht schlechter; geänderte Abdrücke je Testdatei begründet. Nach zwei Teilen ohne Ursache: Stand dokumentieren und enden.
-- **Status:** offen.
+- **Status:** PR #1524: fertig, Erstreview Ja, P3-1 bis P3-3 behoben (29.12.2026), wartet auf die Delta-Prüfung. Regelunterschied: Nach einer Verletzung mit
+  Live-Anzeige zählt das Original die Feldspieler noch in derselben Minute neu. Mit `export-reste`: 12:00:00 681 → 38, 16:37:00 617 → 38,
+  18:26:00 35 → 35 Felder, FILE84 Tag 1 unverändert (156, mit `EM_VERLAUF_MEISTERREST=1` 6). Bericht `docs/analyse/dosbox-verlauf.md`.
 
 ### Spur `verlauf-reste` – Funde aus `verlauf-strafbank` (#1524)
 

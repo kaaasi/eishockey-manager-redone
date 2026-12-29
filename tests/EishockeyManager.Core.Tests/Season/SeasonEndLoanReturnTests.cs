@@ -11,8 +11,10 @@ namespace EishockeyManager.Core.Tests;
 public class SeasonEndLoanReturnTests
 {
     /// <summary>Zwei Manager (Vereine 5 und 6): Verleiher und Entleiher.</summary>
+    // Saat 4 statt 3: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8), anderer Verlauf; bei 3 verletzt sich
+    // der verliehene Spieler und steht nicht zur Verhandlung. Unter 1–12 scheitert nur 3.
     private static (GameState Game, Club Origin, Club Borrower) TwoManagers() =>
-        TwoManagers(GameModeTests.Create(3, true, true, 5, 6));
+        TwoManagers(GameModeTests.Create(4, true, true, 5, 6));
 
     private static (GameState Game, Club Origin, Club Borrower) TwoManagers(GameState game) =>
         (game, game.Clubs[game.Managers[0].ClubIndex], game.Clubs[game.Managers[1].ClubIndex]);
