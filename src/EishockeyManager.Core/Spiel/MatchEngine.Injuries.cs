@@ -100,7 +100,7 @@ public static class PlayerInjuries
     /// nur das gesicherte Byte 0x376 (<see cref="Manager.AutoLineupEnabled"/>): Im Original wird es nach den Managerzügen aus 0x375 geschrieben (Datei
     /// 0x54FDC) und steht nur während der Spiele anders; dort liest und schreibt das Remake die Einstellung nicht (<see cref="Club.ClickPlayerInMatch"/>). Beim Laden gilt es dagegen (Datei 0x54D84: FILE24 0x375 = 0, 0x376 = 1 → FILE25 an);
     /// der Import liest deshalb 0x376 (<c>OriginalImport.ApplyTactics</c>, HOK 0x00844).
-    /// Mit Live-Anzeige ruft das Original statt 0x426BC das Fenster 0x5434C (Datei 0x5416D–0x54192; Remake ohne Live-Anzeige).
+    /// Mit Live-Anzeige ruft das Original statt 0x426BC das Fenster 0x5434C (Datei 0x5416D–0x54192; <see cref="OriginalMinutes.Injuries"/>).
     /// </summary>
     internal static void AfterMatch(Club club, bool injured)
     {
@@ -153,6 +153,11 @@ public static partial class OriginalMinutes
     ///   DGROUP 0x4E80 [ORIGINAL] immer aus: ohne Schreiber, Startwert 0, Datei 0x16DD0 + 0x4E80; Leser Datei 0x3797F) → Spieler 0x378C5 (<see cref="PenalizedPlayer"/>; keiner → nächster Manager).</item>
     /// <item>Ereignis 4 (0x130:0x7F = 0x53C57 → 0x5411E): Verletzung 0x05B1A mit Schalter Spiel
     ///   (<see cref="PlayerInjuries.Inflict"/>), der Spieler geht vom Eis (+0x0A = 0).</item>
+    /// <item>Mit Live-Anzeige (DGROUP 0x5A56 ≠ 0) öffnet das Original die Aufstellung des verletzten Managers (Datei 0x5416D–0x54192 →
+    ///   0x5434C, Modus 1) und zählt danach dessen Feldspieler neu (0x38A36, Datei 0x543D8), noch vor den Torchancen 0x9F5C dieser Minute.
+    ///   Ohne Live-Anzeige bleibt die Zählung vom Anfang der Minute stehen (Datei 0x54197–0x5419D). Mitschnitt FILE84 TAG02, Startuhr
+    ///   16:37:00, Nr 27911–27925: Heim in Unterzahl, Verletzung beim Gast, danach vier gegen vier (Torbudget 3 : 1 nicht geviertelt).
+    ///   [APPROX] Das Remake öffnet die Aufstellung nicht von selbst; es rechnet wie nach dem Verlassen ohne Änderung.</item>
     /// <item>Versicherte Spieler (+0x30/+0x32 ≠ 0, Datei 0x38D46–0x38D4E): sofort die Leistung 0x07089 mit Meldung an den Manager m
     ///   (Datei 0x38D3B–0x38D75; <see cref="LiveTeam.PayInsurance"/>).</item>
     /// </list>
@@ -181,6 +186,9 @@ public static partial class OriginalMinutes
                 continue;
             PlayerInjuries.Inflict(player.Player, inMatch: true, squad.Difficulty, random);
             player.Dressed = false;
+            // [ORIGINAL] Mit Live-Anzeige zählt die Rückkehr aus der Aufstellung die Feldspieler neu (0x5434C → 0x38A36, Datei 0x543D8).
+            if (turn is { LiveDisplay: true })
+                MatchEngine.RecountSkaters(team);
             team.PayInsurance?.Invoke(player.Player);
             // A071: [ORIGINAL] ohne Live-Anzeige setzt die Verletzung [0xA70E] = m (Datei 0x54197–0x5419A).
             if (turn is not null && !turn.LiveDisplay)

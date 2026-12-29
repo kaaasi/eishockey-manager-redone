@@ -24,8 +24,9 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Die Probe braucht beide Manager mit einer Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–11 nur bei 8).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 8);
+        // Die Probe braucht beide Manager mit einer Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–70 nur
+        // bei 38, 45 und 59; Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8)).
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 38);
         var records = game.Seasons.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(LatePremium(r) > 0, "Probe ohne Prämie prüft nichts"));

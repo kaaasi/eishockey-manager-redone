@@ -197,9 +197,10 @@ public class JugendTeamsTests
     // Zufallsverbrauch vor der Jugendrechnung berührt; ein neuer Wert braucht eine Begründung im PR. Hängt unter anderem an der Zugfolge
     // des Saisonwechsels (Datei 0x5645D–0x56661), an den Vereinssätzen der Auslosung (Datei 0x343C9) und der Poolverteilung (0x07EF1) und am neuen
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22), an der Werbebewertung des Spielstarts (Datei 0x54CC2), am gesperrten
-    // Meisterplatz (Datei 0x29CCC) und an Schütze und Vorlage je Penaltyschuss (0x541D9, Datei 0x5406C–0x54083).
+    // Meisterplatz (Datei 0x29CCC), an Schütze und Vorlage je Penaltyschuss (0x541D9, Datei 0x5406C–0x54083) und an der Neuzählung der
+    // Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8).
     private const string ExpectedActive =
-        "0:Schueler:2/11/64;0:Jugend:2/11/65;0:Junioren:2/11/61;1:Schueler:1/12/69;1:Jugend:1/11/75;1:Junioren:1/12/72;2:Schueler:1/6/78;2:Jugend:1/6/80;2:Junioren:1/6/80;3:Schueler:1/6/82;3:Jugend:1/6/84;3:Junioren:1/6/83";
+        "0:Schueler:2/11/64;0:Jugend:2/11/68;0:Junioren:2/11/66;1:Schueler:1/12/76;1:Jugend:1/11/76;1:Junioren:1/11/77;2:Schueler:1/6/82;2:Jugend:1/6/80;2:Junioren:1/6/80;3:Schueler:1/6/85;3:Jugend:1/6/83;3:Junioren:1/6/83";
     private const string ExpectedPassive =
-        "0:Schueler:1/6/69;0:Jugend:2/2/70;0:Junioren:2/2/66;1:Schueler:2/2/58;1:Jugend:3/2/57;1:Junioren:3/2/53;2:Schueler:3/2/44;2:Jugend:3/6/48;2:Junioren:3/6/46;3:Schueler:3/6/40;3:Jugend:3/6/40;3:Junioren:3/6/42";
+        "0:Schueler:2/2/68;0:Jugend:2/2/68;0:Junioren:2/2/72;1:Schueler:2/6/59;1:Jugend:3/2/52;1:Junioren:2/6/57;2:Schueler:3/2/45;2:Jugend:3/6/46;2:Junioren:3/2/48;3:Schueler:3/6/42;3:Jugend:3/6/42;3:Junioren:3/6/42";
 }

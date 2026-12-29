@@ -358,14 +358,16 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Werbebewertung am Anfang des ersten Tageslaufs und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC),
     //   Teamwerte Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
     //   Sollwerte neu und Saat 5 statt 2: unter 1–12 erfüllen 5, 7, 8, 9 und 12 die Plausibilitätsprüfung passiv und aktiv.
-    [InlineData(false, "C0E0ADF832433837")]
     // - Aktiv: Verhandlung mit leeren Feldern (0x4A1DB); passiv unverändert.
-    [InlineData(true, "45B07D33B2B6ECA0")]
+    // - Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten
+    //   Verletzung. Sollwerte neu und Saat 8 statt 5: unter 1–12 erfüllen 8 und 11 die Plausibilitätsprüfung passiv und aktiv.
+    [InlineData(false, "2973EC0F2D02FAA3")]
+    [InlineData(true, "A663352BB3AB94EE")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 5);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).

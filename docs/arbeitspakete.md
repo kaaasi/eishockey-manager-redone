@@ -297,7 +297,9 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   und Vorschlag in der Übergabe. Liegt es am Vergleich, Werkzeug oder Beschreibung berichtigen.
 - **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Ablauf/**`, `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`. Nicht `Originalstand/**` (`export-reste`) und nicht `UI/**` (`anzeige-reste`).
 - **Abnahme:** Felderzahl je Startuhr vorher und nachher; übrige Verlaufsvergleiche nicht schlechter; geänderte Abdrücke je Testdatei begründet. Nach zwei Teilen ohne Ursache: Stand dokumentieren und enden.
-- **Status:** in Arbeit (Claude Code, 29.12.2026).
+- **Status:** fertig, wartet auf Review, PR #1524 (29.12.2026). Regelunterschied: Nach einer Verletzung mit Live-Anzeige zählt das Original die Feldspieler noch in
+  derselben Minute neu. 12:00:00 681 → 68, 16:37:00 617 → 38, 18:26:00 35 → 35 Felder. FILE84 Tag 1 steigt von 26 auf 27 (Rest aus dem Import, Entscheidung offen).
+  Bericht `docs/analyse/dosbox-verlauf.md`.
 
 ### Spur `verlauf-reste` – Funde aus `verlauf-strafbank` (#1524)
 

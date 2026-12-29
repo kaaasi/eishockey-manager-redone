@@ -160,7 +160,9 @@ public class PixelWettbewerbeTests
         // „Heim:Gast“ ohne Marke nachzeichnet (Vorbedingung). Die Probe hängt an der Saat.
         // Saat 1992 statt 1991: Mit der Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder) scheitert die Vorbedingung bei 1991.
         // Saat 1993 statt 1992: Poolverteilung des Spielstarts über die Vereinssätze (Datei 0x07EF1); die Vorbedingung scheitert bei 1992.
-        var d = FlowTests.CreateDriver(1993); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
+        // Saat 1995 statt 1993: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1990–2001 erfüllen
+        // 1991, 1995, 1997, 1998 und 2001 die Vorbedingung.
+        var d = FlowTests.CreateDriver(1995); // Saat 1991 statt 1994: alle Zugstellen aus den Original-Strömen
         d.StartNewGame();
         var game = d.Host.View.Game;
         for (var guard = 0; game.Cups.WorldCup!.KnockoutPairings(0).Count == 0; guard++)

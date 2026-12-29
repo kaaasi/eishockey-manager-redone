@@ -75,6 +75,9 @@ public static partial class MatchEngine
             day.Competition = competition;
             day.Register = new TurnManagerRegister(m => StoredManagerValue(game, m), liveDisplay);
         }
+        // [ORIGINAL] 0x5A56 gilt für den ganzen Ablauf, sobald eine Paarung eine Reihe hat (0x544C0, Datei 0x54C63). Paarung für Paarung
+        // gerechnet kann die erste Reihe nach Paarungen ohne Reihe kommen; der Merker darf dann nicht auf dem Wert der ersten bleiben.
+        day.Register.LiveDisplay |= liveDisplay;
         return day.Register;
     }
 

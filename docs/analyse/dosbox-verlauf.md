@@ -53,6 +53,51 @@ noch einmal ein. Verletzt er sich danach im selben Spiel, ist die Verletzung noc
 Werkzeug: `ablauf.ps1 -Strafbank`, `tage-sichern.ps1 -Strafbank`, `strafbank-auswerten.py`, Feldliste `ablaeufe/strafbank-schreiber.txt`.
 `seiten` eicht die Maus vor dem zweiten Versuch an einer Frage neu: Ab FILE73 brach Tag 6 an der Pokalfrage einmal ab.
 
+## Vergleich der drei Strafbank-Tage mit dem Remake (Runde 35, Spur `verlauf-strafbank`)
+
+Stand 29.12.2026, FILE84 TAG02 → `strafbank/<Startuhr>/tag.HOK`, `srand` +2 s, Szenario `verlauf-tag`, roher `emtool hok diff`.
+
+**Ergebnis: Regelunterschied, kein Fehler am Vergleich.** Der Startwert stimmt (Zustand nach dem Laden gleich, rand `0x31A86FD3`, lrandom
+1.866.263). Verletzt sich mit Live-Anzeige ein Spieler eines Managers, öffnet das Original dessen Aufstellung (Datei 0x5416D–0x54192 →
+0x5434C) und zählt danach die Feldspieler neu (0x38A36, Datei 0x543D8), noch vor den Torchancen derselben Minute. Das Remake zählte
+erst in der nächsten Minute neu.
+
+| Startuhr | vorher | nachher | nachher mit `EM_VERLAUF_MEISTERREST=1` |
+|---|---:|---:|---:|
+| 12:00:00 | 681 | 68 | 49 |
+| 16:37:00 | 617 | 38 | 15 |
+| 18:26:00 | 35 | 35 | 8 |
+
+- **Erster abweichender Zug (16:37:00):** Minute 58, Heim in Unterzahl (4), Verletzung beim Gast (Nr 27889–27911). Das Original zieht
+  danach drei Heimchancen und eine Gastchance (Nr 27922–27925, Datei 0xA39D/0xA3D1): vier gegen vier, das Torbudget 3 : 1 wird nicht
+  geviertelt (Datei 0xA305–0xA31B). Das Remake rechnete vier gegen fünf und zog keine Heimchance. Im Beobachterlauf vergehen nach der
+  Verletzung rund 27 s bis zur nächsten Änderung in derselben Spielminute (`strafbank.tsv.gz`), passend zur offenen Aufstellung.
+- **Nachher (mit `EM_VERLAUF_MEISTERREST=1`):** alle 2.930 rand- und 28.231 lrandom-Züge gleich in Grenzen und Ergebnis.
+- **12:00:00:** dieselbe Ursache (Verletzung in Minute 51). Dazu ein zweiter Unterschied ohne Wirkung im Spiel: Der Spieltagsablauf leert
+  am Ende die Strafbank der Vereine aller sechs Managersätze (Datei 0x377F7–0x37831), also über die freien Sätze auch die von
+  Vereinssatz 0 (0x32/0x33 = 5/0 statt 4/0D). Ebenfalls behoben.
+- **18:26:00:** andere Ursachen. 27 der 35 Felder sind Werbewerte aus der Meisterrunde der Vorsaison (`EM_VERLAUF_MEISTERREST=1`).
+
+**Verbleibende Felder** (mit `EM_VERLAUF_MEISTERREST=1`):
+
+| Ursache | 12:00:00 | 16:37:00 | 18:26:00 |
+|---|---:|---:|---:|
+| Stehengebliebener Strafbankeintrag (#1412 Punkt 1, im Remake behoben): Verletzter, Aufstellung, Teamwerte | 5 | 8 | 4 |
+| Torhüter auf der Transferliste verliert seine Gegentore (`Player.ApplyNewSlot` setzt 0; 0x42CB1 kopiert Pool +0x1B, Datei 0x42E93) | 0 | 0 | 4 |
+| Nachrichtenblock D294 und Pool +0x1E: Art der Verletzung ohne Klammern (0x05B1A hängt „ (“ Art „)“ an, DGROUP 0x4855/0x4858), dazu um 12:00:00 Satzfolge zweier Manager | 44 | 7 | 0 |
+
+Proben mit geändertem Code (nicht im PR): Heilt das Remake den Verletzten nach dem Spiel wie das Original, entfallen 5, 7 und 2 Felder der ersten
+Zeile. Es bleiben Verein 8 `+0x32` (16:37:00) sowie Teamwerte und „eingesetzt“ des Spielers (18:26:00), weil die Probe ihn nicht wieder
+einsetzt; dass das Original das tut, steht im Abschnitt „Strafbank“. Behält der Torhüter seine Gegentore, entfallen alle 4 Felder der zweiten
+Zeile. Die dritte Zeile ist nur gelesen.
+
+**Nicht erklärt:** `file73/` TAG01–TAG15 weichen in rund 300 bis 1.065 Feldern ab, vorher wie nachher (TAG13: 752 → 771, Zugfolge
+geändert). Dort gibt es keinen Mitschnitt; andere Sekunden für `srand` (+1, +3, +4 s; TAG05 und TAG15) passen nicht besser.
+
+**FILE84 Tag 1: 27 statt 26 Felder.** Kaderplatz Satz 0 Platz 10 „eingesetzt“ steht auf 1 statt 0; alle Züge sind gleich. Der Import lässt die
+eingesetzten Spieler-IDs seines Hilfsaufbaus stehen (`Club._dressed`), und der Hilfsaufbau spielt selbst Spiele mit Verletzungen. Leert man
+die Menge beim Import des Kaders, sind es wieder 26 (Probe, nicht im PR).
+
 ## Mitschnitte FILE84 und Modus 1 vollständig (Runde 34, Spur `dosbox-mitschnitt`, #1382, #1392)
 
 Stand 22.12.2026. Jeder Tag beider Verläufe hat jetzt einen Mitschnitt von rand und lrandom. Soll 14 Tage, Ist 14; jeder nach dem
