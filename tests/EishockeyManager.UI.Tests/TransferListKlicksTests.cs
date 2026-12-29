@@ -111,6 +111,35 @@ public class TransferListKlicksTests
         Assert.Equal(origin, screen.Status);
     }
 
+    /// <summary>Auch unter Verhandlung und Meldung bleibt die Zeile stehen (0x46A83, 0x46BB2–0x46CC8).</summary>
+    [Fact]
+    public void Herkunftszeile_BleibtBeiVerhandlungUndMeldung()
+    {
+        var (host, screen, _) = Open();
+        var game = host.View.Game;
+        var i = Computer(game);
+        var listing = game.Transfers.TransferMarket.Listings[i];
+        var origin = TransferScreen.OriginText(game.Transfers.TransferMarket, listing);
+        var elsewhere = new InputState { MouseX = 60, MouseY = 41 };
+        host.Update(Click(TransferScreen.EntryBuy(i)));
+        host.Update(Typed((listing.Price * 3).ToString()));
+        Assert.NotNull(screen.Contract);
+        Assert.False(screen.Message.Visible);
+        host.Update(elsewhere);
+        Assert.Equal(origin, screen.Status);
+        host.Update(Press(Key.Escape));
+        Assert.Null(screen.Contract);
+        Assert.True(screen.Message.Visible);
+        host.Update(elsewhere);
+        Assert.True(screen.Message.Visible);
+        Assert.Equal(origin, screen.Status);
+        for (var n = 0; n < 200 && screen.Message.Visible; n++)
+            host.Update(elsewhere);
+        host.Update(elsewhere);
+        Assert.NotNull(screen.Status);
+        Assert.NotEqual(origin, screen.Status);
+    }
+
     /// <summary>Beide Tasten im selben Bild: Der Rechtsklick zeigt nur die Daten, der Linksklick verkauft oder kauft nichts.</summary>
     [Theory]
     [InlineData(false)]

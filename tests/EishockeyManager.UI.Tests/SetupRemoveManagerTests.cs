@@ -23,7 +23,7 @@ public class SetupRemoveManagerTests
 
     private static void AddManager(ScreenDriver d, string name)
     {
-        var area = SetupScreen.NameArea(0);
+        var area = SetupScreen.HeadArea(0);
         d.Click(area.X + 5, area.Y + 5);
         var cell = SetupScreen.HeadCell(0);
         d.Click(cell.X + 5, cell.Y + 5);

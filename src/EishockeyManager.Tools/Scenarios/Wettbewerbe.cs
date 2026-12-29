@@ -228,6 +228,7 @@ internal static class Wettbewerbe
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Move(100, 150); d.Save("01_spielvorbereitung_beide");
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Move(100, 150); d.Save("02_spielvorbereitung_nur_weltkugel");
@@ -263,6 +264,7 @@ internal static class Wettbewerbe
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10); // Halt am ersten WM-Termin
         var game = d.Game;
@@ -305,6 +307,7 @@ internal static class Wettbewerbe
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeGlobe.X + 5, SetupScreen.ModeGlobe.Y + 5);
         d.Move(100, 150); d.Save("01_spielvorbereitung_nur_fahne");
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
@@ -333,6 +336,7 @@ internal static class Wettbewerbe
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5);
         d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         d.Click(MainMenuScreen.BigTile(0).X + 10, MainMenuScreen.BigTile(0).Y + 10);

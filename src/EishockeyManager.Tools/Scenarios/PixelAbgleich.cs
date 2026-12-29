@@ -115,7 +115,7 @@ internal static class PixelAbgleich
     /// Lädt den Stand über den Laden-Dialog. Der Zwischenordner bleibt bis zum Programmende stehen, damit die Dialoge
     /// „Laden“/„Sichern“ den Spielstand wie im Original (Laufwerk D:) in der Liste zeigen.
     /// </summary>
-    private static void Load(ScreenDriver d, string name)
+    internal static void Load(ScreenDriver d, string name)
     {
         var directory = Path.Combine(Path.GetTempPath(), "em-pixel-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);

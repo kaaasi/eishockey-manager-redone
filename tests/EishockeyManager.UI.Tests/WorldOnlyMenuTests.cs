@@ -42,6 +42,7 @@ public class WorldOnlyMenuTests
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type("LetsShow");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         return (d, setup);
     }
 

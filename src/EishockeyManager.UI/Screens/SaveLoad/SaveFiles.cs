@@ -17,7 +17,7 @@ public enum SaveEntryKind
     /// <summary>Andere Datei (grau, ohne Wirkung).</summary>
     Other,
 
-    /// <summary>Original-Spielstand (<c>*.HOK</c>): beim Laden gelb und wählbar (Import), beim Sichern grau.</summary>
+    /// <summary>Original-Spielstand (<c>*.HOK</c>, gelb, wählbar): Laden importiert ihn, Sichern überschreibt ihn nie.</summary>
     Original,
 }
 
@@ -194,21 +194,30 @@ public static class SaveFiles
     public static string PathOf(string directory, string baseName) =>
         FindFile(directory, FileNameOf(baseName));
 
-    private static string FindFile(string directory, string wanted)
+    /// <summary>
+    /// Pfad der Datei <paramref name="wanted"/>: zuerst in genau dieser Schreibweise, sonst eine vorhandene in anderer. Auf Systemen mit
+    /// Groß-/Kleinschreibung können <c>NAME.HOK</c> und <c>name.hok</c> nebeneinander liegen.
+    /// </summary>
+    public static string FindFile(string directory, string wanted)
     {
+        string? found = null;
         if (Directory.Exists(directory))
         {
             try
             {
                 foreach (var path in Directory.EnumerateFiles(directory))
-                    if (string.Equals(Path.GetFileName(path), wanted, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (Path.GetFileName(path) == wanted)
                         return path;
+                    if (string.Equals(Path.GetFileName(path), wanted, StringComparison.OrdinalIgnoreCase))
+                        found ??= path;
+                }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
             }
         }
-        return Path.Combine(directory, wanted);
+        return found ?? Path.Combine(directory, wanted);
     }
 
     public static bool Exists(string directory, string baseName) => File.Exists(PathOf(directory, baseName));

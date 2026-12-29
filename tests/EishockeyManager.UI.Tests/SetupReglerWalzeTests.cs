@@ -297,6 +297,7 @@ public class SetupReglerWalzeTests
         d.Click(SetupScreen.HeadCell(0).X + 5, SetupScreen.HeadCell(0).Y + 5);
         d.Type("Name");
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         var setup = d.Host.Current;
         Click(d, 0, 1);
         var (x, y) = (SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);

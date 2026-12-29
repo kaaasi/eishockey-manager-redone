@@ -56,6 +56,12 @@ public sealed class TransferDialog
     /// </summary>
     public static readonly Rect OfferBox = new(2, 29, 165, 71);
 
+    /// <summary>[ORIGINAL] Mitte des Titels aus 0x490DE: zwischen x 6 und 0xA3 (Datei 0x491C4–0x491DA).</summary>
+    private const int TitleCenter = (6 + 0xA3) / 2;
+
+    /// <summary>[ORIGINAL] Linie unter dem Titel: (6 | 0x2B)–(0xA3 | 0x2B), Farbe 7 (Datei 0x4917B–0x4919A).</summary>
+    private static void TitleLine(Surface s) => s.HLine(6, 0x2B, 0xA3 - 6 + 1, Colors.White);
+
     private string _edit = "";
 
     private TransferDialog(DialogKind kind) => Kind = kind;
@@ -240,7 +246,8 @@ public sealed class TransferDialog
         var b = IsBuyOrLoan ? BuyBox : Box;
         var cx = b.X + b.W / 2;
         TeamUi.DialogFrame(s, b);
-        TeamUi.DialogTitle(s, a, cx + 1, b.Y + 5, Kind switch
+        // [ORIGINAL] Kauf und Leihe rufen 0x490DE (Datei 0x47205): Titel mittig zwischen x 6 und 0xA3, Linie (6 | 0x2B)–(0xA3 | 0x2B), Farbe 7.
+        TeamUi.DialogTitle(s, a, IsBuyOrLoan ? TitleCenter : cx + 1, b.Y + 5, Kind switch
         {
             DialogKind.Buy => Player!.Name + " kaufen",
             DialogKind.Loan => Player!.Name + " leihen",
@@ -248,7 +255,10 @@ public sealed class TransferDialog
             DialogKind.Talent => "LetsShow",
             _ => "Transfermarkt",
         });
-        s.HLine(b.X + (IsBuyOrLoan ? 2 : 4), b.Y + 14, b.W - (IsBuyOrLoan ? 4 : 8), Colors.White);
+        if (IsBuyOrLoan)
+            TitleLine(s);
+        else
+            s.HLine(b.X + 4, b.Y + 14, b.W - 8, Colors.White);
 
         switch (Kind)
         {
@@ -287,8 +297,8 @@ public sealed class TransferDialog
         var mini = a.Mini;
         var b = OfferBox;
         TeamUi.DialogFrame(s, b);
-        TeamUi.DialogTitle(s, a, 84, 0x28 - 6, "Manager " + Player!.Name);
-        s.HLine(6, 0x2B, 0xA3 - 6 + 1, Colors.White); // [ORIGINAL] Datei 0x4917B–0x4919A: Linie (6 | 0x2B)–(0xA3 | 0x2B), Farbe 7
+        TeamUi.DialogTitle(s, a, TitleCenter, 0x28 - 6, "Manager " + Player!.Name);
+        TitleLine(s);
         var buyer = Kind == DialogKind.Bid ? Bid!.Buyer : Offer!.Buyer;
         s.Text(mini, 7, 0x34 - 4, "ANGEBOT von " + buyer.Name + " :", Colors.White);
         s.TextCentered(mini, (4 + 0xA6) / 2, 0x3C - 4, GameState.FormatMoney(Price), Colors.White);

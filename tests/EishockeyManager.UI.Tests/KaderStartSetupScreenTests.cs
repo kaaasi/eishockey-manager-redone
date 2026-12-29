@@ -13,7 +13,7 @@ public class KaderStartSetupScreenTests
 {
     private static void AddManager(ScreenDriver d, int slot, int head, string name)
     {
-        var area = SetupScreen.NameArea(slot);
+        var area = SetupScreen.HeadArea(slot);
         d.Click(area.X + 5, area.Y + 5);
         var cell = SetupScreen.HeadCell(head);
         d.Click(cell.X + 5, cell.Y + 5);

@@ -54,7 +54,7 @@ public sealed class SaveContext
     }
 
     /// <summary>
-    /// Zuletzt gezeigtes Verzeichnis je Laufwerk der Knöpfe „A:“ bis „G:“. [ORIGINAL] Der Knopf wechselt nur das Laufwerk (Datei 0x5E78C,
+    /// Zuletzt gezeigtes Verzeichnis je Laufwerk. [ORIGINAL] Der Knopf wechselt nur das Laufwerk (Datei 0x5E78C,
     /// INT 21h/0Eh); DOS merkt sich je Laufwerk das aktuelle Verzeichnis bis zum Programmende.
     /// </summary>
     internal Dictionary<char, string> DriveDirectories { get; } = [];
@@ -65,7 +65,7 @@ public sealed class SaveContext
     public Func<char, string?> DriveRoot { get; set; } = letter => OperatingSystem.IsWindows() ? letter + ":\\" : null;
 
     /// <summary>
-    /// Dateiname (mit Endung, Großbuchstaben), mit dem der Dialog zuletzt geladen oder gesichert hat; leer nach einem Abbruch. Der nächste
+    /// Dateiname (mit Endung, in der Schreibweise der Platte), mit dem der Dialog zuletzt geladen oder gesichert hat; leer nach einem Abbruch. Der nächste
     /// Dialog, gleich ob Laden oder Sichern, belegt „FILENAME“ damit vor. [ORIGINAL] DGROUP 0xA780, gelesen Datei 0x5DDC6–0x5DDD1,
     /// geschrieben beim Verlassen 0x5E7F3–0x5E801 (nach Abbruch leer, 0x5E7A4–0x5E7AD).
     /// </summary>

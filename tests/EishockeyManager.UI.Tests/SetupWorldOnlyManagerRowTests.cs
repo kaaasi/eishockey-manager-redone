@@ -27,8 +27,8 @@ public class SetupWorldOnlyManagerRowTests
         Assert.Equal(GameMode.WorldOnly, setup.Mode);
 
         // Klick in Zeile 2 (leer) legt Manager 0 an, nicht einen Manager in Zeile 2.
-        var name2 = SetupScreen.NameArea(2);
-        d.Click(name2.X + 5, name2.Y + 5);
+        var head2 = SetupScreen.HeadArea(2);
+        d.Click(head2.X + 5, head2.Y + 5);
         var head = SetupScreen.HeadCell(0);
         d.Click(head.X + 5, head.Y + 5);
         d.Type("Erster");

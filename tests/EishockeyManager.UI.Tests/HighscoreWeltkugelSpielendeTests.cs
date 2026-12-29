@@ -36,6 +36,7 @@ public sealed class HighscoreWeltkugelSpielendeTests : IDisposable
         d.Click(cell.X + 5, cell.Y + 5);
         d.Type(name);
         d.Press(Key.Enter);
+        d.ChooseClub(2);
         d.Click(SetupScreen.ModeFlag.X + 5, SetupScreen.ModeFlag.Y + 5); // nur Weltkugel
         d.Click(SetupScreen.StartButton.X + 5, SetupScreen.StartButton.Y + 5);
         Assert.Equal(GameMode.WorldOnly, d.Host.View.Game.National.Mode);

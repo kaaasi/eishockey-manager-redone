@@ -222,19 +222,39 @@ public sealed class HokImportAccessTests : IDisposable
         Assert.Null(ok.Error);
     }
 
-    /// <summary>Im Speichern-Dialog sind Original-Spielstände nur zur Ansicht: ein Klick übernimmt den Namen nicht.</summary>
-    [GameDataFact]
-    public void SaveDialog_DoesNotSelectHok()
+    /// <summary>
+    /// Auch der Speichern-Dialog übernimmt den Namen eines Original-Spielstands (0x5E66A–0x5E6AA ohne Abfrage des Modus). Sichern schreibt daneben
+    /// die eigene <c>.ems</c> und überschreibt nie eine <c>*.HOK</c>; vor einer vorhandenen <c>.ems</c> steht die Rückfrage.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("FILE05.HOK", "FILE05.ems", false)]
+    [InlineData("file05.hok", "FILE05.ems", true)]
+    [InlineData("FILE05.ems.HOK", "FILE05.ems", false)]
+    public void SaveDialog_SelectsHok_ButNeverOverwritesIt(string hok, string written, bool enter)
     {
-        Copy("FILE05.HOK");
+        Copy("FILE05.HOK", hok);
+        var original = File.ReadAllBytes(Path.Combine(_directory, hok));
         var d = NewDriver();
-        d.OpenTile("Sichern");
-        var rect = EntryRectOf(_directory, "FILE05.HOK");
-        d.Click(rect.X + 3, rect.Y + 3);
-        d.Click(rect.X + 3, rect.Y + 3);
-        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
-        Assert.Equal("", screen.FileName);
-        Assert.Equal([Path.Combine(_directory, "FILE05.HOK")], Directory.GetFiles(_directory));
+        for (var round = 0; round < 2; round++)
+        {
+            d.OpenTile("Sichern");
+            var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+            var rect = EntryRectOf(_directory, hok);
+            d.Click(rect.X + 3, rect.Y + 3);
+            Assert.Equal(hok.ToUpperInvariant(), screen.ShownFileName);
+            Assert.Same(screen, d.Host.Current);
+            if (enter)
+                d.Press(Key.Enter);
+            else
+                d.Click(rect.X + 3, rect.Y + 3);
+            Assert.Equal(round == 0 ? null : written.ToUpperInvariant(), screen.ConfirmFileName);
+            if (round == 1)
+                d.Click(SaveLoadScreen.YesButton.X + 5, SaveLoadScreen.YesButton.Y + 5);
+            Assert.IsType<MainMenuScreen>(d.Host.Current);
+            Assert.Equal(original, File.ReadAllBytes(Path.Combine(_directory, hok)));
+            Assert.NotNull(SaveGame.Load(File.ReadAllBytes(Path.Combine(_directory, written))).Game);
+            Assert.Equal(2, Directory.GetFiles(_directory).Length);
+        }
     }
 
     /// <summary>

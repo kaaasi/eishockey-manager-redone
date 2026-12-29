@@ -285,7 +285,7 @@ Nutzer 29.12.2026: R35-E5 = Kopf bei „Wer weiß...“ weglassen, R35-E6 = alle
   löschbar; R35-E13 = Unterschiede (i), (k), (l), (m) der Übergabe beheben, bei unvollständigen Zeilen nennt „Los jetzt!“ den Grund (`[REMAKE]`), auch bei der Kachel „Neuer“.
 - **Dateien:** `src/EishockeyManager.UI/**`, Tests, Bildschirmfoto-Abläufe, Doku; im Kern nur, wenn (g) es verlangt, minimal und mit Begründung.
 - **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 11).
-- **Status:** fertig, wartet auf Erstreview (#1525, 29.12.2026): elf von elf Punkten, (e) schon gleich.
+- **Status:** Erstreview ja (#1525, 29.12.2026), Fixlauf fertig: AR-01 bis AR-04, R35-E11 bis E13 umgesetzt; wartet auf Nachprüfung.
 
 ### Spur `verlauf-strafbank` – Abweichung beim Strafbank-Vergleich klären
 

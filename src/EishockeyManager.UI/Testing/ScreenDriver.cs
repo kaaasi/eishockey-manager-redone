@@ -80,8 +80,24 @@ public sealed class ScreenDriver
 
     // ---- Häufige Abläufe ------------------------------------------------------------------
 
+    /// <summary>
+    /// Spielvorbereitung: Verein in Zeile <paramref name="row"/> wählen. Ohne Verein nimmt „Los jetzt!“ eine Zeile in keinem Modus an (Datei
+    /// 0x2964C–0x29693).
+    /// </summary>
+    public void ChooseClub(int clubIndex, int row = 0)
+    {
+        var logo = SetupScreen.LogoArea(row);
+        Click(logo.X + 16, logo.Y + 22);
+        // Die Vereinsauswahl zeigt die Startmischung – Seite und Zelle beim Bildschirm erfragen.
+        var (page, slot) = (Host.Current as SetupScreen ?? throw new InvalidOperationException("Keine Spielvorbereitung.")).CellOf(clubIndex);
+        for (var p = 0; p < page; p++)
+            Wheel(-1);
+        var c = SetupScreen.ClubCell(slot);
+        Click(c.X + 5, c.Y + 5);
+    }
+
     /// <summary>Titel → Spielvorbereitung → ein Manager mit Kopf, Name und optionalem Verein → Hauptmenü.</summary>
-    public void StartNewGame(string name = "LetsShow", int head = 3, int? clubIndex = 42)
+    public void StartNewGame(string name = "LetsShow", int head = 3, int clubIndex = 42)
     {
         Host.Show(new TitleScreen(Host));
         Frame();
@@ -91,20 +107,10 @@ public sealed class ScreenDriver
         Click(cell.X + 5, cell.Y + 5);
         Type(name);
         Press(Key.Enter);
-        if (clubIndex is { } club)
-        {
-            Click(150, 60);
-            // Die Vereinsauswahl zeigt die Startmischung – Seite und Zelle beim Bildschirm erfragen.
-            var (page, slot) = (Host.Current as SetupScreen ?? throw new InvalidOperationException("Keine Spielvorbereitung."))
-                .CellOf(club);
-            for (var p = 0; p < page; p++)
-                Wheel(-1);
-            var c = SetupScreen.ClubCell(slot);
-            Click(c.X + 5, c.Y + 5);
-            // Start-Liga = Liga des Vereins (ohne Liga: Oberliga), damit er dort bleibt (Datei 0x29C3B).
-            for (var l = 0; l < (int)(Core.NewGame.DatabaseLeague(club) ?? Core.League.Oberliga); l++)
-                StepSetup(Core.SetupSlider.StartLeague, 1);
-        }
+        ChooseClub(clubIndex);
+        // Start-Liga = Liga des Vereins (ohne Liga: Oberliga), damit er dort bleibt (Datei 0x29C3B).
+        for (var l = 0; l < (int)(Core.NewGame.DatabaseLeague(clubIndex) ?? Core.League.Oberliga); l++)
+            StepSetup(Core.SetupSlider.StartLeague, 1);
         Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
         // nach „Los jetzt!“ fragt das Spiel, ob die DEB-Pokal-Auslosung live gezeigt werden soll
         if (Host.Current is Screens.Competitions.DebCupDrawLiveScreen)
