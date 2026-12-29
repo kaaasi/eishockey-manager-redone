@@ -38,12 +38,12 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         new(typeof(GameState).Assembly, CoreState.Types, Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core")));
 
     /// <summary>
-    /// Felder von <see cref="Club"/>, <see cref="Manager"/> und <see cref="Player"/> schreibt nur der <c>partial</c>-Teil im Ordner ihres Moduls. Inhalt von
-    /// Sammlungen zählt hier nicht (Kader, Serien); er steht in den Obergrenzen.
+    /// Felder von <see cref="Club"/>, <see cref="Manager"/> und <see cref="Player"/> schreibt nur der <c>partial</c>-Teil im Ordner ihres
+    /// Moduls. Inhalt von Sammlungen zählt hier nicht (Kader, Serien); er steht in den Obergrenzen.
     /// </summary>
     [Fact]
     public void VereinManagerUndSpieler_SchreibtNurDerBesitzer() =>
-        Assert.Empty(Accesses.Value.ForeignStores.Where(s => s.Field.DeclaringType == typeof(Club) || s.Field.DeclaringType == typeof(Manager) || s.Field.DeclaringType == typeof(Player))
+        Assert.Empty(Accesses.Value.ForeignStores.Where(s => new[] { typeof(Club), typeof(Manager), typeof(Player) }.Contains(s.Field.DeclaringType))
             .Select(s => $"{s.Method.DeclaringType!.Name}.{s.Method.Name} schreibt {s.Field.DeclaringType!.Name}.{s.Field.Name}"));
 
     [Fact]

@@ -173,7 +173,7 @@ Dazu kommen Elemente aus 82 Core-Typen außerhalb des Spielstands, z. B. Tabelle
 4. **Spielvorbereitung:** `GameSetup` vor dem ersten `GameState`. Das gehört nicht zum laufenden Spielstand.
 5. **Nebenkanäle ohne Spielstandsfeld:**
    - `ConditionalWeakTable` je `GameState`: Bestenlisten-Einträge des Saisonwechsels, `MatchGate.PreparedGates`, Zähler.
-   - `[ThreadStatic]`-Felder des Spielkerns: Live-Treiber, `ManagerDayFlag`, `s_startMix`, `LastRules`.
+   - `[ThreadStatic]`-Felder des Spielkerns: Live-Treiber, `ManagerDayFlag`, `LastRules`.
    - Sie hängen am Objekt bzw. am Thread und nicht am Spielstandformat.
 
 ### 1.4 Verstöße „Zustand beim Öffnen/Zeichnen“ (getrennt gemeldet)
