@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens;
@@ -24,13 +25,13 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_SecondManager_ShowsOwnMoneyBeforePremium()
     {
-        // Die Probe braucht beide Manager mit einer Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–70 nur
-        // bei 38, 45 und 59; Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8)).
-        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 38);
+        var (d, game) = StartAtSeasonEnd(nationalCoach: false, seed: 8);
         var records = game.Seasons.History[^1].Managers;
         Assert.Equal(2, records.Count);
         Assert.All(records, r => Assert.True(LatePremium(r) > 0, "Probe ohne Prämie prüft nichts"));
 
+        if (records[0].Events.Contains(SeasonEvent.CareerEnded))
+            d.Click(160, 120); // Die Meldung zum Laufbahnende braucht einen eigenen Klick
         d.Click(160, 120); // Eingabe: nächster Manager (SeasonEndSummaryScreen.Update)
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
         Assert.Equal(records[1].Manager, game.CurrentManager);
@@ -45,7 +46,6 @@ public class SeasonEndEventsAccountTests
     [GameDataFact]
     public void SeasonEndEvents_NationalCoach_ShowsClubMoneyBeforePremium()
     {
-        // Die Probe braucht eine Prämie des Fensters am Saisonende; das hängt am gesamten Zufallsverlauf (unter 1–11 nicht bei 1, 2, 7 und 11).
         var (d, game) = StartAtSeasonEnd(nationalCoach: true, seed: 3);
         Assert.NotNull(game.National.NationalCoach);
         Assert.False(game.National.NationalCoachMenu);
@@ -64,6 +64,11 @@ public class SeasonEndEventsAccountTests
     private static long LatePremium(ManagerSeasonResult result) =>
         result.Premium - (result.Events.Contains(SeasonEvent.CupWinner) ? FinanceModule.CupWinnerPremium : 0);
 
+    /// <summary>
+    /// Spielt bis zum Fenster „Saisonende“. Die Proben brauchen je Manager eine Prämie, die erst das Fenster bucht: Topscorer für den ersten,
+    /// Fair-Play für den zweiten (je 100.000 DM, Datei 0x27184–0x2725D; beide Vereine spielen in derselben Liga). Sie sind hergestellt
+    /// statt über den Startwert gesucht, damit die Proben nicht am Zufallsverlauf der Saison hängen.
+    /// </summary>
     private static (ScreenDriver Driver, GameState Game) StartAtSeasonEnd(bool nationalCoach, int seed = 5)
     {
         var d = FlowTests.CreateDriver();
@@ -83,10 +88,20 @@ public class SeasonEndEventsAccountTests
             SquadKeeper.KeepSquads(game);
             foreach (var m in game.Managers)
                 m.SetMoney(Math.Max(m.Money, 2_000_000)); // keine Entlassung im Testlauf
+            MakeTopScorer(game.Clubs[game.Managers[0].ClubIndex]);
+            if (game.Managers.Count > 1)
+                game.Clubs[game.Managers[1].ClubIndex].SetLeaguePenaltyMinutes(0); // Fair-Play-Erster
             d.Advance();
         }
         Assert.IsType<SeasonEndSummaryScreen>(d.Host.Current);
         return (d, game);
+    }
+
+    /// <summary>Ein Feldspieler des Vereins führt die Scorerliste mit weitem Abstand an.</summary>
+    private static void MakeTopScorer(Club club)
+    {
+        if (club.Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } player)
+            player.Assists = Math.Max(player.Assists, 1_000);
     }
 
     private static void AssertWindowShowsMoneyBeforePremium(ScreenDriver d, GameState game, long premium)

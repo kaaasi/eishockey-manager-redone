@@ -64,14 +64,19 @@ erst in der nächsten Minute neu.
 
 | Startuhr | vorher | nachher | nachher mit `EM_VERLAUF_MEISTERREST=1` |
 |---|---:|---:|---:|
-| 12:00:00 | 681 | 68 | 49 |
+| 12:00:00 | 681 | 38 | 19 |
 | 16:37:00 | 617 | 38 | 15 |
 | 18:26:00 | 35 | 35 | 8 |
 
-- **Erster abweichender Zug (16:37:00):** Minute 58, Heim in Unterzahl (4), Verletzung beim Gast (Nr 27889–27911). Das Original zieht
-  danach drei Heimchancen und eine Gastchance (Nr 27922–27925, Datei 0xA39D/0xA3D1): vier gegen vier, das Torbudget 3 : 1 wird nicht
-  geviertelt (Datei 0xA305–0xA31B). Das Remake rechnete vier gegen fünf und zog keine Heimchance. Im Beobachterlauf vergehen nach der
-  Verletzung rund 27 s bis zur nächsten Änderung in derselben Spielminute (`strafbank.tsv.gz`), passend zur offenen Aufstellung.
+„Nachher“ ist auf dem Stand mit `export-reste` (#1526) gemessen. Ohne `export-reste` blieben um 12:00:00 68 bzw. 49 Felder; der Unterschied ist die Satzfolge
+der Nachrichten zweier Manager. Die beiden anderen Startuhren ändert `export-reste` nicht.
+
+- **Erster abweichender Zug (16:37:00): Nr 27923** (Nummer in `mitschnitt/zuege-original.tsv.gz`). Minute 58, Heim in Unterzahl (4), Verletzung beim
+  Gast (Nr 27889–27911); bis Nr 27922, der ersten Heimchance, sind alle Züge gleich. Zu Nr 27923 zieht das Original die zweite Heimchance
+  `lrandom(1, 20)`, das Remake schon `lrandom(0, 60)`. Das Original zieht insgesamt drei Heimchancen und eine Gastchance (Nr 27922–27925, Datei
+  0xA39D/0xA3D1): vier gegen vier, das Torbudget 3 : 1 wird nicht geviertelt (Datei 0xA305–0xA31B). Das Remake rechnete vier gegen fünf und
+  zog nur eine Heimchance. Im Beobachterlauf vergehen nach der Verletzung rund 27 s bis zur nächsten Änderung in derselben Spielminute
+  (`strafbank.tsv.gz`), passend zur offenen Aufstellung.
 - **Nachher (mit `EM_VERLAUF_MEISTERREST=1`):** alle 2.930 rand- und 28.231 lrandom-Züge gleich in Grenzen und Ergebnis.
 - **12:00:00:** dieselbe Ursache (Verletzung in Minute 51). Dazu ein zweiter Unterschied ohne Wirkung im Spiel: Der Spieltagsablauf leert
   am Ende die Strafbank der Vereine aller sechs Managersätze (Datei 0x377F7–0x37831), also über die freien Sätze auch die von
@@ -84,7 +89,7 @@ erst in der nächsten Minute neu.
 |---|---:|---:|---:|
 | Stehengebliebener Strafbankeintrag (#1412 Punkt 1, im Remake behoben): Verletzter, Aufstellung, Teamwerte | 5 | 8 | 4 |
 | Torhüter auf der Transferliste verliert seine Gegentore (`Player.ApplyNewSlot` setzt 0; 0x42CB1 kopiert Pool +0x1B, Datei 0x42E93) | 0 | 0 | 4 |
-| Nachrichtenblock D294 und Pool +0x1E: Art der Verletzung ohne Klammern (0x05B1A hängt „ (“ Art „)“ an, DGROUP 0x4855/0x4858), dazu um 12:00:00 Satzfolge zweier Manager | 44 | 7 | 0 |
+| Nachrichtenblock D294: Art der Verletzung ohne Klammern (0x05B1A hängt „ (“ Art „)“ an, DGROUP 0x4855/0x4858), dazu Stapelreste hinter dem Text | 14 | 7 | 0 |
 
 Proben mit geändertem Code (nicht im PR): Heilt das Remake den Verletzten nach dem Spiel wie das Original, entfallen 5, 7 und 2 Felder der ersten
 Zeile. Es bleiben Verein 8 `+0x32` (16:37:00) sowie Teamwerte und „eingesetzt“ des Spielers (18:26:00), weil die Probe ihn nicht wieder
@@ -94,9 +99,11 @@ Zeile. Die dritte Zeile ist nur gelesen.
 **Nicht erklärt:** `file73/` TAG01–TAG15 weichen in rund 300 bis 1.065 Feldern ab, vorher wie nachher (TAG13: 752 → 771, Zugfolge
 geändert). Dort gibt es keinen Mitschnitt; andere Sekunden für `srand` (+1, +3, +4 s; TAG05 und TAG15) passen nicht besser.
 
-**FILE84 Tag 1: 27 statt 26 Felder.** Kaderplatz Satz 0 Platz 10 „eingesetzt“ steht auf 1 statt 0; alle Züge sind gleich. Der Import lässt die
-eingesetzten Spieler-IDs seines Hilfsaufbaus stehen (`Club._dressed`), und der Hilfsaufbau spielt selbst Spiele mit Verletzungen. Leert man
-die Menge beim Import des Kaders, sind es wieder 26 (Probe, nicht im PR).
+**FILE84 Tag 1: 6 Felder mit `EM_VERLAUF_MEISTERREST=1`, 156 ohne** (Stand mit `export-reste`). Die 6 Felder sind dieselben wie dort (Abschnitt „Nachrechnung
+`export-reste`“): Rekordgegner +0x114/+0x115 und vier Zeilen Stapelreste. Ohne `export-reste` stieg die Zahl durch die Neuzählung um ein Feld (mit Schalter
+26 → 27, ohne 176 → 177): Kaderplatz Satz 0 Platz 10 „eingesetzt“ stand auf 1 statt 0, weil der Import die eingesetzten Spieler seines Hilfsaufbaus stehen ließ
+(`Club._dressed`). `export-reste` hat das behoben (`Club.ForgetDressed`). Tag 2–6: mit Schalter 29, 0, 0, 0, 0, ohne
+30, 23, 1, 1, 1, wie auf `main` ohne diese Spur.
 
 ## Mitschnitte FILE84 und Modus 1 vollständig (Runde 34, Spur `dosbox-mitschnitt`, #1382, #1392)
 
