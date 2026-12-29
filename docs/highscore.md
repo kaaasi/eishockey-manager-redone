@@ -51,6 +51,8 @@ Belege aus `em.exe` (Datei-Offsets; Overlay-Stub Highscore = 0x140:0x7A).
   0x8D (Datei 0x55D31–0x55DBD).
 - **Saisonzahl:** Saisonzähler des Spiels DGROUP 0x3BD, höchstens 50 (Teiler + 1, 0x5D3A3). Ab der 51. Saison fällt der älteste Eintrag weg (Datei
   0x55AE1–0x55B45); ein hinzugekommener Manager hat davor leere Einträge (Ligabyte 0xFF), die nur im Teiler zählen (`HighscoreRules.HistoryCodes`).
+  Am Spielende schreibt das Original die Liste (Datei 0x5642E), bevor es den Zähler erhöht (Datei 0x56476): Die letzte Saison zählt im Verlauf also
+  nicht mit (Test `Highscore_AtGameEnd_LeavesOutTheLastSeason`).
 - **Nur Weltkugel** (DGROUP 0xD0B9 = 1, Datei 0x5D59B–0x5D607, `HighscoreRules.WorldOnlyScore`, #826): statt der Formel
   Σ (9 − Byte) über die Platzierungsfolge des Landes DGROUP 0x828B + 0x50 · Land (Plätze 1 … 8, sonst 11 → −2 je WM),
   mindestens 1; Titel 0/0/0, Verein = Land. Beleg DOSBox FILE54 (Platz 4 → 5) und FILE20 (Gruppe → 1),

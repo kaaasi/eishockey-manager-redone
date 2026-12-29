@@ -306,9 +306,9 @@ public static class NewGame
     /// Spielende DGROUP 0x5A14 = 1994 und DGROUP 0x386 = 1 Manager → Managerfeld DGROUP 0x9744 + 0x1AF · m = 1, dann Zufallsplatz r
     /// der Bundesliga, bis 0x45CD0(r, 1) ≠ 0, und Tausch 0x36169(v, r, 0x80). Der Europapokal ist da schon ausgelost: Der Managerverein
     /// landet auf Platz 0 oder auf dem Platz des Deutschen Meisters (<see cref="PlaceInStartLeague"/>; FILE29: ESV KAUFBEUREN auf Platz 0,
-    /// HOK 0x00F70 = 1). Die Würfe der Schleife kommen aus dem
-    /// gemeinsamen Strom, bis Platz 0 fällt. Das Feld 0x9744 führt <see cref="Manager.OneSeasonFlag"/> (A847; Wirkung außer im Highscore nicht
-    /// gelesen, <see cref="HighscoreRules"/>). [APPROX] Der Platztausch greift im Remake nur, wenn der Verein in der Bundesliga steht.
+    /// HOK 0x00F70 = 1). Die Würfe der Schleife kommen aus dem gemeinsamen Strom, bis einer der beiden Plätze fällt.
+    /// Das Feld 0x9744 führt <see cref="Manager.OneSeasonFlag"/> (A847; Wirkung außer im Highscore nicht gelesen,
+    /// <see cref="HighscoreRules"/>). [APPROX] Der Platztausch greift im Remake nur, wenn der Verein in der Bundesliga steht.
     /// </summary>
     internal static bool OneSeasonSingleManager(GameSetup setup) =>
         setup.Managers.Count == 1 && setup.Duration == GameDuration.EineSaison;

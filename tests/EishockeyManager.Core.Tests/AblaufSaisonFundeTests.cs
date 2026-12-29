@@ -1,5 +1,6 @@
 using System.Reflection;
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
@@ -225,6 +226,21 @@ public sealed class AblaufSaisonFundeTests
         Assert.Equal(1, game.Options.Reports.Count(r => r));
     }
 
+    /// <summary>
+    /// [ORIGINAL] Datei 0x26F35–0x26F4C, 0x26FA7: Im Modus „nur Weltkugel“ läuft die Managerschleife nicht, die Zähler je Liga bleiben 0; Datei
+    /// 0x27AF2–0x27B07 schaltet deshalb alle Meldungen aus.
+    /// </summary>
+    [Fact]
+    public void WorldOnly_SeasonEnd_TurnsAllReportSwitchesOff()
+    {
+        var game = GameModeTests.Create(4, flag: false, globe: true, 0);
+        foreach (var league in Enum.GetValues<League>())
+            if (!game.Options.ShowsReport(ReportKind.Table, league))
+                game.Options.ToggleReport(ReportKind.Table, league);
+        PlayUntil(game, SeasonOver);
+        Assert.DoesNotContain(true, game.Options.Reports);
+    }
+
     /// <summary>[ORIGINAL] Datei 0x5641A–0x56429: Das Spiel endet mit dem Kalenderjahr, auch ohne Rückblicke der früheren Saisons (Import).</summary>
     [Theory]
     [InlineData(GameDuration.DreiSaisons, 2, true)]
@@ -294,6 +310,31 @@ public sealed class AblaufSaisonFundeTests
         Assert.InRange(HighscoreRules.Inputs(game, 1).Cups[1], 7, 255);
         PlayUntil(game, g => g.CurrentDay > days[EuropeanCup.GroupDates]);
         Assert.Equal(game.Cups.EuropeanCup!.FinalRound!.Contains(EuropeanCup.InitialChampion) ? 4 : 2, HighscoreRules.Inputs(game, 0).Cups[1]);
+    }
+
+    /// <summary>[ORIGINAL] Managersatz +0xE7 (DGROUP 0x9742): Der Export schreibt die Stufe des Europapokals, 30 vor dem ersten Spiel (Datei 0x3428C).</summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Export_WritesEuropeanCupStage(bool globe)
+    {
+        var raw = OriginalExportTests.RawDatabase();
+        var setup = SetupOf(EuropeanCup.InitialChampion, 30);
+        if (setup.EuropeAndWorldCup != globe)
+            Assert.True(setup.ToggleEuropeAndWorldCup());
+        var game = NewGame.Create(ClubDatabase.Parse(raw), setup, 5);
+        var days = SeasonCalendar.DaysOf(DayEvents.EuropeanCup);
+        Assert.Equal((30, 30), Stages());
+        PlayUntil(game, g => g.CurrentDay > days[0]);
+        Assert.Equal((2, 30), Stages());
+        PlayUntil(game, g => g.CurrentDay > days[EuropeanCup.GroupDates]);
+        Assert.Equal((game.Cups.EuropeanCup!.FinalRound!.Contains(EuropeanCup.InitialChampion) ? 4 : 2, 30), Stages());
+
+        (int First, int Second) Stages()
+        {
+            var records = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("965B");
+            return (records[0xE7], records[OriginalSaveGame.ManagerRecordLength + 0xE7]);
+        }
     }
 
     /// <summary>[ORIGINAL] Datei 0x34D8D: Der DEB-Pokalsieger steht nach dem Endspiel auf Stufe 6, vom Endspiel bis zur neuen Auslosung.</summary>
@@ -418,6 +459,29 @@ public sealed class AblaufSaisonFundeTests
         codes = HighscoreRules.Inputs(game, 0).History;
         Assert.Equal(50, codes.Count);
         Assert.All(codes, c => Assert.Equal(1, c.League));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Am Spielende läuft die Bestenliste (Datei 0x5642E), bevor der Saisonzähler DGROUP 0x3BD steigt (Datei 0x56476): Die letzte
+    /// Saison steht im Verlauf, zählt in den Punkten aber nicht mit. Nach einem Saisonwechsel zählt die beendete Saison.
+    /// </summary>
+    [Fact]
+    public void Highscore_AtGameEnd_LeavesOutTheLastSeason()
+    {
+        var game = GameModeTests.Create(6, true, false, 8);
+        game.Setup.Duration = GameDuration.DreiSaisons;
+        for (var season = 1; season <= 3; season++)
+        {
+            PlayUntil(game, SeasonOver);
+            if (season == 3)
+                break;
+            game.Seasons.StartNextSeason();
+            Assert.Equal(season, HighscoreRules.Inputs(game, 0).History.Count);
+        }
+        Assert.True(game.Seasons.IsGameOver);
+        var history = game.Statistics.ManagerHistory(0);
+        Assert.Equal(3, history.Count);
+        Assert.Equal(history.Take(2).Select(SeasonCodes.Of), HighscoreRules.Inputs(game, 0).History);
     }
 
     /// <summary>

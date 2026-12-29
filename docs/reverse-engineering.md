@@ -1074,7 +1074,7 @@ Teil 3 – Spielplan und Start:
   0x44A48 rechnet ebenso (Datei 0x44B91–0x44BC2). Play-Off-Termine 0, 2, 5, 7, 10, 12 = 6.2., 10.2., 20.2., 25.2., 22.3., 29.3.;
   dieselben Daten zeigt „Aufstieg 2.Liga“ in `folge07_03307`. Remake: `RelegationGroup.DateIndices`.
 * **A112/F107:** schon umgesetzt (Runde 13/14, U15-a/U15-c: `NewGame.PlaceInStartLeague`, Filter 0x45CD0(r, 1) trifft beim Start
-  nur Platz 0); keine Änderung.
+  Platz 0 und den Platz des Deutschen Meisters, denn der Europapokal ist da schon ausgelost, `r35_ablauf.py`).
 
 ## Spieler, Transfer, Verletzungen (Spur `kader-rest`, Runde 17)
 
