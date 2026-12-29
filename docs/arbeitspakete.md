@@ -126,6 +126,7 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `verlauf-reste` | 2 | drei Funde aus #1524, veraltete Fundstellen der Zweigliste | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
 | `vorbereitung-reste` | 2 | Spielvorbereitung bei „nur Weltkugel“, Namensfeld, Überschreiben-Rückfrage | Opus 5.6, Erstreview Opus 5.6 | Bedienung, Bildvergleich |
+| `verletzung-reste` | 2 | vier Funde aus dem Fixlauf von #1535 | Opus 5.6, Erstreview Opus 5.6 | Regel im Livespiel, Disassembly |
 | `dosbox-file73` | 2 | Mitschnitt rand/lrandom ab FILE73, 15 Tage (lokal JK-NUC6CAY) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-file73` | 2 | Ursache der 300 bis 1.065 abweichenden Felder ab FILE73 | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt, Disassembly |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
@@ -328,6 +329,16 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
 - **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
 - **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 5).
 - **Status:** offen, wartet auf den Merge von `anzeige-reste` (#1525).
+
+### Spur `verletzung-reste` – Funde aus dem Fixlauf von `verlauf-reste` (#1535)
+
+Nutzer 29.12.2026 (R35-E18 = B): Weiterhin kommt jeder Fund vor 0.91 dran, auch kleine. Funde einer Spur stehen in ihrer Übergabe; die Leitstelle plant sie ein.
+
+- **Teile** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Ein nicht ersetzter Verletzter ist nach der
+  Heilung nicht von selbst wieder eingesetzt (Nationalteam ohne „automatisch aufstellen“; verletzter Reservist beim Verein). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3).
+- **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Kader/**`, `Nationalmannschaft/**`, `Originalstand/**` nur für +0x15, Bildschirm der Aufstellung, Tests.
+- **Abnahme:** je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder zu 12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet; Nummernliste im PR (Soll 4).
+- **Status:** offen, wartet auf den Merge von `verlauf-reste` (#1535).
 
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
 
