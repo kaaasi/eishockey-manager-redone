@@ -20,7 +20,9 @@ public sealed class TransferScreen : Screen
     public const int HeaderY = 19; // [ORIGINAL] vermessen an DOSBox `pixel_transfer`
     public const int FirstRowY = 29;
     public const int RowPitch = 6;
-    public const int StatusY = 213;
+
+    /// <summary>Grundlinie der Zeile unter dem Kader. [ORIGINAL] Datei 0x46A6C und 0x46CB2.</summary>
+    public const int StatusBaseline = 0xD8;
 
     public const int ListHeaderY = 30;
     public const int FirstEntryY = 40;
@@ -73,7 +75,7 @@ public sealed class TransferScreen : Screen
     private TransferPurchase? _purchase;
     private ContractDialog? _contract;
     private int _mouseX = -1, _mouseY = -1;
-    private string? _statusBehindWindow;
+    private StatusLine? _statusBehindWindow;
     private int _version; // Stand der Session, zu dem Fenster und Kauf gehören
 
     public TransferScreen(ScreenHost host, Screen back) : base(host)
@@ -98,7 +100,7 @@ public sealed class TransferScreen : Screen
     public ContractDialog? Contract => _contract;
 
     /// <summary>Text der Statuszeile unter der Maus (Herkunft eines Markt-Spielers bzw. Hinweiszeile 0x41683 des Kaders).</summary>
-    public string? Status => WindowOpen ? _statusBehindWindow : StatusText(Club, TeamUi.Rows(Club), Market.Listings);
+    public string? Status => (WindowOpen ? _statusBehindWindow : StatusUnderMouse(Club, TeamUi.Rows(Club), Market.Listings))?.Text;
 
     /// <summary>
     /// Steht ein Fenster über der Liste? [ORIGINAL] Die Fenster haben eigene Warteschleifen; Herkunfts- und Hinweiszeile zeichnet nur die Schleife
@@ -167,7 +169,7 @@ public sealed class TransferScreen : Screen
         Reattach(actions.View);
         TrackHoverEntry();
         if (!WindowOpen)
-            _statusBehindWindow = StatusText(Club, TeamUi.Rows(Club), Market.Listings);
+            _statusBehindWindow = StatusUnderMouse(Club, TeamUi.Rows(Club), Market.Listings);
         if (_message.Update(input))
         {
             if (!_message.Visible && _messages.TryDequeue(out var lines))
@@ -510,8 +512,8 @@ public sealed class TransferScreen : Screen
             if (i == hoverEntry || _dialog?.Listing == listings[i])
                 HoverEntry(s, FirstEntryY + EntryPitch * i);
 
-        if ((WindowOpen ? _statusBehindWindow : StatusText(club, rows, listings)) is { } status)
-            TeamUi.LabelCentered(s, Assets, 86, StatusY, status, 196, 5); // Video: hell mit Schatten
+        if ((WindowOpen ? _statusBehindWindow : StatusUnderMouse(club, rows, listings)) is { } status)
+            CompetitionWidgets.Centered(s, mini, status.X1, status.X2, StatusBaseline, status.Text, status.Color, 0);
         DrawAccountBar(s, game);
 
         _dialog?.Draw(s, Assets);
@@ -520,10 +522,20 @@ public sealed class TransferScreen : Screen
         _message.Draw(s, Assets);
     }
 
-    private string? StatusText(Club club, IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
+    /// <summary>Zeile unter dem Kader mit Rändern und Farbe, Schatten 0.</summary>
+    private readonly record struct StatusLine(string Text, int X1, int X2, byte Color)
+    {
+        /// <summary>[ORIGINAL] Herkunft: x 1 … 168, Farbe 7 (Datei 0x46CA9–0x46CC8), <c>file40_08</c>.</summary>
+        public static StatusLine Origin(string text) => new(text, 1, 0xA8, Colors.White);
+
+        /// <summary>[ORIGINAL] Hinweiszeile 0x41683: x 7 … 155, Farbe 1 (Datei 0x46A70, 0x46A7F, 0x41BD6–0x41BF2).</summary>
+        public static StatusLine Hint(string text) => new(text, 7, 0x9B, 1);
+    }
+
+    private StatusLine? StatusUnderMouse(Club club, IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings)
     {
         if (HoveredEntry(listings) is var entry and >= 0)
-            return OriginText(Market, listings[entry]);
+            return StatusLine.Origin(OriginText(Market, listings[entry]));
         if (SquadWindow.Contains(_mouseX, _mouseY))
         {
             // [ORIGINAL] Hinweiszeile 0x41683, Aufruf 0x46A83: Ursprung 7 | 29, Maske 0x90C6, Rand 155.
@@ -532,7 +544,7 @@ public sealed class TransferScreen : Screen
             var column = PlayerHintLine.Column(layout, _mouseX);
             if (row >= 0 && row < rows.Count && column >= 0)
                 return PlayerHintLine.Text(rows[row], column, new PlayerHintInfo(club.IsDressed(rows[row]), LineOf(club, rows[row])),
-                    showExhaustion: false);
+                    showExhaustion: false) is { } hint ? StatusLine.Hint(hint) : null;
         }
         return null;
     }

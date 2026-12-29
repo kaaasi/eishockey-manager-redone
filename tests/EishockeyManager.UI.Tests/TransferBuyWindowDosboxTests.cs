@@ -64,11 +64,15 @@ public class TransferBuyWindowDosboxTests
         d.Move(buy.X + 5, buy.Y + 2);
         Assert.Null(screen.Dialog);
         var white = 0;
+        var line = new Surface();
+        line.Fill(new Rect(0, 0, 320, 240), 4);
+        CompetitionWidgets.Centered(line, d.Host.Assets.Mini, 1, 168, 216, screen.Status!, 7, 0);
         for (var y = 211; y <= 217; y++)
             for (var x = 7; x <= 163; x++)
             {
                 Assert.Equal(d.Surface.Pixels[y * Surface.Width + x], open[y * Surface.Width + x]);
-                white += open[y * Surface.Width + x] == 196 ? 1 : 0;
+                Assert.Equal(line.Pixels[y * Surface.Width + x], open[y * Surface.Width + x]);
+                white += open[y * Surface.Width + x] == 7 ? 1 : 0;
             }
         Assert.True(white > 20);
         d.Click(buy.X + 5, buy.Y + 2);
