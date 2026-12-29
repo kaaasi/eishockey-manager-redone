@@ -254,7 +254,7 @@ public class NationalTacticsStartTests
 
     private static GameState Load(JsonObject root)
     {
-        var result = SaveGame.Load(System.Text.Encoding.UTF8.GetBytes(root.ToJsonString()));
+        var result = SaveGame.Load(SaveText.Sealed(root));
         Assert.True(result.Success, result.Error);
         return result.Game!;
     }

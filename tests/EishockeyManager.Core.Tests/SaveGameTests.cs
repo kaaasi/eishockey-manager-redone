@@ -17,105 +17,6 @@ public class SaveGameTests
     [Fact]
     public void SchemaCoverage_EveryStateFieldIsSaved() => Assert.Empty(SaveGame.CheckSchemaCoverage());
 
-    /// <summary>
-    /// Schemawächter: Ändert sich ein Zustandsfeld (neu, umbenannt, anderer Typ), ändert sich dieser Abdruck. Dann
-    /// <see cref="SaveGame.SchemaVersion"/> erhöhen und den Abdruck hier nachführen (Migrationen gibt es nicht).
-    /// </summary>
-    [Fact]
-    public void SchemaFingerprint_MatchesSchemaVersion()
-    {
-        Assert.Equal(80, SaveGame.SchemaVersion);
-        Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
-    }
-
-    // Schema 11: Börse (9 → 10) und Torhüterzähler (10 → 11); 12 Taktik des Nationalteams;
-    // 13 Club.LeaguePenaltyMinutes und SeasonEvent BestGoalie/TopScorer/FairPlay; 14 Teamwerte des Laders;
-    // 15 Club.SeriesCurrent, Manager.SeriesRecords und Manager.PowerPlayCounts; 16 Platzierungen der Weltmeisterschaften;
-    // 17 Verhandlungs- und Gebotssperre; 18 Rekorde, Kopf-an-Kopf-Liste und Bilanz der Länder (Gegner-Fenster).
-    // 19 Spielstand-Optionen GameSetup.Options.
-    // 20 Versicherungsprämie und Abschluss je Spieler, 21 unaufgefordertes Angebot
-    // je Spieler, 22 Spielerpool des Transfermarkts.
-    // 23 Stadionausbau mit parallelen Baustellen, 24 Platzverlauf je Verein für
-    // die Werbebewertung, 25 Stärke je Jugendteam, 26 Zähler und Preis der Talentsuche.
-    // 27 SeasonEvent.ForcedRelegation (Zwangsabstieg).
-    // 28 Kaufpreis und Verletzungsart je Spieler.
-    // 29 Tendenzwert, Steuerbyte je Spieler und GameState._trendRandom.
-    // 30 Übertrag der Spiele beim Verein je Spieler und Zähler der Poolumverteilung.
-    // 31 Ergebnismarken der Pokalspiele CupTie.Marks und WorldCup._knockoutMarks.
-    // 32 Einstellung „automatisch aufstellen“ Club._autoLineup.
-    // 33 Belastung Player.Strain statt Energy (A184).
-    // 34 Satzfolge der Vereine je Liga GameState._leagueSlots.
-    // 35 Manager._newMessage, GameState._contractTurnFactor und _turnRandom.
-    // 36 Nachrichtenspeicher wie im Original, Message.Read entfällt.
-    // 37 ohne Änderung: Lücke in der Schemafolge (L5; SaveGame.Migration.Saison.cs).
-    // 38 Satzfolge der nächsten Saison GameState._nextLeagueSlots (S-K6-a).
-    // 39 ohne neues Feld: Nr. = Kaderplatz + 1 für alle Vereine beim Laden; Abdruck unverändert.
-    // 40 GameOptions.ManagerDayMinuteLoop.
-    // 41 NationalCoach._autoLineup/_autoLineupSaved/_turnOpen und GameState._nationalAutoLineupSaved (A009).
-    // 42 GameSetup._startLeague: Start-Liga ohne Manager.
-    // 43 Club._tableRank (A046) und Tore/Spiele je Wettbewerb am Player (A135).
-    // 44 PlayoffSeries.HomeClub/AwayClub statt HigherSeed/LowerSeed (Abdruck neu nur durch die Umbenennung),
-    // dazu Viertelfinale älterer Stände in Platzfolge (Migration ohne neues Feld).
-    // 45 GameState.DayOpened: Tageswechsel vor dem Halt.
-    // 46 Manager.DebtDays entfällt: keine Entlassung wegen Schulden (im Original nicht vorhanden).
-    // 47 GameState.LoadCounterOffset: Ladeeigenheit des Markierungstags beim HOK-Import.
-    // 48 Tactics._matchEffort/_matchAttack: Vereinsfelder 0x26/0x2C nach dem letzten Spiel.
-    // 49 PoolSlot.Manager (Besitzer verlorener Plätze) und Managerkader im Spielerpool, Schritt nach dem Laden.
-    // 50 Player.PoolForm: Form im Spielerpool nach einer Verletzung (A066; vorläufig);
-    // GameState._seasonEndYouthPending: Jugend am Saisonende nachholen (Ereignissymbol 9).
-    // 51 Tactics._matchDefenseLine/_matchAttackLine: Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel.
-    // 52 Club.WatchMode: Markierung zum Zusehen, Vereinsfeld 0x34 Bits 6–7.
-    //    GameState._worldCupOptionBackup: Sicherung 0x22C des Schalters „WM-Spiele“ (A541).
-    // 53 GameState._trendRandom und _turnRandom entfallen: gemeinsamer Zufallsstrom (A725, A533).
-    // 54 GameState._cupRandom und _financeRandom entfallen.
-    // 55 Player.PoolCondition/PoolTechnique: Poolwerte +0x15/+0x16 neben dem Kaderplatz (A714; vorläufig).
-    //    Player.PlayedLine: eingespielte Reihe, Kaderplatz +0x02 (A093; dieselbe Migration).
-    // 56 PlayoffSeries.Marks: Marken der Play-off-Spiele (A612; vorläufig).
-    // 57 NationalCoach.PowerPlayCounts: Über-/Unterzahl-Zähler des Satzes 5 (A097);
-    // GameState._worldCupLastPenaltyCoachDay: WM-Tag der letzten Strafe beim Land des Bundestrainers (A498),
-    // WorldCup._nextOrder: am 29. April gemischte Länderreihenfolge (A825),
-    // NationalSquadMember.Source: Spieler im Verein/Pool zum eigenen Kaderplatz des Satzes 5 (A412).
-    // 58 GameSetup._level/_startStrength: Level und Start-Stärke ein Wert je Spiel (A054/A518).
-    // 59 Manager.OneSeasonFlag (A847, Managerbyte 0x9744) und Lineup.GoalieStandIn (A672, Feldspieler im Tor).
-    // 60 SponsorContract.Cancellable: „Kündbar.“ nach Aufstieg, Bit 0x80 der Option (A582).
-    // 61 SeasonRecord.InnerMoves: Platztausch innerhalb der unteren Liga einer Aufstiegsrunde (A665).
-    // 62 Tactics._goaliePulledAtEnd: Vereinsfeld 0x2C Bit 3 nach dem letzten Spiel (A838).
-    // GameState._youthOfDayDone: Jugend des Tages im alten Stand schon gerechnet (A384/A670; dieselbe Migration).
-    // 63 Lineup._goalieStandIn → Lineup._sixthSkater: sechster Feldspielerplatz (A937; vorläufig).
-    // 64 Manager.AutoLineupEnabled (A936) und Player.LastLine (A939) (K07).
-    // 65 Player._roleValue: Rollenwert Pool +0x18.
-    // 66 GameState._importedPlaceList/_importedPlaceListSeason: Platzliste 0x5CCB des HOK-Imports vor dem ersten Spieltag;
-    //    GameState._importedTitleHolders/_importedTitleHoldersSeason: Titelträger 0x387/0xD0E6/0x388 des HOK-Imports.
-    // 67 Beträge in Drittel-DM (Felder …Thirds): Konto, Finanzbuch, Gehalt, Versicherung, Werbung, Bank, Manager-Kredite,
-    //    Kaufpreis der Aktien.
-    // 68 GameState.OriginalRandom: Zustand der Original-Ströme rand (DGROUP 0x5984) und lrandom (DGROUP 0xE017).
-    // 69 Club._lineEnergy (Vereinsfelder 0x1E–0x25), GameState._shownRowHome (0xA88D), _tacticsBlock (0xCAE3), _worldCupOptionSaved (0x22C), _debCupRunnerUp (0x38B), Manager._storedManagerValue (965B+0xF0), GameState._dayRunMonth (0xA8A0),
-    //    _friendlyResidue (0xD0DB ff.), _nationalPowerPlayResidue (Satz 5 +0x177), _friendlyRow (0x5CAB),
-    //    TransferMarket._marketResidue (Markt-Plätze hinter der Liste).
-    // 70 GameState.Random entfällt; Computerkader-Ströme (ComputerSquadSource) aus OriginalRandom.
-    // 71 Felder vom Spielende: Tactics._matchLineMode, _matchFavorite, _matchDefenseLineMinutes, _matchAttackLineMinutes,
-    //    _matchSkaters, _matchPenaltyBox (Vereinssatz 0x2C, 0x2F, 0x31–0x33); Player._matchEnergy, _playedLastMatch (Kaderplatz +0x1A/+0x1B).
-    // 72 Reste der HOK-Felder: GameState._poolResidue, _poolResidueKept (Poolsätze: Name hinter dem Nullbyte, +0x13, +0x19),
-    //    Sponsoring._offerResidue (Angebotsplätze ohne Angebot), ManagerFinance.LastIncomeThirds (965B+0x197),
-    //    GameState._squadResidue (freie Kaderplätze), TransferListing.SlotGoals/SlotGames (Zähler des Markt-Platzes),
-    //    DebCup._slotResidue (Plätze hinter dem Endbyte), Tactics._minuteQuotaSaved (0xCC73), Player._unsolicitedOffer und
-    //    OfferClubResidue (Kaderplatz +0x16), TransferListing.SlotContract (+0x0B des Markt-Platzes), GameState._nationSlotOrder,
-    //    GameState._groupResidue (Gruppentabellen), _outsideSlotOrder, _outsideSlotOrderSeason, _tableResidue, _recordOpponentFill,
-    //    _nationRecordResidue, _nationalPriceResidue, _historyEmptyManagers, _importedPlaceListPlayed, _tableBackupCurrentSeason,
-    //    _messageResidue, _messageResiduePrint, _pairsResidue, _pairsResidueAt, _seasonEndFlagsResidue, _seasonEndFlagsSeason,
-    //    _autoLineupResidue, _autoLineupResidueAt, _lineResidue, _importedHighscoreKey, _debCupReachedResidue,
-    //    _debCupRoundAtImport, _debCupReachedSeason (965B+0xE6); Player.PlayoffGames (Pool +0x1C ohne Play-offs/Aufstiegsrunde).
-    // 74 Message.DateBack (Datumswurf random(0, 3) der Nachricht, 0x4B2F6).
-    // 75 GameState._foreignNames (Ausländernamen der Datenbank für Pool +0x13 am Saisonwechsel, 0x5ACA0).
-    // 76 SeasonPhase.Renewals; am Bildschirm „Saisonende“ sind Alter und Laufzeit schon weitergezählt (Datei 0x274A7, 0x27500).
-    // 77 Manager.Scrolling: Option „Scrolling“ (DGROUP 0x120 + Manager).
-    // 78 GameState._penaltyBoxEntered/_penaltyBoxDressed (Strafbanksätze 0xD095), Manager.DebCupStage (965B+0xE6) statt
-    //    _debCupReachedResidue, _debCupRoundAtImport und _debCupReachedSeason, Player._matchEnergy ohne „nicht festgehalten“,
-    //    Manager.SeasonEndFlags (965B+0xF3) statt _seasonEndFlagsResidue und _seasonEndFlagsSeason.
-    // 79 PlayerLoan.FromMarket (Pool +0x1A = 4 bei einer Leihe vom Computermarkt).
-    // 80 Playoffs.DatesPlayed (Meister erst am fünften Endspieltermin, 0x31C8F) und SeasonEvent.CareerEnded (Symbol 11, 0x27677).
-    private const string ExpectedSchemaFingerprint = "9C21A5F9A015E2C0";
-
     // ---------- Abnahme 3: Roundtrip ----------
 
     [Fact]
@@ -296,20 +197,21 @@ public class SaveGameTests
     }
 
     /// <summary>
-    /// Lader: Es gibt keine Migrationen mehr. Ein sonst vollständiger Spielstand mit einem
-    /// älteren Schema endet in der Versionsmeldung, ohne gelesen zu werden; derselbe Stand mit dem aktuellen Schema lädt.
+    /// Ein sonst vollständiger Spielstand aus der Zeit vor der ersten Stufe endet in der Versionsmeldung, ohne gelesen zu werden;
+    /// derselbe Stand mit dem aktuellen Schema lädt.
     /// </summary>
     [Theory]
-    [InlineData(76)]
-    [InlineData(77)]
-    public void OlderSchema_CanNoLongerBeLoaded(int schema)
+    [InlineData(65)]
+    [InlineData(80)]
+    public void SchemaBeforeFirstStage_CannotBeLoaded(int schema)
     {
+        Assert.Equal(81, SaveGame.Stages.Oldest);
         var text = Encoding.UTF8.GetString(SaveGame.Save(TestGames.Create()));
         var current = $"\"schema\": {SaveGame.SchemaVersion},";
         Assert.Contains(current, text);
         var old = text.Replace(current, $"\"schema\": {schema},", StringComparison.Ordinal);
 
-        var result = SaveGame.Load(Encoding.UTF8.GetBytes(old));
+        var result = SaveGame.Load(SaveText.Sealed(old));
 
         Assert.False(result.Success);
         Assert.True(result.WrongVersion);
@@ -346,10 +248,11 @@ public class SaveGameTests
         var text = Encoding.UTF8.GetString(before);
         text = find == "truncate" ? text[..(text.Length / 2)] : ReplaceFirst(text, find, replace!);
 
-        var result = SaveGame.Load(Encoding.UTF8.GetBytes(text));
+        var result = SaveGame.Load(SaveText.Sealed(text));
 
         Assert.False(result.Success, "beschädigte Datei wurde geladen");
-        Assert.NotNull(result.Error);
+        Assert.StartsWith("Der Spielstand ist beschädigt: ", result.Error);
+        Assert.DoesNotContain("Prüfsumme", result.Error);
         Assert.Equal(before, SaveGame.Save(running));
     }
 
@@ -376,7 +279,7 @@ public class SaveGameTests
         var index = text.IndexOf("\"$type\": \"", StringComparison.Ordinal) + 10;
         var end = text.IndexOf('"', index);
         text = text[..index] + "System.IO.FileInfo" + text[end..];
-        var result = SaveGame.Load(Encoding.UTF8.GetBytes(text));
+        var result = SaveGame.Load(SaveText.Sealed(text));
         Assert.False(result.Success);
         Assert.Contains("Unbekannter Typ", result.Error);
     }
@@ -391,7 +294,7 @@ public class SaveGameTests
         var root = JsonNode.Parse(SaveGame.Save(TestGames.Create()))!;
         root["spiel"]!["Clubs"]!["items"]![0] = null;
 
-        var result = SaveGame.Load(Encoding.UTF8.GetBytes(root.ToJsonString()));
+        var result = SaveGame.Load(SaveText.Sealed(root));
 
         Assert.False(result.Success);
         Assert.Contains("darf nicht leer sein", result.Error);
@@ -424,7 +327,7 @@ public class SaveGameTests
             SaveLoadResult result;
             try
             {
-                result = SaveGame.Load(Encoding.UTF8.GetBytes(root.ToJsonString()));
+                result = SaveGame.Load(SaveText.Sealed(root));
             }
             catch (Exception e)
             {

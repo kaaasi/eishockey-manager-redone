@@ -33,6 +33,7 @@ public static partial class SaveGame
                    SkipValidation = false,
                }))
             new Writer(game, json).Write();
+        Seal(buffer.GetBuffer().AsSpan(0, (int)buffer.Length));
         buffer.WriteTo(stream);
     }
 
@@ -55,6 +56,7 @@ public static partial class SaveGame
             json.WriteStartObject();
             json.WriteString("kennung", Identifier);
             json.WriteNumber("schema", SchemaVersion);
+            json.WriteString(ChecksumName, new string('0', ChecksumLength)); // Platzhalter, Seal trägt sie ein
 
             json.WritePropertyName("spiel");
             _path.Push("spiel");
