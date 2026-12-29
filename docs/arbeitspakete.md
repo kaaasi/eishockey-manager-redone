@@ -451,7 +451,11 @@ Sichern/Laden samt anderem Laufwerk und gesperrtem Ordner, F12), danach `veroeff
   A095 im Original nicht herstellbar, bleibt D).
 - **Vor v1.0 (R20-D3-Zusatz):** Abweichungsliste vorgelegt und entschieden (24.11.2026, Runde 24).
 - **Letzter Schritt vor v1.0 (Nutzer 17.11.2026, #936):** Aufräumen (Runde 27), Abschlussprüfung (Runde 28) und deren Fixes
-  (Runde 29) erledigt; Testversion 0.9 veröffentlicht. Nach R30-D5 = A: Testversion 0.91 in Runde 35, v1.0 danach.
+  (Runde 29) erledigt; Testversion 0.9 veröffentlicht. Nach R30-D5 = A: Testversion 0.91 in Runde 35, Testversion 0.92 in Runde 36, v1.0 danach.
+- **Runde 36 – gezielte Fehlersuche und Testversion 0.92 (Nutzer 29.12.2026):** Die Runde dient nur der Suche nach Unterschieden zum Original und ihrer Behebung; Ergebnis ist die Testversion 0.92. Befunde des Nutzers aus 0.91 (`nutzer-befund`) legt
+  der Rundenplan zur Entscheidung vor. Vorgemerkte Wege: (1) **Zweigabdeckung schließen:** die 2.557 noch nicht zugeordneten Zweige von em.exe (165 Funktionen, vor allem Bildschirme, `docs/analyse/zweigabdeckung.md`). (2) **Duell im Emulator:** em.exe Tag für Tag aus
+  einem HOK-Stand mit festem Zufall gegen das Remake laufen lassen und jede Abweichung melden. Zuerst ein Machbarkeitsversuch, denn `emu16.py` führt bisher nur einzelne Funktionen aus; Ausbau erst nach Entscheidung. (3) Nur bei Bedarf: zweite, blinde Zuordnung (Stichprobe von 40: ein
+  übersehener Unterschied) und gezielte DOSBox-Aufnahmen. Vorschlag für das Ende der Suche: alle Zweige zugeordnet, und das Duell läuft über eine im Plan festgelegte Zahl von Tagen ohne unerklärte Abweichung. Formatänderungen brauchen ab 0.91 einen Umstellungsschritt (P7).
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
