@@ -72,7 +72,8 @@ public sealed class LiveSession
     }
 
     /// <summary>Rechnet die nächste Minute (<see cref="LiveMatchDay.Step"/>) im Spielkern; false, wenn das Spiel aus ist.</summary>
-    public bool Step() => _run.Step();
+    /// <param name="haltAtInjuries">Auch mitten in der Minute halten, wenn sich ein Managerspieler verletzt (<see cref="LiveRun.Injury"/>)?</param>
+    public bool Step(bool haltAtInjuries = false) => _run.Step(haltAtInjuries);
 
     /// <summary>Lässt die nächste Minute ohne Rechnung vergehen (<see cref="LiveMatchDay.Skip"/>, Leertaste); false, wenn das Spiel aus ist.</summary>
     public bool Skip() => _run.Skip();

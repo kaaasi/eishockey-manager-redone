@@ -111,6 +111,9 @@ public static class MatchIntervention
 ///   wenn der Spieler im selben Eingriff wieder herauskommt; die Aufgestellten beim Spielbeginn zählen vor den Minuten
 ///   (<c>MatchEngine.LiveCredit.cs</c>).</item>
 /// <item>[ORIGINAL] Danach Feldspieler neu zählen 0x38A36 (Datei 0x5438D–0x54419, <see cref="MatchIntervention.AfterLineup"/>).</item>
+/// <item>[ORIGINAL] Ein Managerverein ohne Reihe (Aufstellung nach einer Verletzung) liest dieselben Kaderplätze: Strafen und Verletzungen
+///   0x378C5, Torschützen 0x386D1; hier <see cref="LiveTeam.PenaltyPlayers"/>. Seine Stärke kommt aus den Vereinsfeldern
+///   (<see cref="MatchEngine.OnLineupLeftInMatch"/>).</item>
 /// </list>
 /// </summary>
 public static class LiveLineup
@@ -118,7 +121,7 @@ public static class LiveLineup
     /// <summary>Aufstellung des Vereins in den Spielkader <paramref name="team"/> übernehmen und neu zählen.</summary>
     internal static void Apply(LiveTeam team, Club club)
     {
-        if (!team.Managed || team.Squad is not { } squad)
+        if (!team.Managed || team.PenaltyPlayers is not { } squad)
             return;
         var boxed = team.Box.Occupants.Where(o => o is not null).ToHashSet();
         foreach (var p in squad.Players)

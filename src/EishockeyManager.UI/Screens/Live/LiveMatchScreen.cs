@@ -33,6 +33,10 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <item>[ORIGINAL] Torszene je Chance vor der Reporter-Meldung (0x53C57 → 0x567C8 vor 0x541D9/0x52520,
 ///   <see cref="GoalSceneCall"/>): Pause 30, Abspieler <see cref="GoalSceneScreen"/> mit der Szene des Spielkerns, Pause 20,
 ///   „r“/„w“ wiederholt bis zu dreimal.</item>
+/// <item>[ORIGINAL] Verletzt sich ein Spieler eines Managers, öffnet sich nach der Meldung mitten in der Minute die Aufstellung (Datei
+///   0x5416D–0x54192 → 0x5434C, Modus 1), auch im Schnelldurchlauf und für einen Managerverein ohne Reihe; danach rechnet die Minute mit
+///   der geänderten Aufstellung weiter (<see cref="LiveRun.Injury"/>). Nicht mit Dauer-Eisfeld und ohne Live-Anzeige. [APPROX] Wer mit
+///   Enter oder Escape vorspult, bekommt sie nicht mehr: Die restlichen Minuten laufen ohne Anzeige.</item>
 /// <item>[ORIGINAL] Darstellung 2 „Dauer-Eisfeld“ (A472, <c>docs/analyse/torszene-dauer.md</c> §10
 ///   T1–T8): statt des Live-Bildschirms das Eisfeld für den ganzen Spieltag (<see cref="RinkScript"/>,
 ///   <see cref="GoalSceneRinkView"/>); Penaltyschießen mit Darstellung 1 und 2 auf eigenem Eis, mit Darstellung 0 auf dem Live-Bildschirm (A1027,
@@ -178,8 +182,9 @@ public sealed class LiveMatchScreen : Screen
         // Leertaste (Datei 0x37D11–0x37D27); auch er wird erst nach der Minute gelesen.
         if (!ShowingRunning && (input.Pressed(Key.Space) || input is { LeftClick: true, MouseX: 0, MouseY: 0 }))
             _space = true;
-        // T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei 0x38DA2–0x38DAA).
-        if (!WaitingForClick && !PermanentRink && !ShowingRunning && (input.LeftClick || input.RightClick))
+        // T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei 0x38DA2–0x38DAA). In einer an einer
+        // Verletzung unterbrochenen Minute fragt das Original die Maus nicht ab und leert sie vor der Aufstellung (Datei 0x54363).
+        if (!WaitingForClick && !PermanentRink && !ShowingRunning && _session.Run.Injury is null && (input.LeftClick || input.RightClick))
         {
             Click(input.MouseX, input.MouseY, input.RightClick, actions);
             if (_session.Run.Intervening)
@@ -197,6 +202,9 @@ public sealed class LiveMatchScreen : Screen
         Done = true;
         WaitingForClick = false;
         // Enter/Escape: restliche Minuten ohne Anzeige (Näherung, siehe Klasse).
+        if (_session.Run.Injury is not null)
+            _session.Run.Resume();
+        _reporter.AttachWink();
         while (_session.Step())
             DisplayMinute = _session.Day?.Minute ?? DisplayMinute;
         _rink = null; // T6: Abbau (Modus 3)
@@ -249,10 +257,19 @@ public sealed class LiveMatchScreen : Screen
                     break;
                 SkippedMinutes.Add(minute);
             }
-            else if (!_session.Step())
-                break;
             else
             {
+                _pairingsReported = _injuriesReported = 0;
+                var running = _session.Step(haltAtInjuries: display);
+                while (_session.Run.Injury is { } injury)
+                {
+                    foreach (var f in InjuryLineup(day, minute, injury))
+                        yield return f;
+                    running = _session.Run.Resume(haltAtInjuries: true);
+                }
+                _reporter.AttachWink();
+                if (!running)
+                    break;
                 if (display)
                     foreach (var f in MinuteMessages(day, minute))
                         yield return f;
@@ -287,20 +304,58 @@ public sealed class LiveMatchScreen : Screen
         }
     }
 
-    /// <summary>Meldungen einer gerechneten Minute aller Paarungen.</summary>
+    /// <summary>In der laufenden Minute schon ganz gemeldete Paarungen und gemeldete Verletzungen der nächsten Paarung.</summary>
+    private int _pairingsReported, _injuriesReported;
+
+    /// <summary>Aufstellungen, die sich nach einer Verletzung von selbst geöffnet haben (für Tests).</summary>
+    public int InjuryLineups { get; private set; }
+
+    /// <summary>
+    /// [ORIGINAL] Verletzung mit Live-Anzeige (Datei 0x5411E–0x54192): Reporter-Meldung, dann die Aufstellung des Managers über denselben
+    /// Weg 0x5434C wie ein Linksklick auf Kopf oder Logo; der Ablauf wartet, bis sie verlassen ist.
+    /// </summary>
+    private IEnumerable<bool> InjuryLineup(LiveMatchDay day, int minute, LiveInjury injury)
+    {
+        _reporter.DetachWink();
+        for (; !ReferenceEquals(day.Matches[_pairingsReported], injury.Match); _pairingsReported++, _injuriesReported = 0)
+            foreach (var part in PairingMessages(day.Matches[_pairingsReported], minute))
+                foreach (var f in part)
+                    yield return f;
+        if (injury.Match.Row is not null)
+            foreach (var f in InjuryMessages(injury.Match, minute))
+                yield return f;
+        if (!BeginIntervention(injury.Team, injury.Club, InterventionMode.Lineup))
+            yield break;
+        InjuryLineups++;
+        yield return true; // weiter, sobald Aufstellung bzw. Taktik zu diesem Bildschirm zurückkehrt
+    }
+
+    /// <summary>Noch nicht gemeldete Verletzungen der Paarung (Ereignis 4, <see cref="Messages"/>).</summary>
+    private IEnumerable<bool> InjuryMessages(LiveMatch match, int minute)
+    {
+        var injuries = match.Report.Events.Where(e => e.Minute == minute && e.Kind == MatchEventKind.Injury).ToList();
+        while (_injuriesReported < injuries.Count)
+        {
+            var e = injuries[_injuriesReported++];
+            foreach (var f in Report(match, minute, ReporterEvent.Injury, ClubName(match, e.Side), e.Player?.Name, null, null))
+                yield return f;
+        }
+    }
+
+    /// <summary>Meldungen einer Paarung: mit Reihe die des Reporters, ohne Reihe ihre Tormeldung.</summary>
+    private IEnumerable<IEnumerable<bool>> PairingMessages(LiveMatch match, int minute) => match.Row is not null
+        ? Messages(match, minute)
+        : [Notices(minute, n => n.HomeClub == match.Home.Index && n.AwayClub == match.Away.Index)];
+
+    /// <summary>Meldungen einer gerechneten Minute aller Paarungen, soweit nicht schon gemeldet (<see cref="InjuryLineup"/>).</summary>
     private IEnumerable<bool> MinuteMessages(LiveMatchDay day, int minute)
     {
         // S01/A456/A909: [ORIGINAL] je Minute die Paarungen in ihrer Reihenfolge (0x37A62): Meldungen der Paarung mit Reihe,
         // Tormeldung der Paarung ohne Reihe an ihrer Stelle (Abschluss 0xA484, Datei 0xABB4–0xAD71).
-        foreach (var match in day.Matches)
-        {
-            var parts = match.Row is not null
-                ? Messages(match, minute)
-                : [Notices(minute, n => n.HomeClub == match.Home.Index && n.AwayClub == match.Away.Index)];
-            foreach (var part in parts)
+        for (; _pairingsReported < day.Matches.Count; _pairingsReported++, _injuriesReported = 0)
+            foreach (var part in PairingMessages(day.Matches[_pairingsReported], minute))
                 foreach (var f in part)
                     yield return f;
-        }
         // A832: Meldungen früher gerechneter Paarungen (Pokaltermine, je Paarung gerechnet).
         foreach (var f in Notices(minute, n => !day.Matches.Any(m => m.Home.Index == n.HomeClub && m.Away.Index == n.AwayClub)))
             yield return f;
@@ -601,13 +656,14 @@ public sealed class LiveMatchScreen : Screen
     /// 0x5434C mit Manager 5 Aufstellung bzw. Taktik des Nationalteams (A455,
     /// <see cref="LiveIntervention.OpenNational"/>); aktiver Manager ist im Remake der Manager, der Bundestrainer ist.
     /// </summary>
-    private void BeginIntervention(LiveTeam team, Club club, InterventionMode mode)
+    private bool BeginIntervention(LiveTeam team, Club club, InterventionMode mode)
     {
         var run = _session.Run;
         if (LiveIntervention.Act(run, () => run.BeginIntervention(team, club)) is not { } national)
-            return;
+            return false;
         var screen = national ? LiveIntervention.OpenNational(Host, this, mode) : LiveIntervention.Open(Host, this, mode);
         Host.Show(new LiveInterventionFrame(Host, this, screen, enterInner: true));
+        return true;
     }
 
     /// <summary>
@@ -651,8 +707,7 @@ public sealed class LiveMatchScreen : Screen
             yield break;
         var events = match.Report.Events.Where(e => e.Minute == minute).ToList();
         // [ORIGINAL] 0x38B8F vor den Torchancen (Datei 0x37F06): Ereignis 4 über 0x53C57 → 0x5411E, Reporter sofort.
-        foreach (var e in events.Where(e => e.Kind == MatchEventKind.Injury))
-            yield return Report(match, minute, ReporterEvent.Injury, ClubName(match, e.Side), e.Player?.Name, null, null);
+        yield return InjuryMessages(match, minute);
         var goals = new Queue<MatchEvent>(events.Where(e => e.Kind == MatchEventKind.Goal));
         // Torszene 0x53C57: Szenen der Minute in der Reihenfolge der Chancen (der Kern legt sie zusammen
         // ab), Spielstand vor der Chance aus den Toren der früheren Minuten und Chancen.

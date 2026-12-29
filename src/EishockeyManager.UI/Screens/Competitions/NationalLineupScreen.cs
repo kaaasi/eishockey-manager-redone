@@ -152,7 +152,7 @@ public sealed class NationalLineupScreen : Screen
     {
         if (LineAt(x, y) is { } line)
             _selectedLine = line;
-        if (!OnSlot(coach, x, y, out var slot) || coach.Formation[slot] is not { } placed)
+        if (!OnSlot(coach, x, y, out var slot) || LineupGrid.Shown(coach.Formation[slot]) is not { } placed)
             return;
         var wasAuto = coach.AutoLineupEnabled;
         if (placed.InjuredGames > 0 || placed.SuspendedGames > 0 || PenaltyMinutes(coach, placed) > 0) // K2: Strafbank im Spiel
@@ -275,7 +275,8 @@ public sealed class NationalLineupScreen : Screen
             var c = TeamUi.RoleColor(p.Role);
             if (i == hoverRow)
                 TeamUi.HoverRow(s, LineupScreen.ListLeft + 3, y, LineupScreen.ListWidth - 8, LineupScreen.RowPitch);
-            if (coach.NumberOf(p) is { } number)
+            var penalty = PenaltyMinutes(coach, p); // auf der Strafbank nicht eingesetzt (+0x0A = 0), siehe LineupScreen
+            if (penalty == 0 && coach.NumberOf(p) is { } number)
                 s.TextRight(mini, 17, y, number.ToString(), c);
             s.Text(mini, 18, y, p.RoleShort, c);
             s.Text(mini, 36, y, p.Name, c);
@@ -286,7 +287,9 @@ public sealed class NationalLineupScreen : Screen
             s.TextRight(mini, 152, y, p.Role == PlayerRole.Goalkeeper ? "-" : p.Goals.ToString(), c);
             s.TextRight(mini, 165, y, p.Penalties2.ToString(), c);
             s.TextRight(mini, 178, y, p.Penalties5.ToString(), c);
-            if (coach.StatusOf(p) is { } status)
+            if (penalty > 0)
+                s.Text(mini, 185, y, TeamUi.PenaltyText(penalty), TeamUi.PenaltyColor);
+            else if (coach.StatusOf(p) is { } status)
                 s.Text(mini, 185, y, TeamUi.StatusText(status), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 (Datei 0x42335–0x4236D; A184).
             s.TextRight(mini, 231, y, TrainingRules.ExhaustionDisplay(p).ToString(), TrainingRules.ExhaustionWarning(p) ? ExhaustionColor : c);
@@ -301,7 +304,7 @@ public sealed class NationalLineupScreen : Screen
         Widgets.Frame(s, Assets, LineupScreen.GoalieBox, FrameStyle.Orange);
         // [ORIGINAL] Zahl der eingesetzten Spieler (0x120:0x66 Modus 3, Datei 0x41D20) in Farbe 16 (Datei 0x41D84,
         // Video: dunkles Weinrot); die Vereinsaufstellung nimmt 17.
-        s.TextCentered(mini, 282, 189, $"Eingesetzt: {coach.DressedCount}", DressedColor);
+        s.TextCentered(mini, 282, 189, $"Eingesetzt: {rows.Count(p => coach.IsDressed(p) && PenaltyMinutes(coach, p) == 0)}", DressedColor);
         s.Text(mini, 250, 202, "TW", _selectedLine == NationalCoach.GoalkeeperLine ? SelectedLineColor : TeamUi.DimColor);
 
         foreach (var slot in LineupSlot.All)
@@ -309,7 +312,7 @@ public sealed class NationalLineupScreen : Screen
             var r = LineupScreen.SlotButton(slot, coach.Formation.SixthSkaterOpen); // A875: wie beim Verein
             if (r.W == 0)
                 continue;
-            var number = coach.Formation[slot] is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";
+            var number = LineupGrid.Shown(coach.Formation[slot]) is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";
             TeamUi.SmallButton(s, Assets, r.X, r.Y, number, pressed: false);
         }
 
@@ -342,7 +345,7 @@ public sealed class NationalLineupScreen : Screen
     private string? HoverText(NationalCoach coach, IReadOnlyList<Player> rows)
     {
         if (OnSlot(coach, _mouseX, _mouseY, out var slot))
-            return coach.Formation[slot] is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
+            return LineupGrid.Shown(coach.Formation[slot]) is { } sp ? $"Name: {sp.Name} ({sp.Age} Jahre)" : null;
         var layout = PlayerListLayout.Lineup(rows.Count);
         var row = PlayerHintLine.Row(layout, _mouseY);
         var column = PlayerHintLine.Column(layout, _mouseX);

@@ -80,6 +80,7 @@ public sealed partial class Club
         // [ORIGINAL] Datei 0x41287–0x4129E: Im Spiel endet der Aufstellweg 0x41273 beider Tasten hier, wenn der Spieler nicht eingesetzt ist.
         if (!IsDressed(player))
             return LineupResult.Unchanged;
+        TakeInjuredOut();
         if (!fits)
             return PlaceInMatchRight(player, l, grid);
         foreach (var slot in Lineup.SearchSlots(l, player.Role))
@@ -104,6 +105,19 @@ public sealed partial class Club
             return LineupResult.Assigned;
         }
         return LineupResult.NoRoom;
+    }
+
+    /// <summary>
+    /// Vor dem Aufstellen im Spiel: Der Platz eines im Spiel Verletzten ist frei (<see cref="LineupGrid.PlayerAt"/>). Er selbst behält seine
+    /// alte Reihe +0x15 (<see cref="Player.LastLine"/>) und ist nicht mehr eingesetzt ([ORIGINAL] Datei 0x5C50 löscht nur +0x0A).
+    /// </summary>
+    private void TakeInjuredOut()
+    {
+        if (!Lineup.HasInjured)
+            return;
+        TakeOverDressed();
+        foreach (var (injured, line) in Lineup.TakeInjuredOut())
+            injured.LastLine = line;
     }
 
     /// <summary>
@@ -166,6 +180,21 @@ internal enum RightClickPlacement
 /// </summary>
 public sealed partial class Lineup
 {
+    /// <summary>Hält noch ein Verletzter seinen Platz?</summary>
+    internal bool HasInjured => Players.Any(p => p.InjuredGames > 0);
+
+    /// <summary>
+    /// Leert die Plätze der Verletzten; das Gitter zeigt sie schon leer (<see cref="LineupGrid.PlayerAt"/>). Liefert sie mit ihrer Reihe
+    /// +0x15.
+    /// </summary>
+    internal IReadOnlyList<(Player Player, int Line)> TakeInjuredOut()
+    {
+        var injured = Players.Where(p => p.InjuredGames > 0).Select(p => (Player: p, Line: PositionOf(p))).ToList();
+        foreach (var (player, _) in injured)
+            Remove(player);
+        return injured;
+    }
+
     internal RightClickPlacement PlaceInMatchRight(int line, Player player, LineupGrid? grid)
     {
         ArgumentNullException.ThrowIfNull(player);

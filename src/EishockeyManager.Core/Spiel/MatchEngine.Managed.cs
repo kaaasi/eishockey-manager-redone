@@ -188,6 +188,26 @@ public static partial class MatchEngine
     }
 
     /// <summary>
+    /// Aufstellung im Spiel verlassen. [ORIGINAL] Am Ende von 0x40364 ruft das Original auch im Spiel 0x952C (Datei 0x41513–0x4151A): Neuzählung
+    /// 0x38A36, dann die Vereinsfelder 0x18–0x1D aus den eingesetzten Spielern der Reihen 0 … 2 (ohne Verletzte und Bestrafte, +0x0A = 0) und
+    /// der Merker „Torhüter“ DGROUP 0xDE16 (Datei 0x9920/0x999A). Ein Verein ohne Reihe spielt mit diesen Feldern weiter (0x977F, Datei
+    /// 0x097DC–0x0984F): Fehlt nach der Verletzung der Torhüter, ist sein Tor offen, auch wenn die Aufstellung unverändert bleibt. Mit Reihe
+    /// rechnet jede Minute aus den Spielern (0x98F8).
+    /// </summary>
+    internal static void OnLineupLeftInMatch(LiveTeam team)
+    {
+        RecountSkaters(team);
+        if (!team.Managed || team.PenaltyPlayers is not { } squad)
+            return;
+        var (defense, attack, _) = ManagedTeamValues(squad);
+        team.StoreTeamValues?.Invoke(defense, attack);
+        if (team.Squad is not null)
+            return;
+        (team.Defense, team.Attack) = (defense, attack);
+        team.OpenNet = !squad.HasGoalie;
+    }
+
+    /// <summary>
     /// Teamwerte eines Managervereins aus seinem Kader wie für das Spiel (<see cref="LiveSquad.Create"/>: Platz in Reihe 0 … 2 und
     /// eingesetzt +0x0A). [ORIGINAL] 0x952C zählt nur eingesetzte Spieler der Reihen (/im Handbetrieb stehen Spieler in
     /// einer Reihe, ohne eingesetzt zu sein; FILE38–40, FILE44, FILE46 Abwehr bzw. Sturm 7–27 tiefer als mit allen Reihenspielern,

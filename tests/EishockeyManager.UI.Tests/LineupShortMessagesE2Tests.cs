@@ -74,11 +74,14 @@ public class LineupShortMessagesE2Tests
         Assert.True(screen.MessageIsShort);
     }
 
-    /// <summary>[ORIGINAL] Datei 0x40B37–0x40B55: Klick auf einen Spieler im Feld mit Restdauer ≠ 0 → „Spieler ist“ / „noch gesperrt !“, keine Aktion.</summary>
+    /// <summary>
+    /// [ORIGINAL] Datei 0x40B37–0x40B55: Klick auf einen Gesperrten im Feld (Restdauer ≠ 0) → „Spieler ist“ / „noch gesperrt !“, keine Aktion.
+    /// Einen Verletzten (Status 2) überspringt der Aufbau (Datei 0x403FA–0x4041F): Sein Platz ist leer, der Klick ändert nichts (Datei 0x40AC4).
+    /// </summary>
     [GameDataTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Field_ClickOnSuspendedOrInjured_ShowsNochGesperrt_AndKeepsPlayer(bool injured)
+    public void Field_ClickOnSuspendedOrInjured_MessageOnlyForSuspended_KeepsPlayer(bool injured)
     {
         var (d, screen, club) = Open();
         var p = FreeForward(club);
@@ -89,8 +92,9 @@ public class LineupShortMessagesE2Tests
         else
             p.SuspendedGames = 2;
         ClickSlot(d, slot);
-        Assert.Equal(["Spieler ist", "noch gesperrt !"], screen.MessageLines);
-        Assert.True(screen.MessageIsShort);
+        Assert.Equal(injured ? [] : ["Spieler ist", "noch gesperrt !"], screen.MessageLines);
+        Assert.Equal(!injured, screen.MessageIsShort);
+        Assert.Equal(injured, screen.Grid.PlayerAt(club.Lineup, slot) is null);
         Assert.Same(p, club.Lineup[slot]);
     }
 

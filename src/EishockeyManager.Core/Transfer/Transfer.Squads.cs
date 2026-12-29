@@ -219,10 +219,10 @@ public sealed partial class TransferModule
     /// unaufgefordertes Angebot Bit 0x40); x = 0x140 − 2 · Belastung (+0x13) + 0x32, wenn der Vortag kein Ereignis hat (DGROUP
     /// 0x828 + T = 0), mindestens 0x28 (0x7437–0x745D); Wurf random(0, 30 · (5 − Level) + x + 100) = 0 (0x7479–0x7495, DGROUP 0xED8 =
     /// 5 − Level). Treffer: Verletzung 0x05B1A mit Schalter 0, also alle 28 Arten (<see cref="PlayerInjuries.Inflict"/>, 0x74A9),
-    /// Meldung „Verletzung außerhalb des Spieles:“ (DGROUP 0xD30) / Name, Leerzeichen (0x490F) und Art (0x74BE–0x7522), bei
+    /// Meldung „Verletzung außerhalb des Spieles:“ (DGROUP 0xD30) / Name, Leerzeichen (0x490F) und der Text von 0x05B1A (0x74BE–0x7522):
+    /// „ (“ (DGROUP 0x4855), Art, „)“ (0x4858; Datei 0x05C55–0x05C99), zusammen „NAME  (Art)“ mit zwei Leerzeichen, bei
     /// Versicherung (+0x30/+0x32 ≠ 0) die Leistung 0x07089 (0x752D–0x7542), dann Neuaufstellung 0x426BC (0x7548).
-    /// [APPROX] Der Text der Art in Zeile 2 ist der Name der Art (Ausgabe von 0x05B1A in [bp−0xDA] nicht gelesen); das Remake
-    /// führt im Modus „nur Weltkugel“ keine Vereinssaison, dort läuft der Tageslauf nicht.
+    /// Im Modus „nur Weltkugel“ führt das Remake keine Vereinssaison, dort läuft der Tageslauf nicht.
     /// </summary>
     /// <param name="eventDay">Kalendertag des Ereignisbytes DGROUP 0x828 + T (siehe <see cref="InjuryOutsideMatchLimit"/>).</param>
     private void RollInjuryOutsideMatch(int eventDay, Manager manager, Club club, Player p)
@@ -233,8 +233,9 @@ public sealed partial class TransferModule
         if (TransferRules.Random16(_game.OriginalRandom, 0, InjuryOutsideMatchLimit(eventDay + 1, p.Strain, difficulty)) != 0)
             return;
         var kind = PlayerInjuries.Inflict(p, inMatch: false, difficulty, _game.OriginalRandom);
-        _game.Finances.Notify(manager, "Verletzung außerhalb des Spieles:", $"{p.Name} {InjuryKinds.Name(kind)}");
-        PayInsurance(manager, p, careerEnd: false);
+        var text = $"{p.Name}  ({InjuryKinds.Name(kind)})";
+        _game.Finances.Notify(manager, "Verletzung außerhalb des Spieles:", text);
+        PayInsurance(manager, p, careerEnd: false, text); // [ORIGINAL] derselbe Puffer (Datei 0x0753B–0x07540)
         PlayerInjuries.RefillLineup(club);
     }
 

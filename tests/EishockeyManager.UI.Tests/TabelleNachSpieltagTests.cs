@@ -53,7 +53,7 @@ public class TabelleNachSpieltagTests
                     d.Frame();
                     break;
                 default:
-                    d.Press(Key.Enter);
+                    d.Advance();
                     break;
             }
         }
@@ -212,7 +212,7 @@ public class TabelleNachSpieltagTests
                     break;
                 default:
                     Assert.IsNotType<Screens.SaveLoad.SaveLoadScreen>(d.Host.Current);
-                    d.Press(Key.Enter);
+                    d.Advance();
                     break;
             }
         }
@@ -261,7 +261,7 @@ public class TabelleNachSpieltagTests
                         d.Frame();
                         break;
                     default:
-                        d.Press(Key.Enter);
+                        d.Advance();
                         break;
                 }
             }

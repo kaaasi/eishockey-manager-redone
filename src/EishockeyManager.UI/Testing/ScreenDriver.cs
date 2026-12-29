@@ -177,10 +177,23 @@ public sealed class ScreenDriver
     {
         if (MessageOpen)
             CloseMessage();
+        else if (Host.Current is Screens.Live.LiveInterventionFrame)
+            LiveFrame(); // Enter wirkt in der Aufstellung nicht
         else if (Host.Current is TableScreen { AfterMatchDay: true } or Screens.Competitions.WorldCupScreen { AfterMatchDay: true })
             RightClick(160, 120); // Tabelle nach dem Spieltag schließt nur per Rechtsklick (0x501B6, WM 0x2FACC)
         else
             Press(Key.Enter);
+    }
+
+    /// <summary>
+    /// Ein Bild des laufenden Live-Spiels; die Aufstellung, die sich nach einer Verletzung von selbst öffnet, verlässt es ohne Änderung.
+    /// </summary>
+    public void LiveFrame()
+    {
+        if (Host.Current is Screens.Live.LiveInterventionFrame)
+            Press(Key.Escape);
+        else
+            Frame();
     }
 
     /// <summary>

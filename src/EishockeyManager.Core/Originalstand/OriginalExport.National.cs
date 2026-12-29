@@ -63,7 +63,7 @@ public sealed partial class NationalModule
             s[0x11] = OriginalExport.Byte(player.Technique);
             s[0x12] = OriginalExport.Byte(player.Form);
             s[0x13] = OriginalExport.Byte(player.Strain);
-            s[0x0A] = (byte)(coach.IsDressed(player) || coach.Formation.Contains(player) ? 1 : 0);
+            s[0x0A] = (byte)(coach.IsDressed(player) ? 1 : 0);
             if (coach.Formation.FindSlot(player) is { } place)
                 s[0x15] = (byte)((place.Role == PlayerRole.Goalkeeper ? 1 : place.Block + 1) | (place.Role == PlayerRole.Forward ? 0x80 : 0));
             // [APPROX] Pool +0x1D eines Nominierten zeigt das Land (FILE18).

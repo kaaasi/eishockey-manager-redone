@@ -154,7 +154,7 @@ public class PoolSlotTests
     /// A864: Der Tageslauf 0x07169 würfelt je Kaderplatz eines Managers eine Verletzung außerhalb des Spiels. [ORIGINAL] Datei
     /// 0x07462–0x07548: Platz mit +0x0D = 0 (nicht verletzt) und +0x09 = 0 (kein Angebot), x = max(0x28, 0x140 − 2 · Belastung +
     /// 0x32 an Tagen ohne Ereignis), Wurf random(0, 30 · (5 − Level) + x + 100) = 0 (0x7479–0x7495) → Verletzung 0x05B1A mit
-    /// Schalter 0 (alle 28 Arten, 0x74A9), Meldung „Verletzung außerhalb des Spieles:“ / Name + Art (DGROUP 0xD30, 0x490F), bei
+    /// Schalter 0 (alle 28 Arten, 0x74A9), Meldung „Verletzung außerhalb des Spieles:“ / „NAME  (Art)“ (DGROUP 0xD30, 0x490F), bei
     /// Versicherung 0x07089 (0x752D–0x7542), vor dem Ruhestandswurf. Rot vorher: keine Verletzung, kein Wurf im Strom.
     /// </summary>
     [Fact]
@@ -176,7 +176,14 @@ public class PoolSlotTests
         for (var run = 0; run < 3000; run++)
         {
             game.Transfers.AnnounceContractEnds(day, manager);
-            lines += game.Finances.Inbox(manager).Count(m => m.Lines.Count > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:");
+            var texts = game.Finances.Inbox(manager).Where(m => m.Lines.Count > 0 && m.Lines[0] == "Verletzung außerhalb des Spieles:")
+                .Select(m => m.Lines[1]).ToList();
+            lines += texts.Count;
+            // [ORIGINAL] „NAME  (Art)“: Leerzeichen (DGROUP 0x490F), dann „ (“ und „)“ um die Art (0x4855/0x4858, Datei 0x05C55–0x05C99).
+            Assert.Equal(club.Players.Where(p => p.InjuredGames != 0).Select(p => $"{p.Name}  ({p.InjuryName})").Order(), texts.Order());
+            // [ORIGINAL] Die Versicherung bekommt denselben Text (Datei 0x0753B–0x07540, Nachbildung r35_verletzung.py).
+            Assert.Equal(texts.Select(t => t + " ist verletzt.").Order(), game.Finances.Inbox(manager)
+                .Where(m => m.Lines.Count > 1 && m.Lines[1].StartsWith("Ein Fall für die Versicherung", StringComparison.Ordinal)).Select(m => m.Lines[0]).Order());
             game.Finance(manager).WritableInbox.Clear();
             foreach (var p in club.Players)
             {

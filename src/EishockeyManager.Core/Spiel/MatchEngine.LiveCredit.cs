@@ -33,8 +33,8 @@ public static partial class MatchEngine
     /// <summary>
     /// Anschluss in <see cref="BeginMatch"/> nach dem Anlegen der Spielkader: die Aufgestellten eines Managervereins zählen ihr Spiel
     /// ([ORIGINAL] Datei 0x54910–0x5499E, vor den Minuten). Das Land des Bundestrainers zählt die Aufgestellten und Eingesetzten
-    /// seines Spielkaders (A874, Kaderplätze des Satzes 5). Ein Managerverein ohne Reihe (kein Eingriff möglich) zählt dieselben
-    /// Aufgestellten am Spielende; für Computervereine nichts (deren Abrechnung bleibt am Spielende).
+    /// seines Spielkaders (A874, Kaderplätze des Satzes 5). Ein Managerverein ohne Reihe zählt ebenso (0x544C0 fragt die Reihenliste dafür
+    /// nicht); für Computervereine nichts (deren Abrechnung bleibt am Spielende).
     /// </summary>
     private static void CountAtKickOff(GameState game, Club club, LiveTeam? team, MatchCompetition competition)
     {
@@ -61,7 +61,7 @@ public static partial class MatchEngine
             LiveCredits.AddOrUpdate(club, new LiveCredit(team, competition, National: true));
             return;
         }
-        if (team?.Squad is not { } squad)
+        if (team?.PenaltyPlayers is not { } squad)
             return;
         if (club.Index >= FirstForeignClub || club.Players.Count == 0 || !IsManaged(game, club))
             return;
@@ -83,7 +83,7 @@ public static partial class MatchEngine
     /// <returns>true, wenn der Spieler jetzt gezählt wurde.</returns>
     internal static bool CountPlacedInMatch(Club club, Player player)
     {
-        if (!LiveCredits.TryGetValue(club, out var credit) || credit.Team.Squad is not { } squad
+        if (!LiveCredits.TryGetValue(club, out var credit) || credit.Team.PenaltyPlayers is not { } squad
             || squad.Players.FirstOrDefault(p => ReferenceEquals(p.Player, player)) is not { } live || live.Played)
             return false;
         live.Played = live.PlayedFromBench = true;

@@ -46,11 +46,11 @@ internal static class LiveVerschraenkt
         if (live is null)
             throw new InvalidOperationException("Kein Ligaspieltag mit Live-Bildschirm erreicht.");
         while (live.DisplayMinute < 2)
-            d.Frame();
+            d.LiveFrame();
         d.Move(319, 239);
         d.Save("01_minute_02");
         while (live.DisplayMinute < 21 && !live.Done)
-            d.Frame();
+            d.LiveFrame();
         d.Save("02_minute_21");
     }
 }

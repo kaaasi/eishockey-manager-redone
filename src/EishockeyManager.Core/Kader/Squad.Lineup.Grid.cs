@@ -42,7 +42,7 @@ public sealed partial class LineupGrid
         ArgumentNullException.ThrowIfNull(lineup);
         return new LineupGrid
         {
-            SixthOpen = lineup.SixthSkater is not null && lineup.Goalkeeper is null && lineup.Block(0).Count() == 5,
+            SixthOpen = lineup.SixthSkater is not null && lineup.Goalkeeper is null && lineup.Block(0).Count(p => p.InjuredGames == 0) == 5,
         };
     }
 
@@ -67,14 +67,21 @@ public sealed partial class LineupGrid
         return ShowsSixthAt(lineup, cell) ? LineupSlot.SixthSkater : cell;
     }
 
-    /// <summary>Spieler, den das Gitter in der Zelle zeigt.</summary>
+    /// <summary>
+    /// Spieler, den das Gitter in der Zelle zeigt. [ORIGINAL] Der Aufbau überspringt Verletzte (Status +0x09 &amp; 3 = 2, Datei
+    /// 0x403FA–0x4041F), auch wenn sie ihre Reihe +0x15 behalten: Der Platz eines im Spiel Verletzten ist leer und lässt sich neu besetzen.
+    /// Wer auf der Strafbank sitzt (Status 1), bleibt sichtbar.
+    /// </summary>
     public Player? PlayerAt(Lineup lineup, LineupSlot cell)
     {
         ArgumentNullException.ThrowIfNull(lineup);
         if (cell != LineupSlot.Goalkeeper && ShowsInGoal(lineup, out var standIn) && standIn == cell)
             return null; // A678: er steht im Gitter in der Torzelle
-        return lineup[SlotBehind(lineup, cell)];
+        return Shown(lineup[SlotBehind(lineup, cell)]);
     }
+
+    /// <summary>Der Spieler, oder null für einen Verletzten (siehe <see cref="PlayerAt"/>).</summary>
+    public static Player? Shown(Player? player) => player is { InjuredGames: > 0 } ? null : player;
 
     internal void ForgetShown() => _shownAt = null;
 

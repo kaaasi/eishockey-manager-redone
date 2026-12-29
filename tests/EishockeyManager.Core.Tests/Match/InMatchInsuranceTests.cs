@@ -31,7 +31,7 @@ public class InMatchInsuranceTests
             injuries += hurt.Count;
             Assert.Equal(insured ? 4_000 * hurt.Count : 0, manager.Money - money);
             Assert.Equal(insured ? hurt.Count : 0,
-                hurt.Count(p => game.Finances.Inbox(manager).Any(m => m.Lines.SequenceEqual(TransferModule.InsuranceMessage(p, 4_000, false)))));
+                hurt.Count(p => game.Finances.Inbox(manager).Any(m => m.Lines.SequenceEqual(TransferModule.InsuranceMessage(p.Name, 4_000, false)))));
             foreach (var p in club.Players)
                 p.InjuredGames = 0;
             club.AutoLineup();

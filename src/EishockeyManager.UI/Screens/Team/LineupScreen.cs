@@ -223,8 +223,8 @@ public sealed class LineupScreen : Screen
     /// Datei 0x4095E–0x40D0D: Klick auf einen belegten Platz – Verletzter oder Gesperrter mit Restdauer (+0x0D ≠ 0, +0x09 &amp; 3 ≠ 0):
     /// Kurzmeldung „Spieler ist“ / „noch gesperrt !“ (Datei 0x40B37–0x40B55, auch für Verletzte); sonst Platz leeren, der Spieler
     /// ist nicht mehr eingesetzt (Datei 0x40CF8–0x40D0D). Beides schaltet außerhalb des Spiels „automatisch aufstellen“ ab (Datei 0x40ACF–0x40ADE); ein
-    /// leerer Platz ändert nichts (Datei 0x40AC4). Im Remake nehmen Verletzung und Sperre den Spieler schon aus der Aufstellung –
-    /// die Meldung tritt nur auf, wenn der Status nach dem Aufstellen entsteht.
+    /// leerer Platz ändert nichts (Datei 0x40AC4); leer ist auch der Platz eines Verletzten (<see cref="LineupGrid.PlayerAt"/>). Im Remake
+    /// nimmt die Sperre den Spieler schon aus der Aufstellung – die Meldung tritt nur auf, wenn sie nach dem Aufstellen entsteht.
     /// </summary>
     private void ClickLines(GameActions actions, int x, int y)
     {
@@ -344,7 +344,9 @@ public sealed class LineupScreen : Screen
         s.HLine(7, 209, 226, TeamUi.LineColor);
 
         var rows = TeamUi.Rows(club);
-        var dressed = club.Dressed.ToHashSet();
+        // [ORIGINAL] Eingesetzt ist +0x0A ≠ 0. Verletzung (Datei 0x5C50) und Strafe (Datei 0x35BFD) löschen es: im Spiel ohne NR und nicht in
+        // „Eingesetzt: n“ (Datei 0x4BE99; DOSBox `file36_1`: 22 vor dem Spiel, ein Verletzter, ein Bestrafter → 20).
+        var dressed = club.Dressed.Where(p => PenaltyMinutes(club, p) == 0).ToHashSet();
         var hoverRow = Window.Contains(_mouseX, _mouseY) ? RowAt(_mouseY) : -1;
         for (var i = 0; i < rows.Count; i++)
         {
@@ -370,7 +372,9 @@ public sealed class LineupScreen : Screen
                 s.TextRight(mini, 153, y, p.Goals.ToString(), c);
             s.TextRight(mini, 166, y, p.Penalties2.ToString(), c);
             s.TextRight(mini, 178, y, p.Penalties5.ToString(), c);
-            if (dressed.Contains(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
+            if (PenaltyMinutes(club, p) is > 0 and var minutes)
+                s.Text(mini, 185, y, TeamUi.PenaltyText(minutes), TeamUi.PenaltyColor);
+            else if (dressed.Contains(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
                 s.Text(mini, 185, y, TeamUi.StatusText(club.StatusOf(p)), c);
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).

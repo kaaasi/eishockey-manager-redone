@@ -94,6 +94,47 @@ public class NationalInMatchLineupTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Außerhalb des Spiels (Kennwert 0) ist der Platz eines Verletzten ebenso leer wie im Spiel (Datei 0x403FA–0x4041F): Der Ersatz
+    /// bekommt ihn ohne Meldung, auch wenn vor der Verletzung 22 eingesetzt waren. Bei einem Gesperrten oder Gesunden: „Kein Platz mehr !“.
+    /// </summary>
+    [Theory]
+    [InlineData(PlayerRole.Goalkeeper)]
+    [InlineData(PlayerRole.Defender)]
+    public void OutsideMatch_SlotOfInjuredIsFree(PlayerRole role)
+    {
+        var (_, coach) = Appointed();
+        coach.SetAutoLineup(false);
+        var player = Placed(coach, role, out var slot);
+        Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
+        var spare = coach.Rows.First(p => p.Role == role && !coach.Formation.Contains(p) && p.Available);
+        if (coach.IsDressed(spare))
+            Assert.Equal(LineupResult.Undressed, coach.Undress(spare));
+        var filler = coach.Rows.First(p => p != spare && !coach.IsDressed(p) && p.Available);
+        if (coach.DressedCount < NationalCoach.MaxDressed)
+            Assert.Equal(LineupResult.Dressed, coach.Dress(filler));
+        Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
+        int? line = Lineup.LineOf(slot);
+
+        player.InjuredGames = 5;
+        Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
+        Assert.Equal(LineupResult.Assigned, coach.ClickPlayer(spare, ref line, right: false));
+        Assert.Same(spare, coach.Formation[slot]);
+        Assert.False(coach.Formation.Contains(player) || coach.IsDressed(player));
+        Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
+    }
+
+    /// <summary>Gegenprobe zu <see cref="OutsideMatch_SlotOfInjuredIsFree"/>: Gesund bleibt der Platz belegt.</summary>
+    [Fact]
+    public void OutsideMatch_SlotOfHealthyIsTaken()
+    {
+        var (_, coach) = Appointed();
+        Placed(coach, PlayerRole.Goalkeeper, out var slot);
+        var spare = coach.Rows.First(p => p.Role == PlayerRole.Goalkeeper && !coach.Formation.Contains(p) && coach.IsDressed(p));
+        int? line = Lineup.LineOf(slot);
+        Assert.Equal(LineupResult.NoRoom, coach.ClickPlayer(spare, ref line, right: false));
+    }
+
+    /// <summary>
     /// Übernahme nach dem Eingriff: Platz +0x15 aus der Aufstellung, eingesetzt +0x0A, Feldspieler neu gezählt (0x38A36, Datei
     /// 0x5438D–0x54419); ein Kader eines Vereins (ohne Satz 5) bleibt unberührt.
     /// </summary>

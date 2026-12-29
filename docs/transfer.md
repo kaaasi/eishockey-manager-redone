@@ -122,7 +122,7 @@ Umsetzung: `Core/Kader/Player.Contract.cs` (`Player.InsurancePremium`, `Player.I
 | Abschluss | 0x4AB73–0x4AB8D | „Mach' ich!“ mit neu eingeschalteter Versicherung → Bit 31, **vor** der Prüfung des Ergebnisses |
 | Gescheitert / Abbruch | 0x4AD39–0x4AD76 | +0x30, Laufzeit und Gehalt wie beim Öffnen; Bit 31 bleibt bei einer gescheiterten Verhandlung; „Abbruch“ springt an Bit 31 vorbei (0x4AB6E) |
 | Kosten | 0x3E8DC | monatlich +0x30 mit den Gehältern (schon bisher über `FinanceRules.MonthlyInsurance`) |
-| Leistung Verletzung | 0x7089–0x7168 | +0x30 · 4 aufs Konto, „NAME ist verletzt.“ / „Ein Fall für die Versicherung: Sie zahlt Ihnen … DM“ (DGROUP 0x134D–0x1359); Aufrufe 0x7542 (Tagesablauf), 0x38D6A (Spiel, 0x20:0xBA9) |
+| Leistung Verletzung | 0x7089–0x7168 | +0x30 · 4 aufs Konto, „NAME ist verletzt.“, im Tagesablauf „NAME  (Art) ist verletzt.“ (derselbe Text wie in der Verletzungsmeldung, Datei 0x0753B) / „Ein Fall für die Versicherung: Sie zahlt Ihnen … DM“ (DGROUP 0x134D–0x1359); Aufrufe 0x7542 (Tagesablauf), 0x38D6A (Spiel, 0x20:0xBA9) |
 | Leistung Laufbahnende | 0x2772B–0x277DE | im Saisonende bei +0x0D = 0xFF: +0x30 · 60, „NAME ist invalide.“ (0x135D) |
 | Sperre über den Saisonwechsel (R8W3I-09) | 0x274E8–0x27539 | +0x18 bleibt stehen; nur der Durchlauf ohne Halt (DGROUP 0x1DB) setzt 0 (0x27534) |
 

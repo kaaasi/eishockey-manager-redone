@@ -104,11 +104,11 @@ public sealed partial class NationalCoach
     /// <summary>Übernimmt beim Amtsantritt die Taktik des Nationalteams (siehe <see cref="NationalModule.NationalTactics"/>).</summary>
     internal void TakeOverTactics(Tactics tactics) => Tactics = tactics;
 
-    /// <summary>Anzahl der eingesetzten Spieler („Eingesetzt: n“).</summary>
-    public int DressedCount => _dressed.Count;
+    /// <summary>Anzahl der eingesetzten Spieler („Eingesetzt: n“), ohne Verletzte (<see cref="IsDressed"/>).</summary>
+    public int DressedCount => _dressed.Count(IsDressed);
 
-    /// <summary>Ist der Spieler eingesetzt (Kaderfeld 0x0A)?</summary>
-    public bool IsDressed(Player player) => _dressed.Contains(SlotOf(player));
+    /// <summary>Ist der Spieler eingesetzt (Kaderfeld 0x0A)? [ORIGINAL] Die Verletzung löscht +0x0A (Datei 0x5C50).</summary>
+    public bool IsDressed(Player player) => SlotOf(player) is { InjuredGames: 0 } slot && _dressed.Contains(slot);
 
     /// <summary>Kader in der Reihenfolge des Originals: nach Art (Torhüter, Abwehr, Sturm), je Art in Aufnahmefolge.</summary>
     public IReadOnlyList<Player> Rows => _squad.Select(m => m.Player).OrderBy(p => p.Role).ToList();
@@ -218,6 +218,7 @@ public sealed partial class NationalCoach
             return LineupResult.Unchanged;
         if (DressedCount >= MaxDressed)
             return LineupResult.RosterFull;
+        DropInjuredFromDressed();
         _dressed.Add(player);
         DisableAutoLineup();
         return LineupResult.Dressed;
@@ -283,6 +284,7 @@ public sealed partial class NationalCoach
             return LineupResult.NoLineSelected;
         if ((player.Role == PlayerRole.Goalkeeper) != (l == GoalkeeperLine))
             return LineupResult.WrongRole;
+        TakeInjuredOut();
         foreach (var slot in Core.Lineup.SearchSlots(l, player.Role))
         {
             if (Formation[slot] is not null)

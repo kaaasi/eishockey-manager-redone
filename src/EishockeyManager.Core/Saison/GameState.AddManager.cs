@@ -190,13 +190,7 @@ public sealed partial class SeasonModule
         if (club.TeamValues is null || club.Index >= NationalTeams.First)
             return;
         var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(club);
-        var b = MatchEngine.ComputerTeamValue(club);
-        club.SetTeamValues(MatchEngine.TeamValuesOf(club) with
-        {
-            DefenseCondition = defense.Condition - b, AttackCondition = attack.Condition - b,
-            DefenseTechnique = defense.Technique - b, AttackTechnique = attack.Technique - b,
-            DefenseForm = defense.Form, AttackForm = attack.Form,
-        });
+        MatchEngine.StoreTeamValues(club, defense, attack);
     }
 
     /// <summary>

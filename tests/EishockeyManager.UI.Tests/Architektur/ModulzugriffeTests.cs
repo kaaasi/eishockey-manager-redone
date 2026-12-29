@@ -27,7 +27,7 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         Transfer             325/7    37/0    25/4  321/76       -    23/0    10/0    17/0     1/0    15/1    14/0    49/0
         Finanzen             210/2    10/0     8/0    55/4    36/2       -    29/0     1/0     3/0     7/0    15/0    26/0
         Wettbewerbe           83/0    44/3    11/0       -       -     2/0       -     8/0       -    14/0     1/0    18/0
-        Nationalmannschaft   107/6     9/0    35/4  123/36    38/1     3/1    51/1       -     1/0     9/1    13/0    15/0
+        Nationalmannschaft   107/6     9/0    35/4  125/36    38/1     3/1    51/1       -     1/0     9/1    13/0    15/0
         Statistik             60/0    12/0     4/0    26/0    19/0     9/0    25/0     2/0       -     4/0       -       -
         Originalstand       500/31   88/17    18/0 316/105  132/27  228/62  294/30  205/36   73/21       -       -    22/1
         Spielstand            30/3     2/0     7/0    10/0     1/0     2/0     1/0     6/0       -       -       -       -

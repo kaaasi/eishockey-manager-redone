@@ -465,6 +465,7 @@ public static partial class MatchEngine
             TacticsOpponentStrength = opponentValue,
             OpenNet = squad is not null && !managerMatch && !squad.GoalieInLineup,
             PayInsurance = squad is not null ? p => game.Transfers.PayInsurance(manager!, p, careerEnd: false) : null,
+            DropInjuredFromDressed = squad is not null ? club.DropInjuredFromDressed : null,
             // A840: [ORIGINAL] Verletzungen 0x38B8F für jeden Verein mit Vereinsfeld 0x16 ≠ 0 (Datei 0x37ECF–0x37F06), der Merker
             // [bp-0xF] geht als Argument mit, 0x38B8F liest ihn nicht.
             InjuryManager = squad is not null ? injuryManager : null,
@@ -474,6 +475,7 @@ public static partial class MatchEngine
             PowerPlayCounts = managed ? manager?.WritablePowerPlayCounts : null,
             Scorers = game.Matches.ScorerRegister,
             VacantRecord = managerMatch ? game.Matches.VacantScorerRecord(club) : null,
+            StoreTeamValues = squad is not null ? (d, a) => StoreTeamValues(club, d, a) : null,
         };
         // A089/A070: [ORIGINAL] 0x35691 zählt beim Freiwerden neu (0x38A36); nur Managervereine (siehe Methode).
         team.Box.Released = () => RecountSkaters(team);

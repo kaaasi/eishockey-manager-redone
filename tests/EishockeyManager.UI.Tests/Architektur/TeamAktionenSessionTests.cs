@@ -86,7 +86,7 @@ public sealed class TeamAktionenSessionTests
     {
         var (host, screen) = Lineup(auto: true);
         var (slot, player) = Placed(host);
-        player.InjuredGames = 2;
+        player.SuspendedGames = 2;
 
         OneAction(host, Click(LineupScreen.SlotButton(slot)));
 

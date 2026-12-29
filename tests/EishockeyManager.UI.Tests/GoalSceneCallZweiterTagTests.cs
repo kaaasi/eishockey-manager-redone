@@ -47,7 +47,7 @@ public sealed class GoalSceneCallZweiterTagTests
                         d.Frame();
                         break;
                     default:
-                        d.Press(Key.Enter);
+                        d.Advance();
                         break;
                 }
             }

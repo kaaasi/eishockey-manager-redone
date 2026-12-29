@@ -85,13 +85,45 @@ public sealed class LiveReporter
     };
 
     private readonly GameOptions _options;
-    private readonly LRandom _wink;
+    private readonly LRandom _shared;
+    private LRandom _wink;
+    private int _detachedDraws;
     private readonly List<ReporterLine> _lines = [];
 
     public LiveReporter(GameOptions options, LRandom wink)
     {
         _options = options;
-        _wink = wink;
+        _shared = _wink = wink;
+    }
+
+    /// <summary>
+    /// Meldungen einer noch laufenden Minute: Das Zwinkern zieht bis <see cref="AttachWink"/> aus einer Kopie des gemeinsamen
+    /// lrandom-Stroms, der Rest der Minute rechnet also mit derselben Zufallsfolge wie ohne Unterbrechung.
+    /// </summary>
+    public void DetachWink()
+    {
+        if (ReferenceEquals(_wink, _shared))
+            _wink = new LRandom(_shared.State);
+    }
+
+    /// <summary>
+    /// Ende der unterbrochenen Minute: holt die Züge des Zwinkerns im gemeinsamen Strom nach. [APPROX] Im Original fallen sie bei der
+    /// Meldung, also mitten in der Minutenrechnung; das Remake zieht sie für alle Meldungen einer Minute nach ihrer Rechnung
+    /// (<see cref="LiveClock.ReporterWinks"/>).
+    /// </summary>
+    public void AttachWink()
+    {
+        _wink = _shared;
+        for (; _detachedDraws > 0; _detachedDraws--)
+            _shared.Next(0, 1);
+    }
+
+    /// <summary>[ORIGINAL] <c>lrandom(0, 1)</c> = 0 (0x52430, Datei 0x52567–0x526DB).</summary>
+    private bool DrawWink()
+    {
+        if (!ReferenceEquals(_wink, _shared))
+            _detachedDraws++;
+        return _wink.Next(0, 1) == 0;
     }
 
     /// <summary>Inhalt des Kastens (leer = nur der Hintergrund aus kb\19).</summary>
@@ -181,7 +213,7 @@ public sealed class LiveReporter
         _lines.Add(line);
         yield return true;
         var seq = MouthSequence(line.Text);
-        if (_wink.Next(0, 1) == 0)
+        if (DrawWink())
             foreach (var f in Wink())
                 yield return f;
         if (Speed > 40)
@@ -197,9 +229,17 @@ public sealed class LiveReporter
     }
 
     /// <summary>
-    /// Meldung 0x52520 (§5): Verein, Ereignis, Spieler (null = 0xFF), Zweiter (Vorlage) und Text (Verletzungsart bzw.
-    /// Strafgrund aus dem Spielkern, <see cref="GoalSceneSelection.Reasons"/>). Ohne Live-Anzeige oder ab Geschwindigkeit 70
-    /// nichts ([ORIGINAL] Datei 0x5252A–0x5253B).
+    /// Meldung 0x52520 (§5): Verein, Ereignis, Spieler (null = 0xFF), Zweiter (Vorlage) und Strafgrund aus dem Spielkern
+    /// (<see cref="GoalSceneSelection.Reasons"/>). Ohne Live-Anzeige oder ab Geschwindigkeit 70 nichts ([ORIGINAL] Datei 0x5252A–0x5253B).
+    /// <list type="bullet">
+    /// <item>[ORIGINAL] Die Art der Verletzung zeigt der Reporter nie: Der Aufrufer übergibt sie zwar als Text (Datei 0x54141–0x54146), aber mit
+    ///   Zweitem 0xFF, und ab 200 entfällt die zweite Zeile samt Zwinkerzug (Datei 0x52A12–0x52A16).</item>
+    /// <item>[ORIGINAL] Kopftext und Vereinsname nur mit Darstellung 0 (Datei 0x5255D–0x52564), ebenso der blinkende Ereignistext (Datei
+    ///   0x527E5–0x527EC); beide Blinktexte ziehen vorher einmal lrandom(0, 1) (Datei 0x525CD, 0x5280B). Züge je Ereignis: Nachbildung
+    ///   <c>r35_verletzung.py</c>.</item>
+    /// <item>[ABWEICHUNG] Mit Darstellung 1 schreibt das Original bei einer Verletzung statt „Verletzt:“ den nicht gefüllten Puffer [bp−0x38] in
+    ///   die erste Zeile (Sprungtabelle Datei 0x52B75, Eintrag 4). Zufälliger Speicherinhalt, hier steht „Verletzt:“.</item>
+    /// </list>
     /// </summary>
     public IEnumerable<bool> Message(string club, ReporterEvent e, string? player, string? second, string? text)
     {
@@ -213,7 +253,7 @@ public sealed class LiveReporter
             // [ORIGINAL] Datei 0x52567–0x526DB: Kopftext zweimal aufblinken, Mundfolge des Kopftexts.
             var header = HeaderText(e);
             var seq = MouthSequence(header);
-            if (_wink.Next(0, 1) == 0)
+            if (DrawWink())
                 foreach (var f in Wink())
                     yield return f;
             var count = g == 60 ? 2 : 4;
@@ -230,15 +270,15 @@ public sealed class LiveReporter
                 foreach (var f in seq[i] == Open ? MoveMouth() : Pause(4))
                     yield return f;
             }
-        }
-        // [ORIGINAL] Datei 0x526FE–0x52791: Schrift 3, Pause 80 − g, Vereinsname sprechen, bei 50/60 Pause 25.
-        foreach (var f in Pause(80 - g))
-            yield return f;
-        foreach (var f in Speak(new ReporterLine(false, club, 0, 111, 30, 7, 0)))
-            yield return f;
-        if (g is 50 or 60)
-            foreach (var f in Pause(25))
+            // [ORIGINAL] Datei 0x526FE–0x52791: Schrift 3, Pause 80 − g, Vereinsname sprechen, bei 50/60 Pause 25.
+            foreach (var f in Pause(80 - g))
                 yield return f;
+            foreach (var f in Speak(new ReporterLine(false, club, 0, 111, 30, 7, 0)))
+                yield return f;
+            if (g is 50 or 60)
+                foreach (var f in Pause(25))
+                    yield return f;
+        }
         var lastText = HeaderText(e);
         if (e != ReporterEvent.Injury)
         {
@@ -246,6 +286,9 @@ public sealed class LiveReporter
             if (_options.LiveMode == 0)
             {
                 var seq = MouthSequence(lastText);
+                if (DrawWink())
+                    foreach (var f in Wink())
+                        yield return f;
                 var count = g == 60 ? 1 : 4;
                 for (var i = 0; i < count; i++)
                 {
@@ -268,7 +311,6 @@ public sealed class LiveReporter
         var second2 = e switch
         {
             ReporterEvent.ChanceMissed or ReporterEvent.Goal when second is not null => "Vorlage: " + second,
-            ReporterEvent.Injury when text is not null => text,
             ReporterEvent.Minor or ReporterEvent.Major => "wegen " + text,
             _ => null,
         };

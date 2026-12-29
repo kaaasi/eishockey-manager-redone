@@ -154,6 +154,7 @@ Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Lis
 | Z-43 | umgesetzt: Platz 0 und Meisterplatz gesperrt | `NewGame.PlaceInStartLeague` |
 | Z-25 | bewusst anders (`[ABWEICHUNG]`, Fehler des Originals, #1412) | `PenaltyBox.MoveOccupant` |
 | Z-40 | umgesetzt: Einnahmen ohne Zinsertrag, Linienwechsel-Modus, Strafbank der sechs Managersätze; die Energie schon vorher (#1410) | `FinanceModule.KeepLastIncome`, `Tactics.BeginMatchDay`, `SquadModule.InManagerRecord`, `SquadModule.PrepareMatchDayEnergy` |
+| Z-51 | umgesetzt, alle zehn Zweige am Listing und am Code nachgeprüft; Tests `TransferListKlicksTests` | `TransferScreen.Update`, `.EntryBuy`, `.ShowPlayerData`, `.OriginText`, `TransferDialog.UpdateAmount` |
 | Beifang | Saisonzahl der Bestenliste umgesetzt; Handbuchfrage und Stadionwert als `[ABWEICHUNG]` vermerkt | `HighscoreRules`, `CupsDeb.cs`, `SponsorRating` |
 
 ## Beifang ohne eigenen Zweig

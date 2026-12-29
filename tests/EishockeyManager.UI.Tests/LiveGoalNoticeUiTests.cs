@@ -60,7 +60,7 @@ public sealed class LiveGoalNoticeUiTests
                     d.Frame();
                 }
                 else
-                    d.Press(Key.Enter);
+                    d.Advance();
             }
             reference.OnMainMenu(reference.ActiveManager, isReturn: true);
         }

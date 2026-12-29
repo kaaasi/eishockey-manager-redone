@@ -263,7 +263,14 @@ public static partial class MatchEngine
 /// die Optionen (Geschwindigkeit DGROUP 0x262, Darstellung 0x226) und das Ziel der Tormeldung (A832, sonst null).
 /// </summary>
 internal sealed record LiveDisplay(LiveScoreboardRow? Row, bool DayActive, GameOptions? Options,
-    GoalNoticeTarget? Notice = null);
+    GoalNoticeTarget? Notice = null)
+{
+    /// <summary>
+    /// Halt nach einer Verletzung mit Live-Anzeige für die Aufstellung ([ORIGINAL] Datei 0x5416D–0x54192 → 0x5434C); null ohne
+    /// Live-Bildschirm.
+    /// </summary>
+    public Action<LiveTeam, Player>? InjuryHalt { get; init; }
+}
 
 /// <summary>Reihenliste und Vereine, für die eine Paarung ohne Reihe ihre Tore meldet (A832).</summary>
 internal sealed record GoalNoticeTarget(LiveScoreboard Board, int HomeClub, int AwayClub);

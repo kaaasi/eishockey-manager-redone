@@ -60,6 +60,7 @@ public sealed partial class NationalCoach
         // [ORIGINAL] Datei 0x41287–0x4129E: im Spiel nur Eingesetzte, beide Tasten ohne Meldung (wie Club.ClickPlayerInMatch).
         if (!IsDressed(player))
             return LineupResult.Unchanged;
+        TakeInjuredOut();
         if (!fits)
         {
             // A678: [ORIGINAL] dieselbe Aufstellung 0x40364 – rechts im Spiel ohne Art-Prüfung (Lineup.PlaceInMatchRight).
@@ -95,6 +96,21 @@ public sealed partial class NationalCoach
         }
         return LineupResult.NoRoom;
     }
+
+    /// <summary>
+    /// Vor dem Aufstellen: Der Platz eines Verletzten ist frei. [ORIGINAL] Der Aufbau überspringt Status 2 mit jedem Kennwert, im Spiel wie
+    /// außerhalb (Datei 0x403FA–0x4041F, <see cref="LineupGrid.PlayerAt"/>); der Ersatz bekommt den Platz ohne Meldung.
+    /// </summary>
+    private void TakeInjuredOut()
+    {
+        Formation.TakeInjuredOut();
+        DropInjuredFromDressed();
+    }
+
+    /// <summary>
+    /// Verletzte verlieren „eingesetzt“ dauerhaft, ihr Platz +0x15 bleibt (Datei 0x5C50; wie <see cref="Club.DropInjuredFromDressed"/>).
+    /// </summary>
+    internal void DropInjuredFromDressed() => _dressed.RemoveWhere(p => !IsDressed(p));
 
     private static void CountPlaced(Club? nationClub, Player player)
     {

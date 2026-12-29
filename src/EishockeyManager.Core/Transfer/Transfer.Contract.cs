@@ -176,8 +176,10 @@ public sealed partial class TransferModule
     /// Betrag ohne Buchungsaufruf aufs Konto (0x7147); hier als Einnahme der Kategorie Versicherung gebucht.
     /// Anschluss im Original: Spiel 0x38D6A, Tagesablauf 0x7542.
     /// </summary>
+    /// <param name="text">Text vor „ ist verletzt.“, ohne Angabe der Name. [ORIGINAL] Der Aufrufer übergibt ihn: im Spiel den Poolnamen (Datei
+    /// 0x38D54–0x38D69), im Tageslauf denselben Puffer wie in der Verletzungsmeldung, „NAME  (Art)“ (Datei 0x0753B–0x07540).</param>
     /// <returns>gezahlter Betrag in DM, 0 ohne Versicherung.</returns>
-    internal long PayInsurance(Manager manager, Player p, bool careerEnd)
+    internal long PayInsurance(Manager manager, Player p, bool careerEnd, string? text = null)
     {
         ArgumentNullException.ThrowIfNull(manager);
         ArgumentNullException.ThrowIfNull(p);
@@ -186,15 +188,15 @@ public sealed partial class TransferModule
         var thirds = (long)p.InsurancePremiumThirds * (careerEnd ? Contracts.CareerEndPayoutFactor : Contracts.InjuryPayoutFactor);
         _game.BookThirds(manager, FinanceCategory.Versicherung, thirds);
         var amount = FinanceRules.ToMarks(thirds);
-        _game.Finances.Notify(manager, showNow: careerEnd, InsuranceMessage(p, amount, careerEnd));
+        _game.Finances.Notify(manager, showNow: careerEnd, InsuranceMessage(text ?? p.Name, amount, careerEnd));
         return amount;
     }
 
     /// <summary>Meldung der Versicherungsleistung (DGROUP 0x134D–0x135D).</summary>
-    public static string[] InsuranceMessage(Player p, long amount, bool careerEnd)
+    public static string[] InsuranceMessage(string text, long amount, bool careerEnd)
     {
-        ArgumentNullException.ThrowIfNull(p);
-        return [p.Name + (careerEnd ? " ist invalide." : " ist verletzt."),
+        ArgumentNullException.ThrowIfNull(text);
+        return [text + (careerEnd ? " ist invalide." : " ist verletzt."),
             "Ein Fall für die Versicherung: Sie zahlt Ihnen " + GameState.FormatMoney(amount)];
     }
 }

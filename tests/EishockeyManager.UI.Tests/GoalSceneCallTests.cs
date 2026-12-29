@@ -72,7 +72,7 @@ public sealed class GoalSceneCallTests
                     d.Frame();
                     break;
                 default:
-                    d.Press(Key.Enter);
+                    d.Advance();
                     break;
             }
         }

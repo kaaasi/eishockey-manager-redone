@@ -630,8 +630,11 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
 5. Spieler 0x378C5(m) (Reihe auf dem Eis, §13); keiner (100) → nächster Manager.
 6. Szene 0x130:0x7F (= 0x53C57) mit Ereignis 4 → 0x5411E: Verletzung **0x05B1A**(Kaderplatz, Text, 1), Anzeige nur mit
    Live-Anzeige ([0x5A56]). Mit Live-Anzeige danach die Aufstellung des verletzten Managers (Datei 0x5416D–0x54192 → 0x5434C) und nach
-   der Rückkehr 0x38A36 für seinen Verein (Datei 0x543D8), noch vor den Torchancen der Minute; umgesetzt ist die Neuzählung, die
-   Aufstellung öffnet das Remake nicht von selbst (`[APPROX]`). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
+   der Rückkehr 0x38A36 für seinen Verein (Datei 0x543D8), noch vor den Torchancen der Minute (umgesetzt: `LiveRun.Injury`,
+   `LiveMatchScreen.InjuryLineup`). Der Platz des Verletzten ist dort leer (Datei 0x403FA–0x4041F). Das Verlassen schreibt über 0x952C(m, 0)
+   (Datei 0x4151A) die Vereinsfelder 0x18–0x1D und den Merker „Torhüter“ 0xDE16 neu, auch ohne Änderung: Ein Verein ohne Reihe spielt damit weiter,
+   ohne Torhüter also mit offenem Tor (`MatchEngine.OnLineupLeftInMatch`). Der Reporter nennt nur den Namen, nie die Art: Der Aufruf übergibt sie
+   mit Zweitem 0xFF, und 0x52520 lässt die zweite Zeile ab 200 weg (Datei 0x52A12). Nachbildung `r35_verletzung.py`. Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
    DGROUP 0x97EA + 0x1AF · Manager („Ein Fall für die Versicherung“) – umgesetzt (`LiveTeam.PayInsurance`, §24).
 
 **Verletzung 0x05B1A** (Basis 0x238 + 0x199A; auch aus dem Tageslauf 0x07169 an 0x74A9 mit Schalter 0, Wurf
@@ -643,7 +646,8 @@ random(0, 30 · [0xED8] + x + 100) = 0 an 0x7479 – außerhalb des Spiels, nich
   random(0, 2 · [0xED8] + 10 − min/4) = 0 → 0xFF (heilt nie).
 - +0x09 | 2 (verletzt), +0x17 = Art (Namen DGROUP 0xA00), +0x0A = 0 (vom Eis), Text „Verletzt: …“.
 - **Heilung 0x7C12** (Tageslauf 0x07169 an 0x72CB für Marktplätze der Manager und an 0x7B4E für ihre Kaderplätze):
-  verletzt, +0x0D ∉ {0, 0xFF} und (Tageszähler 0x3B7 − [0x6AF]) mod 7 = 0 → +0x0D − 1; Status frei bei +0x0D = 0.
+  verletzt, +0x0D ∉ {0, 0xFF} und (Tageszähler 0x3B7 − [0x6AF]) mod 7 = 0 → +0x0D − 1; Status frei bei +0x0D = 0. +0x0A bleibt 0: Ohne
+  „automatisch aufstellen“ ist der Genesene erst nach einem Klick wieder eingesetzt (`Club.DropInjuredFromDressed`, `NationalCoach`).
   `[ORIGINAL]` [0x6AF] = 0 (DGROUP-Startwert, kein Schreiber; Spiel- und Saisonstart setzen 0x3B7 := [0x6AF], Datei 0x43A93/
   0x565A7). Der Zähler steht an den Spielen von Tag d auf d + 1 (`DayCounter`, Review #674/#675). Remake: `Player.InjuredGames`
   zählt die Wochen, Art nicht geführt.
