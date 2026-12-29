@@ -688,7 +688,7 @@ Funktion Datei 0x5DBE5–0x5E88F (Ov 0x140), `SaveLoadScreen.cs`. Maustaste in `
 | Befund | Fundstelle | Remake |
 |---|---|---|
 | Liste: DOS-Suche, Verzeichnisse (Attribut 0x10) zuerst (höchstens 19), Dateien danach (höchstens 199); 3 Spalten × 16 Zeilen = 48 je Seite, Zeilenabstand 7, Spaltenabstand 80 | 0x5DD7D–0x5DFD5, 0x5E0C5 | stimmt (`EntryRect`) |
-| Laufwerksknöpfe: Anzahl aus `[0xE349]` (nur vorhandene), Lage x 53 + 59·i, y 207/220; LÖSCHEN = Knopf 7 mit Rückfrage | 0x5DD62, 0x5E705–0x5E77B | umgesetzt (Runde 35); ein fehlendes Laufwerk meldet das Remake |
+| Laufwerksknöpfe: Anzahl aus `[0xE349]` (nur vorhandene), Lage x 53 + 59·i, y 207/220; LÖSCHEN = Knopf 7 mit Rückfrage, löscht die Datei hinter „FILENAME“ | 0x5DD62, 0x5E705–0x5E783 | umgesetzt (Runde 35), auch für `*.HOK`; ein fehlendes Laufwerk meldet das Remake |
 | Linksklick auf Datei: Name im Feld gleich Eintrag → übernehmen und beenden, sonst Name ins Feld | 0x5E66A–0x5E6AF | umgesetzt (vorher nur „zweiter Klick auf denselben“) |
 | Rechtsklick auf Datei: Spielstand-Info 0x5B661 (Kopf bzw. „Kein Eishockey Manager Spielstand.“), Namensfeld unverändert, Dialog bleibt | 0x5E5ED–0x5E667 | Feld und Dialog unverändert; Infofeld fehlt `[APPROX]` (R9I-F1, #326) |
 | Links- oder Rechtsklick auf die beiden Zeilen, 42 < x < 266: y 184–193 Verzeichnis, 194–202 Name. Links: Feld leeren und tippen (nur Tastatur, höchstens 60 Zeichen, unter 140 Pixel), dann Verzeichnis wechseln bzw. ausführen. Rechts: ausführen, ohne Namen nichts | 0x5E42E–0x5E594 | umgesetzt (Runde 35); ein Fehler des Wechsels wird gemeldet `[ABWEICHUNG]` |

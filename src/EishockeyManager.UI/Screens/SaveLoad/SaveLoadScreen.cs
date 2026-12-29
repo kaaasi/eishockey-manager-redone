@@ -153,6 +153,7 @@ public sealed class SaveLoadScreen : Screen
     private string? _directoryInput;
     private Pending _pending;
     private string _pendingName = "";
+    private bool _pendingOriginal; // gemeint ist der Original-Spielstand *.HOK (nur Löschen)
 
     public SaveLoadScreen(ScreenHost host, Screen back, SaveLoadMode mode) : base(host)
     {
@@ -182,6 +183,11 @@ public sealed class SaveLoadScreen : Screen
 
     /// <summary>Fragt der Dialog gerade nach, ob überschrieben oder gelöscht werden soll (für Tests)?</summary>
     public bool IsConfirming => _pending != Pending.None;
+
+    /// <summary>Dateiname mit Endung in der offenen Rückfrage oder <c>null</c> (für Tests).</summary>
+    public string? ConfirmFileName => IsConfirming
+        ? _pendingName + (_pendingOriginal ? OriginalImport.FileExtension : SaveGame.FileExtension).ToUpperInvariant()
+        : null;
 
     public IReadOnlyList<SaveEntry> Entries => _entries;
 
@@ -672,28 +678,30 @@ public sealed class SaveLoadScreen : Screen
 
     private void Warn(params string[] lines) => _message.Show(lines);
 
-    private void Ask(Pending what, string name)
+    private void Ask(Pending what, string name, bool original = false)
     {
         _pending = what;
         _pendingName = name;
+        _pendingOriginal = original;
     }
 
     /// <summary>
-    /// „LÖSCHEN“ gilt der Datei hinter „FILENAME“ (<see cref="ShownFileName"/>). [ABWEICHUNG] Das Original löscht jeden Spielstand der Liste; das
-    /// Remake lässt Original-Spielstände (<c>*.HOK</c>) stehen und sagt das.
+    /// „LÖSCHEN“ gilt der Datei hinter „FILENAME“ (<see cref="ShownFileName"/>), auch einem Original-Spielstand ([ORIGINAL] Datei
+    /// 0x5E720–0x5E783: Rückfrage mit dem Namen, dann löschen und die Liste neu lesen). Nur ein getippter Name ohne Endung wird wie in
+    /// <see cref="Execute"/> aufgelöst. Gibt es die Datei nicht, geschieht nichts.
     /// </summary>
     private void AskDelete()
     {
-        if (Directory is not { } directory)
+        if (Directory is not { } directory || SaveFiles.NormalizeName(_name) is not { } name)
             return;
-        if (SaveFiles.IsOriginalFileName(ShownFileName))
-        {
-            Warn("Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen.");
-            return;
-        }
-        if (SaveFiles.NormalizeName(_name) is { } name && SaveFiles.Exists(directory, name))
-            Ask(Pending.Delete, name);
+        var original = SaveFiles.IsOriginalFileName(ShownFileName)
+            || (_extension.Length == 0 && Mode == SaveLoadMode.Load && !SaveFiles.Exists(directory, name));
+        if (File.Exists(PathOf(directory, name, original)))
+            Ask(Pending.Delete, name, original);
     }
+
+    private static string PathOf(string directory, string name, bool original) =>
+        original ? SaveFiles.OriginalPathOf(directory, name) : SaveFiles.PathOf(directory, name);
 
     private void UpdateConfirm(InputState input, GameView view)
     {
@@ -709,7 +717,7 @@ public sealed class SaveLoadScreen : Screen
         if (what == Pending.Overwrite)
             Save(directory, name, view);
         else
-            Delete(directory, name);
+            Delete(PathOf(directory, name, _pendingOriginal));
     }
 
     // ---- Laden, Sichern, Löschen -------------------------------------------------------------------
@@ -832,11 +840,11 @@ public sealed class SaveLoadScreen : Screen
         Host.Show(_back);
     }
 
-    private void Delete(string directory, string name)
+    private void Delete(string path)
     {
         try
         {
-            File.Delete(SaveFiles.PathOf(directory, name));
+            File.Delete(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -1035,8 +1043,7 @@ public sealed class SaveLoadScreen : Screen
     private void DrawConfirm(Surface s)
     {
         Widgets.Frame(s, Assets, ConfirmFrame, FrameStyle.Orange, Fill);
-        var shown = SaveFiles.FileNameOf(_pendingName).ToUpperInvariant();
-        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 16, shown, Colors.Yellow);
+        s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 16, ConfirmFileName ?? "", Colors.Yellow);
         s.TextCentered(Assets.Mini, 160, ConfirmFrame.Y + 28, _pending == Pending.Delete ? "löschen ?" : "überschreiben ?", Colors.White);
         TeamUi.DialogButton(s, Assets, YesButton.X, YesButton.Y, "Mach schon!");
         TeamUi.DialogButton(s, Assets, NoButton.X, NoButton.Y, "Lieber nicht.");

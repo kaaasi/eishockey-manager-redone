@@ -749,36 +749,73 @@ public sealed class SaveLoadDirectoryTests : IDisposable
     }
 
     /// <summary>
-    /// „LÖSCHEN“ meint die Datei hinter „FILENAME“: Steht dort ein Original-Spielstand, bietet es nicht den gleichnamigen Remake-Stand an,
-    /// sondern sagt, dass das Remake ihn nicht löscht.
+    /// „LÖSCHEN“ löscht nach der Rückfrage genau die Datei hinter „FILENAME“, auch einen Original-Spielstand ([ORIGINAL] Datei 0x5E720–0x5E783),
+    /// nie den gleichnamigen der anderen Art. Die Rückfrage nennt den Namen mit Endung.
     /// </summary>
     [GameDataTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Delete_MeansTheShownFile(bool twin)
+    [InlineData("SPIEL.HOK", "SPIEL.ems")]
+    [InlineData("SPIEL.ems", "SPIEL.HOK")]
+    [InlineData("spiel.hok", "SPIEL.ems")]
+    [InlineData("SPIEL.HOK", null)]
+    public void Delete_RemovesExactlyTheShownFile(string shown, string? twin)
     {
-        var original = Path.Combine(Game, "SPIEL.HOK");
-        var own = Path.Combine(Game, "SPIEL.ems");
-        File.WriteAllText(original, "original");
-        if (twin)
-            File.WriteAllText(own, "remake");
+        File.WriteAllText(Path.Combine(Game, shown), "gemeint");
+        if (twin is not null)
+            File.WriteAllText(Path.Combine(Game, twin), "Zwilling");
+        File.WriteAllText(Path.Combine(World, shown), "anderes Verzeichnis");
         var d = NewDriver();
         var screen = Open(d, "Laden");
         void Delete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
-        ClickEntry(d, screen, "SPIEL.HOK");
+        ClickEntry(d, screen, shown);
+        Delete();
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(shown.ToUpperInvariant(), screen.ConfirmFileName);
+        d.Press(Key.Escape);
+        Assert.True(File.Exists(Path.Combine(Game, shown)));
+        Delete();
+        d.Press(Key.Enter);
+        Assert.False(screen.IsConfirming);
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(twin is null ? [] : new[] { Path.Combine(Game, twin) }, Directory.GetFiles(Game));
+        Assert.True(File.Exists(Path.Combine(World, shown)));
+        Assert.Equal("", screen.FileName);
+        Assert.DoesNotContain(screen.Entries, e => e.FileName == shown);
+        Delete(); // ohne Namen ohne Wirkung
+        Assert.False(screen.IsConfirming);
+    }
+
+    /// <summary>
+    /// Ein getippter Name ohne Endung meint beim Laden wie „Ausführen“ zuerst den Remake-, sonst den Original-Spielstand; beim Sichern steht
+    /// er nur für den Remake-Stand.
+    /// </summary>
+    [GameDataFact]
+    public void Delete_TypedName_FollowsExecute()
+    {
+        var original = Path.Combine(Game, "SPIEL.HOK");
+        File.WriteAllText(original, "original");
+        File.WriteAllText(Path.Combine(Game, "SPIEL.ems"), "remake");
+        var d = NewDriver();
+        var screen = Open(d, "Laden");
+        void Delete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        d.Type("spiel");
+        Delete();
+        Assert.Equal("SPIEL.EMS", screen.ConfirmFileName);
+        d.Press(Key.Enter);
+        Assert.Equal([original], Directory.GetFiles(Game));
+        d.Press(Key.Escape);
+
+        screen = Open(d, "Sichern");
+        d.Type("spiel");
         Delete();
         Assert.False(screen.IsConfirming);
-        Assert.Equal(["Achtung !", "Original-Spielstände werden", "hier nicht gelöscht.", "Vorgang abgebrochen."], screen.MessageLines);
-        d.CloseMessage();
-        if (twin)
-        {
-            ClickEntry(d, screen, "SPIEL.ems");
-            Delete();
-            Assert.True(screen.IsConfirming);
-            d.Press(Key.Enter);
-            Assert.False(File.Exists(own));
-        }
-        Assert.Equal("original", File.ReadAllText(original));
+        d.Press(Key.Escape);
+
+        screen = Open(d, "Laden");
+        d.Type("spiel");
+        Delete();
+        Assert.Equal("SPIEL.HOK", screen.ConfirmFileName);
+        d.Press(Key.Enter);
+        Assert.Empty(Directory.GetFiles(Game));
     }
 
     /// <summary>Ohne Testersatz: Laufwerke gibt es nur unter Windows, dort mit der Wurzel <c>X:\</c>.</summary>
