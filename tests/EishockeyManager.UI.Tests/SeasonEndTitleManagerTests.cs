@@ -88,6 +88,12 @@ public class SeasonEndTitleManagerTests
             Assert.Equal(manager, game.CurrentManager);
             Assert.Null(window.OpenMessage);
             Assert.False(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
+            foreach (var m in game.Managers)
+            {
+                game.Finance(m).WritableInbox.Clear();
+                Assert.NotNull(game.Finances.Notify(m, m.Name + " alt"));
+                Assert.NotNull(game.Finances.Notify(m, m.Name + " neu"));
+            }
             var names = invalid.Skip(2 * manager).Take(2).Select(p => p.Name).ToHashSet();
             for (var i = 0; i < 2; i++)
             {
@@ -106,6 +112,7 @@ public class SeasonEndTitleManagerTests
                 d.Click(area.X + 20, area.Y + 20); // auf der Leiste selbst geht es nicht weiter
                 d.RightClick(160, 100);
                 Assert.Equal(line, window.OpenMessage?.Lines[0]);
+                MessageBar_Pages(d, window, line, game.Managers[manager].Name);
             }
             d.Click(160, 100);
         }
@@ -116,6 +123,27 @@ public class SeasonEndTitleManagerTests
         Assert.True(SeasonEndCareerEndSymbolTests.ShowsSymbol(d));
         d.Click(160, 100);
         Assert.NotSame(window, d.Host.Current);
+    }
+
+    /// <summary>
+    /// ▲▼ blättern von der gezeigten Meldung zu den Nachrichten des Managers: Sie steht im ersten freien Satz (Datei 0x4B53D), also hinter
+    /// allen; ▼ geht zu den Sätzen davor, ▲ zurück (Datei 0x4B893–0x4B8AC). An den Enden bleibt die Leiste, der Posteingang unverändert.
+    /// </summary>
+    private static void MessageBar_Pages(ScreenDriver d, SeasonEndSummaryScreen window, string line, string manager)
+    {
+        var (up, down) = (Screens.ManagerArea.NewsBar.ScrollUp, Screens.ManagerArea.NewsBar.ScrollDown);
+        var before = SaveGame.Save(d.Host.View.Game);
+        void Expect(Rect arrow, string text)
+        {
+            d.Click(arrow.X + 5, arrow.Y + 5);
+            Assert.Equal(text, window.OpenMessage?.Lines[0]);
+        }
+        Expect(up, line);
+        Expect(down, manager + " neu");
+        Expect(down, manager + " alt");
+        Expect(down, manager + " alt");
+        Expect(up, manager + " neu");
+        Assert.Equal(before, SaveGame.Save(d.Host.View.Game));
     }
 
     private static void ManagerHeadAndName_AppearBelowTheirTitles(ScreenDriver d, GameState game, SeasonRecord record)
