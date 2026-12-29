@@ -32,7 +32,9 @@ public enum SaveLoadMode
 /// (<see cref="SaveInfo"/>) nur, solange die rechte Taste gehalten wird, und lässt Namensfeld, Auswahl und Dialog unverändert;
 /// Rechtsklick sonst bricht ab. Links- oder Rechtsklick auf ein Verzeichnis, auch „.“ und „..“, wechselt dorthin und liest die Liste neu
 /// (Datei 0x5E59A–0x5E5DF); das Namensfeld bleibt. Der Dialog öffnet wieder im zuletzt gezeigten Verzeichnis
-/// (<see cref="SaveContext.DialogDirectory"/>).
+/// (<see cref="SaveContext.DialogDirectory"/>). Linksklick auf <see cref="DirectoryLine"/> nimmt ein getipptes Verzeichnis an, Linksklick auf
+/// <see cref="FileNameLine"/> beginnt einen neuen Namen; Rechtsklick auf eine der beiden Zeilen führt aus, ohne Namen geschieht nichts
+/// (Datei 0x5E42E–0x5E594).
 /// </para>
 /// <para>
 /// <b>Abweichungen [APPROX]:</b> Das Video zeigt nur das Laden-Bild; das Bild des Speichern-Dialogs ist erst durch <c>a338_*</c>
@@ -92,6 +94,17 @@ public sealed class SaveLoadScreen : Screen
     /// <summary>Spielstand-Info 0x5B661: Fenster (71 | 71), 8 × 3 Kacheln = 192 × 57 Pixel (Datei 0x5B73C–0x5B764).</summary>
     public static readonly Rect InfoFrame = new(71, 71, 192, 57);
 
+    /// <summary>[ORIGINAL] Klickfeld der Verzeichniszeile: 42 &lt; x &lt; 266, 183 &lt; y ≤ 193 (Datei 0x5E43F–0x5E471).</summary>
+    public static readonly Rect DirectoryLine = new(43, 184, 223, 10);
+
+    /// <summary>[ORIGINAL] Klickfeld der Namenszeile: 42 &lt; x &lt; 266, 193 &lt; y &lt; 203 (Datei 0x5E43F–0x5E471).</summary>
+    public static readonly Rect FileNameLine = new(43, 194, 223, 9);
+
+    /// <summary>[ORIGINAL] Eingabe des Verzeichnisses: höchstens 60 Zeichen, Breite unter 140 Pixel (Datei 0x5E4D3/0x5E4D7, Prüfung 0x0BCAD–0x0BCFC).</summary>
+    public const int MaxDirectoryInput = 60;
+    /// <inheritdoc cref="MaxDirectoryInput"/>
+    public const int MaxDirectoryInputWidth = 140;
+
     private const int LabelX = 35;
     private const int DirectoryY = 188;
     private const int FileNameY = 198;
@@ -137,6 +150,7 @@ public sealed class SaveLoadScreen : Screen
     private int _selected = -1;
     private string _name = "";
     private string _extension = ""; // Endung eines vorbelegten oder angeklickten Namens; ein getippter Name hat keine
+    private string? _directoryInput;
     private Pending _pending;
     private string _pendingName = "";
 
@@ -159,6 +173,9 @@ public sealed class SaveLoadScreen : Screen
     /// </summary>
     public string ShownFileName => _extension.Length == 0 ? _name
         : _name + (Mode == SaveLoadMode.Save ? SaveGame.FileExtension.ToUpperInvariant() : _extension);
+
+    /// <summary>Verzeichnis, das gerade getippt wird, oder <c>null</c> (für Tests).</summary>
+    public string? DirectoryInput => _directoryInput;
 
     /// <summary>Gerade angezeigte Meldung oder leer (für Tests).</summary>
     public IReadOnlyList<string> MessageLines => _message.Lines;
@@ -237,6 +254,88 @@ public sealed class SaveLoadScreen : Screen
         else if (!IsAvailable(directory))
             Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
         ShowFromStart();
+    }
+
+    /// <summary>
+    /// Eingabe der Verzeichniszeile. [ORIGINAL] Wie jede Texteingabe (Datei 0x0BAFB) liest sie nur die Tastatur: Enter wechselt, Esc leert den
+    /// Text; die Liste wird in beiden Fällen neu gelesen (Datei 0x5E4F9 → 0x5E5D8). [REMAKE] Alle druckbaren Zeichen sind erlaubt, weil
+    /// heutige Ordner sie benutzen; das Original kennt Buchstaben, Ziffern, Leerzeichen und <c>. , ' : _ \</c> (0x0BE71).
+    /// </summary>
+    private void UpdateDirectoryInput(string typed, InputState input)
+    {
+        if (input.Pressed(Key.Escape))
+        {
+            _directoryInput = null;
+            ShowFromStart();
+            return;
+        }
+        foreach (var ch in input.Text)
+        {
+            var next = typed + ch;
+            if (!char.IsControl(ch) && SaveFiles.Printable(next) == next && typed.Length < MaxDirectoryInput
+                && Assets.Mini.Measure(SaveFiles.Glyphs(next)) < MaxDirectoryInputWidth)
+                typed = next;
+        }
+        if (input.Pressed(Key.Backspace) && typed.Length > 0)
+            typed = typed[..^1];
+        _directoryInput = typed;
+        if (!input.Pressed(Key.Enter))
+            return;
+        _directoryInput = null;
+        EnterDirectory(typed.Trim());
+        ShowFromStart();
+    }
+
+    /// <summary>
+    /// Wechselt in ein getipptes Verzeichnis. [ORIGINAL] INT 21h/3Bh (Datei 0x020F7): relativ zum gezeigten Verzeichnis; ein Pfad mit einem
+    /// anderen Laufwerk ändert nur dessen Verzeichnis, das erst der Laufwerksknopf zeigt. [ABWEICHUNG] Einen Fehler meldet das Remake wie in
+    /// <see cref="ChangeDirectory"/>. [REMAKE] Ein Laufwerk ohne Knopf (ab „H:“) zeigt der Dialog sofort.
+    /// </summary>
+    private void EnterDirectory(string typed)
+    {
+        if (Directory is not { } directory || typed.Length == 0)
+            return;
+        var context = Context;
+        var current = DriveOf(directory);
+        var rest = typed.Replace('\\', Path.DirectorySeparatorChar);
+        var letter = rest.Length >= 2 && rest[1] == ':' && char.IsAsciiLetter(rest[0]) ? char.ToUpperInvariant(rest[0]) : (char?)null;
+        var root = Path.GetPathRoot(Path.GetFullPath(directory))!;
+        if ((letter ?? current) is { } drive)
+        {
+            if (context.DriveRoot(drive) is not { } driveRoot)
+            {
+                WarnDrive(drive);
+                return;
+            }
+            root = driveRoot;
+        }
+        if (letter is not null)
+            rest = rest[2..];
+        var other = letter is not null && letter != current;
+        var start = other ? context.DriveDirectories.GetValueOrDefault(letter!.Value, root) : directory;
+        string target;
+        try
+        {
+            var network = letter is null && OperatingSystem.IsWindows() && rest.StartsWith(@"\\", StringComparison.Ordinal);
+            target = network ? rest
+                : rest.StartsWith(Path.DirectorySeparatorChar) ? Path.Combine(root, rest.TrimStart(Path.DirectorySeparatorChar))
+                : Path.Combine(start, rest);
+            target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(target));
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException)
+        {
+            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            return;
+        }
+        if (!IsAvailable(target))
+        {
+            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            return;
+        }
+        if (other && letter - 'A' < DriveCount)
+            context.DriveDirectories[letter!.Value] = target;
+        else
+            context.DialogDirectory = target;
     }
 
     private void ShowFromStart()
@@ -340,6 +439,12 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
+        if (_directoryInput is { } typed)
+        {
+            UpdateDirectoryInput(typed, input);
+            return;
+        }
+
         if (input.Pressed(Key.Escape))
         {
             Cancel();
@@ -347,7 +452,9 @@ public sealed class SaveLoadScreen : Screen
         }
         if (input.RightClick)
         {
-            if (!TryRightClickEntry(input))
+            if (input.RightClicked(DirectoryLine) || input.RightClicked(FileNameLine))
+                Execute(view); // ohne Namen ohne Wirkung (Datei 0x5E53B, 0x5E594)
+            else if (!TryRightClickEntry(input))
                 Cancel();
             return;
         }
@@ -379,6 +486,16 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
+        if (input.Clicked(DirectoryLine))
+        {
+            _directoryInput = "";
+            return;
+        }
+        if (input.Clicked(FileNameLine))
+        {
+            SetFile("");
+            return;
+        }
         if (input.Clicked(DeleteButton))
         {
             AskDelete();
@@ -884,10 +1001,18 @@ public sealed class SaveLoadScreen : Screen
     private void DrawPanel(Surface s)
     {
         var mini = Assets.Mini;
-        s.Text(mini, LabelX, DirectoryY, SaveFiles.Glyphs("VERZEICHNIS: " + ShownDirectory()), LabelColor);
+        if (_directoryInput is { } typed)
+        {
+            // [ORIGINAL] Der alte Text wird ab x 85 gelöscht, die Eingabe beginnt bei x 88 (Datei 0x5E47E–0x5E4BC, 0x5E4DF).
+            s.Text(mini, LabelX, DirectoryY, "VERZEICHNIS: ", LabelColor);
+            var cursor = s.Text(mini, FileNameX, DirectoryY, SaveFiles.Glyphs(typed), LabelColor);
+            s.HLine(cursor + 1, DirectoryY + 6, 5, Colors.Yellow);
+        }
+        else
+            s.Text(mini, LabelX, DirectoryY, SaveFiles.Glyphs("VERZEICHNIS: " + ShownDirectory()), LabelColor);
         s.Text(mini, LabelX, FileNameY, "FILENAME      :", LabelColor);
         var end = s.Text(mini, FileNameX, FileNameY, SaveFiles.Glyphs(ShownFileName), LabelColor);
-        if (_extension.Length == 0 && _pending == Pending.None && !_message.Visible)
+        if (_extension.Length == 0 && _directoryInput is null && _pending == Pending.None && !_message.Visible)
             s.HLine(end + 1, FileNameY + 6, 5, Colors.Yellow); // [REMAKE] Eingabemarke: Tippen geht ohne vorherigen Klick in die Zeile
 
         for (var i = 0; i < DriveCount; i++)

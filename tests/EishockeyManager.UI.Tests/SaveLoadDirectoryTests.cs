@@ -200,6 +200,186 @@ public sealed class SaveLoadDirectoryTests : IDisposable
         Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
     }
 
+    private static void ClickLine(ScreenDriver d, Rect line, bool right = false)
+    {
+        if (right)
+            d.RightClick(line.Right - 1, line.Bottom - 1);
+        else
+            d.Click(line.X, line.Y);
+    }
+
+    /// <summary>
+    /// Linksklick auf die Verzeichniszeile leert sie und nimmt ein getipptes Verzeichnis an, relativ oder ganz ([ORIGINAL] Datei
+    /// 0x5E4BF–0x5E4FF → 0x5E5D8); Namensfeld und Spielzustand bleiben. Esc lässt das Verzeichnis stehen und liest die Liste neu.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden")]
+    [InlineData("Sichern")]
+    public void DirectoryLine_IsEditableByClick(string tile)
+    {
+        var d = NewDriver();
+        var before = StateFingerprint.Of(d.Host.View.Game);
+        var screen = Open(d, tile);
+        d.Type("name");
+        void Go(string path, string expected)
+        {
+            ClickLine(d, SaveLoadScreen.DirectoryLine);
+            Assert.Equal("", screen.DirectoryInput);
+            d.Type(path);
+            Assert.Equal(path, screen.DirectoryInput);
+            d.Press(Key.Enter);
+            Assert.Null(screen.DirectoryInput);
+            Assert.Empty(screen.MessageLines);
+            Assert.Equal(expected, screen.Directory);
+            Assert.Equal("NAME", screen.FileName);
+            Assert.Same(screen, d.Host.Current);
+        }
+
+        Go("..", World);
+        Assert.Contains(screen.Entries, e => e.FileName == "spiel");
+        Go("spiel", Game);
+        Go(@"..\spiel\..", World); // „\“ trennt auf jeder Plattform
+        if (Game.Length <= SaveLoadScreen.MaxDirectoryInput && d.Host.Assets.Mini.Measure(Game) < SaveLoadScreen.MaxDirectoryInputWidth)
+            Go(Game, Game);
+        else
+            Go("spiel", Game);
+
+        File.WriteAllBytes(Path.Combine(Game, "NEU.ems"), []);
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type("..x");
+        d.Press(Key.Backspace);
+        Assert.Equal("..", screen.DirectoryInput);
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5); // die Eingabe liest nur die Tastatur
+        d.RightClick(5, 5);
+        Assert.Equal("..", screen.DirectoryInput);
+        d.Press(Key.Escape);
+        Assert.Null(screen.DirectoryInput);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(Game, screen.Directory);
+        Assert.Contains(screen.Entries, e => e.FileName == "NEU.ems");
+        Assert.Equal(before, StateFingerprint.Of(d.Host.View.Game));
+    }
+
+    /// <summary>Ein unbekanntes Verzeichnis meldet der Dialog und bleibt; die Eingabe endet nach 60 Zeichen und vor 140 Pixeln.</summary>
+    [GameDataFact]
+    public void DirectoryLine_UnknownDirectory_AndLimits()
+    {
+        var d = NewDriver();
+        var screen = Open(d, "Laden");
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type("fehlt\0\n");
+        Assert.Equal("fehlt", screen.DirectoryInput); // keine Steuerzeichen
+        d.Press(Key.Enter);
+        Assert.Equal(["Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen."], screen.MessageLines);
+        Assert.Equal(Game, screen.Directory);
+        d.CloseMessage();
+
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type(new string('.', 80));
+        Assert.Equal(60, screen.DirectoryInput!.Length);
+        d.Press(Key.Escape);
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Type(new string('W', 80));
+        var width = d.Host.Assets.Mini.Measure(screen.DirectoryInput!);
+        Assert.InRange(width, 140 - d.Host.Assets.Mini.Measure("W"), 139);
+    }
+
+    /// <summary>
+    /// Ein Pfad mit Laufwerk wechselt wie unter DOS nur das Verzeichnis dieses Laufwerks; der Dialog zeigt weiter das eigene, bis der
+    /// Laufwerksknopf dorthin wechselt (INT 21h/3Bh, Datei 0x020F7).
+    /// </summary>
+    [GameDataFact]
+    public void DirectoryLine_WithOtherDrive_ChangesOnlyThatDrive()
+    {
+        var root = Path.Combine(_base, "LWE");
+        Directory.CreateDirectory(Path.Combine(root, "TIEF"));
+        var d = NewDriver();
+        SaveContext.For(d.Host).DriveRoot = letter => letter switch
+        {
+            'C' => World + Path.DirectorySeparatorChar,
+            'E' => root + Path.DirectorySeparatorChar,
+            _ => null,
+        };
+        var screen = Open(d, "Laden");
+        void Enter(string path)
+        {
+            ClickLine(d, SaveLoadScreen.DirectoryLine);
+            d.Type(path);
+            d.Press(Key.Enter);
+        }
+
+        Enter(@"e:\TIEF");
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal(Game, screen.Directory);
+        ClickDrive(d, 'E');
+        Assert.Equal(Path.Combine(root, "TIEF"), screen.Directory);
+        Enter("C:..");
+        ClickDrive(d, 'C');
+        Assert.Equal(World, Path.TrimEndingDirectorySeparator(screen.Directory!));
+        Enter(@"\spiel");
+        Assert.Equal(Game, screen.Directory);
+        Enter("G:");
+        Assert.Equal(["Achtung !", "Kein Zugriff auf Laufwerk G: !", "Vorgang abgebrochen."], screen.MessageLines);
+    }
+
+    /// <summary>
+    /// Rechtsklick auf Verzeichnis- oder Namenszeile führt mit dem Namen im Feld aus; ohne Namen bleibt der Dialog offen
+    /// ([ORIGINAL] Datei 0x5E42E–0x5E594).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RightClickOnLines_Executes(bool nameLine)
+    {
+        var line = nameLine ? SaveLoadScreen.FileNameLine : SaveLoadScreen.DirectoryLine;
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        ClickLine(d, line, right: true);
+        Assert.Same(screen, d.Host.Current);
+        d.Type("rechts");
+        ClickLine(d, line, right: true);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.True(File.Exists(Path.Combine(Game, "RECHTS.ems")));
+
+        Open(d, "Sichern");
+        d.RightClick(line.X - 1, line.Y); // daneben: Abbruch
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+
+        screen = Open(d, "Laden");
+        d.Type("alt");
+        ClickLine(d, SaveLoadScreen.FileNameLine); // Linksklick auf die Namenszeile beginnt einen neuen Namen
+        Assert.Equal("", screen.FileName);
+        d.Type("rechts");
+        ClickLine(d, line, right: true);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.Equal("RECHTS.EMS", SaveContext.For(d.Host).LastFileName);
+    }
+
+    /// <summary>Während der Eingabe steht der Text ab x 88 mit Eingabemarke; das gezeigte Verzeichnis ist weg.</summary>
+    [GameDataFact]
+    public void DirectoryLine_DrawsInput()
+    {
+        var d = NewDriver();
+        Open(d, "Laden");
+        ClickLine(d, SaveLoadScreen.DirectoryLine);
+        d.Move(0, 239);
+        var line = SaveLoadScreen.DirectoryLine;
+        int Pixels(byte color)
+        {
+            var count = 0;
+            for (var y = 187; y < 195; y++)
+                for (var x = 88; x < line.Right + 30; x++)
+                    if (d.Surface.Pixels[y * Surface.Width + x] == color)
+                        count++;
+            return count;
+        }
+        Assert.Equal(0, Pixels(1));
+        Assert.Equal(5, Pixels(Colors.Yellow));
+        d.Type(@"A\B");
+        d.Move(0, 239);
+        Assert.True(Pixels(1) > 0);
+    }
+
     /// <summary>
     /// Sichern und Laden außerhalb des Spielstandordners. Der Dialog öffnet wieder dort ([ORIGINAL] DGROUP 0x5570, auch nach Abbruch), das
     /// automatische Speichern bleibt im Spielstandordner.
