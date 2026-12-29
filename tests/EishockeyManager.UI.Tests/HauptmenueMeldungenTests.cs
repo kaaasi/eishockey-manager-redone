@@ -136,9 +136,19 @@ public class HauptmenueMeldungenTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Anna", Head = 2, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "Bert", Head = 7, ClubIndex = 14 });
-        var game = NewGame.Create(FlowTests.CreateDriver().Host.Assets.Database, setup, 5);
-        ManagedSquads.PlayAtTopStrength(game);
+        // Ob ein Manager früh aus Pokal und Play-offs ausscheidet, hängt am Verlauf: Saaten probieren, bis beide Symbole vorkamen, höchstens 12.
+        var database = FlowTests.CreateDriver().Host.Assets.Database;
         var seen = new HashSet<Rect>();
+        var wanted = new[] { SeasonInfo.IconSource(Competition.DebCup), SeasonInfo.IconSource(Competition.Playoffs) };
+        for (var seed = 5; seed < 17 && !wanted.All(seen.Contains); seed++)
+            PlaySeason(NewGame.Create(database, setup, seed), seen);
+        Assert.All(wanted, icon => Assert.Contains(icon, seen));
+    }
+
+    /// <summary>Eine Saison; prüft an jedem Halt ohne eigenes Spiel das Symbol und sammelt es.</summary>
+    private static void PlaySeason(GameState game, HashSet<Rect> seen)
+    {
+        ManagedSquads.PlayAtTopStrength(game);
         for (var guard = 0; game.Seasons.Phase == SeasonPhase.Running; guard++)
         {
             Assert.True(guard < 3000);
@@ -161,8 +171,6 @@ public class HauptmenueMeldungenTests
             game.ActiveManager.SetMoney(Math.Max(game.ActiveManager.Money, 10_000_000));
             game.Continue();
         }
-        Assert.Contains(SeasonInfo.IconSource(Competition.DebCup), seen);
-        Assert.Contains(SeasonInfo.IconSource(Competition.Playoffs), seen);
     }
 
     /// <summary>
