@@ -126,15 +126,17 @@ public sealed partial class NationalModule
     /// Aufbau des Hauptmenüs im Zug des Bundestrainers (aus <see cref="GameState.OnMainMenu"/>). [ORIGINAL] Jeder Aufbau stellt mit der
     /// Einstellung neu auf (Datei 0x450C6). Ein Aufbau, der kein Rücksprung ist (erster Aufbau, Laden), beginnt den Zug neu:
     /// nach dem Laden setzt das Original 0x37F := 0x380 (FILE47: 0x37F = 0, 0x380 = 1 → wieder 22 eingesetzt).
+    /// Liefert, ob das Menü dem Bundestrainer gehört (<see cref="NationalCoachMenu"/>).
     /// </summary>
-    internal void OnNationalCoachMenu(bool isReturn)
+    internal bool OnNationalCoachMenu(bool isReturn)
     {
         if (!NationalCoachMenu || NationalCoach is not { } coach)
-            return;
+            return NationalCoachMenu;
         if (isReturn)
             coach.OnMenu();
         else
             coach.BeginTurn();
+        return true;
     }
 
     /// <summary>

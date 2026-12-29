@@ -174,8 +174,10 @@ public sealed class LiveMatchScreen : Screen
             _skip = true;
         if (ShowingRunning && input.LeftClick)
             _fastForward = true;
-        if (input.Pressed(Key.Space) && !ShowingRunning)
-            _space = true; // [ORIGINAL] Tastenpuffer, gelesen einmal je Minute nach der Pause (Datei 0x37CFA)
+        // [ORIGINAL] Tastenpuffer, gelesen einmal je Minute nach der Pause (Datei 0x37CFA). Ein Linksklick genau auf (0 | 0) wirkt wie die
+        // Leertaste (Datei 0x37D11–0x37D27); auch er wird erst nach der Minute gelesen.
+        if (!ShowingRunning && (input.Pressed(Key.Space) || input is { LeftClick: true, MouseX: 0, MouseY: 0 }))
+            _space = true;
         // T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei 0x38DA2–0x38DAA).
         if (!WaitingForClick && !PermanentRink && !ShowingRunning && (input.LeftClick || input.RightClick))
         {

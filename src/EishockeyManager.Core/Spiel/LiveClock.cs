@@ -22,8 +22,9 @@ public readonly record struct LiveMinute(bool Wink, int PauseUnits, int Ticks);
 ///   Sicherung und Lampe aus (<see cref="BeforeOptions"/>, <see cref="AfterOptions"/>).</item>
 /// <item>[ORIGINAL] Je Minute (Datei 0x37C6B–0x37CBD), nur mit Live-Anzeige und Geschwindigkeit &lt; 70: mit lrandom(0, 4) = 0
 ///   Zwinkern und Pause 30 − g/2, sonst Pause 45 − g/2 (g = Geschwindigkeit, <c>sar</c>). Ab 70 Schnelldurchlauf: kein
-///   Zug, keine Pause (<see cref="Minute"/>). DGROUP 0x1DB („Durchlauf ohne Halt“) prüft das Original dort auch; im Spielcode
-///   wird es nur gelesen (Anfangswert 0), es ist hier nicht geführt.</item>
+///   Zug, keine Pause (<see cref="Minute"/>). DGROUP 0x1DB („Durchlauf ohne Halt“) prüft das Original dort auch; es wird
+///   mit einem Klick auf (318 | 239) im Hauptmenü geschrieben (Datei 0x45407–0x45436) und ist hier nicht geführt, weil das Remake den
+///   Durchlauf weglässt.</item>
 /// <item>[ORIGINAL] Pause <c>50h:19Eh(n)</c> = Datei 0x130EE: n / 3 (Langwort-Division 0x227C) BIOS-Ticks abwarten.</item>
 /// <item>[ORIGINAL] Nach Minute 60 bzw. 70 (Drittelende, Datei 0x3855F–0x38587): mit Live-Anzeige und Geschwindigkeit
 ///   &lt; 70 auf einen Mausklick warten (<see cref="WaitsForClick"/>); nach Minute 20, 40 und 65 nicht.</item>

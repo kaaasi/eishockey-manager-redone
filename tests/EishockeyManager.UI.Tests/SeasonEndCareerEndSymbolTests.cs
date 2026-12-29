@@ -21,7 +21,7 @@ public class SeasonEndCareerEndSymbolTests
         return (d, game, game.Seasons.History[^1].WritableManagers);
     }
 
-    private static bool ShowsSymbol(ScreenDriver d)
+    internal static bool ShowsSymbol(ScreenDriver d)
     {
         var sheet = d.Host.Assets.Image(EventSymbols.Sheet);
         var source = EventSymbols.Source(11);

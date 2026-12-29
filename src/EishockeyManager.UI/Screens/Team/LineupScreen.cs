@@ -119,6 +119,9 @@ public sealed class LineupScreen : Screen
     /// <summary>Ist die offene Meldung eine Kurzmeldung (0x0C0B8)?</summary>
     public bool MessageIsShort => _message.Short is not null;
 
+    /// <summary>Linksklicks mit kleinerem y verlassen die Aufstellung (Datei 0x40951).</summary>
+    public const int LeaveBelowY = 14;
+
     public static int RowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
 
 
@@ -184,6 +187,13 @@ public sealed class LineupScreen : Screen
                 Leave(actions, _tactics());
             else if (MenuEntries.TryCreate("Taktik", Host, _back, out var tactics))
                 Leave(actions, tactics!);
+            return;
+        }
+
+        // [ORIGINAL] Datei 0x40951–0x4095B: Ein Linksklick oberhalb von y 14 verlässt den Bildschirm, auch im Spiel.
+        if (input.LeftClick && input.MouseY < LeaveBelowY)
+        {
+            Leave(actions, _back);
             return;
         }
 

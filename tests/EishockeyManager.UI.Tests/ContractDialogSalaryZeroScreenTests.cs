@@ -56,7 +56,7 @@ public class ContractDialogSalaryZeroScreenTests
         dialog.Draw(drawn, d.Host.Assets);
         var expected = new Surface();
         var field = dialog.YearsField;
-        expected.Text(d.Host.Assets.Mini, 81, field.Y + 1, text, Colors.White);
+        expected.Text(d.Host.Assets.Mini, 81, dialog.Rect.Y + 27, text, Colors.White);
         for (var y = field.Y; y < field.Bottom; y++)
             for (var x = 81; x < field.Right; x++)
                 Assert.Equal(expected.Pixels[y * Surface.Width + x] == Colors.White, drawn.Pixels[y * Surface.Width + x] == Colors.White);

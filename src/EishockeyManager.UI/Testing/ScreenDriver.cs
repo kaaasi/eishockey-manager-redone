@@ -171,8 +171,8 @@ public sealed class ScreenDriver
     {
         if (MessageOpen)
             CloseMessage();
-        else if (Host.Current is TableScreen { AfterMatchDay: true })
-            RightClick(160, 120); // Tabelle nach dem Spieltag schließt nur per Rechtsklick (0x501B6)
+        else if (Host.Current is TableScreen { AfterMatchDay: true } or Screens.Competitions.WorldCupScreen { AfterMatchDay: true })
+            RightClick(160, 120); // Tabelle nach dem Spieltag schließt nur per Rechtsklick (0x501B6, WM 0x2FACC)
         else
             Press(Key.Enter);
     }
@@ -185,6 +185,7 @@ public sealed class ScreenDriver
     {
         if (Host.Current is not MainMenuScreen)
             throw new InvalidOperationException($"„Tag weiter“ nur im Hauptmenü, nicht in {Host.Current?.GetType().Name ?? "(keiner)"}.");
+        CloseNews();
         var logo = MainMenuScreen.ContinueLogo;
         Click(logo.X + logo.W / 2, logo.Y + logo.H / 2);
         // Bundestrainer mit weniger als 10 Kaderspielern: die Kurzmeldung (ohne Knopf, M-K2) ablaufen lassen, „auto“ wählen
@@ -198,6 +199,13 @@ public sealed class ScreenDriver
         // Hinweis auf verfallende Werbeoptionen: weitermachen.
         if (Host.Current is MainMenuScreen { LapseQuestion: not null })
             Click(OptionLapseQuestion.ContinueButton.X + 5, OptionLapseQuestion.ContinueButton.Y + 3);
+    }
+
+    /// <summary>Schließt eine offene Nachrichtenleiste des Hauptmenüs wie im Original mit einem Klick darüber.</summary>
+    public void CloseNews()
+    {
+        if (Host.Current is MainMenuScreen { NewsBarVisible: true })
+            Click(160, 100);
     }
 
     /// <summary>
@@ -216,6 +224,7 @@ public sealed class ScreenDriver
     /// <summary>Öffnet im Hauptmenü eine kleine Kachel über ihren Namen (siehe <see cref="MenuTiles"/>).</summary>
     public void OpenTile(string name)
     {
+        CloseNews();
         for (var big = 0; big < MenuTiles.Small.Length; big++)
         {
             var index = Array.FindIndex(MenuTiles.Small[big], t => t.Name == name);

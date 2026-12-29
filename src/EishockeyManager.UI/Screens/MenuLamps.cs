@@ -44,7 +44,9 @@ public static class MenuLamps
             // B18). Ein Menü des Bundestrainers vor der Ernennung gibt es im Original nicht (Datei 0x5557F–0x55587); dort gilt
             // hier dasselbe wie beim leeren Kader.
             red[0] = game.National.NationalCoach is not { } coach || !Complete(coach.Formation);
-            return red; // Lampe 1 siehe unten; 2–5 beim Bundestrainer immer grün
+            // [ORIGINAL] Lampe 1 prüft auch den WM-Kader (Satz 5, Datei 0x42AC4–0x42B6C); 2–5 bleiben grün.
+            red[1] = game.National.NationalCoach is { } own && MessageSubjects(game) is { Count: > 0 } subjects && own.Squad.Any(m => subjects.Contains(m.Player));
+            return red;
         }
 
         var manager = game.ActiveManager;
@@ -70,13 +72,16 @@ public static class MenuLamps
     /// </summary>
     public static bool OpenMessage(GameState game, Manager manager, Club club)
     {
-        var linked = new HashSet<Player>(game.Managers.SelectMany(m => m.FinanceData?.Inbox ?? []).Select(m => m.Player).OfType<Player>(),
-            ReferenceEqualityComparer.Instance);
+        var linked = MessageSubjects(game);
         if (linked.Count == 0)
             return false;
         return club.Players.Any(linked.Contains)
             || game.Transfers.TransferMarket.Listings.Any(l => ReferenceEquals(l.Seller, manager) && linked.Contains(l.Player));
     }
+
+    /// <summary>Spieler, zu denen irgendein Manager eine offene Meldung hat (Pool +0x1E ≠ 0).</summary>
+    private static HashSet<Player> MessageSubjects(GameState game) =>
+        new(game.Managers.SelectMany(m => m.FinanceData?.Inbox ?? []).Select(m => m.Player).OfType<Player>(), ReferenceEqualityComparer.Instance);
 
     /// <summary>Torhüter aufgestellt und die Reihen 1–3 mit je fünf Spielern besetzt (Reihe 4 zählt nicht).</summary>
     public static bool Complete(Lineup lineup)

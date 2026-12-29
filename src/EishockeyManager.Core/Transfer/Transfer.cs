@@ -50,9 +50,6 @@ public sealed class TransferListing
 
     /// <inheritdoc cref="SlotGoals"/>
     public int SlotGames { get; init; } = -1;
-
-    /// <summary>Statuszeile: „vom TSV ERDING“ bzw. bei Nationalteams „aus FRANKREICH“.</summary>
-    public string OriginText => (TransferMarket.IsNationalTeam(From) ? "aus " : "vom ") + From.Name;
 }
 
 /// <summary>Angebot eines Computervereins für einen Spieler, den ein Manager auf den Markt gesetzt hat.</summary>
@@ -180,6 +177,12 @@ public sealed partial class TransferMarket
     public int UpdatedDay { get; private set; }
 
     public static bool IsNationalTeam(Club club) => club.Index is >= 52 and < 64; // ClubCategory.NationalTeam
+
+    /// <summary>
+    /// Steht der Spieler des Eintrags auf einem Poolplatz der Nationalspieler? [ORIGINAL] Datei 0x46BDD: nur der Platz (ab 0xB4) zählt. Ein
+    /// Ligaspieler, den der Listenwechsel ins Ausland schickte, gehört nicht dazu (VALLIERE „von FRANKREICH“, `file40_07`).
+    /// </summary>
+    public bool IsNationalPlayer(TransferListing listing) => SlotOf(listing.Player)?.Index >= PoolLayout.FirstNational;
 
     /// <summary>
     /// Kaufpreis in DM: Spielerwert 0x118:0x70 (Art 0, ohne Angebot) in Drittel-DM / 3, also ein Vielfaches von 1.000 DM.

@@ -30,14 +30,12 @@ public class TransferTalentButtonTests
         var running = ButtonPixels(d);
         Assert.NotEqual(idle, running); // Knopf nicht gezeichnet
 
-        // Ohne Knopf fällt der Klick durch wie jeder Klick außerhalb der Fenster: zurück ins Hauptmenü, kein Dialog.
+        // Ohne Knopf fällt der Klick durch wie jeder Klick neben den Listen (Datei 0x46AAA–0x46AB0): ohne Wirkung.
         d.Click(TransferScreen.TalentButton.X + 5, TransferScreen.TalentButton.Y + 5);
         Assert.Null(screen.Dialog);
-        Assert.IsNotType<TransferScreen>(d.Host.Current);
+        Assert.Same(screen, d.Host.Current);
 
         game.Finance(manager).TalentSearch = null;
-        d.OpenTile("Transfer");
-        screen = Assert.IsType<TransferScreen>(d.Host.Current);
         d.Frame();
         Assert.NotEqual(running, ButtonPixels(d)); // Knopf wieder gezeichnet (Kontostand geändert, daher kein Vergleich mit idle)
         d.Click(TransferScreen.TalentButton.X + 5, TransferScreen.TalentButton.Y + 5);

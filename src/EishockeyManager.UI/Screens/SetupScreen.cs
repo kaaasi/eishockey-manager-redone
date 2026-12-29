@@ -8,7 +8,7 @@ namespace EishockeyManager.UI.Screens;
 ///
 /// Links bis zu vier Manager: Kopf → Kopfauswahl, Namensfeld → Name tippen, Logo → Vereinsauswahl.
 /// Rechts Spielmodus (Fahne = Liga und DEB-Pokal, Weltkugel = Europapokal und WM), Spiel-Level, Spiel-Dauer, Start-Liga, Start-Stärke,
-/// unten Notizbuch (nur Bild) und „Los jetzt!“; Laden über die Kopfzeile (<see cref="HeaderLoadHit"/>).
+/// unten Notizblock (nur Bild, <see cref="NotebookArea"/>) und „Los jetzt!“; Laden über die Kopfzeile (<see cref="HeaderLoadHit"/>).
 /// <para>
 /// Hinzufügen-Modus (Kachel „Neuer“ im laufenden Spiel; Kern <see cref="SeasonModule.AddManager"/>): oben die Manager des
 /// Spiels (ohne Wirkung beim Klick), darunter die neuen. [ORIGINAL] em.exe 0x28165 mit DGROUP 0x386 &gt; 0, Aufruf aus dem
@@ -51,7 +51,10 @@ public sealed class SetupScreen : Screen
     /// </summary>
     private static Rect ArrowHit(int row) => new(309, 78 + row * 28, 11, 17);
 
-    /// <summary>Notizbuch unten links (nur Bild, ohne Klickfläche; siehe <see cref="HeaderLoadHit"/>).</summary>
+    /// <summary>
+    /// Bild unten links (ohne Klickfläche; siehe <see cref="HeaderLoadHit"/>). [ORIGINAL] Datei 0x284AD–0x284E3, 0x289CF–0x28A23: Quelle kb\1 (113 | 38)
+    /// mit Notizblock, wenn die Einstellungen für die Bestenliste zählen (<see cref="GameSetup.CountsForHighscore"/>), sonst (113 | 0), der leere Haken.
+    /// </summary>
     public static readonly Rect NotebookArea = new(194, 194, 54, 38);
 
     /// <summary>
@@ -84,11 +87,27 @@ public sealed class SetupScreen : Screen
     private readonly bool _adds;
     private readonly Screen? _back;
     private Mode _mode = Mode.Normal;
+
+    /// <summary>
+    /// Zeilen der neuen Manager (0 = erste unter den vorhandenen), null = leer. [ORIGINAL] Jede Zeile steht für sich (Kopf [bp−0x38], Verein
+    /// [bp−0x34], Datei 0x28B7F–0x28B90): Eine geleerte Zeile bleibt leer, die übrigen behalten ihren Platz. <see cref="GameSetup.Managers"/>
+    /// führt die besetzten von oben nach unten.
+    /// </summary>
+    private readonly ManagerSetup?[] _rows = new ManagerSetup?[GameSetup.MaxManagers];
+
+    /// <summary>Gewählte Zeile in <see cref="_rows"/>, −1 ohne.</summary>
     private int _selected = -1;
+
+    /// <summary>Name vor der laufenden Eingabe.</summary>
+    private string _nameBefore = "";
     private int _clubPage;
     private int _mouseX = -1, _mouseY = -1;
     private int _frame;
     private string? _message;
+
+    /// <summary>Hinweis am unteren Rand oder <c>null</c> (für Tests).</summary>
+    public string? Message => _message;
+
     private (int Row, int Delta)? _pressed;
     private SetupRoll? _roll;
     private string _textAfterRoll = "";
@@ -136,7 +155,9 @@ public sealed class SetupScreen : Screen
     private bool IsClubTaken(int clubIndex, ManagerSetup? except) =>
         _setup.IsClubTaken(clubIndex, except) || RunningGame?.Seasons.IsClubManaged(clubIndex) == true;
 
-    private ManagerSetup? Selected => _selected >= 0 && _selected < _setup.Managers.Count ? _setup.Managers[_selected] : null;
+    private bool IsHeadTaken(int head) => _setup.IsHeadTaken(head) || RunningGame?.Managers.Any(m => m.Head == head) == true;
+
+    private ManagerSetup? Selected => _selected >= 0 ? _rows[_selected] : null;
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -189,6 +210,8 @@ public sealed class SetupScreen : Screen
 
     private void UpdateNormal(InputState input, GameActions actions)
     {
+        // [ABWEICHUNG] Der versteckte Schnellstart entfällt: Im Original beginnt ein Rechtsklick genau auf (318 | 239) sofort ein Spiel mit festem
+        // Managernamen, Kopf 0 und dem Verein auf Platz 0 (Datei 0x285ED–0x2869F).
         if (input.Pressed(Key.Escape))
         {
             // [APPROX] Im Hinzufügen-Modus verlässt das Original die Vorbereitung nur über „Los jetzt!“ (ohne neue Manager ohne
@@ -203,25 +226,25 @@ public sealed class SetupScreen : Screen
             var slot = new Rect(3, 38 + row * SlotPitch, 175, 44);
             // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0.
             var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
-            if (i < _setup.Managers.Count)
+            if (_rows[i] is { } manager)
             {
                 // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
                 // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
                 // dieselben wie beim Linksklick auf Kopf und Wappen.
                 if (input.RightClicked(HeadArea(row)) || input.RightClicked(LogoArea(row)))
                 {
-                    _setup.Managers.RemoveAt(i);
-                    _selected = Math.Min(_selected, _setup.Managers.Count - 1);
+                    _setup.Managers.Remove(manager);
+                    _rows[i] = null;
                     return;
                 }
                 if (input.Clicked(HeadArea(row))) { _selected = i; _mode = Mode.HeadPicker; return; }
-                if (input.Clicked(NameArea(row))) { _selected = i; _mode = Mode.NameEntry; return; }
+                if (input.Clicked(NameArea(row))) { _selected = i; BeginNameEntry(manager); return; }
                 if (input.Clicked(LogoArea(row))) { _selected = i; OpenClubPicker(); return; }
             }
-            else if (i == _setup.Managers.Count && input.Clicked(slot))
+            else if (input.Clicked(slot))
             {
                 // Im Original bleibt das Kopffeld bis zur Auswahl leer; die Start-Liga gilt für alle Manager (L1, DGROUP 0x11A).
-                _setup.AddManager(new ManagerSetup { Head = -1 });
+                _rows[i] = _setup.InsertManager(_rows.Take(i).Count(m => m is not null), new ManagerSetup { Head = -1 });
                 _selected = i;
                 _mode = Mode.HeadPicker;
                 return;
@@ -269,7 +292,7 @@ public sealed class SetupScreen : Screen
     private int FirstFreeHead()
     {
         for (var h = 0; h < ManagerSetup.HeadCount; h++)
-            if (_setup.Managers.All(m => m.Head != h) && RunningGame?.Managers.Any(m => m.Head == h) != true)
+            if (!IsHeadTaken(h))
                 return h;
         return 0;
     }
@@ -303,11 +326,14 @@ public sealed class SetupScreen : Screen
         // [ORIGINAL] Datei 0x295DF: Ohne Spielmodus nimmt „Los jetzt!“ keinen Klick an (keine Meldung).
         if (_setup.Mode is not { } mode)
             return;
-        // [ORIGINAL] A056: Ein zweiter Manager entsteht bei „nur Weltkugel“ nicht (ManagerRowFor, Datei 0x28ACF), eine
-        // Meldung gibt es nicht. [APPROX] Absicherung ohne Meldung für den Rest-Fall (zweiter, unbenannter Manager vor dem
-        // Abschalten der Fahne), siehe GameSetup.CanStart.
+        // [ORIGINAL] A056: Bei „nur Weltkugel“ wirkt jeder Klick auf Zeile 1 (ManagerRowFor, Datei 0x28ACF). Steht der einzige Manager in einer
+        // tieferen Zeile, entsteht dort trotzdem ein zweiter. [APPROX] Das Original prüft das beim Start nicht; das Remake startet nicht
+        // (GameSetup.CanStart) und nennt den Grund.
         if (mode == GameMode.WorldOnly && _setup.Managers.Count > 1)
+        {
+            _message = "Nur ein Manager kann Bundestrainer sein.";
             return;
+        }
         for (var i = 0; i < _setup.Managers.Count; i++)
         {
             if (_setup.Managers[i].Name.Length == 0)
@@ -330,20 +356,39 @@ public sealed class SetupScreen : Screen
     {
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
+            // [ORIGINAL] „Los jetzt!“ überspringt Zeilen ohne Namen (Datei 0x296AA–0x296B1): Eine neue Zeile bleibt ohne Kopf leer.
+            if (Selected is { Head: < 0, Name.Length: 0, ClubIndex: null } unfinished)
+            {
+                _setup.Managers.Remove(unfinished);
+                _rows[_selected] = null;
+            }
             _mode = Mode.Normal;
             return;
         }
         for (var h = 0; h < ManagerSetup.HeadCount; h++)
         {
-            if (input.Clicked(HeadCell(h)) && Selected is { } m)
+            // [ORIGINAL] Datei 0x2924E–0x2927B: Ein vergebener Kopf nimmt keinen Klick an, auch der eigene nicht.
+            if (input.Clicked(HeadCell(h)) && Selected is { } m && !IsHeadTaken(h))
             {
                 m.Head = h;
-                _mode = m.Name.Length == 0 ? Mode.NameEntry : Mode.Normal;
+                _mode = Mode.Normal;
+                if (m.Name.Length == 0)
+                    BeginNameEntry(m);
                 return;
             }
         }
     }
 
+    private void BeginNameEntry(ManagerSetup m)
+    {
+        _mode = Mode.NameEntry;
+        _nameBefore = m.Name;
+    }
+
+    /// <summary>
+    /// Namenseingabe. [ORIGINAL] Datei 0x2931A–0x29455: Ein Name braucht mindestens zwei Zeichen. Bei weniger gilt der vorige Name; ist auch
+    /// er zu kurz, beginnt die Eingabe neu.
+    /// </summary>
     private void UpdateNameEntry(InputState input, string text)
     {
         if (Selected is not { } m)
@@ -359,8 +404,15 @@ public sealed class SetupScreen : Screen
         if (input.Pressed(Key.Backspace) && m.Name.Length > 0)
             m.Name = m.Name[..^1];
         if (input.Pressed(Key.Enter) || input.Pressed(Key.Escape) || (input.LeftClick && !input.Hover(NameInput(Existing + _selected))))
-            _mode = Mode.Normal;
+        {
+            if (m.Name.Length < MinNameLength)
+                m.Name = _nameBefore;
+            if (m.Name.Length >= MinNameLength)
+                _mode = Mode.Normal;
+        }
     }
+
+    private const int MinNameLength = 2;
 
     private static bool IsAllowed(char ch) =>
         ch is >= ' ' and < '\u007F' and not ('[' or '\\' or ']' or '{' or '|' or '}' or '~') || "ÄÖÜäöüß".Contains(ch);
@@ -462,9 +514,10 @@ public sealed class SetupScreen : Screen
             s.TextCentered(Assets.Mini, 90, y + 12, club.Name, Colors.White);
             Widgets.Logo(s, Assets, club.LogoGraphic, 138, y + 1);
         }
-        for (var i = 0; i < _setup.Managers.Count; i++)
+        for (var i = 0; i < _rows.Length - Existing; i++)
         {
-            var m = _setup.Managers[i];
+            if (_rows[i] is not { } m)
+                continue;
             var y = 40 + (Existing + i) * SlotPitch;
             if (m.Head >= 0)
                 Widgets.Head(s, Assets, m.Head, 5, y);
@@ -524,7 +577,7 @@ public sealed class SetupScreen : Screen
             s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, arrow.Delta > 0 ? 96 : 87, at.W, at.H), at.X, at.Y);
         }
 
-        s.Blit(elements, new Rect(113, 38, 54, 38), NotebookArea.X, NotebookArea.Y);
+        s.Blit(elements, new Rect(113, setup.CountsForHighscore ? 38 : 0, 54, 38), NotebookArea.X, NotebookArea.Y);
     }
 
     private void DrawNameInput(Surface s)

@@ -30,9 +30,11 @@ public sealed class ContractsScreen : Screen
     /// </summary>
     public static Rect DialogRect(int row) => new(2, FirstRowY + row * RowPitch < 100 ? 109 : 29, 165, 67);
 
-    public static Rect YearsField(Rect dialog) => new(76, dialog.Y + 26, 80, 7);
-    public static Rect SalaryField(Rect dialog) => new(76, dialog.Y + 34, 80, 7);
-    public static Rect InsuranceField(Rect dialog) => new(76, dialog.Y + 42, 80, 7);
+    // [ORIGINAL] Klickflächen Datei 0x4A63D–0x4A68A: ganze Zeile samt Beschriftung, 2 < x < 158; y ab Argument + 0x35 Laufzeit, ab + 0x40
+    // Gehalt, + 0x48 bis + 0x4D Versicherung (Rahmen bei Argument + 29).
+    public static Rect YearsField(Rect dialog) => new(3, dialog.Y + 24, 155, 11);
+    public static Rect SalaryField(Rect dialog) => new(3, dialog.Y + 35, 155, 8);
+    public static Rect InsuranceField(Rect dialog) => new(3, dialog.Y + 43, 155, 6);
     public static Rect AcceptButton(Rect dialog) => Widgets.ButtonRect(11, dialog.Y + 51);
     public static Rect CancelButton(Rect dialog) => Widgets.ButtonRect(90, dialog.Y + 51);
 

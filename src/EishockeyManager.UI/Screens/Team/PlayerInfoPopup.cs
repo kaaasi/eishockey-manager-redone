@@ -48,6 +48,9 @@ public sealed class PlayerInfoPopup
     /// <summary>Betrag im Feld „Kaufpreis“ des offenen Fensters.</summary>
     public long Price => _price;
 
+    /// <summary>Sichtbarkeitsregeln des offenen Fensters (für Tests).</summary>
+    public PlayerDataContext Context => _context;
+
     /// <summary>
     /// Öffnet das Fenster. Aufruf stabil (<c>TransferScreen</c>); ohne Zusammenhang bleibt der Marktwert „-“.
     /// </summary>

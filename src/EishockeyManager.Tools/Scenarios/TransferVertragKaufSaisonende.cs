@@ -37,9 +37,7 @@ internal static class TransferVertragKaufSaisonende
         var screen = (TransferScreen)d.Host.Current!;
         var buy = TransferScreen.EntryBuy(0);
         d.Click(buy.X + 5, buy.Y + 2);
-        d.Click(TransferDialog.AmountField.X + 5, TransferDialog.AmountField.Y + 2);
         d.Type((listings[0].Price * 2).ToString());
-        d.Press(Key.Enter);
         d.Press(Key.Enter); // über 130 % nimmt der Computermarkt an (0x4991D)
         var contract = screen.Contract ?? throw new InvalidOperationException("Verhandlungsfenster fehlt");
         SetTerms(contract, 4, 5125);

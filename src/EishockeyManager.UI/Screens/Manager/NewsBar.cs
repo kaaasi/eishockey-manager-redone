@@ -4,11 +4,16 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.UI.Screens.ManagerArea;
 
 /// <summary>
-/// Nachrichtenleiste (kb\6) unten im Hauptmenü, solange keine große Kachel gewählt ist und eine neue Nachricht da ist
-/// (Bedingung: <see cref="MainMenuScreen"/>; Aussehen UI-Video 15:10):
-/// Kopfzeile mit „Keine Nachricht für Sie vorhanden.“ bzw. der Nachricht, darunter das weiße Textfeld,
-/// rechts ▲▼ zum Blättern. Klick auf die Nachricht öffnet den Posteingang (die Kachel „Neuer“ dagegen die Spielvorbereitung).
+/// Nachrichtenleiste (kb\6) unten im Hauptmenü bei einer neuen Nachricht oder nach einem Klick auf den Managerkopf (Bedingung:
+/// <see cref="MainMenuScreen"/>; Aussehen UI-Video 15:10) und im Fenster „Saisonende“:
+/// Kopfzeile mit „Keine Nachricht für Sie vorhanden.“ bzw. der Nachricht, darunter das weiße Textfeld, rechts ▲▼ zum Blättern.
 /// </summary>
+/// <remarks>
+/// [ORIGINAL] 0x4B5F4 ist eine eigene Warteschleife (Datei 0x4B7F6–0x4B956): Solange die Leiste steht, wirkt nur die linke Taste – auf den
+/// Pfeilen blättert sie, oberhalb von y 201 schließt sie die Leiste (und tut sonst nichts), auf der Leiste selbst bleibt sie ohne Folge.
+/// Danach steht wieder da, was vorher unten stand (Datei 0x4B97C–0x4B9A5). [REMAKE] Enter und Escape schließen ebenfalls, das Mausrad
+/// blättert, und ein Klick auf den Text öffnet den Posteingang (die Kachel „Neuer“ dagegen die Spielvorbereitung).
+/// </remarks>
 public static class NewsBar
 {
     public const int Graphic = 6;
@@ -22,6 +27,24 @@ public static class NewsBar
 
     private sealed class StrongBox { public int Value = -1; public int Count = -1; public Message? Newest; public Message? Oldest; }
 
+    /// <summary>
+    /// Nachrichten des Zuges. [ORIGINAL] Der Bundestrainer hat keine (die Sätze nennen Manager 0–3, verglichen wird mit DGROUP 0xA70D = 5,
+    /// Datei 0x4B9F0–0x4BA0B): Seine Leiste zeigt „Keine Nachricht …“, nicht die Post des Vereinsmanagers.
+    /// </summary>
+    private static IReadOnlyList<Message> Messages(GameState game) =>
+        game.National.NationalCoachMenu ? [] : game.Finances.Inbox(game.ActiveManager);
+
+    /// <summary>Die Leiste wird geöffnet: Sie beginnt beim ersten Satz ([ORIGINAL] Datei 0x4B68C–0x4B69C).</summary>
+    public static void Open(GameState game)
+    {
+        if (!game.National.NationalCoachMenu)
+            Of(game).Value = -1;
+    }
+
+    /// <summary>Schließt diese Eingabe die offene Leiste?</summary>
+    public static bool Closes(InputState input) =>
+        input.Pressed(Key.Escape) || input.Pressed(Key.Enter) || (input.LeftClick && input.MouseY < Area.Y);
+
     private static StrongBox Of(GameState game) => Cursor.GetValue(game.Finance(game.ActiveManager), _ => new StrongBox());
 
     /// <summary>
@@ -31,7 +54,7 @@ public static class NewsBar
     /// </summary>
     public static int Shown(GameState game)
     {
-        var inbox = game.Finances.Inbox(game.ActiveManager);
+        var inbox = Messages(game);
         var box = Of(game);
         var newest = inbox.Count > 0 ? inbox[^1] : null;
         var oldest = inbox.Count > 0 ? inbox[0] : null;
@@ -53,6 +76,8 @@ public static class NewsBar
     public static bool Update(ScreenHost host, Screen menu, InputState input)
     {
         var game = host.View.Game;
+        if (Messages(game).Count == 0)
+            return false;
         if (input.Wheel != 0 && Area.Contains(input.MouseX, input.MouseY))
             return Scroll(game, -Math.Sign(input.Wheel));
         if (!input.LeftClick || !Area.Contains(input.MouseX, input.MouseY))
@@ -67,7 +92,7 @@ public static class NewsBar
 
     private static bool Scroll(GameState game, int delta)
     {
-        var count = game.Finances.Inbox(game.ActiveManager).Count;
+        var count = Messages(game).Count;
         if (count > 0)
             Of(game).Value = Math.Clamp(Shown(game) + delta, 0, count - 1);
         return true;
@@ -75,17 +100,21 @@ public static class NewsBar
 
     public static void Draw(Surface s, Assets assets, GameState game)
     {
+        var inbox = Messages(game);
+        Draw(s, assets, inbox.Count == 0 ? null : inbox[Shown(game)]);
+    }
+
+    /// <summary>Zeichnet die Leiste mit einer Nachricht oder „Keine Nachricht …“.</summary>
+    public static void Draw(Surface s, Assets assets, Message? message)
+    {
         var mini = assets.Mini;
         s.Blit(assets.Image(Graphic), new Rect(0, 0, Area.W, Area.H), Area.X, Area.Y);
-        var inbox = game.Finances.Inbox(game.ActiveManager);
         const int center = 159; // [ORIGINAL] Mitte der Zeilen x ≈ 158 (`file37a_1`: Zeile 1 x 95–221, Zeile 2 x 133–183 → Mitte 159 bei zentrierter Abrundung), nicht die Mitte der Leiste
-        if (inbox.Count == 0)
+        if (message is null)
         {
             s.TextCentered(mini, center, 207, "Keine Nachricht für Sie vorhanden.", TextColor);
             return;
         }
-        var index = Shown(game);
-        var message = inbox[index];
         // Zeichnen und Öffnen des Posteingangs ändern nichts (AGENTS.md §4): kein Feld „gelesen“ im Original.
         // [ORIGINAL] Oberes Feld = Datum der Nachricht („6. Dez. 1993“), weißes Feld = Text in zwei zentrierten Zeilen (7 Zeilen
         // Abstand); DOSBox-Sitzung 2, `file37a_1`, A321: Datum Zeilen 208–212, Text 220–224 und 227–231, Mitte x ≈ 158.

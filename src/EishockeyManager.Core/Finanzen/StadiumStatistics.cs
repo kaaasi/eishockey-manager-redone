@@ -156,9 +156,11 @@ public sealed partial class FinanceModule
         _game.Matches.ClearPreparedGates(); // Vorbereitungen des Vortags verfallen (MatchGate.cs)
         foreach (var club in _game.Clubs)
             club.SetForfeitsMatch(false);
-        foreach (var manager in _game.Seasons.ActiveManagers)
+        foreach (var manager in ActiveManagers)
             _game.Clubs[manager.ClubIndex].SetForfeitsMatch(IsShortHanded(_game.Clubs[manager.ClubIndex]));
     }
+
+    private IEnumerable<Manager> ActiveManagers => _game.Seasons.ActiveManagers;
 
     /// <summary>
     /// Spielwertung: true, wenn der Heimverein das Spiel 0:2 verliert, false bei 2:0 bzw. ohne Wertung. A191: [ORIGINAL] 0x544C0
@@ -173,7 +175,7 @@ public sealed partial class FinanceModule
             return false;
         if (!away.ForfeitsMatch)
             return true;
-        foreach (var manager in _game.Seasons.ActiveManagers)
+        foreach (var manager in ActiveManagers)
         {
             if (manager.ClubIndex == home.Index)
                 return true;

@@ -99,6 +99,10 @@ internal static class PixelAbgleich
         Shot(d, "pixel_saisonende_zug_spieler2");
         for (var i = 0; i < 3 && d.Host.Current is MainMenuScreen; i++)
             Click(d, 294, 53);
+        // Die Banner der übrigen WM-Termine laufen von selbst ab (DOSBox fotografiert erst das Weltmeisterbild).
+        while (d.Host.Current is MatchDayScreen { CurrentBanner: not null })
+            d.Frame();
+        Settle(d);
         foreach (var page in new[] { "weltmeister", "uebersicht", "ereignisse_spieler1", "ereignisse_spieler2" })
         {
             Shot(d, "pixel_saisonende_" + page);

@@ -256,20 +256,11 @@ public static class HighscoreRules
     /// </summary>
     public static int? Key(GameSetup setup)
     {
-        var bits = setup.ModeBits;
-        if (bits == 2)
+        if (!setup.CountsForHighscore)
+            return null;
+        if (setup.Mode == GameMode.WorldOnly)
             return WorldOnlyKey;
-        if ((bits & 1) == 0 || setup.Managers.Count == 0)
-            return null;
-        var level = setup.Level;
-        var duration = (int)setup.Duration;
-        var league = (int)setup.StartLeague;
-        var strength = (int)setup.StartStrength;
-        if (level <= 2)
-            return null;
-        if (strength != (int)StartStrength.Mittelfeld && !(duration == 0 && league == 0))
-            return null;
-        return level + 4 * duration + 32 * league + 128 * strength - 2;
+        return setup.Level + 4 * (int)setup.Duration + 32 * (int)setup.StartLeague + 128 * (int)setup.StartStrength - 2;
     }
 
     /// <summary>Dateiname der Liste (ohne Ordner): <c>h.&lt;Schlüssel&gt;</c>.</summary>

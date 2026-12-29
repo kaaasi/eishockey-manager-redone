@@ -36,6 +36,20 @@ public class NationalLineupScreenTests
         return (d, game);
     }
 
+    /// <summary>Linksklick oberhalb von y 14 verlässt die Aufstellung, derselbe Bildschirm wie beim Verein (0x40951–0x4095B).</summary>
+    [GameDataFact]
+    public void LinksklickOben_Verlaesst()
+    {
+        var (d, game) = StartWorldOnly();
+        game.National.AutoNominate();
+        d.OpenTile("Aufstellung");
+        var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);
+        d.Click(160, 14);
+        Assert.Same(screen, d.Host.Current);
+        d.Click(160, 13);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+    }
+
     /// <summary>
     /// Befund: Die Kacheln „Aufstellung“ und „Taktik“ des Bundestrainers zeigten nur den Platzhalter.
     /// Jetzt öffnen sie die Bildschirme des Nationalteams; Öffnen, Überfahren und Umschalten ändern nichts.

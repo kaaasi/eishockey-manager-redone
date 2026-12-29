@@ -47,9 +47,31 @@ public sealed class SeasonEndScreen : Screen
     private static readonly (string, string)[] TitleLabels =
         [("Weltmeister", ""), ("DEB-", "Pokal"), ("Deutscher", "Meister"), ("Europa-", "Pokal")];
 
-    private readonly MainMenuScreen _menu;
+    /// <summary>
+    /// [ORIGINAL] Titelträger (Datei 0x4C9D6–0x4CAB3): Name am ersten Leerzeichen geteilt, beide Zeilen von hinten gekürzt, bis sie in 70 Pixel
+    /// passen, beim Europapokal in 60 (Video <c>folge13_01556</c>: „PREUSSEN BERLI“).
+    /// </summary>
+    public static int WinnerWidth(Title title) => title == Title.EuropeanCupWinner ? 60 : 70;
 
-    public SeasonEndScreen(ScreenHost host, MainMenuScreen menu) : base(host) => _menu = menu;
+    /// <summary>
+    /// [ORIGINAL] Kopf und Name eines Managers unter seinem Titel (Datei 0x4CB28–0x4CBC0): Kopf 38 × 38 nach (80 · Spalte + 21 | 84), Name
+    /// zentriert auf der Grundlinie 126, Farbe 1, Schatten 0 (Video <c>folge23_02259</c>). Teilen sich mehrere Manager eine Spalte, liegt der spätere oben.
+    /// </summary>
+    public static (int X, int Y) HeadPosition(int column) => (80 * column + 0x15, 0x54);
+    public const int HeadSize = 38;
+    public const int ManagerNameBaseline = 0x7E;
+
+    private readonly MainMenuScreen _menu;
+    private readonly IReadOnlyList<SeasonEndMessageStep> _messages;
+
+    /// <param name="host">Host.</param>
+    /// <param name="menu">Hauptmenü.</param>
+    /// <param name="messages">Meldungen für die Fenster „Ereignisse“ danach (Laufbahnende, Invalidität).</param>
+    public SeasonEndScreen(ScreenHost host, MainMenuScreen menu, IReadOnlyList<SeasonEndMessageStep>? messages = null) : base(host)
+    {
+        _menu = menu;
+        _messages = messages ?? [];
+    }
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -61,7 +83,7 @@ public sealed class SeasonEndScreen : Screen
         if (actions.View.Game.Seasons.IsGameOver)
             Host.Show(new SeasonEndGameOverScreen(Host, null, null));
         else
-            Host.Show(SeasonEndSummaryScreen.Open(Host, _menu));
+            Host.Show(SeasonEndSummaryScreen.Open(Host, _menu, _messages));
     }
 
     public override void Draw(Surface s, GameView view)
@@ -98,11 +120,21 @@ public sealed class SeasonEndScreen : Screen
             if (record.Titles.TryGetValue(TitleOrder[i], out var winner))
             {
                 var (n1, n2) = SeasonInfo.SplitName(game.Clubs[winner].Name);
+                n1 = Shorten(mini, n1, WinnerWidth(TitleOrder[i]));
+                n2 = Shorten(mini, n2, WinnerWidth(TitleOrder[i]));
                 Widgets.ShadowText(s, mini, x, 68, n1, TextColor, Shadow);
                 Widgets.ShadowText(s, mini, x, 76, n2, TextColor, Shadow);
             }
             else
                 Widgets.ShadowText(s, mini, x, 68, "Wer weiß...", TextColor, Shadow);
+
+            foreach (var manager in ManagersAt(game, record, TitleOrder[i]))
+            {
+                var source = Widgets.HeadSource(manager.Head);
+                var (headX, headY) = HeadPosition(i);
+                s.Blit(Assets.Image(0), new Rect(source.X + 1, source.Y + 1, HeadSize, HeadSize), headX, headY);
+                Widgets.ShadowText(s, mini, x, CompetitionWidgets.Top(mini, ManagerNameBaseline), manager.Name, TextColor, Shadow);
+            }
         }
 
         foreach (var league in Enum.GetValues<League>())
@@ -118,6 +150,39 @@ public sealed class SeasonEndScreen : Screen
             DrawRows(s, game, x, TopRowY, top);
             DrawRows(s, game, x, BottomRowY, SeasonModule.ShownPromotedInto(record, league).Select(c => (ArrowUp, ArrowGreen, c)).ToList());
         }
+    }
+
+    /// <summary>
+    /// Manager, deren Kopf unter dem Titel steht: alle, deren Verein ihn gewonnen hat. [ORIGINAL] Datei 0x4CB2D–0x4CB3D vergleicht nur die
+    /// Satznummer mit dem Titelträger. Ohne Weltmeisterschaft (Modus „nur Fahne“) steht dort nie geschrieben die 0 (DGROUP 0xD0F3, einziger
+    /// Schreiber Datei 0x3136F): Der Manager auf Satz 0 erscheint unter „Weltmeister – Wer weiß...“ (Video <c>folge23_02259</c>, Berliner SC).
+    /// </summary>
+    public static IReadOnlyList<Manager> ManagersAt(GameState game, SeasonRecord record, Title title)
+    {
+        var winner = TitleClub(game, record, title);
+        return [.. game.Managers.Where(m => !m.Dismissed && m.ClubIndex == winner)];
+    }
+
+    /// <summary>Verein, mit dem <see cref="ManagersAt"/> vergleicht, oder <c>null</c>.</summary>
+    public static int? TitleClub(GameState game, SeasonRecord record, Title title) =>
+        record.Titles.TryGetValue(title, out var club) ? club
+        : title == Title.WorldChampion && game.National.Mode == GameMode.ClubOnly ? FirstRecordClub(game, record)
+        : null;
+
+    /// <summary>Verein auf Satz 0 nach dem Austausch (Datei 0x563AF ruft das Fenster danach): Steigt er ab, sitzt dort sein Tauschpartner.</summary>
+    private static int FirstRecordClub(GameState game, SeasonRecord record)
+    {
+        var first = game.Seasons.ClubRecordOrder()[0];
+        var down = SeasonModule.ShownRelegatedInto(record, League.ZweiteLiga).ToList().IndexOf(first);
+        var up = SeasonModule.ShownPromotedInto(record, League.Bundesliga).ToList();
+        return down >= 0 && down < up.Count ? up[down] : first;
+    }
+
+    private static string Shorten(Formats.BitmapFont font, string text, int width)
+    {
+        while (font.Measure(text) > width)
+            text = text[..^1];
+        return text;
     }
 
     private void DrawRows(Surface s, GameState game, int x, int y, List<(string Mark, byte Color, int Club)> rows)

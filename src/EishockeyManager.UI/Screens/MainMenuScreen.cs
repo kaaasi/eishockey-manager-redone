@@ -34,8 +34,8 @@ public sealed class MainMenuScreen : Screen
     /// das Logo (33 &lt; y &lt; 72) ruft 232 &lt; x &lt; 272 die Leistenfunktion 0x120:0x48 (Datei 0x4B5F4) mit 0xFF
     /// („Manager am Zug“, Datei 0x4B68C) auf – dieselbe Nachrichtenleiste wie beim Kennzeichen „neue Nachricht“
     /// (0x4527C), danach geht die Schleife mit der Logo-Prüfung weiter.
-    /// [ORIGINAL] Die gewählte Kachel bleibt (B18/A297): Die Leiste liegt über den kleinen Kacheln, ein Klick auf einen Eintrag
-    /// öffnet danach weiter dessen Bildschirm; linke und rechte Taste gleich (docs/archiv/analyse/re-abweichungen.md B12, B18).
+    /// [ORIGINAL] Die gewählte Kachel bleibt: Die Leiste liegt über den kleinen Kacheln, bis sie geschlossen ist; linke und rechte Taste
+    /// gleich.
     /// </summary>
     public static readonly Rect ManagerHead = new(233, 34, 39, 38);
 
@@ -72,11 +72,6 @@ public sealed class MainMenuScreen : Screen
 
     private int _selectedBig = -1;
 
-    /// <summary>
-    /// Nachrichtenleiste über den kleinen Kacheln einer gewählten Kachel (Klick auf den Managerkopf, B18/A297). Sie bleibt, bis
-    /// eine große Kachel gewählt oder das Menü neu aufgebaut wird; die Einträge darunter bleiben anklickbar.
-    /// </summary>
-    private bool _newsBarOverTiles;
     private int _mouseX = -1, _mouseY = -1;
 
     /// <summary>
@@ -84,11 +79,23 @@ public sealed class MainMenuScreen : Screen
     /// wird nur gezeichnet, wenn für den aktiven Manager das Kennzeichen „neue Nachricht“ (DGROUP 0x5A50 + Manager) gesetzt
     /// ist; es wird dabei gelöscht (Leistenfunktion Datei 0x4B5F4, Aufruf mit 0xFF). Ohne Nachricht bleibt der Hintergrund.
     /// Das Kennzeichen hält der Spielkern (<see cref="Manager.HasNewMessage"/>), gelöscht wird es im Ereignis
-    /// <see cref="GameSession.OnMainMenu"/>; die Leiste bleibt, bis das Menü neu aufgebaut
-    /// wird (Rückkehr aus einem Bildschirm, Tageswechsel, Managerwechsel) – das Original zeichnet das Menü dann ohne Leiste
-    /// neu. Klick auf den Managerkopf als zweiter Auslöser: <see cref="ManagerHead"/>.
+    /// <see cref="GameSession.OnMainMenu"/>. Solange die Leiste offen ist, geht nichts anderes
+    /// (<see cref="ManagerArea.NewsBar"/>). Klick auf den Managerkopf als zweiter Auslöser: <see cref="ManagerHead"/>.
     /// </summary>
     private bool _newsBar;
+
+    /// <summary>
+    /// Die Leiste gehört zum Aufbau des Menüs. [ORIGINAL] Sie wartet dort vor der Kachelreihe und dem Umriss der gewählten Kachel (Datei 0x45291 vor
+    /// 0x45297–0x45340); beides erscheint erst, wenn sie geschlossen ist.
+    /// </summary>
+    private bool _newsBarOfBuild;
+
+    private void OpenNewsBar(bool build)
+    {
+        _newsBar = true;
+        _newsBarOfBuild = build;
+        ManagerArea.NewsBar.Open(Game);
+    }
 
     /// <summary>Nachrichtenleiste gerade sichtbar (für Tests).</summary>
     public bool NewsBarVisible => _newsBar;
@@ -115,16 +122,14 @@ public sealed class MainMenuScreen : Screen
     /// <summary>Ein Aufbau des Menüs: genau ein Aufruf des Ereignisses; die Leiste zeigt, was es meldet.</summary>
     private void BuildMenu()
     {
-        _newsBarOverTiles = false; // neuer Aufbau zeichnet die Kachelreihe neu
+        _newsBar = false;
         if (Host.View.GameOrNull is not { } game)
-        {
-            _newsBar = false;
             return;
-        }
         var turn = (Host.GameKey, game.Season, game.Day, game.CurrentManager);
         var isReturn = _builtTurn == turn;
         _builtTurn = turn;
-        _newsBar = Host.Session!.OnMainMenu(isReturn);
+        if (Host.Session!.OnMainMenu(isReturn))
+            OpenNewsBar(build: true);
     }
 
     /// <summary>Info-Fenster der Infoleiste (<see cref="InfoBarWindows"/>).</summary>
@@ -192,10 +197,20 @@ public sealed class MainMenuScreen : Screen
                 return;
             CoachMessage = null;
         }
+        if (_newsBar)
+        {
+            if (ManagerArea.NewsBar.Closes(input))
+                _newsBar = false; // der Klick ist damit verbraucht
+            else
+                ManagerArea.NewsBar.Update(Host, this, input);
+            return;
+        }
         // Gegner-/Vereinsfenster: Klick auf Gegner- oder Vereinsnamen, vor dem Infofile (0x45375, UM-2)
         if (InfoWindows.Update(input, actions))
             return;
 
+        // [ABWEICHUNG] Der versteckte Dauerlauf entfällt: Im Original schaltet ein Klick genau auf (318 | 239) DGROUP 0x1DB ein (links 1, rechts 2,
+        // Datei 0x45407–0x45436); Tage und Saisons laufen dann ohne Menüs und Fragen, bis die Maus an den oberen Rand kommt (Datei 0x453FE).
         // Infofile: verstecktes Feld (319 | 0), vor allen übrigen Klicks (0x453E5)
         if (InfoFileScreen.IsTrigger(input))
         {
@@ -216,7 +231,6 @@ public sealed class MainMenuScreen : Screen
         if (input.Pressed(Key.Escape))
         {
             _selectedBig = -1;
-            _newsBarOverTiles = false;
             return;
         }
 
@@ -224,8 +238,7 @@ public sealed class MainMenuScreen : Screen
         // bleibt (B18/A297).
         if (MouseClicked(input, ManagerHead))
         {
-            _newsBar = true;
-            _newsBarOverTiles = _selectedBig >= 0;
+            OpenNewsBar(build: false);
             return;
         }
 
@@ -256,13 +269,12 @@ public sealed class MainMenuScreen : Screen
             if (!MouseClicked(input, BigTile(i)))
                 continue;
             // [ORIGINAL] Datei 0x45551–0x4555C: nur die Frage, danach zurück in die Menüschleife; die gewählte Kachel und ihre Reihe
-            // (bzw. die Leiste darüber) bleiben stehen.
+            // bleiben stehen. Ebenso bleibt alles, wie es ist, wenn die gewählte Kachel noch einmal angeklickt wird (Datei 0x45568 → 0x4569B → 0x45927).
             if (i == QuitTile)
             {
                 QuitQuestion = new QuitQuestion(Game.ActiveManager.Name);
                 return;
             }
-            _newsBarOverTiles = false;
             _selectedBig = i;
             return;
         }
@@ -279,9 +291,6 @@ public sealed class MainMenuScreen : Screen
                 }
             }
         }
-
-        else if (_newsBar && ManagerArea.NewsBar.Update(Host, this, input))
-            return;
     }
 
     /// <summary>[ORIGINAL] Klick mit linker oder rechter Taste (DGROUP 0x5A16 = 1 oder 3, B12, Datei 0x45483–0x4551E).</summary>
@@ -294,9 +303,7 @@ public sealed class MainMenuScreen : Screen
     /// </summary>
     private void Continue_(GameActions actions)
     {
-        _selectedBig = -1;
-        _newsBarOverTiles = false;
-        _newsBar = false; // neuer Tag bzw. nächster Manager: Menü wird neu aufgebaut
+        _selectedBig = -1; // neuer Tag bzw. nächster Manager: Menü wird neu aufgebaut
         if (!Game.IsLastTurnOfDay)
         {
             actions.Continue(); // über die Session mit Rückfallpunkt
@@ -331,12 +338,12 @@ public sealed class MainMenuScreen : Screen
             s.Blit(sheet, BigIconSource(i), r.X + 7, r.Y + 7);
             // [ORIGINAL] B18/A301: Umriss 0x0B5A7 (vier Seiten, Ecken eingeschlossen) von (X + 4 | Y + 4) bis (X + 67 | Y + 52) in
             // Farbe 24; die abgewählte Kachel bekommt ihn in Farbe 30 = Kachelgrund (Datei 0x45579–0x45659).
-            if (i == _selectedBig)
+            if (i == _selectedBig && !(_newsBar && _newsBarOfBuild))
                 s.Outline(new Rect(r.X + 4, r.Y + 4, 64, 49), Colors.Yellow);
         }
 
-        if (_selectedBig >= 0 && _newsBarOverTiles)
-            ManagerArea.NewsBar.Draw(s, Assets, Game); // B18/A297: Leiste über den Kacheln
+        if (_newsBar)
+            ManagerArea.NewsBar.Draw(s, Assets, Game);
         else if (_selectedBig >= 0)
         {
             var tiles = SmallTiles[_selectedBig];
@@ -350,8 +357,6 @@ public sealed class MainMenuScreen : Screen
                     s.HLine(r.X + 4, r.Bottom - 5, r.W - 8, Colors.Yellow);
             }
         }
-        else if (_newsBar)
-            ManagerArea.NewsBar.Draw(s, Assets, Game); // Nachrichtenleiste (Paket „manager“), nur mit Nachricht
 
         InfoWindows.Draw(s, Assets, Game);
         QuitQuestion?.Draw(s, Assets);

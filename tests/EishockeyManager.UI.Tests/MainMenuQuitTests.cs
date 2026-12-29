@@ -57,8 +57,8 @@ public class MainMenuQuitTests
 
     /// <summary>
     /// [ORIGINAL] Kachel 7 ruft nur die Frage und kehrt in die Menüschleife zurück (Datei 0x45551–0x4555C), ohne die gewählte Kachel
-    /// [bp-6] zu ändern: Umriss und Reihe der zuvor gewählten Kachel stehen unter der Frage und danach weiter. Mit offener
-    /// Nachrichtenleiste über den Kacheln bleibt auch diese. Ohne Auswahl bleibt das Feld leer.
+    /// [bp-6] zu ändern: Umriss und Reihe der zuvor gewählten Kachel stehen unter der Frage und danach weiter. Ohne Auswahl
+    /// bleibt das Feld leer. Eine offene Nachrichtenleiste nimmt den Klick auf die Kachel (Datei 0x4B5F4); die Frage kommt erst beim nächsten.
     /// </summary>
     [GameDataTheory]
     [InlineData(-1, false)]
@@ -76,7 +76,13 @@ public class MainMenuQuitTests
             d.Click(tile.X + 10, tile.Y + 10);
         }
         if (newsBar)
+        {
             d.Click(MainMenuScreen.ManagerHead.X + 5, MainMenuScreen.ManagerHead.Y + 5);
+            Assert.True(menu.NewsBarVisible);
+            d.Click(TileX, TileY);
+            Assert.False(menu.NewsBarVisible);
+            Assert.Null(menu.QuitQuestion);
+        }
         d.Move(0, 239);
         d.Frame();
         var before = d.Surface.Pixels.ToArray();
@@ -98,7 +104,7 @@ public class MainMenuQuitTests
         Assert.Null(menu.QuitQuestion);
         Assert.Equal(before, d.Surface.Pixels.ToArray());
 
-        if (selected >= 0 && !newsBar)
+        if (selected >= 0)
         {
             var small = MainMenuScreen.SmallTile(0); // die Reihe ist weiter anklickbar
             d.Click(small.X + 5, small.Y + 5);

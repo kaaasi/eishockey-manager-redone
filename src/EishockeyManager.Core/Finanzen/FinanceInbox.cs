@@ -112,7 +112,7 @@ public sealed partial class FinanceModule
     /// Nachrichtenspeicher voll ist (<see cref="MessageCapacity"/>).
     /// </summary>
     internal Message? Notify(Manager manager, params string[] lines) =>
-        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true);
+        Notify(manager, showNow: false, lines);
 
     /// <summary>Meldung zu einem Poolspieler (Angebot): bleibt, bis <see cref="RemoveMessagesOf"/> sie löscht.</summary>
     internal Message? NotifyAbout(Manager manager, Player player, params string[] lines) =>
@@ -126,6 +126,17 @@ public sealed partial class FinanceModule
         Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: false);
 
     /// <summary>
+    /// Meldung der Poolschleife am Saisonende. [ORIGINAL] 0x4B2F6 mit „sofort zeigen“ (Aufruf Datei 0x2790B): Datumswurf und freier Satz wie
+    /// sonst, dann gleich die Nachrichtenleiste (Datei 0x4B5C7–0x4B5D7) statt des Kennzeichens „neue Nachricht“; danach löscht der Aufrufer den
+    /// Satz (0x4B270, Datei 0x2791D). Die Oberfläche bekommt sie als Schritt des laufenden Tages (<see cref="SeasonEndMessageStep"/>).
+    /// </summary>
+    internal void ShowAtSeasonEnd(Manager manager, params string[] lines) => Notify(manager, showNow: true, lines);
+
+    /// <summary><see cref="ShowAtSeasonEnd"/> oder <see cref="Notify(Manager, string[])"/>.</summary>
+    internal Message? Notify(Manager manager, bool showNow, string[] lines) =>
+        Post(manager, new Message { Kind = MessageKind.Info, Day = _game.Day, Lines = lines }, dated: true, showNow);
+
+    /// <summary>
     /// [ORIGINAL] Datumswurf beim Anlegen einer Nachricht: 0x4B2F6 zieht als Erstes <c>random(0, 3)</c> (Datei 0x4B33E, Zugkarte
     /// „immer“, auch wenn der Speicher danach voll ist, Datei 0x4B544) und datiert die Nachricht um so viele Tage zurück
     /// (Datei 0x4B345–0x4B393, <see cref="Message.DateBack"/>). Aufrufer: Tagesablauf 0x07169, Saisonende 0x26F20 und über 0x4B2BA
@@ -133,13 +144,18 @@ public sealed partial class FinanceModule
     /// </summary>
     private int RollMessageDate() => TransferRules.Random16(_game.OriginalRandom, 0, 3);
 
-    private Message? Post(Manager manager, Message message, bool dated)
+    private Message? Post(Manager manager, Message message, bool dated, bool showNow = false)
     {
         if (dated)
             message.DateBack = RollMessageDate();
         if (MessagesStored >= MessageCapacity)
             return null;
         message.Season = _game.Season;
+        if (showNow)
+        {
+            MatchModule.runningSteps?.Add(new SeasonEndMessageStep(message.Day, IndexOf(manager), message));
+            return message;
+        }
         // [ORIGINAL] Erster freier Satz (0x4B101), hier hinter allen belegten; vor dem nächsten Menü ordnet SortMessages.
         _game.Finance(manager).WritableInbox.Insert(0, message);
         manager.MarkNewMessage(); // [ORIGINAL] Kennzeichen „neue Nachricht“ DGROUP 0x5A50 + Manager (0x4B5E6)

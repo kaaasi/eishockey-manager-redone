@@ -18,16 +18,30 @@ public class A1050KaderlaufTests
     }
 
     /// <param name="arrange">Aufbau unmittelbar vor der ersten Poolschleife des Saisonendes.</param>
-    private static void PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
+    /// <returns>Schritte des letzten Tages.</returns>
+    private static IReadOnlyList<SeasonStep> PlayToSeasonOver(GameState game, Action<GameState>? arrange = null)
     {
+        IReadOnlyList<SeasonStep> steps = [];
         using var before = arrange is null ? null : SeasonEndArrange.Before(arrange);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 20_000, "Saisonende nicht erreicht");
             if (game.National.NationalTurn && game.National.NationalCoach!.Squad.Count == 0)
                 game.National.AutoNominate();
-            game.Continue();
+            steps = game.Continue();
         }
+        return steps;
+    }
+
+    /// <summary>
+    /// Meldungen des Fensters „Saisonende“ für den ersten Manager. [ORIGINAL] 0x4B2F6 zeigt sie sofort (Datei 0x2790B, 0x4B5C7), der Aufrufer
+    /// löscht den Satz danach (Datei 0x2791D); im Posteingang steht sie nie.
+    /// </summary>
+    private static List<string[]> SeasonEndMessages(GameState game, IReadOnlyList<SeasonStep> steps)
+    {
+        var messages = steps.OfType<SeasonEndMessageStep>().Where(s => s.Manager == 0).Select(s => s.Message.Lines.ToArray()).ToList();
+        Assert.All(messages, m => Assert.DoesNotContain(game.Finance(game.Managers[0]).Inbox, i => i.Lines.SequenceEqual(m)));
+        return messages;
     }
 
     private static PoolSlot SlotOf(GameState game, Player p) =>
@@ -64,7 +78,8 @@ public class A1050KaderlaufTests
             p.ContractYears = 3;
         var old = Regular(game, club);
         var slot = SlotOf(game, old);
-        PlayToSeasonOver(game, _ => (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34));
+        var steps = PlayToSeasonOver(game, _ => (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34));
+        Assert.Contains(SeasonEndMessages(game, steps), m => m.SequenceEqual(SquadRules.RetirementText(old)));
 
         game.Seasons.StartNextSeason();
 
@@ -91,7 +106,7 @@ public class A1050KaderlaufTests
             p.ContractYears = 3;
         var invalid = Regular(game, club);
         var slot = SlotOf(game, invalid);
-        PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 100));
+        var steps = PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 100));
 
         game.Seasons.StartNextSeason();
 
@@ -99,8 +114,8 @@ public class A1050KaderlaufTests
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
-        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.Count == 2 && m.Lines[0] == invalid.Name + " ist invalide."
-                                                         && m.Lines[1].EndsWith("6.000 DM", StringComparison.Ordinal));
+        Assert.Contains(SeasonEndMessages(game, steps), m => m.Length == 2 && m[0] == invalid.Name + " ist invalide."
+                                                             && m[1].EndsWith("6.000 DM", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -118,7 +133,7 @@ public class A1050KaderlaufTests
             p.ContractYears = 3;
         var invalid = Regular(game, club);
         var slot = SlotOf(game, invalid);
-        PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 0));
+        var steps = PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 0));
 
         game.Seasons.StartNextSeason();
 
@@ -126,9 +141,9 @@ public class A1050KaderlaufTests
         Assert.Contains(invalid, game.Transfers.RetiredPlayers);
         Assert.Equal(PoolOwner.Free, slot.Owner);
         Assert.InRange(slot.Player.Age, 18, 25);
-        Assert.Contains(game.Finance(manager).Inbox, m => m.Lines.SequenceEqual(
-            [invalid.Name + " ist Sportinvalide.", "Er verläßt Ihre Mannschaft endgültig."]));
-        Assert.DoesNotContain(game.Finance(manager).Inbox, m => m.Lines[0] == invalid.Name + " ist invalide.");
+        var messages = SeasonEndMessages(game, steps);
+        Assert.Contains(messages, m => m.SequenceEqual([invalid.Name + " ist Sportinvalide.", "Er verläßt Ihre Mannschaft endgültig."]));
+        Assert.DoesNotContain(messages, m => m[0] == invalid.Name + " ist invalide.");
     }
 
     /// <summary>
