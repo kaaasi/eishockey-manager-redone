@@ -122,7 +122,7 @@ public sealed class SeasonEndManagerLoopTests
                 Assert.Equal(TransferResult.Accepted, g.Transfers.TransferMarket.Offer(g, g.Managers[1], p));
             announced = first.Players.Where(x => x != p && x.InjuredGames != PlayerInjuries.Permanent && x.Loan is null).ToList();
             foreach (var x in announced.Append(p))
-                (x.ContractYears, x.Notice) = (3, ContractNotice.Retiring);
+                x.With(contractYears: 3, notice: ContractNotice.Retiring);
         }))
             PlayToSeasonOver(game, active: true);
 
@@ -159,7 +159,7 @@ public sealed class SeasonEndManagerLoopTests
             foreach (var p in away.Skip(1))
                 Assert.Equal(TransferResult.Accepted, g.Transfers.TransferMarket.Offer(g, g.Managers[0], p));
             foreach (var p in away)
-                (p.Age, p.ContractYears, p.Notice) = (25, 3, ContractNotice.None);
+                p.With(age: 25, contractYears: 3, notice: ContractNotice.None);
         }))
             PlayToSeasonOver(game, active: true);
 

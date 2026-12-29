@@ -118,12 +118,13 @@ public class SquadLifecycleTests
     public void R211_RefusingOrRetiringPlayer_CannotBeExtended()
     {
         var game = TestGames.Create();
-        var p = new Player { Name = "HUBER", Role = PlayerRole.Forward, Condition = 40, Technique = 40, Form = 40, ContractYears = 1, MonthlySalary = 900 };
+        var p = new Player { Name = "HUBER", Role = PlayerRole.Forward }
+            .With(condition: 40, technique: 40, form: 40, contractYears: 1, monthlySalary: 900);
         game.Clubs[game.ActiveManager.ClubIndex].WritablePlayers.Add(p);
-        p.Notice = ContractNotice.Refused;
+        p.SetNotice(ContractNotice.Refused);
         Assert.Equal(NegotiationResult.NotWilling, Contracts.Negotiate(game, game.ActiveManager, p, 3, 99_999, false, false));
         Assert.Equal(["HUBER", "ist im Moment", "nicht verhandlungs-", "bereit."], Contracts.Message(NegotiationResult.NotWilling, p));
-        p.Notice = ContractNotice.Retiring;
+        p.SetNotice(ContractNotice.Retiring);
         Assert.Equal(NegotiationResult.Retiring, Contracts.Negotiate(game, game.ActiveManager, p, 3, 99_999, false, false));
         Assert.Equal(["HUBER", "wird sich mit", "Ablauf des Vertrages", "zur Ruhe setzen."], Contracts.Message(NegotiationResult.Retiring, p));
         Assert.Equal(1, p.ContractYears);
@@ -286,7 +287,7 @@ public class SquadLifecycleTests
         {
             manager.SetMoney(Math.Max(manager.Money, pool.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, pool, pool.Price * 135 / 100, loan: false));
-            pool.Player.ContractYears = 2; // wie die Startverträge; die Ankündigungsprobe bleibt bei den übrigen Spielern
+            pool.Player.SetContractYears(2); // wie die Startverträge; die Ankündigungsprobe bleibt bei den übrigen Spielern
         }
         // Ob genug Poolspieler bis 30 auf der Liste stehen, hängt am Zufall des Listenwechsels; mit dem
         // geänderten Verlauf (Play-offs ohne Manager über den schnellen Weg) fehlten nach sechs Wechseln (Seed 3) Spieler.
@@ -296,7 +297,7 @@ public class SquadLifecycleTests
         {
             manager.SetMoney(Math.Max(manager.Money, older.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, older, older.Price * 135 / 100, loan: false));
-            older.Player.ContractYears = 2;
+            older.Player.SetContractYears(2);
         }
         // Poolspieler enden nun bei Alter > random(37, 42); fehlt auch dann ein Spieler bis 32, kommen ältere in Frage.
         while (OwnClub(game).Players.Count < 20
@@ -304,7 +305,7 @@ public class SquadLifecycleTests
         {
             manager.SetMoney(Math.Max(manager.Money, oldest.Price * 2));
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, oldest, oldest.Price * 135 / 100, loan: false));
-            oldest.Player.ContractYears = 2;
+            oldest.Player.SetContractYears(2);
         }
     }
 }

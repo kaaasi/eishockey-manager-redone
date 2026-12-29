@@ -117,7 +117,7 @@ public class CompetitionWiringTests
         Assert.Equal(2, players.Count);
 
         var p = players[0];
-        p.ContractYears = 3;
+        p.SetContractYears(3);
         var demand = Contracts.DemandAfterYears(game, manager, p, 2);
         Assert.NotNull(demand);
         // Forderung in Drittel-DM (0x4A9A1): das Feld hält sie ungeteilt, „Mach' ich!“ übernimmt sie unverändert.
@@ -129,7 +129,7 @@ public class CompetitionWiringTests
         Assert.Equal(demandThirds, p.MonthlySalaryThirds);
 
         var q = players[1];
-        q.ContractYears = 3;
+        q.SetContractYears(3);
         var demandQ = Contracts.DemandAfterYears(game, manager, q, 2)!.Value;
         var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
         Assert.Equal(NegotiationResult.NotInterested, Contracts.Negotiate(game, manager, q, 2, demandQ - 1, false, demandFilled: false));
@@ -155,8 +155,8 @@ public class CompetitionWiringTests
         LifecycleRegressionTests.FinishSeason(game);
         Assert.True(game.Transfers.AfterSeasonEnd);
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && Contracts.Availability(game, x) is null);
-        p.ContractYears = 3;
-        p.MonthlySalary = 2_300;
+        p.SetContractYears(3);
+        p.SetMonthlySalary(2_300);
         Assert.Equal(level >= 5, Contracts.DemandAfterYears(game, manager, p, 2) is null); // Feld nur bis Level 4 gefüllt
         // Mit dem schnellen Weg der Play-offs ohne Manager und dem anderen Zufallsverlauf liegt die Forderung auf Level 5
         // bei 23.041 DM (Level 3: 19.768 DM); ein Gebot von 23.000 DM fiel an den Zufallszug (0x4A9A1). Angenommen wird ein Gebot

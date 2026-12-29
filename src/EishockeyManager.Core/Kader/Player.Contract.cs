@@ -40,10 +40,14 @@ public enum ContractNotice
 public sealed partial class Player
 {
     /// <summary>Restlaufzeit des Vertrags in Saisons („2 Jahre“). 0 = Vertrag läuft zum Saisonende aus.</summary>
-    public int ContractYears { get; internal set; }
+    public int ContractYears { get; private set; }
+
+    internal void SetContractYears(int value) => ContractYears = value;
 
     /// <summary>Monatliches Gehalt in Drittel-DM ([ORIGINAL] Kaderplatz +0x28, 32 Bit).</summary>
-    public int MonthlySalaryThirds { get; internal set; }
+    public int MonthlySalaryThirds { get; private set; }
+
+    internal void SetMonthlySalaryThirds(int value) => MonthlySalaryThirds = value;
 
     /// <summary>
     /// Monatliches Gehalt in DM (Spalte WERT, „Monatliches Gehalt des Spielers“): <see cref="MonthlySalaryThirds"/> / 3 wie die
@@ -52,22 +56,28 @@ public sealed partial class Player
     public int MonthlySalary
     {
         get => MonthlySalaryThirds / FinanceRules.ThirdsPerMark;
-        internal set => MonthlySalaryThirds = checked(value * FinanceRules.ThirdsPerMark);
+        private set => MonthlySalaryThirds = checked(value * FinanceRules.ThirdsPerMark);
     }
+
+    internal void SetMonthlySalary(int value) => MonthlySalary = value;
 
     /// <summary>
     /// Versicherungsprämie in Drittel-DM je Monat ([ORIGINAL] Kaderplatz +0x30); 0 = nicht versichert. Im Verhandlungsfenster
     /// Wert(Gehalt) / 2 (Datei 0x4AA9C, <see cref="Contracts.InsuranceOffer"/>); monatlich mit den Gehältern abgerechnet
     /// (0x3E8DC); Leistung bei Verletzungen <see cref="TransferModule.PayInsurance"/>.
     /// </summary>
-    public int InsurancePremiumThirds { get; internal set; }
+    public int InsurancePremiumThirds { get; private set; }
+
+    internal void SetInsurancePremiumThirds(int value) => InsurancePremiumThirds = value;
 
     /// <summary>Versicherungsprämie in DM (<see cref="InsurancePremiumThirds"/> / 3); Setzen nimmt ganze DM.</summary>
     public int InsurancePremium
     {
         get => InsurancePremiumThirds / FinanceRules.ThirdsPerMark;
-        internal set => InsurancePremiumThirds = checked(value * FinanceRules.ThirdsPerMark);
+        private set => InsurancePremiumThirds = checked(value * FinanceRules.ThirdsPerMark);
     }
+
+    internal void SetInsurancePremium(int value) => InsurancePremium = value;
 
     /// <summary>
     /// Kaderplatz +0x2C Bit 31: Versicherung im Verhandlungsfenster abgeschlossen. [ORIGINAL] Datei 0x4AB73–0x4AB8D setzt das Bit
@@ -75,7 +85,9 @@ public sealed partial class Player
     /// bei einer gescheiterten Verhandlung (die Prämie wird dann zurückgesetzt, 0x4AD54, das Bit nicht). Danach lässt sich die
     /// Versicherung nicht mehr umschalten (0x4AA74).
     /// </summary>
-    public bool InsuranceLocked { get; internal set; }
+    public bool InsuranceLocked { get; private set; }
+
+    internal void SetInsuranceLocked(bool value) => InsuranceLocked = value;
 
     /// <summary>
     /// Versichert (Anzeige „(v)“ hinter der Vertragsdauer, em.exe 0x42410: +0x30 ≠ 0). Setzen ohne bekannte Prämie:
@@ -84,24 +96,44 @@ public sealed partial class Player
     public bool Insured
     {
         get => InsurancePremium > 0;
-        internal set => InsurancePremium = !value ? 0
+        private set => InsurancePremium = !value ? 0
             : InsurancePremium > 0 ? InsurancePremium
             : Math.Max(1, MonthlySalary * Contracts.LegacyInsurancePercent / 100);
     }
+
+    internal void SetInsured(bool value) => Insured = value;
 
     /// <summary>
     /// Ausgeliehener Spieler („ (ausgeliehen)“) – am Saisonende zurück zum verleihenden Manager bzw. frei, wenn er vom Markt
     /// (Computerverein) geliehen war (A115).
     /// </summary>
-    public bool OnLoan { get; internal set; }
+    public bool OnLoan { get; private set; }
 
-    public PlayerLoan? Loan { get; internal set; }
+    public PlayerLoan? Loan { get; private set; }
+
+    /// <summary>Setzt Leihkennzeichen und Leihvertrag gemeinsam.</summary>
+    internal void SetLoan(bool onLoan, PlayerLoan? loan)
+    {
+        OnLoan = onLoan;
+        Loan = loan;
+    }
+
+    /// <summary>Ende des Vertrags: Laufzeit, Gehalt, Versicherung und deren Sperre auf 0.</summary>
+    internal void ClearContract()
+    {
+        ContractYears = 0;
+        MonthlySalary = 0;
+        Insured = false;
+        InsuranceLocked = false;
+    }
 
     /// <summary>
     /// Verhandlungssperre in Tagen (Kaderplatz +0x18, Werte 1–99): nach einer gescheiterten Verhandlung random(10, 18)
     /// (<see cref="ContractRules.LockDays"/>), täglich um 1 herunter. 0 = keine Sperre.
     /// </summary>
-    public int NegotiationLock { get; internal set; }
+    public int NegotiationLock { get; private set; }
+
+    internal void SetNegotiationLock(int value) => NegotiationLock = value;
 
     private Club? _unsolicitedOffer;
 
@@ -113,19 +145,31 @@ public sealed partial class Player
     public Club? UnsolicitedOffer
     {
         get => _unsolicitedOffer;
-        internal set
+        private set
         {
             _unsolicitedOffer = value;
             if (value is not null)
-                OfferClubResidue = value;
+                SetOfferClubResidue(value);
         }
     }
 
+    internal void SetUnsolicitedOffer(Club? value) => UnsolicitedOffer = value;
+
     /// <summary>Ankündigung im letzten Vertragsjahr (nur Spieler der Manager-Vereine), bis zum Saisonwechsel.</summary>
-    public ContractNotice Notice { get; internal set; }
+    public ContractNotice Notice { get; private set; }
 
     /// <summary>Bei <see cref="ContractNotice.Offered"/>: angebotene Gesamtlaufzeit („von 1 auf n Jahre“).</summary>
-    public int NoticeYears { get; internal set; }
+    public int NoticeYears { get; private set; }
+
+    /// <summary>Setzt die Ankündigung; <see cref="NoticeYears"/> bleibt.</summary>
+    internal void SetNotice(ContractNotice notice) => Notice = notice;
+
+    /// <summary>Setzt die Ankündigung mit der angebotenen Laufzeit.</summary>
+    internal void SetNotice(ContractNotice notice, int years)
+    {
+        Notice = notice;
+        NoticeYears = years;
+    }
 
     /// <summary>„2 Jahre“, „1 Jahr“.</summary>
     public static string YearsText(int years) => years == 1 ? "1 Jahr" : $"{years} Jahre";
@@ -184,12 +228,12 @@ public sealed partial class SquadModule
             {
                 // Der Verein des letzten Gebots (+0x16) bleibt im kopierten Platz stehen (Datei 0x274EB löscht nur +0x09 Bit 0x80).
                 if (market.Bids.FirstOrDefault(b => b.Listing == listing) is { } bid)
-                    listing.Player.OfferClubResidue = bid.Buyer;
+                    listing.Player.SetOfferClubResidue(bid.Buyer);
                 market.Unlist(listing, _game);
                 listed.Add(listing.Player);
                 players.Add((club, listing.Player));
                 _game.Transfers.DropOpenMessage(listing.Player); // offene Meldung (Pool +0x1E) weg, Datei 0x274B9–0x274D6 → 0x4B270
-                listing.Player.UnsolicitedOffer = null; // +0x09 &= 0x3F (Datei 0x274EB)
+                listing.Player.SetUnsolicitedOffer(null); // +0x09 &= 0x3F (Datei 0x274EB)
             }
         // ausgelaufene Verträge im Kader eines Managers werden am Saisonende verhandelt
         // (0x27D05). Im Modus „nur Weltkugel“ gibt es keine Vereinssaison und damit keine Verhandlung.
@@ -197,19 +241,18 @@ public sealed partial class SquadModule
         var returns = new List<(Club Owner, Player Player)>();
         foreach (var (club, player) in players)
         {
-            player.Age++;
+            player.AgeOneYear();
             // [ORIGINAL] A1050: Die erste Schleife löscht in jedem Kaderplatz die Angebotsbits (+0x09 &= 0x3F, Datei 0x274EB) –
             // Gebot am Markt und unaufgefordertes Angebot – und mit Pool +0x1E die offene Meldung (0x4B270, Datei 0x274D6).
             if (managed.Contains(club.Index))
             {
-                player.UnsolicitedOffer = null;
+                player.SetUnsolicitedOffer(null);
                 _game.Transfers.DropOpenMessage(player);
             }
             // [ORIGINAL] Das Saisonende 0x26F20 lässt die Sperre +0x18 stehen (0x274E8–0x27539); nur der Durchlauf ohne
             // Halt (DGROUP 0x1DB, gibt es im Remake nicht) setzt sie bei 0x27534 auf 0. Sie zählt im Tagesablauf weiter herunter.
             var notice = player.Notice;
-            player.Notice = ContractNotice.None;
-            player.NoticeYears = 0;
+            player.SetNotice(ContractNotice.None, 0);
             var owner = club;
             if (player.Loan is { } loan)
             {
@@ -227,14 +270,10 @@ public sealed partial class SquadModule
                 // (Pool 100) zurück zu EV LANDSHUT auf Platz 21 hinter den letzten Stürmer, +0x0C = 0, Besitzer 0, Laufzeit 1,
                 // Verhandlung 8.174 DM (AbgleichDosbox22cTests.A629_LoanBetweenManagers_ReturnsToLender_LikeFile78).
                 club.RemovePlayer(player);
-                player.OnLoan = false;
-                player.Loan = null;
+                player.SetLoan(false, null);
                 if (loan.Owner is not { } lender || !managed.Contains(lender.Index))
                 {
-                    player.ContractYears = 0;
-                    player.MonthlySalary = 0;
-                    player.Insured = false;
-                    player.InsuranceLocked = false;
+                    player.ClearContract();
                     if (market.EndMarketLoan(loan.Origin, player))
                         player.LeaveSquadForPool();
                     continue;
@@ -244,7 +283,7 @@ public sealed partial class SquadModule
             }
 
             if (!_game.National.WorldOnly || !managed.Contains(club.Index))
-                player.ContractYears = Math.Max(0, player.ContractYears - 1);
+                player.SetContractYears(Math.Max(0, player.ContractYears - 1));
             if (listed.Contains(player))
             {
                 returns.Add((owner, player));
@@ -263,13 +302,13 @@ public sealed partial class SquadModule
                 // „… wird sich mit Ablauf des Vertrages zur Ruhe setzen.“ – angekündigt im letzten Vertragsjahr. [ORIGINAL] A1050:
                 // Das Laufbahnende liegt in der Poolschleife im Zug des Managers (Datei 0x278AB–0x279D6, RunSquadPlace) mit
                 // Neuanlage des Platzes; bis dahin bleibt der Spieler mit Laufzeit 0 im Kader und kommt nicht in die Verhandlung.
-                player.Notice = ContractNotice.Retiring;
+                player.SetNotice(ContractNotice.Retiring);
                 continue;
             }
             // A231: Das Ruhestand-Bit +0x18 & 0x80 bleibt über den Saisonwechsel stehen (0x26F20
             // setzt +0x18 nicht zurück); der Spieler hört erst bei Vertragsende auf (Datei 0x2787A).
             if (notice == ContractNotice.Retiring && player.ContractYears > 0 && managed.Contains(owner.Index))
-                player.Notice = ContractNotice.Retiring;
+                player.SetNotice(ContractNotice.Retiring);
             if (listed.Contains(player) || player.ContractYears == 0 && owner == club && renewers.Contains(owner.Index))
                 continue; // Laufzeit 0: Verhandlung in der neuen Saison (BeginExpiredRenewals)
             if (owner != club)
@@ -277,9 +316,9 @@ public sealed partial class SquadModule
             else if (player.ContractYears == 0)
             {
                 owner.RemovePlayer(player);
-                player.MonthlySalary = 0;
-                player.Insured = false;
-                player.InsuranceLocked = false;
+                player.SetMonthlySalary(0);
+                player.SetInsured(false);
+                player.SetInsuranceLocked(false);
                 market.Release(owner, player);
             }
         }
@@ -324,10 +363,7 @@ public sealed partial class SquadModule
 
     private void ReleaseWithoutContract(Club owner, Player player)
     {
-        player.ContractYears = 0;
-        player.MonthlySalary = 0;
-        player.Insured = false;
-        player.InsuranceLocked = false;
+        player.ClearContract();
         _game.Transfers.TransferMarket.Release(owner, player);
     }
 

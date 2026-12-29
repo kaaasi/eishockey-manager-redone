@@ -199,7 +199,7 @@ public class NationalDayFormStrengthTests
         Assert.True(MatchEngine.NationalSquad(game, coach).GoalieInLineup);
         Assert.False(OpenNet(watched: false));
         foreach (var m in coach.Squad.Where(m => m.Player.Role == Formats.PlayerRole.Goalkeeper))
-            m.Player.InjuredGames = 3;
+            m.Player.SetInjuredGames(3);
         Assert.False(MatchEngine.NationalSquad(game, coach).GoalieInLineup);
         Assert.True(OpenNet(watched: false));
         Assert.False(OpenNet(watched: true));
@@ -241,7 +241,7 @@ public class NationalDayFormStrengthTests
         var game = CreateWorldOnly(seed: 13);
         var coach = Appoint(game);
         foreach (var m in coach.Squad)
-            m.Player.Strain = 0;
+            m.Player.SetStrain(0);
         for (var guard = 0; game.Cups.WorldCup?.Winner is null; guard++)
         {
             Assert.True(guard < 100, "WM nicht beendet");

@@ -47,7 +47,7 @@ public class MarketPoolTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 2;
+        player.SetContractYears(2);
         game.Transfers.TransferMarket.Offer(game, manager, player);
         TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
         var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
@@ -387,7 +387,7 @@ public class MarketPoolTests
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, listing.Price * 2, loan: false));
         var bought = game.Transfers.TransferMarket.Pool.Single(s => s.Player == listing.Player);
         Assert.Equal(PoolOwner.Taken, bought.Owner);
-        bought.Player.ContractYears = 3;
+        bought.Player.SetContractYears(3);
         Dictionary<int, int> ages = null!;
         using (SeasonEndArrange.Before(g => ages = g.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player.Age)))
             LifecycleRegressionTests.FinishSeason(game);

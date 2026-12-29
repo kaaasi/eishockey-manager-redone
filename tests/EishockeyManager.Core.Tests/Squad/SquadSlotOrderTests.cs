@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -40,7 +41,7 @@ public class SquadSlotOrderTests
     /// <summary>Spieler mit eigener ID („Eingesetzt“ merkt sich IDs; die Vergabe <c>AssignPlayerId</c> ist intern).</summary>
     private static Player NewPlayer((PlayerRole Role, int C, int T, int F) v, string name)
     {
-        var p = new Player { Name = name, Role = v.Role, Condition = v.C, Technique = v.T, Form = v.F, Age = 25, ContractYears = 2 };
+        var p = new Player { Name = name, Role = v.Role }.With(condition: v.C, technique: v.T, form: v.F, age: 25, contractYears: 2);
         typeof(Player).GetProperty(nameof(Player.Id))!.SetValue(p, Interlocked.Increment(ref s_nextId));
         return p;
     }

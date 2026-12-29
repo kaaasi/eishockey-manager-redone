@@ -47,7 +47,7 @@ public sealed partial class TransferMarket
             // (FILE20 → FILE21: Alter aller Poolplätze unverändert); umbenannt wird trotzdem (0x56467/0x56470).
             if (game.National.WorldOnly)
                 continue;
-            slot.Player.Age++;
+            slot.Player.AgeOneYear();
         }
     }
 
@@ -92,7 +92,7 @@ public sealed partial class TransferMarket
             return;
         foreach (var slot in _pool)
             if (slot.Owner == PoolOwner.Taken && IsLost(game, slot.Player))
-                slot.Player.Age++;
+                slot.Player.AgeOneYear();
     }
 
     /// <summary>
@@ -186,7 +186,7 @@ public sealed partial class TransferMarket
             }
             TransferPoolRules.RollMarketStrengths(p, game.Clubs[stand], random, game);
             TransferPoolRules.RollSlotFields(p, random);
-            p.ContractYears = 0;
+            p.SetContractYears(0);
             // [ORIGINAL] 0x42CB1 leert den Platz (setmem, Datei 0x42E2A–0x42E3A): kein Spiel, Energie +0x1B = 0 (Verlauf FILE84 TAG05).
             p.RecordMatchSlot(played: false, energy: 0);
             // [ORIGINAL] Datei 0x497A1 (call 0x118:0x70, Art 1) schreibt +0x28 = Wert(Gehalt) des neuen Platzes, ohne Zufall,
@@ -196,8 +196,8 @@ public sealed partial class TransferMarket
             // Das Hauptmenü setzt 0xA70D = 0xA70E (Datei 0x44EB1 `mov al,[0xa70e]` / `mov [0xa70d],al`), das erklärt 0xA70D = 0xA70E
             // an allen 72 Originalständen (gesichert wird aus dem Hauptmenü). Belegt ist die Gleichheit damit für den Managerzug nach
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
-            p.MonthlySalary = Math.Max(Contracts.MinSalary,
-                game.Squads.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3);
+            p.SetMonthlySalary(Math.Max(Contracts.MinSalary,
+                game.Squads.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3));
             slot.Owner = PoolOwner.Market;
             InsertListing(new TransferListing
             {

@@ -1,3 +1,4 @@
+using EishockeyManager.Tests.Support;
 using static EishockeyManager.Core.Tests.Session.KatalogProbe;
 
 namespace EishockeyManager.Core.Tests.Session;
@@ -43,7 +44,7 @@ public sealed class KatalogTransferTests
     private static GameState WithUnsolicitedOffer()
     {
         var game = Game();
-        Forward(OwnClub(game)).UnsolicitedOffer = game.Clubs.First(c => !game.Seasons.IsClubManaged(c.Index));
+        Forward(OwnClub(game)).SetUnsolicitedOffer(game.Clubs.First(c => !game.Seasons.IsClubManaged(c.Index)));
         return game;
     }
 
@@ -54,7 +55,7 @@ public sealed class KatalogTransferTests
     {
         var game = Game();
         var player = Forward(game.Clubs[5]);
-        (player.ContractYears, player.Notice, player.NoticeYears) = (0, ContractNotice.Offered, 1);
+        player.With(contractYears: 0, notice: ContractNotice.Offered, noticeYears: 1);
         Assert.Contains(player, game.Transfers.PendingRenewals(game.Managers[1]));
         return game;
     }

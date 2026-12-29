@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -92,7 +93,7 @@ public class ReDRestePoolTests
         for (var season = 0; season < 4; season++)
         {
             foreach (var p in game.Clubs[45].Players)
-                p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
+                p.SetContractYears(Math.Max(p.ContractYears, 3)); // aktiver Manager verlängert jeden Vertrag
             PlayToSeasonOver(game);
             game.Seasons.StartNextSeason();
             var places = game.Seasons.OutsidePlaces().Take(PoolDistributionRules.NoLeagueCount).ToList();
@@ -116,14 +117,14 @@ public class ReDRestePoolTests
         var game = Create(1, 5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
-            (p.ContractYears, p.Age) = (3, 25);
+            p.With(contractYears: 3, age: 25);
         var lost = club.Players[3];
         var index = game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
-        lost.ContractYears = 1;
+        lost.SetContractYears(1);
         PlayToSeasonOver(game);
         game.Seasons.StartNextSeason();
         Assert.Same(lost, game.Transfers.TransferMarket.Pool[index - 1].Player);
-        lost.Age = 45; // nach dem Altern 46 > 42
+        lost.SetAge(45); // nach dem Altern 46 > 42
         PlayToSeasonOver(game);
         game.Seasons.StartNextSeason();
         var slot = game.Transfers.TransferMarket.Pool[index - 1];
@@ -151,7 +152,7 @@ public class ReDRestePoolTests
             foreach (var s in g.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Market))
             {
                 players.Add(s.Index, s.Player);
-                s.Player.Age = 45;
+                s.Player.SetAge(45);
             }
         });
         Assert.NotEmpty(players);
@@ -183,7 +184,7 @@ public class ReDRestePoolTests
             {
                 free = g.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free).ToList();
                 foreach (var s in free)
-                    s.Player.Age = 37;
+                    s.Player.SetAge(37);
             });
             game.Seasons.StartNextSeason();
             foreach (var s in free)

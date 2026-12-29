@@ -44,7 +44,7 @@ public static class PlayerInjuries
     {
         var poolForm = player.PoolForm ?? player.Form;
         if (poolForm > 20)
-            player.PoolForm = poolForm - OriginalMatch.Rnd(random, 10, 15);
+            player.SetPoolForm(poolForm - OriginalMatch.Rnd(random, 10, 15));
         int kind;
         do
             kind = OriginalMatch.Rnd(random, 0, 27 - 6 * (inMatch ? 1 : 0));
@@ -53,8 +53,8 @@ public static class PlayerInjuries
         var weeks = OriginalMatch.Rnd(random, min, max);
         if (Serious.Contains(kind) && OriginalMatch.Rnd(random, 0, 2 * difficulty + 10 - min / 4) == 0)
             weeks = Permanent;
-        player.InjuredGames = weeks;
-        player.InjuryKind = kind; // [ORIGINAL] Datei 0x05B1A: Art in +0x17
+        player.SetInjuredGames(weeks);
+        player.SetInjuryKind(kind); // [ORIGINAL] Datei 0x05B1A: Art in +0x17
         return kind;
     }
 
@@ -72,7 +72,7 @@ public static class PlayerInjuries
     {
         if (player.InjuredGames is not (> 0 and < Permanent))
             return false;
-        player.InjuredGames--;
+        player.SetInjuredGames(player.InjuredGames - 1);
         return player.InjuredGames == 0;
     }
 

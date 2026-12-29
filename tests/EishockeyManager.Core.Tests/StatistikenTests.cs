@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -32,9 +33,9 @@ public class StatistikenTests
 
     private static void Set(Player p, int games, int goals, int assists)
     {
-        p.Games = games;
-        p.Goals = goals;
-        p.Assists = assists;
+        p.SetGames(games);
+        p.SetGoals(goals);
+        p.SetAssists(assists);
     }
 
     [Fact]
@@ -82,10 +83,10 @@ public class StatistikenTests
         var g2 = Goalie(game, 2);
         var g3 = Goalie(game, 3);
         var g4 = Goalie(game, 4);
-        (g1.GoalsAgainst, g1.GoalieMinutes) = (20, 600);   // 200 Hundertstel je Spiel
-        (g2.GoalsAgainst, g2.GoalieMinutes) = (10, 400);   // 150 → vorn
-        (g3.GoalsAgainst, g3.GoalieMinutes) = (0, 399);    // aufgenommen, aber Schlüssel −99.999
-        (g4.GoalsAgainst, g4.GoalieMinutes) = (0, 398);    // nicht aufgenommen
+        g1.With(goalsAgainst: 20, goalieMinutes: 600);   // 200 Hundertstel je Spiel
+        g2.With(goalsAgainst: 10, goalieMinutes: 400);   // 150 → vorn
+        g3.With(goalsAgainst: 0, goalieMinutes: 399);    // aufgenommen, aber Schlüssel −99.999
+        g4.With(goalsAgainst: 0, goalieMinutes: 398);    // nicht aufgenommen
 
         var goalies = PlayerStatistics.Ranking(game, League.Bundesliga, SkaterRanking.Scorer).Where(x => x.IsGoalie).ToList();
         Assert.Equal([g2, g1, g3], goalies.Select(x => x.Player));
@@ -126,7 +127,7 @@ public class StatistikenTests
         var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
         Assert.NotEqual(int.MaxValue, game.Transfers.TransferMarket.PoolIndexOf(own));
         Set(own, 10, 6, 1);
-        own.CupGoals = 3; // 6 Tore, davon 3 im Pokal: 3 Ligatore + 1 Vorlage
+        own.SetCupGoals(3); // 6 Tore, davon 3 im Pokal: 3 Ligatore + 1 Vorlage
         var pool = Skater(game, 0);
         Set(pool, 10, 2, 3);
 
@@ -150,8 +151,8 @@ public class StatistikenTests
         var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper);
         Assert.NotEqual(int.MaxValue, game.Transfers.TransferMarket.PoolIndexOf(own));
         Set(own, 10, 6, 1);
-        own.CupGames = 4;
-        own.CupGoals = 3;
+        own.SetCupGames(4);
+        own.SetCupGoals(3);
         var pool = Skater(game, 0);
         Set(pool, 7, 3, 1);
 

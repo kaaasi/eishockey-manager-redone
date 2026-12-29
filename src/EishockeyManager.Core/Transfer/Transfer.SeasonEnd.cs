@@ -103,11 +103,10 @@ public sealed partial class TransferModule
     private void BeginRenewal(Manager manager, Player p)
     {
         s_salaryBeforeRenewal.AddOrUpdate(p, new(p.MonthlySalary));
-        p.Notice = ContractNotice.Offered;
-        p.NoticeYears = 1;
-        p.ContractYears = 0;
+        p.SetNotice(ContractNotice.Offered, 1);
+        p.SetContractYears(0);
         // [ORIGINAL] +0x28 in Drittel-DM.
-        p.MonthlySalaryThirds = Math.Max(Contracts.MinSalary * FinanceRules.ThirdsPerMark, RenewalSalaryThirds(manager, p));
+        p.SetMonthlySalaryThirds(Math.Max(Contracts.MinSalary * FinanceRules.ThirdsPerMark, RenewalSalaryThirds(manager, p)));
     }
 
     /// <summary>
@@ -149,19 +148,15 @@ public sealed partial class TransferModule
         if (TransferMarket.ListingOf(p) is { } listing)
             TransferMarket.Unlist(listing, _game); // Altstand vor A380: Spieler noch im Kader
         TransferMarket.KeepLostSlot(p, _game.Managers.ToList().IndexOf(manager)); // Pool +0x1A bleibt beim Manager
-        p.ContractYears = 0;
-        p.MonthlySalary = 0;
-        p.Insured = false;
-        p.InsuranceLocked = false;
-        p.Notice = ContractNotice.None;
-        p.NoticeYears = 0;
-        p.NegotiationLock = 0;
+        p.ClearContract();
+        p.SetNotice(ContractNotice.None, 0);
+        p.SetNegotiationLock(0);
         // [ORIGINAL]: Der Spieler ist ganz verloren. Datei 0x27DE3–0x27E9D gibt nur den Kaderplatz
         // frei (0x108:0x48 = Datei 0x425B6) und lässt Pool +0x1A beim Manager; kein Vertragsloser, kein Listenplatz, kein Zugriff
         // der Computervereine. Beleg FILE44 → FILE46: KJELLBERG in keinem Kader, Pool 196 +0x1A = 0. Sein Poolplatz bleibt
         // vergeben (TransferMarket.AgePool). Einstellung nach v1.0: das bisherige Remake-Verhalten (vertragslos, für
         // Computervereine verfügbar) als Option.
-        p.UnsolicitedOffer = null;
+        p.SetUnsolicitedOffer(null);
         return new ContractRenewal(p, false, RenewalCompensation(value));
     }
 

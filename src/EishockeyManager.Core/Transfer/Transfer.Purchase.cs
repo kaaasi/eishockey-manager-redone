@@ -58,9 +58,9 @@ public sealed partial class TransferMarket
         }
         subsidy = Complete(game, listing, manager, purchase.Offer, loan: false, purchase.NewSlot);
         var p = listing.Player;
-        p.ContractYears = newYears;
+        p.SetContractYears(newYears);
         Contracts.ApplyInsurance(game, manager, p, insured, accepted: true, lockOnFailure: false);
-        p.MonthlySalaryThirds = newSalaryThirds;
+        p.SetMonthlySalaryThirds(newSalaryThirds);
         return result;
     }
 

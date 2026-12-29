@@ -79,7 +79,7 @@ public class MainPathDayTests
         var game = TwoManagers(5);
         var players = game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players).ToList();
         foreach (var p in players)
-            p.NegotiationLock = 50;
+            p.SetNegotiationLock(50);
         var excluded = new HashSet<Player>();
         while (game.CurrentDay < 45)
         {
@@ -130,7 +130,7 @@ public class MainPathDayTests
         var weeks = stadium.WeeksLeft(StadiumProject.Feature, StadiumFeature.Gastronomie);
         Assert.True(weeks > 19, $"Bauzeit {weeks} Wochen");
         var injured = game.Clubs[me.ClubIndex].Players[^1];
-        injured.InjuredGames = 25;
+        injured.SetInjuredGames(25);
 
         game.Seasons.StartNextSeason();
 
@@ -237,7 +237,7 @@ public class MainPathDayTests
             TopUp(game);
             var listings = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToList();
             foreach (var l in listings)
-                l.Player.Strain = 120;
+                l.Player.SetStrain(120);
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
             var from = game.CurrentDay;
             NextHalt(game);
@@ -428,7 +428,7 @@ public class MainPathDayTests
             TopUp(game);
             var listings = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToList();
             foreach (var l in listings)
-                l.Player.Strain = 120;
+                l.Player.SetStrain(120);
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
             var from = game.CurrentDay;
             NextHalt(game);

@@ -166,13 +166,13 @@ public static class TransferPoolRules
     /// </summary>
     internal static void RollStartValues(Player p, RandomSource random)
     {
-        p.Age = TransferRules.Random16(random, 18, 33);
+        p.SetAge(TransferRules.Random16(random, 18, 33));
         var b = TransferRules.Random16(random, 30, 89);
         if (b < 45 && TransferRules.Random16(random, 0, 1) != 0)
             b = TransferRules.Random16(random, 40, 89);
-        p.Technique = (byte)(b + 10 - TransferRules.Random16(random, 0, 20));
-        p.Form = TransferRules.Random16(random, 45, 55);
-        p.Condition = (byte)(b + 10 - TransferRules.Random16(random, 0, 20));
+        p.SetTechnique((byte)(b + 10 - TransferRules.Random16(random, 0, 20)));
+        p.SetForm(TransferRules.Random16(random, 45, 55));
+        p.SetCondition((byte)(b + 10 - TransferRules.Random16(random, 0, 20)));
     }
 
     /// <summary>[ORIGINAL] Grundwerte des Rollenwerts (Datei 0x5B3BB–0x5B49D): Verteidiger 25, Stürmer 75, dazu random(0, 16).</summary>
@@ -249,8 +249,8 @@ public static class TransferPoolRules
     internal static void RollPoolForm(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
-        p.Form = TransferRules.Random16(random, 45, 55);
-        p.PoolForm = null; // die gewürfelte Form ist die Poolform, eine alte abweichende verfällt
+        p.SetForm(TransferRules.Random16(random, 45, 55));
+        p.SetPoolForm(null); // die gewürfelte Form ist die Poolform, eine alte abweichende verfällt
     }
 
     /// <summary>

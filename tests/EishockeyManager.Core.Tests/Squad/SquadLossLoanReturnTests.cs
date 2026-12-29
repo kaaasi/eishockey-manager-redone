@@ -110,7 +110,7 @@ public class SquadLossLoanReturnTests
         var origin = game.Clubs[game.Managers[0].ClubIndex];
         var borrower = game.Clubs[game.Managers[1].ClubIndex];
         foreach (var p in origin.Players.Concat(borrower.Players))
-            (p.ContractYears, p.Age) = (3, 25);
+            p.With(contractYears: 3, age: 25);
         var lent = origin.Players.Last(p => p.Role == PlayerRole.Forward);
         var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, lent));
         origin.RemovePlayer(lent);

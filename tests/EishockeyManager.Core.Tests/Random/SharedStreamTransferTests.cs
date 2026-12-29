@@ -38,10 +38,10 @@ public class SharedStreamTransferTests
         foreach (var manager in game.Managers)
             foreach (var p in game.Clubs[manager.ClubIndex].Players)
             {
-                p.Age = 24; // kein Ruhestand: v = 24 · c / 10 ≤ 240 < 350
-                p.ContractYears = 2; // kein Verlängerungsangebot, dritter Wurf entfällt
-                p.Notice = ContractNotice.None;
-                p.UnsolicitedOffer = null;
+                p.SetAge(24); // kein Ruhestand: v = 24 · c / 10 ≤ 240 < 350
+                p.SetContractYears(2); // kein Verlängerungsangebot, dritter Wurf entfällt
+                p.SetNotice(ContractNotice.None);
+                p.SetUnsolicitedOffer(null);
             }
         var contract = game.Transfers.ComputerSquadRandom.Capture();
         var sim = Copy(game.OriginalRandom);
@@ -87,15 +87,15 @@ public class SharedStreamTransferTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.Age = 24;
-            p.ContractYears = 2;
+            p.SetAge(24);
+            p.SetContractYears(2);
         }
         var player = club.Players[0];
         var buyer = game.Clubs[20];
         var expired = false;
         for (var run = 0; run < 200 && !expired; run++)
         {
-            player.UnsolicitedOffer = buyer;
+            player.SetUnsolicitedOffer(buyer);
             game.Transfers.RollUnsolicitedOffers(manager);
             Assert.Same(buyer, player.UnsolicitedOffer);
 
@@ -146,7 +146,7 @@ public class SharedStreamTransferTests
         game.Transfers.ApplyStartSalaries();
         Assert.Equal(untouched, game.OriginalRandom.Capture());
         foreach (var p in game.Managers.SelectMany(m => game.Clubs[m.ClubIndex].Players))
-            p.TrendControl = 0;
+            p.TakeSlotTrend(p.TrendScore, 0);
         var sim = Copy(game.OriginalRandom);
         var expected = new List<(int, int)>();
         var hidden = new List<(int, int)>();
@@ -208,7 +208,7 @@ public class SharedStreamTransferTests
         var slot = game.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
             && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player));
         var old = slot.Player;
-        old.Age = 50; // über random(37, 42): hört immer auf
+        old.SetAge(50); // über random(37, 42): hört immer auf
         var contract = game.Transfers.ComputerSquadRandom.Capture();
         var sim = Copy(game.OriginalRandom);
         R(sim, 37, 42);

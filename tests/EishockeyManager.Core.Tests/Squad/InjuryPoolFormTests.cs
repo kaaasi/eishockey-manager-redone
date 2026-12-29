@@ -23,7 +23,7 @@ public class InjuryPoolFormTests
     }
 
     private static Player P(int form) =>
-        new() { Name = "P", Role = PlayerRole.Forward, Condition = 60, Technique = 50, Form = form, Energy = 100 };
+        new Player { Name = "P", Role = PlayerRole.Forward }.With(condition: 60, technique: 50, form: form, energy: 100);
 
     /// <summary>
     /// [ORIGINAL] Datei 0x05B34–0x05B7C: Pool +0x17 &gt; 20 → − random(10, 15), in den Pool zurückgeschrieben; der Kaderplatz bleibt.
@@ -48,7 +48,7 @@ public class InjuryPoolFormTests
     public void Inflict_PoolFormAtMost20_Unchanged()
     {
         var player = P(50);
-        player.PoolForm = 20;
+        player.SetPoolForm(20);
         PlayerInjuries.Inflict(player, inMatch: false, difficulty: 2, new ScriptedRandom(2, 0, 2));
         Assert.Equal(50, player.Form);
         Assert.Equal(20, player.PoolForm);
@@ -64,7 +64,7 @@ public class InjuryPoolFormTests
         var game = TestGames.Create(3);
         var buyer = game.Clubs.First(c => c.Players.Count > 0 && c.Index != game.ActiveManager.ClubIndex);
         var player = P(55);
-        player.PoolForm = 40;
+        player.SetPoolForm(40);
         PlayerFactory.Join(buyer, player, contractYears: 1, loan: false);
         Assert.Equal(40, player.Form);
         Assert.Null(player.PoolForm);
@@ -80,7 +80,7 @@ public class InjuryPoolFormTests
         var game = TestGames.Create(3);
         var buyer = game.Clubs.First(c => c.Players.Count > 0 && c.Index != game.ActiveManager.ClubIndex);
         var player = P(55);
-        player.PoolForm = 21;
+        player.SetPoolForm(21);
         PlayerFactory.ApplyScoutedTalentValues(player, 50, new ScriptedRandom(19, 46, 50, 50));
         Assert.Equal(46, player.Form);
         Assert.Null(player.PoolForm);
@@ -96,7 +96,7 @@ public class InjuryPoolFormTests
     public void ListChange_RolledFormIsPoolForm_RollSlotFieldsKeepsIt()
     {
         var player = P(55);
-        player.PoolForm = 21;
+        player.SetPoolForm(21);
         TransferPoolRules.RollPoolForm(player, new ScriptedRandom(47));
         Assert.Equal(47, player.Form);
         Assert.Null(player.PoolForm);
@@ -135,7 +135,7 @@ public class InjuryPoolFormTests
     {
         var game = TestGames.Create(3);
         var player = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
-        player.PoolForm = 33;
+        player.SetPoolForm(33);
         var loaded = SaveGame.Load(SaveGame.Save(game)).Game!;
         Assert.Equal(33, loaded.Clubs[game.ActiveManager.ClubIndex].Players[0].PoolForm);
     }

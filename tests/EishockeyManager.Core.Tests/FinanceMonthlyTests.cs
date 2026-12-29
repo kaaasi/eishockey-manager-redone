@@ -28,10 +28,10 @@ public class FinanceMonthlyTests
         for (var i = 0; i < salaries.Length; i++)
         {
             var p = club.Players[i];
-            p.MonthlySalary = salaries[i];
-            p.Insured = false;
-            p.Condition = condition;
-            p.Technique = technique;
+            p.SetMonthlySalary(salaries[i]);
+            p.SetInsured(false);
+            p.SetCondition(condition);
+            p.SetTechnique(technique);
         }
         club.Lineup.AutoFill(club.Players);
     }

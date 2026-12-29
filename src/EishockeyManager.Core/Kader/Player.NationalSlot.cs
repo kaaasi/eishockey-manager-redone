@@ -35,7 +35,7 @@ public sealed partial class Player
         slot.InsurancePremiumThirds = 0;
         (slot.Notice, slot.NoticeYears, slot.NegotiationLock) = (ContractNotice.None, 0, 0);
         slot.UnsolicitedOffer = null;
-        slot.OfferClubResidue = null;
+        slot.SetOfferClubResidue(null);
         slot.HiddenSkill1 = slot.HiddenSkill2 = 7; // +0x19 = 0x77 (Datei 0x3CB2C)
         return slot;
     }

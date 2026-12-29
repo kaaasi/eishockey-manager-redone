@@ -161,7 +161,7 @@ public class PoolRedistributionTests
         {
             if (active)
                 foreach (var p in game.Clubs[manager.ClubIndex].Players)
-                    p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager: hält seinen Kader unter Vertrag
+                    p.SetContractYears(Math.Max(p.ContractYears, 3)); // aktiver Manager: hält seinen Kader unter Vertrag
             PlaySeason(game);
             var before = game.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free)
                 .ToDictionary(s => s.Index, s => (s.Player, s.Player.Condition, s.Player.Technique));

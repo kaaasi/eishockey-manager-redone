@@ -67,7 +67,7 @@ public static class SquadSlotRules
         {
             if (TransferRules.Random16(random, 0, 4) != 0)
                 continue;
-            players[i].PlayedLine = club.SlotLine(players[i]) & 0x7F;
+            players[i].SetPlayedLine(club.SlotLine(players[i]) & 0x7F);
         }
     }
 }
@@ -81,10 +81,14 @@ public sealed partial class Player
     /// A714); der Kaderplatz übernimmt den Poolwert erst, wenn er neu angelegt wird (0x42EC9). Spieler ohne Kaderplatz (Computervereine,
     /// freie Poolplätze) tragen den Poolwert direkt in <see cref="Condition"/>.
     /// </summary>
-    public int? PoolCondition { get; internal set; }
+    public int? PoolCondition { get; private set; }
+
+    internal void SetPoolCondition(int? value) => PoolCondition = value;
 
     /// <summary>Technik im Poolsatz (Pool +0x16), wenn sie von der des Kaderplatzes (+0x11) abweicht; sonst null (wie <see cref="PoolCondition"/>).</summary>
-    public int? PoolTechnique { get; internal set; }
+    public int? PoolTechnique { get; private set; }
+
+    internal void SetPoolTechnique(int? value) => PoolTechnique = value;
 
     /// <summary>
     /// Eingespielte Reihe am Kaderplatz (+0x02, A093): 1 … 4 wie die Reihe der Aufstellung (+0x15 ohne Sturmbit), 0 = keine. Gewürfelt
@@ -92,7 +96,9 @@ public sealed partial class Player
     /// Datei 0x09A65–0x09A8A). [ORIGINAL] Ein neuer Kaderplatz beginnt mit 0 (memset 0x42E3A), der Kauf von einem Manager übernimmt den
     /// Wert (Datei 0x478C4); der Saisonwechsel lässt ihn stehen (Datei 0x27A0C–0x27AA8, A088).
     /// </summary>
-    public int PlayedLine { get; internal set; }
+    public int PlayedLine { get; private set; }
+
+    internal void SetPlayedLine(int value) => PlayedLine = value;
 
     /// <summary>Kondition und Technik des Poolsatzes (Pool +0x15/+0x16).</summary>
     public (int Condition, int Technique) PoolStrengths => (PoolCondition ?? Condition, PoolTechnique ?? Technique);
@@ -141,6 +147,25 @@ public sealed partial class Player
         AdoptPoolForm();
     }
 
+    /// <summary>Neuer Spieler (ohne ID) mit Art, Alter, Talent, Stärken und Belastung dieses Spielers und anderem Namen.</summary>
+    internal Player CopyBaseValues(string name) => new()
+    {
+        Name = name, Role = Role, Age = Age, Talent = Talent, Condition = Condition, Technique = Technique, Form = Form, Strain = Strain,
+    };
+
+    /// <summary>Tauscht Alter, Talent und Stärken mit <paramref name="other"/>.</summary>
+    internal void SwapBaseValues(Player other)
+    {
+        (Age, other.Age) = (other.Age, Age);
+        (Talent, other.Talent) = (other.Talent, Talent); // Platzwert 0 (N1)
+        (Condition, other.Condition) = (other.Condition, Condition);
+        (Technique, other.Technique) = (other.Technique, Technique);
+        (Form, other.Form) = (other.Form, Form);
+    }
+
+    /// <summary>Tauscht die Länderspiele mit <paramref name="other"/>.</summary>
+    internal void SwapCaps(Player other) => (Caps, other.Caps) = (other.Caps, Caps);
+
     /// <summary>
     /// Der Spieler verlässt am Saisonende den Kader und steht wieder nur im Pool (Ende einer Leihe vom Markt): Werte des Poolsatzes, keine
     /// Verletzung oder Sperre (beide führt nur der Kaderplatz). Das Alter zählt die Poolschleife noch einmal hoch (<see cref="TransferMarket.AgePool"/>),
@@ -179,7 +204,7 @@ public sealed partial class Player
             PlayedLine = 0;
             InjuredGames = 0;
             InjuryKind = InjuryKinds.Unknown;
-            OfferClubResidue = null;
+            SetOfferClubResidue(null);
         }
         RecordMatchSlot(played: false, energy: 0); // +0x1A/+0x1B = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt sie nicht)
         LastLine = 0; // A939: +0x15 = 0 (memset 0x42E3A; der Kauf vom Manager übernimmt +0x15 nicht)
@@ -230,8 +255,8 @@ public static class HiddenSkills
     internal static void Roll(Player p, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
-        p.HiddenSkill2 = TransferRules.Random16(random, StartMin, StartMax);
-        p.HiddenSkill1 = TransferRules.Random16(random, StartMin, StartMax);
+        p.SetHiddenSkill2(TransferRules.Random16(random, StartMin, StartMax));
+        p.SetHiddenSkill1(TransferRules.Random16(random, StartMin, StartMax));
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -23,11 +24,10 @@ public class KaufNeuerKaderplatzTests
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && l.From != club && !l.IsFreeAgent
             && l.Player.Role != PlayerRole.Goalkeeper);
         var p = listing.Player;
-        p.ClubGamesCarry = 400;
-        p.ClubCupGamesCarry = 50;
+        p.SetClubGamesCarry(400);
+        p.SetClubCupGamesCarry(50);
         p.SetTrendScore(68, p.TrendControl);
-        p.Penalties5 = 4;
-        p.Penalties2 = 3;
+        p.SetPenalties(3, 4);
         return (game, manager, club, listing);
     }
 
@@ -126,7 +126,7 @@ public class KaufNeuerKaderplatzTests
     {
         var (game, buyer, _, listing) = MarketCycleTests.TwoManagers();
         var p = listing.Player;
-        (p.Penalties5, p.Penalties2) = (penalties5, penalties2);
+        p.With(penalties5: penalties5, penalties2: penalties2);
         var oldThirds = SalaryThirds(game, buyer, p);
         var market = game.Transfers.TransferMarket;
         Assert.Equal(TransferResult.SellerAsked,

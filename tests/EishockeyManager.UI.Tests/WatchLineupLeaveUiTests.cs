@@ -55,7 +55,7 @@ public sealed class WatchLineupLeaveUiTests
         club.SetAutoLineup(false); // sonst stellt die Rückkehr ins Menü neu auf (Datei 0x450C6)
         var before = MatchEngine.ClubFieldValues(club);
         foreach (var p in club.Lineup.Block(0))
-            p.Technique = Math.Max(1, p.Technique - 30); // Felder lesen die Aufstellung erst beim nächsten Schreiben
+            p.SetTechnique(Math.Max(1, p.Technique - 30)); // Felder lesen die Aufstellung erst beim nächsten Schreiben
         var back = d.Host.Current!;
         d.Host.Show(new LineupScreen(d.Host, back));
         d.Frames(3);

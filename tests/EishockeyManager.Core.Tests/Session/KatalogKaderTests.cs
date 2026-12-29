@@ -1,3 +1,4 @@
+using EishockeyManager.Tests.Support;
 using static EishockeyManager.Core.Tests.Session.KatalogProbe;
 
 namespace EishockeyManager.Core.Tests.Session;
@@ -165,7 +166,7 @@ public sealed class KatalogKaderTests
         {
             var game = Game();
             var player = Forward(OwnClub(game));
-            (player.Notice, player.NoticeYears, player.ContractYears) = (ContractNotice.Offered, 2, 1);
+            player.With(notice: ContractNotice.Offered, noticeYears: 2, contractYears: 1);
             return game;
         }, game => Forward(OwnClub(game)),
         (game, player) => { Contracts.CancelNegotiation(game, player); return player.Notice; },

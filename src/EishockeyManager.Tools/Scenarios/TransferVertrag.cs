@@ -24,11 +24,13 @@ internal static class TransferVertrag
 
         // Verhandlungsfenster: erster Torhüter wie im Video
         var keeper = club.Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        var schmeisser = new Player
-        {
-            Name = "SCHMEISSER", Role = PlayerRole.Goalkeeper, Age = 19, Condition = 33, Technique = 30, Form = 41,
-            ContractYears = 2, MonthlySalary = 1500, Number = keeper.Number, Energy = 61,
-        };
+        var schmeisser = new Player { Name = "SCHMEISSER", Role = PlayerRole.Goalkeeper };
+        schmeisser.SetAge(19);
+        schmeisser.SetStrengths(33, 30, 41);
+        schmeisser.SetContractYears(2);
+        schmeisser.SetMonthlySalary(1500);
+        schmeisser.SetNumber(keeper.Number);
+        schmeisser.SetEnergy(61);
         club.WritablePlayers[club.Players.IndexOf(keeper)] = schmeisser;
         club.Lineup.Remove(keeper);
         d.OpenTile("Verträge");
@@ -58,10 +60,10 @@ internal static class TransferVertrag
         listings.Clear();
         foreach (var v in video)
         {
-            var player = new Player
-            {
-                Name = v.Name, Role = v.Role, Condition = v.C, Technique = v.T, Form = v.F, Age = v.Age, Trend = v.Trend,
-            };
+            var player = new Player { Name = v.Name, Role = v.Role };
+            player.SetStrengths(v.C, v.T, v.F);
+            player.SetAge(v.Age);
+            player.SetTrend(v.Trend);
             listings.Add(new TransferListing { Player = player, From = v.From, Price = TransferMarket.Price(player) });
         }
         d.OpenTile("Transfer");

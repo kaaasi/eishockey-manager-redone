@@ -65,10 +65,7 @@ public sealed partial class TransferMarket
         if (club.Players.Count > SquadSlots)
         {
             var lost = club.Players[SquadSlots];
-            lost.ContractYears = 0;
-            lost.MonthlySalary = 0;
-            lost.Insured = false;
-            lost.InsuranceLocked = false;
+            lost.ClearContract();
             club.RemovePlayer(lost);
             Release(club, lost);
         }

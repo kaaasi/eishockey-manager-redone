@@ -37,17 +37,17 @@ public class StatistikenPraemienTests
     private static void MakeOwnPlayersBest(GameState game, Club club)
     {
         var skater = club.Players.First(p => p.Role != PlayerRole.Goalkeeper);
-        skater.Goals = 200;
-        skater.Assists = 200;
+        skater.SetGoals(200);
+        skater.SetAssists(200);
         var goalie = club.Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        goalie.GoalsAgainst = 0;
-        goalie.GoalieMinutes = 5000;
+        goalie.SetGoalsAgainst(0);
+        goalie.SetGoalieMinutes(5000);
         // Die Rangliste läuft über den Pool – auch dessen Torhüter ohne Gegentor bekommen eines.
         var league = game.LeagueClubs(club.League!.Value).Select(c => c.Index).ToHashSet();
         foreach (var other in game.LeagueClubs(club.League!.Value).Where(c => c != club).SelectMany(c => c.Players)
                      .Concat(game.Transfers.TransferMarket.Pool.Where(s => league.Contains(s.Club) && s.Club != club.Index).Select(s => s.Player)))
             if (other.Role == PlayerRole.Goalkeeper && other.GoalsAgainst == 0)
-                other.GoalsAgainst = 1;
+                other.SetGoalsAgainst(1);
     }
 
     /// <summary>Regressionstest (nur bereits vorhandene Schnittstellen, deshalb auch gegen den alten Stand übersetzbar und dort rot).</summary>
@@ -94,7 +94,7 @@ public class StatistikenPraemienTests
         var rival = game.Clubs[6];
         MakeOwnPlayersBest(game, rival);
         foreach (var p in club.Players.Where(p => p.Role == PlayerRole.Goalkeeper))
-            p.GoalsAgainst = Math.Max(1, p.GoalsAgainst);
+            p.SetGoalsAgainst(Math.Max(1, p.GoalsAgainst));
         foreach (var c in game.LeagueClubs(League.Bundesliga))
             c.SetLeaguePenaltyMinutes(500);
         // Bei Gleichstand entscheidet die am 29. April gemischte Satzfolge der neuen Liga (S-K6-c, Zufall). Mit der neuen
@@ -138,7 +138,7 @@ public class StatistikenPraemienTests
         {
             var active = game.Managers[1];
             foreach (var p in game.Clubs[active.ClubIndex].Players)
-                p.ContractYears = Math.Max(p.ContractYears, 2);
+                p.SetContractYears(Math.Max(p.ContractYears, 2));
             var boosted = false;
             // Ranglisten über den Pool – dessen Vereine und Spieler ändern sich nach dem 29. April
             // (Liga, Poolplätze). Erwartet wird deshalb der Stand unmittelbar vor dem Schritt, der das Saisonende bucht.
@@ -157,7 +157,7 @@ public class StatistikenPraemienTests
                     // Der aktive Manager macht einen Feldspieler zum Topscorer seiner Liga.
                     boosted = true;
                     if (game.Clubs[active.ClubIndex].Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } star)
-                        star.Goals += 300;
+                        star.SetGoals(star.Goals + 300);
                 }
                 game.Continue();
             }

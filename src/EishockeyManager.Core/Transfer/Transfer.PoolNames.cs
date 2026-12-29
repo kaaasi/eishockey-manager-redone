@@ -77,7 +77,7 @@ public sealed partial class TransferMarket
                 var slot = _pool[i - 1];
                 if (!IsRenamed(slot))
                     continue;
-                slot.Player.Talent = 0;
+                slot.Player.SetTalent(0);
                 if (!renamed.Contains(slot))
                     renamed.Add(slot); // Platz 179 steht in beiden Runden
                 // Namen, die einen Versuch verwerfen: vergebene Plätze und die Plätze davor, im Original nur die der Art.
@@ -206,23 +206,19 @@ public sealed partial class TransferMarket
         // FILE44→46: 166–170 Plätze umbenannt, Alter + 1, Kondition/Technik ±3, Mittel des Pools unverändert). [REMAKE] Der Tausch
         // tauscht daher auch die Werte: der neue Poolspieler bekommt die des Platzes, der bisherige die seines Kaderplatzes – die
         // Stärke des Computerkaders bleibt.
-        (old.Age, player.Age) = (player.Age, old.Age);
-        (old.Talent, player.Talent) = (player.Talent, old.Talent); // Platzwert 0 (N1)
-        (old.Condition, player.Condition) = (player.Condition, old.Condition);
-        (old.Technique, player.Technique) = (player.Technique, old.Technique);
-        (old.Form, player.Form) = (player.Form, old.Form);
+        old.SwapBaseValues(player);
         // [ABWEICHUNG] Beide sind vorhandene Spieler und behalten ihre Länderspiele; im Original bleiben sie am Platz (WithName).
         if (IsOriginalSlotCounters)
-            (old.Caps, player.Caps) = (player.Caps, old.Caps);
+            old.SwapCaps(player);
         var years = Math.Max(1, player.ContractYears);
         club.RemovePlayer(player);
-        player.UnsolicitedOffer = null;
-        player.ContractYears = 0;
-        player.MonthlySalary = 0;
-        player.Insured = false;
-        player.Notice = ContractNotice.None;
+        player.SetUnsolicitedOffer(null);
+        player.SetContractYears(0);
+        player.SetMonthlySalary(0);
+        player.SetInsured(false);
+        player.SetNotice(ContractNotice.None);
         if (old.Strain >= TrainingRules.DefaultStrain)
-            old.Strain = TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy; // [REMAKE] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
+            old.SetStrain(TrainingRules.DefaultStrain - PlayerFactory.TalentEnergy); // [REMAKE] Energie gibt es nur am Kaderplatz (+0x13); wie ein Talent
         PlayerFactory.Join(club, old, years, loan: false, managerSquad: false);
         club.Lineup.FillGaps(club.Players);
         slot.Player = player;
@@ -246,12 +242,9 @@ public sealed partial class TransferMarket
     /// </summary>
     private static Player WithName(GameState game, Player old, string name)
     {
-        var fresh = new Player
-        {
-            Name = name, Role = old.Role, Age = old.Age, Talent = old.Talent, Condition = old.Condition,
-            Technique = old.Technique, Form = old.Form, Strain = old.Strain,
-            Caps = IsOriginalSlotCounters ? old.Caps : 0,
-        };
+        var fresh = old.CopyBaseValues(name);
+        if (IsOriginalSlotCounters)
+            fresh.SetCaps(old.Caps);
         if (old.Id != 0)
             game.Squads.AssignPlayerId(fresh);
         return fresh;

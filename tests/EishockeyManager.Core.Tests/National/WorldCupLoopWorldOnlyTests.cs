@@ -63,10 +63,10 @@ public class WorldCupLoopWorldOnlyTests
         var game = CreateWorldOnly(seed: 11);
         var coach = Appoint(game);
         var member = coach.Squad[^1].Player;
-        member.InjuredGames = 4;
+        member.SetInjuredGames(4);
         var other = game.Clubs.Where(c => c.League == League.ZweiteLiga).SelectMany(c => c.Players)
             .First(p => !coach.Contains(p) && p.InjuredGames == 0);
-        other.InjuredGames = 4;
+        other.SetInjuredGames(4);
         ContinueToSeasonOver(game);
         Assert.Equal(4, member.InjuredGames);
         Assert.True(other.InjuredGames < 4, "Gegenprobe: Spieler außerhalb des WM-Kaders heilt nicht");
@@ -119,7 +119,7 @@ public class WorldCupLoopWorldOnlyTests
             var game = CreateWorldOnly(seed);
             Appoint(game);
             foreach (var listing in game.Transfers.TransferMarket.Listings)
-                listing.Player.Strain = 150;
+                listing.Player.SetStrain(150);
             while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             {
                 var day = game.CurrentDay;
@@ -160,7 +160,7 @@ public class WorldCupLoopWorldOnlyTests
         var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 3, "zu wenige Marktspieler");
         for (var i = 0; i < 3; i++)
-            listings[i].Player.Strain = 57 + i;
+            listings[i].Player.SetStrain(57 + i);
         game.DailyRunMarket(SeasonCalendar.ClubSeasonEnd + 3, game.Managers[0]);
         Assert.Equal([47, 48, 49], listings.Take(3).Select(l => l.Player.Strain));
         Assert.Equal(47, NationalModule.MinMarketStrain);

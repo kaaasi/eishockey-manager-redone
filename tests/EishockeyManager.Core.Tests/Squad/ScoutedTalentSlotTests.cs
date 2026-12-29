@@ -91,10 +91,10 @@ public class ScoutedTalentSlotTests
         var slot = game.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free
             && !game.Clubs.Any(c => c.Players.Contains(s.Player)) && !game.Transfers.TransferMarket.FreeAgents.Contains(s.Player));
         var old = slot.Player;
-        old.Age = 50;
-        old.Talent = 7;
-        old.Form = 58;
-        old.PoolForm = 47; // Pool +0x17 weicht von der Kaderform ab
+        old.SetAge(50);
+        old.SetTalent(7);
+        old.SetForm(58);
+        old.SetPoolForm(47); // Pool +0x17 weicht von der Kaderform ab
         var sim = Copy(game.OriginalRandom);
         _ = R(sim, 37, 42);
         var age = R(sim, 18, 25);
@@ -166,7 +166,7 @@ public class ScoutedTalentSlotTests
             {
                 foreach (var aged in g.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free
                              && !g.Clubs.Any(c => c.Players.Contains(s.Player)) && !g.Transfers.TransferMarket.FreeAgents.Contains(s.Player)).Take(2))
-                    aged.Player.Age = 45;
+                    aged.Player.SetAge(45);
                 before = g.Transfers.TransferMarket.Pool.ToDictionary(s => s.Index, s => s.Player);
             });
             for (var day = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; day++)

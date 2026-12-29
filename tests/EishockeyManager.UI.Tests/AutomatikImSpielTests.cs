@@ -117,7 +117,7 @@ public class AutomatikImSpielTests
         var (d, _, club, side) = RunToLiveMatch(auto: true);
         var screen = Intervene<LineupScreen>(d, side, tactics: false);
         var slot = LineupSlot.Defender(1, 0);
-        club.Lineup[slot]!.SuspendedGames = 1;
+        club.Lineup[slot]!.SetSuspendedGames(1);
         d.Click(LineupScreen.SlotButton(slot).X + 5, LineupScreen.SlotButton(slot).Y + 5);
         Assert.Equal(["Spieler ist", "noch gesperrt !"], screen.MessageLines);
         Assert.True(club.AutoLineupEnabled);

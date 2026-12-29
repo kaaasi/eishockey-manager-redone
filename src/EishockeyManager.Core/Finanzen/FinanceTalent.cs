@@ -157,15 +157,15 @@ public sealed partial class FinanceModule
         // [ORIGINAL] Talentsuche ruft 0x42CB1 für den Managerkader (Datei 0x06EB9 in 0x06D7F): einsortiert nach Spielerart
         // (managerSquad = Vorgabe true; Test KaderStartRunde14Tests).
         // [ORIGINAL] Belastung des neuen Kaderplatzes random(80, 120) (Datei 0x42E4C–0x42E5E; A184).
-        p.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
+        p.SetStrain(TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax));
         // A134: [ORIGINAL] 0x42CB1 ruft nach der Energie 0x4907A (Datei 0x42E6B): Tendenz und Steuerbyte.
         p.RollTrend(random);
         // [ORIGINAL] Kaderplatz +0x19 = random(3, 12) · 16 + random(3, 12) (Datei 0x06F02–0x06F23), oberes Halbbyte zuerst.
         HiddenSkills.Roll(p, random);
-        p.MonthlySalary = Math.Max(Contracts.MinSalary,
-            Contracts.ValueSalary(_game, manager, p) * salaryPercent / 100);
-        p.PurchasePrice = Contracts.ValuePrice(_game, manager, p); // A827: [ORIGINAL] +0x2C = Wert(Preis), Datei 0x06F5E–0x06F74
-        p.ContractYears = TransferRules.Random16(random, 2, 3);
+        p.SetMonthlySalary(Math.Max(Contracts.MinSalary,
+            Contracts.ValueSalary(_game, manager, p) * salaryPercent / 100));
+        p.SetPurchasePrice(Contracts.ValuePrice(_game, manager, p)); // A827: [ORIGINAL] +0x2C = Wert(Preis), Datei 0x06F5E–0x06F74
+        p.SetContractYears(TransferRules.Random16(random, 2, 3));
         return p;
     }
 
@@ -231,7 +231,8 @@ public sealed partial class FinanceModule
     {
         var role = (PlayerRole)TransferRules.Random16(random, 0, 2);
         var name = PlayerFactory.TalentName(_game.Clubs.SelectMany(c => c.Players).ToList(), random);
-        var p = new Player { Name = name, Role = role, Talent = TransferRules.Random16(random, 0, 9) };
+        var p = new Player { Name = name, Role = role };
+        p.SetTalent(TransferRules.Random16(random, 0, 9));
         _game.Squads.AssignPlayerId(p);
         return p;
     }

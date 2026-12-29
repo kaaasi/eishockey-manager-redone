@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens.Team;
 using static EishockeyManager.UI.Tests.Architektur.TeamManagerSessionProbe;
 
@@ -86,7 +87,7 @@ public sealed class TeamAktionenSessionTests
     {
         var (host, screen) = Lineup(auto: true);
         var (slot, player) = Placed(host);
-        player.SuspendedGames = 2;
+        player.SetSuspendedGames(2);
 
         OneAction(host, Click(LineupScreen.SlotButton(slot)));
 
@@ -134,7 +135,7 @@ public sealed class TeamAktionenSessionTests
             .Select(m => game.Clubs[m.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan))
             .ToList();
         foreach (var p in players)
-            (p.ContractYears, p.Notice, p.NoticeYears) = (0, ContractNotice.Offered, 1); // Vertrag am Saisonende ausgelaufen
+            p.With(contractYears: 0, notice: ContractNotice.Offered, noticeYears: 1); // Vertrag am Saisonende ausgelaufen
         Assert.All(game.Managers, m => Assert.Single(game.Transfers.PendingRenewals(m)));
         game.Seasons.SwitchToRenewalManager(1);
 

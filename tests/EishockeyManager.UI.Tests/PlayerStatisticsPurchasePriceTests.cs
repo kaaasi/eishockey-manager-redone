@@ -19,7 +19,7 @@ public class PlayerStatisticsPurchasePriceTests
         var game = CreateGame();
         var manager = game.Managers[0];
         var player = game.Clubs[manager.ClubIndex].Players[0];
-        player.PurchasePrice = 123_456;
+        player.SetPurchasePrice(123_456);
         var info = new PlayerInfoPopup();
 
         Assert.True(PlayerStatisticsScreen.OpenPlayerData(info, game, player));
@@ -74,7 +74,7 @@ public class PlayerStatisticsPurchasePriceTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var club = game.Clubs[game.Managers[0].ClubIndex];
-        club.Players.First(p => p.Role == Formats.PlayerRole.Forward).Goals = 50;
+        club.Players.First(p => p.Role == Formats.PlayerRole.Forward).SetGoals(50);
         var screen = new PlayerStatisticsScreen(d.Host, new MainMenuScreen(d.Host));
         d.Host.Show(screen);
         var row = screen.Layout(game).Rows.First(r => club.Players.Contains(r.Entry.Player));

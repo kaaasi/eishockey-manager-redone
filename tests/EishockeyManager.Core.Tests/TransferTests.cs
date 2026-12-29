@@ -1,12 +1,13 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
 public class TransferTests
 {
     private static Player NewPlayer(PlayerRole role, int c, int t, int f, int age) =>
-        new() { Name = "TEST", Role = role, Condition = c, Technique = t, Form = f, Age = age };
+        new Player { Name = "TEST", Role = role }.With(condition: c, technique: t, form: f, age: age);
 
     [Theory]
     [InlineData(PlayerRole.Forward, 76, 79, 47, 19, 338_000)] // LAPORTE

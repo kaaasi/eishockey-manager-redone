@@ -24,7 +24,7 @@ public sealed class HokNachrichtenauswahlTests
 
     private static void Offer(GameState game, Player player)
     {
-        player.Notice = ContractNotice.Offered;
+        player.SetNotice(ContractNotice.Offered);
         Assert.NotNull(game.Finances.NotifyAbout(game.Managers[0], player, $"{player.Name} bietet Ihnen an,", "zu verlängern."));
     }
 

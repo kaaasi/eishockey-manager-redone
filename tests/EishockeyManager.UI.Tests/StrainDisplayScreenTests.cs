@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
@@ -10,11 +11,8 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class StrainDisplayScreenTests
 {
-    private static Player Skater(int strain) => new()
-    {
-        Name = "TEST", Role = PlayerRole.Forward, Age = 24, Talent = 3, Condition = 50, Technique = 50, Form = 50,
-        Strain = strain, Trend = PlayerTrend.Rising,
-    };
+    private static Player Skater(int strain) => new Player { Name = "TEST", Role = PlayerRole.Forward }
+        .With(age: 24, talent: 3, condition: 50, technique: 50, form: 50, strain: strain, trend: PlayerTrend.Rising);
 
     private static readonly PlayerHintInfo InLine2 = new(true, 2);
 

@@ -184,7 +184,7 @@ public class SponsorBewertungTests
         club.SetTeamValues(club.TeamValues!.Value with { AttackTechnique = 11 });
         Assert.Equal(sum + 10, FinanceRules.TeamValueSum(game, club));
         foreach (var p in club.Players)
-            p.Condition = Math.Max(1, p.Condition - 20);
+            p.SetCondition(Math.Max(1, p.Condition - 20));
         Assert.Equal(sum + 10, FinanceRules.TeamValueSum(game, club));
     }
 

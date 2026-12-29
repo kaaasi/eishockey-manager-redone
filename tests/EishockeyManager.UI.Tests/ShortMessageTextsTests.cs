@@ -47,7 +47,7 @@ public class ShortMessageTextsTests
         var player = new Player { Name = "TEST", Role = PlayerRole.Goalkeeper };
         foreach (var notice in Enum.GetValues<ContractNotice>())
         {
-            player.Notice = notice;
+            player.SetNotice(notice);
             Assert.Equal(notice == ContractNotice.Retiring, ShortMessageTexts.AnnouncedRetirement(player));
         }
     }

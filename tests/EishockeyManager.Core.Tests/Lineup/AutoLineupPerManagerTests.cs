@@ -34,7 +34,7 @@ public class AutoLineupPerManagerTests
         var (_, club) = Game();
         var defender = club.Lineup[LineupSlot.Defender(1, 0)]!;
         Assert.Equal(2, club.Lineup.PositionOf(defender));
-        defender.InjuredGames = 3;
+        defender.SetInjuredGames(3);
 
         club.RefillLineup();
 
@@ -54,7 +54,7 @@ public class AutoLineupPerManagerTests
         var (_, club) = Game();
         club.SetAutoLineupEnabled(false);
         var forward = club.Lineup[LineupSlot.Forward(0, 0)]!;
-        forward.InjuredGames = 2;
+        forward.SetInjuredGames(2);
 
         club.RefillLineup();
 
@@ -72,12 +72,12 @@ public class AutoLineupPerManagerTests
     {
         var (_, club) = Game();
         var defender = club.Lineup[LineupSlot.Defender(1, 0)]!;
-        defender.InjuredGames = 3;
+        defender.SetInjuredGames(3);
         club.RefillLineup();
         Assert.Equal(2, club.SlotLine(defender));
 
         // Geheilt und von Hand wieder eingesetzt, dann von Hand geleert: 0.
-        defender.InjuredGames = 0;
+        defender.SetInjuredGames(0);
         club.SetAutoLineupEnabled(false);
         foreach (var reserve in club.Dressed.Where(p => !club.Lineup.Contains(p)))
             Assert.Equal(0, club.SlotLine(reserve));
@@ -88,7 +88,7 @@ public class AutoLineupPerManagerTests
         club.ClearLineupSlot(free);
         Assert.Equal(0, club.SlotLine(defender));
 
-        defender.LastLine = 3;
+        defender.SetLastLine(3);
         defender.ApplyNewSlot(default, fromManager: true);
         Assert.Equal(0, defender.LastLine);
     }
@@ -102,12 +102,12 @@ public class AutoLineupPerManagerTests
     {
         var (_, club) = Game();
         var defender = club.Lineup[LineupSlot.Defender(1, 0)]!;
-        defender.InjuredGames = 3;
+        defender.SetInjuredGames(3);
         club.RefillLineup();
         Assert.False(club.IsDressed(defender));
         Assert.Equal(2, club.SlotLine(defender));
 
-        defender.InjuredGames = 0;
+        defender.SetInjuredGames(0);
         Assert.True(club.ApplyAutoLineup());
 
         Assert.True(club.Lineup.Contains(defender));
@@ -172,7 +172,7 @@ public class AutoLineupPerManagerTests
     {
         var (game, club) = Game();
         var defender = club.Lineup[LineupSlot.Defender(1, 0)]!;
-        defender.InjuredGames = 3;
+        defender.SetInjuredGames(3);
         club.RefillLineup();
         club.SetAutoLineupEnabled(false);
 

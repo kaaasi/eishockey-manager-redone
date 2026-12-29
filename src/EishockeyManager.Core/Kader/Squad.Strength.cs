@@ -37,7 +37,7 @@ public sealed partial class Club
     internal void RenumberPlayers()
     {
         for (var i = 0; i < Players.Count; i++)
-            Players[i].Number = i + 1;
+            Players[i].SetNumber(i + 1);
     }
 
     /// <summary>

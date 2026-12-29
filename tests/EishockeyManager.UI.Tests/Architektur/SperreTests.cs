@@ -154,14 +154,14 @@ public sealed class SperreTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// <see cref="Manager"/> und <see cref="Club"/> ändern sich nur über ihre Methoden: Jeder Setter ist privat oder gilt nur beim Anlegen
-    /// (<c>init</c>), Felder sind privat. Dass nur der Teil des besitzenden Moduls schreibt, prüft <see cref="ModulzugriffeTests"/>.
+    /// <see cref="Manager"/>, <see cref="Club"/> und <see cref="Player"/> ändern sich nur über ihre Methoden: Jeder Setter ist privat oder gilt nur
+    /// beim Anlegen (<c>init</c>), Felder sind privat. Dass nur der Teil des besitzenden Moduls schreibt, prüft <see cref="ModulzugriffeTests"/>.
     /// </summary>
     [Fact]
-    public void ManagerUndVerein_SetterPrivat()
+    public void ManagerVereinUndSpieler_SetterPrivat()
     {
         const BindingFlags all = PublicDeclared | BindingFlags.NonPublic;
-        Type[] types = [typeof(Manager), typeof(Club)];
+        Type[] types = [typeof(Manager), typeof(Club), typeof(Player)];
         var open = types.SelectMany(t => t.GetProperties(all))
             .Where(p => p.SetMethod is { IsPrivate: false } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)))
             .Select(p => $"{p.DeclaringType!.Name}.{p.Name}")

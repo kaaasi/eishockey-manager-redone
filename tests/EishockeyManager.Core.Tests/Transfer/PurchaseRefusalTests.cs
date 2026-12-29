@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -203,7 +204,7 @@ public class PurchaseRefusalTests
         Assert.Equal(club.Index, SlotOf(game, second.Player).Club);
 
         var sold = listing.Player;
-        sold.PurchasePrice = 0;
+        sold.SetPurchasePrice(0);
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, sold));
         var buyer = game.Clubs.First(c => c.League is not null && !game.Seasons.IsClubManaged(c.Index));
         var bid = new TransferBid(market.ListingOf(sold)!, buyer, 90_000);
@@ -238,7 +239,7 @@ public class PurchaseRefusalTests
             Assert.Equal(game.Clubs[borrower.ClubIndex].Players.Count + market.OwnListingsOutsideSquad(game.Clubs[borrower.ClubIndex]).Count(),
                 game.Finances.OwnedPlayers(borrower));
             Assert.Empty(g.Squads.ValidatePlayerIdentity());
-            (player.InjuredGames, player.SuspendedGames) = (40, 3); // führt nur der Kaderplatz
+            player.With(injuredGames: 40, suspendedGames: 3); // führt nur der Kaderplatz
         }))
             LifecycleRegressionTests.FinishSeason(game);
         Assert.Equal((0, 0), (player.InjuredGames, player.SuspendedGames));
@@ -262,7 +263,7 @@ public class PurchaseRefusalTests
         using (SeasonEndArrange.Before(g =>
         {
             var p = g.Clubs[seller.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-            p.ContractYears = 3;
+            p.SetContractYears(3);
             Assert.Equal(TransferResult.Accepted, market.Offer(g, seller, p));
             listing = market.ListingOf(p)!;
             borrower.SetMoney(100_000_000);
@@ -282,7 +283,7 @@ public class PurchaseRefusalTests
     {
         var (game, manager, club, market, _) = Start(4);
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        (p.ContractYears, p.Notice, p.NoticeYears) = (1, ContractNotice.Offered, 2);
+        p.With(contractYears: 1, notice: ContractNotice.Offered, noticeYears: 2);
         game.Finances.NotifyAbout(manager, p, SquadRules.OfferText(p, 2));
 
         Assert.Equal(TransferResult.Accepted, market.Offer(game, manager, p));
@@ -298,7 +299,7 @@ public class PurchaseRefusalTests
     {
         for (var n = 0; n < times; n++)
         {
-            keep.InjuredGames = 0;
+            keep.SetInjuredGames(0);
             game.Transfers.AnnounceContractEnds(game.CurrentDay, manager);
             game.Finance(manager).WritableInbox.RemoveAll(m => m.Player != keep); // Speicher frei halten
         }
@@ -315,7 +316,7 @@ public class PurchaseRefusalTests
     {
         var (game, manager, club, _, _) = Start();
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        (p.Age, p.ContractYears, p.Notice, p.NoticeYears) = (25, 2, ContractNotice.Offered, 3); // Laufzeit 2: kein neues Angebot
+        p.With(age: 25, contractYears: 2, notice: ContractNotice.Offered, noticeYears: 3); // Laufzeit 2: kein neues Angebot
         if (message)
             game.Finances.NotifyAbout(manager, p, SquadRules.OfferText(p, 3));
         Run(game, manager, p, 200);
@@ -330,7 +331,7 @@ public class PurchaseRefusalTests
     {
         var (game, manager, club, _, _) = Start();
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        (p.Age, p.ContractYears, p.Notice) = (25, 1, ContractNotice.None);
+        p.With(age: 25, contractYears: 1, notice: ContractNotice.None);
         var offered = false;
         for (var n = 0; n < 3_000 && !offered; n++)
         {
@@ -350,7 +351,7 @@ public class PurchaseRefusalTests
     {
         var (game, manager, club, _, _) = Start();
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        (p.Age, p.Condition, p.Technique, p.Form, p.ContractYears) = (25, 95, 95, 95, 2);
+        p.With(age: 25, condition: 95, technique: 95, form: 95, contractYears: 2);
         club.WritablePlayers.RemoveAll(x => x != p);
         if (message)
             game.Finances.NotifyAbout(manager, p, SquadRules.OfferText(p, 2));
@@ -368,7 +369,7 @@ public class PurchaseRefusalTests
         using (SeasonEndArrange.Before(g =>
         {
             p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-            (p.ContractYears, p.Notice, p.NoticeYears) = (1, ContractNotice.Offered, 2);
+            p.With(contractYears: 1, notice: ContractNotice.Offered, noticeYears: 2);
             g.Finance(manager).WritableInbox.Clear();
             g.Finances.NotifyAbout(manager, p, SquadRules.OfferText(p, 2));
             Assert.True(g.Finances.HasMessageAbout(p));

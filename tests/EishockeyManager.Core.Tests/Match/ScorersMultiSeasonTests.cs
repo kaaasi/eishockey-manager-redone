@@ -33,7 +33,7 @@ public class ScorersMultiSeasonTests
                         continue;
                     TestSeason.KeepSquad(game, manager, extendExpired: true);
                     foreach (var p in game.Clubs[manager.ClubIndex].Players)
-                        p.InsurancePremium = 100;
+                        p.SetInsurancePremium(100);
                 }
                 // Spieler vor dem Schritt festhalten: Abgänge am selben Tag behalten ihre Zähler am Objekt.
                 var squads = game.Managers.Select(m => game.Clubs[m.ClubIndex].Players.ToList()).ToList();

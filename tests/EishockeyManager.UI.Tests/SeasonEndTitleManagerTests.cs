@@ -67,7 +67,7 @@ public class SeasonEndTitleManagerTests
         {
             invalid.AddRange(g.Managers.SelectMany(m => g.Clubs[m.ClubIndex].Players
                 .Where(p => !p.OnLoan && g.Transfers.TransferMarket.Pool.Any(s => ReferenceEquals(s.Player, p))).TakeLast(2)));
-            invalid.ForEach(p => p.InjuredGames = PlayerInjuries.Permanent);
+            invalid.ForEach(p => p.SetInjuredGames(PlayerInjuries.Permanent));
         });
         Assert.Equal(4, invalid.Count);
         ManagerHeadAndName_AppearBelowTheirTitles(d, game, record);

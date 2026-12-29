@@ -19,7 +19,7 @@ public sealed class DressedAfterInjuryTests
 
     private static void HealFully(Player player)
     {
-        player.InjuredGames = 1;
+        player.SetInjuredGames(1);
         Assert.True(PlayerInjuries.Heal(player));
     }
 
@@ -41,7 +41,7 @@ public sealed class DressedAfterInjuryTests
         var row = club.SlotLine(injured);
         Assert.Equal(placed, row != 0);
 
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         if (refill)
             PlayerInjuries.RefillLineup(club);
         Assert.Equal(Club.MaxDressed - 1, club.DressedCount);
@@ -73,7 +73,7 @@ public sealed class DressedAfterInjuryTests
         var injured = coach.Rows.First(p => p.Role == PlayerRole.Forward && coach.IsDressed(p) && coach.Formation.Contains(p) == placed);
         var slot = coach.Formation.FindSlot(injured);
 
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
         var other = coach.Rows.First(p => p.Available && !coach.IsDressed(p));
         int? line = null;

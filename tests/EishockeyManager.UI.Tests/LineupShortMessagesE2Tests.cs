@@ -51,7 +51,7 @@ public class LineupShortMessagesE2Tests
     {
         var (d, screen, club) = Open();
         var p = FreeForward(club);
-        p.SuspendedGames = 2;
+        p.SetSuspendedGames(2);
         var before = club.Lineup[LineupSlot.Forward(0, 0)];
         SelectLine(d, 0);
         ClickRow(d, club, p);
@@ -67,7 +67,7 @@ public class LineupShortMessagesE2Tests
     {
         var (d, screen, club) = Open();
         var p = FreeForward(club);
-        p.InjuredGames = 3;
+        p.SetInjuredGames(3);
         SelectLine(d, 0);
         ClickRow(d, club, p);
         Assert.Equal(["Spieler ist", "Verletzt."], screen.MessageLines);
@@ -88,9 +88,9 @@ public class LineupShortMessagesE2Tests
         var slot = LineupSlot.Forward(0, 0);
         Assert.Equal(LineupResult.Assigned, club.AssignToLineup(slot, p));
         if (injured)
-            p.InjuredGames = 4;
+            p.SetInjuredGames(4);
         else
-            p.SuspendedGames = 2;
+            p.SetSuspendedGames(2);
         ClickSlot(d, slot);
         Assert.Equal(injured ? [] : ["Spieler ist", "noch gesperrt !"], screen.MessageLines);
         Assert.Equal(!injured, screen.MessageIsShort);
@@ -118,7 +118,7 @@ public class LineupShortMessagesE2Tests
         var p = FreeForward(club);
         var slot = LineupSlot.Forward(0, 0);
         club.AssignToLineup(slot, p);
-        p.SuspendedGames = 2;
+        p.SetSuspendedGames(2);
         club.SetAutoLineupEnabled(true);
         ClickSlot(d, slot);
         Assert.False(club.AutoLineupEnabled);

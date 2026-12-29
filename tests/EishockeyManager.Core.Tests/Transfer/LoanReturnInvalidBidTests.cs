@@ -11,7 +11,7 @@ public class LoanReturnInvalidBidTests
         var listing = game.Transfers.TransferMarket.Listings.First(l => l.Seller is null && !l.IsFreeAgent);
         var origin = listing.From;
         var player = listing.Player;
-        player.ContractYears = 1;
+        player.SetContractYears(1);
         Assert.Equal(TransferResult.Accepted,
             game.Transfers.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         var random = OriginalRandom.FromSeed(1);
@@ -21,7 +21,7 @@ public class LoanReturnInvalidBidTests
             PlayerFactory.Join(origin, talent, 1, false);
         }
         foreach (var p in origin.Players)
-            p.ContractYears = 1;
+            p.SetContractYears(1);
         return (player, origin, game.Clubs.SelectMany(c => c.Players).Concat(game.Transfers.TransferMarket.FreeAgents).ToHashSet());
     }
 

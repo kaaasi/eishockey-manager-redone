@@ -135,7 +135,7 @@ public class OwnPlayerListingTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        p.ContractYears = 3;
+        p.SetContractYears(3);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         RunToSeasonOver(game, g =>
         {

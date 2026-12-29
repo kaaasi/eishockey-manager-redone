@@ -138,9 +138,10 @@ public sealed partial class TransferModule
                     _game.Seasons.ClubRecordOrder());
                 if (buyer < 0)
                     continue;
-                p.UnsolicitedOffer = _game.Clubs.First(c => c.Index == buyer);
+                var bidder = _game.Clubs.First(c => c.Index == buyer);
+                p.SetUnsolicitedOffer(bidder);
                 foreach (var m in _game.Managers.Where(m => m.ClubIndex == club.Index && !m.Dismissed))
-                    _game.Finances.NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(p.UnsolicitedOffer, p));
+                    _game.Finances.NotifyAbout(m, p, UnsolicitedOfferRules.MessageText(bidder, p));
             }
         }
     }
@@ -156,7 +157,7 @@ public sealed partial class TransferModule
     {
         if (TransferRules.Random16(_game.OriginalRandom, 0, 3) != 0 || p.UnsolicitedOffer is null)
             return;
-        p.UnsolicitedOffer = null;
+        p.SetUnsolicitedOffer(null);
         DropOpenMessage(p);
     }
 
@@ -177,7 +178,7 @@ public sealed partial class TransferModule
         var club = _game.Clubs[manager.ClubIndex];
         if (player.UnsolicitedOffer is not { } buyer || !club.Players.Contains(player))
             return null;
-        player.UnsolicitedOffer = null;
+        player.SetUnsolicitedOffer(null);
         DropOpenMessage(player);
         var value = _game.Squads.PlayerValueOf(player, club, PlayerValueKind.Price, _game.OriginalRandom, manager.Level);
         var amount = UnsolicitedOfferRules.AmountThirds(value, buyer.Index >= UnsolicitedOfferRules.FirstForeignClub,
@@ -201,7 +202,7 @@ public sealed partial class TransferModule
             TransferMarket.Unlist(listing, _game); // Altstand vor A380: Spieler noch im Kader
         _game.Book(offer.Manager, FinanceCategory.Transfers, offer.Amount);
         club.RemovePlayer(p);
-        p.UnsolicitedOffer = null;
+        p.SetUnsolicitedOffer(null);
         DropOpenMessage(p);
         var buyer = offer.Buyer;
         TransferMarket.SetPoolClub(p, buyer);

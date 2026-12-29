@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -10,7 +11,7 @@ namespace EishockeyManager.Core.Tests;
 public class AutoLineupSelectionTests
 {
     private static Player P(PlayerRole role, int c, int t, int f, int number = 1) =>
-        new() { Name = $"{role}{number}", Role = role, Condition = c, Technique = t, Form = f, Number = number };
+        new Player { Name = $"{role}{number}", Role = role }.With(condition: c, technique: t, form: f, number: number);
 
     private static GameState Create(int seed = 3)
     {
@@ -47,7 +48,7 @@ public class AutoLineupSelectionTests
         // Torhütersuche: Ausweichrolle Abwehr.
         Assert.Equal(2, AutoLineupRule.FindBest([g1, g2, d], [true, true, false], 0));
         // Verletzte und Gesperrte zählen nicht (+0x09 & 3).
-        d.InjuredGames = 2;
+        d.SetInjuredGames(2);
         Assert.Equal(-1, AutoLineupRule.FindBest([g1, g2, d], [true, true, false], 0));
     }
 
@@ -132,7 +133,7 @@ public class AutoLineupSelectionTests
         var game = Create();
         var club = game.Clubs[2];
         var victim = club.Lineup[LineupSlot.Forward(0, 0)]!;
-        victim.SuspendedGames = 3;
+        victim.SetSuspendedGames(3);
         game.Continue();
         Assert.False(club.Lineup.Contains(victim));
         Assert.False(club.IsDressed(victim));

@@ -47,17 +47,18 @@ public static class PlayerFactory
     /// </summary>
     internal static void RollSquadValues(Player p, int teamCondition, int teamTechnique, RandomSource random, bool managed = false)
     {
-        p.Age = SquadSetup.Between(random, SquadSetup.MinAge, SquadSetup.MaxAge);
-        p.Talent = SquadSetup.Between(random, 0, 9);
-        p.Condition = Player.Clamp(teamCondition + SquadSetup.Between(random, -2, 2));
-        p.Technique = Player.Clamp(teamTechnique + SquadSetup.Between(random, -2, 2));
-        p.Form = SquadSetup.Between(random, 40, 60);
+        p.SetAge(SquadSetup.Between(random, SquadSetup.MinAge, SquadSetup.MaxAge));
+        p.SetTalent(SquadSetup.Between(random, 0, 9));
+        p.SetStrengths(
+            Player.Clamp(teamCondition + SquadSetup.Between(random, -2, 2)),
+            Player.Clamp(teamTechnique + SquadSetup.Between(random, -2, 2)),
+            SquadSetup.Between(random, 40, 60));
         if (managed)
-            p.Strain = SquadSetup.Between(random, StartStrainMin, StartStrainMax);
+            p.SetStrain(SquadSetup.Between(random, StartStrainMin, StartStrainMax));
         else
-            p.Energy = SquadSetup.Between(random, 50, 80);
-        p.ContractYears = SquadSetup.StartContractYears;
-        p.MonthlySalary = Contracts.BaseSalary(p, random);
+            p.SetEnergy(SquadSetup.Between(random, 50, 80));
+        p.SetContractYears(SquadSetup.StartContractYears);
+        p.SetMonthlySalary(Contracts.BaseSalary(p, random));
     }
 
     /// <summary>
@@ -84,15 +85,16 @@ public static class PlayerFactory
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(old);
-        var p = new Player { Name = name, Role = old.Role, IsForeigner = old.IsForeigner };
-        p.Age = TransferRules.Random16(random, 18, 25);
+        var p = Player.Create(name, old.Role, old.IsForeigner);
+        p.SetAge(TransferRules.Random16(random, 18, 25));
         var s = TransferRules.Random16(random, 40, 92);
-        p.Condition = Player.Clamp(TransferRules.Random16(random, s - 5, s + 5));
-        p.Technique = Player.Clamp(TransferRules.Random16(random, s - 5, s + 5));
-        p.Form = old.PoolForm ?? old.Form;
-        p.Talent = old.Talent;
-        p.Energy = TalentEnergy;
-        p.Trend = PlayerTrend.Rising;
+        p.SetStrengths(
+            Player.Clamp(TransferRules.Random16(random, s - 5, s + 5)),
+            Player.Clamp(TransferRules.Random16(random, s - 5, s + 5)),
+            old.PoolForm ?? old.Form);
+        p.SetTalent(old.Talent);
+        p.SetEnergy(TalentEnergy);
+        p.SetTrend(PlayerTrend.Rising);
         game.Squads.AssignPlayerId(p);
         return p; // +0x19 gehört zum Kaderplatz: Wurf erst dort (A675, HiddenSkills)
     }
@@ -113,17 +115,23 @@ public static class PlayerFactory
     /// </summary>
     internal static void ApplyTalentValues(Player p, int clubStrength, RandomSource random)
     {
-        p.Age = SquadSetup.Between(random, TalentMinAge, TalentMaxAge);
-        p.Talent = SquadSetup.Between(random, TalentMinTalent, TalentMaxTalent);
+        p.SetAge(SquadSetup.Between(random, TalentMinAge, TalentMaxAge));
+        p.SetTalent(SquadSetup.Between(random, TalentMinTalent, TalentMaxTalent));
         var b = SquadSetup.BaseValue(clubStrength);
-        p.Condition = Player.Clamp(b - SquadSetup.Between(random, 2, 8));
-        p.Technique = Player.Clamp(b - SquadSetup.Between(random, 2, 8));
-        p.Form = SquadSetup.Between(random, 45, 60);
-        p.Energy = TalentEnergy;
-        p.Trend = PlayerTrend.Rising;
-        p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.Caps = 0;
+        p.SetStrengths(
+            Player.Clamp(b - SquadSetup.Between(random, 2, 8)),
+            Player.Clamp(b - SquadSetup.Between(random, 2, 8)),
+            SquadSetup.Between(random, 45, 60));
+        p.SetEnergy(TalentEnergy);
+        p.SetTrend(PlayerTrend.Rising);
+        p.SetGames(0);
+        p.SetGoals(0);
+        p.SetAssists(0);
+        p.SetPenalties(0, 0);
+        p.SetCaps(0);
         p.ResetCompetitionCounters();
-        p.InjuredGames = p.SuspendedGames = 0;
+        p.SetInjuredGames(0);
+        p.SetSuspendedGames(0);
     }
 
     /// <summary>
@@ -135,12 +143,13 @@ public static class PlayerFactory
     internal static void ApplyScoutedTalentValues(Player p, int s, RandomSource random)
     {
         ArgumentNullException.ThrowIfNull(p);
-        p.Age = TransferRules.Random16(random, ScoutedMinAge, ScoutedMaxAge);
-        p.Form = TransferRules.Random16(random, 45, 55);
-        p.PoolForm = null; // Pool +0x17 ist die gewürfelte Form (0x42CB1 kopiert sie), eine alte Poolform verfällt
-        p.Technique = Player.Clamp(TransferRules.Random16(random, s - 5, s + 1));
-        p.Condition = Player.Clamp(TransferRules.Random16(random, s - 5, s + 1));
-        p.InjuredGames = p.SuspendedGames = 0;
+        p.SetAge(TransferRules.Random16(random, ScoutedMinAge, ScoutedMaxAge));
+        p.SetForm(TransferRules.Random16(random, 45, 55));
+        p.SetPoolForm(null); // Pool +0x17 ist die gewürfelte Form (0x42CB1 kopiert sie), eine alte Poolform verfällt
+        p.SetTechnique(Player.Clamp(TransferRules.Random16(random, s - 5, s + 1)));
+        p.SetCondition(Player.Clamp(TransferRules.Random16(random, s - 5, s + 1)));
+        p.SetInjuredGames(0);
+        p.SetSuspendedGames(0);
     }
 
     /// <summary>Alter des Talents aus der Talentsuche. [ORIGINAL] Datei 0x06DE1: random(18, 21).</summary>
@@ -185,12 +194,11 @@ public static class PlayerFactory
     {
         if (loan != (agreement is not null) || agreement?.IsValidIn(club) == false)
             throw new ArgumentException("Eine Leihe benötigt einen anderen Stammverein und dessen Vertrag.", nameof(agreement));
-        p.OnLoan = loan;
-        p.Loan = agreement;
-        p.Insured = false;
-        p.NegotiationLock = 0;
-        p.ContractYears = contractYears;
-        p.MonthlySalary = Contracts.Demand(p);
+        p.SetLoan(loan, agreement);
+        p.SetInsured(false);
+        p.SetNegotiationLock(0);
+        p.SetContractYears(contractYears);
+        p.SetMonthlySalary(Contracts.Demand(p));
         // [ORIGINAL] neuer Kaderplatz (Datei 0x42CB1): Spiele für den Verein +0x1C = 0; die Saisonspiele (+0x06) bleiben (FILE07).
         // A135: alle Vereinszähler +0x1C–+0x26 je Wettbewerb.
         p.StartClubCounters();

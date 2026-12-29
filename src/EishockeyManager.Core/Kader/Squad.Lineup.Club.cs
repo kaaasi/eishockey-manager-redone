@@ -217,7 +217,7 @@ public sealed partial class Club
             return LineupResult.RosterFull;
         TakeOverDressed();
         _dressed.Add(player.Id);
-        player.LastLine = 0; // [ORIGINAL] Datei 0x4120D: auch ein Genesener verliert dabei seine alte Reihe +0x15
+        player.SetLastLine(0); // [ORIGINAL] Datei 0x4120D: auch ein Genesener verliert dabei seine alte Reihe +0x15
         DisableAutoLineup();
         return LineupResult.Dressed;
     }

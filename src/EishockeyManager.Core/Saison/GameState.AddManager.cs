@@ -227,14 +227,14 @@ public sealed partial class SeasonModule
                 if (DrawFreeSlot(pool, role, low, high, random) is not { } slot)
                     continue;
                 var p = slot.Player;
-                p.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
+                p.SetStrain(TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax));
                 p.RollTrend(random); // [ORIGINAL] 0x42CB1 ruft nach der Energie 0x4907A (Datei 0x42E6B), vor +0x19 und Alter
-                p.ContractYears = 1;
+                p.SetContractYears(1);
                 slot.Owner = PoolOwner.Taken;
                 slot.Manager = -1; // Besitzer ergibt sich aus dem Kader (wie beim Spielstart, SeatManagerSquads)
                 HiddenSkills.Roll(p, random);
                 slot.Club = club.Index;
-                p.Age = TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge);
+                p.SetAge(TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge));
                 if (p.Id == 0 && _game.Squads.NextPlayerId > 1)
                     _game.Squads.AssignPlayerId(p);
                 PlayerFactory.InsertSlot(club, p, managerSquad: true);

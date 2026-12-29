@@ -50,7 +50,7 @@ public class TransferViewButtonsScreenTests
         // Aufbau bleibt speicherbar: Aktionen der Oberfläche sichern vorher einen Rückfallpunkt (SaveGame.Save), ein Spieler in zwei
         // Kadern wäre dort ein Fehler.
         var player = bids[1].Listing.Player;
-        player.OnLoan = true;
+        player.SetLoan(true, player.Loan);
         var money = manager.Money;
         confirm = screen.Dialog.ConfirmButton;
         d.Click(confirm.X + 5, confirm.Y + 5);

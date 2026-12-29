@@ -15,9 +15,9 @@ public class InsuranceNegotiationLockTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.InsurancePremium = 0;
-            p.InsuranceLocked = false;
-            p.NegotiationLock = 0;
+            p.SetInsurancePremium(0);
+            p.SetInsuranceLocked(false);
+            p.SetNegotiationLock(0);
         }
         return (game, manager, club, club.Players.First(p => !p.OnLoan && p.InjuredGames == 0));
     }
@@ -53,7 +53,7 @@ public class InsuranceNegotiationLockTests
         Assert.True(p.InsuranceLocked);
         Assert.False(Contracts.CanChangeInsurance(p));
 
-        p.NegotiationLock = 0;
+        p.SetNegotiationLock(0);
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, insured: true, demandFilled: false));
         Assert.Equal(0, p.InsurancePremium); // Umschalten gesperrt: Stand wie beim Öffnen
     }
@@ -63,18 +63,18 @@ public class InsuranceNegotiationLockTests
     public void Insurance_LockedOrInjured_CannotChange()
     {
         var (game, manager, _, p) = Setup();
-        p.InsurancePremium = 321;
-        p.InsuranceLocked = true;
+        p.SetInsurancePremium(321);
+        p.SetInsuranceLocked(true);
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, insured: false, demandFilled: false));
         Assert.Equal(321, p.InsurancePremium);
 
-        p.InsuranceLocked = false;
-        p.InjuredGames = 3;
+        p.SetInsuranceLocked(false);
+        p.SetInjuredGames(3);
         Assert.False(Contracts.CanChangeInsurance(p));
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, insured: false, demandFilled: false));
         Assert.Equal(321, p.InsurancePremium);
 
-        p.InjuredGames = 0;
+        p.SetInjuredGames(0);
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, insured: false, demandFilled: false));
         Assert.Equal(0, p.InsurancePremium); // ohne Abschluss: ausschaltbar (0x4AAC5)
         Assert.False(p.InsuranceLocked);
@@ -87,7 +87,7 @@ public class InsuranceNegotiationLockTests
         var (game, manager, _, p) = Setup();
         Assert.Equal(0, game.Transfers.PayInsurance(manager, p, careerEnd: false));
 
-        p.InsurancePremium = 250;
+        p.SetInsurancePremium(250);
         var money = manager.Money;
         var book = game.Finance(manager).Book;
         var before = book.Current(FinanceCategory.Versicherung);
@@ -111,7 +111,7 @@ public class InsuranceNegotiationLockTests
         var (game, _, club, _) = Setup();
         LifecycleRegressionTests.FinishSeason(game);
         var p = club.Players.First(x => !x.OnLoan && x.ContractYears >= 1);
-        p.NegotiationLock = 7;
+        p.SetNegotiationLock(7);
         game.Seasons.StartNextSeason();
         Assert.Equal(7, p.NegotiationLock);
     }

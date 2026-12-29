@@ -109,8 +109,8 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // taken over at build time and the prepared strength 0x368B1 differ.
         foreach (var p in club.Lineup.Block(0))
         {
-            p.Technique = Math.Max(1, p.Technique - 40);
-            p.Condition = Math.Max(1, p.Condition - 40);
+            p.SetTechnique(Math.Max(1, p.Technique - 40));
+            p.SetCondition(Math.Max(1, p.Condition - 40));
         }
         game.UpdateManagerTeamValues();
         var homeFields = MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch: false);
@@ -166,8 +166,8 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         // weaken the players on the ice (line 0) only; the club fields are the mean of lines 0–2
         foreach (var p in club.Lineup.Block(0))
         {
-            p.Technique = Math.Max(1, p.Technique - 40);
-            p.Condition = Math.Max(1, p.Condition - 40);
+            p.SetTechnique(Math.Max(1, p.Technique - 40));
+            p.SetCondition(Math.Max(1, p.Condition - 40));
         }
         game.UpdateManagerTeamValues();
         var players = MatchEngine.LiveTeamOf(game, club, opponent, managed: true, managerMatch: true);
@@ -234,7 +234,7 @@ public class TeamwertAufstellungTests(ITestOutputHelper output)
         Assert.Equal(expected, TeamStrength.Rating(club.Lineup));
 
         foreach (var p in club.Players)
-            p.Energy = 10;
+            p.SetEnergy(10);
         foreach (var p in club.Lineup.Block(3).ToList())
             club.Lineup.Remove(p);
         Assert.Equal(expected, TeamStrength.Rating(club.Lineup));

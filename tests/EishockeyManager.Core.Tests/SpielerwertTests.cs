@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -105,7 +106,7 @@ public class SpielerwertTests
         var game = TestGames.Create();
         var club = game.Clubs.First(c => c.League == League.ZweiteLiga && c.Players.Count > 0);
         var goalie = club.Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        goalie.Trend = PlayerTrend.Rising;
+        goalie.SetTrend(PlayerTrend.Rising);
         var x = PlayerValue.Inputs(goalie, club, level: 4);
         Assert.True(x.Goalkeeper);
         Assert.Equal(2, x.ClubClass);
@@ -146,7 +147,7 @@ public class SpielerwertTests
         var tier = (int)finance.CostLeague;
         var p = game.Finances.CurrentParticipation(club.Index);
         foreach (var pl in club.Players) // Tore, Spiele und Strafen heben den Wert; der Kaufpreis des Remakes kennt sie nicht
-            (pl.Goals, pl.Games, pl.Penalties5) = (50, 1000, 5);
+            pl.With(goals: 50, games: 1000, penalties5: 5);
         var values = club.Players.Select(pl => (long)game.Squads.PlayerValueOf(pl, club, PlayerValueKind.Price, OriginalRandom.FromSeed(0), m.Level)).ToList();
 
         var random = OriginalRandom.FromSeed(7);

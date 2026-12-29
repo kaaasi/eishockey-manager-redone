@@ -32,11 +32,11 @@ public class SeasonEndGamesForClubTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var other in club.Players)
         {
-            other.ContractYears = 3;
-            other.Notice = ContractNotice.None;
+            other.SetContractYears(3);
+            other.SetNotice(ContractNotice.None);
         }
         var p = club.Players.Where(x => x.Role == PlayerRole.Forward && !x.OnLoan).MaxBy(x => x.Games)!;
-        p.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
+        p.SetContractYears(0); // am Saisonende heruntergezählt, Verhandlung steht an
         return (game, manager, club, p);
     }
 
@@ -110,7 +110,7 @@ public class SeasonEndGamesForClubTests
         for (var season = 0; season < 4; season++)
         {
             foreach (var other in club.Players)
-                other.ContractYears = Math.Max(other.ContractYears, 3);
+                other.SetContractYears(Math.Max(other.ContractYears, 3));
             PlaySeason(game);
             expected += p.SeasonGames(CompetitionSlot.League); // A135: +0x1C zählt nur die Liga
             Assert.Equal(expected, p.GamesForClub);
@@ -141,7 +141,7 @@ public class SeasonEndGamesForClubTests
         var game = TestGames.Create();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var p = club.Players.First(x => x.Role == PlayerRole.Forward);
-        p.Games = 12;
+        p.SetGames(12);
         Assert.Equal(12, p.GamesForClub);
         var other = game.Clubs.First(c => c.Index != club.Index && game.Managers.All(m => m.ClubIndex != c.Index));
         club.WritablePlayers.Remove(p);
@@ -149,7 +149,7 @@ public class SeasonEndGamesForClubTests
         Assert.Equal(12, p.Games); // Spalte SP behält die Spiele beim alten Verein (+0x06, FILE07)
         Assert.Equal(0, p.GamesForClub);
         Assert.Equal(0, PlayerValue.Inputs(p, other).Games0);
-        p.Games = 15;
+        p.SetGames(15);
         Assert.Equal(3, p.GamesForClub);
     }
 

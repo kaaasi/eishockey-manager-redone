@@ -63,9 +63,9 @@ public class StatistikenScreenTests
         var game = NewGame1();
         var n = 0;
         foreach (var p in Skaters(game).Take(15))
-            (p.Goals, p.Assists, p.Games) = (20 - n++, 1, 10);
+            p.With(goals: 20 - n++, assists: 1, games: 10);
         foreach (var g in Goalies(game).Take(5))
-            (g.GoalsAgainst, g.GoalieMinutes) = (10 + n++, 600);
+            g.With(goalsAgainst: 10 + n++, goalieMinutes: 600);
         var (_, screen) = Players(game);
 
         var (rows, hint) = screen.Layout(game);
@@ -85,8 +85,8 @@ public class StatistikenScreenTests
         var game = NewGame1();
         var rival = PoolPlayerOf(game, 1);
         var own = game.Clubs[5].Players.First(p => p.Role != PlayerRole.Goalkeeper); // Managerkader: im Pool
-        (rival.Goals, rival.Games) = (9, 5);
-        (own.Goals, own.Games) = (4, 5);
+        rival.With(goals: 9, games: 5);
+        own.With(goals: 4, games: 5);
         var (host, screen) = Players(game);
         host.Show(screen);
 
@@ -103,12 +103,12 @@ public class StatistikenScreenTests
         Assert.True(hint);
 
         var later = PoolPlayerOf(game, 7);
-        (later.Goals, later.Assists, later.Games) = (2, 1, 5); // nach dem eigenen Spieler, in „Manager“ ausgeblendet
+        later.With(goals: 2, assists: 1, games: 5); // nach dem eigenen Spieler, in „Manager“ ausgeblendet
         (rows, hint) = screen.Layout(game);
         Assert.Same(own, Assert.Single(rows).Entry.Player);
         Assert.False(hint); // letzter Aufgenommener hätte Zeile 61
 
-        own.Goals = 1; // nur noch ein Punkt: nicht aufgenommen
+        own.SetGoals(1); // nur noch ein Punkt: nicht aufgenommen
         (rows, hint) = screen.Layout(game);
         Assert.Empty(rows);
         Assert.True(hint);
@@ -144,9 +144,9 @@ public class StatistikenScreenTests
     {
         var game = NewGame1();
         var skater = game.Clubs[1].Players.First(p => p.Role != PlayerRole.Goalkeeper);
-        (skater.Games, skater.Goals, skater.Assists) = (15, 7, 12);
+        skater.With(games: 15, goals: 7, assists: 12);
         var goalie = game.Clubs[1].Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        (goalie.GoalsAgainst, goalie.GoalieMinutes) = (31, 845);
+        goalie.With(goalsAgainst: 31, goalieMinutes: 845);
         var s = new PlayerRankingEntry(skater, game.Clubs[1], 1);
         var g = new PlayerRankingEntry(goalie, game.Clubs[1], 1);
         const char f = UI.CompetitionWidgets.FigureSpace;

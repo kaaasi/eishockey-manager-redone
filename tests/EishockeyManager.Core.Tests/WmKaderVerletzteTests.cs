@@ -27,8 +27,8 @@ public class WmKaderVerletzteTests
         var (game, coach) = WorldOnlyCoach();
         var best = game.National.NationalCandidates().Where(c => c.Player.Role == PlayerRole.Forward)
             .OrderByDescending(c => Sum(c.Player)).First().Player;
-        best.InjuredGames = 5;
-        best.InjuryKind = 3;
+        best.SetInjuredGames(5);
+        best.SetInjuryKind(3);
 
         game.National.AutoNominate();
         var member = coach.Member(best);
@@ -47,7 +47,7 @@ public class WmKaderVerletzteTests
         var (game, coach) = WorldOnlyCoach();
         coach.ClearSquad();
         var p = game.National.NationalCandidates()[0].Player;
-        p.InjuredGames = 2;
+        p.SetInjuredGames(2);
         Assert.Equal(NominationResult.Added, game.National.ToggleNomination(p));
         Assert.Equal(0, coach.SlotOf(p).InjuredGames);
         Assert.Equal(2, p.InjuredGames);
@@ -82,7 +82,7 @@ public class WmKaderVerletzteTests
                         {
                             var best = game.National.NationalCandidates().Where(c => c.Player.Role == role)
                                 .OrderByDescending(c => Sum(c.Player)).First().Player;
-                            best.InjuredGames = 3;
+                            best.SetInjuredGames(3);
                             injured.Add(best);
                         }
                     game.National.AutoNominate();

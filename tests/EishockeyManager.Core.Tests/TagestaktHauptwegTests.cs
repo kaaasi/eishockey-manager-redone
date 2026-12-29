@@ -116,7 +116,7 @@ public class TagestaktHauptwegTests
             TopUp(game);
             var listings = game.Transfers.TransferMarket.Listings.Where(l => l.Seller is null).ToList();
             foreach (var l in listings)
-                l.Player.Strain = 120;
+                l.Player.SetStrain(120);
             var players = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
             var from = game.Finances.FinanceDay;
             game.Continue();
@@ -230,7 +230,7 @@ public class TagestaktHauptwegTests
             // Sperre 50 für alle Spieler von Manager 1 – ohne sie bliebe die Mutation „Verträge aller Manager“
             // in (c) grün (Sperre 0 zählt nicht, Meldung und Angebot fallen in den wenigen Takten selten).
             foreach (var p in game.Clubs[m1.ClubIndex].Players)
-                p.NegotiationLock = 50;
+                p.SetNegotiationLock(50);
             var squad1 = game.Clubs[m1.ClubIndex].Players.ToDictionary(p => p, p => (p.Notice, p.NegotiationLock, p.UnsolicitedOffer));
             // Vergleich vor der ersten Poolschleife des Saisonendes: Sie löscht die Angebotsbits jedes Kaderplatzes (Datei 0x274EB).
             using (SeasonEndArrange.Before(_ =>

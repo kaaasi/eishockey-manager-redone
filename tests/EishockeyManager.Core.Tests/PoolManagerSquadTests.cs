@@ -121,10 +121,10 @@ public class PoolManagerSquadTests
         var game = Create(2, (5, League.Bundesliga)); // Saat 2: Vorbedingung des Vertragsendes erfüllt; die Probe hängt an der Saat
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         var lost = club.Players[3];
         var index = IndicesOf(game, club)[3];
-        lost.ContractYears = 1;
+        lost.SetContractYears(1);
         PlayToSeasonOver(game);
         game.Seasons.StartNextSeason();
 
@@ -150,7 +150,7 @@ public class PoolManagerSquadTests
         var origin = game.Clubs[game.Managers[0].ClubIndex];
         var borrower = game.Clubs[game.Managers[1].ClubIndex];
         foreach (var p in origin.Players.Concat(borrower.Players))
-            (p.ContractYears, p.Age) = (3, 25);
+            p.With(contractYears: 3, age: 25);
         var lent = origin.Players.Last(p => p.Role == PlayerRole.Forward);
         var index = IndicesOf(game, origin)[origin.Players.IndexOf(lent)];
         origin.RemovePlayer(lent);

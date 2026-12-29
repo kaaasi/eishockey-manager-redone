@@ -206,7 +206,7 @@ public static class Contracts
     internal static void ReleaseInsuranceLocks(Club club)
     {
         foreach (var p in club.Players)
-            p.InsuranceLocked = false;
+            p.SetInsuranceLocked(false);
     }
 
     /// <summary>
@@ -221,13 +221,13 @@ public static class Contracts
             insured = p.Insured;
         var added = insured && !p.Insured;
         if (added && (accepted || lockOnFailure))
-            p.InsuranceLocked = true;
+            p.SetInsuranceLocked(true);
         if (!accepted)
             return;
         if (added)
-            p.InsurancePremium = InsuranceOffer(game, manager, p);
+            p.SetInsurancePremium(InsuranceOffer(game, manager, p));
         else if (!insured)
-            p.InsurancePremium = 0;
+            p.SetInsurancePremium(0);
     }
 
     /// <summary>
@@ -345,12 +345,12 @@ public static class Contracts
         ApplyInsurance(game, manager, p, insured, result == NegotiationResult.Accepted, lockOnFailure: true);
         if (result == NegotiationResult.Accepted)
         {
-            p.ContractYears = newYears;
-            p.MonthlySalaryThirds = newSalaryThirds;
+            p.SetContractYears(newYears);
+            p.SetMonthlySalaryThirds(newSalaryThirds);
         }
         CloseWindow(game, p);
         if (result != NegotiationResult.Accepted)
-            p.NegotiationLock = ContractRules.LockDays(game.OriginalRandom);
+            p.SetNegotiationLock(ContractRules.LockDays(game.OriginalRandom));
         return result;
     }
 
@@ -412,8 +412,7 @@ public static class Contracts
     {
         if (p.Notice != ContractNotice.Offered)
             return;
-        p.Notice = ContractNotice.None;
-        p.NoticeYears = 0;
+        p.SetNotice(ContractNotice.None, 0);
         game.Transfers.DropOpenMessage(p);
     }
 

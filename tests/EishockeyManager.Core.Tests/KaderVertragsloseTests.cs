@@ -50,7 +50,7 @@ public class KaderVertragsloseTests
         LifecycleRegressionTests.FinishSeason(game);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
+        player.SetContractYears(0); // am Saisonende heruntergezählt, Verhandlung steht an
         game.Seasons.StartNextSeason();
         Assert.DoesNotContain(player, club.Players);
         AssertLost(game, player);

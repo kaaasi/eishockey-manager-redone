@@ -184,18 +184,16 @@ public sealed partial class TransferModule
                 RollInjuryOutsideMatch(eventDay ?? day - 1, manager, club, p); // A864: Datei 0x07462–0x07548, vor dem Ruhestandswurf
                 if (SquadRules.RetirementRoll(p, _game.OriginalRandom) && p.Notice is not (ContractNotice.Retiring or ContractNotice.Offered))
                 {
-                    p.Notice = ContractNotice.Retiring;
-                    p.NoticeYears = 0;
+                    p.SetNotice(ContractNotice.Retiring, 0);
                     NotifyClub(club, SquadRules.RefusalText(p), p);
                 }
                 ExpireUnsolicitedOffer(p); // [ORIGINAL] Datei 0x07626–0x07673, zwischen Ruhestand und Verlängerungsangebot
                 // [ORIGINAL] Verfall eines Verlängerungsangebots (Datei 0x0767A–0x076E3): random(0, 5) = 0 → Sperre random(9, 17), Meldung weg.
                 if (p.Notice == ContractNotice.Offered && TransferRules.Random16(_game.OriginalRandom, 0, 5) == 0 && HasOpenMessage(p))
                 {
-                    p.Notice = ContractNotice.None;
-                    p.NoticeYears = 0;
+                    p.SetNotice(ContractNotice.None, 0);
                     DropOpenMessage(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
-                    p.NegotiationLock = TransferRules.Random16(_game.OriginalRandom, 9, 17);
+                    p.SetNegotiationLock(TransferRules.Random16(_game.OriginalRandom, 9, 17));
                 }
                 if (p.OnLoan)
                     continue;
@@ -204,9 +202,8 @@ public sealed partial class TransferModule
                     continue;
                 if (HasOpenMessage(p) || p.Notice is not (ContractNotice.None or ContractNotice.Offered) || p.ContractYears != 1)
                     continue;
-                p.Notice = ContractNotice.Offered;
-                p.NegotiationLock = 0; // [ORIGINAL] +0x18 = 100 + n ersetzt eine laufende Sperre (Datei 0x07951)
-                p.NoticeYears = SquadRules.OfferedYears(TransferRules.Random16(_game.OriginalRandom, 0, 100));
+                p.SetNegotiationLock(0); // [ORIGINAL] +0x18 = 100 + n ersetzt eine laufende Sperre (Datei 0x07951)
+                p.SetNotice(ContractNotice.Offered, SquadRules.OfferedYears(TransferRules.Random16(_game.OriginalRandom, 0, 100)));
                 NotifyClub(club, SquadRules.OfferText(p, p.NoticeYears), p);
             }
             RollUnsolicitedOffers(manager); // +0x09 Bit 0x40 (zweite Schleife, Datei 0x07996)
@@ -272,12 +269,8 @@ public sealed partial class TransferModule
             DropOpenMessage(p);
             NotifyClub(club, SquadRules.RetirementText(p), showNow: showNow);
         }
-        p.ContractYears = 0;
-        p.MonthlySalary = 0;
-        p.Insured = false;
-        p.InsuranceLocked = false;
-        p.OnLoan = false;
-        p.Loan = null;
+        p.ClearContract();
+        p.SetLoan(false, null);
         RetiredPlayers.Add(p);
     }
 
@@ -304,8 +297,8 @@ public sealed partial class TransferModule
             return;
         if (ComputerSquadChance(SquadRules.ComputerExtendChance))
         {
-            p.ContractYears = SquadSetup.Between(ComputerSquadRandom, SquadRules.ComputerMinYears, SquadRules.ComputerMaxYears);
-            p.MonthlySalary = Contracts.Demand(p);
+            p.SetContractYears(SquadSetup.Between(ComputerSquadRandom, SquadRules.ComputerMinYears, SquadRules.ComputerMaxYears));
+            p.SetMonthlySalary(Contracts.Demand(p));
         }
     }
 
@@ -364,9 +357,9 @@ public sealed partial class TransferModule
         TransferMarket.AgeLostPlayers(_game); // A391: Plätze früher verlorener Spieler vor dem Kaderlauf
         foreach (var p in TransferMarket.FreeAgents.ToArray())
         {
-            p.Age++;
-            p.NegotiationLock = 0;
-            p.Notice = ContractNotice.None;
+            p.AgeOneYear();
+            p.SetNegotiationLock(0);
+            p.SetNotice(ContractNotice.None);
             bool ends;
             using (Draws.Scope(ComputerSquadScope))
                 ends = SquadRules.CareerEnds(p.Age, ComputerSquadRandom);
@@ -509,13 +502,13 @@ public sealed partial class TransferModule
     {
         foreach (var p in _game.Clubs[manager.ClubIndex].Players)
         {
-            p.Condition = Player.Clamp(TransferRules.Random16(random, startBase - 2, startBase + 2));
-            p.Technique = Player.Clamp(TransferRules.Random16(random, startBase - 2, startBase + 2));
+            p.SetCondition(Player.Clamp(TransferRules.Random16(random, startBase - 2, startBase + 2)));
+            p.SetTechnique(Player.Clamp(TransferRules.Random16(random, startBase - 2, startBase + 2)));
             _ = TransferRules.Random16(random, startBase - 2, startBase + 2);
-            p.Form = TransferRules.Random16(random, 40, 60);
+            p.SetForm(TransferRules.Random16(random, 40, 60));
             // [ORIGINAL] 0x29EB4 vor 0x29EE4: erst +0x2C = Wert(Preis), dann +0x28 = Wert(Gehalt).
-            p.PurchasePrice = Contracts.ValuePrice(_game, manager, p);
-            p.MonthlySalary = Contracts.ValueSalary(_game, manager, p);
+            p.SetPurchasePrice(Contracts.ValuePrice(_game, manager, p));
+            p.SetMonthlySalary(Contracts.ValueSalary(_game, manager, p));
         }
     }
 
@@ -541,8 +534,8 @@ public sealed partial class TransferModule
                     HiddenSkills.Roll(p, _game.OriginalRandom);
                 }
                 // [ORIGINAL] 0x29EB4 vor 0x29EE4: erst +0x2C = Wert(Preis), dann +0x28 = Wert(Gehalt).
-                p.PurchasePrice = Contracts.ValuePrice(_game, manager, p);
-                p.MonthlySalary = Contracts.ValueSalary(_game, manager, p);
+                p.SetPurchasePrice(Contracts.ValuePrice(_game, manager, p));
+                p.SetMonthlySalary(Contracts.ValueSalary(_game, manager, p));
             }
         }
     }

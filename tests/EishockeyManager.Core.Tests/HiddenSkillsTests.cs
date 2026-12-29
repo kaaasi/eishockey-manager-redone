@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -112,7 +113,7 @@ public class HiddenSkillsTests
         foreach (var (role, pos) in new[] { (PlayerRole.Goalkeeper, 1), (PlayerRole.Defender, 1), (PlayerRole.Defender, 1) })
             squad.Players.Add(new LivePlayer
             {
-                Player = new Player { Name = "X", Role = role, Condition = 60, Technique = 70, Form = 50, HiddenSkill1 = 15, HiddenSkill2 = 15 },
+                Player = new Player { Name = "X", Role = role }.With(condition: 60, technique: 70, form: 50, hiddenSkill1: 15, hiddenSkill2: 15),
                 Position = pos,
                 Dressed = true,
                 Energy = 100,

@@ -186,7 +186,7 @@ public sealed partial class TransferMarket
         _pool.Clear();
         for (var i = 1; i < layout.Size; i++)
         {
-            var p = new Player { Name = "", Role = layout.RoleOf(i), ContractYears = 0 };
+            var p = new Player { Name = "", Role = layout.RoleOf(i) };
             TransferPoolRules.RollStartValues(p, random);
             _pool.Add(new PoolSlot { Index = i, Player = p, Club = 0, Owner = PoolOwner.Free });
         }
@@ -208,12 +208,12 @@ public sealed partial class TransferMarket
         {
             if (slot.Index == defenders || slot.Index == forwards) // [ORIGINAL] Grenzen DGROUP 0x382: 21, 97, 200
                 role++;
-            slot.Player.Talent = TransferRules.Random16(random, 0, 9);
+            slot.Player.SetTalent(TransferRules.Random16(random, 0, 9));
             if (slot.Player.Name.Length == 0 && slot.Owner == PoolOwner.Free)
                 NameFromLeague(game, slot, role, random, names, held);
         }
         foreach (var slot in _pool)
-            slot.Player.RoleValue = TransferPoolRules.RollRoleValue(layout, slot.Index, random);
+            slot.Player.SetRoleValue(TransferPoolRules.RollRoleValue(layout, slot.Index, random));
         if (!start)
             NameNationalSlots(game, random, held);
         AssignPoolIds(game);
@@ -250,14 +250,14 @@ public sealed partial class TransferMarket
                         from.RemovePlayer(taken);
                         from.Lineup.FillGaps(from.Players);
                     }
-                    return new Player { Name = drawn.Name, Role = role, IsForeigner = taken?.IsForeigner ?? false };
+                    return Player.Create(drawn.Name, role, taken?.IsForeigner ?? false);
                 },
                 p =>
                 {
-                    p.ContractYears = SquadSetup.StartContractYears;
-                    p.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
+                    p.SetContractYears(SquadSetup.StartContractYears);
+                    p.SetStrain(TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax));
                     p.RollTrend(random);
-                    p.Age = TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge);
+                    p.SetAge(TransferRules.Random16(random, SquadSetup.MinAge, SquadSetup.MaxAge));
                     HiddenSkills.Roll(p, random);
                 });
         }
@@ -335,7 +335,7 @@ public sealed partial class TransferMarket
             {
                 // [ORIGINAL] Der Kaderplatz ist der Poolplatz: Talent +0x12 = random(0, 9) aus dem Poolaufbau (Datei 0x5B2E8) gilt
                 // auch für die Plätze der Manager (vorher eigene Quelle).
-                player.Talent = slot.Player.Talent;
+                player.SetTalent(slot.Player.Talent);
                 Seat(slot, player, club, seated);
             }
         }
@@ -441,7 +441,7 @@ public sealed partial class TransferMarket
             var slot = _pool[i - 1];
             if (slot.Owner != PoolOwner.Free || IsManaged(game, game.Clubs[slot.Club]))
                 continue;
-            slot.Player.Talent = 0; // [ORIGINAL] N1: Byte 18 des Namens überschreibt Talent +0x12 (Datei 0x5AED6–0x5AEFC)
+            slot.Player.SetTalent(0); // [ORIGINAL] N1: Byte 18 des Namens überschreibt Talent +0x12 (Datei 0x5AED6–0x5AEFC)
             if (!candidates.Any(n => !poolNames.Contains(n)))
                 continue;
             for (var attempt = 0; attempt < 100_000; attempt++)

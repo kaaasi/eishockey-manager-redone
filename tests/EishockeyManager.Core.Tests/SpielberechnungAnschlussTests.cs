@@ -84,7 +84,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         foreach (var p in own.Lineup.Players.Skip(8).ToList())
             own.Lineup.Remove(p);
         foreach (var p in own.Players.Where(p => !own.Lineup.Contains(p)))
-            p.InjuredGames = 50;
+            p.SetInjuredGames(50);
         while (game.Cups.Results.Count(r => r.Home == own.Index) < 2 || game.Cups.Results.Count(r => r.Away == own.Index) < 2)
             TestSeason.PlayMatchDay(game);
         Assert.All(game.Cups.Results.Where(r => r.Involves(own.Index)),
@@ -132,7 +132,7 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
         LifecycleRegressionTests.FinishSeason(game);
         var capped = AllPlayers(game).FirstOrDefault();
         Assert.NotNull(capped);
-        capped.Caps = 3;
+        capped.SetCaps(3);
         Assert.True(AllPlayers(game).Sum(p => p.Goals) > 0);
         game.Seasons.StartNextSeason();
         Assert.All(AllPlayers(game), p =>

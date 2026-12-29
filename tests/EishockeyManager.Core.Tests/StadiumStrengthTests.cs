@@ -41,7 +41,7 @@ public class StadiumStrengthTests
         Assert.Equal(before + 5, SpectatorRules.Strength(game, club));
         var again = SpectatorRules.Strength(game, club);
         foreach (var player in club.Players)
-            player.Form = Math.Min(99, player.Form + 20);
+            player.SetForm(Math.Min(99, player.Form + 20));
         Assert.Equal(again, SpectatorRules.Strength(game, club));
     }
 }

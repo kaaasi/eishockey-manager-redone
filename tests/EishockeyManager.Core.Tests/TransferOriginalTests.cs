@@ -10,7 +10,7 @@ namespace EishockeyManager.Core.Tests;
 public class TransferOriginalTests
 {
     private static Player NewPlayer(PlayerRole role, int c, int t, int f, int age, PlayerTrend trend) =>
-        new() { Name = "TEST", Role = role, Condition = c, Technique = t, Form = f, Age = age, Trend = trend };
+        new Player { Name = "TEST", Role = role }.With(condition: c, technique: t, form: f, age: age, trend: trend);
 
     /// <summary>
     /// Die sechs Preise der Transferliste im Video (oberflaeche_1102, Spielbeginn: keine Spiele, Tore, Strafen) folgen exakt

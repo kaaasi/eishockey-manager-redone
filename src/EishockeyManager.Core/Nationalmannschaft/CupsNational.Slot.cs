@@ -14,13 +14,13 @@ public sealed partial class NationalModule
         var slot = source.CopyForNationalSlot();
         _game.Squads.AssignPlayerId(slot);
         var random = _game.OriginalRandom;
-        slot.Strain = TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax);
+        slot.SetStrain(TransferRules.Random16(random, PlayerFactory.StartStrainMin, PlayerFactory.StartStrainMax));
         slot.RollTrend(random);
         var start = new SlotStart(slot.Strain, slot.TrendScore, slot.TrendControl);
         var level = NationalCoach is { } coach ? _game.Managers[coach.Manager].Level : _game.Managers[0].Level;
         var value = PlayerValue.Compute(PlayerValue.NewSlotInputs(source, start, _game.Clubs[club], level),
             PlayerValueKind.Salary, PlayerValue.NoDraw);
-        slot.MonthlySalaryThirds = value * TransferRules.Random16(random, Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent) / 100;
+        slot.SetMonthlySalaryThirds(value * TransferRules.Random16(random, Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent) / 100);
         return slot;
     }
 }

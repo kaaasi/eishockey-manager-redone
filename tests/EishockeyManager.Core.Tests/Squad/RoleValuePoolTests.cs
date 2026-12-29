@@ -71,7 +71,7 @@ public class RoleValuePoolTests
     [Fact]
     public void PoolSlot_NewPlayer_TakesRoleValueOfSlot()
     {
-        var old = new Player { Name = "ALT", Role = PlayerRole.Defender, RoleValue = 27 };
+        var old = new Player { Name = "ALT", Role = PlayerRole.Defender }.With(roleValue: 27);
         var slot = new PoolSlot { Index = 30, Player = old, Club = 0 };
         var fresh = new Player { Name = "NEU", Role = PlayerRole.Defender };
         Assert.False(fresh.HasRoleValue);
@@ -98,7 +98,7 @@ public class RoleValuePoolTests
             {
                 var p = new Player { Name = $"V{i}", Role = PlayerRole.Defender };
                 if (roleValue is { } v)
-                    p.RoleValue = v;
+                    p.SetRoleValue(v);
                 players.Add(p);
             }
             const int games = 2_000;

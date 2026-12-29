@@ -325,7 +325,7 @@ public sealed partial class GameState
                 LogoGraphic = c.LogoGraphic,
                 League = leagueOf.TryGetValue(c.Index, out var league) ? league : null,
             };
-            club.WritablePlayers.AddRange(c.Players.Select(p => new Player { Name = p.Name, Role = p.Role, IsForeigner = p.IsForeigner }));
+            club.WritablePlayers.AddRange(c.Players.Select(p => Player.Create(p.Name, p.Role, p.IsForeigner)));
             return club;
         }).ToList();
 

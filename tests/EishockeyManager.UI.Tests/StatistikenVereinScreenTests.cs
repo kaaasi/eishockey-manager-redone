@@ -174,8 +174,8 @@ public class StatistikenVereinScreenTests
         var slot = game.Transfers.TransferMarket.Pool.First(s => s.Owner == PoolOwner.Free && s.Player.Role != PlayerRole.Goalkeeper);
         slot.Club = 1;
         var rival = slot.Player;
-        (rival.Goals, rival.Games) = (9, 5);
-        (own.Goals, own.Games) = (4, 5);
+        rival.With(goals: 9, games: 5);
+        own.With(goals: 4, games: 5);
         var host = new ScreenHost(null!) { Session = new GameSession(game) };
         var screen = new PlayerStatisticsScreen(host, new MainMenuScreen(host));
         host.Show(screen);

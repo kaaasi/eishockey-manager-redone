@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -15,7 +16,7 @@ public class KaufEinsortierenTests
 
     private static Player NewPlayer(PlayerRole role, int value, string name)
     {
-        var p = new Player { Name = name, Role = role, Condition = value, Technique = value, Form = value, Age = 25, ContractYears = 2 };
+        var p = new Player { Name = name, Role = role }.With(condition: value, technique: value, form: value, age: 25, contractYears: 2);
         typeof(Player).GetProperty(nameof(Player.Id))!.SetValue(p, Interlocked.Increment(ref s_nextId));
         return p;
     }
@@ -180,10 +181,10 @@ public class KaufEinsortierenTests
         var origin = game.Clubs[game.Managers[0].ClubIndex];
         var borrower = game.Clubs[game.Managers[1].ClubIndex];
         var keeper = origin.Players.First(p => p.Role == PlayerRole.Goalkeeper);
-        keeper.Age = 25;
+        keeper.SetAge(25);
         origin.RemovePlayer(keeper);
         PlayerFactory.Join(borrower, keeper, 1, loan: true, new PlayerLoan(origin, 2, keeper.MonthlySalary, false));
-        keeper.ContractYears = 2; // A115: Rückkehr mit dem Leih-Kaderplatz, also mit Restlaufzeit
+        keeper.SetContractYears(2); // A115: Rückkehr mit dem Leih-Kaderplatz, also mit Restlaufzeit
         AssertSortedIn(borrower, keeper);
 
         LifecycleRegressionTests.FinishSeason(game);

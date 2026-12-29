@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -183,8 +184,8 @@ public class TalentSearchTests
         while (club.Players.Count > 27)
             club.WritablePlayers.RemoveAt(club.Players.Count - 1);
         Assert.Equal(27, game.Finances.OwnedPlayers(me));
-        other.WritablePlayers.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true,
-            Loan = new PlayerLoan(club, 2, 1_000, false) });
+        other.WritablePlayers.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward }
+            .With(onLoan: true, loan: new PlayerLoan(club, 2, 1_000, false)));
         Assert.Equal(28, game.Finances.OwnedPlayers(me));
 
         Assert.Null(game.Finances.JoinScoutedTalent(me, 60));

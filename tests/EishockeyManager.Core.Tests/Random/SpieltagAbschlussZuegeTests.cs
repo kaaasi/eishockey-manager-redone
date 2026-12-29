@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -91,7 +92,7 @@ public class SpieltagAbschlussZuegeTests
     [InlineData(CompetitionSlot.Cup, 0)]
     public void Schuetzenwahl_GewichtNurMitLigatoren(CompetitionSlot slot, int matchGoalsCounted)
     {
-        var forward = new Player { Name = "S", Role = PlayerRole.Forward, Condition = 60, Technique = 50, Form = 50, Goals = 7, CupGoals = 4 };
+        var forward = new Player { Name = "S", Role = PlayerRole.Forward }.With(condition: 60, technique: 50, form: 50, goals: 7, cupGoals: 4);
         var keeper = new Player { Name = "T", Role = PlayerRole.Goalkeeper };
         var squad = new LiveSquad { Slot = slot };
         squad.Players.Add(new LivePlayer { Player = keeper, Position = 1, Dressed = true, Energy = 90 });

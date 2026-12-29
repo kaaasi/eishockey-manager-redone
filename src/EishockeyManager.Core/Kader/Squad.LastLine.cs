@@ -12,7 +12,9 @@ public sealed partial class Player
     /// schreibt +0x15 = 0 (Datei 0x40B69–0x40C98, Beleg <c>k07_sechster.py</c> a/b). Ein neuer Kaderplatz beginnt mit 0 (memset
     /// Datei 0x42E3A; der Kauf von einem Manager übernimmt +0x15 nicht, Datei 0x4787D–0x478CB).
     /// </summary>
-    public int LastLine { get; internal set; }
+    public int LastLine { get; private set; }
+
+    internal void SetLastLine(int value) => LastLine = value;
 }
 
 public sealed partial class Club
@@ -42,12 +44,12 @@ public sealed partial class Club
     {
         foreach (var (player, position) in before)
             if (Players.Contains(player) && !Lineup.Contains(player))
-                player.LastLine = position;
+                player.SetLastLine(position);
         if (!reservesZero)
             return;
         foreach (var player in Dressed)
             if (!Lineup.Contains(player))
-                player.LastLine = 0;
+                player.SetLastLine(0);
     }
 
     /// <summary>
@@ -57,7 +59,7 @@ public sealed partial class Club
     private void ForgetLastLinesOfLineup()
     {
         foreach (var player in Lineup.Players)
-            player.LastLine = 0;
+            player.SetLastLine(0);
     }
 
     /// <summary>

@@ -26,7 +26,7 @@ public sealed class AufstellungB31Tests
         var before = game.National.NationalRatings(NationalTeams.Germany);
         foreach (var slot in LineupSlot.All)
             if (coach.Formation[slot] is { } p)
-                p.Technique = Math.Max(1, p.Technique - 30);
+                p.SetTechnique(Math.Max(1, p.Technique - 30));
 
         d.OpenTile("Aufstellung");
         Assert.IsType<NationalLineupScreen>(d.Host.Current);

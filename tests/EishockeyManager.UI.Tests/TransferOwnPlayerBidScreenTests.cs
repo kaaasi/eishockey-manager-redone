@@ -23,7 +23,7 @@ public class TransferOwnPlayerBidScreenTests
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.OrderByDescending(p => p.Condition + p.Technique)
             .First(p => p.Role == PlayerRole.Forward && TransferMarket.CanLeave(club, p));
-        player.ContractYears = 2;
+        player.SetContractYears(2);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, player));
         for (var day = 0; day < 300 && game.Transfers.TransferMarket.Bids.Count == 0 && game.Seasons.Phase == SeasonPhase.Running; day++)
             game.Continue(); // Zeitleiste: Angebotswurf am Takttag (GameState.DailyRunMarket)

@@ -17,13 +17,13 @@ public class NationalMutationProbeTests
     {
         var game = TestGames.Create(5);
         var player = game.Clubs.First(c => c.Players.Count > 0).Players[0];
-        player.Form = 61;
-        player.PoolForm = 47;
+        player.SetForm(61);
+        player.SetPoolForm(47);
         var withPool = player.CopyForNationalSlot();
         Assert.Equal(47, withPool.Form);
         Assert.Null(withPool.PoolForm);
 
-        player.PoolForm = null;
+        player.SetPoolForm(null);
         Assert.Equal(61, player.CopyForNationalSlot().Form);
     }
 
@@ -39,8 +39,8 @@ public class NationalMutationProbeTests
         game.National.AutoNominate();
         var coach = game.National.NationalCoach!;
         Assert.True(coach.Squad.Count >= 2);
-        coach.Squad[0].Player.Strain = 400;
-        coach.Squad[1].Player.Strain = 3;
+        coach.Squad[0].Player.SetStrain(400);
+        coach.Squad[1].Player.SetStrain(3);
 
         MatchEngine.BeginMatch(game, game.Clubs[coach.Nation], game.Clubs[NationalTeams.First], MatchCompetition.WorldCup, false, game.OriginalRandom);
 

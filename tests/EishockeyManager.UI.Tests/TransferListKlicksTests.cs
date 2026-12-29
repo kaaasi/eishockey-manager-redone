@@ -329,7 +329,7 @@ public class TransferListKlicksTests
         Player Next() => TeamUi.Rows(Own(host)).First(p => !p.OnLoan && p.UnsolicitedOffer is null && !ShortMessageTexts.AnnouncedRetirement(p));
 
         var loaned = Next();
-        loaned.OnLoan = true;
+        loaned.SetLoan(true, loaned.Loan);
         ClickPlayer(loaned, sold: false);
         Assert.Equal(TransferMarket.Message(TransferResult.OnlyLoaned), screen.Message.Lines);
         Assert.NotNull(screen.Message.Short);

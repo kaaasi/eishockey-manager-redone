@@ -93,7 +93,7 @@ public sealed class InjuryLiveDisplayTests
             var number = squad.Players.Count + 1;
             squad.Players.Add(new LivePlayer
             {
-                Player = new Player { Name = $"P{number}", Role = role, Number = number, Condition = 60, Technique = 50, Form = 50, Energy = 100 },
+                Player = new Player { Name = $"P{number}", Role = role }.With(number: number, condition: 60, technique: 50, form: 50, energy: 100),
                 Position = position, Dressed = true, Energy = 90,
             });
         }

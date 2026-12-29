@@ -21,7 +21,7 @@ public class TransferOwnPlayerOfferScreenTests
         var buyer = game.Clubs.First(c => c.Index < 43 && c.Players.Count > 0 && game.Managers.All(m => m.ClubIndex != c.Index));
         var rows = TeamUi.Rows(club);
         var player = rows.First(p => !p.OnLoan);
-        player.UnsolicitedOffer = buyer;
+        player.SetUnsolicitedOffer(buyer);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         Assert.Null(screen.Dialog); // Öffnen des Bildschirms ändert nichts

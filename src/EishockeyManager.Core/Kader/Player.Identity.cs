@@ -9,14 +9,22 @@ public sealed partial class Player
     /// (Kader, Aufstellung, Markt, Pool, Leihe, Nationalkader, Laufbahnende) über diese ID.
     /// [REMAKE] Das Original kennt keine IDs; sie gehören nur zum eigenen Spielstandformat.
     /// </summary>
-    public int Id { get; internal set; }
+    public int Id { get; private set; }
+
+    internal void SetId(int value) => Id = value;
 
     /// <summary>
     /// Ausländer: in „Spieler in WM-Kader“ in Farbe 3 und nicht aufnehmbar. [ORIGINAL] Pool +0x13 (Leser Datei 0x3C603, 0x3C952,
     /// 0x3CC81). Der Import liest das Byte, nicht den Namen: Bis zum ersten Saisonwechsel steht ein freier Poolspieler mit dem Namen
     /// eines Ausländers auf 0 und darf in den WM-Kader (FILE80 Pool 110 PURVES). Spielstart und Saisonwechsel: <c>CupsNational.GameState.cs</c>.
     /// </summary>
-    public bool IsForeigner { get; internal set; }
+    public bool IsForeigner { get; private set; }
+
+    internal void SetIsForeigner(bool value) => IsForeigner = value;
+
+    /// <summary>Neuer Spieler ohne Werte und ohne ID.</summary>
+    internal static Player Create(string name, Formats.PlayerRole role, bool isForeigner) =>
+        new() { Name = name, Role = role, IsForeigner = isForeigner };
 }
 
 /// <summary>Spielstand – Vergabe und Prüfung der Spieler-IDs.</summary>
@@ -31,7 +39,7 @@ public sealed partial class SquadModule
         ArgumentNullException.ThrowIfNull(player);
         if (player.Id != 0)
             throw new InvalidOperationException($"{player.Name} hat schon die ID {player.Id}.");
-        player.Id = NextPlayerId++;
+        player.SetId(NextPlayerId++);
     }
 
     /// <summary>Spielstart: alle Kaderspieler in Vereins- und Kaderreihenfolge (verbraucht keinen Zufall).</summary>

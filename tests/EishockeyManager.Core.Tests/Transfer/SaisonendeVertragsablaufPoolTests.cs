@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -49,7 +50,7 @@ public class SaisonendeVertragsablaufPoolTests
     {
         var player = game.Clubs[game.Managers[0].ClubIndex].Players[3];
         var slot = game.Transfers.TransferMarket.Pool.Single(s => ReferenceEquals(s.Player, player));
-        (player.Age, player.ContractYears, player.Notice) = (42, 1, ContractNotice.None);
+        player.With(age: 42, contractYears: 1, notice: ContractNotice.None);
         return (slot, player);
     }
 
@@ -94,7 +95,7 @@ public class SaisonendeVertragsablaufPoolTests
                    {
                        // Aktiver Manager hält seinen Kader (Laufzeit 3), nur der eine 42-Jährige läuft aus.
                        foreach (var q in g.Clubs[g.Managers[0].ClubIndex].Players)
-                           q.ContractYears = Math.Max(q.ContractYears, 3);
+                           q.SetContractYears(Math.Max(q.ContractYears, 3));
                        (slot, player) = PrepareOldExpiring(g);
                        passiveYears = g.Clubs[g.Managers[1].ClubIndex].Players.ToDictionary(q => q, q => q.ContractYears);
                    }))

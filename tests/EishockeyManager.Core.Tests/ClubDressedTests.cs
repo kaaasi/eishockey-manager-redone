@@ -97,7 +97,7 @@ public class ClubDressedTests
         var forward = club.Players.First(p => p.Role == PlayerRole.Forward && p.Available);
         Assert.Equal(LineupResult.WrongRole, club.AssignToLineup(LineupSlot.Defender(0, 0), forward));
         Assert.Equal(LineupResult.NotInSquad, club.AssignToLineup(LineupSlot.Forward(0, 0), game.Clubs[3].Players[0]));
-        forward.InjuredGames = 2;
+        forward.SetInjuredGames(2);
         Assert.Equal(LineupResult.Injured, club.AssignToLineup(LineupSlot.Forward(3, 0), forward));
     }
 

@@ -59,7 +59,7 @@ public class SquadKeeperReportTests(ITestOutputHelper output)
         {
             from.Lineup.Remove(p);
             from.WritablePlayers.Remove(p);
-            p.Number = PlayerFactory.FreeNumber(others[0], p);
+            p.SetNumber(PlayerFactory.FreeNumber(others[0], p));
             others[0].WritablePlayers.Add(p);
         }
         var report = TestSquadKeeper.KeepPlayable(game, manager);

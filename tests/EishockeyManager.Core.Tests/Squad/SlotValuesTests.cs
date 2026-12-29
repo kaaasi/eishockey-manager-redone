@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -33,13 +34,12 @@ public class SlotValuesTests
     {
         var (game, manager, club, market, listing) = MarketGame();
         var p = listing.Player;
-        (p.HiddenSkill1, p.HiddenSkill2) = (9, 11);
-        p.Penalties2 = 3;
-        p.Penalties5 = 1;
-        p.Games = 7;
-        p.CupGames = 2;
-        p.Goals = 5;
-        p.CupGoals = 2;
+        p.With(hiddenSkill1: 9, hiddenSkill2: 11);
+        p.SetPenalties(3, 1);
+        p.SetGames(7);
+        p.SetCupGames(2);
+        p.SetGoals(5);
+        p.SetCupGoals(2);
         var marketTrend = (p.TrendScore, p.TrendControl);
 
         var twin = Copy(game.OriginalRandom);
@@ -68,7 +68,7 @@ public class SlotValuesTests
     {
         var (game, manager, club, market, listing) = MarketGame();
         var p = listing.Player;
-        (p.HiddenSkill1, p.HiddenSkill2) = (9, 11);
+        p.With(hiddenSkill1: 9, hiddenSkill2: 11);
         var strain = p.Strain;
         var check = Copy(game.OriginalRandom);
 
@@ -134,12 +134,12 @@ public class SlotValuesTests
     [Fact]
     public void ApplyNewSlot_CapsLeagueCounters_GoalieFromManagerWithoutGoalsAgainst()
     {
-        var p = new Player { Name = "X", Role = PlayerRole.Forward, Games = 300, Goals = 280, CupGoals = 10 };
+        var p = new Player { Name = "X", Role = PlayerRole.Forward }.With(games: 300, goals: 280, cupGoals: 10);
         p.ApplyNewSlot(new SlotStart(90, 50, 0x25), fromManager: false);
         Assert.Equal((255, 255, 0), (p.Games, p.Goals, p.CupGoals));
         Assert.Equal(90, p.Strain);
 
-        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper, GoalsAgainst = 12, InjuredGames = 3, Penalties2 = 1 };
+        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper }.With(goalsAgainst: 12, injuredGames: 3, penalties2: 1);
         g.ApplyNewSlot(new SlotStart(100, 40, 0x11), fromManager: true);
         Assert.Equal((0, 0), (g.GoalsAgainst, g.Goals));
         Assert.Equal((3, 1), (g.InjuredGames, g.Penalties2)); // vom Manager: Verletzung und Strafen kopiert (0x4787D–0x478CB)
@@ -154,7 +154,7 @@ public class SlotValuesTests
     [InlineData(300, 255)]
     public void ApplyNewSlot_GoalieFromPool_KeepsGoalsAgainst(int before, int after)
     {
-        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper, GoalsAgainst = before };
+        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper }.With(goalsAgainst: before);
         TransferPoolRules.RollSlotFields(g, OriginalRandom.FromSeed(1));
         Assert.Equal((after, 0), (g.GoalsAgainst, g.Goals));
     }

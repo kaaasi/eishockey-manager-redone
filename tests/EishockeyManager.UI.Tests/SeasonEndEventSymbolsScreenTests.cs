@@ -200,7 +200,7 @@ public class SeasonEndEventSymbolsScreenTests
     {
         var menu = new MainMenuScreen(d.Host);
         foreach (var m in game.Seasons.ActiveManagers)
-            game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).ContractYears = 0; // ausgelaufen
+            game.Clubs[m.ClubIndex].Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan).SetContractYears(0); // ausgelaufen
         game.Seasons.StartNextSeasonWithRenewals();
         var screen = Assert.IsType<ContractsScreen>(ContractsScreen.ForSeasonEnd(d.Host, () => menu));
         d.Host.Show(screen);

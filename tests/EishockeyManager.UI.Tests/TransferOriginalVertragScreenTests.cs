@@ -96,7 +96,7 @@ public class TransferOriginalVertragScreenTests
         var (d, game, club) = Start("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
         var p = TeamUi.Rows(club)[0];
-        p.MonthlySalaryThirds = typed ? 9_000 : 9_001;
+        p.SetMonthlySalaryThirds(typed ? 9_000 : 9_001);
         var before = (p.ContractYears, p.MonthlySalaryThirds);
         var stream = game.OriginalRandom.Capture();
 
@@ -124,7 +124,7 @@ public class TransferOriginalVertragScreenTests
         var (d, game, club) = Start("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
         var p = TeamUi.Rows(club)[0];
-        (p.ContractYears, p.Notice, p.NoticeYears) = (1, ContractNotice.Offered, 3);
+        p.With(contractYears: 1, notice: ContractNotice.Offered, noticeYears: 3);
         var before = SaveGame.Save(game);
 
         d.Click(60, ContractsScreen.FirstRowY + 2);

@@ -55,8 +55,8 @@ public sealed class HokKaderplatzresteTests
     public void ClearingOffer_KeepsResidue()
     {
         var club = new Club { Index = 30, Name = "BIETER", Strength = 50 };
-        var player = new Player { Name = "X", Role = PlayerRole.Forward, UnsolicitedOffer = club };
-        player.UnsolicitedOffer = null;
+        var player = new Player { Name = "X", Role = PlayerRole.Forward }.With(unsolicitedOffer: club);
+        player.SetUnsolicitedOffer(null);
         Assert.Same(club, player.OfferClubResidue);
     }
 }

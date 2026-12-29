@@ -11,7 +11,7 @@ public class LifecycleRegressionTests
         var game = TestGames.Create();
         FinishSeason(game);
         var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First();
-        player.OnLoan = true; // Kein gespeicherter Eigentümer: nicht raten oder teilweise fortschreiben.
+        player.SetLoan(true, player.Loan); // Kein gespeicherter Eigentümer: nicht raten oder teilweise fortschreiben.
         var season = game.Season;
         var ages = game.Clubs.SelectMany(c => c.Players).Select(p => p.Age).ToArray();
         var leagues = game.Clubs.Select(c => c.League).ToArray();
@@ -64,7 +64,7 @@ public class LifecycleRegressionTests
         FinishSeason(game);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
+        player.SetContractYears(0); // am Saisonende heruntergezählt, Verhandlung steht an
         game.Seasons.StartNextSeason();
         Assert.DoesNotContain(player, game.Transfers.TransferMarket.FreeAgents);
         Assert.DoesNotContain(player, game.Squads.AllPlayers);
@@ -78,7 +78,7 @@ public class LifecycleRegressionTests
         var game = TestGames.Create();
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var injured = club.Lineup.Players.First();
-        injured.InjuredGames = 2;
+        injured.SetInjuredGames(2);
         var departed = club.Lineup.Players.Last();
         club.WritablePlayers.Remove(departed);
         game.Continue();
@@ -108,11 +108,13 @@ public class LifecycleRegressionTests
         var leaving = club.Players.First(p => p.Role == PlayerRole.Forward);
         FinishSeason(game, _ =>
         {
-            staying.Age = leaving.Age = 27;
-            staying.ContractYears = 3;
-            leaving.ContractYears = 1;
-            staying.NegotiationLock = 5;
-            staying.Notice = leaving.Notice = ContractNotice.None;
+            staying.SetAge(27);
+            leaving.SetAge(27);
+            staying.SetContractYears(3);
+            leaving.SetContractYears(1);
+            staying.SetNegotiationLock(5);
+            staying.SetNotice(ContractNotice.None);
+            leaving.SetNotice(ContractNotice.None);
             club.Lineup.Assign(LineupSlot.Forward(0, 0), leaving);
         });
 
@@ -137,10 +139,10 @@ public class LifecycleRegressionTests
         {
             var listing = g.Transfers.TransferMarket.Listings.First();
             var p = listing.Player;
-            p.Age = 27;
-            p.ContractYears = 3;
-            p.MonthlySalary = 1234;
-            p.Insured = true;
+            p.SetAge(27);
+            p.SetContractYears(3);
+            p.SetMonthlySalary(1234);
+            p.SetInsured(true);
             loan = (listing.From, p);
             Assert.Equal(TransferResult.Accepted,
                 g.Transfers.TransferMarket.Buy(g, g.ActiveManager, listing, listing.LoanFee * 135 / 100, true)); // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)

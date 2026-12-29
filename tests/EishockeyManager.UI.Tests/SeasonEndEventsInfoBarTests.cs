@@ -48,7 +48,7 @@ public class SeasonEndEventsInfoBarTests
             if (!boosted && game.Seasons.Phase == SeasonPhase.ClubSeasonOver
                 && game.Clubs[game.Managers[0].ClubIndex].Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } star)
             {
-                star.Goals += 300;
+                star.SetGoals(star.Goals + 300);
                 boosted = true;
             }
             d.Advance();

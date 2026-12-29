@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -263,7 +264,7 @@ public class MarketCycleTests
     public void SlotFields_RollTrendAfterEnergy()
     {
         var r = new Sequence(100, 60, 7, 2, 1, 5, 9);
-        var p = new Player { Name = "X", Role = PlayerRole.Forward, Trend = PlayerTrend.Falling };
+        var p = new Player { Name = "X", Role = PlayerRole.Forward }.With(trend: PlayerTrend.Falling);
         TransferPoolRules.RollSlotFields(p, r);
         Assert.Equal([(80, 120), (35, 65), (1, 13), (1, 3), (0, 1), (3, 12), (3, 12)], r.Calls);
         Assert.Equal(60, p.TrendScore);
@@ -283,14 +284,14 @@ public class MarketCycleTests
     [Fact]
     public void TrendScore_DrivesValueAndFallsBackToLevel()
     {
-        var p = new Player { Name = "X", Role = PlayerRole.Forward, Condition = 70, Technique = 70, Age = 25 };
+        var p = new Player { Name = "X", Role = PlayerRole.Forward }.With(condition: 70, technique: 70, age: 25);
         Assert.Equal(49, PlayerValue.Inputs(p, null).Trend);
         p.SetTrendScore(65, 0);
         Assert.Equal(65, PlayerValue.Inputs(p, null).Trend);
         Assert.Equal(PlayerTrend.Rising, p.Trend);
-        p.Trend = PlayerTrend.Rising; // passt: Wert bleibt
+        p.SetTrend(PlayerTrend.Rising); // passt: Wert bleibt
         Assert.Equal(65, p.TrendScore);
-        p.Trend = PlayerTrend.Falling; // passt nicht: Wert gelöscht
+        p.SetTrend(PlayerTrend.Falling); // passt nicht: Wert gelöscht
         Assert.Equal(0, p.TrendScore);
         Assert.Equal(36, PlayerValue.Inputs(p, null).Trend);
     }

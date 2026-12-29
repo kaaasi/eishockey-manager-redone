@@ -249,7 +249,7 @@ public static class TrainingRules
     internal static void ClampStrain(IEnumerable<Player> players)
     {
         foreach (var p in players)
-            p.Strain = Math.Clamp(p.Strain, MinStrain, MaxStrain);
+            p.SetStrain(Math.Clamp(p.Strain, MinStrain, MaxStrain));
     }
 
     /// <summary>
@@ -339,14 +339,14 @@ public static class TrainingRules
         p.SetSlotStrengths(Player.Clamp(p.Condition + changes[0]), Player.Clamp(p.Technique + changes[1]));
         if (group != 0)
         {
-            p.HiddenSkill1 = Math.Clamp(p.HiddenSkill1 + changes[2], 0, 15);
-            p.HiddenSkill2 = Math.Clamp(p.HiddenSkill2 + changes[3], 0, 15);
+            p.SetHiddenSkill1(Math.Clamp(p.HiddenSkill1 + changes[2], 0, 15));
+            p.SetHiddenSkill2(Math.Clamp(p.HiddenSkill2 + changes[3], 0, 15));
         }
 
         var recovery = Round((int)(energy * 100 / EnergyNorm[group]) * 2, true, random);
         // [ORIGINAL] Datei 0x6B08–0x6B1A: Belastung − Erholung (Byte), dann 50 … 150 über Datei 0x4BD56, die das Byte mit cbw
         // vorzeichenbehaftet liest: ein Ergebnis ab 128 wird 50 (FILE02→FILE03: MENDE, HOCK, SIKORA 115–120 → 50).
-        p.Strain = Math.Clamp((int)(sbyte)(byte)(fatigue - recovery), MinStrain, MaxStrain);
+        p.SetStrain(Math.Clamp((int)(sbyte)(byte)(fatigue - recovery), MinStrain, MaxStrain));
 
         return new TrainingOutcome(changes[0], changes[1], changes[2], changes[3], recovery, bonus);
     }
@@ -407,10 +407,14 @@ public sealed partial class Player
     /// [REMAKE] Platzhalter 7 für Spieler ohne Kaderplatz (Computervereine, freie Poolplätze), den keine Regel liest, und für
     /// ältere Spielstände ohne dieses Feld.
     /// </summary>
-    public int HiddenSkill1 { get; internal set; } = 7;
+    public int HiddenSkill1 { get; private set; } = 7;
+
+    internal void SetHiddenSkill1(int value) => HiddenSkill1 = value;
 
     /// <summary>Überzahl: oberes Halbbyte von Kaderplatz +0x19 (0–15), wirkt im Sturm in Überzahl; sonst wie <see cref="HiddenSkill1"/>.</summary>
-    public int HiddenSkill2 { get; internal set; } = 7;
+    public int HiddenSkill2 { get; private set; } = 7;
+
+    internal void SetHiddenSkill2(int value) => HiddenSkill2 = value;
 }
 
 public sealed partial class Manager

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -10,7 +11,7 @@ public class TrainingTests
     /// ([ORIGINAL] Datei 0x065BD–0x065CF liest +0x0E, nicht das Alter).
     /// </summary>
     private static Player NewPlayer(PlayerRole role = PlayerRole.Forward, int age = 30, int energy = 80) =>
-        new() { Name = "TEST", Role = role, Condition = 50, Technique = 50, Form = 50, Age = age, Energy = energy, TrendScore = 30 };
+        new Player { Name = "TEST", Role = role }.With(condition: 50, technique: 50, form: 50, age: age, energy: energy, trendScore: 30);
 
     private static TrainingPlan FreePlan()
     {

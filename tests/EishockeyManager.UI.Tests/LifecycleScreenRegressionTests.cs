@@ -16,14 +16,14 @@ public class LifecycleScreenRegressionTests
         var listing = game.Transfers.TransferMarket.Listings.First();
         var player = listing.Player;
         var origin = listing.From;
-        player.Age = 27;
-        player.ContractYears = 3;
+        player.SetAge(27);
+        player.SetContractYears(3);
         Assert.Equal(TransferResult.Accepted,
             // Über 130 % der Leihgebühr nimmt der Computermarkt immer an (em.exe 0x4991D).
             game.Transfers.TransferMarket.Buy(game, game.ActiveManager, listing, listing.LoanFee * 135 / 100, true));
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var expired = club.Players.First(p => !p.OnLoan);
-        expired.ContractYears = 1;
+        expired.SetContractYears(1);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500);
@@ -68,7 +68,7 @@ public class LifecycleScreenRegressionTests
         driver.StartNewGame();
         var club = driver.Host.View.Game.Clubs[driver.Host.View.Game.ActiveManager.ClubIndex];
         var player = club.Lineup.Players.First();
-        player.InjuredGames = 1;
+        player.SetInjuredGames(1);
         var before = club.Lineup.Players.ToArray();
         driver.Host.Show(new LineupScreen(driver.Host, driver.Host.Current!));
         Assert.Equal(before, club.Lineup.Players);

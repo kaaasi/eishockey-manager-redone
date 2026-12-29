@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -10,7 +11,7 @@ namespace EishockeyManager.Core.Tests;
 public class ManagerMatchStrengthTests
 {
     private static Player P(PlayerRole role, int c, int t, int f, int number = 1, int energy = 100) =>
-        new() { Name = $"P{number}", Role = role, Number = number, Condition = c, Technique = t, Form = f, Energy = energy };
+        new Player { Name = $"P{number}", Role = role }.With(number: number, condition: c, technique: t, form: f, energy: energy);
 
     private static LivePlayer L(Player p, int position, int energy = 90) =>
         new() { Player = p, Position = position, Dressed = true, Energy = energy };
@@ -375,10 +376,10 @@ public class ManagerMatchStrengthTests
         }
         var before = Normal();
         foreach (var p in club.Lineup.Block(1))
-            p.Technique = Player.MaxValue;
+            p.SetTechnique(Player.MaxValue);
         Assert.Equal(before, Normal());
         foreach (var p in club.Lineup.Block(0))
-            p.Technique = Player.MaxValue;
+            p.SetTechnique(Player.MaxValue);
         Assert.True(Normal() > before);
     }
 

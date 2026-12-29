@@ -1,3 +1,4 @@
+using EishockeyManager.Tests.Support;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
@@ -75,10 +76,10 @@ public class A1050KaderlaufTests
         var game = Create(1, 5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         var old = Regular(game, club);
         var slot = SlotOf(game, old);
-        var steps = PlayToSeasonOver(game, _ => (old.ContractYears, old.Notice, old.Age) = (1, ContractNotice.Retiring, 34));
+        var steps = PlayToSeasonOver(game, _ => old.With(contractYears: 1, notice: ContractNotice.Retiring, age: 34));
         Assert.Contains(SeasonEndMessages(game, steps), m => m.SequenceEqual(SquadRules.RetirementText(old)));
 
         game.Seasons.StartNextSeason();
@@ -103,10 +104,10 @@ public class A1050KaderlaufTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         var invalid = Regular(game, club);
         var slot = SlotOf(game, invalid);
-        var steps = PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 100));
+        var steps = PlayToSeasonOver(game, _ => invalid.With(injuredGames: PlayerInjuries.Permanent, insurancePremium: 100));
 
         game.Seasons.StartNextSeason();
 
@@ -130,10 +131,10 @@ public class A1050KaderlaufTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         var invalid = Regular(game, club);
         var slot = SlotOf(game, invalid);
-        var steps = PlayToSeasonOver(game, _ => (invalid.InjuredGames, invalid.InsurancePremium) = (PlayerInjuries.Permanent, 0));
+        var steps = PlayToSeasonOver(game, _ => invalid.With(injuredGames: PlayerInjuries.Permanent, insurancePremium: 0));
 
         game.Seasons.StartNextSeason();
 
@@ -157,12 +158,12 @@ public class A1050KaderlaufTests
         var game = Create(1, 5, 6);
         var club = game.Clubs[6];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         var old = Regular(game, club);
         PlayToSeasonOver(game, g =>
         {
             g.Managers[1].SetDismissed(true);
-            (old.ContractYears, old.Notice) = (1, ContractNotice.Retiring);
+            old.With(contractYears: 1, notice: ContractNotice.Retiring);
         });
 
         game.Seasons.StartNextSeason();
@@ -182,7 +183,7 @@ public class A1050KaderlaufTests
         var game = Create(1, 5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var p = Regular(game, club);
-        (p.Age, p.ContractYears, p.Notice) = (25, 2, ContractNotice.None);
+        p.With(age: 25, contractYears: 2, notice: ContractNotice.None);
         var slot = SlotOf(game, p);
 
         var before = game.OriginalRandom.Capture();
@@ -206,7 +207,7 @@ public class A1050KaderlaufTests
         Assert.Equal(0, Draws(before, game.OriginalRandom.Capture()));
 
         var invalid = Regular(game, club, 1);
-        invalid.InjuredGames = PlayerInjuries.Permanent;
+        invalid.SetInjuredGames(PlayerInjuries.Permanent);
         var invalidSlot = SlotOf(game, invalid);
         before = game.OriginalRandom.Capture();
         game.Transfers.RenewAgedPoolPlayer(invalidSlot, turn: 0);
@@ -226,12 +227,12 @@ public class A1050KaderlaufTests
         var game = Create(1, 5);
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
-            p.ContractYears = 3;
+            p.SetContractYears(3);
         Player? player = null;
         PlayToSeasonOver(game, g =>
         {
             player = Regular(g, club);
-            player.UnsolicitedOffer = g.Clubs[0];
+            player.SetUnsolicitedOffer(g.Clubs[0]);
         });
 
         game.Seasons.StartNextSeason();
@@ -257,7 +258,7 @@ public class A1050KaderlaufTests
         for (var season = 0; season < 4; season++)
         {
             foreach (var p in game.Clubs[6].Players)
-                p.ContractYears = Math.Max(p.ContractYears, 3); // aktiver Manager verlängert jeden Vertrag
+                p.SetContractYears(Math.Max(p.ContractYears, 3)); // aktiver Manager verlängert jeden Vertrag
             var leaving = new List<(Player Player, PoolSlot Slot, Manager Manager)>();
             PlayToSeasonOver(game, Arrange);
 
@@ -273,8 +274,8 @@ public class A1050KaderlaufTests
                 Assert.True(candidates.Count == 2 || manager.ClubIndex == 5, $"Saison {season} Verein {club.Index}");
                 if (candidates.Count < 2)
                     continue;
-                (candidates[0].ContractYears, candidates[0].Notice) = (1, ContractNotice.Retiring);
-                candidates[1].InjuredGames = PlayerInjuries.Permanent;
+                candidates[0].With(contractYears: 1, notice: ContractNotice.Retiring);
+                candidates[1].SetInjuredGames(PlayerInjuries.Permanent);
                 leaving.AddRange(candidates.Select(p => (p, SlotOf(game, p), manager)));
               }
             }

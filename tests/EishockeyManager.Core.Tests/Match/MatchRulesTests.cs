@@ -275,7 +275,7 @@ public class MatchRulesTests
         for (var seed = 0; seed < 300; seed++)
         {
             foreach (var p in own.Players)
-                p.InjuredGames = 0;
+                p.SetInjuredGames(0);
             own.AutoLineup();
             var report = MatchEngine.PlayWithEvents(game, own, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
             injuries += report.Events.Count(e => e.Kind == MatchEventKind.Injury);

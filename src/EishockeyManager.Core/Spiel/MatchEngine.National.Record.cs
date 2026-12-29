@@ -33,9 +33,9 @@ public sealed partial class MatchModule
                 GateImportance(competition), _game.Managers[coach.Manager].Level);
         foreach (var member in coach.Squad)
             if (TransferRules.Random16(_game.OriginalRandom, 0, 4) == 0)
-                member.Player.PlayedLine = coach.Formation.FindSlot(member.Player) is { } slot
+                member.Player.SetPlayedLine(coach.Formation.FindSlot(member.Player) is { } slot
                     ? slot.Role == Formats.PlayerRole.Goalkeeper ? 1 : slot.Block + 1
-                    : 0;
+                    : 0);
         if (atHome)
             SquadSetup.Between(_game.OriginalRandom, 0, 4 * 30 + 15); // Sitz- und Stehplätze 0: kein Abzug von 30
     }

@@ -169,7 +169,7 @@ public static class SquadSetup
             for (var i = 0; i < count; i++, slot++)
             {
                 var player = database.TryGetValue(slot, out var p)
-                    ? new Player { Name = p.Name, Role = role, IsForeigner = p.IsForeigner }
+                    ? Player.Create(p.Name, role, p.IsForeigner)
                     : name(role);
                 club.WritablePlayers.Add(player);
                 seated?.Invoke(player);
@@ -183,7 +183,7 @@ public static class SquadSetup
     /// </summary>
     internal static Player FromDatabase(DatabasePlayer source)
     {
-        var p = new Player { Name = source.Name, Role = source.Role, IsForeigner = source.IsForeigner };
+        var p = Player.Create(source.Name, source.Role, source.IsForeigner);
         if (source.Slot >= 0)
             DatabaseSlotTable.AddOrUpdate(p, new StrongBox<int>(source.Slot));
         return p;

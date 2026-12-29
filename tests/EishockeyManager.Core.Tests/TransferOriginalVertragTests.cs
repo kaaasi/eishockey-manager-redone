@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -15,7 +16,7 @@ public class TransferOriginalVertragTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var player = club.Players.First(p => p.Role == PlayerRole.Forward);
-        player.ContractYears = 2;
+        player.SetContractYears(2);
         return (game, manager, club, player);
     }
 
@@ -110,7 +111,7 @@ public class TransferOriginalVertragTests
         Assert.Equal(R(twin, 10, 18), p.NegotiationLock);
         Assert.Equal(["SOOOO lange", "verpflichtet", "sich kein", "Eishockey-Spieler !"], Contracts.Message(NegotiationResult.TooLong, p));
 
-        p.NegotiationLock = 0;
+        p.SetNegotiationLock(0);
         Assert.Equal(NegotiationResult.TooShort, Contracts.Negotiate(game, manager, p, 1, 0, false, false));
         Assert.Equal(R(twin, 10, 18), p.NegotiationLock);
         Assert.Equal(["So dumm", "ist", p.Name, "leider nicht..."], Contracts.Message(NegotiationResult.TooShort, p));
@@ -125,7 +126,7 @@ public class TransferOriginalVertragTests
     public void Lock_RefusesInput_AndCountsDownDaily()
     {
         var (game, manager, _, p) = Setup();
-        p.NegotiationLock = 3;
+        p.SetNegotiationLock(3);
         Assert.Equal(NegotiationResult.NotWilling, Contracts.Availability(game, p));
         Assert.Equal(NegotiationResult.NotWilling, Contracts.Negotiate(game, manager, p, 3, 0, false, false));
         Assert.Equal(3, p.NegotiationLock);
@@ -146,7 +147,7 @@ public class TransferOriginalVertragTests
     {
         var (game, _, _, p) = Setup();
         LifecycleRegressionTests.FinishSeason(game);
-        p.NegotiationLock = 5;
+        p.SetNegotiationLock(5);
         Assert.True(game.Transfers.AfterSeasonEnd);
         Assert.Null(Contracts.Availability(game, p));
     }
@@ -160,13 +161,11 @@ public class TransferOriginalVertragTests
     {
         var (game, manager, club, p) = Setup();
         var origin = game.Clubs.First(c => c != club && c.Players.Count > 0);
-        p.OnLoan = true;
-        p.Loan = new PlayerLoan(origin, 2, 900, false);
+        p.SetLoan(true, new PlayerLoan(origin, 2, 900, false));
         Assert.Equal(NegotiationResult.Loaned, Contracts.Availability(game, p));
         Assert.Equal([p.Name, "ist leider von", origin.Name, "nur ausgeliehen."], Contracts.Message(NegotiationResult.Loaned, p));
-        p.OnLoan = false;
-        p.Loan = null;
-        p.Notice = ContractNotice.Retiring;
+        p.SetLoan(false, null);
+        p.SetNotice(ContractNotice.Retiring);
         Assert.Equal(NegotiationResult.Retiring, Contracts.Negotiate(game, manager, p, 3, 0, false, false));
         Assert.Equal(0, p.NegotiationLock);
     }
@@ -235,9 +234,9 @@ public class TransferOriginalVertragTests
     public void OfferedExtension_AcceptedWithoutInput()
     {
         var (game, manager, _, p) = Setup();
-        p.ContractYears = 1;
-        p.Notice = ContractNotice.Offered;
-        p.NoticeYears = 3;
+        p.SetContractYears(1);
+        p.SetNotice(ContractNotice.Offered);
+        p.SetNotice(p.Notice, 3);
         var salary = p.MonthlySalary;
         Assert.Equal(3, Contracts.CurrentYears(p));
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, 0, 0, false, false));
@@ -323,7 +322,7 @@ public class TransferOriginalVertragTests
         TestSeason.RunUntil(game, () => game.Transfers.TransferMarket.Bids.Count > 0);
         Assert.Single(game.Transfers.TransferMarket.Bids);
         foreach (var pl in club.Players)
-            (pl.Goals, pl.Games) = (30, 500);
+            pl.With(goals: 30, games: 500);
 
         var twin = OriginalRandom.FromSeed(11);
         var finance = game.Finance(manager);

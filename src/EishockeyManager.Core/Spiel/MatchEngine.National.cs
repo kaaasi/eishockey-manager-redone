@@ -245,17 +245,14 @@ public static partial class MatchEngine
             {
                 scorer.CountGoal(goalSlot); // WM Torindex 0 (Datei 0x30EA6): +0x03/+0x22 (Datei 0x542F4–0x54333)
                 if (goalSlot == CompetitionSlot.League && coach.SourceOf(scorer) is { } source && source != scorer && hasManagerSlot?.Invoke(source) == false)
-                    source.Goals++; // Poolfeld +0x1B (Datei 0x542C1–0x542F0)
+                    source.CountGoal(CompetitionSlot.League); // Poolfeld +0x1B (Datei 0x542C1–0x542F0)
                 if (e.Assist is { } assist)
                     coach.SourceOf(assist).CountAssist(); // Poolfeld +0x1F (Datei 0x5424E–0x5427A)
             }
             else if (e is { Kind: MatchEventKind.Penalty, Player: { } penalized })
             {
                 // [ORIGINAL] Datei 0x35B7D–0x35B8E: +0 (5 Minuten) bzw. +1 (2 Minuten) des Platzes aus 0x378C5.
-                if (e.PenaltyMinutes == 5)
-                    penalized.Penalties5++;
-                else
-                    penalized.Penalties2++;
+                penalized.CountPenalty(e.PenaltyMinutes);
             }
         }
         foreach (var shot in OriginalMinutes.ShootoutShots(report))

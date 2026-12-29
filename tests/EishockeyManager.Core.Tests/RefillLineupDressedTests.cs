@@ -66,7 +66,7 @@ public class RefillLineupDressedTests
             && reserves.Any(r => r.Role == p.Role));
         var slot = club.Lineup.FindSlot(injured)!.Value;
 
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         PlayerInjuries.RefillLineup(club);
 
         Assert.False(club.IsDressed(injured));
@@ -92,7 +92,7 @@ public class RefillLineupDressedTests
         Assert.Equal(Club.MaxDressed, club.DressedCount);
 
         var injured = club.Lineup.Players.First(p => p.Role == PlayerRole.Defender);
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         PlayerInjuries.RefillLineup(club);
 
         Assert.False(club.IsDressed(injured));

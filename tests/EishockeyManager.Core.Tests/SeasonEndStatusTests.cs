@@ -53,7 +53,7 @@ public class SeasonEndStatusTests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         // Verletzungen (0x38B8F) schwächen die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
         foreach (var p in game.Clubs[2].Players)
-            (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
+            p.With(condition: Player.MaxValue, technique: Player.MaxValue, form: 50);
         PlayToSeasonEnd(game);
         var record = game.Seasons.History[^1];
         Assert.Contains(2, TopFive(record));      // Vorbedingung (wie NationalCoachMode4Tests)
@@ -105,7 +105,7 @@ public class SeasonEndStatusTests
         // Training mit dem Tendenzwert (Datei 0x065BD): unter den Saaten 1–16 steht Verein 2 bei keiner unter den ersten fünf
         // (bei 1 und 5 ohne Managereintrag am Saisonende). Vorbedingung wie im Modus-4-Test oben: Spielerwerte 99.
         foreach (var p in game.Clubs[2].Players)
-            (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
+            p.With(condition: Player.MaxValue, technique: Player.MaxValue, form: 50);
         PlayToSeasonEnd(game);
         var record = game.Seasons.History[^1];
         Assert.Equal(GameMode.ClubOnly, game.National.Mode);
@@ -204,7 +204,7 @@ public class SeasonEndStatusTests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         // Verletzungen (0x38B8F) schwächen die Kader: Verein 2 mit Spielerwerten 99 (wie PlayAtTopStrength).
         foreach (var p in game.Clubs[2].Players)
-            (p.Condition, p.Technique, p.Form) = (Player.MaxValue, Player.MaxValue, 50);
+            p.With(condition: Player.MaxValue, technique: Player.MaxValue, form: 50);
         PlayToSeasonEnd(game);
         Assert.True(HasBit(game, game.Seasons.History[^1], 2));
         Assert.False(HasBit(game, game.Seasons.History[^1], 8));

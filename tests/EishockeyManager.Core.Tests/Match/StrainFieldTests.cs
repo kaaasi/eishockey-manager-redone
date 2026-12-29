@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -13,7 +14,7 @@ namespace EishockeyManager.Core.Tests;
 public class StrainFieldTests
 {
     private static Player P(PlayerRole role, int strain) =>
-        new() { Name = "Probe", Role = role, Condition = 60, Technique = 50, Form = 50, Number = 1, Strain = strain };
+        new Player { Name = "Probe", Role = role }.With(condition: 60, technique: 50, form: 50, number: 1, strain: strain);
 
     /// <summary>
     /// [ORIGINAL] Spielvorbereitung 0x84D7(0) (Datei 0x86B5): 101 − Belastung/8, höchstens 91, minus 1 – das Byte ohne
@@ -73,7 +74,7 @@ public class StrainFieldTests
         var before = club.Players.ToDictionary(p => p, p => p.Strain);
         var computerBefore = computer.Players.Select(p => p.Strain).ToArray();
         var bench = club.Players.First(p => !club.Lineup.Players.Contains(p));
-        bench.Strain = 220;
+        bench.SetStrain(220);
         before[bench] = 220;
 
         for (var i = 0; i < 4; i++)
@@ -96,8 +97,8 @@ public class StrainFieldTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
         var bench = club.Players.Where(p => !club.Lineup.Players.Contains(p)).Take(2).ToArray();
-        bench[0].Strain = 220;
-        bench[1].Strain = 10;
+        bench[0].SetStrain(220);
+        bench[1].SetStrain(10);
         var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(5));
         Assert.False(report.Forfeit);
         Assert.Equal(150, bench[0].Strain);
@@ -126,7 +127,7 @@ public class StrainFieldTests
                 TestSquadKeeper.KeepPlayable(game, manager);
                 if (active)
                     foreach (var p in game.Clubs[manager.ClubIndex].Players.Take(3))
-                        p.Strain = 60; // aktiver Manager: schont drei Spieler (wie freie Trainingstage)
+                        p.SetStrain(60); // aktiver Manager: schont drei Spieler (wie freie Trainingstage)
                 game.Continue();
             }
             foreach (var m in game.Managers)

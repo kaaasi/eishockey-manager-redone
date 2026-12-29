@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -45,7 +46,7 @@ public class OwnListingLimitTests
         var (game, manager, club, market) = NewGame();
         var forwards = club.Players.Where(p => p.Role == PlayerRole.Forward && !p.OnLoan).ToArray();
         var retiring = forwards[0];
-        retiring.Notice = ContractNotice.Retiring;
+        retiring.SetNotice(ContractNotice.Retiring);
         Assert.Equal(TransferResult.Retiring, market.Offer(game, manager, retiring));
         Assert.Contains(retiring, club.Players);
         Assert.Equal(["Dieser Spieler hört", "am Saisonende auf."], TransferMarket.Message(TransferResult.Retiring));
@@ -64,11 +65,8 @@ public class OwnListingLimitTests
     {
         var (game, manager, club, market) = NewGame();
         var other = game.Clubs.First(c => c != club && c.Index < 52);
-        var loaned = new Player
-        {
-            Name = "LEIHE", Role = PlayerRole.Forward, Condition = 50, Technique = 50, Form = 50, Energy = 100, OnLoan = true,
-            Loan = new PlayerLoan(other, 1, 1_000, false),
-        };
+        var loaned = new Player { Name = "LEIHE", Role = PlayerRole.Forward }
+            .With(condition: 50, technique: 50, form: 50, energy: 100, onLoan: true, loan: new PlayerLoan(other, 1, 1_000, false));
         club.WritablePlayers.Add(loaned);
         Assert.Equal(TransferResult.OnlyLoaned, market.Offer(game, manager, loaned));
         Assert.Equal(["Dieser Spieler ist", "nur ausgeliehen."], TransferMarket.Message(TransferResult.OnlyLoaned));
@@ -116,10 +114,8 @@ public class OwnListingLimitTests
         Assert.Equal(TransferResult.Accepted, market.Withdraw(market.ListingOf(sold)!));
         club.WritablePlayers.Remove(sold);
         var other = game.Clubs.First(c => c != club && c.Index < 52 && c != listing.From);
-        other.WritablePlayers.Add(new Player
-        {
-            Name = "LEIHE", Role = PlayerRole.Forward, OnLoan = true, Loan = new PlayerLoan(club, 1, 1_000, false),
-        });
+        other.WritablePlayers.Add(new Player { Name = "LEIHE", Role = PlayerRole.Forward }
+            .With(onLoan: true, loan: new PlayerLoan(club, 1, 1_000, false)));
         Assert.Equal(TransferMarket.MaxSquad, game.Finances.OwnedPlayers(manager));
         Assert.Equal(TransferResult.SquadFull, market.Bid(game, manager, listing, listing.Price * 2, loan: false, out _));
         Assert.True(TransferMarket.IsSquadFull(game, manager, listing.From));

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -18,7 +19,7 @@ public class ShootoutAssistTests
         for (var i = 0; i < slots.Length; i++)
             squad.Players.Add(new LivePlayer
             {
-                Player = new Player { Name = $"P{i}", Role = slots[i].Role, Number = i, Condition = 60, Technique = 60, Form = 50 },
+                Player = new Player { Name = $"P{i}", Role = slots[i].Role }.With(number: i, condition: 60, technique: 60, form: 50),
                 Position = slots[i].Position, Dressed = true, Energy = 90,
             });
         return new LiveTeam { Managed = true, Squad = squad };
@@ -88,7 +89,7 @@ public class ShootoutAssistTests
         for (var seed = 1; seed <= 300 && found < 5; seed++)
         {
             foreach (var m in coach.Squad)
-                m.Player.InjuredGames = 0;
+                m.Player.SetInjuredGames(0);
             var (assists, goals) = (Assists(), Goals());
             var report = MatchEngine.PlayWithEvents(game, game.National.RatedNation(coach.Nation), game.National.RatedNation(NationalTeams.First),
                 MatchCompetition.WorldCup, knockOut: true, OriginalRandom.FromSeed(seed));

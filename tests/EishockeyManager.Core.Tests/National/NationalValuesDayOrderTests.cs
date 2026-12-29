@@ -54,7 +54,7 @@ public class NationalValuesDayOrderTests
             // Form der Aufgestellten weit unter 45: die Form der Aufstellung kann nicht mit einer gewürfelten zusammenfallen.
             foreach (var slot in LineupSlot.All)
                 if (coach.Formation[slot] is { } p)
-                    p.Form = 1;
+                    p.SetForm(1);
             game.Continue();
             Assert.Equal(SeasonPhase.Running, game.Seasons.Phase);
             // RunDays hält vor dem Spieltag h des Managers. Der Tageswechsel zu h (Takt 0x07169, Wanderung) ist
@@ -252,7 +252,7 @@ public class NationalValuesDayOrderTests
     private static void LowerSquadForm(NationalCoach coach)
     {
         foreach (var member in coach.Squad)
-            member.Player.Form = 1;
+            member.Player.SetForm(1);
     }
 
     /// <summary>
@@ -397,7 +397,7 @@ public class NationalValuesDayOrderTests
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
         var seen = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in seen.OfType<Player>())
-            p.Form = 1; // nach dem Menü: eine neue Automatik nähme jetzt andere Spieler
+            p.SetForm(1); // nach dem Menü: eine neue Automatik nähme jetzt andere Spieler
         // A412: Werte der gesehenen Aufstellung vor dem Spieltag; eine Verletzung im WM-Spiel trifft jetzt den
         // eigenen Kaderplatz und änderte die Rechnung danach (die Nominierung zieht 0x42CB1-Würfe, andere Spielverläufe).
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
@@ -433,7 +433,7 @@ public class NationalValuesDayOrderTests
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
         var lineup = LineupSlot.All.Select(s => coach.Formation[s]).ToList();
         foreach (var p in lineup.OfType<Player>())
-            p.Form = 100;
+            p.SetForm(100);
         // Teamwerte der gesehenen Aufstellung vor dem Weiterschalten: Danach hat schon der nächste WM-Tag begonnen, sein Menü stellt neu auf.
         var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.Formation);
         Assert.Equal((100, 100), (defense.Form, attack.Form));
@@ -460,7 +460,7 @@ public class NationalValuesDayOrderTests
         var coach = game.National.NationalCoach!;
         coach.ClearFormation();
         var jooris = coach.Rows.First(p => p.Role == PlayerRole.Forward && p.Available);
-        (jooris.Condition, jooris.Technique, jooris.Form) = (88, 96, 57);
+        jooris.With(condition: 88, technique: 96, form: 57);
         Assert.Equal(LineupResult.Assigned, coach.Assign(LineupSlot.Forward(0, 0), jooris));
         game.National.OnNationalLineupLeft();
         Assert.Equal((0, 0, 9, 10), game.National.NationalRatings(NationalTeams.Germany));

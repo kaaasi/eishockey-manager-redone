@@ -32,13 +32,13 @@ public class SeasonEndNegotiationListScreenTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.ContractYears = 3;
-            p.Notice = ContractNotice.None;
+            p.SetContractYears(3);
+            p.SetNotice(ContractNotice.None);
         }
         var expiring = club.Players.Where(p => p.Role == PlayerRole.Forward && !p.OnLoan).TakeLast(3).ToArray();
         var old = new[] { 18_800, 17_100, 12_700 };
         for (var i = 0; i < 3; i++)
-            (expiring[i].ContractYears, expiring[i].MonthlySalary) = (0, old[i]); // am 29. April heruntergezählt (Datei 0x27500)
+            expiring[i].With(contractYears: 0, monthlySalary: old[i]); // am 29. April heruntergezählt (Datei 0x27500)
         var (a, b, c) = (expiring[0], expiring[1], expiring[2]);
 
         ContractsScreen? contracts = null;

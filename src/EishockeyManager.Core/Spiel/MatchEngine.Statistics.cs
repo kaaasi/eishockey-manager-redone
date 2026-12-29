@@ -51,7 +51,7 @@ public static class MatchStatistics
         foreach (var p in players)
         {
             if (countGames)
-                p.Games++;
+                p.CountGame(CompetitionSlot.League);
             if (p.Role == PlayerRole.Goalkeeper)
                 continue;
             if (p.RoleValue + OriginalMatch.Rnd(random, 5, 25) > OriginalMatch.Rnd(random, 10, 99))
@@ -87,9 +87,9 @@ public static class MatchStatistics
                 while (tries++ < 250 && scorer >= 0 && pick == scorer);
                 var player = candidates[pick];
                 if (scorer < 0)
-                    player.Goals++;
+                    player.CountGoal(CompetitionSlot.League);
                 else
-                    player.Assists++;
+                    player.CountAssist();
                 if (scorer < 0)
                 {
                     scorer = pick;
@@ -118,14 +118,14 @@ public static class MatchStatistics
             percent = OriginalMatch.Rnd(random, 0, 100);
         var first = goalsAgainst * percent / 100;
         if (goalies[0].GoalsAgainst + first <= 255)
-            goalies[0].GoalsAgainst += first;
+            goalies[0].CountGoalie(first, minutes: 0);
         if (count > 1 && goalies[1].GoalsAgainst + goalsAgainst - first <= 255)
-            goalies[1].GoalsAgainst += goalsAgainst - first;
+            goalies[1].CountGoalie(goalsAgainst - first, minutes: 0);
         var minutesPercent = percent == 100 ? 100 : OriginalMatch.Rnd(random, 2, 100);
         var minutes = minutesPercent * MatchMinutes / 100;
-        goalies[0].GoalieMinutes += minutes;
+        goalies[0].CountGoalie(goalsAgainst: 0, minutes);
         if (count > 1)
-            goalies[1].GoalieMinutes += MatchMinutes - minutes;
+            goalies[1].CountGoalie(goalsAgainst: 0, MatchMinutes - minutes);
     }
 }
 
