@@ -117,10 +117,7 @@ public sealed partial class Club
             return;
         TakeOverDressed();
         foreach (var (injured, line) in Lineup.TakeInjuredOut())
-        {
             injured.LastLine = line;
-            _dressed.Remove(injured.Id);
-        }
     }
 
     /// <summary>

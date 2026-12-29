@@ -58,6 +58,7 @@ public static partial class MatchEngine
             // 0x38A5E), nicht die Reihe.
             ManagerValue = squad is null ? 20 : NationalManagerValue,
             InjuryManager = squad is null ? null : NationalCoach.ManagerRecord,
+            DropInjuredFromDressed = coach is null ? null : coach.DropInjuredFromDressed,
             OpenNet = squad is not null && !managerMatch && !squad.GoalieInLineup,
             PowerPlayCounts = managed ? coach!.PowerPlayCounts : null,
         };

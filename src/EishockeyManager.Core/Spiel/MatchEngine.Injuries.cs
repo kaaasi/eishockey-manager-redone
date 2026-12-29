@@ -187,6 +187,7 @@ public static partial class OriginalMinutes
                 continue;
             PlayerInjuries.Inflict(player.Player, inMatch: true, squad.Difficulty, random);
             player.Dressed = false;
+            team.DropInjuredFromDressed?.Invoke();
             // [ORIGINAL] Reporter-Meldung (Datei 0x54141–0x5416A) vor der Aufstellung: Das Ereignis steht beim Halt schon im Bericht.
             report.WritableEvents.Add(new MatchEvent(minute, side, MatchEventKind.Injury, Player: player.Player));
             // [ORIGINAL] Mit Live-Anzeige öffnet sich die Aufstellung (Datei 0x5416D–0x54192 → 0x5434C, Modus 1); die Rückkehr zählt die

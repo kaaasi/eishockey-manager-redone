@@ -103,9 +103,14 @@ public sealed partial class NationalCoach
     /// </summary>
     private void TakeInjuredOut()
     {
-        foreach (var (injured, _) in Formation.TakeInjuredOut())
-            _dressed.Remove(injured);
+        Formation.TakeInjuredOut();
+        DropInjuredFromDressed();
     }
+
+    /// <summary>
+    /// Verletzte verlieren „eingesetzt“ dauerhaft, ihr Platz +0x15 bleibt (Datei 0x5C50; wie <see cref="Club.DropInjuredFromDressed"/>).
+    /// </summary>
+    internal void DropInjuredFromDressed() => _dressed.RemoveWhere(p => !IsDressed(p));
 
     private static void CountPlaced(Club? nationClub, Player player)
     {

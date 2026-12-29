@@ -82,12 +82,21 @@ public sealed partial class Club
         return squad.Where((_, i) => dressed[i]).ToList();
     }
 
-    /// <summary>Erste Änderung von Hand: die bisher automatisch Eingesetzten festhalten.</summary>
+    /// <summary>Vor jeder Änderung von Hand: die jetzt Eingesetzten festhalten.</summary>
     private void TakeOverDressed()
     {
         ForgetLastLinesOfLineup(); // A939: von Hand Herausgenommene +0x15 = 0 (Squad.LastLine.cs)
-        if (_dressedByHand)
-            return;
+        DropInjuredFromDressed();
+    }
+
+    /// <summary>
+    /// Verletzte verlieren „eingesetzt“ dauerhaft. [ORIGINAL] Die Verletzung löscht +0x0A (Datei 0x5C50), +0x15 bleibt; die Heilung 0x07C12 setzt nur
+    /// +0x09 und +0x0D zurück. Erst die Neuaufstellung oder ein Klick setzt den Genesenen wieder ein. Gerufen bei der Verletzung und vor jeder
+    /// Änderung von Hand (dort für Spielstände, die einen Verletzten noch als eingesetzt führen). Hält <see cref="Dressed"/> fest, beim ersten Mal
+    /// also auch die bisher automatisch Eingesetzten.
+    /// </summary>
+    internal void DropInjuredFromDressed()
+    {
         var current = Dressed;
         _dressed.Clear();
         _dressed.UnionWith(current.Select(p => p.Id));
@@ -183,7 +192,7 @@ public sealed partial class Club
     /// „Eingesetzt: 22“, <see cref="ApplyAutoLineup"/>). [ORIGINAL] Ohne die Einstellung endet 0x426BC sofort
     /// (Datei 0x426C4–0x426E4), und im Verletzungsweg schreibt sonst niemand +0x15 (Schreiber nur 0x426BC, Oberfläche, Transfer,
     /// Saisonwechsel): Die Lücke bleibt, niemand rückt nach. Beleg FILE44 → FILE46 (KÖLN, Handbetrieb): 11 Aufgestellte im
-    /// Original. Der Verletzte verliert „eingesetzt“ (Datei 0x5C50); das Remake nimmt ihn zudem aus seinem Platz (Modellabweichung
+    /// Original. Der Verletzte, auch ein Reservist, verliert „eingesetzt“ (Datei 0x5C50); das Remake nimmt ihn zudem aus seinem Platz (Modellabweichung
     /// der Klassenbemerkung). Bis Fortsetzung 3 füllte das Remake die Lücke mit Reservisten (als Näherung).
     /// </summary>
     internal void RefillLineup()
@@ -194,6 +203,7 @@ public sealed partial class Club
         KeepLastLines(before, reservesZero: false); // A939: der Verletzte behält +0x15 (Datei 0x5C50 löscht nur +0x0A)
         if (ApplyAutoLineup())
             return;
+        DropInjuredFromDressed(); // auch der verletzte Reservist
         foreach (var p in removed)
             _dressed.Remove(p.Id);
     }

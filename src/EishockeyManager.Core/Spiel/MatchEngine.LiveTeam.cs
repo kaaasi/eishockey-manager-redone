@@ -313,6 +313,12 @@ public sealed class LiveTeam
     internal Action<Player>? PayInsurance { get; init; }
 
     /// <summary>
+    /// Nimmt dem im Spiel Verletzten „eingesetzt“ im Kader des Vereins bzw. des Bundestrainers ([ORIGINAL] +0x0A = 0, Datei 0x5C50): Spiel und
+    /// Aufstellung lesen im Original denselben Kaderplatz.
+    /// </summary>
+    internal Action? DropInjuredFromDressed { get; init; }
+
+    /// <summary>
     /// Schreibt die Vereinsfelder 0x18–0x1D (Abwehr, Sturm) in den Verein bzw. das Land (<see cref="MatchEngine.OnLineupLeftInMatch"/>);
     /// null ohne Manager.
     /// </summary>

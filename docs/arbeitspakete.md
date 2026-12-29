@@ -311,7 +311,7 @@ Umfang nach R35-E2 (alle Funde vor 0.91).
 - **Dateien:** `src/EishockeyManager.Core/Kader/**`, `Transfer/**`, `Spiel/**`, Bildschirme des Livespiels und der Aufstellung, `docs/analyse/zweigabdeckung.*`, Tests.
 - **Abnahme:** je Teil Test rot → grün; Teil 3 mit mehreren Managern, Ausfall des Torhüters und zwei Verletzungen in einem Spiel, kein Hänger, Rücksprung und Spielstand während des Spieltags unverändert; Felder zu
   12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** Erstreview nein (zwei P2, zwei P3), alle vier und die vier weiteren Unterschiede behoben oder geklärt; Delta-Prüfung offen (#1535, 29.12.2026).
+- **Status:** Erstreview nein (zwei P2, zwei P3), alle vier und die vier weiteren Unterschiede behoben oder geklärt; Nachprüfung nein (N-P2-1), behoben; Delta-Prüfung offen (#1535, 29.12.2026). N-P3-1 nach Runde 36.
 
 ### Spur `vorbereitung-reste` – Spielvorbereitung bei „nur Weltkugel“, Überschreiben-Rückfrage
 

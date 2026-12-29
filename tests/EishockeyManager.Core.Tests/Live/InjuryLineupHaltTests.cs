@@ -383,6 +383,37 @@ public sealed class InjuryLineupHaltTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Die Verletzung im Spiel löscht +0x0A auch ohne Ersatz und ohne Halt (Datei 0x5C50), +0x15 bleibt: Nach der Heilung ist der Spieler
+    /// des Bundestrainers nicht wieder eingesetzt, sein Platz ist noch seiner.
+    /// </summary>
+    [Fact]
+    public void Bundestrainer_NachDerHeilungNichtEingesetzt()
+    {
+        var game = GameModeTests.Create(7, flag: false, globe: true, 5);
+        game.Continue();
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        coach.AutoFormation();
+        coach.SetAutoLineup(false);
+        game.Clubs[coach.Nation].SetWatchMode(GameState.WatchLive);
+        var other = Enumerable.Range(NationalTeams.First, 12).First(n => n != coach.Nation);
+        var day = LiveMatchDay.Begin(game, [new LiveFixture(game.National.RatedNation(coach.Nation), game.National.RatedNation(other),
+            MatchCompetition.WorldCup, KnockOut: false, game.OriginalRandom)]);
+        Assert.True(day.Step());
+        ForceInjury(game, day.Matches[0].HomeTeam!, goalie: false);
+        Assert.True(day.Step());
+        var injured = day.Matches[0].Report.Events.Last(e => e.Kind == MatchEventKind.Injury).Player!;
+        var slot = Assert.IsType<LineupSlot>(coach.Formation.FindSlot(injured));
+        Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
+
+        injured.InjuredGames = 1;
+        Assert.True(PlayerInjuries.Heal(injured));
+        Assert.False(coach.IsDressed(injured));
+        Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
+        Assert.Same(injured, coach.Formation[slot]);
+    }
+
+    /// <summary>
     /// [ORIGINAL] Ohne Live-Anzeige bleibt es bei der Aufstellung (Datei 0x5416D–0x54172 → 0x54197): Mit Dauer-Eisfeld (DGROUP 0x5A56 = 0)
     /// hält die Minute nicht.
     /// </summary>

@@ -218,6 +218,7 @@ public sealed partial class NationalCoach
             return LineupResult.Unchanged;
         if (DressedCount >= MaxDressed)
             return LineupResult.RosterFull;
+        DropInjuredFromDressed();
         _dressed.Add(player);
         DisableAutoLineup();
         return LineupResult.Dressed;
