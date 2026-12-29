@@ -72,16 +72,19 @@ public class RngTwinProbeTests
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     // Werbebewertung am Anfang des ersten Tageslaufs und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC), Teamwerte
     // Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
-    [InlineData(false, 3, "2ABB0F6D582A7BA1")]
-    [InlineData(true, 3, "59411D06EDF88ED3")]
+    // Verlängerungsangebote und Vereinsangebote hängen an der offenen Meldung (Datei 0x0784E, 0x076AA; Pool +0x1E); im aktiven Lauf dazu die
+    // Verhandlung mit leeren Feldern (0x4A1DB). Anderer Zufallsverlauf ab dem ersten Angebot.
+    [InlineData(false, 3, "E7B02A1BF8308EC1")]
+    [InlineData(true, 3, "76837D627FCD0BFB")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
     // unverändert.
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).
     // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
-    [InlineData(false, 11, "ABF8DA40B63BBA08")]
-    [InlineData(true, 11, "353D67B967676B6F")]
+    // Angebote und offene Meldung (siehe oben).
+    [InlineData(false, 11, "2AF0A8EE2BC60769")]
+    [InlineData(true, 11, "EA71BB4AF6B1DC7D")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);
@@ -106,7 +109,8 @@ public class RngTwinProbeTests
     // heutigen Liga (Datei 0x49683–0x496EB), der Durchgangszähler bleibt dabei erhalten ([ABWEICHUNG], TransferMarket.ChangeList).
     // Ausländerkennung der Poolplätze (Datei 0x5B137, 0x5AED6, CupsNational.GameState.cs).
     [InlineData(false, "4D234958341F2841")]
-    [InlineData(true, "73226001BC390501")]
+    // Aktiv: Angebote nach der offenen Meldung (Datei 0x0784E, 0x076AA) und Verhandlung mit leeren Feldern (0x4A1DB).
+    [InlineData(true, "3A7D34E3E9183527")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

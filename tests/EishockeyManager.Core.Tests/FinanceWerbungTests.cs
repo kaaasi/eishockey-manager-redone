@@ -325,7 +325,9 @@ public class FinanceWerbungTests
     /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds, diese Probe je Seed die Regeln.
     /// </summary>
     [Theory]
-    [InlineData(false, 3)]
+    // Passiv Saat 1 statt 3: Angebote hängen an der offenen Meldung (Datei 0x0784E, 0x076AA), anderer Zufallsverlauf; bei 3 fehlt eine Saison mit
+    // fünf vergleichbaren Monatsabschlüssen (Vorbedingung), unter 1–20 erfüllen sie 1, 4, 6 und 17 passiv und aktiv.
+    [InlineData(false, 1)]
     [InlineData(true, 3)]
     [InlineData(true, 16)]
     public void FourSeasonChanges_SponsoringStaysConsistent(bool active, int seed) => RunSponsoringProbe(active, seed);

@@ -114,7 +114,7 @@ public class SaveGameTests
     //    Manager.SeasonEndFlags (965B+0xF3) statt _seasonEndFlagsResidue und _seasonEndFlagsSeason.
     // 79 PlayerLoan.FromMarket (Pool +0x1A = 4 bei einer Leihe vom Computermarkt).
     // 80 Playoffs.DatesPlayed (Meister erst am fünften Endspieltermin, 0x31C8F) und SeasonEvent.CareerEnded (Symbol 11, 0x27677).
-    private const string ExpectedSchemaFingerprint = "83BB1CC86BA0C211";
+    private const string ExpectedSchemaFingerprint = "9C21A5F9A015E2C0";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

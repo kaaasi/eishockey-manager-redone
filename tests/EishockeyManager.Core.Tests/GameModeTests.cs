@@ -253,10 +253,10 @@ public class GameModeTests
     // Hängt unter anderem an der Zugfolge des Saisonwechsels (0x26F20 je Manager, neue Namen 0x5ACA0, Umverteilung 0x07C7E nach den
     // Auslosungen, Datei 0x5645D–0x56661), an den Vereinssätzen der Auslosung (Datei 0x343C9) und der Poolverteilung (0x07EF1) und am neuen
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22), an Schütze und Vorlage je Penaltyschuss eines Managervereins
-    // (0x541D9, Datei 0x5406C–0x54083), an der Werbebewertung des Spielstarts (Datei 0x54CC2), am gesperrten Meisterplatz (Datei 0x29CCC) und
-    // an der WM-Schleife ohne Züge der Vereinsmanager (Datei 0x55731 → 0x55570).
+    // (0x541D9, Datei 0x5406C–0x54083), an der Werbebewertung des Spielstarts (Datei 0x54CC2), am gesperrten Meisterplatz (Datei 0x29CCC), an
+    // der WM-Schleife ohne Züge der Vereinsmanager (Datei 0x55731 → 0x55570) und an der Verhandlung mit leeren Feldern (0x4A1DB).
     internal const string Mode4Reference =
-        "WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1052936,400000|WorldChampion=54,CupWinner=13,GermanChampion=10,EuropeanCupWinner=1|2112529,400000|WorldChampion=53,CupWinner=20,GermanChampion=15,EuropeanCupWinner=10|1503587,400000|WorldChampion=53,CupWinner=15,GermanChampion=1,EuropeanCupWinner=15|1904000,400000|WorldChampion=53,CupWinner=1,GermanChampion=1,EuropeanCupWinner=15|1973525,500000|R25100";
+        "WorldChampion=54,CupWinner=1,GermanChampion=1,EuropeanCupWinner=2|1052936,400000|WorldChampion=63,CupWinner=4,GermanChampion=3,EuropeanCupWinner=1|2469789,400000|WorldChampion=53,CupWinner=6,GermanChampion=1,EuropeanCupWinner=1|3011083,400000|WorldChampion=52,CupWinner=10,GermanChampion=1,EuropeanCupWinner=1|3495273,500000|WorldChampion=63,CupWinner=14,GermanChampion=3,EuropeanCupWinner=1|3783358,400000|R23745";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

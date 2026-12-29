@@ -235,7 +235,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   `Statistik/**` nur Bestenliste und Verlauf, `Originalstand/**` nur für dieselben Werte und PR35-01; Tests, betroffene Doku. Nicht `Spiel/**`.
 - **Abnahme:** je Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Liste aller Nummern im PR (Soll = umgesetzt + bewusst anders + widerlegt mit Beleg);
   Mehrsaisonprobe passiv und aktiv in allen drei Modi; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig (PR #1513, Erstreview ja, P3-1 und P3-2 behoben, Delta-Prüfung ausstehend; Claude Code, 29.12.2026).
+- **Status:** fertig (PR #1513, Erstreview ja, P3-1 und P3-2 behoben; nach #1514 rebased, Schema 80, Delta-Prüfung des Rebase ausstehend; Claude Code, 29.12.2026).
 
 ### Spur `funde-vertrag` – Funde zu Verträgen, Transfermarkt und Versicherung
 

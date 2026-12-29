@@ -203,5 +203,5 @@ public sealed class LiveSessionUmbauTests
     /// -kennung (Pool +0x13), Stand im DEB-Pokal (+0xE6) und Strafbanksätze (0xD095). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
     /// Dazu im Spielstart die Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
     /// </summary>
-    private const string Sollabdruck = "E9D243CCECC48963";
+    private const string Sollabdruck = "E2FDE3F4F1C34283";
 }

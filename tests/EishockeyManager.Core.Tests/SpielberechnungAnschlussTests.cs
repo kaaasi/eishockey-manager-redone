@@ -359,7 +359,8 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   Teamwerte Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
     //   Sollwerte neu und Saat 5 statt 2: unter 1–12 erfüllen 5, 7, 8, 9 und 12 die Plausibilitätsprüfung passiv und aktiv.
     [InlineData(false, "C0E0ADF832433837")]
-    [InlineData(true, "169BADF420FD77E0")]
+    // - Aktiv: Verhandlung mit leeren Feldern (0x4A1DB); passiv unverändert.
+    [InlineData(true, "45B07D33B2B6ECA0")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
