@@ -66,7 +66,7 @@ internal static class TransferVertrag
         }
         d.OpenTile("Transfer");
         var laporte = TransferScreen.EntryBuy(5);
-        d.Move(laporte.X + 26, laporte.Y + 3); // Zeiger wie im Video auf dem Kaufpreis
+        d.Move(laporte.X + 29, laporte.Y + 12); // Zeiger wie im Video auf dem Kaufpreis
         d.Save("02_transferliste_oberflaeche_1102");
     }
 }

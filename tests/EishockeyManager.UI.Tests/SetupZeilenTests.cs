@@ -1,0 +1,189 @@
+using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
+using EishockeyManager.UI.Screens;
+using EishockeyManager.UI.Testing;
+
+namespace EishockeyManager.UI.Tests;
+
+/// <summary>Spielvorbereitung: Zeilen, Köpfe, Namen und das Bild unten links (em.exe 0x28165).</summary>
+public class SetupZeilenTests
+{
+    private static (ScreenDriver Driver, SetupScreen Screen) Open()
+    {
+        var d = FlowTests.CreateDriver();
+        d.Host.Show(new TitleScreen(d.Host));
+        d.Frame();
+        d.Click(160, 120);
+        return (d, Assert.IsType<SetupScreen>(d.Host.Current));
+    }
+
+    private static void ClickHead(ScreenDriver d, int head) => d.Click(SetupScreen.HeadCell(head).X + 5, SetupScreen.HeadCell(head).Y + 5);
+
+    private static void Add(ScreenDriver d, int row, int head, string name)
+    {
+        d.Click(SetupScreen.HeadArea(row).X + 5, SetupScreen.HeadArea(row).Y + 5);
+        ClickHead(d, head);
+        d.Type(name);
+        d.Press(Key.Enter);
+    }
+
+    private static string[] Names(SetupScreen s) => [.. s.Setup.Managers.Select(m => m.Name)];
+
+    private static byte[] Row(ScreenDriver d, int row)
+    {
+        d.Move(250, 20);
+        d.Frame();
+        var pixels = new List<byte>();
+        for (var y = 38 + row * SetupScreen.SlotPitch; y < 82 + row * SetupScreen.SlotPitch; y++)
+            pixels.AddRange(d.Surface.Pixels.AsSpan(y * Surface.Width + 3, 175));
+        return [.. pixels];
+    }
+
+    /// <summary>Ein vergebener Kopf nimmt keinen Klick an, auch der eigene nicht (0x2924E–0x2927B).</summary>
+    [GameDataFact]
+    public void VergebenerKopf_IstGesperrt()
+    {
+        var (d, screen) = Open();
+        Add(d, 0, 4, "Erster");
+        d.Click(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+        ClickHead(d, 4);
+        Assert.Equal(-1, screen.Setup.Managers[1].Head);
+        ClickHead(d, 5); // die Kopfwahl ist noch offen
+        d.Type("Zweiter");
+        d.Press(Key.Enter);
+        Assert.Equal([4, 5], screen.Setup.Managers.Select(m => m.Head));
+
+        d.Click(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+        ClickHead(d, 5); // eigener: ohne Wirkung, die Wahl bleibt offen
+        ClickHead(d, 7);
+        Assert.Equal([4, 7], screen.Setup.Managers.Select(m => m.Head));
+    }
+
+    /// <summary>Im laufenden Spiel ist auch der Kopf eines vorhandenen Managers vergeben.</summary>
+    [GameDataFact]
+    public void VergebenerKopf_ImLaufendenSpiel()
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var taken = d.Host.View.Game.Managers[0].Head;
+        d.OpenTile("Neuer");
+        var screen = Assert.IsType<SetupScreen>(d.Host.Current);
+        d.Click(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+        ClickHead(d, taken);
+        Assert.Equal(-1, screen.Setup.Managers[0].Head);
+        ClickHead(d, (taken + 1) % ManagerSetup.HeadCount);
+        Assert.Equal((taken + 1) % ManagerSetup.HeadCount, screen.Setup.Managers[0].Head);
+    }
+
+    /// <summary>
+    /// Ein Name braucht zwei Zeichen (0x293EC, 0x29450): Ein kürzerer neuer beginnt von vorn, ein kürzerer geänderter weicht dem vorigen;
+    /// Enter, Esc und Klick daneben gleich.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Name_BrauchtZweiZeichen(int exit)
+    {
+        void Leave(ScreenDriver d)
+        {
+            if (exit == 2)
+                d.Click(250, 150);
+            else
+                d.Press(exit == 0 ? Key.Enter : Key.Escape);
+        }
+        var (d, screen) = Open();
+        d.Click(20, 60);
+        ClickHead(d, 0);
+        Leave(d); // leer
+        d.Type("A");
+        Leave(d);
+        Assert.Equal("", screen.Setup.Managers[0].Name);
+        d.Type("BC");
+        Leave(d);
+        Assert.Equal("BC", screen.Setup.Managers[0].Name);
+        d.Type("D"); // die Eingabe ist zu Ende
+        Assert.Equal("BC", screen.Setup.Managers[0].Name);
+
+        d.Click(SetupScreen.NameArea(0).X + 5, SetupScreen.NameArea(0).Y + 20);
+        d.Press(Key.Backspace);
+        Leave(d);
+        Assert.Equal("BC", screen.Setup.Managers[0].Name);
+        d.Type("D");
+        Assert.Equal("BC", screen.Setup.Managers[0].Name);
+    }
+
+    /// <summary>
+    /// Rechtsklick leert die Zeile; die übrigen bleiben an ihrem Platz (0x28B7F–0x28B90). Die Reihenfolge der Manager folgt den Zeilen,
+    /// auch wenn die leere Zeile wieder gefüllt wird (0x2969B–0x297C7).
+    /// </summary>
+    [GameDataFact]
+    public void GeleerteZeile_BleibtLeer()
+    {
+        var (d, screen) = Open();
+        var empty = Row(d, 0);
+        Add(d, 0, 0, "Erster");
+        Add(d, 1, 1, "Zweiter");
+        Add(d, 2, 2, "Dritter");
+        var second = Row(d, 1);
+        var third = Row(d, 2);
+
+        d.RightClick(20, 60);
+        Assert.Equal(["Zweiter", "Dritter"], Names(screen));
+        Assert.Equal(empty, Row(d, 0));
+        Assert.Equal(second, Row(d, 1));
+        Assert.Equal(third, Row(d, 2));
+
+        d.Click(SetupScreen.NameArea(2).X + 5, SetupScreen.NameArea(2).Y + 20);
+        d.Type("X");
+        d.Press(Key.Enter);
+        Assert.Equal(["Zweiter", "DritterX"], Names(screen));
+
+        Add(d, 0, 5, "Neu");
+        Assert.Equal(["Neu", "Zweiter", "DritterX"], Names(screen));
+        Add(d, 3, 6, "Vierter");
+        d.RightClick(SetupScreen.HeadArea(1).X + 5, SetupScreen.HeadArea(1).Y + 5);
+        d.RightClick(SetupScreen.HeadArea(0).X + 5, SetupScreen.HeadArea(0).Y + 5);
+        d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
+        Assert.Equal(["DritterX", "Vierter"], d.Host.View.Game.Managers.Select(m => m.Name));
+        Assert.Equal([2, 6], d.Host.View.Game.Managers.Select(m => m.Head));
+    }
+
+    /// <summary>
+    /// Unten links hängt der Notizblock nur, wenn die Einstellungen für die Bestenliste zählen, sonst der leere Haken: kb\1 (113 | 38) und
+    /// (113 | 0) (0x284CA, 0x2899D–0x28A23), auch ohne Manager.
+    /// </summary>
+    [GameDataFact]
+    public void Notizblock_NurWennDieBestenlisteZaehlt()
+    {
+        var (d, screen) = Open();
+        void Check(bool counts)
+        {
+            Assert.Equal(counts, screen.Setup.CountsForHighscore);
+            d.Move(250, 20);
+            d.Frame();
+            var image = d.Host.Assets.Image(SetupScreen.Elements);
+            for (var y = 0; y < 38; y++)
+                Assert.True(d.Surface.Pixels.AsSpan((194 + y) * Surface.Width + 194, 54)
+                    .SequenceEqual(image.Pixels.AsSpan(((counts ? 38 : 0) + y) * image.Width + 113, 54)), $"Zeile {y}");
+        }
+        void Click(Rect r) => d.Click(r.X + 5, r.Y + 5);
+
+        Check(true); // Level 3, Mittelfeld
+        d.StepSetup(SetupSlider.Level, -1);
+        Check(false);
+        Click(SetupScreen.ModeFlagHit); // nur Weltkugel: zählt immer
+        Check(true);
+        Click(SetupScreen.ModeGlobeHit); // kein Modus
+        Check(false);
+        Click(SetupScreen.ModeFlagHit);
+        Check(false);
+        d.StepSetup(SetupSlider.Level, 1);
+        Check(true);
+        d.StepSetup(SetupSlider.StartStrength, 1);
+        Check(false);
+        for (var i = 0; i < 3; i++)
+            d.StepSetup(SetupSlider.Duration, -1);
+        Check(true); // eine Saison in der Bundesliga
+    }
+}

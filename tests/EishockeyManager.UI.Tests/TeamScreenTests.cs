@@ -145,8 +145,8 @@ public class TeamScreenTests
         var listing = game.Transfers.TransferMarket.Listings[0];
 
         // Spielerinfo
-        var name = TransferScreen.EntryNameRow(0);
-        d.Click(name.X + 20, name.Y + 2);
+        var name = TransferScreen.EntryBuy(0);
+        d.RightClick(name.X + 20, name.Y + 2);
         Assert.Same(listing.Player, screen.Info.Player);
         d.Click(PlayerInfoPopup.AhaButton.X + 5, PlayerInfoPopup.AhaButton.Y + 5);
         Assert.False(screen.Info.Visible);
@@ -157,11 +157,9 @@ public class TeamScreenTests
         var buy = TransferScreen.EntryBuy(0);
         d.Click(buy.X + 5, buy.Y + 2);
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog!.Kind);
-        Assert.Equal(listing.Price, screen.Dialog.Amount);
+        Assert.Equal(0, screen.Dialog.Amount);
         var offer = listing.Price * 135 / 100;
-        d.Click(TransferDialog.AmountField.X + 5, TransferDialog.AmountField.Y + 2);
         d.Type(offer.ToString());
-        d.Press(Key.Enter);
         Assert.Equal(offer, screen.Dialog.Amount);
         d.Press(Key.Enter);
         Assert.Null(screen.Dialog);
@@ -179,8 +177,7 @@ public class TeamScreenTests
         var rows = TeamUi.Rows(club);
         var row = rows.ToList().FindIndex(p => p.Role == PlayerRole.Forward);
         d.Click(60, TransferScreen.FirstRowY + TransferScreen.RowPitch * row + 2);
-        Assert.Equal(TransferDialog.DialogKind.Sale, screen.Dialog!.Kind);
-        d.Press(Key.Enter);
+        Assert.Null(screen.Dialog); // ohne Rückfrage
         Assert.NotNull(game.Transfers.TransferMarket.ListingOf(rows[row]));
 
         // Talentsuche ablehnen

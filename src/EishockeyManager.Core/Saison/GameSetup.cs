@@ -197,6 +197,16 @@ public sealed class GameSetup
     public GameMode? Mode => GameModes.FromBits(ModeBits);
 
     /// <summary>
+    /// Zählen diese Einstellungen für die Bestenliste (auch ohne Manager)? [ORIGINAL] Bedingung der Spielvorbereitung Datei 0x2899D–0x289CC:
+    /// „nur Weltkugel“ immer; mit Fahne ab Level 3 bei Start-Stärke Mittelfeld oder bei „eine Saison“ in der Bundesliga. Danach wählt sie das
+    /// Bild unten links und den Schlüssel DGROUP 0x256 (<see cref="HighscoreRules.Key"/>).
+    /// </summary>
+    public bool CountsForHighscore =>
+        Mode == GameMode.WorldOnly
+        || ClubCompetitions && Level > 2
+            && (StartStrength == StartStrength.Mittelfeld || Duration == GameDuration.EineSaison && StartLeague == League.Bundesliga);
+
+    /// <summary>
     /// Linker Knopf (Fahne). [ORIGINAL] Datei 0x28717 ff.: Bei mehr als einem Manager mit Namen bleibt der Klick
     /// wirkungslos – nur ein einzelner Manager kann „nur Weltkugel“ wählen (Bundestrainer ist Manager 0).
     /// </summary>
@@ -281,12 +291,24 @@ public sealed class GameSetup
     /// </summary>
     public ManagerSetup AddManager(ManagerSetup m)
     {
+        return InsertManager(Managers.Count, m);
+    }
+
+    /// <summary>
+    /// Wie <see cref="AddManager"/>, an der Stelle <paramref name="index"/>: Der Manager steht vor denen der tieferen Zeilen der
+    /// Spielvorbereitung ([ORIGINAL] „Los jetzt!“ zählt die Zeilen von oben und überspringt leere, Datei 0x2969B–0x297C7).
+    /// </summary>
+    public ManagerSetup InsertManager(int index, ManagerSetup m)
+    {
         m.Level = Level;
         m.StartLeague = StartLeague;
         m.StartStrength = StartStrength;
-        Managers.Add(m);
+        Managers.Insert(index, m);
         return m;
     }
+
+    /// <summary>Kopf, den schon ein Manager gewählt hat? [ORIGINAL] Datei 0x2924E–0x2927B: auch der eigene zählt.</summary>
+    public bool IsHeadTaken(int head) => Managers.Any(m => m.Head == head);
 
     /// <summary>Verein, der bereits von einem anderen Manager gewählt wurde?</summary>
     public bool IsClubTaken(int clubIndex, ManagerSetup? except = null) =>

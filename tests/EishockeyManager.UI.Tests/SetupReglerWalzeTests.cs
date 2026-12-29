@@ -69,7 +69,7 @@ public class SetupReglerWalzeTests
     [InlineData(3, -1)]
     public void Pfeil_GedruecktBisZumLoslassen(int row, int delta)
     {
-        var d = SetupWithManager("A");
+        var d = SetupWithManager("AA");
         var arrow = delta < 0 ? SetupScreen.ArrowUp(row) : SetupScreen.ArrowDown(row);
         var before = Values(d);
         Assert.False(ShowsPressed(d, row, delta > 0));
@@ -330,17 +330,17 @@ public class SetupReglerWalzeTests
     {
         for (var wait = 0; wait <= SetupRoll.Frames + 2; wait++)
         {
-            var d = SetupWithManager("A");
+            var d = SetupWithManager("AA");
             var manager = ((SetupScreen)d.Host.Current!).Setup.Managers.Single();
             Click(d, 0, 1);
             d.Frame();
             d.Click(100, 50);
             d.Type("B");
             d.Frames(wait);
-            Assert.Equal(wait < SetupRoll.Frames - 1 ? "A" : "AB", manager.Name);
+            Assert.Equal(wait < SetupRoll.Frames - 1 ? "AA" : "AAB", manager.Name);
             d.Type("C");
             d.Frames(SetupRoll.Frames + 1);
-            Assert.True(manager.Name == "ABC", $"{wait} Bilder Abstand: {manager.Name}");
+            Assert.True(manager.Name == "AABC", $"{wait} Bilder Abstand: {manager.Name}");
         }
     }
 
@@ -348,28 +348,28 @@ public class SetupReglerWalzeTests
     [GameDataFact]
     public void TextVorDemKlickInsNamensfeld_BleibtOhneWirkung()
     {
-        var d = SetupWithManager("A");
+        var d = SetupWithManager("AA");
         var manager = ((SetupScreen)d.Host.Current!).Setup.Managers.Single();
         Click(d, 0, 1);
         d.Type("X");
         d.Click(100, 50);
         d.Frames(SetupRoll.Frames + 1);
         d.Type("B");
-        Assert.Equal("AB", manager.Name);
+        Assert.Equal("AAB", manager.Name);
         d.Press(Key.Enter);
         Click(d, 0, -1);
         d.Type("X");
         d.Frames(SetupRoll.Frames + 1);
         d.Click(100, 50);
         d.Frames(2);
-        Assert.Equal("AB", manager.Name);
+        Assert.Equal("AAB", manager.Name);
     }
 
     /// <summary>Auch der Rechtsklick wird gemerkt (0x0FECF, Ereignis 3): Auf dem Porträt leert er die Zeile erst nach der Bewegung (0x28A8F).</summary>
     [GameDataFact]
     public void RechtsklickWaehrendDerBewegung_WirktDanach()
     {
-        var d = SetupWithManager("A");
+        var d = SetupWithManager("AA");
         var managers = ((SetupScreen)d.Host.Current!).Setup.Managers;
         Click(d, 0, 1);
         d.RightClick(20, 60);

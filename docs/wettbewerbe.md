@@ -551,8 +551,8 @@ Bildnummer = `bundestrainer_<nummer>.png`) **liegen vor:**
 - ✅ Torszenen – `eisbaeren_f01_01149`–`01234`, `duell_s2b_00503`, `duell_s4c_02052`; Schalter in den Einstellungen
   `speedrun_t2_04024`.
 - ◐ Highscore – über die Kachel DOSBox `dosbox/nur-weltkugel/19`; am Spielende offen (in keinem Video).
-- ◐ Spielvorbereitung ohne Modusknopf: Schläger mit Puck statt Notizbuch unten links (DOSBox `dosbox/nur-weltkugel/03`);
-  Bedeutung offen.
+- ✅ Spielvorbereitung ohne Modusknopf: leerer Haken statt Notizblock unten links (DOSBox `dosbox/nur-weltkugel/03`): Die
+  Einstellungen zählen nicht für die Bestenliste (em.exe 0x2899D–0x28A23).
 
 Die Beschreibung in `docs/anforderungen/bildschirme.md` (Gegner aus Liga oder Europapokal, Heimspiel an einem freien
 Termin) stammt aus dem früheren Portierungsversuch und ist damit nicht belegt. Bildschirm „Paarungen Liga“: seit Spur

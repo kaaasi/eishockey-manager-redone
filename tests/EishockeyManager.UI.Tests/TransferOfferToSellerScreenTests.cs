@@ -41,9 +41,9 @@ public class TransferOfferToSellerScreenTests
 
     private static void Click(Screen screen, Rect r) => screen.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true }, _host!.Actions);
 
-    private static void Enter(Screen screen)
+    private static void Bid(Screen screen, long amount)
     {
-        var input = new InputState();
+        var input = new InputState { Text = amount.ToString(System.Globalization.CultureInfo.InvariantCulture) };
         input.Keys.Add(Key.Enter);
         screen.Update(input, _host!.Actions);
     }
@@ -60,7 +60,7 @@ public class TransferOfferToSellerScreenTests
         var money = buyer.Money;
         Click(screen, loan ? TransferScreen.EntryLoan(i) : TransferScreen.EntryBuy(i));
         Assert.Equal(loan ? TransferDialog.DialogKind.Loan : TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
-        Enter(screen); // „Mach' ich!“ mit dem geforderten Betrag
+        Bid(screen, screen.Dialog!.Price); // der geforderte Betrag
 
         var question = screen.Dialog;
         Assert.NotNull(question);

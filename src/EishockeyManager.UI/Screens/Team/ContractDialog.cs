@@ -110,6 +110,8 @@ public sealed class ContractDialog
         {
             if (_availability() is { } refusal)
             {
+                // [ABWEICHUNG] Der versteckte Klick entfällt: Steht die Maus nach „nicht verhandlungsbereit“ genau auf (0 | 0), lässt das
+                // Original die Eingabe trotz Sperre zu (Datei 0x4A74E–0x4A770).
                 Refusal = refusal;
                 return Outcome.None;
             }

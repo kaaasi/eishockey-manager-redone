@@ -47,10 +47,7 @@ public class TransferLoanSponsorScreenTests
             d.Click(loan.X + 5, loan.Y + 2);
             Assert.Equal(TransferDialog.DialogKind.Loan, screen.Dialog?.Kind);
             // Gebot über 130 % der Leihgebühr: immer angenommen (0x4991D); Kader klein halten.
-            var field = TransferDialog.AmountField;
-            d.Click(field.X + 5, field.Y + 2);
             d.Type((listings[i].LoanFee * 2).ToString(System.Globalization.CultureInfo.InvariantCulture));
-            d.Press(Key.Enter);
             d.Press(Key.Enter);
             var club = game.Clubs[manager.ClubIndex];
             if (club.Players.FirstOrDefault(p => p.OnLoan) is { } loaned)

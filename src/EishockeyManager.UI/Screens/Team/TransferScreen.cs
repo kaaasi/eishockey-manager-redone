@@ -9,9 +9,9 @@ namespace EishockeyManager.UI.Screens.Team;
 /// unten Kontostand, Schulden, Anlagen, Saldo und der Knopf „Talent“.
 /// </summary>
 /// <remarks>
-/// Bedienung: Name in der Transferliste = Spielerinfo; Preis (K) = kaufen, (L) = leihen; eigener Spieler = verkaufen
-/// bzw. vom Markt nehmen. [APPROX] Kauf-, Verkaufs- und Gebotsdialoge sind im Video nicht zu sehen; sie folgen
-/// der Vertragsverhandlung und nutzen die Texte aus em.exe.
+/// Bedienung [ORIGINAL] (Datei 0x46A97–0x4710E): Linksklick auf einen Eintrag der Transferliste = kaufen (bis x 250) oder leihen (rechts davon),
+/// auf den eigenen Eintrag = zurückholen bzw. Angebot ansehen, auf einen Spieler des Kaders = ohne Rückfrage auf den Markt, oberhalb von y 14 =
+/// verlassen; Rechtsklick auf einen Spieler (Kader oder Liste) = Spielerdaten, sonst = verlassen.
 /// </remarks>
 public sealed class TransferScreen : Screen
 {
@@ -30,16 +30,39 @@ public sealed class TransferScreen : Screen
 
     public static readonly Rect TalentButton = new(261, 226, Widgets.ButtonWidth, Widgets.ButtonHeight);
 
-    /// <summary>Zeile „Name“ eines Eintrags der Transferliste.</summary>
-    public static Rect EntryNameRow(int i) => new(ListLeft - 2, FirstEntryY - 1 + EntryPitch * i, ListRight - ListLeft + 4, RowPitch);
+    // [ORIGINAL] Datei 0x46AB5–0x46AEA: Eintrag = (y − 0x24) / 16, nur x > 0xAF.
+    private const int EntriesX = 176, EntriesY = 36;
 
-    /// <summary>Kaufpreis (K) eines Eintrags.</summary>
-    public static Rect EntryBuy(int i) => new(ListLeft - 2, FirstEntryY + 5 + EntryPitch * i, 70, RowPitch + 1);
+    /// <summary>Letzte Spalte, in der ein Klick auf einen Eintrag kauft; rechts davon leiht er. [ORIGINAL] Datei 0x46CD7.</summary>
+    private const int LastBuyX = 250;
 
-    /// <summary>Leihgebühr (L) eines Eintrags.</summary>
-    public static Rect EntryLoan(int i) => new(ListLeft + 68, FirstEntryY + 5 + EntryPitch * i, ListRight - ListLeft - 66, RowPitch + 1);
+    /// <summary>Linksklicks mit kleinerem y verlassen den Bildschirm. [ORIGINAL] Datei 0x46AA5–0x46AB2.</summary>
+    public const int LeaveBelowY = 14;
 
-    public static int SquadRowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
+    /// <summary>Teil eines Eintrags, in dem ein Linksklick kauft (Name, Stärken und Kaufpreis).</summary>
+    public static Rect EntryBuy(int i) => new(EntriesX, EntriesY + EntryPitch * i, LastBuyX - EntriesX + 1, EntryPitch);
+
+    /// <summary>Teil eines Eintrags, in dem ein Linksklick leiht (Alter und Leihgebühr).</summary>
+    public static Rect EntryLoan(int i) => new(LastBuyX + 1, EntriesY + EntryPitch * i, Surface.Width - LastBuyX - 1, EntryPitch);
+
+    /// <summary>
+    /// Eintrag der Transferliste an der Stelle oder −1. [ORIGINAL] Die Teilung läuft zur Null hin (idiv, Datei 0x46ABF): y 21 bis 51 gehört
+    /// zum ersten Eintrag.
+    /// </summary>
+    public static int EntryAt(int x, int y, int count)
+    {
+        if (x < EntriesX || y <= EntriesY - EntryPitch)
+            return -1;
+        var entry = (y - EntriesY) / EntryPitch;
+        return entry < count ? entry : -1;
+    }
+
+    /// <summary>Zeile des Kaders an der Stelle oder −1 (Rechnung der Hinweiszeile 0x41683, Aufruf Datei 0x46A83: bis x 155).</summary>
+    public static int SquadRowAt(int x, int y, int count)
+    {
+        var layout = PlayerListLayout.TransferList(count);
+        return PlayerHintLine.Column(layout, x) < 0 ? -1 : PlayerHintLine.Row(layout, y);
+    }
 
     private readonly Screen _back;
     private readonly MessageBox _message;
@@ -104,15 +127,16 @@ public sealed class TransferScreen : Screen
     /// <summary>
     /// Texte der Transferliste, die das Original über die Kurzmeldung 0x0C0B8 zeigt (ohne Knopf, schließt von selbst):
     /// [ORIGINAL] Datei 0x46A4D „genug Geld“, 0x47106 „Schon 3 Spieler auf“, 0x472EC und 0x47AAE „wurde abgelehnt“, 0x47A80 „findet nicht
-    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1) und 0x42CE3 „Schon 11 Mann auf“.
-    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, ausgeliehen, Vertrag) gehen im Original
+    /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1), 0x47106 auch „nur ausgeliehen“ (Sprung aus 0x470F4) und
+    /// 0x42CE3 „Schon 11 Mann auf“.
+    /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, unfair, Vertrag) gehen im Original
     /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Der Aufruf 0x46DEF („Dieser Spieler hört am Saisonende auf.“) hat im Remake
     /// keine Entsprechung.
     /// </summary>
     private static readonly TransferResult[] ShortResults =
     [
         TransferResult.NotEnoughMoney, TransferResult.TooManyOwnListings, TransferResult.MarketFull, TransferResult.Rejected,
-        TransferResult.AlreadyRejected, TransferResult.Impossible,
+        TransferResult.AlreadyRejected, TransferResult.Impossible, TransferResult.OnlyLoaned,
     ];
 
     private static readonly string[][] ShortTexts = ShortResults.Select(TransferMarket.Message).ToArray();
@@ -162,7 +186,11 @@ public sealed class TransferScreen : Screen
             return;
         }
 
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        var x = input.MouseX;
+        var y = input.MouseY;
+        var listings = Market.Listings;
+        var rows = TeamUi.Rows(Club);
+        if (input.Pressed(Key.Escape) || input.RightClick && !ShowPlayerData(rows, listings, x, y))
         {
             Leave(actions);
             return;
@@ -170,8 +198,6 @@ public sealed class TransferScreen : Screen
         if (!input.LeftClick)
             return;
 
-        var x = input.MouseX;
-        var y = input.MouseY;
         // [ORIGINAL] em.exe Datei 0x468C1: Der Knopf „Talent“ wertet nur aus, solange keine Suche läuft (Zähler 0);
         // sonst fällt der Klick durch.
         if (TalentButton.Contains(x, y) && Game.Finance(Manager).TalentSearch is null)
@@ -180,71 +206,69 @@ public sealed class TransferScreen : Screen
             return;
         }
 
-        var listings = Market.Listings;
-        for (var i = 0; i < listings.Count; i++)
-        {
-            var l = listings[i];
-            if (EntryNameRow(i).Contains(x, y))
-            {
-                // Spielerdaten-Fenster 0x041AC mit Sichtbarkeit nach Verein: Marktspieler gehören nicht zum eigenen
-                // Verein, vertragslose zu keinem.
-                _info.Show(l.Player, l.Price,
-                    PlayerDataContext.Create(Game, l.Player, l.IsFreeAgent ? null : l.From, Club, Manager.Level));
-                return;
-            }
-            if (l.Seller == Manager)
-            {
-                // A380: Der eigene Markt-Platz steht außerhalb des Kaders. [ORIGINAL] Datei 0x47331: mit offenem Gebot (+0x09 Bit
-                // 0x80) das Angebotsfenster, sonst zurück in den Kader (0x474E4 → 0x477A9, Transfermarket.Withdraw).
-                // [APPROX] Klickfläche wie Kauf/Leihe der fremden Plätze.
-                if (EntryBuy(i).Contains(x, y) || EntryLoan(i).Contains(x, y))
-                {
-                    if (Market.Bids.FirstOrDefault(b => b.Listing == l) is { } bid)
-                        OpenBid(actions, bid);
-                    else if (actions.Transfers.Withdraw(l) is var back && back != TransferResult.Accepted)
-                        Say(TransferMarket.Message(back));
-                    return;
-                }
-                continue;
-            }
-            if (EntryBuy(i).Contains(x, y) || EntryLoan(i).Contains(x, y))
-            {
-                // [ORIGINAL] Sperre nach abgelehntem Gebot wird beim Anklicken geprüft (Datei 0x47140, Meldung 0x47B01).
-                if (TransferMarket.IsLocked(Game, Manager, l))
-                    Say(TransferMarket.Message(TransferResult.AlreadyRejected));
-                else
-                    _dialog = TransferDialog.ForBuy(l, loan: EntryLoan(i).Contains(x, y));
-                return;
-            }
-        }
-
-        if (SquadWindow.Contains(x, y))
-        {
-            var rows = TeamUi.Rows(Club);
-            var row = SquadRowAt(y);
-            if (row >= 0 && row < rows.Count)
-            {
-                var p = rows[row];
-                // [ORIGINAL] Datei 0x46DEF: Ruhestand angekündigt (Kaderplatz +0x18 Bit 0x80) → nur die Kurzmeldung, kein Angebot
-                // und kein Verkauf; sonst weiter ab 0x46DFA (UM-4).
-                if (ShortMessageTexts.AnnouncedRetirement(p))
-                {
-                    var text = ShortMessageTexts.PlayerRetires;
-                    _message.ShowShort(text.Line1, text.Line2);
-                    return;
-                }
-                // [ORIGINAL] Datei 0x46E04: Spieler mit unaufgefordertem Angebot (+0x09 Bit 0x40) öffnen das Angebotsfenster.
-                if (actions.Transfers.OpenUnsolicitedOffer(p) is { } offer)
-                    _dialog = TransferDialog.ForUnsolicited(offer);
-                else if (p.OnLoan)
-                    Say("Dieser Spieler ist", "nur ausgeliehen.");
-                else
-                    _dialog = TransferDialog.ForSale(p, Market.ListingOf(p), TransferMarket.Price(p));
-            }
-            return;
-        }
-        if (!ListWindow.Contains(x, y))
+        if (EntryAt(x, y, listings.Count) is var entry and >= 0)
+            ClickEntry(actions, listings[entry], loan: x > LastBuyX);
+        else if (SquadRowAt(x, y, rows.Count) is var row and >= 0)
+            ClickSquad(actions, rows[row]);
+        else if (y < LeaveBelowY)
             Leave(actions);
+    }
+
+    /// <summary>
+    /// Rechtsklick auf einen Spieler: Spielerdaten-Fenster 0x041AC (Kader Datei 0x46DA7, Transferliste Datei 0x46CFD–0x46D06) mit Sichtbarkeit
+    /// nach Verein: Marktspieler gehören nicht zum eigenen Verein, vertragslose zu keinem. False, wenn dort kein Spieler steht.
+    /// </summary>
+    private bool ShowPlayerData(IReadOnlyList<Player> rows, IReadOnlyList<TransferListing> listings, int x, int y)
+    {
+        if (SquadRowAt(x, y, rows.Count) is var row and >= 0)
+            return Statistics.PlayerStatisticsScreen.OpenPlayerData(_info, Game, rows[row]);
+        if (EntryAt(x, y, listings.Count) is var entry and >= 0)
+        {
+            var l = listings[entry];
+            _info.Show(l.Player, l.Price, PlayerDataContext.Create(Game, l.Player, l.IsFreeAgent ? null : l.From, Club, Manager.Level));
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Linksklick auf einen Eintrag der Transferliste. Der eigene Markt-Platz steht außerhalb des Kaders: [ORIGINAL] Datei 0x47331 mit offenem
+    /// Gebot (+0x09 Bit 0x80) das Angebotsfenster, sonst zurück in den Kader (0x474E4 → 0x477A9, <c>TransferMarket.Withdraw</c>). Bei fremden
+    /// Plätzen prüft das Anklicken die Sperre nach einem abgelehnten Gebot (Datei 0x47140, Meldung 0x47B01).
+    /// </summary>
+    private void ClickEntry(GameActions actions, TransferListing l, bool loan)
+    {
+        if (l.Seller == Manager)
+        {
+            if (Market.Bids.FirstOrDefault(b => b.Listing == l) is { } bid)
+                OpenBid(actions, bid);
+            else if (actions.Transfers.Withdraw(l) is var back && back != TransferResult.Accepted)
+                Say(TransferMarket.Message(back));
+        }
+        else if (TransferMarket.IsLocked(Game, Manager, l))
+            Say(TransferMarket.Message(TransferResult.AlreadyRejected));
+        else
+            _dialog = TransferDialog.ForBuy(l, loan);
+    }
+
+    /// <summary>
+    /// Linksklick auf einen Spieler des eigenen Kaders. [ORIGINAL] Datei 0x46DEF: Ruhestand angekündigt (Kaderplatz +0x18 Bit 0x80) → nur die
+    /// Kurzmeldung. Datei 0x46E04: mit unaufgefordertem Angebot (+0x09 Bit 0x40) das Angebotsfenster. Sonst geht der Spieler ohne Rückfrage auf
+    /// den Transfermarkt (Datei 0x46FD4–0x470DE) oder die Kurzmeldung nennt den Grund dagegen.
+    /// </summary>
+    private void ClickSquad(GameActions actions, Player p)
+    {
+        if (ShortMessageTexts.AnnouncedRetirement(p))
+        {
+            var text = ShortMessageTexts.PlayerRetires;
+            _message.ShowShort(text.Line1, text.Line2);
+        }
+        else if (p.UnsolicitedOffer is not null && actions.Transfers.OpenUnsolicitedOffer(p) is { } offer)
+            _dialog = TransferDialog.ForUnsolicited(offer);
+        else if (Market.ListingOf(p) is { } listing)
+            _dialog = TransferDialog.ForSale(listing);
+        else if (actions.Transfers.Offer(p) is var result && result != TransferResult.Accepted)
+            Say(TransferMarket.Message(result));
     }
 
     /// <summary>
@@ -273,11 +297,6 @@ public sealed class TransferScreen : Screen
             case TransferDialog.DialogKind.Seller:
                 var (answer, sold, soldSubsidy) = actions.Transfers.AnswerSeller(d.Question!, accept: true);
                 ShowBidResult(answer, sold, soldSubsidy);
-                break;
-            case TransferDialog.DialogKind.Sale when d.Listing is null:
-                var result = actions.Transfers.Offer(d.Player!);
-                if (result != TransferResult.Accepted)
-                    Say(TransferMarket.Message(result));
                 break;
             case TransferDialog.DialogKind.Sale:
                 break; // „Verkaufen“ bei einem Spieler auf dem Markt: bleibt auf dem Markt
@@ -308,6 +327,9 @@ public sealed class TransferScreen : Screen
             ShowAccepted(subsidy); // Leihe
         else
             Say(TransferMarket.Message(bid));
+        // [ORIGINAL] Datei 0x4764E–0x47AAE: Nach „nicht erlaubt (unfair) !“ folgt „Ihr Angebot wurde abgelehnt.“, ohne Sperre (0x47AC6).
+        if (bid == TransferResult.Unfair)
+            _messages.Enqueue(TransferMarket.Message(TransferResult.Rejected));
     }
 
     /// <summary>
@@ -404,7 +426,7 @@ public sealed class TransferScreen : Screen
         s.HLine(7, 209, 146, TeamUi.LineColor);
 
         var rows = TeamUi.Rows(club);
-        var hover = _dialog is null && !_info.Visible && SquadWindow.Contains(_mouseX, _mouseY) ? SquadRowAt(_mouseY) : -1;
+        var hover = _dialog is null && !_info.Visible ? SquadRowAt(_mouseX, _mouseY, rows.Count) : -1;
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
@@ -482,9 +504,8 @@ public sealed class TransferScreen : Screen
     {
         if (_dialog is not null || _info.Visible)
             return null;
-        for (var i = 0; i < listings.Count; i++)
-            if (new Rect(ListLeft - 2, FirstEntryY - 1 + EntryPitch * i, ListRight - ListLeft + 4, 13).Contains(_mouseX, _mouseY))
-                return listings[i].OriginText;
+        if (HoveredEntry(listings) is var entry and >= 0)
+            return OriginText(Market, listings[entry]);
         if (SquadWindow.Contains(_mouseX, _mouseY))
         {
             // [ORIGINAL] Hinweiszeile 0x41683, Aufruf 0x46A83: Ursprung 7 | 29, Maske 0x90C6, Rand 155.
@@ -497,6 +518,14 @@ public sealed class TransferScreen : Screen
         }
         return null;
     }
+
+    /// <summary>
+    /// Statuszeile zur Herkunft eines Eintrags: „von EV LANDSHUT“ (`file40_06`) bzw. bei Nationalspielern des Pools „aus FRANKREICH“. [ORIGINAL] Datei
+    /// 0x46BB2–0x46C70: „von “ (DGROUP 0xD70) oder „aus “ (0xD7C), danach der Verein; bietet ein Manager den Spieler an, steht dort sein
+    /// Name in Großbuchstaben (0x4BD7E, „von JOERG“ `file40_05`).
+    /// </summary>
+    public static string OriginText(TransferMarket market, TransferListing listing) =>
+        (market.IsNationalPlayer(listing) ? "aus " : "von ") + (listing.Seller?.Name.ToUpperInvariant() ?? listing.From.Name);
 
     /// <summary>Reihe (1–4), in der der Spieler aufgestellt ist, sonst 0 (Kaderplatz +0x15 &amp; 0x7F).</summary>
     private static int LineOf(Club club, Player p)
@@ -602,10 +631,7 @@ public sealed class TransferScreen : Screen
     {
         if (_dialog is not null || _info.Visible)
             return -1;
-        for (var i = 0; i < listings.Count; i++)
-            if (new Rect(ListLeft - 2, FirstEntryY - 1 + EntryPitch * i, ListRight - ListLeft + 4, 13).Contains(_mouseX, _mouseY))
-                return i;
-        return -1;
+        return EntryAt(_mouseX, _mouseY, listings.Count);
     }
 
     /// <summary>

@@ -37,5 +37,10 @@ internal static class Spielvorbereitung
         }
         d.Click(SetupScreen.LogoArea(0).X + 10, SetupScreen.LogoArea(0).Y + 10);
         d.Save("12_vereinsauswahl_rand_am_wappen");
+        // Ohne Modus zählt nichts für die Bestenliste: leerer Haken statt Notizblock
+        d.Press(Key.Escape);
+        d.Click(SetupScreen.ModeFlagHit.X + 5, SetupScreen.ModeFlagHit.Y + 5);
+        d.Click(SetupScreen.ModeGlobeHit.X + 5, SetupScreen.ModeGlobeHit.Y + 5);
+        d.Save("13_beide_modi_aus");
     }
 }

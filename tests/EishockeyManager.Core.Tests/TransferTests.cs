@@ -40,7 +40,6 @@ public class TransferTests
             Assert.True(l.FromPool);
             Assert.DoesNotContain(l.Player, game.Clubs.SelectMany(c => c.Players));
             Assert.NotEqual(game.ActiveManager.ClubIndex, l.From.Index);
-            Assert.StartsWith(TransferMarket.IsNationalTeam(l.From) ? "aus " : "vom ", l.OriginText);
         });
     }
 

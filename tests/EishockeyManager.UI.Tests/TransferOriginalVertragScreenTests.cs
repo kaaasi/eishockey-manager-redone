@@ -195,8 +195,8 @@ public class TransferOriginalVertragScreenTests
         var before = SaveGame.Save(game);
         d.Move(x, TransferScreen.FirstRowY + 2);
         Assert.StartsWith("Kondition, Technik, Form ", screen.Status);
-        var name = TransferScreen.EntryNameRow(index);
-        d.Click(name.X + 20, name.Y + 2); // Spielerdaten-Fenster mit Sichtbarkeit nach Verein
+        var name = TransferScreen.EntryBuy(index);
+        d.RightClick(name.X + 20, name.Y + 2); // Spielerdaten-Fenster mit Sichtbarkeit nach Verein
         Assert.Same(listing.Player, screen.Info.Player);
         Assert.Equal(before, SaveGame.Save(game));
     }

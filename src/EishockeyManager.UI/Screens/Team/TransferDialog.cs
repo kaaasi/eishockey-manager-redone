@@ -24,8 +24,14 @@ public sealed class TransferDialog
     /// </summary>
     public static readonly Rect BuyBox = new(2, 29, 165, 43);
 
-    /// <summary>Eingabezeile unter „Ihr Angebot:“ (Eingabemarke, Kauf und Leihe). [APPROX] Lage aus dem Bild geschätzt (x 14, y 60).</summary>
-    public static Rect AmountField => new(BuyBox.X + 10, BuyBox.Y + 30, 76, 9);
+    /// <summary>
+    /// Beginn der Eingabe unter „Ihr Angebot:“ (Kauf und Leihe). [ORIGINAL] Datei 0x47242–0x47271: Eingabe 0x0BAFB bei (0x0B | Grundlinie
+    /// 0x42), höchstens 7 Ziffern, Farbe 1; die Marke steht bei x + 2 … x + 4, y 62 … 66 (Datei 0x0BDB7–0x0BDD0).
+    /// </summary>
+    public const int AmountX = 11, AmountY = 62;
+
+    /// <summary>Höchstzahl der Ziffern eines Gebots (Datei 0x47257).</summary>
+    public const int AmountDigits = 7;
 
     /// <summary>Fragefenster (Talentsuche, Sponsorzuschuss, Frage an den Verkäufer) statt Verhandlungsdialog?</summary>
     public bool IsQuestion => Kind is DialogKind.Talent or DialogKind.Subsidy or DialogKind.Seller;
@@ -51,7 +57,6 @@ public sealed class TransferDialog
     public static readonly Rect OfferBox = new(2, 29, 165, 71);
 
     private string _edit = "";
-    private bool _editing;
 
     private TransferDialog(DialogKind kind) => Kind = kind;
 
@@ -60,27 +65,28 @@ public sealed class TransferDialog
     public TransferBid? Bid { get; private set; }
     public Player? Player { get; private set; }
 
-    /// <summary>Gebotener Betrag (Kauf, Leihe).</summary>
+    /// <summary>Gebotener Betrag (Kauf, Leihe): die getippten Ziffern, 0 ohne Eingabe.</summary>
     public long Amount { get; private set; }
 
     /// <summary>Ablöse bzw. Preis zur Anzeige.</summary>
     public long Price { get; private init; }
-
-    public bool Editing => _editing;
 
     public static TransferDialog ForBuy(TransferListing listing, bool loan) => new(loan ? DialogKind.Loan : DialogKind.Buy)
     {
         Listing = listing,
         Player = listing.Player,
         Price = loan ? listing.LoanFee : listing.Price,
-        Amount = loan ? listing.LoanFee : listing.Price,
     };
 
-    public static TransferDialog ForSale(Player player, TransferListing? listing, long price) => new(DialogKind.Sale)
+    /// <summary>
+    /// [REMAKE] Nur für Altstände: Spieler, der auf dem Transfermarkt steht und noch im Kader geführt wird. Sonst geht ein Spieler ohne Fenster
+    /// auf den Markt.
+    /// </summary>
+    public static TransferDialog ForSale(TransferListing listing) => new(DialogKind.Sale)
     {
-        Player = player,
+        Player = listing.Player,
         Listing = listing,
-        Price = listing?.Price ?? price,
+        Price = listing.Price,
     };
 
     public static TransferDialog ForBid(TransferBid bid) => new(DialogKind.Bid)
@@ -163,8 +169,7 @@ public sealed class TransferDialog
 
     private string CancelText => Kind switch
     {
-        DialogKind.Sale when Listing is not null => "Behalten",
-        DialogKind.Offer or DialogKind.Bid => "Behalten",
+        DialogKind.Sale or DialogKind.Offer or DialogKind.Bid => "Behalten",
         DialogKind.Talent or DialogKind.Subsidy => "Lieber nicht.",
         DialogKind.Seller => "Nein !",
         _ => "Abbruch",
@@ -176,37 +181,34 @@ public sealed class TransferDialog
     public Outcome Update(InputState input, Assets assets)
     {
         PressedButton = IsOfferWindow ? ContractDialog.PressedAt(input, CancelButton, ConfirmButton) : null;
-        if (_editing)
-        {
-            foreach (var ch in input.Text)
-                if (char.IsAsciiDigit(ch) && _edit.Length < 8)
-                    _edit += ch;
-            if (input.Pressed(Key.Backspace) && _edit.Length > 0)
-                _edit = _edit[..^1];
-            if (input.Pressed(Key.Escape))
-            {
-                _editing = false;
-                return Outcome.None;
-            }
-            if (!input.Pressed(Key.Enter) && !input.LeftClick)
-                return Outcome.None;
-            if (long.TryParse(_edit, out var value))
-                Amount = value;
-            _editing = false;
-            if (!input.LeftClick)
-                return Outcome.None;
-        }
+        if (IsBuyOrLoan)
+            return UpdateAmount(input);
 
         if (input.Pressed(Key.Escape) || input.RightClick || input.Clicked(CancelButton))
             return Outcome.Cancel;
         if (input.Clicked(ConfirmButton) || input.Pressed(Key.Enter))
             return Outcome.Confirm;
-        if ((Kind is DialogKind.Buy or DialogKind.Loan) && input.Clicked(AmountField))
-        {
-            _editing = true;
-            _edit = "";
-        }
         return Outcome.None;
+    }
+
+    /// <summary>
+    /// Eingabe des Gebots. [ORIGINAL] Die Eingabe 0x0BAFB beginnt sofort und leer; Enter bietet, Esc leert (Datei 0x0BBEF). Ein leeres Gebot
+    /// oder 0 beendet den Vorgang ohne Meldung und ohne Sperre (Datei 0x472B3, 0x474EE, 0x47AED). [REMAKE] Vertragslose Spieler kosten
+    /// nichts, für sie gilt 0 als Gebot; die rechte Maustaste bricht ab (das Original liest hier nur die Tastatur).
+    /// </summary>
+    private Outcome UpdateAmount(InputState input)
+    {
+        foreach (var ch in input.Text)
+            if (char.IsAsciiDigit(ch) && _edit.Length < AmountDigits)
+                _edit += ch;
+        if (input.Pressed(Key.Backspace) && _edit.Length > 0)
+            _edit = _edit[..^1];
+        Amount = long.TryParse(_edit, out var value) ? value : 0;
+        if (input.Pressed(Key.Escape) || input.RightClick)
+            return Outcome.Cancel;
+        if (!input.Pressed(Key.Enter))
+            return Outcome.None;
+        return Amount > 0 || Listing!.IsFreeAgent ? Outcome.Confirm : Outcome.Cancel;
     }
 
     public void Draw(Surface s, Assets a)
@@ -240,17 +242,15 @@ public sealed class TransferDialog
             case DialogKind.Buy or DialogKind.Loan:
                 // [ORIGINAL] Nur Titel, Linie und „Ihr Angebot:“ in der großen Schrift, darunter die Eingabemarke (A377);
                 // keine Zeilen „…, n Jahre alt“, „ABLÖSESUMME“/„LEIHGEBÜHR“ und keine Knöpfe.
-                // [APPROX] Das Original zeigt nur die Marke; das Remake schreibt den Vorgabebetrag davor.
                 s.Text(a.Flow, b.X + 9, b.Y + 19, "Ihr Angebot:", Colors.White);
-                var field = AmountField;
-                var x = s.Text(mini, field.X, field.Y + 2, _editing ? _edit : GameState.FormatMoney(Amount), Colors.White);
-                s.Fill(new Rect(x + 1, field.Y + 1, 3, 6), 1);
+                var x = s.Text(mini, AmountX, AmountY, _edit, 1);
+                s.Fill(new Rect(x + 2, AmountY, 3, 5), 1);
                 break;
             case DialogKind.Sale:
                 s.TextCentered(mini, cx, b.Y + 18, $"{Player!.Name}, {Player.Age} Jahre alt", Colors.White);
                 s.Text(mini, b.X + 6, b.Y + 27, "Ablöse:", Colors.White);
                 s.Text(mini, b.X + 84, b.Y + 27, GameState.FormatMoney(Price), Colors.White);
-                s.TextCentered(mini, cx, b.Y + 39, Listing is null ? "Auf den Transfermarkt ?" : "Steht auf dem Transfermarkt.", Colors.White);
+                s.TextCentered(mini, cx, b.Y + 39, "Steht auf dem Transfermarkt.", Colors.White);
                 break;
         }
 

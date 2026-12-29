@@ -21,6 +21,9 @@ public sealed class TransferAktionenSessionTests
         return (host, screen);
     }
 
+    private static InputState BidAsked(TransferScreen screen) =>
+        new() { Text = screen.Dialog!.Price.ToString(System.Globalization.CultureInfo.InvariantCulture), Keys = { Key.Enter } };
+
     private static InputState Confirm(TransferDialog d) => d.ConfirmButton.W > 0 ? Click(d.ConfirmButton) : Press(Key.Enter);
 
     private static InputState Cancel(TransferDialog d) => d.CancelButton.W > 0 ? Click(d.CancelButton) : Press(Key.Escape);
@@ -49,7 +52,7 @@ public sealed class TransferAktionenSessionTests
 
         NoAction(host, Click(TransferScreen.EntryBuy(i)));
         Assert.Equal(TransferDialog.DialogKind.Buy, screen.Dialog?.Kind);
-        OneAction(host, Press(Key.Enter)); // „Mach' ich!“ mit dem geforderten Betrag
+        OneAction(host, BidAsked(screen));
         Assert.NotNull(screen.Contract); // angenommen: Verhandlung des neuen Kaderplatzes
 
         OneAction(host, Press(Key.Enter));
@@ -74,7 +77,7 @@ public sealed class TransferAktionenSessionTests
                 continue;
             NoAction(host, Click(TransferScreen.EntryLoan(i)));
             Assert.Equal(TransferDialog.DialogKind.Loan, screen.Dialog?.Kind);
-            OneAction(host, Press(Key.Enter));
+            OneAction(host, BidAsked(screen));
             if (screen.Dialog?.Kind != TransferDialog.DialogKind.Subsidy)
                 continue;
 
@@ -95,16 +98,15 @@ public sealed class TransferAktionenSessionTests
         Assert.Fail("Kein Zuschuss in 200 Startwerten");
     }
 
-    /// <summary>Verkauf: Klick auf den Kader (Prüfung auf Angebot) und „Verkaufen“ je eine Aktion; Klick auf den eigenen Markt-Platz holt zurück (eine Aktion).</summary>
+    /// <summary>Verkauf: Klick auf den Kader eine Aktion; Klick auf den eigenen Markt-Platz holt zurück (eine Aktion).</summary>
     [Fact]
     public void Verkauf_UndRueckzugUeberSession()
     {
         var (host, screen) = Open(NewGame());
         var player = Sellable(host);
 
-        OneAction(host, SquadRow(host, player), changes: false); // Anklicken prüft das unaufgeforderte Angebot (0x46E04)
-        Assert.Equal(TransferDialog.DialogKind.Sale, screen.Dialog?.Kind);
-        OneAction(host, Press(Key.Enter));
+        OneAction(host, SquadRow(host, player)); // ohne Rückfrage auf den Markt
+        Assert.Null(screen.Dialog);
         var i = IndexOf(host.View.Game, l => l.Player.Id == player.Id);
         Assert.True(i >= 0);
         Assert.DoesNotContain(OwnClub(host).Players, p => p.Id == player.Id);
@@ -129,7 +131,7 @@ public sealed class TransferAktionenSessionTests
         var listing = game.Transfers.TransferMarket.ListingOf(player);
         Assert.NotNull(listing);
 
-        OneAction(host, SquadRow(host, player), changes: false);
+        NoAction(host, SquadRow(host, player));
         Assert.Same(listing, screen.Dialog?.Listing);
         OneAction(host, Cancel(screen.Dialog!));
 
@@ -213,7 +215,7 @@ public sealed class TransferAktionenSessionTests
         var listing = game.Transfers.TransferMarket.Listings[i];
 
         NoAction(host, Click(TransferScreen.EntryLoan(i)));
-        OneAction(host, Press(Key.Enter), changes: false); // Gebot: Frage an den Verkäufer, Spielstand unverändert bis zur Antwort
+        OneAction(host, BidAsked(screen), changes: false); // Gebot: Frage an den Verkäufer, Spielstand unverändert bis zur Antwort
         Assert.Equal(TransferDialog.DialogKind.Seller, screen.Dialog?.Kind);
 
         OneAction(host, accept ? Confirm(screen.Dialog!) : Cancel(screen.Dialog!));

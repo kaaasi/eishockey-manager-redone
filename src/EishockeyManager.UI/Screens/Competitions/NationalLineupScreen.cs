@@ -111,6 +111,13 @@ public sealed class NationalLineupScreen : Screen
             return;
         }
 
+        // [ORIGINAL] Datei 0x40951–0x4095B: Ein Linksklick oberhalb von y 14 verlässt den Bildschirm, auch im Spiel.
+        if (input.LeftClick && input.MouseY < LineupScreen.LeaveBelowY)
+        {
+            Leave(_back, actions);
+            return;
+        }
+
         var inList = LineupScreen.Window.Contains(input.MouseX, input.MouseY);
         var row = inList ? LineupScreen.RowAt(input.MouseY) : -1;
         var player = row >= 0 && row < rows.Count ? rows[row] : null;

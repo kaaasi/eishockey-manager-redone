@@ -77,10 +77,27 @@ public sealed class RuecksprungVerweiseTests
     private static int ComputerListing(GameState game) =>
         IndexOf(game, l => l.Seller is null && !l.IsFreeAgent && !TransferMarket.IsLocked(game, game.ActiveManager, l));
 
-    /// <summary>Verkauf: „Verkaufen“ setzt den Spieler auch nach dem Rücksprung auf den Markt.</summary>
+    /// <summary>Gebot in Höhe des geforderten Betrags eintippen und abschicken (die Eingabe beginnt leer).</summary>
+    private static InputState BidAsked(TransferScreen screen) =>
+        new() { Text = screen.Dialog!.Price.ToString(System.Globalization.CultureInfo.InvariantCulture), Keys = { Key.Enter } };
+
+    /// <summary>Verkauf ohne Rückfrage: Der Klick auf den Kader setzt den Spieler auch nach einem Rücksprung auf den Markt.</summary>
     [Fact]
-    public void Verkauf() => SameResult(() => NewGame(), TransferDialog.DialogKind.Sale,
-        (host, _) => ClickSquad(host, Sellable(host)), Confirm);
+    public void Verkauf()
+    {
+        static byte[] Run(bool rollback)
+        {
+            var (host, screen) = Open(NewGame());
+            if (rollback)
+                Rollback(host);
+            var id = Sellable(host).Id;
+            ClickSquad(host, Sellable(host));
+            Assert.Null(screen.Dialog);
+            Assert.Contains(host.View.Game.Transfers.TransferMarket.Listings, l => l.Player.Id == id);
+            return SaveGame.Save(host.View.Game);
+        }
+        Assert.Equal(Run(false), Run(true));
+    }
 
     /// <summary>Altstand vor A380 (Spieler steht auf dem Markt und im Kader): „Behalten“ holt ihn zurück.</summary>
     [Fact]
@@ -114,7 +131,7 @@ public sealed class RuecksprungVerweiseTests
             host.Update(Click(TransferScreen.EntryBuy(i)));
             if (first)
                 Rollback(host);
-            host.Update(Press(Key.Enter));
+            host.Update(BidAsked(screen));
             Assert.NotNull(screen.Contract);
             host.Update(Click(screen.Contract.YearsField));
             host.Update(new InputState { Text = "2", Keys = { Key.Enter } });
@@ -141,7 +158,7 @@ public sealed class RuecksprungVerweiseTests
         var i = ComputerListing(host.View.Game);
         var old = host.View.Game.Transfers.TransferMarket.Listings[i].Player;
         host.Update(Click(TransferScreen.EntryBuy(i)));
-        host.Update(Press(Key.Enter));
+        host.Update(BidAsked(screen));
         var dialog = screen.Contract;
         Assert.NotNull(dialog);
         host.Update(Click(dialog.InsuranceField));
@@ -172,7 +189,7 @@ public sealed class RuecksprungVerweiseTests
             if (i < 0)
                 return false;
             host.Update(Click(TransferScreen.EntryLoan(i)));
-            host.Update(Press(Key.Enter));
+            host.Update(BidAsked(screen));
             return screen.Dialog?.Kind == TransferDialog.DialogKind.Subsidy;
         }
         for (var seed = 1; seed <= 200; seed++)
@@ -229,10 +246,10 @@ public sealed class RuecksprungVerweiseTests
             Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, seller, player));
             return game;
         }, TransferDialog.DialogKind.Seller,
-        (host, _) =>
+        (host, screen) =>
         {
             host.Update(Click(TransferScreen.EntryLoan(IndexOf(host.View.Game, l => l.Seller is not null))));
-            host.Update(Press(Key.Enter));
+            host.Update(BidAsked(screen));
         }, accept ? Confirm : Cancel);
 
     /// <summary>
@@ -243,7 +260,10 @@ public sealed class RuecksprungVerweiseTests
     {
         var (host, screen) = Open(NewGame());
         var player = Sellable(host);
+        player.UnsolicitedOffer = host.View.Game.Clubs.First(c => c.Index != host.View.Game.ActiveManager.ClubIndex
+            && !host.View.Game.Seasons.IsClubManaged(c.Index));
         ClickSquad(host, player);
+        Assert.Equal(TransferDialog.DialogKind.Offer, screen.Dialog?.Kind);
         var other = SaveGame.Load(SaveGame.Save(host.View.Game)).Game!;
         var club = other.Clubs[other.ActiveManager.ClubIndex];
         club.WritablePlayers.Remove(club.Players.Single(p => p.Id == player.Id));
@@ -384,6 +404,7 @@ public sealed class RuecksprungVerweiseTests
         ["ManagerArea.AdvertisingScreen._renewal"] = ValueOnly,
         ["ManagerArea.StadiumScreen._quote"] = ValueOnly,
         ["SetupScreen._setup"] = ValueOnly,
+        ["SetupScreen._rows"] = ValueOnly,
         ["Statistics.HighscoreScreen.Table"] = ValueOnly,
         ["Statistics.HighscoreStore._tables"] = ValueOnly,
         ["Live.LiveMatchScreen._view"] = ValueOnly,

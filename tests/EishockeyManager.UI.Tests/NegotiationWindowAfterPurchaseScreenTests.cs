@@ -29,10 +29,8 @@ public class NegotiationWindowAfterPurchaseScreenTests
         var listing = game.Transfers.TransferMarket.Listings[index];
         var buy = TransferScreen.EntryBuy(index);
         d.Click(buy.X + 5, buy.Y + 2);
-        d.Click(TransferDialog.AmountField.X + 5, TransferDialog.AmountField.Y + 2);
         d.Type((listing.Price * 2).ToString());
-        d.Press(Key.Enter);
-        d.Press(Key.Enter); // „Kaufen“: über 130 % nimmt der Computermarkt immer an (0x4991D)
+        d.Press(Key.Enter); // über 130 % nimmt der Computermarkt immer an (0x4991D)
         var contract = Assert.IsType<ContractDialog>(screen.Contract);
         Assert.Equal(listing.Player, contract.Player);
         Assert.Equal(ContractsScreen.DialogRect(12), contract.Rect); // y = 0 (Datei 0x4785D)

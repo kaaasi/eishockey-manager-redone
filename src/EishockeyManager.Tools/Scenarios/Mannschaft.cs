@@ -62,9 +62,9 @@ internal static class Mannschaft
         d.StartNewGame();
         d.OpenTile("Transfer");
         d.Move(190, 112); d.Save("01_transfer");
-        d.Click(190, 72); d.Move(240, 200); d.Save("02_spielerinfo");
+        d.RightClick(190, 72); d.Move(240, 200); d.Save("02_spielerinfo");
         d.Click(196, 213); d.Click(200, 47); d.Move(160, 140); d.Save("03_kaufen");
-        d.Press(Key.Enter); d.Save("04_ergebnis");
+        d.Type("1000"); d.Press(Key.Enter); d.Save("04_ergebnis");
         d.Click(10, 10); d.Click(280, 231); d.Save("05_talentsuche");
         d.Press(Key.Escape); d.Click(60, 75); d.Save("06_verkaufen");
     }

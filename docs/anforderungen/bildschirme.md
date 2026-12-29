@@ -49,7 +49,8 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 * Rechts: **Spielmodus** (DEB-Pokal an/aus, Europapokal + WM an/aus), **Spiel-Level** (Schwierigkeit 0–3),
   **Spiel-Dauer** (1, 3, 5 Saisons oder unbegrenzt), **Start-Liga**, **Start-Stärke** (oberes Drittel, Mittelfeld,
   Abstiegskampf) – jeweils mit ▲▼ (y = 79, 107, 135, 163) oder Klick ins Feld. Level, Liga und Stärke gelten je Manager.
-* Unten: Notizbuch (nur Bild, ohne Wirkung), „Los jetzt!“ = Start. Spielstand laden: Linksklick auf die Kopfzeile (y < 33)
+  Ein vergebener Kopf ist gesperrt, ein Name braucht zwei Zeichen, eine geleerte Zeile bleibt leer (0x28B7F, 0x2924E, 0x293EC).
+* Unten: Notizblock, wenn die Einstellungen für die Bestenliste zählen, sonst ein leerer Haken (nur Bild, ohne Wirkung; 0x2899D–0x28A23), „Los jetzt!“ = Start. Spielstand laden: Linksklick auf die Kopfzeile (y < 33)
   mit dem Schriftzug (em.exe Datei 0x28EB7, Handbuch S. 10; nur beim neuen Spiel).
 ### Hauptmenü / Wochenübersicht
 * Titelleiste `kb\20`, darunter die Infoleiste (1,21)–(319,75): Datum, Manager, Verein; Kasten (5,33,102×40) mit der
@@ -80,9 +81,10 @@ Alle Bildschirme lassen sich ohne Fenster als PNG erzeugen: `ehm-tools screensho
 ### Mannschaft
 * **Verträge:** Fenster (5,15,258×206), Spalten ART NAME SP ST TO STATUS E V.DAUER WERT (Zeilenhöhe 6 px),
   unten „Name: … (… Jahre)“. Klick = **Vertragsverhandlung** (Vertragsdauer, Gehalt / Monat, „Mach' ich!“ / „Abbruch“).
-* **Transfer:** links der eigene Kader (Klick = Transferliste/Verkauf), rechts die **Transferliste** mit Kaufpreis (K)
-  und Leihgebühr (L), Filter T/A/S; unten Kontostand, Schulden, Anlagen, Saldo und „Talent“. Klick auf (K) bzw. (L) =
-  „… kaufen“ / „… leihen“ mit „Ihr Angebot:“.
+* **Transfer:** links der eigene Kader (Klick = ohne Rückfrage auf den Markt), rechts die **Transferliste** mit Kaufpreis (K)
+  und Leihgebühr (L), Filter T/A/S; unten Kontostand, Schulden, Anlagen, Saldo und „Talent“. Klick auf einen Eintrag bis x 250 bzw. rechts davon =
+  „… kaufen“ / „… leihen“ mit „Ihr Angebot:“ (Eingabe beginnt leer; leer oder 0 bricht ohne Meldung ab). Rechtsklick auf einen Spieler = Spielerdaten,
+  sonst verlassen; Linksklick verlässt nur oberhalb von y 14 (em.exe 0x46A97–0x47B19).
 * **Aufstellung:** links NR ART NAME SP STÄRKEN TO 2m 5m STATUS E, rechts vier Blöcke (3 Stürmer, 2 Verteidiger,
   Rückennummern) und Torhüter (TW). Spieler anklicken, dann Feld (oder umgekehrt); Rechtsklick leert ein Feld.
   Unten A = Auto-Aufstellung, C = leeren, OK = übernehmen (wird beim Verlassen automatisch übernommen).
