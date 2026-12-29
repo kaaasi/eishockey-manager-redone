@@ -54,7 +54,7 @@ public sealed class LivePenaltyUiTests
     [GameDataFact]
     public void DebCupShootout_AnnouncementThenResult()
     {
-        for (var seed = 1; seed <= 12; seed++)
+        for (var seed = 1; seed <= 40; seed++) // die Zwinkerzüge der Meldungen verschieben die Folge; Abbruch beim ersten Penaltyschießen
         {
             var d = FlowTests.CreateDriver();
             var setup = new GameSetup();
