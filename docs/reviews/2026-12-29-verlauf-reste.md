@@ -113,3 +113,99 @@ nachgeholt (1), Zwinkern aus dem gemeinsamen Strom (1), Bildschirm hält nicht (
 unterbrochenen Minute fallen erst an deren Ende (`LiveReporter.AttachWink`, vom Plan so verlangt).
 
 **Annahmen, nicht geprüft:** die vier „weiteren Unterschiede“ der Übergabe, kein Pixelvergleich.
+
+---
+
+# Nachprüfung PR #1535 – verlauf-reste
+
+Reviewer: Claude Opus 5.6 (frische Sitzung, geplanter Lauf) · Base `9828d592402005c5a12cbd22c2795c56d18679e2` · Head
+`a8535906214be84d8aa2266bcfc96d0d78966af4` (gleich Übergabe und PR-Head; `git rev-parse HEAD` geprüft, `git status --porcelain` leer) ·
+bisher geprüft `58d647c0fdc83a53f2e3cab655ea4541bbaf4abf`. `git range-diff`: Die neun alten Commits sind unverändert (`=`), geprüft sind die acht neuen
+`3763fc59` bis `a8535906`.
+
+## 1. Merge-Empfehlung: **nein**
+
+P2-1, P2-2, P3-1 und P3-2 sind behoben, die vier „weiteren Unterschiede“ geklärt. Der Fixlauf bringt aber einen neuen Fehler mit (N-P2-1): Nach einer Heilung
+können mehr als 22 Spieler eingesetzt sein. Vorher ging das nicht, und das Original verhindert es. Die Korrektur ist klein.
+
+## 2. Befunde
+
+**N-P2-1 – Mehr als 22 Eingesetzte nach der Heilung.** `DressedCount` lässt Verletzte jetzt weg
+([Verein](https://github.com/kaaasi/eishockey-manager-redone/blob/a8535906214be84d8aa2266bcfc96d0d78966af4/src/EishockeyManager.Core/Kader/Squad.Lineup.Club.cs#L52-L70),
+[Nationalteam](https://github.com/kaaasi/eishockey-manager-redone/blob/a8535906214be84d8aa2266bcfc96d0d78966af4/src/EishockeyManager.Core/Nationalmannschaft/CupsNational.Lineup.cs#L107-L111)),
+der Verletzte bleibt aber in `_dressed`. Der Manager setzt auf den freien Platz einen anderen ein, nach der Heilung zählen beide.
+- *Probe* (Core-Test): Aufstellung von Hand, 22 eingesetzt, Verletzung, Rechtsklick auf einen freien Spieler (`ClickPlayer(p, ref line, right: true)`),
+  `PlayerInjuries.Heal`:
+
+  | Fall | `58d647c0` | Head |
+  |---|---|---|
+  | Verein, verletzter Reservist | `RosterFull`, 22 | 22 → 21 → `Dressed` 22 → **23**; `LiveSquad.Create`: 23 eingesetzt |
+  | Verein, verletzter Aufgestellter | 22 → 21 → `Dressed` 22 → 22 | ebenso (richtig, `RefillLineup` nimmt ihn heraus) |
+  | Nationalteam, Reservist | `RosterFull`, 22 | 22 → 21 → `Dressed` 22 → **23** |
+  | Nationalteam, Aufgestellter | `RosterFull`, 22 | 22 → 21 → `Dressed` 22 → **23** |
+
+- *Probe ohne gesetzte Verletzung* (Manager mit Verein 2, `SetAutoLineup(false)`, bis zu 250-mal `Continue()`, davor je Tag Rechtsklick auf jeden freien, nicht
+  eingesetzten Spieler; Saaten 1–4): `58d647c0` höchstens 22 in allen vier; Head mit Saat 2 ab Tag 32 **23**, sonst 22.
+- *Original* (Nachbildung aus den Bytes, Reservist auf Platz 21): Zählung 0x4BE17(0, 3) vorher 22, nach 0x05B1A 21, ein anderer eingesetzt 22, nach der Heilung
+  0x07C12 weiter **22**. Die Heilung setzt nur +0x09 und +0x0D zurück, +0x0A bleibt 0.
+- *Abgrenzung:* Punkt (b) der Übergabe nennt, dass der Geheilte wieder eingesetzt ist, aber nicht die Folge für die Grenze 22. Diese Folge ist neu.
+- *Folge:* Ein Mann zu viel im Spielkader; Anzeige „Eingesetzt: n“ und +0x0A im Export lesen denselben Wert (nur gelesen). Jeder weitere solche Fall kann noch
+  einen hinzufügen (nicht nachgestellt).
+- *Vorschlag:* Den Verletzten aus `_dressed` nehmen, sobald er sich verletzt, spätestens beim Neuaufstellen bzw. beim Einsetzen eines anderen: im Verein in
+  `RefillLineup` auch die Reservisten, im Nationalteam entsprechend (Platz +0x15 bleibt davon unberührt). Das behebt auch Punkt (b).
+
+**N-P3-1 – Vereinsfelder nach einem Eingriff per Klick auf Kopf oder Logo nicht neu.** Das Original ruft 0x952C am gemeinsamen Ende von 0x40364 (Datei
+0x41513–0x4151A), also bei jedem Verlassen der Aufstellung. Das Remake ruft `OnLineupLeftInMatch` nur nach einer Verletzung, nicht in
+[`EndIntervention`](https://github.com/kaaasi/eishockey-manager-redone/blob/a8535906214be84d8aa2266bcfc96d0d78966af4/src/EishockeyManager.Core/Spielstand/GameSession.Live.cs#L216).
+- *Probe:* Verein mit Reihe, Torhüter im Eingriff vom Platz genommen, `EndIntervention`: `ClubFieldValues` Abwehr bleibt 80/80/48, `ManagedTeamValues` ergibt
+  53/8/33; auch am Tagesende noch 80/80/48.
+- *Einordnung:* Das war schon vor dem PR so. Das laufende Spiel rechnet mit den Spielern und stimmt; betroffen sind nur die gespeicherten Felder 0x18–0x1D. Dass sie
+  im Original am Tagesende noch so stehen, habe ich nicht nachgebildet. Kein Hindernis für den Merge.
+
+## 3. Ausgeführte Prüfungen
+
+`tools/pruefen.sh --schnell` (SDK 10.0.402, „bestanden“); CI auf dem Head: `build` grün.
+
+| Lauf | bestanden | fehlgeschlagen | übersprungen |
+|---|---:|---:|---:|
+| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`) | 6073 | 0 | 0 |
+
+**Gegenbeispiele aus dem Erstreview** (eigene Tests in temporärer Kopie):
+
+| Befund | Ergebnis auf dem Head |
+|---|---|
+| P2-1, Torhüter und Feldspieler, Verein ohne Reihe, Saaten 1, 6, 11 | Ersatz auf dem Platz und eingesetzt in `PenaltyPlayers`, von `PenalizedPlayer` wählbar, Tor nicht offen. Spiele: Ersatz sofort + 1 und am Tagesende weiter nur + 1, Verletzter nicht erneut gezählt |
+| P2-2, Probe 1 | `Assigned` für Torhüter, Verteidiger, Stürmer |
+| P2-2, Probe 2 (WM-Tag, Saaten 7 und 19) | verletzter Torhüter steht nach dem Spiel noch in `Formation`, der Klick auf den Ersatz ergibt `Assigned` |
+
+**Halt ohne Änderung:** 6 Saaten (21–26), 4 Manager, davon 1 oder 2 ohne Reihe, 61 Halte (16 ohne Reihe), 23.207 Minuten gegen den Zwilling ohne Halt:
+Zufallsstrom je Minute und Spielstand je Tag bytegleich.
+
+**Vereinsfelder gegen 0x952C** (Nachbildung mit echter Neuzählung 0x38A36; nur die Strafbankzählung 0x35540 ersetzt, 0): 400 zufällige Aufstellungen, auch ohne
+Torhüter und mit sechstem Feldspieler. Felder 0x18–0x1D, Merker 0xDE16 und 0xCC37/0xCC38 stimmen in allen 400 mit `OnLineupLeftInMatch` überein.
+
+**Zwinkerzüge gegen 0x52520:** Geschwindigkeit 50, 60, 70, beide Darstellungen, sieben Ereignisse, mit und ohne Vorlage: 78 von 78 gleich. Verletzung 3 Züge
+(Darstellung 0) bzw. 1 (Darstellung 1); die Art der Verletzung erscheint im Original nicht, wie die Übergabe sagt. Geschwindigkeit bis 40 nur im Listing gelesen
+(0x524D9: der Zug fällt vor der Verzweigung).
+
+**Weitere Unterschiede der ersten Übergabe:** 1 (Reporter) siehe oben. 2 (Versicherungsmeldung) und 3 („Eingesetzt“ 22 → 21 → 20) stimmen mit
+`r35_verletzung.py` überein, das ich selbst ausgeführt habe. 4 (Zweigliste): `zweige.py pruefen` Rückgabe 0; die zehn Zweige zu Z-51 habe ich nicht einzeln geprüft.
+
+**Felder gegen das Original** (`verlauf-tag`, `hok export`, roher `hok diff`, `srand` +2 s; `58d647c0` und Head selbst gebaut), auf beiden Ständen gleich:
+
+| Lauf | ohne Schalter | `EM_VERLAUF_MEISTERREST=1` |
+|---|---:|---:|
+| 12:00:00 / 16:37:00 / 18:26:00 | 37 / 34 / 31 | 18 / 11 / 4 |
+| FILE84 Tag 1 | 156 | 6 |
+| FILE52 Tag 1–8 | je 0 | – |
+
+FILE84 Tag 2–6, FILE73 und `file80-weltkugel` habe ich nicht nachgemessen.
+
+**Rückmutationen** (`InjuryLineup`, `NationalInMatch`, `NationalCoach`, `PoolSlot`, `MatchInjury`, `LiveIntervention` in Core und UI; unverändert 136 und 21 grün):
+14 Mutationen, alle rot. P2-1: Übernahme (2), Zählung beim Anpfiff (2), Zählung beim Einwechseln (4), Nationalteam (2), nur Neuzählung (3). P2-2 (2). P3-1: Nationalteam im
+Spiel (4), `Resume` vor Enter (1), `Resume` in `Release` (1). P3-2 (1). Dazu Zwinkerzug vor dem Ereignistext (1), Versicherungstext (1), Bestrafte mitgezählt (1),
+Verletzte mitgezählt (2).
+
+**Akzeptierte `[ABWEICHUNG]`:** „Verletzt:“ statt des nicht gefüllten Puffers mit Darstellung 1. Neue `[APPROX]` bringt das Delta nicht.
+
+**Nicht geprüft:** die Punkte (a), (c) und (d) der zweiten Übergabe, kein Pixelvergleich.
