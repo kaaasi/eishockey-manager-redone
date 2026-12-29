@@ -298,9 +298,7 @@ Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die L
   und Vorschlag in der Übergabe. Liegt es am Vergleich, Werkzeug oder Beschreibung berichtigen.
 - **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Ablauf/**`, `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`. Nicht `Originalstand/**` (`export-reste`) und nicht `UI/**` (`anzeige-reste`).
 - **Abnahme:** Felderzahl je Startuhr vorher und nachher; übrige Verlaufsvergleiche nicht schlechter; geänderte Abdrücke je Testdatei begründet. Nach zwei Teilen ohne Ursache: Stand dokumentieren und enden.
-- **Status:** PR #1524: fertig, Erstreview Ja, P3-1 bis P3-3 behoben (29.12.2026), wartet auf die Delta-Prüfung. Regelunterschied: Nach einer Verletzung mit
-  Live-Anzeige zählt das Original die Feldspieler noch in derselben Minute neu. Mit `export-reste`: 12:00:00 681 → 38, 16:37:00 617 → 38,
-  18:26:00 35 → 35 Felder, FILE84 Tag 1 unverändert (156, mit `EM_VERLAUF_MEISTERREST=1` 6). Bericht `docs/analyse/dosbox-verlauf.md`.
+- **Status:** gemergt 29.12.2026 (#1524, Erstreview ja, P3-1 bis P3-3 behoben).
 
 ### Spur `verlauf-reste` – Funde aus `verlauf-strafbank` (#1524)
 
@@ -326,8 +324,9 @@ Entscheidungen des Nutzers vom 29.12.2026 (14:45).
   Namensfeld änderbar, solange er nicht im Spiel ist: vor „Los jetzt!“ bei jeder Zeile, bei der Kachel „Neuer“ nur bei der neu hinzugefügten. Namen von Managern eines laufenden Spiels sind nirgends änderbar. Marke `[ABWEICHUNG]` (im Original öffnet
   das Feld keine Eingabe, 0x28A8F–0x28A9C, 0x28F5E–0x28FD2). Ist das schon so, genügen die Tests. 3. **Überschreiben
   (R35-E17):** Vor dem Überschreiben eines Spielstands kommt das Fragefenster 0x4C246 („File existiert“, „bereits.“, „Überschreiben ?“, „Ach bitte !“ / „Bloß nicht !“, 0x5BAB1–0x5BAEA).
+  4. **Aus der Nachprüfung von #1525:** AR-05 („Los jetzt!“ ohne Spielmodus nennt den Grund, `[REMAKE]`) und AR-06 („Sichern“ schreibt in die angeklickte `*.ems`, auch bei `NAME.ems` neben `name.ems`).
 - **Dateien:** `SetupScreen.cs`, `SaveLoad/**`, `Core/Ablauf/GameSetup.cs` und `NewGame*.cs` nur für Teil 1; Tests, Bildschirmfoto-Abläufe.
-- **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 3).
+- **Abnahme:** je Teil Test rot → grün; Start in allen drei Modi, auch nach Wechseln des Modus, und Kachel „Neuer“ (vorhandene Manager unverändert); nach „Bloß nicht !“ und Esc bleibt die Datei unverändert. Nummernliste im PR (Soll 5).
 - **Status:** offen, wartet auf den Merge von `anzeige-reste` (#1525).
 
 ### Spur `dosbox-file73` – Mitschnitt des Verlaufs ab FILE73 (lokal JK-NUC6CAY)
@@ -364,7 +363,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Schemanummer und Vorgänger-Sonderfall wie bei `saison-reste`; Tests, betroffene Doku.
 - **Abnahme:** FILE84 Tag 1 bis auf die Ausnahmen aus R33-E4 = B feldgleich, jeder übrige Rest einzeln im PR begründet; die vier Punkte aus Z-40 und Z-25 einzeln mit Test oder
   Beleg „schon erledigt“; Teil 6: Tests für die 40. und 41. Nachricht, Export mit mehr als 24 und Bildprobe mit 40; Zugfolge unverändert, solange höchstens 24 Nachrichten liegen; Rundreise weiter 0.
-- **Status:** PR #1526: alle sechs Teile fertig, Erstreview Ja, P3-1 bis P3-3 behoben (29.12.2026), wartet auf die Delta-Prüfung. FILE84 Tag 1: 26 → 6 Felder, alle begründet.
+- **Status:** gemergt 29.12.2026 (#1526, Erstreview ja, P3-1 bis P3-3 behoben).
 
 ### Spur `p5-spieler` – Schreibschutz für Spieler, statische Felder
 
