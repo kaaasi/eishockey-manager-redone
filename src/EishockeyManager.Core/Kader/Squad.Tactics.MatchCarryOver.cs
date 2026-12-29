@@ -6,7 +6,8 @@ namespace EishockeyManager.Core;
 /// <remarks>
 /// <list type="bullet">
 /// <item>[ORIGINAL] 0x2C Bits 0–2 Linienwechsel-Modus: im Spiel 0x80CB (Datei 0x8272/0x8305) und Reihenwechsel 0x8EF2 (Datei
-///   0x8F7F); die Spielvorbereitung 0x84D7(0) löscht sie zu Beginn des Spieltags nur bei Computervereinen (Datei 0x8521).</item>
+///   0x8F7F); die Spielvorbereitung 0x84D7(0) löscht sie zu Beginn des Spieltags nur bei Computervereinen (Datei 0x8507–0x8521). Ein
+///   Verein mit Manager behält sie, solange kein Spiel sie schreibt („Voll manuell“, Datei 0x8F54).</item>
 /// <item>[ORIGINAL] 0x2C Bit 7 Favorit: 0x8365 setzt es, wenn die doppelte eigene Stärke nicht kleiner als die gegnerische ist
 ///   (Datei 0x83D6–0x83EC).</item>
 /// <item>[ORIGINAL] 0x2F/0x31 Minuten der Reihe auf dem Eis je Teil (Gegenstück zu den Reihen 0x2E/0x30): Reihenwechsel 0x87F7
@@ -17,8 +18,8 @@ namespace EishockeyManager.Core;
 /// Beleg: Verlauf FILE52 TAG01–08 (nach jedem Spieltag 0x32 = 5 bei fast allen Vereinen, 4 mit Strafbank 0x33 = 1 bzw. 2, Favoriten
 /// mit Bit 7, Minuten nur in Managerpaarungen); beim Spielstart alle 0 (FILE01, FILE02). Keines der Felder wirkt auf das nächste
 /// Spiel, die Vorbereitung schreibt sie neu; das Remake führt sie für Import und Export.
-/// [APPROX] Das Remake hält die Felder am Spielende fest; dass 0x84D7(0) Minuten und Modus der Computervereine schon zu Beginn
-/// des Spieltags löscht, sieht man nur bei Vereinen ohne Spiel an diesem Tag – das Remake lässt deren Felder stehen.
+/// Zu Beginn jedes Spieltags setzt 0x84D7(0) die Felder aller Vereine zurück, auch derer ohne Spiel
+/// (<see cref="BeginMatchDay"/>; Beleg FILE84 → TAG01: +0x2C 3 → 0 bei einem Verein ohne WM-Spiel).
 /// </remarks>
 public sealed partial class Tactics
 {
@@ -66,6 +67,20 @@ public sealed partial class Tactics
         _matchAttackLineMinutes = Math.Clamp(attackLineMinutes, 0, byte.MaxValue);
         _matchSkaters = Math.Clamp(skaters, 0, byte.MaxValue);
         _matchPenaltyBox = penaltyBox & 0xFF;
+    }
+
+    /// <summary>
+    /// [ORIGINAL] 0x84D7(0) für einen Vereinssatz (Datei 0x84F7–0x857D): Linienwechsel-Modus 0 ohne Manager (+0x16 = 0), Minuten der
+    /// Reihen 0; mit herausgenommenem Torhüter (Bit 3) Abwehrreihe 2 – an jedem Spieltag, bis die Vorbereitung 0x8365 des nächsten
+    /// Spiels das Bit löscht (<see cref="StartMatchAfterPulledGoalie"/>).
+    /// </summary>
+    internal void BeginMatchDay(bool managed)
+    {
+        if (!managed)
+            _matchLineMode = 0;
+        _matchDefenseLineMinutes = _matchAttackLineMinutes = 0;
+        if (_goaliePulledAtEnd)
+            RecordMatchLines(2, MatchAttackLine);
     }
 
     // Einsatz und Angriff eines Vereins nach seinem letzten Spiel.
@@ -142,8 +157,7 @@ public sealed partial class Tactics
     // vor den Vorbereitungen (Datei 0x36C4F vor 0x36D12) 0x84D7(0) für alle Vereine: mit gesetztem Bit 3 Abwehrreihe 0x2E = 2
     // (Datei 0x855D–0x857D), für jeden Verein, nicht nur Computervereine (Abfrage nicht an 0x16 gebunden). Ein Verein, dessen
     // letztes Spiel mit herausgenommenem Torhüter endete, beginnt sein nächstes Spiel also mit Abwehrreihe 2; danach löscht 0x8365
-    // das Bit. [APPROX] Das Remake setzt die Reihe beim nächsten Spiel des Vereins (das Original an jedem Spieltag bis dahin,
-    // gleichwertig für das Spiel). HOK-Import und -Export übernehmen das Bit (OriginalImport.National.cs, OriginalExport.Squads.cs).
+    // das Bit. HOK-Import und -Export übernehmen das Bit (OriginalImport.National.cs, OriginalExport.Squads.cs).
 
     /// <summary>Vereinsfeld 0x2C Bit 3 am Ende des letzten Spiels.</summary>
     private bool _goaliePulledAtEnd;

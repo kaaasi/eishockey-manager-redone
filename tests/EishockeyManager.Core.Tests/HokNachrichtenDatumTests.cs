@@ -36,7 +36,7 @@ public sealed class HokNachrichtenDatumTests
                 && !Path.GetRelativePath(folder, f).Contains("remake-", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)
             .Select(f => (File: Path.GetRelativePath(folder, f), Save: OriginalSaveGame.Read(File.ReadAllBytes(f))))
-            .Select(x => (x.File, x.Save, Enumerable.Range(0, FinanceModule.MessageCapacity)
+            .Select(x => (x.File, x.Save, Enumerable.Range(0, OriginalImport.MessageSlots)
                 .Where(k => x.Save.Block("D294")[k * RecordLength] != 0).ToList()))
             .Where(x => x.Item3.Count > 0)
             .ToList();
@@ -79,7 +79,7 @@ public sealed class HokNachrichtenDatumTests
             var game = Import(save);
             residue.SetValue(game.Finances, null);
             var block = Export(game).Block("D294");
-            var written = Enumerable.Range(0, FinanceModule.MessageCapacity).Where(k => block[k * RecordLength] != 0)
+            var written = Enumerable.Range(0, OriginalImport.MessageSlots).Where(k => block[k * RecordLength] != 0)
                 .Select(k => Record(block, k)).Order().ToList();
             var stored = slots.Select(k => Record(save.Block("D294"), k)).Order().ToList();
             if (!stored.SequenceEqual(written))

@@ -4,8 +4,7 @@ using EishockeyManager.Core;
 namespace EishockeyManager.Core.Tests;
 
 /// <summary>
-/// (R-K6): Nachrichtenspeicher wie im Original – 24 gemeinsame
-/// Plätze (em.exe Datei 0x4B101), Meldungen ohne Spieler räumen nach drei Tagen mit Menüs (Datei 0x54EF7–0x54F94), Sortierung
+/// Nachrichtenspeicher: 40 gemeinsame Plätze (im Original 24, em.exe Datei 0x4B101), sonst wie im Original: Meldungen ohne Spieler räumen nach drei Tagen mit Menüs (Datei 0x54EF7–0x54F94), Sortierung
 /// (0x4B127), Löschen der Meldung eines Spielers (0x4B270). Kein Feld „gelesen“ je Nachricht.
 /// </summary>
 public class MessageStoreTests
@@ -25,17 +24,20 @@ public class MessageStoreTests
         game.AdvanceFinanceTo(game.Finances.FinanceDay + 1);
     }
 
-    /// <summary>Der 25. Platz entfällt (Datei 0x4B544: kein freier Satz, Rückgabe 0); die 24 Plätze teilen sich alle Manager.</summary>
+    /// <summary>
+    /// Die 40. Nachricht findet Platz, die 41. entfällt ([ORIGINAL] Datei 0x4B544: kein freier Satz, Rückgabe 0; dort schon die 25.); die Plätze
+    /// teilen sich alle Manager.
+    /// </summary>
     [Fact]
-    public void Store_HasTwentyFourSharedSlots_FullStoreDropsNewMessage()
+    public void Store_HasFortySharedSlots_FullStoreDropsNewMessage()
     {
         var game = TwoManagers();
         var (a, b) = (game.Managers[0], game.Managers[1]);
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 36; i++)
             Assert.NotNull(game.Finances.Notify(a, $"A {i}"));
         for (var i = 0; i < 4; i++)
             Assert.NotNull(game.Finances.Notify(b, $"B {i}"));
-        Assert.Equal(FinanceModule.MessageCapacity, game.Finances.MessagesStored);
+        Assert.Equal(40, game.Finances.MessagesStored);
         game.OnMainMenu(a, isReturn: false);
         game.OnMainMenu(b, isReturn: false);
 
@@ -206,7 +208,7 @@ public class MessageStoreTests
     }
 
     /// <summary>
-    /// Mehrsaisonprobe (vier Saisonwechsel, passiver und aktiver Manager): der Speicher überschreitet nie 24 Plätze, Meldungen
+    /// Mehrsaisonprobe (vier Saisonwechsel, passiver und aktiver Manager): der Speicher überschreitet nie 40 Plätze, Meldungen
     /// ohne Spieler liegen nie länger als drei Tage, stehen in den Menüs des Hauptwegs nach ihrem Schlüssel geordnet, Verweise auf Manager
     /// und Kaderspieler finden im geladenen Stand ihr Gegenstück, und Sichern/Laden ändert nichts.
     /// </summary>

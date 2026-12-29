@@ -404,7 +404,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x08494,0x08365,Basis 0x62c,Spiel,Bedingung,MatchEngine.Preparation.cs,0,umgesetzt,MatchEngine.Preparation.cs:Prepare;MatchEngine.National.cs:PrepareNation;Squad.Tactics.cs:RecordAutoLine,Angriffszeile ohne Manager oder bei „AUTOM.“; die Angriffsstufe bleibt vom letzten Spiel.
 0x084BD,0x08365,Basis 0x62c,Spiel,Schleife,MatchEngine.Preparation.cs,0,umgesetzt,Squad.Tactics.cs:RecordAutoLine,Fünf Zuschläge der Automatikzeile.
 0x084F2,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,umgesetzt,Squad.Strength.cs:PrepareLineEnergy;MatchEngine.LineChanges.cs:RecoverEnergy,"Spieltagsbeginn setzt die Reihenenergie, Drittelpause gibt 20 dazu."
-0x0850F,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,fehlt,MatchEngine.LiveTeam.cs:LineMode,Original löscht den Linienwechsel-Modus nur ohne Manager; Remake beginnt immer mit 0. Bei „Voll manuell“ oder ohne Anzeigereihe steht im Export 0 statt des alten Werts.
+0x0850F,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,umgesetzt,Squad.Tactics.MatchCarryOver.cs:BeginMatchDay;MatchEngine.Preparation.cs:KeepMatchFields,
 0x0854B,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,umgesetzt,Squad.Tactics.MatchCarryOver.cs:StartMatchAfterPulledGoalie,"Nach Spielende ohne Torhüter Abwehrreihe 2, für jeden Verein."
 0x08562,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,umgesetzt,Squad.Tactics.MatchCarryOver.cs:StartMatchAfterPulledGoalie,"Nach Spielende ohne Torhüter Abwehrreihe 2, für jeden Verein."
 0x08590,0x084D7,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,19,umgesetzt,Squad.Strength.cs:PrepareLineEnergy;MatchEngine.LineChanges.cs:RecoverEnergy,"Spieltagsbeginn setzt die Reihenenergie, Drittelpause gibt 20 dazu."
@@ -412,7 +412,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x08640,0x084D7,Basis 0x62c,Spiel,Schleife,MatchEngine.Live.cs,9,umgesetzt,Squad.Strength.cs:PrepareLineEnergy;MatchEngine.LineChanges.cs:RecoverEnergy,"Alle Vereine, zwei Teile, vier Reihen."
 0x0864C,0x084D7,Basis 0x62c,Spiel,Schleife,MatchEngine.Live.cs,21,umgesetzt,Squad.Strength.cs:PrepareLineEnergy;MatchEngine.LineChanges.cs:RecoverEnergy,"Alle Vereine, zwei Teile, vier Reihen."
 0x08658,0x084D7,Basis 0x62c,Spiel,Schleife,CupsNational.cs,30,umgesetzt,Squad.Strength.cs:PrepareLineEnergy;MatchEngine.LineChanges.cs:RecoverEnergy,"Alle Vereine, zwei Teile, vier Reihen."
-0x0866B,0x084D7,Basis 0x62c,Spiel,Bedingung,CupsNational.cs,11,fehlt,MatchEngine.Preparation.cs:KeepMatchFields;Player.Slot.cs:RecordMatchSlot,"Original setzt an jedem Spieltag die Energie aller Managerkader neu; Remake nur bei Vereinen, die an dem Tag spielen. Nur Export."
+0x0866B,0x084D7,Basis 0x62c,Spiel,Bedingung,CupsNational.cs,11,umgesetzt,Squad.SlotEnergy.cs:PrepareMatchDayEnergy,
 0x08671,0x084D7,Basis 0x62c,Spiel,Bedingung,CupsNational.cs,5,umgesetzt,CupsNational.cs:CountCaps;MatchEngine.National.cs:NationalSquad,Auch der Satz 5 des Bundestrainers.
 0x086C9,0x084D7,Basis 0x62c,Spiel,Bedingung,CupsNational.cs,0,umgesetzt,MatchEngine.Managed.cs:PreparedPlayerEnergy;MatchEngine.Managed.cs:RecoveredEnergy,Spieltag: 101 − Belastung / 8; Pause: + 20.
 0x086EE,0x084D7,Basis 0x62c,Spiel,Schleife,CupsNational.cs,0,umgesetzt,MatchEngine.Managed.cs:PreparedPlayerEnergy;MatchEngine.Managed.cs:RecoveredEnergy,"Herunterzählen entspricht min(Wert, 0x5B) − 1."
@@ -2292,7 +2292,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x35600,0x35540,Ov 0xf0 (42E9),Spiel,Bedingung,Squad.Tactics.MatchCarryOver.cs,0,umgesetzt,MatchEngine.LiveTeam.cs:Tick,Letzte Minute abgelaufen: Spieler frei.
 0x3561E,0x35540,Ov 0xf0 (42E9),Spiel,Bedingung,Squad.Tactics.MatchCarryOver.cs,0,umgesetzt,MatchEngine.LiveTeam.cs:Tick,Platz 0 frei: Platz 1 rückt mit seiner Marke nach.
 0x35628,0x35540,Ov 0xf0 (42E9),Spiel,Bedingung,Squad.Tactics.MatchCarryOver.cs,0,umgesetzt,MatchEngine.LiveTeam.cs:Tick,Platz 0 frei: Platz 1 rückt mit seiner Marke nach.
-0x35642,0x35540,Ov 0xf0 (42E9),Spiel,Bedingung,Squad.Tactics.MatchCarryOver.cs,0,fehlt,MatchEngine.LiveTeam.cs:MoveOccupant,"Nachrücken kopiert im Original den Eintrag, Platz 1 bleibt stehen und wirkt später noch einmal; Remake verschiebt ihn. Issue #1412."
+0x35642,0x35540,Ov 0xf0 (42E9),Spiel,Bedingung,Squad.Tactics.MatchCarryOver.cs,0,bewusst anders,MatchEngine.LiveTeam.cs:MoveOccupant,"Nachrücken kopiert im Original den Eintrag, Platz 1 bleibt stehen und wirkt am Tagesende noch einmal (Fehler des Originals, Mitschnitt FILE84 TAG02); Remake verschiebt ihn. #1412."
 0x356B8,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveTeam.cs,33,ohne Wirkung,,Vereinssatz über 0x95 kommt in einer Paarung nicht vor.
 0x356C4,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveTeam.cs,21,umgesetzt,MatchEngine.LiveTeam.cs:ReleaseCore,"Freigabe von Platz 0 mit und ohne Zwang, Nachrücken bei markierter Strafe auf Platz 1."
 0x356CE,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveTeam.cs,11,umgesetzt,MatchEngine.LiveTeam.cs:ReleaseCore,"Freigabe von Platz 0 mit und ohne Zwang, Nachrücken bei markierter Strafe auf Platz 1."
@@ -2302,7 +2302,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3570E,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveTeam.cs,8,umgesetzt,MatchEngine.LiveTeam.cs:ReleaseSlot1;MatchEngine.LiveTeam.cs:ReleaseCore,Markierte Strafe auf Platz 1 endet nur mit Zwang.
 0x35712,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveTeam.cs,12,umgesetzt,MatchEngine.LiveTeam.cs:ReleaseSlot1;MatchEngine.LiveTeam.cs:ReleaseCore,Markierte Strafe auf Platz 1 endet nur mit Zwang.
 0x3572E,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,SquadResidue.cs,5,umgesetzt,MatchEngine.LiveTeam.cs:Return;MatchEngine.Live.cs:Released,Spieler und Neuzählung nur bei Managervereinen.
-0x357C4,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,SquadResidue.cs,0,fehlt,MatchEngine.LiveTeam.cs:ReleaseCore;SquadResidue.cs:MoveUp,"Bei Platz 0 kopiert das Original den Eintrag von Platz 1, ohne ihn zu löschen; der Spieler kann später ohne Grund wieder eingesetzt werden. Remake verschiebt ihn. Issue #1412."
+0x357C4,0x35691,Ov 0xf0 (42E9),Spiel,Bedingung,SquadResidue.cs,0,bewusst anders,MatchEngine.LiveTeam.cs:ReleaseCore;SquadResidue.cs:MoveUp,"Bei Platz 0 kopiert das Original den Eintrag von Platz 1, ohne ihn zu löschen; ein Verletzter ist am Tagesende wieder gesund und eingesetzt (Fehler des Originals). Remake verschiebt ihn. #1412."
 0x35833,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,ohne Wirkung,,"Prüft nur die Vereinsnummer gegen 149; alle Aufrufer übergeben gültige Vereinssätze, der Abbruch ist nie erreichbar."
 0x35839,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,ohne Wirkung,,"Prüft nur die Vereinsnummer gegen 149; alle Aufrufer übergeben gültige Vereinssätze, der Abbruch ist nie erreichbar."
 0x35855,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty;MatchEngine.LiveTeam.cs:Tick,
@@ -2486,7 +2486,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x377BD,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,Cups.Tiebreak.cs,26,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate,"Pokalzeilen der Maske in fester Folge: erst Play-off, dann Aufstiegsrunde"
 0x37807,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,LiveClock.cs,44,ohne Wirkung,,"Schutzzähler 2000 wird in der inneren Schleife nie erhöht; sie endet spätestens nach 7 Schritten, weil jede Uhr abläuft"
 0x37825,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,LiveClock.cs,14,umgesetzt,MatchEngine.PenaltyBox.cs:EmptyManagerPenaltyBox,"Strafbank herunterzählen, bis sie leer ist"
-0x37831,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,LiveClock.cs,2,fehlt,MatchEngine.PenaltyBox.cs:EmptyManagerPenaltyBox,"Original leert nach jedem Termin die Strafbank aller sechs Sätze, auch die des Bundestrainer-Lands; Remake nimmt Länder aus, Feld 0x32/0x33 bleibt vom Spielende stehen"
+0x37831,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,LiveClock.cs,2,umgesetzt,MatchEngine.PenaltyBox.cs:EmptyManagerPenaltyBox;SquadResidue.cs:InManagerRecord,
 0x37848,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchDayScreen.cs,0,umgesetzt,SeasonFlow.cs:ProcessDayCore,Tabelle und Spieltagszähler nur nach der Liga
 0x3784E,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchDayScreen.cs,0,ohne Wirkung,,"Fall Ligamaske 0 ohne Pokal: Der Tageslauf ruft die Liga nur mit Maske ungleich 0 (Datei 0x55008), sonst tritt er nie ein"
 0x3785A,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchDayScreen.cs,0,umgesetzt,MatchDayTables.cs:LeagueTablesAfterMatchDay;GameState.cs:PlayNextMatchDay,"Ligen 0 bis 2, die gespielt haben; Spieltagszähler danach + 1"
@@ -3135,7 +3135,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3E774,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,57,umgesetzt,FinanceMonthly.cs:MonthlyReceivableInterestThirds,Nur offene Forderungen bzw. Sparbuchguthaben bringen Zinsertrag
 0x3E79F,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,57,umgesetzt,FinanceMonthly.cs:MonthlyReceivableInterestThirds,"Bank 1 %, Manager 2,5 %"
 0x3E7CD,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,11,umgesetzt,FinanceMonthly.cs:MonthlyReceivableInterestThirds,Alle Manager und die Bank
-0x3E7D3,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceMonthly.cs,5,fehlt,FinanceMonthly.cs:KeepLastIncome,"Original: Monatsabschluss ruft ohne Zinsertrag, gemerkte Einnahme 0x97F2 also ohne Zinsen. Remake merkt am Monatsletzten die Summe mit Zinsertrag (nur Export); gebucht wird richtig"
+0x3E7D3,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceMonthly.cs,5,umgesetzt,FinanceMonthly.cs:KeepLastIncome,
 0x3E7DC,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,0,umgesetzt,FinanceMonthly.cs:KeepLastIncome,Einnahmen nicht unter 0
 0x3E7DE,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,0,umgesetzt,FinanceMonthly.cs:KeepLastIncome,Einnahmen nicht unter 0
 0x3E7E4,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,0,umgesetzt,FinanceMonthly.cs:KeepLastIncome,Einnahmen nicht unter 0

@@ -142,7 +142,7 @@ public sealed partial class NationalModule
         var previous = day - 1;
         if (previous > SeasonCalendar.ClubSeasonEnd && MatchEngine.IsDriftDay(_game.Counter(previous))
             && WorldCupPlayedOn(previous) && _worldCupLastPenaltyCoachDay != previous)
-            WorldCupLoopDailyRun(previous);
+            FinanceModule.DatePreviousDay(() => WorldCupLoopDailyRun(previous)); // Meldungen mit dem Zähler vor dem Weiterzählen
     }
 
     /// <summary>

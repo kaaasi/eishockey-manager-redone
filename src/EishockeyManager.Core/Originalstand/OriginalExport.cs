@@ -137,6 +137,22 @@ public static partial class OriginalExport
         return slotOf;
     }
 
+    /// <summary>Hat jede Liga die zwölf Vereine des Originals (sonst gibt es keine Satzfolge, <see cref="Slots"/>)?</summary>
+    internal static bool HasOriginalLeagues(GameState game) => game.Clubs.Count == ClubSlots
+        && Enum.GetValues<League>().All(l => LeagueOrder(game, l).Distinct().Count() == GameState.ClubsPerLeague);
+
+    /// <summary>Verein je Satzplatz (Umkehrung von <see cref="Slots"/>); null ohne die Ligen des Originals.</summary>
+    internal static int[]? ClubsBySlot(GameState game)
+    {
+        if (!HasOriginalLeagues(game))
+            return null;
+        var clubs = new int[game.Clubs.Count];
+        var slotOf = Slots(game);
+        for (var club = 0; club < slotOf.Length; club++)
+            clubs[slotOf[club]] = club;
+        return clubs;
+    }
+
     /// <summary>
     /// Länder in der Folge der Vereinssätze 52–63: mit WM deren Ordnung (<see cref="WorldCup.Order"/>), sonst die des importierten
     /// Stands (<see cref="NationalModule.NationSlotOrder"/>), sonst nach Index.

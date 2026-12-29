@@ -47,4 +47,20 @@ public sealed class HokEinnahmenTests
         }
         Assert.Equal(40125, finance.LastIncomeThirds);
     }
+
+    /// <summary>
+    /// [ORIGINAL] Der Monatsabschluss ruft 0x3E657 mit Argument 0 (Datei 0x3F09A): Der Zinsertrag auf das Sparbuch zählt nicht in die
+    /// gemerkten Einnahmen (Abfrage Datei 0x3E7CF–0x3E7D3). Vorher standen die Zinsen darin.
+    /// </summary>
+    [Fact]
+    public void MonthEnd_IncomeWithoutInterest()
+    {
+        var game = TestGames.Create();
+        var manager = game.Managers[0];
+        var finance = game.Finance(manager);
+        finance.Bank.SavingsThirds = 3_000_000;
+        Assert.True(game.Finances.MonthlyReceivableInterestThirds(manager) > 0);
+        game.Finances.KeepLastIncome(manager);
+        Assert.Equal(game.Finances.MonthlyBaseIncomeThirds(manager) + finance.Sponsoring.MonthlyIncomeThirds, finance.LastIncomeThirds);
+    }
 }

@@ -62,6 +62,9 @@ public sealed partial class FinanceModule
             rec[F(0xEC)] = OriginalExport.Byte(f.TalentSearch?.TicksLeft ?? 0);
 
             // Zuschauerstatistik (Datei 0x54664–0x54760); Gegner als Satzplatz, „noch keiner“ (−1) → Satz 0 wie beim Spielstart.
+            // [ABWEICHUNG] Der Satztausch 0x36169 am Saisonwechsel führt +0x114 und +0x115 nicht mit: Das Original nennt in der Statistik
+            // (Datei 0x2DBE7, 0x2DC56) danach den Verein, der jetzt auf dem alten Satz steht (FILE84 → TAG01: 7 und 0). Hier bleibt es der
+            // wirkliche Gegner, auch im Export.
             var stats = f.HomeStatisticsForExport; // ohne die Statistik anzulegen (Export ändert den Spielstand nicht)
             rec[F(0xED)] = OriginalExport.Byte(stats.Games);
             for (var i = 0; i < Math.Min(stats.Slots.Count, 22); i++)

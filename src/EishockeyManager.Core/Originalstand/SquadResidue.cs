@@ -388,3 +388,30 @@ public sealed partial class Player
     /// <summary>Verein des zuletzt gesetzten Angebots (+0x16), null ohne Angebot seit dem Beginn des Kaderplatzes.</summary>
     public Club? OfferClubResidue { get; internal set; }
 }
+
+public sealed partial class SquadModule
+{
+    /// <summary>0x84D7(0): Felder des letzten Spiels aller Vereinssätze (Datei 0x84F7–0x857D, <see cref="Tactics.BeginMatchDay"/>).</summary>
+    internal void PrepareMatchDayRecords()
+    {
+        var nation = _game.National.NationalCoach?.Nation;
+        foreach (var club in _game.Clubs)
+            MatchEngine.FieldTactics(_game, club).BeginMatchDay(managed: club.LineupOwner is not null || club.Index == nation);
+    }
+
+    /// <summary>
+    /// Steht der Verein in einem der sechs Managersätze (965B +0x14)? [ORIGINAL] Sätze 0–3 mit Manager dessen Verein, ohne Manager 0, also
+    /// Vereinssatz 0 (FILE01, FILE52, FILE84); Satz 4 0xFD; Satz 5 das Land des Bundestrainers, ohne Amt 0xFD.
+    /// </summary>
+    internal bool InManagerRecord(Club club) => club.LineupOwner is not null || club.Index == _game.National.NationalCoach?.Nation
+        || (_game.Managers.Count < GameSetup.MaxManagers && club.League == League.Bundesliga
+            && _game.Seasons.LeagueSlots(League.Bundesliga) is [var first, ..] && first == club.Index);
+
+    /// <summary>Saisonwechsel: Kaderplatz +0x16 behält die Satznummer (<see cref="GameState.MoveSlotNumbers"/>).</summary>
+    internal void MoveOfferClubs(int[] successor)
+    {
+        foreach (var player in _game.Clubs.Where(c => c.LineupOwner is not null).SelectMany(c => c.Players))
+            if (player.OfferClubResidue is { } club && player.UnsolicitedOffer is null)
+                player.OfferClubResidue = _game.Clubs[successor[club.Index]];
+    }
+}

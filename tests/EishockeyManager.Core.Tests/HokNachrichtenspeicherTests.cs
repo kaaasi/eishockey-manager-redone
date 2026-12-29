@@ -27,6 +27,48 @@ public sealed class HokNachrichtenspeicherTests
         Assert.Equal(Convert.ToHexString(original.Block("D294")), Convert.ToHexString(Export(game).Block("D294")));
     }
 
+    private static GameState EmptyStore()
+    {
+        var game = GameState.ImportOriginal(Read("FILE05.HOK"), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, resumeTurn: false);
+        Assert.Equal(0, game.Finances.MessagesStored);
+        return game;
+    }
+
+    /// <summary>Erster Satz des Exports: frei (+0 bis +2 = 0), Text der gelöschten Meldung hinter dem Datum.</summary>
+    private static void AssertDeletedText(GameState game, params string[] lines)
+    {
+        Assert.Equal(0, game.Finances.MessagesStored);
+        var record = Export(game).Block("D294").AsSpan(0, OriginalImport.MessageRecordLength);
+        Assert.Equal([0, 0, 0], record[..3].ToArray());
+        Assert.Equal(lines, OriginalImport.MessageLines(record).Skip(1));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Eine sofort gezeigte Meldung des Saisonendes belegt den ersten freien Satz (Datei 0x2790B), der Aufrufer löscht ihn gleich
+    /// danach (Datei 0x2791D): Der Text bleibt im freien Satz stehen.
+    /// </summary>
+    [GameDataFact]
+    public void ShownAtSeasonEnd_LeavesTextInFreeSlot()
+    {
+        var game = EmptyStore();
+        game.Finances.ShowAtSeasonEnd(game.Managers[0], "TESTMANN beendet", "seine Laufbahn.");
+        AssertDeletedText(game, "TESTMANN beendet", "seine Laufbahn.");
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Eine neue Meldung steht sofort in ihrem Satz (0x4B2F6); wird sie vor jeder anderen Änderung gelöscht (0x4B270), bleibt ihr
+    /// Text stehen.
+    /// </summary>
+    [GameDataFact]
+    public void DeletedBeforeNextChange_LeavesTextInFreeSlot()
+    {
+        var game = EmptyStore();
+        var player = game.Clubs[game.Managers[0].ClubIndex].Players[0];
+        Assert.NotNull(game.Finances.NotifyAbout(game.Managers[0], player, "TESTMANN bietet Ihnen an,", "zu verlängern."));
+        game.Finances.RemoveMessagesOf(player);
+        AssertDeletedText(game, "TESTMANN bietet Ihnen an,", "zu verlängern.");
+    }
+
     /// <summary>
     /// Nach einem Spieltag des Remakes (Nachrichten gealtert bzw. neu) gilt der Speicher des Imports nicht mehr: Der erneute Import
     /// des Exports liest die Posteingänge des Remakes.

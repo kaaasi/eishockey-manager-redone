@@ -254,6 +254,14 @@ Kaderplätze an Spieltagen ohne eigenes Spiel (#1410), Neuaufstellung von Satz 0
 aufstellen“ ab). Übrig an Tag 1: Satznummern und Tabellen (#1409, 17), Nachrichten Satz 2 (#1411, 10). Übrig an TAG07: Konto Satz 5 (Etat je Laden, bewusst
 anders) und die Anzeigereihe 0xA88D (0x36 → 0x3E, ohne Issue).
 
+**Nachrechnung `export-reste` (Runde 35, Cloud):** Felder Tag 1 mit Schalter 26 → 6, Tag 2 weiter 29, Tag 3–6 und FILE52 Tag 1–8 weiter 0,
+`file80-weltkugel` TAG07 3 → 2, Zugfolgen gleich. Behoben: Satznummern in 0xA88D und Kaderplatz +0x16 (#1428, #1409), Reihe des Rückkehrers vom
+Markt (Kaderplatz +0x15), Tabellensicherungen der Absteiger, Zwangsabstieg in 0xCED8, Linienwechsel-Modus ohne Spiel (Z-40), Nachrichten Satz 2 (#1411). Dessen
+Meldung trug zudem das falsche Datum: In Schritt (c) der WM-Schleife gilt der Tag der Spiele, nach dem Laden am Markierungstag mit
+Zählerversatz. Übrig an Tag 1: Managersatz +0x114 und +0x115 (Rekordgegner; das Original zeigt nach dem Satztausch einen fremden Verein, hier bewusst
+der wirkliche Gegner) und vier Zeilen Stapelreste hinter dem Text von Satz 2. Tag 2: nur solche Stapelreste (Sätze 2–5), im Original von Lauf zu
+Lauf verschieden (Lauf B). Übrig an TAG07: Konto Satz 5 (Etat je Laden) und Saisonverlauf +0x18 (R35-E3), beide bewusst anders.
+
 **Mitschnitt „nur Weltkugel“ nach dem Laden (für `laden-zuege-2` Teil 2):** FILE80 und FILE81 (Modus 1, ein Manager,
 14.04.1994) sowie zwei weitergespielte Stände (28.04.1994 und 14.04.1995) mit `ablauf.ps1 -Mitschnitt -Ablauf laden-zustand`:
 in allen vier srand, 625 lrandom und 1 rand der Titelanimation, nach dem Laden 2 Züge an 0x437D5 und der Hauptmenü-Zug
