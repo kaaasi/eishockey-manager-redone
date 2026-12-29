@@ -311,7 +311,7 @@ Umfang nach R35-E2 (alle Funde vor 0.91).
 - **Dateien:** `src/EishockeyManager.Core/Kader/**`, `Transfer/**`, `Spiel/**`, Bildschirme des Livespiels und der Aufstellung, `docs/analyse/zweigabdeckung.*`, Tests.
 - **Abnahme:** je Teil Test rot → grün; Teil 3 mit mehreren Managern, Ausfall des Torhüters und zwei Verletzungen in einem Spiel, kein Hänger, Rücksprung und Spielstand während des Spieltags unverändert; Felder zu
   12:00:00, 16:37:00, 18:26:00 und FILE84 Tag 1 nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** in Arbeit (Claude Code, 29.12.2026).
+- **Status:** fertig, Review offen (#1535, 29.12.2026).
 
 ### Spur `vorbereitung-reste` – Spielvorbereitung bei „nur Weltkugel“, Überschreiben-Rückfrage
 
