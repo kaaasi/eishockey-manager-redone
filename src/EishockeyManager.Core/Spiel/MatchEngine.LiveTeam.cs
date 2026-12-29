@@ -271,15 +271,21 @@ public sealed class LiveTeam
     public bool GoaliePulled { get; internal set; }
 
     /// <summary>
-    /// Nur Managervereine: im Original setzt ein Gegner jeden Abschluss ins Tor, wenn DGROUP 0xDE15 + Manager = 0
-    /// (Datei 0xA83E–0xA883; Bedeutung noch offen, vermutlich „kein Torhüter aufgestellt“).
+    /// Nur Managervereine: im Original setzt ein Gegner jeden Abschluss ins Tor, wenn DGROUP 0xDE15 + Vereinsfeld 0x16 = 0
+    /// (Datei 0xA83E–0xA883: kein eingesetzter Torhüter auf +0x15 = 1). Mit Reihe bildet 0x98F8 den Wert je Minute neu
+    /// (<see cref="OriginalMinutes.Strengths"/>); ohne Reihe gilt der Stand des Tageslaufs vor den Spielen (0x952C, Datei 0x54FBF) das
+    /// ganze Spiel.
     /// </summary>
     public bool OpenNet { get; internal set; }
 
     public PenaltyBox Box { get; } = new();
 
-    /// <summary>Managerverein mit weniger als 8 fitten Spielern (0x120:0x66): Strafen werden gezogen, aber nicht verhängt.</summary>
-    public bool FewFitPlayers { get; init; }
+    /// <summary>
+    /// Managerverein mit weniger als 8 eingesetzten Spielern der Aufstellung (0x120:0x66 Modus 1, Datei 0x358F6–0x35908): Strafen werden
+    /// gezogen, aber nicht verhängt. Gezählt wird bei jeder Strafe neu; Bestrafte und im Spiel Verletzte sind nicht eingesetzt.
+    /// </summary>
+    public bool TooFewForPenalty =>
+        Managed && PenaltyPlayers is { } squad && OriginalMinutes.LineupPlayers(squad) < MatchEngine.MinimumFitForPenalties;
 
     /// <summary>Strafminuten dieses Spiels (im Original nur in der Liga gezählt: DGROUP 0x82A1 + 0x50 · Verein).</summary>
     public int PenaltyMinutes { get; internal set; }
@@ -293,6 +299,12 @@ public sealed class LiveTeam
 
     /// <summary>Managerwert des eigenen Managers (DGROUP 0x974B + 0x1AF · Manager, 0x952C) für die Verletzungen.</summary>
     public int ManagerValue { get; init; } = 20;
+
+    /// <summary>
+    /// Leistung der Versicherung für einen im Spiel verletzten Spieler (0x07089, <see cref="TransferModule.PayInsurance"/>); null ohne
+    /// Manager. Satz 5 des Bundestrainers hat keine Prämien (+0x30 = 0 nach dem Leeren des Platzes, Datei 0x42E3A).
+    /// </summary>
+    internal Action<Player>? PayInsurance { get; init; }
 
     /// <summary>
     /// Vereinsfeld 0x16 − 1: Managersatz des Vereins, null ohne Manager (A071, <see cref="TurnManagerRegister"/>); das Land des
@@ -325,7 +337,9 @@ public sealed class LiveTeam
 /// <param name="Playoff">Wettbewerbscode 1 (Play-off/Aufstieg): Torbudget halbiert, je Minute + 1.</param>
 /// <param name="KnockOut">Bei Gleichstand nach 60 Minuten Verlängerung 61–65 und 66–70 (Prüfung 0xE8:0x70).</param>
 /// <param name="ManagerMatch">Managerpaarung (0x130:0x4D): Energie, Reihenwechsel, Taktik je Minute (0x37F9B ff.).</param>
-public readonly record struct MatchRules(bool WorldCup = false, bool Playoff = false, bool KnockOut = false, bool ManagerMatch = false);
+/// <param name="League">Ligaspiel (Wettbewerbscode 7): Minuten und Gegentore der Torhüter (0x874D, 0xA3F7).</param>
+public readonly record struct MatchRules(bool WorldCup = false, bool Playoff = false, bool KnockOut = false, bool ManagerMatch = false,
+    bool League = false);
 
 /// <summary>Ergebnis der Minutenrechnung mit Ereignissen.</summary>
 public sealed class MatchReport

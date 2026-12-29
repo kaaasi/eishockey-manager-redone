@@ -40,6 +40,9 @@ public sealed partial class MatchModule
     // Statisch über eine schwache Tabelle, kein Instanzfeld: Instanzfelder gehören zum Spielstand (SaveGame.Fields).
     private static readonly ConditionalWeakTable<GameState, List<PreparedGate>> PreparedGates = new();
 
+    /// <summary>Tabellenspieltag, für den die Zuschauer gerechnet werden (nächster Ligaspieltag).</summary>
+    private int NextTableMatchDay => _game.Cups.PlayedMatchDays + 1;
+
     private List<PreparedGate> Prepared => PreparedGates.GetValue(_game, _ => []);
 
     /// <summary>Zähler für Proben: vorbereitete und vorbereitet abgerechnete Paarungen seit dem Aufbau.</summary>
@@ -84,7 +87,7 @@ public sealed partial class MatchModule
         PrepareNationalGate(home, away, competition); // Satz 5 (MatchEngine.National.Record.cs)
         if (!_game.Seasons.IsClubManaged(home.Index) && !_game.Seasons.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = _game.Cups.PlayedMatchDays + 1;
+        var tableMatchDay = NextTableMatchDay;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
         foreach (var manager in _game.Managers)
@@ -117,7 +120,7 @@ public sealed partial class MatchModule
     {
         if (!_game.Seasons.IsClubManaged(home.Index) && !_game.Seasons.IsClubManaged(away.Index))
             return;
-        var tableMatchDay = _game.Cups.PlayedMatchDays + 1;
+        var tableMatchDay = NextTableMatchDay;
         var importance = GateImportance(competition);
         var spectators = new List<(Manager, int)>();
         Manager? shortHanded = null;

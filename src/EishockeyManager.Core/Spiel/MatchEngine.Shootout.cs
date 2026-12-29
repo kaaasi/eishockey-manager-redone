@@ -4,9 +4,9 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Ein Schuss des Penaltyschießens mit Anzeige (A101, T7): Seite des Schützen (0 Heim, 1 Gast), Treffer und – mit Darstellung
-/// ≠ 0 – die Szene der Torszene 0x53C57 (sonst null).
+/// ≠ 0 – die Szene der Torszene 0x53C57 (sonst null). <paramref name="Assist"/>: Vorlage aus 0x541D9 (nur Vereine mit Manager).
 /// </summary>
-public readonly record struct ShootoutShot(int Side, bool Goal, GoalSceneChoice? Scene);
+public readonly record struct ShootoutShot(int Side, bool Goal, GoalSceneChoice? Scene, Player? Assist = null);
 
 /// <summary>
 /// Penaltyschießen nach der Verlängerung. Fundstellen:
@@ -43,17 +43,22 @@ public static partial class OriginalMinutes
     /// (Datei 0x39479–0x394C5). Mit Darstellung <c>[0x226]</c> ≠ 0 läuft sie auf dem eigenen Eis des Penaltyschießens
     /// (Datei 0x3937F–0x393D8: <c>0x5A55</c> = 1) und spielt die Szene; deren Wahl 0x575C3 zieht wie im Spiel aus dem
     /// Spielzufall (<see cref="GoalSceneSelection.Choose"/> mit Penalty, also nach den beiden ersten Zügen
-    /// random(2, Penalty)). [APPROX] Der Torschütze 0x541D9 (Art 0/1, ohne Bedingung) zieht im Original danach weiter; das
-    /// Remake zieht dort wie bisher nichts.
+    /// random(2, Penalty)).
+    /// [ORIGINAL] Danach wählt 0x541D9(Verein, Art, 1) bei jedem Schuss eines Vereins mit Manager Schütze und Vorlage
+    /// (<see cref="ScoringPlayers"/>, Datei 0x5406C–0x54083). Mit Schalter 1 zählt bei einem Treffer nur die Vorlage (Spielerfeld 0x1F,
+    /// Datei 0x54248–0x5427A), das Tor nicht (Datei 0x542AC–0x542B5). Die Reihenliste 0x233 ist mit Darstellung ≠ 0 leer (Datei
+    /// 0x392A7–0x392D8, der Neuaufbau 0x5353C entfällt), dann kommt jeder Eingesetzte in Frage; mit Darstellung 0 füllt 0x5353C sie
+    /// (Datei 0x3941A).
     /// </summary>
-    internal static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options)
+    internal static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options,
+        LiveTeam? homeTeam = null, LiveTeam? awayTeam = null)
     {
         var first = OriginalMatch.Rnd(random, 0, 1);
         int home, away;
         if (watched)
         {
             var shots = new List<ShootoutShot>();
-            var result = ShotByShot(random, first, shots, options is { LiveMode: not 0 });
+            var result = ShotByShot(random, first, shots, options is { LiveMode: not 0 }, homeTeam, awayTeam);
             if (report is not null)
                 Shots.AddOrUpdate(report, shots);
             return result;
@@ -68,7 +73,8 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>Schussfolge des Zweigs mit Anzeige (A101, siehe <see cref="Shootout"/>).</summary>
-    private static (int Home, int Away) ShotByShot(RandomSource random, int first, List<ShootoutShot> shots, bool scenes)
+    private static (int Home, int Away) ShotByShot(RandomSource random, int first, List<ShootoutShot> shots, bool scenes,
+        LiveTeam? homeTeam, LiveTeam? awayTeam)
     {
         var goals = new int[2];
         var side = first;
@@ -82,7 +88,10 @@ public static partial class OriginalMinutes
             var scene = scenes
                 ? GoalSceneSelection.Choose(goal, penalty: true, side, sixSkaters: false, GoalSceneSelection.OriginalCounts, random)
                 : (GoalSceneChoice?)null;
-            shots.Add(new ShootoutShot(side, goal, scene));
+            var players = (side == 0 ? homeTeam : awayTeam) is { Managed: true } shooter
+                ? ScoringPlayers(shooter, goal, random, listed: !scenes)
+                : null;
+            shots.Add(new ShootoutShot(side, goal, scene, goal ? players?.Assist?.Player : null));
             side ^= 1;
             if (side == first)
                 rounds++;

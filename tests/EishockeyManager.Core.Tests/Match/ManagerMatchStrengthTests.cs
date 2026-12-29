@@ -336,6 +336,7 @@ public class ManagerMatchStrengthTests
         for (var seed = 0; seed < 500; seed++)
         {
             var squad = Squad();
+            squad.Players.Add(L(P(PlayerRole.Forward, 60, 60, 50, 8), 0x82)); // Strafen erst ab acht Eingesetzten (Datei 0x35908)
             var team = new LiveTeam { Squad = squad, Managed = true, Effort = 100, PenaltyManagerValue = 40 };
             var opponent = new LiveTeam { Effort = 0 };
             var events = new List<MatchEvent>();

@@ -117,17 +117,17 @@ Paarung (`FirstPlayoffPairingOfDate`).
 6. d = dH bzw. dG. d ≥ 0: Tor, wenn lrandom(0, d / 4 + w + 2) ≠ 0. d < 0: Tor, wenn lrandom(0, −d / 4 + 1) = 0, sonst
    wenn lrandom(0, 6 − w) = 0.
 7. Hat die verteidigende Mannschaft einen Manager und ist DGROUP 0xDE15 + Manager = 0, ist **jeder** Abschluss ein Tor
-   (0xA83E–0xA883; Bedeutung des Bytes offen, vermutlich „kein Torhüter aufgestellt“; Remake `LiveTeam.OpenNet`).
+   (0xA83E–0xA883; das Byte ist die Zahl der Torhüter auf dem Eis; gilt auch für einen Verein ohne Reihe; Remake `LiveTeam.OpenNet`, §24).
 8. Tor (0xA88C ff.): bei Unterzahl der verteidigenden Mannschaft (`0x35540(…, 0)` > 0) `0x35691(…, 0, 0)` – eine Strafe
    endet (Abschnitt 6). Danach Manager-Zähler (Über-/Unterzahltore +0x177 + 8/0xA, Tore nach Feldspielerlage +0x177 + 2·k,
    ausgenommen 5 gegen 6), Gegentor des Torhüters auf dem Eis `0xA3F7` (nur Managervereine), Ergebnisbyte + 1.
 9. Torschütze: in der Managerpaarung über die Torszene `0x53C57` (Anzeige-Overlay), sonst für Managervereine
-   `0x541D9(Verein, 1, 0)`: Manager mit mehr als 3 fitten Spielern (`0x4BE17`); Torschütze `0x386D1(Manager, 0, 1)`,
+   `0x541D9(Verein, 1, 0)`: Manager mit mehr als 3 eingesetzten Spielern (`0x4BE17`; darunter §24); Torschütze `0x386D1(Manager, 0, 1)`,
    Vorlage `0x386D1(Manager, 1, 1)` bis zu einem anderen Spieler (ohne Grenze); Vorlage: Spielerfeld 0x1F + 1 (jedes
    Spiel); Tore nur bei `[0xD0BF]` = 0: Spielerfeld 0x1B + 1 (bis 255), Kaderplatz +0x22 + 2·`[0xD0BF]` (Wort) und
    +0x3 + `[0xD0BF]` (Byte). Computervereine bekommen ihre Tore erst nach dem Spieltag (Abschnitt 5).
 
-Auswahl `0x386D1` und Aufruf je Abschluss: §17. Bedeutung von `[0xD0BF]` (vermutlich Wettbewerbsart 0 = Liga) offen.
+Auswahl `0x386D1` und Aufruf je Abschluss: §17. `[0xD0BF]` ist die Wettbewerbsart des Kalendertags (0 Liga, 1 DEB-Pokal, 2 Europapokal), §24.
 
 ## 5. Statistik der Computervereine nach dem Spieltag 0x52CF (`MatchStatistics`)
 
@@ -164,7 +164,7 @@ Markierte Strafen (5 Minuten, Code 13 = 8 + 5) beendet kein Gegentor. Feldspiele
 - Herunterzählen (oben); sind danach 2 Plätze belegt: keine Strafe (kein Zug).
 - Einsatz E = Vereinsfeld 0x26 (Automatik 0x8365: 60 oder 40 + Zuschlag), beim Managerverein + Byte DGROUP
   0x974B + 0x1AF · (Vereinsfeld 0x16) − 20 (Vereinsfeld 0x16 = Manager + 1; Bedeutung offen), begrenzt 0 … 100. **Strafe, wenn lrandom(0, 12) = 0 oder lrandom(0, 110 − E) = 0** (je Minute 1/13 + 12/13 · 1/(111 − E)).
-- Managerverein mit weniger als 8 fitten Spielern (`0x120:0x66`): keine Strafe (nach dem Zug).
+- Managerverein mit weniger als 8 eingesetzten Spielern der Aufstellung (`0x120:0x66`): keine Strafe (nach dem Zug).
 - Art: auf Platz 0 (Strafbank leer) mit lrandom(0, 15) = 0 fünf Minuten (Code 13), sonst zwei (Code 2).
 - Feldspieler − 1, Code auf Platz „belegte Plätze“ (0x35941–0x35963). Liga: Strafminuten des Vereins
   DGROUP 0x82A1 + 0x50 · Verein (Wort). Managerpaarung: Spielstrafminuten DGROUP 0xA845 ff. für die Anzeige.
@@ -202,9 +202,9 @@ Managerpaarung werden die Werte aus den eingesetzten Spielern der Reihe gebildet
 | Minutenablauf einer Paarung ohne Manager | `[ORIGINAL]`, Verlängerung ohne Marken `[APPROX]` | `OriginalMinutes.Play`, `PlayMinute` |
 | Statistik Computervereine 0x5028/0x4DB6 | `[ORIGINAL]`, Rollenwert und Spielerreihenfolge `[APPROX]` | `MatchStatistics` |
 | Zähler Torhüter (Gegentore, Minuten) | Schema 10 | `Player.GoalsAgainst`, `Player.GoalieMinutes` |
-| Managervereine: Torhüterminuten 0x874D, Gegentor 0xA3F7, keine Strafen unter 8 fitten Spielern | `[ORIGINAL]` (Torhüter der Aufstellung) | `MatchEngine.CreditPlayers`, `LiveTeam.FewFitPlayers` |
+| Managervereine: Torhüterminuten 0x874D, Gegentor 0xA3F7, keine Strafen unter 8 eingesetzten Spielern | `[ORIGINAL]` (§24, Torhüter auf dem Eis je Minute) | `OriginalMinutes.CountGoalieMinute`, `CountGoalAgainst`, `LiveTeam.TooFewForPenalty` |
 | Managervereine: Reihenwerte aus Spielern 0x98F8, Managerwert 0x952C/0x974B, Energie 0x84D7/0x87F7, Reihenwechsel 0x8EF2/0x91FF/0x80CB, Taktik 0x939A, Strafspieler 0x378C5 | `[ORIGINAL]` (§13), Kaderreihenfolge und Feldspieler je Teil `[APPROX]` | `MatchEngine.Managed.cs`, `MatchEngine.LiveSquad.cs`, `MatchEngine.LineChanges.cs` |
-| Managervereine: Torschütze 0x541D9/0x386D1, Verletzungen 0x38B8F/0x05B1A, Heilung 0x7C12 | `[ORIGINAL]` (§17), Neuzählung 0x38A36 und Versicherung 0x07089 offen | `MatchEngine.Injuries.cs`, `CreditPlayers` |
+| Managervereine: Torschütze 0x541D9/0x386D1, Verletzungen 0x38B8F/0x05B1A, Heilung 0x7C12 | `[ORIGINAL]` (§17), Versicherung 0x07089 umgesetzt (§24), Neuzählung 0x38A36 offen | `MatchEngine.Injuries.cs`, `CreditPlayers` |
 | Taktik im Spiel 0x939A (Manager, gerade Minuten) / 0x80CB (Computer, ungerade, nur Managerpaarungen) | Takt `[ORIGINAL]`, Werte `[APPROX]` über `Tactics.Effective*` | `LiveTeam.Tactics` |
 | Schneller Weg der Pokale mit Glättung 0x3731F | `[ORIGINAL]` | `OriginalMinutes.FastCupResultWithTie` |
 | Lader der Teamwerte 0x2EF1B (Streuung, Form, Tagesform), Tagesform nach Ligaspielen 0x4F527 | `[ORIGINAL]`, Zeitpunkt des Ziehens `[APPROX]` (Abschnitt 12) | `MatchEngine.LoadTeamValues`, `UpdateDayForm`, `Club.TeamValues` |
@@ -308,7 +308,7 @@ DGROUP 0x4B42) haben den Maßstab der Teamwerte.
 - Vereine ohne Manager (Index < 0x40, mit Kader): `[ORIGINAL]` 0x5028 aus dem Endstand, Torhüter 0x4DB6 nur in der
   Liga; auch nach einer Spielwertung (das Original wertet das gespeicherte Ergebnis). Keine Strafen je Spieler.
 - Managervereine: Spiele + 1 für die Aufstellung; Gegentore und Minuten (60/70) für den aufgestellten Torhüter
-  (`[ORIGINAL]` 0xA3F7/0x874D, ohne Torhüterwechsel im Spiel); Torschützen und Vorlagen nach 0x5028 unter den
+  (`[ORIGINAL]` 0xA3F7/0x874D, seit §24 für den Torhüter auf dem Eis je Minute und nur in der Liga); Torschützen und Vorlagen nach 0x5028 unter den
   Feldspielern der Aufstellung aus 0x386D1 im Spiel (§17); die Strafe zählt beim Spieler aus 0x378C5 (§13, §16).
   Nach einer Spielwertung nichts.
 - Saisonwechsel: alle Zähler auf 0 (`MatchModule.ResetMatchCounters`, `[APPROX]`: das Zurücksetzen im Original ist nicht
@@ -422,7 +422,7 @@ Reihenfolge gilt auch für die Strafen dieser Minute), ungerade Minute `0x80CB(a
   Kondition → random(0, 10) > 3, sonst > 7; Torhüter mit 2/3 verschont. Feldspieler gehen vom Eis bis zum Freiwerden
   (DGROUP 0xD095, `PenaltyBox.Occupants`); ohne Spieler (100) keine Kettenstrafe. Die Strafe zählt beim gewählten
   Spieler (Kaderplatz +0/+1), beim Torhüter bei keinem.
-- **0x38B8F = Verletzungen im Spiel** (umgesetzt, §17): je Minute je Managerverein mit ≥ 4 fitten Spielern (Schalter DGROUP
+- **0x38B8F = Verletzungen im Spiel** (umgesetzt, §17): je Minute je Managerverein mit ≥ 4 eingesetzten Spielern (Schalter DGROUP
   0x4E80 aus) random(0, 20·clamp(60 − M, 0, 40) + 200·(5 − Level) + 200) = 0 → Spieler 0x378C5, Ereignis 4
   (0x130:0x7F, Dauer dort), Versicherung 0x20:0xBA9. Torschütze 0x386D1: §17.
 
@@ -589,8 +589,8 @@ Geprüft an `em.exe` (`ndisasm -b 16`), Tests `ManagerPairingPenaltyTests`.
   Aufrufe 0x54DAA und 0x555D6 haben Schalter 0 (nur Teamwerte). `[APPROX]` Das Remake rechnet den Wert beim Spiel aus
   demselben Stand (`LiveTeamOf`, „weniger als neun“ = `FinanceModule.IsShortHanded`); der Zweig 100 war vorher toter Code.
 - **R8W3I-06, Nationalteam des Bundestrainers.** 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0;
-  das Nationalteam hat 0x16 = 6 und zieht aus den Kaderplätzen von Manager 5 (DGROUP 0x5DC3 + 5 · 0x618). Unter 8 fitten
-  Kaderspielern keine Strafe (0x358FF). Remake: Strafspieler aus dem Kader des Bundestrainers, die Strafe zählt beim
+  das Nationalteam hat 0x16 = 6 und zieht aus den Kaderplätzen von Manager 5 (DGROUP 0x5DC3 + 5 · 0x618). Unter 8 eingesetzten
+  Spielern keine Strafe (0x358FF). Remake: Strafspieler aus dem Kader des Bundestrainers, die Strafe zählt beim
   gezogenen Spieler (die Gutschrift zog vorher einen Zufallsspieler). Seit §20 spielt das Land ganz mit diesem Kader
   (`LiveTeam.Squad` aus `MatchEngine.NationalSquad`). `[APPROX]` Kaderreihenfolge; Managerwert 20 (das Original liest
   0x974B + 6 · 0x1AF hinter den sechs Managersätzen, nicht geprüft).
@@ -630,7 +630,7 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
 5. Spieler 0x378C5(m) (Reihe auf dem Eis, §13); keiner (100) → nächster Manager.
 6. Szene 0x130:0x7F (= 0x53C57) mit Ereignis 4 → 0x5411E: Verletzung **0x05B1A**(Kaderplatz, Text, 1), Anzeige nur mit
    Live-Anzeige ([0x5A56]). Danach Versicherung **0x07089**, wenn Kaderplatz +0x30/+0x32 ≠ 0: Zahlung (+0x30) · 4 auf
-   DGROUP 0x97EA + 0x1AF · Manager („Ein Fall für die Versicherung“) – Anschluss Spur transfer-vertraege-komplett (Teil 2).
+   DGROUP 0x97EA + 0x1AF · Manager („Ein Fall für die Versicherung“) – umgesetzt (`LiveTeam.PayInsurance`, §24).
 
 **Verletzung 0x05B1A** (Basis 0x238 + 0x199A; auch aus dem Tageslauf 0x07169 an 0x74A9 mit Schalter 0, Wurf
 random(0, 30 · [0xED8] + x + 100) = 0 an 0x7479 – außerhalb des Spiels, nicht Teil dieser Spur):
@@ -720,6 +720,8 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Sho
   der Verlängerung unentschieden ist, und setzt `MatchReport.ShootoutGoals`/`ShootoutHomeWins`; `KnockoutMatch.Play`
   übernimmt den Sieger (vorher `[APPROX]` `NextDouble` nach Vereinsstärke). Der schnelle Weg der Pokale bleibt bei
   0x376F0 (§3, random(0, 2) je Seite).
+- **Schützen:** im Zweig mit Bit 7 wählt 0x541D9 je Schuss eines Managervereins Schütze und Vorlage aus dem Spielzufall. Bei einem
+  Treffer zählt nur die Vorlage (0x54248–0x5427A), das Tor nicht (0x542AC–0x542B5), §24.
 - `[APPROX]` Keine Live-Anzeige (Zweig mit Bit 7 nicht umgesetzt); der Spielstand bleibt der Gleichstand, die Penaltytore
   stehen getrennt im Bericht.
 - **Zeilen 0x5C4B (A077, Runde 17):** 0x32AA3 läuft nur mit dem K.-o.-Merker von 0x36B5D (Argument 3, Datei 0x371F0); Maske 1 =
@@ -852,3 +854,39 @@ Regel nach `docs/archiv/analyse/re-nachtrag.md` §3 (Review #446), Remake `Core/
   Verletzung im Spiel und Heilung (`Club.RefillLineup`). Nicht angeschlossen: Transferbildschirm 0x465F1,
   Nationalteam (U8, Satz 5) und die Meldung DGROUP 0x124D
   (Oberfläche, Spur kader-transfer).
+
+## 24. Funde der Zweigabdeckung in der Spielrechnung
+
+Grundlage `docs/analyse/zweigabdeckung.md`; **nachgebildet** mit `python3 tools/reverse-engineering/live/funde_spiel.py
+gamedata/em.exe` (führt die genannten Funktionen aus den Bytes aus).
+
+- **„Reihe“** heißt hier: Der Verein steht in der Liste der Anzeigereihen (DGROUP 0x233, 0x52B91), der Manager sieht also zu. Die
+  Rechnung hängt nur an wenigen Stellen davon ab. Ohne Reihe spielt der Verein im Remake mit `LiveTeam.PenaltySquad`.
+- **Torschützen ohne Reihe** (Z-02): 0x541D9 läuft für jedes Tor eines Managervereins. Ohne Reihe entfällt nur die Bedingung „auf dem
+  Eis“, es treffen alle Eingesetzten. Die Summe der Spielertore ist damit bei allen drei Stufen des Zusehens gleich den Toren des
+  Vereins. Unter 4 Eingesetzten geht das Tor ohne Vorlage auf den Platz des zuletzt gewählten Schützen
+  ([0xE2A7], `ScorerRegister`; Z-42, 0x54217). Tests
+  `ScorersWithoutRowTests`, `ScorersMultiSeasonTests` (vier Saisonwechsel, passiv und aktiv).
+- **Versicherung** (Z-03): 0x07089 nach einer Verletzung im Spiel, gebucht wie im Tageslauf. Test `InMatchInsuranceTests`.
+- **Torhüter** (Z-11): Minute 0x874D und Gegentor 0xA3F7 zählen je Minute beim Torhüter auf dem Eis, auch nach einem Wechsel; nur in
+  der Liga, Gegentore höchstens 255 (Z-42, 0x0A473). Leeres Tor: Nach §4 Nr. 7 trifft jeder Abschluss, auch ohne Reihe. Test `GoalieOnIceTests`.
+- **Eigenes Land** (Z-20): Verletzungen, leeres Tor und Zähler des Landes (Satz 5, Bundestrainer) gelten auch ohne Reihe.
+- **Strafen und Belastung** (Z-23): Keine Strafe unter 8 **Eingesetzten** der Aufstellung (0x120:0x66), Genesung oder Sperre zählt
+  nicht. Die Belastung wird beim Anpfiff auf 50 … 150 begrenzt, vor den Minuten (0x549A2), nicht am Ende.
+- **Minuten-Vorgabe** (Z-04) `[ABWEICHUNG]`: Fällt die vierte Reihe im Spiel weg, während sie auf dem Eis steht, zählt das Original
+  über das Ende der Vorgabe-Tabelle hinaus (0x09181) und behält eine Reihe, die es nicht gibt. Im Remake beginnt der Ring wieder bei
+  Reihe 1; vorher brach es mit `IndexOutOfRangeException` ab. Test
+  `MinutesPresetFourthLineTests` (Startwerte 1–6).
+- **Reihenwahl nach Energie** (Z-12) und **Klick im Aufstellungsfenster** (Z-53) bleiben anders als im Original, `[ABWEICHUNG]` mit Beleg an
+  `LinesByEnergy` und `Squad.ClickPlayer`.
+- **Verlängerung** (Z-09): Anzeige, Zwinkern und Klick gibt es nach Minute 60 nur, wenn eine eigene Paarung unentschieden steht
+  ([0x5A56]). Test `OvertimeDisplayTests`; Seiten: `docs/analyse/live-spieltag.md` §12.
+- **Torindex [0xD0BF]:** stammt aus dem Kalendertag, nicht aus dem Spiel. Das Freundschaftsspiel (0x30365, Code
+  0xD) setzt ihn nicht, dort gilt der Wert des letzten Spieltags. Die **Spiele** des
+  Landes zählen dagegen im Feld des Europapokals (Wettbewerb 8, 0x3039C). Remake: `GoalSlotOf`, `NationalSlot`.
+- **Penaltyschießen:** 0x541D9 läuft je Schuss eines Managervereins (Zweig mit Anzeige); bei einem Treffer zählt nur die Vorlage
+  (0x5424C). Die zusätzlichen Züge ändern den Zufallsverlauf. Test `ShootoutAssistTests`.
+- **Aufstellen im laufenden Spiel** (Z-47, 0x41287, 0x4115F): Nur wer beim Anpfiff eingesetzt war, lässt sich aufstellen, mit
+  beiden Tasten. Wer im Spiel vom Platz genommen wird, bleibt eingesetzt. Eine Grenze von 22 gibt es dabei nicht. Wer außerhalb des
+  Spiels neu eingesetzt wird, verliert seine gemerkte Reihe (0x4120D). Tests `LiveInterventionInMatchTests`,
+  `NationalInMatchLineupTests`.

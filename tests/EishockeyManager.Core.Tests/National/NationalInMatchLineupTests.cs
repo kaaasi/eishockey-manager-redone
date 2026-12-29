@@ -68,22 +68,29 @@ public class NationalInMatchLineupTests
         Assert.True(coach.IsDressed(player));
     }
 
-    /// <summary>[ORIGINAL] Datei 0x40E2A: die Grenze „22 eingesetzte Spieler“ gilt im Spiel nicht.</summary>
+    /// <summary>
+    /// [ORIGINAL] Datei 0x41287–0x4129E: Im Spiel lässt sich nur aufstellen, wer vor dem Spiel eingesetzt war; ein anderer bleibt mit
+    /// beiden Tasten ohne Meldung draußen (außerhalb des Spiels: „Schon 22 Mann“). Wer im Spiel vom Platz kommt, kann zurück.
+    /// </summary>
     [Fact]
-    public void InMatch_No22Limit()
+    public void InMatch_OnlyDressedCanBePlaced()
     {
         var (_, coach) = Appointed();
         Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
         var spare = coach.Rows.First(p => p.Role == PlayerRole.Forward && !coach.IsDressed(p) && p.Available);
         var slot = LineupSlot.All.First(s => s.Role == PlayerRole.Forward && coach.Formation[s] is not null);
+        var taken = coach.Formation[slot]!;
         coach.ClearSlotInMatch(slot); // Platz frei, Spieler bleibt eingesetzt: weiter 22
         Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
         int? line = slot.Block;
         Assert.Equal(LineupResult.RosterFull, coach.ClickPlayer(spare, ref line, right: false));
         line = slot.Block;
-        Assert.Equal(LineupResult.Assigned, coach.ClickPlayerInMatch(spare, ref line, right: false));
-        Assert.Same(spare, coach.Formation[slot]);
-        Assert.Equal(NationalCoach.MaxDressed + 1, coach.DressedCount);
+        foreach (var right in new[] { false, true })
+            Assert.Equal(LineupResult.Unchanged, coach.ClickPlayerInMatch(spare, ref line, right));
+        Assert.Null(coach.Formation[slot]);
+        Assert.Equal(LineupResult.Assigned, coach.ClickPlayerInMatch(taken, ref line, right: true));
+        Assert.Same(taken, coach.Formation[slot]);
+        Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
     }
 
     /// <summary>

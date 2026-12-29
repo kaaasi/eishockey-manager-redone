@@ -27,6 +27,11 @@ public sealed class RechtsklickImSpielGitterTests
         club.ClearLineupSlot(LineupSlot.Goalkeeper);
         if (lineOneGap)
             club.ClearLineupSlot(LineupSlot.Defender(0, 1));
+        // [ORIGINAL] Datei 0x41287: im Spiel lassen sich nur vorher Eingesetzte aufstellen; Verteidiger und Torhüter der Proben einsetzen.
+        foreach (var reserve in club.Players.Where(p => club.IsDressed(p) && !club.Lineup.Contains(p)).ToList())
+            club.Undress(reserve);
+        club.Dress(Free(club, PlayerRole.Defender));
+        club.Dress(Free(club, PlayerRole.Goalkeeper));
         d.Host.Show(new LineupScreen(d.Host, new MainMenuScreen(d.Host)) { InMatch = true });
         d.Frame();
         var screen = Assert.IsType<LineupScreen>(d.Host.Current);

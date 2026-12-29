@@ -63,11 +63,14 @@ public sealed class LiveInterventionInMatchTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x40E2A (Grenze 22 nur ohne Spiel) und 0x40F35 (rechte Taste im Spiel = Aufstellweg): Ein nicht
-    /// Eingesetzter kommt als 23. in die gewählte Reihe – mit beiden Tasten.
+    /// [ORIGINAL] Datei 0x41287–0x4129E: Im Spiel endet der Aufstellweg für jeden, der nicht eingesetzt ist (+0x0A = 0) – mit beiden
+    /// Tasten ohne Meldung und ohne Änderung, auch wenn weniger als 22 eingesetzt sind. Ein eingesetzter Reservist kommt mit beiden Tasten in
+    /// die gewählte Reihe (Datei 0x40F35); wer im Spiel vom Platz genommen wird, bleibt eingesetzt (Datei 0x4115F) und kann zurück.
     /// </summary>
-    [Fact]
-    public void Placing_InMatch_NoLimit22_RightClickPlacesLikeLeft()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Placing_InMatch_OnlyDressed_BothButtons(bool right)
     {
         var club = NewClub();
         Assert.Equal(Club.MaxDressed, club.DressedCount);
@@ -75,16 +78,42 @@ public sealed class LiveInterventionInMatchTests
         int? line = 3;
         var outside = line;
         Assert.Equal(LineupResult.RosterFull, club.ClickPlayer(d, ref outside, right: false)); // ohne Spiel abgewiesen
-        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(d, ref line, right: true));
-        Assert.Equal(3, club.Lineup.FindSlot(d)!.Value.Block);
-        var f = Undressed(club, PlayerRole.Forward);
-        Assert.NotSame(d, f);
-        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(f, ref line, right: false));
-        Assert.Equal(Club.MaxDressed + 2, club.DressedCount);
-        int? none = null;
+        Assert.Equal(LineupResult.Unchanged, club.ClickPlayerInMatch(d, ref line, right));
+        Assert.False(club.Lineup.Contains(d) || club.IsDressed(d));
+
         var g = club.Players.First(p => p.Role == PlayerRole.Forward && club.IsDressed(p) && !club.Lineup.Contains(p));
+        int? none = null;
         Assert.Equal(LineupResult.Unchanged, club.ClickPlayerInMatch(g, ref none, right: true));
         Assert.Equal(LineupResult.NoLineSelected, club.ClickPlayerInMatch(g, ref none, right: false));
+        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(g, ref line, right));
+        Assert.Equal(3, club.Lineup.FindSlot(g)!.Value.Block);
+        Assert.Equal(LineupResult.TakenOut, club.ClickPlayerInMatch(g, ref line, right: false));
+        Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(g, ref line, right));
+        Assert.Equal(Club.MaxDressed, club.DressedCount);
+
+        club.Undress(club.Players.First(p => club.IsDressed(p) && !club.Lineup.Contains(p)));
+        Assert.Equal(LineupResult.Unchanged, club.ClickPlayerInMatch(d, ref line, right)); // auch mit 21 Eingesetzten
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x41208/0x4120D: Der Rechtsklick auf einen Genesenen außerhalb des Spiels setzt ihn ein und löscht seine alte
+    /// Reihe (+0x15 = 0); er ist Ersatz. Vorher behielt das Remake +0x15 für Spielabrechnung und Export.
+    /// </summary>
+    [Fact]
+    public void RightClickOnRecovered_DressesAndClearsOldLine()
+    {
+        var club = NewClub();
+        var a = club.Lineup[LineupSlot.Forward(1, 2)]!;
+        a.InjuredGames = 2;
+        club.RefillLineup();
+        a.InjuredGames = 0;
+        Assert.Equal(0x82, club.SlotLine(a));
+        Assert.False(club.IsDressed(a));
+        int? line = null;
+        Assert.Equal(LineupResult.Dressed, club.ClickPlayer(a, ref line, right: true));
+        Assert.True(club.IsDressed(a));
+        Assert.Equal(0, club.SlotLine(a));
+        Assert.Equal(0, LiveSquad.Create(club, 2, null).Players.Single(p => p.Player == a).Position);
     }
 
     /// <summary>[ORIGINAL] Datei 0x40CFD: Platz leeren im Spiel – der Spieler bleibt eingesetzt (ohne Spiel heraus).</summary>

@@ -28,11 +28,11 @@ public class NationalMutationProbeTests
     }
 
     /// <summary>
-    /// M7: Die Abrechnung des WM-Spiels begrenzt die Belastung aller Plätze des Satzes 5 auf 50 … 150 (Datei 0x549A2). Mutation:
-    /// <c>ClampStrain</c> in <c>CreditWorldCupSquad</c> entfernt → rot.
+    /// M7: Die Abrechnung des WM-Spiels begrenzt die Belastung aller Plätze des Satzes 5 auf 50 … 150 (Datei 0x549A2), und zwar vor den
+    /// Minuten (0x544C0 läuft vor 0x37A62). Mutation: <c>ClampStrain</c> in <c>CountAtKickOff</c> entfernt → rot.
     /// </summary>
     [Fact]
-    public void CreditWorldCupSquad_ClampsStrainOfAllSquadSlots()
+    public void WorldCupKickOff_ClampsStrainOfAllSquadSlots()
     {
         var game = GameModeTests.Create(7, flag: false, globe: true, 5);
         game.Continue();
@@ -42,7 +42,7 @@ public class NationalMutationProbeTests
         coach.Squad[0].Player.Strain = 400;
         coach.Squad[1].Player.Strain = 3;
 
-        MatchEngine.CreditWorldCupSquad(coach, side: 0, new MatchReport { HomeGoals = 1, AwayGoals = 0 });
+        MatchEngine.BeginMatch(game, game.Clubs[coach.Nation], game.Clubs[NationalTeams.First], MatchCompetition.WorldCup, false, game.OriginalRandom);
 
         Assert.Equal(150, coach.Squad[0].Player.Strain);
         Assert.Equal(50, coach.Squad[1].Player.Strain);

@@ -108,7 +108,8 @@ public class FullHalfLineClickTests
     public void InMatchClick_ForwardHalfFull_GoesToDefenceHalf()
     {
         var club = NewClub();
-        ClearLine(club, 2);
+        foreach (var slot in Lineup.SlotsOfLine(2, PlayerRole.Forward).Concat(Lineup.SlotsOfLine(2, PlayerRole.Defender)))
+            club.ClearLineupSlotInMatch(slot); // bleiben eingesetzt (Datei 0x40CFD), nur sie lassen sich im Spiel aufstellen
         int? line = 2;
         for (var i = 0; i < 3; i++)
             Assert.Equal(LineupResult.Assigned, club.ClickPlayerInMatch(Free(club, PlayerRole.Forward), ref line, right: false));

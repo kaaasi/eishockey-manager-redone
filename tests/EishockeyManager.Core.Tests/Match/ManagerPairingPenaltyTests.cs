@@ -62,7 +62,10 @@ public class ManagerPairingPenaltyTests
         var found = false;
         for (var seed = 0; seed < 400 && !found; seed++)
         {
-            var club = new LiveTeam { Squad = Squad(dressed: false), Managed = true, Effort = 100 };
+            // Acht Eingesetzte der Aufstellung (darunter gäbe es keine Strafe, Datei 0x35908), aber keiner in der Reihe auf dem Eis.
+            var squad = Squad(dressed: true);
+            squad.Players.Add(new LivePlayer { Player = P(PlayerRole.Forward, 8), Position = 0x82, Dressed = true, Energy = 90 });
+            var club = new LiveTeam { Squad = squad, Managed = true, Effort = 100, DefenseLine = 3, AttackLine = 3 };
             var opponent = new LiveTeam { Effort = 100 };
             var events = new List<MatchEvent>();
             OriginalMinutes.Penalty(club, opponent, 0, 10, chained: false, events, OriginalRandom.FromSeed(seed));

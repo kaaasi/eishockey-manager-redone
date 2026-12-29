@@ -63,6 +63,7 @@ public sealed class MatchDayScreen : Screen
     private readonly LiveSession? _session;
     private readonly IReadOnlyList<SeasonStep> _steps;
     private bool _expanded;
+    private (int Day, string Text)? _lastBanner;
     private int _enqueuedSteps; // mit Live-Spiel schon eingereihte Schritte von Continue
 
     /// <summary>
@@ -137,8 +138,15 @@ public sealed class MatchDayScreen : Screen
         if (_session.Day is { } day)
         {
             EnqueueFrom(_session.StepsBeforeDay);
+            // [ORIGINAL] Ein Banner je Spieltagsablauf (0x35D5D vor 0x36B5D). Play-offs und Aufstiegsgruppen bzw. beide Europapokalgruppen
+            // sind dort ein Ablauf; das Remake hält je Teil, der zweite und dritte kommt ohne eigene Reihe ohne neues Banner.
             if (BannerCompetition(day.Matches[0].Competition) is { } competition)
-                _items.Enqueue(new BannerItem(SeasonInfo.BannerText(competition)));
+            {
+                var banner = (Game.Day, SeasonInfo.BannerText(competition));
+                if (day.LiveDisplay || banner != _lastBanner)
+                    _items.Enqueue(new BannerItem(banner.Item2));
+                _lastBanner = banner;
+            }
             _items.Enqueue(new LiveItem());
             return true;
         }
@@ -248,19 +256,24 @@ public sealed class MatchDayScreen : Screen
 
     public override void Draw(Surface s, GameView view)
     {
-        s.Palette = Assets.Palette;
-        s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
-
-        if (_current is BannerItem banner)
+        if (_current is RunningItem)
         {
-            SeasonInfo.DrawBanner(s, Assets, banner.Text);
+            DrawRunningScreen(s, Assets, Minute);
             return;
         }
-        if (_current is not RunningItem)
-            return;
+        s.Palette = Assets.Palette;
+        s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
+        if (_current is BannerItem banner)
+            SeasonInfo.DrawBanner(s, Assets, banner.Text);
+    }
 
+    /// <summary>Ganzes Bild „Spiele laufen“ mit Hintergrund und Vorspultaste (auch im Minutenschritt ohne Live-Anzeige).</summary>
+    public static void DrawRunningScreen(Surface s, Assets assets, int minute)
+    {
+        s.Palette = assets.Palette;
+        s.Blit(assets.Image(MainMenuScreen.Background), 0, 0);
         DrawFastForward(s);
-        DrawRunning(s, Assets, Minute);
+        DrawRunning(s, assets, minute);
     }
 
     /// <summary>[ORIGINAL] Datei 0x37BAA–0x37BCB: Text zentriert x 0–319 (0x13F), Grundlinie 80, Farbe 30, Schatten 0.</summary>

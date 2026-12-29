@@ -9,6 +9,11 @@ namespace EishockeyManager.Core;
 internal interface ILiveMatchDriver
 {
     void Run(LiveMatchDay day);
+
+    /// <summary>
+    /// Hält der Spielkern auch an diesem Termin ohne Paarung mit Anzeigereihe (für Seiten nach dem Drittel)? Mit Reihe hält er immer.
+    /// </summary>
+    bool StopsWithoutRow(LiveMatchDay day) => false;
 }
 
 /// <summary>
@@ -77,7 +82,7 @@ public static partial class MatchEngine
     /// <c>docs/analyse/live-spieltag.md</c>): [ORIGINAL] 0x36B5D bereitet alle Paarungen vor und ruft die Minutenschleife 0x37A62
     /// je Drittel für alle Paarungen zugleich – Minute für Minute jede Paarung in der Reihenfolge der Vorgabe, alle aus dem
     /// gemeinsamen Zufall (Liga Datei 0x37DB7–0x380CD: Ligen 0 → 2, je Liga die Paarungen des Spieltags). Mit eingesetztem Treiber
-    /// und mindestens einer Paarung mit Reihe bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
+    /// und mindestens einer Paarung mit Reihe (oder <see cref="ILiveMatchDriver.StopsWithoutRow"/>) bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
     /// ohne Eingriff ist das Ergebnis dasselbe wie ohne Treiber. Liefert die Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
     internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
@@ -86,19 +91,24 @@ public static partial class MatchEngine
         ArgumentNullException.ThrowIfNull(fixtures);
         game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var day = LiveMatchDay.Begin(game, fixtures);
-        if (liveDriver is { } driver && day.Matches.Any(m => m.Stepped && m.Row is not null))
-        {
-            liveDriver = null; // keine verschachtelten Treiberaufrufe
-            try
-            {
-                driver.Run(day);
-            }
-            finally
-            {
-                liveDriver = driver;
-            }
-        }
+        RunDriver(day);
         return day.Finish();
+    }
+
+    /// <summary>Übergibt den Termin dem eingesetzten Treiber, wenn eine Paarung eine Reihe hat oder er auch sonst hält.</summary>
+    private static void RunDriver(LiveMatchDay day)
+    {
+        if (liveDriver is not { } driver || !(day.Matches.Any(m => m.Stepped && m.Row is not null) || driver.StopsWithoutRow(day)))
+            return;
+        liveDriver = null; // keine verschachtelten Treiberaufrufe
+        try
+        {
+            driver.Run(day);
+        }
+        finally
+        {
+            liveDriver = driver;
+        }
     }
 
     /// <summary>
@@ -133,10 +143,7 @@ public static partial class MatchEngine
         for (var i = 0; i < fixtures.Count; i++)
         {
             var f = fixtures[i];
-            if (f.Home.ForfeitsMatch || f.Away.ForfeitsMatch || FastCupPath(game, f.Home, f.Away, f.Competition, f.KnockOut))
-                single.Add(i);
-            else
-                loop.Add(i);
+            (RunsInMinuteLoop(game, f.Home, f.Away, f.Competition, f.KnockOut) ? loop : single).Add(i);
         }
         if (loop.Count > 0)
         {
@@ -153,8 +160,23 @@ public static partial class MatchEngine
             reports[i] = PlayWithEvents(game, f.Home, f.Away, f.Competition, f.KnockOut, f.Random);
             played?.Invoke(i, reports[i]);
         }
+        // [ORIGINAL] Auch der schnelle Weg endet in 0x37A62 (Datei 0x377C2–0x377E1, Ende 0x64 → nur der Schluss ab 0x3860D mit Minute 60),
+        // also mit den Seiten der Minute 60. Erreichbar ist das nur in der WM-Endrunde ohne eigenes Spiel (LivePages.After).
+        if (liveDriver is not null && loop.Count == 0)
+            RunDriver(LiveMatchDay.Finished(game, fixtures, reports));
         return reports;
     }
+
+    /// <summary>Läuft die Paarung eines Termins (<see cref="PlayDate"/>) durch die Minutenschleife, also weder Spielwertung noch schneller Weg?</summary>
+    private static bool RunsInMinuteLoop(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
+        !home.ForfeitsMatch && !away.ForfeitsMatch && !FastCupPath(game, home, away, competition, knockOut);
+
+    /// <summary>
+    /// Bekommt die Paarung am laufenden Tag eine Reihe der Live-Anzeige? [ORIGINAL] Die Reihe hängt 0x544C0 an, wenn ein Verein zum Zusehen
+    /// markiert ist (Datei 0x54BF7–0x54C23); eine Spielwertung kehrt vorher zurück (<see cref="BeginMatch"/>). Verändert nichts.
+    /// </summary>
+    public static bool GetsDisplayRow(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
+        (WatchedLive(game, home) || WatchedLive(game, away)) && RunsInMinuteLoop(game, home, away, competition, knockOut);
 
     private sealed class Restore(Action action) : IDisposable
     {

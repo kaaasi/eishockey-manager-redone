@@ -21,8 +21,8 @@ public static class CompetitionSlots
 
     /// <summary>
     /// Zähler eines Wettbewerbs (siehe <see cref="CompetitionSlot"/>). Die WM des Bundestrainers bucht das Original am Satz 5
-    /// (Spiele Europapokal, Tore Liga; A628, <see cref="MatchEngine.CreditWorldCupSquad"/>), nicht über diese Zuordnung.
-    /// [APPROX] Freundschaftsspiele des Bundestrainers zählen hier in der Liga; welches Feld das Original dort bucht, ist nicht gelesen.
+    /// (Spiele Europapokal, Tore Liga; A628, <see cref="MatchEngine.CreditNationalSquad"/>), nicht über diese Zuordnung; ebenso die
+    /// Freundschaftsspiele (Tore: <see cref="MatchEngine.GoalSlotOf"/>).
     /// </summary>
     public static CompetitionSlot Of(MatchCompetition competition) => competition switch
     {
@@ -138,6 +138,16 @@ public sealed partial class Player
             CupGoals++;
         else if (slot == CompetitionSlot.Europe)
             EuropeGoals++;
+    }
+
+    /// <summary>Eine Vorlage zählen (Spielerfeld 0x1F).</summary>
+    internal void CountAssist() => Assists++;
+
+    /// <summary>Gegentore (Kaderplatz +0x03) und Minuten (Spielerfeld 0x1F) eines Torhüters nach einem Ligaspiel zählen.</summary>
+    internal void CountGoalie(int goalsAgainst, int minutes)
+    {
+        GoalsAgainst += goalsAgainst;
+        GoalieMinutes += minutes;
     }
 
     /// <summary>

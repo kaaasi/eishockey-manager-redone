@@ -37,6 +37,11 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   T1–T8): statt des Live-Bildschirms das Eisfeld für den ganzen Spieltag (<see cref="RinkScript"/>,
 ///   <see cref="GoalSceneRinkView"/>); Penaltyschießen mit Darstellung 1 und 2 auf eigenem Eis, mit Darstellung 0 auf dem Live-Bildschirm (A1027,
 ///   <see cref="Shootouts"/>).</item>
+/// <item>[ORIGINAL] Ohne Live-Anzeige (<see cref="LiveMatchDay.LiveDisplay"/>: Termin ohne Reihe, Verlängerung ohne markierte Paarung im
+///   Gleichstand) zeigt dieselbe Minutenschleife „Spiele laufen“ (Datei 0x37B77–0x37C5C) ohne Zwinkern, Pause, Leertaste, Eingriff,
+///   Meldungen und Klick nach Minute 60/70 (Datei 0x37C6F, 0x37D06, 0x3855F); die Seiten nach dem Drittel erscheinen auch dann (Datei
+///   0x3858C–0x386CD, ohne Blick auf die Anzeige). [APPROX] Dauer je Minute und Klick zum Vorspulen (bis zur nächsten Seite) wie in
+///   <see cref="MatchDayScreen"/>.</item>
 /// </list>
 /// </summary>
 public sealed class LiveMatchScreen : Screen
@@ -94,7 +99,8 @@ public sealed class LiveMatchScreen : Screen
         _reporter = new LiveReporter(game.Options, _clock.WinkRandom);
         _clock.BeginMatchDay(); // [ORIGINAL] Datei 0x36B65–0x36B77 (vor dem ersten Bild, auch wenn sofort übersprungen wird)
         // A472: [ORIGINAL] Datei 0x3710B: Darstellung 2 beim Beginn des Spieltagsablaufs (Optionen sind dann nicht erreichbar).
-        PermanentRink = OriginalMinutes.PermanentRink(game.Options) && GoalSceneCall.Available(Assets);
+        PermanentRink = OriginalMinutes.PermanentRink(game.Options) && session.Day is not { LiveDisplay: false } && GoalSceneCall.Available(Assets);
+        ShowingRunning = session.Day is { LiveDisplay: false, AlreadyPlayed: false };
         // T1: [ORIGINAL] Aufbau vor dem ersten Drittel, also vor dem ersten Bild (Datei 0x3710B–0x37171).
         if (PermanentRink && session.Day is { } day && GoalSceneRinkView.ForMatchDay(Assets, game, day) is { } rink)
         {
@@ -134,6 +140,11 @@ public sealed class LiveMatchScreen : Screen
     /// <summary>Angezeigte Minute (DGROUP 0xE19E).</summary>
     public int DisplayMinute { get; private set; }
 
+    /// <summary>Zeigt der Bildschirm „Spiele laufen“ statt der Reihen (keine Live-Anzeige, <see cref="LiveMatchDay.LiveDisplay"/>)?</summary>
+    public bool ShowingRunning { get; private set; }
+
+    private bool _fastForward;
+
     /// <summary>Wartet der Bildschirm nach Minute 60/70 auf einen Klick?</summary>
     public bool WaitingForClick { get; private set; }
 
@@ -161,10 +172,12 @@ public sealed class LiveMatchScreen : Screen
             return;
         if (input.Pressed(Key.Enter) || input.Pressed(Key.Escape))
             _skip = true;
-        if (input.Pressed(Key.Space))
+        if (ShowingRunning && input.LeftClick)
+            _fastForward = true;
+        if (input.Pressed(Key.Space) && !ShowingRunning)
             _space = true; // [ORIGINAL] Tastenpuffer, gelesen einmal je Minute nach der Pause (Datei 0x37CFA)
         // T4: [ORIGINAL] Eingriffsmenü 0x38D96 kehrt mit Dauer-Eisfeld sofort zurück (Datei 0x38DA2–0x38DAA).
-        if (!WaitingForClick && !PermanentRink && (input.LeftClick || input.RightClick))
+        if (!WaitingForClick && !PermanentRink && !ShowingRunning && (input.LeftClick || input.RightClick))
         {
             Click(input.MouseX, input.MouseY, input.RightClick, actions);
             if (_session.Run.Intervening)
@@ -200,12 +213,25 @@ public sealed class LiveMatchScreen : Screen
                 yield return f;
             yield break;
         }
-        yield return true; // [ORIGINAL] 0x5353C: Bild steht (einblenden)
+        if (_session.Day is { AlreadyPlayed: true } played)
+        {
+            // [ORIGINAL] Schneller Weg: nur der Schluss von 0x37A62 mit Minute 60 (Datei 0x37A74, 0x3860D).
+            DisplayMinute = 60;
+            foreach (var f in Pages(played, 60, afterShootout: false))
+                yield return f;
+            yield break;
+        }
+        yield return true; // [ORIGINAL] 0x5353C bzw. „Spiele laufen“: Bild steht (einblenden)
         while (_session.Day is { } day && day.Running && day.Minute < LiveMatchDay.LastMinute)
         {
             var minute = day.Minute + 1;
             DisplayMinute = minute;
-            var info = _clock.Minute(display: true);
+            var display = day.LiveDisplay;
+            ShowingRunning = !display;
+            if (!display)
+                for (var i = 0; i < MatchDayScreen.FramesPerMinute && !_fastForward; i++)
+                    yield return true;
+            var info = _clock.Minute(display);
             if (info.Wink)
                 foreach (var f in _reporter.Wink())
                     yield return f;
@@ -225,11 +251,13 @@ public sealed class LiveMatchScreen : Screen
                 break;
             else
             {
-                foreach (var f in MinuteMessages(day, minute))
-                    yield return f;
+                if (display)
+                    foreach (var f in MinuteMessages(day, minute))
+                        yield return f;
             }
-            yield return true; // [ORIGINAL] 0x3854A: Anzeigetafel am Minutenende
-            if (minute is 60 or 70 && _clock.WaitsForClick(minute, display: true))
+            if (display)
+                yield return true; // [ORIGINAL] 0x3854A: Anzeigetafel am Minutenende
+            if (minute is 60 or 70 && _clock.WaitsForClick(minute, display))
             {
                 WaitingForClick = true;
                 yield return true;
@@ -241,6 +269,7 @@ public sealed class LiveMatchScreen : Screen
             // des Seitenwählers 0x3A88A mit der Minute; nach Minute 70 und Penaltyschießen noch einmal (Datei 0x37297–0x372AC).
             if (LivePages.IsPeriodEnd(minute))
             {
+                _fastForward = false;
                 foreach (var f in Pages(day, minute, afterShootout: false))
                     yield return f;
                 if (minute == LiveMatchDay.LastMinute && day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null))
@@ -754,6 +783,11 @@ public sealed class LiveMatchScreen : Screen
         if (_backgroundOnly)
         {
             s.Blit(Assets.Image(BackgroundGraphic), 0, 0); // [ORIGINAL] Abbau Modus 3: 110h:7Ah (Datei 0x56E9A)
+            return;
+        }
+        if (ShowingRunning && !ShowingShootout)
+        {
+            MatchDayScreen.DrawRunningScreen(s, Assets, DisplayMinute);
             return;
         }
         var game = view.Game;

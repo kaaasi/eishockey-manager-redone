@@ -97,11 +97,11 @@ public sealed class PairingRowTests
     }
 
     /// <summary>
-    /// A837: Ohne Reihe wählt 0x541D9 keine Torschützen (nur mit Reihe, Datei 0xAB47–0xAB90), Verletzungen gibt es weiter.
-    /// Spielt dieselbe Paarung über viele Zufallsfolgen.
+    /// Auch ohne Reihe wählt 0x541D9 Schütze und Vorlage der Tore eines Managervereins (Datei 0xA9D6–0xAA04), der Computerverein bleibt
+    /// ohne; Verletzungen gibt es weiter. Spielt dieselbe Paarung über viele Zufallsfolgen.
     /// </summary>
     [Fact]
-    public void ManagerClubWithoutRow_NoScorersButInjuries()
+    public void ManagerClubWithoutRow_ScorersAndInjuries()
     {
         var injuries = 0;
         var goals = 0;
@@ -113,7 +113,7 @@ public sealed class PairingRowTests
             var opponent = game.Clubs.First(c => c.Index != club.Index && c.League == club.League);
             var report = MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(seed));
             Assert.False(MatchEngine.LastRules!.Value.ManagerMatch);
-            Assert.All(report.Events.Where(e => e.Kind == MatchEventKind.Goal), e => Assert.Null(e.Player));
+            Assert.All(report.Events.Where(e => e.Kind == MatchEventKind.Goal), e => Assert.Equal(e.Side == 0, e.Player is not null && e.Assist is not null));
             goals += report.HomeGoals;
             injuries += report.Events.Count(e => e.Kind == MatchEventKind.Injury && e.Side == 0);
         }
@@ -123,8 +123,8 @@ public sealed class PairingRowTests
 
     /// <summary>
     /// Mehrsaisonprobe (AGENTS.md §5): Manager 0 passiv mit Markierung aus, Manager 1 aktiv (verlängert, markiert); vier
-    /// Saisonwechsel. Der Verein von Manager 0 bekommt eine Reihe nur gegen den markierten Verein von Manager 1; Tore ohne
-    /// Reihe zählen bei seinen Spielern nicht (<see cref="ManagerClubWithoutRow_NoScorersButInjuries"/>). Speichern/Laden
+    /// Saisonwechsel. Der Verein von Manager 0 bekommt eine Reihe nur gegen den markierten Verein von Manager 1; seine Tore zählen
+    /// auch ohne Reihe bei seinen Spielern (<see cref="ManagerClubWithoutRow_ScorersAndInjuries"/>). Speichern/Laden
     /// bleibt bytegleich.
     /// </summary>
     [Fact]
@@ -156,6 +156,8 @@ public sealed class PairingRowTests
             }
             Assert.True(activeRows > 0);
             Assert.True(Scored(active) > 0);
+            if (change == 0) // danach laufen Verträge des passiven Managers aus
+                Assert.True(Scored(passive) > 0);
             game.Seasons.StartNextSeason();
         }
         Assert.Equal(GameState.FirstSeason + 4, game.Season);

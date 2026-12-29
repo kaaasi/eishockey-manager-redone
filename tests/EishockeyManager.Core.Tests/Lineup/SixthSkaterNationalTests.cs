@@ -73,10 +73,12 @@ public class SixthSkaterNationalTests
     public void NationalInMatch_OpensSixthSkater_RecountsSix()
     {
         var (game, coach) = CoachWithoutGoalie();
+        var forward = Free(coach, PlayerRole.Forward);
+        if (!coach.IsDressed(forward))
+            Assert.Equal(LineupResult.Dressed, coach.Dress(forward)); // [ORIGINAL] Datei 0x41287: im Spiel nur Eingesetzte
         var squad = MatchEngine.NationalSquad(game, coach);
         var team = new LiveTeam { Managed = true, Squad = squad, InjuryManager = NationalCoach.ManagerRecord };
         int? line = 0;
-        var forward = Free(coach, PlayerRole.Forward);
 
         Assert.Equal(LineupResult.Assigned, coach.ClickPlayerInMatch(forward, ref line, right: false));
         MatchEngine.ApplyNationalLineup(team, coach);

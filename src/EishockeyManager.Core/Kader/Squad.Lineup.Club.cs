@@ -31,8 +31,8 @@ namespace EishockeyManager.Core;
 ///   A091: Kauf und Leihe hinten in der Art-Gruppe, Verkauf und Transferliste rücken auf (FILE35/37A/41). Ein Verletzter behält im Original seine Reihe +0x15 und verliert nur +0x0A
 ///   (Datei 0x5C50, FILE24 STEFAN); das Remake nimmt ihn aus der Aufstellung (<see cref="RefillLineup"/>) und führt +0x15 in
 ///   <see cref="Player.LastLine"/> weiter ([ORIGINAL] A939: Spielabrechnung, Export und Import lesen <see cref="SlotLine"/>).
-///   [APPROX] Setzt man einen solchen Spieler von Hand ein (Rechtsklick, +0x0A = 1), zählt ihn das Original in seiner alten
-///   Reihe mit (Datei 0x54918, +0x0A ≠ 0 und +0x15 ≠ 0); im Remake bleibt er Ersatz.</item>
+///   [ORIGINAL] Setzt man ihn nach der Genesung mit dem Rechtsklick ein, löscht das Original die alte Reihe (+0x0A = 1, +0x15 = 0,
+///   Datei 0x41208, 0x4120D): Er ist Ersatz und zählt in keiner Reihe mit.</item>
 /// <item>Eingesetzt wirkt im Spiel (<c>LiveSquad.Create</c>).</item>
 /// </list>
 /// </remarks>
@@ -204,6 +204,7 @@ public sealed partial class Club
             return LineupResult.RosterFull;
         TakeOverDressed();
         _dressed.Add(player.Id);
+        player.LastLine = 0; // [ORIGINAL] Datei 0x4120D: auch ein Genesener verliert dabei seine alte Reihe +0x15
         DisableAutoLineup();
         return LineupResult.Dressed;
     }
@@ -222,7 +223,9 @@ public sealed partial class Club
     /// <item>[ORIGINAL] Linksklick sonst (auch auf einen Reservisten, Datei 0x40F1E–0x40F32): ohne Reihe „Keine Reihe /
     ///   ausgewählt !“, Torhüter nur in die Torhüterreihe, Feldspieler nicht dorthin („Der darf da / nicht rein !“, Datei
     ///   0x40E77–0x40EB9); dann der erste freie Platz der Art in der Reihe (Datei 0x412A1–0x41381), eingesetzt (Datei 0x415B2).
-    ///   Niemand wird verdrängt.</item>
+    ///   Niemand wird verdrängt. [ABWEICHUNG] Ein Genesener trägt im Original noch seine alte Reihe (+0x15 ≠ 0); sein erster Linksklick
+    ///   überspringt deshalb beide Prüfungen (Datei 0x40E6A–0x40E75), und ein Torhüter kommt in eine Feldreihe. Das ist ein Fehler: Hier
+    ///   gelten Reihe und Art für jeden.</item>
     /// <item>[ORIGINAL] Ist die eigene Hälfte der Reihe voll, versucht das Original die andere Hälfte (Hälfte = 3 − Hälfte, Datei
     ///   0x414D3–0x414ED; A683): ein Stürmer auf einen freien Verteidigerplatz und umgekehrt (<see cref="Lineup.SearchSlots"/>,
     ///   <see cref="Lineup.PlaceSkater"/>). Sonst „Kein / Platz mehr !“ (Datei 0x414BC–0x414C6).</item>
