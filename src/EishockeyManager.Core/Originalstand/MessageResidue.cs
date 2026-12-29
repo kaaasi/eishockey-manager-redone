@@ -27,9 +27,22 @@ public sealed partial class FinanceModule
         _messageResiduePrint = InboxPrint();
     }
 
-    /// <summary>Offene Nachrichten aller Manager, je Manager in Satzfolge.</summary>
-    private List<(int Manager, Message Message)> OpenMessages() =>
-        _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Reverse().Where(x => !x.Done).Select(x => (m, x))).ToList();
+    /// <summary>
+    /// Offene Nachrichten aller Manager für die 24 Sätze des Originals, je Manager in Satzfolge. [ABWEICHUNG] Der Speicher des Remakes
+    /// fasst mehr (<see cref="MessageCapacity"/>): Dann kommen zuerst die Nachrichten zu einem offenen Angebot (mit Spieler), danach die
+    /// neuesten. Für die übrigen bleibt Pool +0x1E 0, wie im Original ohne Meldung.
+    /// </summary>
+    private List<(int Manager, Message Message)> OpenMessages()
+    {
+        var open = _game.Managers.SelectMany((manager, m) => _game.Finance(manager).Inbox.Reverse().Where(x => !x.Done).Select(x => (Manager: m, Message: x)))
+            .ToList();
+        if (open.Count <= OriginalImport.MessageSlots)
+            return open;
+        return open.Select((o, i) => (Entry: o, Index: i))
+            .OrderByDescending(x => x.Entry.Message.Player is not null).ThenByDescending(x => x.Entry.Message.Season)
+            .ThenByDescending(x => x.Entry.Message.Day).ThenByDescending(x => x.Index)
+            .Take(OriginalImport.MessageSlots).OrderBy(x => x.Index).Select(x => x.Entry).ToList();
+    }
 
     /// <summary>
     /// Offene Nachricht zu jedem belegten Satz des Blocks: gleicher Manager, Tag, Datum und Text (wie <c>ApplyMessages</c>
@@ -38,8 +51,8 @@ public sealed partial class FinanceModule
     /// </summary>
     private Message?[] MessagesOfSlots(byte[] block, List<(int Manager, Message Message)> open)
     {
-        var slots = new Message?[FinanceModule.MessageCapacity];
-        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
+        var slots = new Message?[OriginalImport.MessageSlots];
+        for (var k = 0; k < OriginalImport.MessageSlots; k++)
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength).ToArray();
             var m = r[0] & 7;
@@ -93,7 +106,7 @@ public sealed partial class FinanceModule
         const int length = OriginalImport.MessageRecordLength;
         var open = OpenMessages();
         var slots = MessagesOfSlots(block, open);
-        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
+        for (var k = 0; k < OriginalImport.MessageSlots; k++)
         {
             if (slots[k] is { } message)
                 WriteMessageHeader(block.AsSpan(k * length, length), open.First(o => ReferenceEquals(o.Message, message)).Manager, message, indexOf);
@@ -117,7 +130,7 @@ public sealed partial class FinanceModule
 
     /// <summary>[ORIGINAL] Erster Satz mit +0 = 0 (0x4B101), −1 ohne freien.</summary>
     private static int FreeMessageSlot(byte[] block) =>
-        Enumerable.Range(0, FinanceModule.MessageCapacity).FirstOrDefault(k => block[k * OriginalImport.MessageRecordLength] == 0, -1);
+        Enumerable.Range(0, OriginalImport.MessageSlots).FirstOrDefault(k => block[k * OriginalImport.MessageRecordLength] == 0, -1);
 
     /// <summary>
     /// Sofort gezeigte Meldung des Saisonendes (<see cref="ShowAtSeasonEnd"/>): Sie belegt den ersten freien Satz, der Aufrufer löscht ihn
@@ -138,8 +151,8 @@ public sealed partial class FinanceModule
     {
         const int length = OriginalImport.MessageRecordLength;
         var tmp = new byte[length];
-        for (var i = 0; i < FinanceModule.MessageCapacity; i++)
-            for (var j = i + 1; j < FinanceModule.MessageCapacity; j++)
+        for (var i = 0; i < OriginalImport.MessageSlots; i++)
+            for (var j = i + 1; j < OriginalImport.MessageSlots; j++)
             {
                 if (bytes[j * length + 1] <= bytes[i * length + 1])
                     continue;
@@ -173,7 +186,7 @@ public sealed partial class FinanceModule
 
         for (var m = 0; m < _game.Managers.Count; m++)
         {
-            var own = Enumerable.Range(0, FinanceModule.MessageCapacity)
+            var own = Enumerable.Range(0, OriginalImport.MessageSlots)
                 .Where(k => slots[k] is { } s && open.Any(o => o.Manager == m && ReferenceEquals(o.Message, s))).ToList();
             var records = own.Select(k => (Message: slots[k]!, Bytes: bytes.AsSpan(k * length, length).ToArray())).ToList();
             var order = open.Where(o => o.Manager == m).Select(o => records.Find(x => ReferenceEquals(x.Message, o.Message))).Where(x => x.Message is not null);
@@ -182,7 +195,7 @@ public sealed partial class FinanceModule
         }
 
         bytes.AsSpan(0, Math.Min(bytes.Length, block.Length)).CopyTo(block);
-        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
+        for (var k = 0; k < OriginalImport.MessageSlots; k++)
         {
             var r = block.Slice(k * length, length);
             if (r[0] != 0 && (r[0] & 8) == 0 && r[2] < pool.Length / OriginalSaveGame.PoolRecordLength)

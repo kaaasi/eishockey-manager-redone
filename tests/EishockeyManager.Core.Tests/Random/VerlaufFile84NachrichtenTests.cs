@@ -42,7 +42,7 @@ public sealed class VerlaufFile84NachrichtenTests
     }
 
     private static List<string> Records(byte[] block) =>
-        Enumerable.Range(0, FinanceModule.MessageCapacity).Select(k =>
+        Enumerable.Range(0, OriginalImport.MessageSlots).Select(k =>
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var end = r[3..].IndexOf((byte)0);

@@ -55,6 +55,23 @@ public class StrafbankGegentorTests
         Assert.Equal((0, 5), (box.State, box.Skaters));
     }
 
+    /// <summary>
+    /// Nachrücken beim Herunterzählen (Datei 0x3563A–0x35686): Platz 1 ist danach leer. Im Original bleibt der Spieler dort eingetragen, und
+    /// das Tagesende setzt ihn noch einmal ein, auch wenn er sich inzwischen verletzt hat (Mitschnitt FILE84 TAG02); das ist ein Fehler.
+    /// </summary>
+    [Fact]
+    public void Nachruecken_LeertPlatz1()
+    {
+        var (box, first, second) = TwoPenalties(firstCode: 1);
+
+        Assert.Equal(1, box.Tick());
+
+        Assert.True(first.Dressed);
+        Assert.Same(second, box.Occupants[0]);
+        Assert.Null(box.Occupants[1]);
+        Assert.Equal((1, 4), (box.State, box.Skaters));
+    }
+
     [Fact]
     public void Gegentor_FuenfMinutenAufPlatz0_SpielerVonPlatz0KommtZurueck()
     {

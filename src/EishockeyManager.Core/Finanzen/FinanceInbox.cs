@@ -94,10 +94,12 @@ public sealed partial class FinanceModule
     public const int LoanRequestDays = 7;
 
     /// <summary>
-    /// [ORIGINAL] Plätze des gemeinsamen Nachrichtenspeichers aller Manager (Datei 0x4B101: Sätze 0 … 23 zu 0x71 Byte,
-    /// DGROUP 0xD294). Ist er voll, entfällt die neue Nachricht (Datei 0x4B544: Rückgabe 0, kein Kennzeichen).
+    /// Plätze des gemeinsamen Nachrichtenspeichers aller Manager. Ist er voll, entfällt die neue Nachricht, der Datumswurf nicht ([ORIGINAL]
+    /// Datei 0x4B544: Rückgabe 0, kein Kennzeichen).
+    /// [ABWEICHUNG] Das Original hat 24 Plätze (Datei 0x4B101, <see cref="OriginalImport.MessageSlots"/>); mit mehreren Managern gehen dort
+    /// Meldungen verloren, auch zu Angeboten. Solange höchstens 24 Nachrichten liegen, läuft alles wie im Original.
     /// </summary>
-    public const int MessageCapacity = 24;
+    public const int MessageCapacity = 40;
 
     /// <summary>[ORIGINAL] Tage, die eine Nachricht ohne Spieler liegen bleibt (Anfangswert des oberen Halbbytes 3, Datei 0x4B56A).</summary>
     public const int MessageLifetimeDays = 3;

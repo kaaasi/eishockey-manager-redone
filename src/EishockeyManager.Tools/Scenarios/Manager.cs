@@ -125,6 +125,26 @@ internal static class ManagerScenarios
         d.Click(100, 210); d.Move(1, 239); d.Save("04_posteingang");
     }
 
+    /// <summary>Voller Nachrichtenspeicher bei einem Manager: Leiste am Anfang und Ende, erste und letzte Seite des Posteingangs.</summary>
+    [Scenario("posteingang-voll")]
+    private static void FullInbox(ScreenDriver d)
+    {
+        d.StartNewGame();
+        var game = d.Game;
+        while (game.Finances.Notify(game.ActiveManager, $"Meldung {game.Finances.MessagesStored + 1}", "Zeile zwei der Meldung") is not null)
+        {
+        }
+        d.Click(UI.Screens.MainMenuScreen.ManagerHead.X + 5, UI.Screens.MainMenuScreen.ManagerHead.Y + 5);
+        d.Move(1, 1); d.Save("01_leiste_erste");
+        for (var i = 1; i < Core.FinanceModule.MessageCapacity; i++)
+            d.Click(NewsBar.ScrollUp.X + 5, NewsBar.ScrollUp.Y + 5);
+        d.Move(1, 1); d.Save("02_leiste_letzte");
+        d.Click(100, 210); d.Move(1, 239); d.Save("03_posteingang_seite_1");
+        for (var page = 1; page < 7; page++)
+            d.Press(Key.PageDown);
+        d.Save("04_posteingang_seite_7");
+    }
+
     private static void Click(ScreenDriver d, Rect r)
     {
         d.Click(r.X + r.W / 2, r.Y + r.H / 2);

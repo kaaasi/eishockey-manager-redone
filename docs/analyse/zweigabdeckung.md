@@ -132,7 +132,8 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 
 Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Listen oben beschreiben den Stand davor; der Stand je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv). Nachbildung am Original: `tools/reverse-engineering/abweichungen/r35_ablauf.py`, Tests: `AblaufSaisonFundeTests`,
-`HokNachrichtenfolgeTests`, `SeasonEndCareerEndSymbolTests`.
+`HokNachrichtenfolgeTests`, `SeasonEndCareerEndSymbolTests`. Z-25 und Z-40: Spur `export-reste`, Tests `StrafbankGegentorTests`,
+`SpieltagRestfelderTests`, `HokEinnahmenTests`.
 
 | Nr. | Ergebnis | Code |
 |---|---|---|
@@ -151,6 +152,8 @@ Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Lis
 | Z-41 | umgesetzt: Bewertung für den letzten Manager | `FinanceModule.FinishGameStart` |
 | Z-42 | 0x55AE8, 0x55B34, 0x56312 umgesetzt; 0x50BDC (genau 30 Heimtore) bewusst anders; 0x0A473 und 0x54217 gehören zur Spielrechnung | `HighscoreRules`, `SeasonModule.MovedUpAndDown` |
 | Z-43 | umgesetzt: Platz 0 und Meisterplatz gesperrt | `NewGame.PlaceInStartLeague` |
+| Z-25 | bewusst anders (`[ABWEICHUNG]`, Fehler des Originals, #1412) | `PenaltyBox.MoveOccupant` |
+| Z-40 | umgesetzt: Einnahmen ohne Zinsertrag, Linienwechsel-Modus, Strafbank der sechs Managersätze; die Energie schon vorher (#1410) | `FinanceModule.KeepLastIncome`, `Tactics.BeginMatchDay`, `SquadModule.InManagerRecord`, `SquadModule.PrepareMatchDayEnergy` |
 | Beifang | Saisonzahl der Bestenliste umgesetzt; Handbuchfrage und Stadionwert als `[ABWEICHUNG]` vermerkt | `HighscoreRules`, `CupsDeb.cs`, `SponsorRating` |
 
 ## Beifang ohne eigenen Zweig

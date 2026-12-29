@@ -9,6 +9,12 @@ public static partial class OriginalImport
     public const int MessageRecordLength = 0x71;
 
     /// <summary>
+    /// [ORIGINAL] Sätze des Blocks 0xD294 im HOK (Datei 0x4B101: Suche über 0 … 23). Der Posteingang des Remakes fasst mehr
+    /// (<see cref="FinanceModule.MessageCapacity"/>).
+    /// </summary>
+    public const int MessageSlots = 24;
+
+    /// <summary>
     /// Zeilen des Nachrichtentexts ab Satz +3: nullterminiert, Zeilen durch „^“ getrennt (FILE20/FILE48: Datum, Kopf, Spieler).
     /// </summary>
     public static string[] MessageLines(ReadOnlySpan<byte> record)
@@ -79,7 +85,7 @@ public sealed partial class FinanceModule
         foreach (var manager in _game.Managers)
             _game.Finance(manager).WritableInbox.Clear();
         var block = save.Block("D294");
-        for (var k = 0; k < FinanceModule.MessageCapacity; k++)
+        for (var k = 0; k < OriginalImport.MessageSlots; k++)
         {
             var r = block.AsSpan(k * OriginalImport.MessageRecordLength, OriginalImport.MessageRecordLength);
             var m = r[0] & 7;

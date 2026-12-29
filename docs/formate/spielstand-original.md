@@ -692,7 +692,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `ManagerFinance.Book` | N | – | Remake-Buchführung: leer (Anzeige „Ausgaben/Einnahmen“ beginnt neu) |
 | `ManagerFinance.CostLeague` | B | `965B+0xEB` | Liga-Stufe 0–2 |
 | `ManagerFinance.Holdings` | B | `D214` | Zeilen `StockHolding` |
-| `ManagerFinance.Inbox` | B | `D294` | 24 Sätze zu 0x71 Byte, gemeinsam für alle Manager; Zeilen `Message`; je Manager in umgekehrter Satzfolge (der erste, zuerst gezeigte Satz zuletzt), ohne eigene Sortierung |
+| `ManagerFinance.Inbox` | B | `D294` | 24 Sätze zu 0x71 Byte, gemeinsam für alle Manager; Zeilen `Message`; je Manager in umgekehrter Satzfolge (der erste, zuerst gezeigte Satz zuletzt), ohne eigene Sortierung. Der Speicher des Remakes fasst 40 Nachrichten (R35-E8); der Export schreibt höchstens 24, zuerst die zu einem offenen Angebot, dann die neuesten, für entfallene bleibt Pool +0x1E 0 (`MessageResidue.cs`) |
 | `ManagerFinance.InterestAccrualThirds` | B | `02A0` | 4 Byte je Manager, Drittel-DM unverändert |
 | `ManagerFinance.LastHomeGame` | U | – | Zuschauer und Eintritt des letzten Heimspiels; im HOK nicht geführt, null |
 | `ManagerFinance.LastIncomeThirds` | B | `965B+0x197` | 0x97F2 „zuletzt berechnete Einnahmen“ (0x3E657, Datei 0x3E7D8–0x3E805), im Remake am Monatsletzten, ohne Zinsertrag (Argument 0, Datei 0x3F09A; Schema 72) |

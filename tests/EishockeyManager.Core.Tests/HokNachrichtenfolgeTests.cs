@@ -23,7 +23,7 @@ public sealed class HokNachrichtenfolgeTests
             var save = OriginalSaveGame.Read(File.ReadAllBytes(file));
             var block = save.Block("D294");
             // Sätze von Manager 0 ohne Spieler (+0: Bit 3, untere Bits = Manager), dem Manager am Zug zugeschrieben.
-            var records = Enumerable.Range(0, FinanceModule.MessageCapacity).Where(k => (block[k * length] & 0x0F) == 8).ToList();
+            var records = Enumerable.Range(0, OriginalImport.MessageSlots).Where(k => (block[k * length] & 0x0F) == 8).ToList();
             if (records.Count < 2 || save.Block("0386")[0] <= turn)
                 continue;
             for (var k = 0; k < records.Count; k++)
