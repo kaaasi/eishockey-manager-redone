@@ -86,7 +86,7 @@ internal static class TransferVertragKaufSaisonende
 
     private static void SetTerms(ContractDialog dialog, int years, int salary)
     {
-        typeof(ContractDialog).GetProperty(nameof(ContractDialog.Years))!.SetValue(dialog, years);
-        typeof(ContractDialog).GetProperty(nameof(ContractDialog.Salary))!.SetValue(dialog, salary);
+        var fields = dialog.Fields with { Years = years, SalaryThirds = salary * FinanceRules.ThirdsPerMark };
+        typeof(ContractDialog).GetProperty(nameof(ContractDialog.Fields))!.SetValue(dialog, fields);
     }
 }

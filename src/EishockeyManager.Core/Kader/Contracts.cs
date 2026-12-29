@@ -24,13 +24,13 @@ public enum NegotiationResult
     /// <summary>„So dumm ist … leider nicht...“ – kürzer als der laufende Vertrag (0x4AC75).</summary>
     TooShort,
 
-    /// <summary>„Dieser Betrag ist nicht erlaubt (unfair) !“ – [APPROX] Gehalt unter 1 DM (Eingabe im Video).</summary>
+    /// <summary>„Dieser Betrag ist nicht erlaubt (unfair) !“ – [REMAKE] negative Eingabe eines Aufrufers ohne Fenster; das Fenster nimmt „0“ an.</summary>
     Unfair,
 }
 
 /// <summary>
 /// Gehälter und Vertragsverhandlung. Verhandlung nach em.exe 0x4A1DB/0x49A3B (<see cref="ContractRules"/>,
-/// <see cref="Negotiate"/>). Startgehalt der Manager-Kader und Gehalt nach einem Kauf = Wert(Gehalt) (<see cref="ValueSalary"/>), nach
+/// <see cref="ContractFields"/>, <see cref="Decide"/>). Startgehalt der Manager-Kader und Gehalt nach einem Kauf = Wert(Gehalt) (<see cref="ValueSalary"/>), nach
 /// einer Leihe Wert(Gehalt) · random(90, 115) / 100 (<see cref="LoanSalary"/>, A118), nach der Talentsuche Wert(Gehalt) · 80 / 100
 /// (<c>FinanceTalent.cs</c>). [REMAKE] Nur Spieler der Computervereine tragen <see cref="Demand"/> (A120): Computervereine haben im
 /// Original keine Kaderplätze und damit kein Gehalt (Poolsatz 0x21 Byte ohne +0x28); ihr Gehalt bucht nichts.
@@ -48,7 +48,7 @@ public static class Contracts
     /// </summary>
     public const int PurchaseYears = 1;
 
-    /// <summary>Kleinster erlaubter Betrag. Im Video springt eine Eingabe von 0 DM auf 1 DM.</summary>
+    /// <summary>[REMAKE] Kleinstes Gehalt eines Kaderplatzes in DM (Wert(Gehalt) abgerundet).</summary>
     public const int MinSalary = 1;
 
     /// <summary>[REMAKE] Prämie in Prozent des Gehalts, wenn eine Versicherung ohne bekannten Betrag gesetzt wird
@@ -199,6 +199,17 @@ public static class Contracts
     public static bool CanChangeInsurance(Player p) => !p.InsuranceLocked && p.InjuredGames == 0;
 
     /// <summary>
+    /// Am Monatsletzten sind alle Versicherungen des Kaders wieder kündbar. [ORIGINAL] Tagesabschluss 0x3ED01, Datei 0x3F048–0x3F098: +0x2C Bit 31
+    /// fällt auf jedem belegten Kaderplatz des Managers, vor Einnahmen und Monatsabschluss (Handbuch: nach einem Monat kündbar). Spieler auf
+    /// dem Markt (Satz 4) behalten es.
+    /// </summary>
+    internal static void ReleaseInsuranceLocks(Club club)
+    {
+        foreach (var p in club.Players)
+            p.InsuranceLocked = false;
+    }
+
+    /// <summary>
     /// Versicherung nach „Mach' ich!“ (nicht nach „Abbruch“: 0x4AB6E springt vorbei). <paramref name="insured"/> ist der Stand
     /// im Fenster; ohne <see cref="CanChangeInsurance"/> bleibt er wie beim Öffnen. [ORIGINAL] 0x4AB73–0x4AB8D: neu eingeschaltet →
     /// Bit 31 (<see cref="Player.InsuranceLocked"/>), auch wenn die Verhandlung scheitert; gescheitert → Prämie wie beim Öffnen
@@ -222,8 +233,9 @@ public static class Contracts
     /// <summary>
     /// Darf über Laufzeit oder Gehalt verhandelt werden? [ORIGINAL] Datei 0x4A692–0x4A770 (beim Anklicken der Felder
     /// „Vertragsdauer“ und „Gehalt / Monat“): ausgeliehen → <see cref="NegotiationResult.Loaned"/>; Ruhestand angekündigt →
-    /// <see cref="NegotiationResult.Retiring"/>; Sperre +0x18 und Saisonende nicht erreicht →
-    /// <see cref="NegotiationResult.NotWilling"/>. [APPROX] Die Absage <see cref="ContractNotice.Refused"/> des Remakes
+    /// <see cref="NegotiationResult.Retiring"/>; +0x18 beim Öffnen ≠ 0 und Saisonende nicht erreicht (0x4A704–0x4A719) →
+    /// <see cref="NegotiationResult.NotWilling"/>. +0x18 trägt die Sperre in Tagen oder 100 + n für ein Verlängerungsangebot des Spielers:
+    /// Ein Angebot lässt sich nur annehmen („Mach' ich!“ ohne Eingaben) oder ausschlagen, nicht verhandeln. [APPROX] Die Absage <see cref="ContractNotice.Refused"/> des Remakes
     /// gilt wie eine Sperre bis zum Saisonwechsel. null = Verhandlung möglich.
     /// </summary>
     public static NegotiationResult? Availability(GameState game, Player p)
@@ -232,7 +244,8 @@ public static class Contracts
             return NegotiationResult.Loaned;
         if (p.Notice == ContractNotice.Retiring)
             return NegotiationResult.Retiring;
-        if (p.Notice == ContractNotice.Refused || p.NegotiationLock > 0 && !game.Transfers.AfterSeasonEnd)
+        if (p.Notice == ContractNotice.Refused
+            || (p.NegotiationLock > 0 || p.Notice == ContractNotice.Offered) && !game.Transfers.AfterSeasonEnd)
             return NegotiationResult.NotWilling;
         return null;
     }
@@ -242,11 +255,11 @@ public static class Contracts
     /// oder null, wenn das Original das Feld nicht füllt (Level 5: DGROUP 0xED8 = 5 − Level = 0, Datei 0x4A9DB). Rein.
     /// </summary>
     public static int? DemandAfterYears(GameState game, Manager manager, Player p, int years) =>
-        DemandAfterYears(game, manager, p, years, p.MonthlySalary);
+        FilledDemand(game, manager, p, years, p.MonthlySalaryThirds, null);
 
     /// <summary>Wie oben mit ausdrücklichem bisherigem Gehalt.</summary>
     public static int? DemandAfterYears(GameState game, Manager manager, Player p, int years, int currentSalary) =>
-        manager.Level >= 5 ? null : ComputedDemandThirds(game, manager, p, years, currentSalary * 3, null) / 3;
+        FilledDemand(game, manager, p, years, currentSalary * FinanceRules.ThirdsPerMark, null);
 
     /// <summary>
     /// Forderung nach einem Kauf: bisheriger Vertrag und Wert(Gehalt) des neuen Kaderplatzes (<see cref="TransferPurchase"/>;
@@ -256,9 +269,40 @@ public static class Contracts
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(purchase);
-        return purchase.Buyer.Level >= 5
-            ? null
-            : ComputedDemandThirds(game, purchase.Buyer, purchase.Player, years, purchase.Salary * 3, purchase) / 3;
+        return FilledDemand(game, purchase.Buyer, purchase.Player, years, purchase.Fields.SalaryThirds, purchase);
+    }
+
+    private static int? FilledDemand(GameState game, Manager manager, Player p, int years, int currentSalaryThirds, TransferPurchase? purchase) =>
+        !FillsSalary(manager) ? null : ComputedDemandThirds(game, manager, p, years, currentSalaryThirds, purchase) / FinanceRules.ThirdsPerMark;
+
+    /// <summary>Schreibt das Fenster die Forderung ins Gehaltsfeld? [ORIGINAL] Datei 0x4A9DB: DGROUP 0xED8 = 5 − Level ≠ 0.</summary>
+    private static bool FillsSalary(Manager manager) => manager.Level < 5;
+
+    /// <summary>Felder des Verhandlungsfensters beim Öffnen für einen Spieler des Kaders (<see cref="CurrentYears"/>).</summary>
+    public static ContractFields OpenFields(Player p)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        return ContractFields.Open(CurrentYears(p), p.MonthlySalaryThirds);
+    }
+
+    /// <summary>Eingabe der Laufzeit im Fenster (<see cref="ContractFields.EnterYears"/>); null = leere Eingabe. Rein.</summary>
+    public static ContractFields EnterYears(GameState game, Manager manager, Player p, ContractFields fields, int? years) =>
+        EnterYears(game, manager, p, fields, years, null);
+
+    /// <summary>Wie oben nach einem Kauf.</summary>
+    public static ContractFields EnterYears(GameState game, TransferPurchase purchase, ContractFields fields, int? years)
+    {
+        ArgumentNullException.ThrowIfNull(purchase);
+        return EnterYears(game, purchase.Buyer, purchase.Player, fields, years, purchase);
+    }
+
+    private static ContractFields EnterYears(GameState game, Manager manager, Player p, ContractFields fields, int? years,
+        TransferPurchase? purchase)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(fields);
+        return fields.EnterYears(years, y => ComputedDemandThirds(game, manager, p, y, fields.SlotSalaryThirds, purchase),
+            FillsSalary(manager), game.Transfers.AfterSeasonEnd);
     }
 
     /// <summary>
@@ -275,35 +319,28 @@ public static class Contracts
         // Torhüter/Abwehr/Sturm, Kauf nach Spielerart einsortiert Datei 0x42D55 (Stürmer hinten FILE07), Verkauf rückt
         // auf FILE26 Datei 0x425B6, Saisonwechsel unverändert FILE22/FILE23: Platz 3 = DOLL p23 in beiden).
         var age = club.Players.Count > 3 ? club.Players[3].Age : p.Age;
-        return ContractRules.DemandThirds(value, game.Transfers.ContractTurnFactor, game.Transfers.ContractSeasonRemaining, years,
-            game.Transfers.AfterSeasonEnd, age, currentSalaryThirds);
+        return game.Transfers.ContractDemandThirds(value, years, age, currentSalaryThirds);
     }
 
     /// <summary>
     /// „Mach' ich!“ im Verhandlungsdialog. [ORIGINAL] Datei 0x4AB66–0x4AD7A: mehr als 4 Jahre → <see cref="NegotiationResult.TooLong"/>;
-    /// steht die vom Dialog gefüllte Forderung im Gehaltsfeld (<paramref name="demandFilled"/>, nur nach Eingabe der Laufzeit
-    /// und ohne spätere Gehaltseingabe) → angenommen; ebenso ohne Eingaben bzw. bei gleicher Laufzeit und mindestens gleichem
-    /// Gehalt; kürzere Laufzeit → <see cref="NegotiationResult.TooShort"/>; sonst entscheidet 0x49A3B
-    /// (<see cref="ContractRules.Accepts"/>), abgelehnt → <see cref="NegotiationResult.NotInterested"/>. Scheitert die
-    /// Verhandlung, ist der Spieler random(10, 18) Tage gesperrt (0x4AD3E). [ORIGINAL]: Würfe der
-    /// Annahme (Datei 0x49A3B–0x49D35) und der Sperre (Datei 0x4AD3E) aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>
-    /// (vorher ContractRandom).
+    /// die Entscheidung trifft <see cref="Decide"/>. Scheitert die Verhandlung, ist der Spieler random(10, 18) Tage gesperrt (0x4AD3E),
+    /// Laufzeit und Gehalt stehen wieder wie vor dem Öffnen (0x4AD54–0x4AD76). Ein Verlängerungsangebot ist mit dem Öffnen verbraucht
+    /// (<see cref="CloseWindow"/>). [ORIGINAL]: Würfe der Annahme (Datei 0x49A3B–0x49D35) und der Sperre (Datei 0x4AD3E) aus dem
+    /// gemeinsamen Strom <see cref="GameState.OriginalRandom"/>.
     /// </summary>
-    /// <param name="years">eingegebene Laufzeit, 0 = nicht eingegeben.</param>
-    /// <param name="salary">Gehalt im Feld in DM, 0 = nicht eingegeben.</param>
-    internal static NegotiationResult Negotiate(GameState game, Manager manager, Player p, int years, int salary, bool insured,
-        bool demandFilled)
+    internal static NegotiationResult Negotiate(GameState game, Manager manager, Player p, ContractFields fields, bool insured)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         ArgumentNullException.ThrowIfNull(p);
-        if (salary < 0 || years < 0)
+        ArgumentNullException.ThrowIfNull(fields);
+        if (fields.SalaryThirds < 0 || fields.Years < 0)
             return NegotiationResult.Unfair;
-        // Eingaben setzen im Original das Anklicken der Felder voraus, das Leihe, Ruhestand und Sperre schon abweist.
-        if ((years != 0 || salary != 0) && Availability(game, p) is { } refusal)
+        // Eingaben setzen im Original das Anklicken der Felder voraus, das Leihe, Ruhestand, Sperre und Angebot schon abweist.
+        if (fields != OpenFields(p) && Availability(game, p) is { } refusal)
             return refusal;
-        var (result, newYears, newSalaryThirds) = NegotiateTerms(game, manager, p, CurrentYears(p), p.MonthlySalaryThirds, years,
-            salary, demandFilled);
+        var (result, newYears, newSalaryThirds) = Decide(game, manager, p, fields, null);
         // Prämie vor dem neuen Gehalt: das Original rechnet sie beim Umschalten im Fenster (0x4AA9C), vor „Mach' ich!“.
         ApplyInsurance(game, manager, p, insured, result == NegotiationResult.Accepted, lockOnFailure: true);
         if (result == NegotiationResult.Accepted)
@@ -311,41 +348,73 @@ public static class Contracts
             p.ContractYears = newYears;
             p.MonthlySalaryThirds = newSalaryThirds;
         }
-        else
+        CloseWindow(game, p);
+        if (result != NegotiationResult.Accepted)
             p.NegotiationLock = ContractRules.LockDays(game.OriginalRandom);
         return result;
     }
 
     /// <summary>
-    /// Verhandlung ohne Prüfung der Verfügbarkeit gegen einen gegebenen Vertrag (<paramref name="current"/> Jahre,
-    /// <paramref name="currentSalaryThirds"/> Drittel-DM); ändert den Spieler nicht. Liefert den neuen Vertrag (Gehalt in Drittel-DM),
-    /// wenn er steht. Gemeinsamer Kern von <see cref="Negotiate"/> und dem Kauf (<see cref="TransferMarket.Sign"/>, Datei 0x4786A
-    /// ruft denselben Dialog). [ORIGINAL] Das Gehaltsfeld des Dialogs hält Drittel-DM: eine Eingabe steht dort als DM · 3, die
-    /// gefüllte Forderung ungeteilt (0x4A9DB); „Mach' ich!“ vergleicht und übernimmt das Feld in Drittel (0x4AB66–0x4AD7A).
+    /// [REMAKE] Verhandlung ohne Fenster: eine Laufzeit, dann ein Gehalt eingeben und „Mach' ich!“ (Tests, Werkzeuge, Abläufe ohne Oberfläche).
     /// </summary>
+    /// <param name="years">eingegebene Laufzeit, 0 = nicht eingegeben.</param>
     /// <param name="salary">eingegebenes Gehalt in DM, 0 = nicht eingegeben.</param>
-    internal static (NegotiationResult Result, int Years, int SalaryThirds) NegotiateTerms(GameState game, Manager manager,
-        Player p, int current, int currentSalaryThirds, int years, int salary, bool demandFilled,
-        TransferPurchase? purchase = null)
+    /// <param name="demandFilled">Das Gehalt ist die vom Fenster gefüllte Forderung, keine Eingabe.</param>
+    internal static NegotiationResult Negotiate(GameState game, Manager manager, Player p, int years, int salary, bool insured,
+        bool demandFilled)
     {
-        if (salary < 0 || years < 0)
-            return (NegotiationResult.Unfair, 0, 0);
-        // Gefüllt und unverändert hält das Feld die Forderung ungeteilt; angezeigt (und übergeben) ist sie / 3.
-        var demandThirds = demandFilled && years != 0
-            ? ComputedDemandThirds(game, manager, p, years, currentSalaryThirds, purchase)
-            : (int?)null;
-        var fieldThirds = demandThirds is { } d && d / FinanceRules.ThirdsPerMark == salary
-            ? d
-            : checked(salary * FinanceRules.ThirdsPerMark);
-        // [ORIGINAL] 0x4A9A1: Nach dem Saisonende schreibt der Dialog Forderung und Laufzeit
-        // auf jedem Level sofort in den Kaderplatz; „Mach' ich!“ vergleicht danach mit diesen Werten (0x4ABD1–0x4AC75).
-        // [ORIGINAL] 0x4AD3E→0x4AD54: Bei Ablehnung und Abbruch stellt das Original die beim Öffnen gesicherten Werte zurück
-        // (0x4A239–0x4A25F) – das Remake ändert den Spieler dann gar nicht.
-        if (game.Transfers.AfterSeasonEnd && years != 0)
-            (current, currentSalaryThirds) =
-                (years, ComputedDemandThirds(game, manager, p, years, currentSalaryThirds, purchase));
-        var result = Decide(game, manager, p, current, currentSalaryThirds, years, fieldThirds, demandFilled, purchase);
-        return (result, years == 0 ? current : years, fieldThirds == 0 ? currentSalaryThirds : fieldThirds);
+        ArgumentNullException.ThrowIfNull(p);
+        return salary < 0 || years < 0
+            ? NegotiationResult.Unfair
+            : Negotiate(game, manager, p, FieldsOf(OpenFields(p), f => EnterYears(game, manager, p, f, years), years, salary, demandFilled), insured);
+    }
+
+    /// <summary>[REMAKE] Felder nach den Eingaben von <see cref="Negotiate(GameState, Manager, Player, int, int, bool, bool)"/>.</summary>
+    internal static ContractFields FieldsOf(ContractFields open, Func<ContractFields, ContractFields> enterYears, int years, int salary,
+        bool demandFilled)
+    {
+        var fields = years != 0 ? enterYears(open) : open;
+        if (!demandFilled)
+            return years == 0 && salary == 0 ? open : fields.EnterSalary(salary == 0 ? null : salary);
+        // Die Forderung steht ungeteilt im Feld; übergeben ist die Anzeige (/ 3).
+        return salary == 0 || salary == fields.SalaryThirds / FinanceRules.ThirdsPerMark
+            ? fields with { DemandFilled = true }
+            : fields.EnterSalary(salary) with { DemandFilled = true };
+    }
+
+    /// <summary>
+    /// „Abbruch“ im Verhandlungsfenster eines Spielers des Kaders: Laufzeit, Gehalt und Versicherung bleiben, ohne Sperre (Datei 0x4AB6E →
+    /// 0x4AD39–0x4AD54); ein Verlängerungsangebot ist verbraucht (<see cref="CloseWindow"/>).
+    /// </summary>
+    internal static void CancelNegotiation(GameState game, Player p)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(p);
+        CloseWindow(game, p);
+    }
+
+    /// <summary>„Mach' ich!“ oder „Abbruch“ (<paramref name="fields"/> null, Ergebnis null) des Managers am Zug.</summary>
+    internal static NegotiationResult? CloseNegotiation(GameState game, Player p, ContractFields? fields, bool insured)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (fields is not null)
+            return Negotiate(game, game.ActiveManager, p, fields, insured);
+        CancelNegotiation(game, p);
+        return null;
+    }
+
+    /// <summary>
+    /// Das Fenster verbraucht ein Verlängerungsangebot des Spielers. [ORIGINAL] Beim Öffnen +0x18 = 0 (Datei 0x4A3AF–0x4A3BE), beim Schließen
+    /// – angenommen, gescheitert oder „Abbruch“ – fällt seine offene Meldung (Datei 0x4AD7D–0x4AD9F → 0x4B270). Danach ist frei zu
+    /// verhandeln. [REMAKE] Beides hier beim Schließen: Öffnen ändert keinen Spielzustand, und das Fenster ist bis dahin die einzige Eingabe.
+    /// </summary>
+    private static void CloseWindow(GameState game, Player p)
+    {
+        if (p.Notice != ContractNotice.Offered)
+            return;
+        p.Notice = ContractNotice.None;
+        p.NoticeYears = 0;
+        game.Transfers.DropOpenMessage(p);
     }
 
     /// <summary>
@@ -359,25 +428,21 @@ public static class Contracts
     public static int CurrentYears(Player p) =>
         p.Notice == ContractNotice.Offered && p.ContractYears <= 1 ? p.NoticeYears : p.ContractYears;
 
-    private static NegotiationResult Decide(GameState game, Manager manager, Player p, int current, int currentSalaryThirds,
-        int years, int salaryThirds, bool demandFilled, TransferPurchase? purchase)
+    /// <summary>
+    /// Entscheidung über die Felder; ändert den Spieler nicht. Liefert den neuen Vertrag (Gehalt in Drittel-DM), wenn er steht. Gemeinsam
+    /// für <see cref="Negotiate(GameState, Manager, Player, ContractFields, bool)"/> und den Kauf (<see cref="TransferMarket.Sign(GameState, TransferPurchase, ContractFields, bool, out SponsorSubsidyOffer?)"/>,
+    /// Datei 0x4786A ruft dasselbe Fenster). [ORIGINAL] Nur was <see cref="ContractFields.Settle"/> offen lässt, entscheidet 0x49A3B
+    /// (<see cref="TransferModule.ContractAccepted"/>, Datei 0x4ACC7–0x4ACFC), nein → <see cref="NegotiationResult.NotInterested"/>.
+    /// </summary>
+    internal static (NegotiationResult Result, int Years, int SalaryThirds) Decide(GameState game, Manager manager, Player p,
+        ContractFields fields, TransferPurchase? purchase)
     {
-        if (years > ContractRules.MaxYears)
-            return NegotiationResult.TooLong;
-        var accept = demandFilled
-                     || years == 0 && (salaryThirds == 0 || current == 0)
-                     || years == current && salaryThirds >= currentSalaryThirds;
-        var y = years == 0 ? current : years;
-        var s = salaryThirds == 0 ? currentSalaryThirds : salaryThirds;
-        if (y < current)
-            return NegotiationResult.TooShort;
-        if (accept)
-            return NegotiationResult.Accepted;
-        var value = SalaryThirds(game, manager, p, purchase);
-        return ContractRules.Accepts(current, currentSalaryThirds, y, s, value, game.Transfers.ContractSeasonRemaining,
-            game.Transfers.AfterSeasonEnd, p.Age, game.OriginalRandom)
+        var (settled, years, salary) = fields.Settle();
+        var result = settled ?? (game.Transfers.ContractAccepted(fields, years, salary, SalaryThirds(game, manager, p, purchase), p.Age,
+            game.OriginalRandom)
             ? NegotiationResult.Accepted
-            : NegotiationResult.NotInterested;
+            : NegotiationResult.NotInterested);
+        return (result, years, salary);
     }
 
     /// <summary>Meldung zum Ergebnis einer Verhandlung mit diesem Spieler (Zeilen wie im Original, 0x120:0x4D).</summary>

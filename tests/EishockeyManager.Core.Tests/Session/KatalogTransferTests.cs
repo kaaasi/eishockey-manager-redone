@@ -127,13 +127,19 @@ public sealed class KatalogTransferTests
 
     [Fact, CatalogAction(typeof(TransferActions), nameof(TransferActions.Sign))]
     public void Sign() => SameAsKernel(() => Game(), Purchase,
-        (game, purchase) => (Market(game).Sign(game, purchase, purchase.Years, purchase.Salary, false, false, out var subsidy), subsidy?.Amount),
+        (game, purchase) => ((NegotiationResult?)Market(game).Sign(game, purchase, purchase.Fields, false, out var subsidy), subsidy?.Amount),
         (actions, purchase) =>
         {
-            var (result, subsidy) = actions.Transfers.Sign(purchase, purchase.Years, purchase.Salary, false, false);
+            var (result, subsidy) = actions.Transfers.Sign(purchase, purchase.Fields, false);
             Assert.Equal(NegotiationResult.Accepted, result);
             return (result, subsidy?.Amount);
         });
+
+    /// <summary>„Abbruch“ (ohne Felder) sperrt den Markt-Platz.</summary>
+    [Fact]
+    public void Sign_Cancelled() => SameAsKernel(() => Game(), Purchase,
+        (game, purchase) => { Market(game).CancelPurchase(game, purchase); return purchase.Listing.RejectedBy; },
+        (actions, purchase) => { Assert.Null(actions.Transfers.Sign(purchase, null, false).Result); return actions.View.Game.Find(purchase.Listing)!.RejectedBy; });
 
     [Fact, CatalogAction(typeof(TransferActions), nameof(TransferActions.AcceptSponsorSubsidy))]
     public void AcceptSponsorSubsidy() => SameAsKernel(() => Game(), game => new SponsorSubsidyOffer(game.ActiveManager, 12_300),
@@ -156,8 +162,9 @@ public sealed class KatalogTransferTests
 
     [Fact, CatalogAction(typeof(TransferActions), nameof(TransferActions.NegotiateRenewal))]
     public void NegotiateRenewal() => SameAsKernel(WithRenewal, Pending,
-        (game, player) => game.Transfers.NegotiateRenewal(game.Managers[1], player, 1, player.MonthlySalary, false, true)?.Result,
-        (actions, player) => actions.Transfers.NegotiateRenewal(1, player, 1, player.MonthlySalary, false, true)?.Result);
+        (game, player) => game.Transfers.NegotiateRenewal(game.Managers[1], player, 1, 0, false, true)?.Result,
+        (actions, player) => actions.Transfers.NegotiateRenewal(1, player,
+            Contracts.EnterYears(actions.View.Game, actions.View.Game.Managers[1], player, Contracts.OpenFields(player), 1), false)?.Result);
 
     [Fact, CatalogAction(typeof(TransferActions), nameof(TransferActions.CancelRenewal))]
     public void CancelRenewal() => SameAsKernel(WithRenewal, Pending,

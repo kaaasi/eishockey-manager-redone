@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 78) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 79) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar ist nur das aktuelle Schema. Die Vermerke bleiben als Herkunft der Felder.
 
@@ -906,6 +906,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.OfferClubResidue` | B | `5DC3+0x16` | Verein des zuletzt gesetzten Angebots, bleibt nach Verfall, Anklicken und Saisonende stehen; neuer Kaderplatz leer (`SquadResidue.cs`, Schema 72) |
 | `Player._roleValue` | B | `far:8253+0x18` | Rollenwert des Poolplatzes (0, 25 … 41, 75 … 91; K11, Datei 0x5B3BB–0x5B49D; Spur `saison-geld`, Schema 65); −1 = keiner (Spieler ohne Poolplatz: Mitte 0/33/83) |
 | `PlayerLoan.ContractYears` | U | – | wie `Player.Loan` |
+| `PlayerLoan.FromMarket` | B | `far:8253+0x1A` | 4 bei einem Kaderplatz mit Leihe: vom Computermarkt, am Saisonende frei (Datei 0x275F1–0x275FF; FILE44 VALLIERE, Pool 179) |
 | `PlayerLoan.Insured` | U | – | wie `Player.Loan` |
 | `PlayerLoan.MonthlySalary` | U | – | wie `Player.Loan` |
 | `PlayerLoan.Origin` | U | – | wie `Player.Loan` |
@@ -1317,6 +1318,7 @@ liegt bei den genannten Spuren.
   `Manager.DebCupStage` (+0xE6) statt der drei Felder zum importierten Wert (#1408), `Manager.SeasonEndFlags` (+0xF3) statt
   des importierten Rests (#1408), `Player._matchEnergy` ohne „nicht festgehalten“ (#1410).
   Keine Migration.
+- Schema 79 (Runde 35, Spur `funde-vertrag`): `PlayerLoan.FromMarket` (Pool +0x1A = 4 bei einer Leihe vom Computermarkt). Keine Migration.
 
 ### Zugang (Teil 3)
 

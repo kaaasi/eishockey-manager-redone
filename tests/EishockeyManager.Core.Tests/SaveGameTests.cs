@@ -24,7 +24,7 @@ public class SaveGameTests
     [Fact]
     public void SchemaFingerprint_MatchesSchemaVersion()
     {
-        Assert.Equal(78, SaveGame.SchemaVersion);
+        Assert.Equal(79, SaveGame.SchemaVersion);
         Assert.Equal(ExpectedSchemaFingerprint, SaveGame.SchemaFingerprint());
     }
 
@@ -112,7 +112,8 @@ public class SaveGameTests
     // 78 GameState._penaltyBoxEntered/_penaltyBoxDressed (Strafbanksätze 0xD095), Manager.DebCupStage (965B+0xE6) statt
     //    _debCupReachedResidue, _debCupRoundAtImport und _debCupReachedSeason, Player._matchEnergy ohne „nicht festgehalten“,
     //    Manager.SeasonEndFlags (965B+0xF3) statt _seasonEndFlagsResidue und _seasonEndFlagsSeason.
-    private const string ExpectedSchemaFingerprint = "889C2FBB05D34F68";
+    // 79 PlayerLoan.FromMarket (Pool +0x1A = 4 bei einer Leihe vom Computermarkt).
+    private const string ExpectedSchemaFingerprint = "5F56549F564FB073";
 
     // ---------- Abnahme 3: Roundtrip ----------
 

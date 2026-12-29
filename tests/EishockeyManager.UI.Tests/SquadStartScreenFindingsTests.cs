@@ -48,7 +48,7 @@ public class SquadStartScreenFindingsTests
         var game = d.Host.View.Game;
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
         var rect = ContractsScreen.DialogRect(24);
-        var dialog = new ContractDialog(p, rect, 2, 10_000, 0, () => 0, _ => null, () => null);
+        var dialog = new ContractDialog(p, rect, ContractFields.Open(2, 30_000), 0, () => 0, (fields, _) => fields, () => null);
         var s = new Surface();
         s.Clear(200);
         dialog.Draw(s, d.Host.Assets);
@@ -77,7 +77,7 @@ public class SquadStartScreenFindingsTests
         d.StartNewGame();
         var game = d.Host.View.Game;
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
-        var dialog = new ContractDialog(p, ContractsScreen.DialogRect(24), 2, 10_000, 0, () => 0, _ => null, () => null);
+        var dialog = new ContractDialog(p, ContractsScreen.DialogRect(24), ContractFields.Open(2, 30_000), 0, () => 0, (fields, _) => fields, () => null);
         var r = dialog.AcceptButton;
         var up = new Surface();
         var down = new Surface();

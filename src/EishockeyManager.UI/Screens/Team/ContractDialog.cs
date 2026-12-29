@@ -6,8 +6,8 @@ namespace EishockeyManager.UI.Screens.Team;
 /// <summary>
 /// Fenster „Vertragsverhandlung“ (em.exe 0x4A1DB, Stubeintrag 0x118:0x75): Laufzeit, Gehalt, Versicherung, „Mach' ich!“ und
 /// „Abbruch“. Gemeinsam für den Bildschirm „Verträge“ (Aufruf 0x40208), den Kauf (0x4786A) und das Saisonende (0x27D91).
-/// Der Dialog hält nur die Eingaben; die Verhandlung führt der Aufrufer (<see cref="Contracts.Negotiate"/>,
-/// <see cref="TransferMarket.Sign"/>, <see cref="TransferModule.NegotiateRenewal"/>).
+/// Der Dialog hält nur die Felder (<see cref="ContractFields"/>); die Verhandlung führt der Aufrufer (<see cref="SquadActions.NegotiateContract"/>,
+/// <see cref="TransferActions.Sign"/>, <see cref="TransferActions.NegotiateRenewal"/>).
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Lage: Argument y des Dialogs (Datei 0x4A2F3: Titel bei y + 0x33 …): Verträge und Saisonende y = 80 für Zeilen
@@ -19,31 +19,28 @@ public sealed class ContractDialog
 
     private enum Field { None, Years, Salary }
 
-    private readonly Func<int, int?> _demand;
+    private readonly Func<ContractFields, int?, ContractFields> _enterYears;
     private readonly Func<int> _insuranceOffer;
     private readonly Func<NegotiationResult?> _availability;
-    private readonly int _baseYears, _baseSalary;
     private Field _edit;
     private string _editText = "";
 
     /// <param name="player">verhandelter Spieler.</param>
     /// <param name="rect">Rahmen (<see cref="ContractsScreen.DialogRect"/>, <see cref="Top"/>).</param>
-    /// <param name="baseYears">Laufzeit ohne Eingabe.</param>
-    /// <param name="baseSalary">Gehalt ohne Eingabe.</param>
+    /// <param name="fields">Felder beim Öffnen (<see cref="Contracts.OpenFields(Core.Player)"/>).</param>
     /// <param name="insurance">Versicherungsprämie beim Öffnen in DM (Kaderplatz +0x30), 0 = keine.</param>
     /// <param name="insuranceOffer">Prämie beim Einschalten (<see cref="Contracts.InsuranceOffer"/>).</param>
-    /// <param name="demand">Forderung nach Eingabe der Laufzeit oder null (Level 5).</param>
+    /// <param name="enterYears">Eingabe der Laufzeit (<see cref="Contracts.EnterYears(GameState, Manager, Core.Player, ContractFields, int?)"/>).</param>
     /// <param name="availability">Prüfung beim Anklicken von Laufzeit und Gehalt (0x4A692) oder null = frei.</param>
-    public ContractDialog(Player player, Rect rect, int baseYears, int baseSalary, int insurance, Func<int> insuranceOffer,
-        Func<int, int?> demand, Func<NegotiationResult?> availability)
+    public ContractDialog(Player player, Rect rect, ContractFields fields, int insurance, Func<int> insuranceOffer,
+        Func<ContractFields, int?, ContractFields> enterYears, Func<NegotiationResult?> availability)
     {
         Player = player;
         Rect = rect;
-        _baseYears = baseYears;
-        _baseSalary = baseSalary;
+        Fields = fields;
         Insurance = insurance;
         _insuranceOffer = insuranceOffer;
-        _demand = demand;
+        _enterYears = enterYears;
         _availability = availability;
     }
 
@@ -54,22 +51,19 @@ public sealed class ContractDialog
 
     public Rect Rect { get; }
 
-    /// <summary>Eingegebene Laufzeit, 0 = keine Eingabe (wie im Original).</summary>
-    public int Years { get; private set; }
+    /// <summary>Laufzeit und Gehalt im Fenster.</summary>
+    public ContractFields Fields { get; private set; }
 
-    /// <summary>Gehalt im Feld, 0 = keine Eingabe.</summary>
-    public int Salary { get; private set; }
+    /// <summary>Angezeigte Laufzeit.</summary>
+    public int Years => Fields.Years;
 
-    /// <summary>Wurde 0 DM eingegeben (Anzeige „0 DM“, <see cref="Salary"/> = 1 DM)?</summary>
-    private bool _salaryZero;
+    /// <summary>Angezeigtes Gehalt in DM (Drittel-DM abgerundet wie 0x38:0x2D8).</summary>
+    public int Salary => Fields.SalaryThirds / FinanceRules.ThirdsPerMark;
 
     /// <summary>Versicherungsprämie im Fenster in DM, 0 = „keine“.</summary>
     public int Insurance { get; private set; }
 
     public bool Insured => Insurance > 0;
-
-    /// <summary>Steht die vom Dialog gefüllte Forderung im Gehaltsfeld (nach Laufzeit, ohne spätere Gehaltseingabe)?</summary>
-    public bool DemandFilled { get; private set; }
 
     /// <summary>Meldung nach einem abgewiesenen Klick auf Laufzeit oder Gehalt (der Aufrufer zeigt sie an).</summary>
     public NegotiationResult? Refusal { get; private set; }
@@ -134,35 +128,14 @@ public sealed class ContractDialog
     }
 
     /// <summary>
-    /// Eingabe übernehmen. [ORIGINAL] Laufzeit (0x4A7C5): leere Eingabe = bisherige Laufzeit ohne Forderung, sonst Forderung ins
-    /// Gehaltsfeld (nicht im Level 5) und Merker „Forderung steht im Feld“; Gehalt (0x4A9F5): leere Eingabe = bisheriges Gehalt,
-    /// Merker gelöscht. Werte über 4 Jahre bleiben stehen und scheitern erst bei „Mach' ich!“.
+    /// Eingabe übernehmen. [ORIGINAL] Laufzeit 0x4A7C5 (<c>ContractFields.EnterYears</c>), Gehalt 0x4A9F5
+    /// (<see cref="ContractFields.EnterSalary"/>); eine leere Eingabe heißt „wie bisher“, „0“ bleibt als 0 im Feld stehen (Bild file76_11 „0 DM“,
+    /// A117). Werte über 4 Jahre scheitern erst bei „Mach' ich!“.
     /// </summary>
     private void CommitEdit()
     {
-        var value = 0;
-        var empty = _editText.Length == 0 || !int.TryParse(_editText, out value);
-        if (_edit == Field.Years && empty)
-        {
-            Years = _baseYears; // 0x4A808: leere Eingabe, keine Forderung, Merker gelöscht
-            DemandFilled = false;
-        }
-        else if (_edit == Field.Years)
-        {
-            Years = Math.Max(value, Contracts.MinYears);
-            if (_demand(Years) is { } demand)
-                (Salary, _salaryZero) = (demand, false);
-            DemandFilled = true;
-        }
-        else if (_edit == Field.Salary)
-        {
-            // [ORIGINAL] A117 (Bild file76_11): Eingabe 0 zeigt „0 DM“ und scheitert bei gleicher Laufzeit mit „nicht
-            // interessiert“. [REMAKE] Der Kern wertet Gehalt 0 als „nicht eingegeben“; der Dialog gibt deshalb 1 DM weiter
-            // (Ergebnis gleich: weniger Gehalt bei gleicher Laufzeit → abgelehnt, Datei 0x49A3B).
-            Salary = empty ? _baseSalary : Math.Max(value, Contracts.MinSalary);
-            _salaryZero = !empty && value == 0;
-            DemandFilled = false;
-        }
+        int? value = int.TryParse(_editText, out var number) ? number : null;
+        Fields = _edit == Field.Years ? _enterYears(Fields, value) : Fields.EnterSalary(value);
         _edit = Field.None;
     }
 
@@ -184,8 +157,9 @@ public sealed class ContractDialog
         for (var i = 0; i < 3; i++)
             s.Text(mini, 76, d.Y + 27 + 8 * i, ":", Colors.White);
 
-        DrawValue(s, mini, Field.Years, d.Y + 27, Core.Player.YearsText(Years != 0 ? Years : _baseYears));
-        DrawValue(s, mini, Field.Salary, d.Y + 35, GameState.FormatMoney(_salaryZero ? 0 : Salary != 0 ? Salary : _baseSalary));
+        // [ORIGINAL] Mehrzahl erst ab 2 (Datei 0x4A4BB): Die Eingabe „0“ zeigt „0 Jahr“.
+        DrawValue(s, mini, Field.Years, d.Y + 27, Years == 0 ? "0 Jahr" : Core.Player.YearsText(Years));
+        DrawValue(s, mini, Field.Salary, d.Y + 35, GameState.FormatMoney(Salary));
         // [ORIGINAL] 0x4AAD4–0x4AB1C: +0x30 = 0 → „keine“, sonst der Betrag mit „ DM“ (0x38:0x2D8).
         s.Text(mini, 81, d.Y + 43, Insured ? GameState.FormatMoney(Insurance) : "keine", Colors.White);
 

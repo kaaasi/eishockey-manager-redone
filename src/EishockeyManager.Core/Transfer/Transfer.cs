@@ -311,13 +311,16 @@ public sealed partial class TransferMarket
         foreach (var listing in _listings.Where(l => l.Seller == seller).ToList())
         {
             var value = game.Squads.PlayerValueOf(listing.Player, listing.From, PlayerValueKind.Price, random);
-            if (!TransferRules.BidRoll(value, random) || HasOpenNotice(game, listing))
+            if (!TransferRules.BidRoll(value, random) || game.Transfers.HasOpenMessage(listing.Player))
                 continue;
             var index = UnsolicitedOfferRules.Bidder(BidderPlayerStrength(listing), foreign: false, game.Transfers.BidderStrength,
                 random, game.Seasons.ClubRecordOrder());
             if (index < 0)
                 continue;
             var buyer = game.Clubs.First(c => c.Index == index);
+            // [ORIGINAL] Datei 0x07355–0x0736E: Nur die offene Meldung verhindert ein Gebot (0x0734E); ein älteres ohne Meldung (nach einem
+            // gescheiterten Kauf oder bei vollem Speicher) ersetzt das neue, Bit 0x80 und Verein +0x16 gibt es je Markt-Platz einmal.
+            _bids.RemoveAll(b => b.Listing == listing);
             _bids.Add(new TransferBid(listing, buyer)); // Höhe erst beim Anklicken (RollBid, A731)
             // [ORIGINAL] Datei 0x07372–0x073C2: Meldung Art 1 „<Verein> ist an <Spieler> interessiert.“ über 0x4B2F6 (Aufruf
             // 0x073AB, dieselben Argumente wie beim unaufgeforderten Angebot 0x07ACC) an den Manager am Zug, ihre Nummer in Pool +0x1E.
@@ -348,22 +351,15 @@ public sealed partial class TransferMarket
     /// </summary>
     public const double SimulatedSellerShare = 0.925;
 
-    /// <summary>
-    /// Offene Meldung zum Spieler des Markt-Platzes? [ORIGINAL] Datei 0x07341–0x07353: Pool +0x1E ≠ 0 (Nummer der offenen
-    /// Nachricht, 0x4B2F6/0x4B270) verhindert ein weiteres Angebot. Das Remake prüft zusätzlich das offene Gebot selbst (ein
-    /// Gebot ohne Meldung entsteht, wenn der Nachrichtenspeicher voll war; dann ist +0x1E im Original 0 und es würde neu geboten).
-    /// [APPROX] Im vollen Speicher bleibt das erste Gebot stehen, statt überschrieben zu werden.
-    /// </summary>
-    private bool HasOpenNotice(GameState game, TransferListing listing) =>
-        game.Finances.HasMessageAbout(listing.Player) || _bids.Any(b => b.Listing == listing);
-
     private static bool IsManaged(GameState game, Club club) => game.Seasons.IsClubManaged(club.Index);
 
     /// <summary>
     /// „Schon 29 Mann / im Team.“ beim Kauf oder bei der Leihe eines Spielers aus <paramref name="playerClub"/>. [ORIGINAL]
     /// „Kaderplatz anlegen“ Datei 0x42CB1 mit Grenze 0x1D: Ist der Verein des Spielers (Pool +0x1D) nicht der des Managers
     /// (Datei 0x42CF7–0x42D1C), bricht ein Besitz von mehr als 28 Spielern ab (0xF8:0x75 = 0x3CCEB, Datei 0x42D1E–0x42D44,
-    /// <see cref="FinanceModule.OwnedPlayers"/>); sonst nur, wenn keiner der 29 Plätze frei ist. (F089).
+    /// <see cref="FinanceModule.OwnedPlayers"/>). Steht der Poolsatz schon beim eigenen Verein, entfällt diese Zählung.
+    /// [ABWEICHUNG] Mehr als 29 Kaderplätze gibt es im Remake auch dann nicht: Das Original sucht in diesem Fall ohne Grenze einen Platz
+    /// (Datei 0x42D55–0x42DA1) und legt den 30. Spieler auf den 30. Platz des Satzes, an der eigenen Regel vorbei. (F089).
     /// </summary>
     public static bool IsSquadFull(GameState game, Manager manager, Club playerClub)
     {

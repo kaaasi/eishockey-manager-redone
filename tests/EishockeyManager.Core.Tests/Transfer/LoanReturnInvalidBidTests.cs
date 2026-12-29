@@ -47,11 +47,12 @@ public class LoanReturnInvalidBidTests
         Assert.Null(player.Loan);
         var squads = game.Clubs.SelectMany(c => c.Players).ToArray();
         var free = game.Transfers.TransferMarket.FreeAgents.ToArray();
-        Assert.Equal(1, squads.Count(p => p == player) + free.Count(p => p == player));
+        Assert.DoesNotContain(player, squads.Concat(free));
+        Assert.Single(game.Transfers.TransferMarket.Pool, s => s.Player == player && s.Owner == PoolOwner.Free); // Datei 0x275FF
         // Kein Spieler verloren: Rücktritte werden 1:1 ersetzt; Computervereine füllen freigestellte Positionen wieder auf,
         // die Freigestellten bleiben als vereinslose Spieler – es können also Spieler dazukommen
         // (Verein 12 gibt hier auch einen Torhüter und einen Verteidiger frei).
-        Assert.True(squads.Concat(free).Distinct().Count() >= everyone.Count);
+        Assert.True(squads.Concat(free).Append(player).Distinct().Count() >= everyone.Count);
         Assert.True(origin.Players.Count <= PlayerFactory.MaxNumber);
         Assert.Equal(origin.Players.Count, origin.Players.Select(p => p.Number).Distinct().Count());
     }

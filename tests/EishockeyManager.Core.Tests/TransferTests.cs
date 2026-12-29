@@ -97,7 +97,9 @@ public class TransferTests
         var club = game.Clubs[manager.ClubIndex];
         while (club.Players.Count < TransferMarket.MaxSquad)
             club.WritablePlayers.Add(new Player { Name = "X", Role = PlayerRole.Forward });
-        Assert.Equal(TransferResult.SquadFull, market.Buy(game, manager, listing, listing.Price, false));
+        Assert.Equal(TransferResult.AlreadyRejected, market.Buy(game, manager, listing, offer, false)); // Sperre von oben (0x47140)
+        listing.RejectedBy = 0;
+        Assert.Equal(TransferResult.SquadFull, market.Buy(game, manager, listing, offer, false));
     }
 
     [Fact]

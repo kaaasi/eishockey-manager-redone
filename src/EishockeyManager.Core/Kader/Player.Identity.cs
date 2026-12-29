@@ -94,7 +94,7 @@ public sealed partial class SquadModule
             {
                 if (!clubs.Contains(p.Loan!.Origin))
                     problems.Add($"Leihe {p.Name} (ID {p.Id}): Stammverein fehlt.");
-                else if (p.Loan.Origin == club)
+                else if (!p.Loan.IsValidIn(club))
                     problems.Add($"Leihe {p.Name} (ID {p.Id}): an den eigenen Stammverein.");
             }
         }

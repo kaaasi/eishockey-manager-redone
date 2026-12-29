@@ -364,6 +364,7 @@ public sealed class RuecksprungVerweiseTests
         ["Team.ContractsScreen._renewal"] = Resolved,
         // Nur Anzeige: kein Verweis geht in eine Aktion
         ["Team.ContractDialog.Player"] = DisplayOnly, // Name und Prüfung des Alters; Aktionen lösen über die ID auf
+        ["Team.ContractDialog.Fields"] = DisplayOnly, // unveränderliche Zahlen des Fensters, kein Verweis in den Spielstand
         ["Team.ContractsScreen._picture"] = DisplayOnly,
         ["Team.PlayerInfoPopup._player"] = DisplayOnly,
         ["Team.TransferScreen._drawnListings"] = DisplayOnly,

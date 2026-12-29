@@ -8,8 +8,8 @@ namespace EishockeyManager.UI.Screens.Team;
 /// (ca. 10:20–10:55): Fenster (1,14,264,209), Spalten ART NAME SP ST TO STATUS E V.DAUER WERT,
 /// Klick auf einen Spieler öffnet die Verhandlung (grauer Rahmen 166 × 67, unter bzw. über der Zeile).
 /// [ORIGINAL] Bildschirm em.exe 0x3FFE0 (Ov 0x108), Verhandlung 0x4A1DB (Aufruf 0x40208, Lage nach Zeile &lt; 12): Regeln in
-/// <see cref="Contracts.Negotiate"/>; Prüfung beim Anklicken von Laufzeit und Gehalt (<see cref="Contracts.Availability"/>);
-/// Eingabe der Laufzeit füllt das Gehalt mit der Forderung (<see cref="Contracts.DemandAfterYears"/>).
+/// <see cref="SquadActions.NegotiateContract"/>; Prüfung beim Anklicken von Laufzeit und Gehalt (<see cref="Contracts.Availability"/>);
+/// Eingabe der Laufzeit füllt das Gehalt mit der Forderung (<see cref="ContractFields"/>).
 /// </summary>
 public sealed class ContractsScreen : Screen
 {
@@ -188,9 +188,9 @@ public sealed class ContractsScreen : Screen
         _row = row;
         // Die Abfragen des Dialogs lesen den Spielstand bei jedem Aufruf neu (nur lesen, keine Aktion).
         GameState Game() => Host.View.Game;
-        _dialog = new ContractDialog(p, DialogRect(row), Contracts.CurrentYears(p), p.MonthlySalary, p.InsurancePremium,
+        _dialog = new ContractDialog(p, DialogRect(row), Contracts.OpenFields(p), p.InsurancePremium,
             () => Contracts.InsuranceOffer(Game(), Game().ActiveManager, Resolve(Game(), p)),
-            years => Contracts.DemandAfterYears(Game(), Game().ActiveManager, Resolve(Game(), p), years),
+            (fields, years) => Contracts.EnterYears(Game(), Game().ActiveManager, Resolve(Game(), p), fields, years),
             () => Contracts.Availability(Game(), Resolve(Game(), p)));
     }
 
@@ -245,6 +245,8 @@ public sealed class ContractsScreen : Screen
                     _departed = true; // „Abbruch“: der Spieler geht immer
                     Show(actions.Transfers.CancelRenewal(r.Manager, r.Player)?.Messages ?? [], actions);
                 }
+                else if (Resolve(Host.View.Game, d.Player).Notice == ContractNotice.Offered)
+                    actions.Squads.NegotiateContract(d.Player, null, insured: false); // das Verlängerungsangebot ist verbraucht
                 _renewal = null;
                 break;
             default:
@@ -258,12 +260,11 @@ public sealed class ContractsScreen : Screen
     private void Offer(ContractDialog d, GameActions actions)
     {
         var p = d.Player;
-        var (years, salary, insured, demandFilled) = (d.Years, d.Salary, d.Insured, d.DemandFilled);
         _dialog = null;
         if (_renewal is { } r)
         {
             _renewal = null;
-            if (actions.Transfers.NegotiateRenewal(r.Manager, p, years, salary, insured, demandFilled) is not var (result, outcome))
+            if (actions.Transfers.NegotiateRenewal(r.Manager, p, d.Fields, d.Insured) is not var (result, outcome))
                 return;
             _departed |= !outcome.Stays;
             var lines = new List<IReadOnlyList<string>>();
@@ -273,9 +274,9 @@ public sealed class ContractsScreen : Screen
             Show(lines, actions);
             return;
         }
-        var answer = actions.Squads.NegotiateContract(p, years, salary, insured, demandFilled);
-        if (answer != NegotiationResult.Accepted)
-            _message.Show(Contracts.Message(answer, p));
+        var answer = actions.Squads.NegotiateContract(p, d.Fields, d.Insured);
+        if (answer is { } refusal and not NegotiationResult.Accepted)
+            _message.Show(Contracts.Message(refusal, p));
     }
 
     private void Show(IReadOnlyList<IReadOnlyList<string>> messages, GameActions actions)

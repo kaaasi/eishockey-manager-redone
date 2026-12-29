@@ -50,15 +50,20 @@ public readonly struct TransferActions
     });
 
     /// <summary>
-    /// Vertrag nach einem angenommenen Kauf (<see cref="TransferMarket.Sign(GameState, TransferPurchase, int, int, bool, bool, out SponsorSubsidyOffer?)"/>).
+    /// Verhandlungsfenster nach einem angenommenen Kauf schließen: „Mach' ich!“ mit den Feldern des Fensters
+    /// (<see cref="TransferMarket.Sign(GameState, TransferPurchase, ContractFields, bool, out SponsorSubsidyOffer?)"/>) oder „Abbruch“
+    /// (<paramref name="fields"/> null, <see cref="TransferMarket.CancelPurchase"/>, Ergebnis null).
     /// </summary>
-    public (NegotiationResult Result, SponsorSubsidyOffer? Subsidy) Sign(TransferPurchase purchase, int years, int salary, bool insured,
-        bool demandFilled) => _session.Do(game =>
-    {
-        var result = game.Transfers.TransferMarket.Sign(game, game.Find(purchase) ?? purchase, years, salary, insured, demandFilled,
-            out var subsidy);
-        return (result, subsidy);
-    });
+    public (NegotiationResult? Result, SponsorSubsidyOffer? Subsidy) Sign(TransferPurchase purchase, ContractFields? fields, bool insured) =>
+        _session.Do<(NegotiationResult?, SponsorSubsidyOffer?)>(game =>
+        {
+            var market = game.Transfers.TransferMarket;
+            var current = game.Find(purchase) ?? purchase;
+            if (fields is not null)
+                return (market.Sign(game, current, fields, insured, out var subsidy), subsidy);
+            market.CancelPurchase(game, current);
+            return (null, null);
+        });
 
     /// <summary>Sponsorzuschuss annehmen (<see cref="TransferModule.AcceptSponsorSubsidy"/>).</summary>
     public void AcceptSponsorSubsidy(SponsorSubsidyOffer offer) =>
@@ -76,11 +81,11 @@ public readonly struct TransferActions
     public TalentSearchStart SearchTalent() => _session.Do(game => TalentScout.Search(game, game.ActiveManager));
 
     /// <summary>
-    /// Verhandlung am Saisonende (<see cref="TransferModule.NegotiateRenewal"/>) für den Manager mit Nummer <paramref name="manager"/>.
+    /// Verhandlung am Saisonende (<see cref="TransferModule.NegotiateRenewal(Manager, Player, ContractFields, bool)"/>) für den Manager mit Nummer <paramref name="manager"/>.
     /// </summary>
-    public (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(int manager, Player player, int years, int salary,
-        bool insured, bool demandFilled) => _session.Do(game =>
-        game.Transfers.NegotiateRenewal(game.Managers[manager], game.Current(player), years, salary, insured, demandFilled));
+    public (NegotiationResult Result, ContractRenewal Outcome)? NegotiateRenewal(int manager, Player player, ContractFields fields,
+        bool insured) => _session.Do(game =>
+        game.Transfers.NegotiateRenewal(game.Managers[manager], game.Current(player), fields, insured));
 
     /// <summary>„Abbruch“ in der Verhandlung am Saisonende (<see cref="TransferModule.CancelRenewal"/>).</summary>
     public ContractRenewal? CancelRenewal(int manager, Player player) =>

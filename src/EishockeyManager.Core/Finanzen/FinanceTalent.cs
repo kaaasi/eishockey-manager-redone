@@ -101,7 +101,7 @@ public sealed partial class FinanceModule
     /// Spieler im Besitz des Managers: der eigene Kader ganz, dazu die an andere Vereine verliehenen und die eigenen Spieler auf
     /// dem Markt. [ORIGINAL] Datei 0x3CCEB: alle belegten Plätze des eigenen Satzes, aus den Sätzen der anderen Manager und des
     /// Markts (Satz 4) die Plätze mit Poolbesitzer +0x1A = Manager. Im Remake steht ein verliehener Spieler mit
-    /// <see cref="PlayerLoan.Origin"/> = eigener Verein im fremden Kader; ein eigener Spieler auf dem Markt steht seit A380 außerhalb
+    /// <see cref="PlayerLoan.Owner"/> = eigener Verein im fremden Kader; ein eigener Spieler auf dem Markt steht seit A380 außerhalb
     /// des Kaders (<see cref="TransferMarket.OwnListingsOutsideSquad"/>, Pool +0x1A bleibt Manager, Datei 0x470C4) und zählt
     /// mit (F089; bis dahin fehlte er).
     /// </summary>
@@ -109,7 +109,7 @@ public sealed partial class FinanceModule
     {
         var club = _game.Clubs[manager.ClubIndex];
         return club.Players.Count
-            + _game.Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Origin == club))
+            + _game.Clubs.Where(c => c != club).Sum(c => c.Players.Count(p => p.Loan?.Owner == club))
             + _game.Transfers.TransferMarket.OwnListingsOutsideSquad(club).Count();
     }
 

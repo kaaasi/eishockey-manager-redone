@@ -8,7 +8,7 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Kauf (<paramref name="loan"/> = false) bzw. Leihe eines Spielers zum gebotenen Betrag. Vom Computermarkt nach
     /// <see cref="TransferRules.Accepts"/> (Listenpreis, bei Leihe / 3), abgelehnt → Sperre <see cref="TransferListing.RejectedBy"/>
-    /// (0x472F4); wie im Original fällt die Annahme vor der Geldprüfung (0x472C8 vor 0x474F0). Von einem anderen Manager
+    /// (0x472F4); wie im Original fällt die Annahme vor der Geldprüfung (0x472C8 vor 0x474F0), der volle Kader zuletzt (<see cref="Close"/>). Von einem anderen Manager
     /// erst die Geldprüfung, dann die Unfair-Grenze <see cref="TransferRules.IsFair"/> auf dem frischen Wert (0x474F0 vor
     /// 0x47546). [REMAKE] Ohne Oberfläche ersetzt eine simulierte Antwort die Frage an den verkaufenden Manager
     /// (Original 0x47655–0x47743, im Remake <see cref="AnswerSeller"/>): angenommen ab <see cref="SimulatedSellerShare"/> des
@@ -19,7 +19,7 @@ public sealed partial class TransferMarket
     {
         var result = Bid(game, manager, listing, offer, loan, out var purchase);
         // Ohne Oberfläche: „Mach' ich!“ ohne Eingaben – der Vertrag des neuen Kaderplatzes steht (Datei 0x4AB66).
-        if (purchase is not null && Sign(game, purchase, 0, 0, insured: false, demandFilled: false) != NegotiationResult.Accepted)
+        if (purchase is not null && Sign(game, purchase, purchase.Fields, insured: false, out _) != NegotiationResult.Accepted)
             return TransferResult.Impossible;
         return result;
     }
@@ -60,14 +60,11 @@ public sealed partial class TransferMarket
         question = null;
         if (!game.Managers.Contains(manager) || !IsCurrentListing(game, listing)
             || listing.From.Index == manager.ClubIndex && !listing.IsFreeAgent && !listing.FromPool
-            || loan && listing.IsFreeAgent
-            || loan && listing.FromPool && listing.From.Index == manager.ClubIndex)
+            || loan && listing.IsFreeAgent)
             return TransferResult.Impossible;
         var club = game.Clubs[manager.ClubIndex];
         if (offer < 0 || offer == 0 && !listing.IsFreeAgent)
             return TransferResult.Unfair;
-        if (IsSquadFull(game, manager, listing.From))
-            return TransferResult.SquadFull;
         if (!_listings.Contains(listing) || listing.Seller == manager)
             return TransferResult.Impossible;
         if (IsLocked(game, manager, listing))
@@ -110,12 +107,18 @@ public sealed partial class TransferMarket
     private static void Lock(GameState game, TransferListing listing, Manager manager) =>
         listing.RejectedBy |= 0x80 | ManagerBit(game, manager);
 
-    /// <summary>Angenommenes Gebot: Kauf mit offenem Vertrag (<paramref name="purchase"/>) bzw. Leihe abgeschlossen.</summary>
+    /// <summary>
+    /// Angenommenes Gebot: Kauf mit offenem Vertrag (<paramref name="purchase"/>) bzw. Leihe abgeschlossen. [ORIGINAL] Erst hier prüft 0x42CB1
+    /// den Kader (Datei 0x477E7, „Schon 29 Mann im Team.“), also nach der Annahme durch Spieler oder Manager und nach der Geldprüfung, vor
+    /// den Würfen des neuen Platzes. Danach folgen weder Sperre noch „Der Transfer findet nicht statt.“ (0x4784C, 0x47A42).
+    /// </summary>
     private TransferResult Close(GameState game, Manager manager, TransferListing listing, long offer, bool loan,
         out TransferPurchase? purchase, out SponsorSubsidyOffer? subsidy)
     {
         purchase = null;
         subsidy = null;
+        if (IsSquadFull(game, manager, listing.From))
+            return TransferResult.SquadFull;
         if (!loan)
         {
             // [ORIGINAL] Datei 0x477E7: der neue Kaderplatz (0x42CB1) zieht Belastung und Tendenz vor der Verhandlung 0x4786A
@@ -162,6 +165,7 @@ public sealed partial class TransferMarket
             ShiftMarketResidue(game, lastImage);
         _listings.Remove(listing);
         _bids.RemoveAll(b => b.Listing == listing);
+        SetPoolClub(p, to);
         if (listing.FromPool)
         {
             if (SlotOf(p) is { } slot)
@@ -175,7 +179,8 @@ public sealed partial class TransferMarket
         }
 
         p.UnsolicitedOffer = null; // Kaderplatz entfällt samt +0x09 Bit 0x40
-        var agreement = loan ? new PlayerLoan(from, p.ContractYears, p.MonthlySalary, p.Insured) : null;
+        game.Transfers.DropOpenMessage(p); // [ORIGINAL] mit dem Markt-Platz fällt die offene Meldung (0x425B6, Datei 0x42617–0x42635)
+        var agreement = loan ? new PlayerLoan(from, p.ContractYears, p.MonthlySalary, p.Insured, FromMarket: listing.Seller is null) : null;
         _freeAgents.Remove(listing);
         PlayerFactory.Join(to, p, loan ? 1 : SquadSetup.StartContractYears, loan, agreement, managerSquad);
     }
@@ -219,6 +224,9 @@ public sealed partial class TransferMarket
             Seller = manager,
             ListedDay = game.Cups.PlayedMatchDays,
         });
+        // [ORIGINAL] 0x425B6 löscht beim Freigeben des Kaderplatzes die offene Meldung (Pool +0x1E, Datei 0x42617–0x42635); der Platz auf dem
+        // Markt behält sein +0x18. Eine stehen gebliebene Meldung verhinderte sonst jedes Gebot (0x0734E).
+        game.Transfers.DropOpenMessage(player);
         club.ForgetDressed(player); // +0x0A = 0 (Datei 0x47093)
         club.RemovePlayer(player); // Platz frei, Aufstellung ohne ihn, Nummern rücken auf (0x425B6)
         return TransferResult.Accepted;
@@ -230,8 +238,8 @@ public sealed partial class TransferMarket
     /// [ORIGINAL] Datei 0x47331–0x4733B (Pool +0x1A = Manager, Markt-Platz +0x09 ohne Bit 0x80) → 0x474E4 ([bp−0x11] = 1) →
     /// 0x477A9: Kaderplatz anlegen (0x108:0x5C, Grenze 0x1D, Datei 0x477E7), ohne Vertragsverhandlung (0x4A1DB übersprungen) und
     /// ohne Buchung den Markt-Platz unverändert zurückkopieren (0x34 Byte, Datei 0x47907), Markt-Platz freigeben (0x108:0x48,
-    /// Datei 0x47954). Kein freier Kaderplatz (0x7F) → Abbruch über 0x47A3E; das Remake meldet „Schon 29 Mann“
-    /// (<see cref="TransferResult.SquadFull"/>, Meldung der Kaderplatz-Anlage 0x42CB1).
+    /// Datei 0x47954). [ABWEICHUNG] Bei 29 Spielern bleibt er mit „Schon 29 Mann“ auf dem Markt (<see cref="TransferResult.SquadFull"/>); im
+    /// Original steht danach ein 30. im Kader (<see cref="IsSquadFull"/>).
     /// Altstände (vor A380 noch im Kader) verlieren nur den Markt-Platz.
     /// </summary>
     internal TransferResult Withdraw(TransferListing listing, GameState? game = null)
@@ -285,7 +293,7 @@ public sealed partial class TransferMarket
             return TransferResult.Impossible;
         RollBid(game, bid); // [REMAKE] Aufrufer ohne Anklicken (Tests, Werkzeuge): Wurf erst hier
         // [ORIGINAL] Datei 0x4740B–0x47428: nach der Antwort im Angebotsfenster Bit 0x80 aus und offene Meldung weg (0x4B270).
-        game.Finances.RemoveMessagesOf(bid.Listing.Player);
+        game.Transfers.DropOpenMessage(bid.Listing.Player);
         if (bid.Amount <= 0
             || bid.Listing.Seller is not { } seller || !IsCurrentListing(game, bid.Listing)
             || !game.Clubs.Contains(bid.Buyer) || bid.Buyer == bid.Listing.From
@@ -345,7 +353,7 @@ public sealed partial class TransferMarket
     {
         ArgumentNullException.ThrowIfNull(game);
         if (_bids.Remove(bid))
-            game.Finances.RemoveMessagesOf(bid.Listing.Player);
+            game.Transfers.DropOpenMessage(bid.Listing.Player);
     }
 
     /// <summary>Text der Meldung zum Ergebnis.</summary>

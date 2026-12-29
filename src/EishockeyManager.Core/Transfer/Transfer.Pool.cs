@@ -21,6 +21,35 @@ public sealed partial class TransferMarket
 
     private PoolSlot? SlotOf(Player player) => _pool.FirstOrDefault(s => ReferenceEquals(s.Player, player));
 
+    /// <summary>
+    /// Verein im Poolsatz (+0x1D) nach einem Wechsel. [ORIGINAL] 0x42CB1 trägt mit jedem neuen Kaderplatz den Managerverein ein (Datei
+    /// 0x42F95–0x42FBA), die angenommenen Angebote den Käufer (Datei 0x4745B, 0x46F85). Ihn lesen Umverteilung und Umbenennen am
+    /// Saisonwechsel. Ohne Poolplatz geschieht nichts.
+    /// </summary>
+    internal void SetPoolClub(Player player, Club club)
+    {
+        if (SlotOf(player) is { } slot)
+            slot.Club = club.Index;
+    }
+
+    /// <summary>
+    /// Ende einer Leihe vom Markt am Saisonende: Der Spieler bleibt an seinem Poolplatz und ist wieder frei. [ORIGINAL] Pool +0x1A = 6 (Datei
+    /// 0x275F1–0x275FF), Kaderplatz frei (Datei 0x27628); Name, Alter und Verein +0x1D (seit der Leihe der des Entleihers) bleiben, die
+    /// Werte des Kaderplatzes entfallen. [REMAKE] Ohne Poolplatz (Import: der Poolsatz trägt einen eigenen Spieler) wird er vertragslos.
+    /// </summary>
+    /// <returns>steht wieder im Pool; der Aufrufer nimmt ihm die Werte des Kaderplatzes (<see cref="Player.LeaveSquadForPool"/>).</returns>
+    internal bool EndMarketLoan(Club from, Player player)
+    {
+        if (SlotOf(player) is not { } slot)
+        {
+            Release(from, player);
+            return false;
+        }
+        slot.Owner = PoolOwner.Free;
+        slot.Manager = -1;
+        return true;
+    }
+
     /// <summary>Poolindex eines Spielers (1 … Größe − 1) oder <see cref="int.MaxValue"/>, wenn er im Pool nicht steht.</summary>
     internal int PoolIndexOf(Player player) => SlotOf(player)?.Index ?? int.MaxValue;
 

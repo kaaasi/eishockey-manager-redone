@@ -157,7 +157,8 @@ public sealed partial class TransferModule
     /// Eine eigene Absage gibt es im Original nicht (A230): „nicht mehr verlängern“ ist die Ruhestandsmeldung.
     /// Ein offenes Angebot verfällt mit random(0, 5) = 0 je Lauf von 0x07169 (Datei 0x0767A): Meldung gelöscht, Verhandlungssperre
     /// random(9, 17) Takte (zählt sie je Takt).
-    /// [APPROX] „Offene Meldung“ (Pool +0x1E) = schon gemeldet (<see cref="Player.Notice"/> ≠ None).
+    /// Offene Meldung = Pool +0x1E ≠ 0 (<see cref="FinanceModule.HasMessageAbout"/>), auch die eines Vereinsangebots: Mit ihr entsteht kein
+    /// Verlängerungsangebot (Datei 0x0784E), ohne sie verfällt keines (Datei 0x076AA) und ein neues ersetzt es.
     /// [ORIGINAL] (A720, A248, A726): alle Würfe aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/> in der
     /// Reihenfolge von 0x07169 – erst die Schleife über die Kaderplätze (Datei 0x07402–0x0795D), je Platz Ruhestand random(350, 450)
     /// (0x075CA), Verfall des unaufgeforderten Angebots random(0, 3) (0x0762D, der Wurf fällt für jeden Platz), Verfall des
@@ -189,11 +190,11 @@ public sealed partial class TransferModule
                 }
                 ExpireUnsolicitedOffer(p); // [ORIGINAL] Datei 0x07626–0x07673, zwischen Ruhestand und Verlängerungsangebot
                 // [ORIGINAL] Verfall eines Verlängerungsangebots (Datei 0x0767A–0x076E3): random(0, 5) = 0 → Sperre random(9, 17), Meldung weg.
-                if (p.Notice == ContractNotice.Offered && TransferRules.Random16(_game.OriginalRandom, 0, 5) == 0)
+                if (p.Notice == ContractNotice.Offered && TransferRules.Random16(_game.OriginalRandom, 0, 5) == 0 && HasOpenMessage(p))
                 {
                     p.Notice = ContractNotice.None;
                     p.NoticeYears = 0;
-                    _game.Finances.RemoveMessagesOf(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
+                    DropOpenMessage(p); // [ORIGINAL] Datei 0x0767A–0x076E3 → 0x4B270
                     p.NegotiationLock = TransferRules.Random16(_game.OriginalRandom, 9, 17);
                 }
                 if (p.OnLoan)
@@ -201,7 +202,7 @@ public sealed partial class TransferModule
                 if (TransferRules.Random16(_game.OriginalRandom, 0, SquadRules.OfferLimit(p)) != 0
                     || TransferRules.Random16(_game.OriginalRandom, 0, 3) != 0)
                     continue;
-                if (p.Notice != ContractNotice.None || p.ContractYears != 1)
+                if (HasOpenMessage(p) || p.Notice is not (ContractNotice.None or ContractNotice.Offered) || p.ContractYears != 1)
                     continue;
                 p.Notice = ContractNotice.Offered;
                 p.NegotiationLock = 0; // [ORIGINAL] +0x18 = 100 + n ersetzt eine laufende Sperre (Datei 0x07951)
@@ -267,7 +268,7 @@ public sealed partial class TransferModule
         if (club is not null)
         {
             club.RemovePlayer(p);
-            _game.Finances.RemoveMessagesOf(p);
+            DropOpenMessage(p);
             NotifyClub(club, SquadRules.RetirementText(p));
         }
         p.ContractYears = 0;
@@ -445,7 +446,7 @@ public sealed partial class TransferModule
             if (PayInsurance(manager, old, careerEnd: true) == 0)
                 _game.Finances.Notify(manager, SquadRules.SportInvalidText(old));
             club.RemovePlayer(old);
-            _game.Finances.RemoveMessagesOf(old);
+            DropOpenMessage(old);
             Retire(null, old);
         }
         else

@@ -176,13 +176,15 @@ public sealed partial class TransferModule
     /// <summary>
     /// Pool-Besitzer +0x1A eines Spielers im Kader von Manager <paramref name="holder"/>. [ORIGINAL] A629 (FILE76): ein an
     /// einen Mitmanager geliehener Spieler gehört weiter dem Verleiher (Pool 100: +0x1A = 0, +0x1D = Verein des Entleihers); die
-    /// Rückkehr am Saisonende richtet sich nach diesem Besitzer (Datei 0x27547–0x27665). [APPROX] Leihe von einem Computerverein:
-    /// Besitzer = Entleiher (nicht aufgenommen).
+    /// Rückkehr am Saisonende richtet sich nach diesem Besitzer (Datei 0x27547–0x27665). Bei einer Leihe vom Computermarkt bleibt der
+    /// Besitzer 4 (Datei 0x479B9–0x479C5 überspringt das Schreiben; FILE44 VALLIERE, Pool 179).
     /// </summary>
     private int LoanPoolOwner(Player player, int holder)
     {
-        if (player.Loan?.Origin is not { } origin)
+        if (player.Loan is not { } loan)
             return holder;
+        if (loan.Owner is not { } origin)
+            return OriginalImport.PoolOwnerMarket;
         for (var m = 0; m < _game.Managers.Count && m < OriginalImport.MarketRecord; m++)
             if (_game.Managers[m].ClubIndex == origin.Index)
                 return m;

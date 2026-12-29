@@ -122,6 +122,7 @@ public class SummerBreakCountersTests
         Assert.NotNull(valliere.Loan);
         var lender = game.Clubs[OriginalImport.ClubIndices(save, database)[0xB9 & 0x7F]];
         Assert.Same(lender, valliere.Loan!.Origin);
+        Assert.True(valliere.Loan.FromMarket); // Pool +0x1A = 4
         Assert.Equal(OriginalImport.ClubName(save.Block("far:9657"), 57), lender.Name);
         Assert.True(lender.Index >= NewGame.SelectableClubs, $"Verleiher {lender.Name} ist kein Land"); // Pool +0x1A = 4: vom Markt
         Assert.Equal(1, valliere.ContractYears);

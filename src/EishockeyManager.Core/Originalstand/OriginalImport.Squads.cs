@@ -222,10 +222,12 @@ public sealed partial class SquadModule
         // [APPROX] Stammvertrag (Laufzeit, Gehalt, Versicherung) in PlayerLoan unbelegt: Werte des Leih-Kaderplatzes; der
         // Saisonwechsel braucht nur den Verleiher (EndSquadSeason).
         var loanSlot = slot[0x0C] & 0x7F;
-        if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && _game.Clubs[clubOf[loanSlot]] is { } lender && lender != club)
+        if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && _game.Clubs[clubOf[loanSlot]] is { } lender
+            && (entry[0x1A] >= OriginalImport.PoolOwnerMarket || lender != club))
         {
             p.OnLoan = true;
-            p.Loan = new PlayerLoan(lender, p.ContractYears, p.MonthlySalary, p.Insured);
+            p.Loan = new PlayerLoan(lender, p.ContractYears, p.MonthlySalary, p.Insured,
+                FromMarket: entry[0x1A] >= OriginalImport.PoolOwnerMarket);
         }
         else
         {

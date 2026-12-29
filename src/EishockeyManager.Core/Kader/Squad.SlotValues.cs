@@ -142,6 +142,19 @@ public sealed partial class Player
     }
 
     /// <summary>
+    /// Der Spieler verlässt am Saisonende den Kader und steht wieder nur im Pool (Ende einer Leihe vom Markt): Werte des Poolsatzes, keine
+    /// Verletzung oder Sperre (beide führt nur der Kaderplatz). Das Alter zählt die Poolschleife noch einmal hoch (<see cref="TransferMarket.AgePool"/>),
+    /// der Kaderlauf hat es schon getan.
+    /// </summary>
+    internal void LeaveSquadForPool()
+    {
+        AdoptPoolValues();
+        Age--;
+        InjuredGames = 0;
+        SuspendedGames = 0;
+    }
+
+    /// <summary>
     /// Felder eines neu angelegten Kaderplatzes (Datei 0x42CB1, siehe <see cref="SquadSlotRules"/>): Belastung und Tendenz aus
     /// <paramref name="start"/>, Über-/Unterzahl 0 (memset; A674), Liga-Tore und -Spiele aus dem Pool (+0x1B/+0x1C, höchstens 255;
     /// A545), Pokal- und Europapokalzähler 0, beim Torhüter keine Gegentore (Pool +0x1B hat für ihn keinen Schreiber), Ankündigung und

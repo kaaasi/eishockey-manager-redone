@@ -85,6 +85,67 @@ public class TransferOriginalVertragScreenTests
     }
 
     /// <summary>
+    /// Klick ins Gehaltsfeld ohne Eingabe oder mit dem angezeigten Betrag, dann „Mach' ich!“: Der Vertrag steht unverändert, ohne Zufall
+    /// ([ORIGINAL] 0x4AC23–0x4AC3C).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnchangedSalary_AcceptedDirectly(bool typed)
+    {
+        var (d, game, club) = Start("Verträge");
+        var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
+        var p = TeamUi.Rows(club)[0];
+        p.MonthlySalaryThirds = typed ? 9_000 : 9_001;
+        var before = (p.ContractYears, p.MonthlySalaryThirds);
+        var stream = game.OriginalRandom.Capture();
+
+        d.Click(60, ContractsScreen.FirstRowY + 2);
+        var field = ContractsScreen.SalaryField(ContractsScreen.DialogRect(0));
+        d.Click(field.X + 5, field.Y + 2);
+        if (typed)
+            d.Type("3000");
+        d.Press(Key.Enter);
+        Accept(d);
+
+        Assert.Null(screen.Negotiating);
+        Assert.False(screen.Message.Visible);
+        Assert.Equal((before, 0), ((p.ContractYears, p.MonthlySalaryThirds), p.NegotiationLock));
+        Assert.Equal(stream, game.OriginalRandom.Capture());
+    }
+
+    /// <summary>
+    /// Verlängerungsangebot des Spielers: Klick auf die Laufzeit meldet „ist im Moment nicht verhandlungsbereit.“ ([ORIGINAL] 0x4A704);
+    /// „Abbruch“ verbraucht das Angebot (0x4A3BE, 0x4AD81), beim nächsten Öffnen ist das Feld frei. Öffnen allein ändert nichts.
+    /// </summary>
+    [GameDataFact]
+    public void OfferOfThePlayer_FieldsLocked_CancelUsesItUp()
+    {
+        var (d, game, club) = Start("Verträge");
+        var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
+        var p = TeamUi.Rows(club)[0];
+        (p.ContractYears, p.Notice, p.NoticeYears) = (1, ContractNotice.Offered, 3);
+        var before = SaveGame.Save(game);
+
+        d.Click(60, ContractsScreen.FirstRowY + 2);
+        Assert.Equal(3, screen.Dialog!.Years);
+        var field = ContractsScreen.YearsField(ContractsScreen.DialogRect(0));
+        d.Click(field.X + 5, field.Y + 2);
+        Assert.Equal(Contracts.Message(NegotiationResult.NotWilling, p), screen.Message.Lines);
+        d.Click(10, 10); // Meldung schließen
+        Assert.Equal(before, SaveGame.Save(game));
+
+        var cancel = ContractsScreen.CancelButton(ContractsScreen.DialogRect(0));
+        d.Click(cancel.X + 5, cancel.Y + 5);
+        Assert.Equal((ContractNotice.None, 1, 0), (p.Notice, p.ContractYears, p.NegotiationLock));
+
+        d.Click(60, ContractsScreen.FirstRowY + 2);
+        Assert.Equal(1, screen.Dialog!.Years);
+        d.Click(field.X + 5, field.Y + 2);
+        Assert.False(screen.Message.Visible);
+    }
+
+    /// <summary>
     /// Hinweiszeile der Liste „Verträge“ nach 0x41683 mit Maske 0x3D146 (Aufruf 0x400E0): Vertragsdauer, Gehalt, Tendenz.
     /// Überfahren ändert nichts am Spielstand.
     /// </summary>

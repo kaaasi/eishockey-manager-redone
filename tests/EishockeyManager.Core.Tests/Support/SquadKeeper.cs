@@ -17,7 +17,7 @@ internal static class SquadKeeper
     {
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players.Where(p => p.Notice == ContractNotice.Offered && p.ContractYears == 1).ToArray())
-            Contracts.Negotiate(game, manager, p, p.NoticeYears, Contracts.Demand(p) + 100, false, demandFilled: true);
+            Contracts.Negotiate(game, manager, p, 0, 0, false, demandFilled: false);
         // U4 (0x0767A): Ein Angebot verfällt nach einigen Tagen. Standard: nur angebotene Verlängerungen,
         // damit passive Proben den Kaderschwund zeigen. Proben, die den Kader trotzdem voll brauchen (Abdrücke, Entlassung
         // vermeiden), setzen <paramref name="extendExpired"/> = true: dann wird jeder Spieler im letzten Vertragsjahr ohne
