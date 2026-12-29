@@ -42,19 +42,19 @@ internal static class Live
             d.Frame();
         d.Move(319, 239); d.Save("01_minute_02");
         for (var i = 0; i < 20000 && !live.ReporterState.Busy; i++)
-            d.Frame();
+            d.LiveFrame();
         while (live.ReporterState.Busy && live.ReporterState.Lines.Count == 0)
-            d.Frame();
+            d.LiveFrame();
         d.Save("02_reporter_kopf");
         while (live.ReporterState.Busy && !live.ReporterState.Lines.Any(l => !l.Large))
-            d.Frame();
+            d.LiveFrame();
         d.Save("03_reporter_verein");
         while (live.ReporterState.Busy && live.ReporterState.Lines.All(l => l.Baseline != 10))
-            d.Frame();
-        d.Frame();
+            d.LiveFrame();
+        d.LiveFrame();
         d.Save("04_reporter_zusammenfassung");
         while (!live.WaitingForClick && !live.Done)
-            d.Frame();
+            d.LiveFrame();
         d.Save("05_minute_60");
     }
 
@@ -102,7 +102,7 @@ internal static class Live
             else if (d.Host.Current is LiveMatchScreen)
                 d.Frame();
             else
-                d.Press(Key.Enter);
+                d.Advance();
         }
         if (d.Host.Current is not GoalSceneScreen scene)
             return;
@@ -119,14 +119,14 @@ internal static class Live
             d.Frame();
         d.Save("03_pause_20");
         while (d.Host.Current is not GoalSceneScreen)
-            d.Frame();
+            d.LiveFrame();
         d.Frame();
         d.Save("04_wiederholung");
         while (d.Host.Current is GoalSceneScreen)
             d.Frame();
         var live = (LiveMatchScreen)d.Host.Current!;
         while (!live.ReporterState.Busy || live.ReporterState.Lines.Count == 0)
-            d.Frame();
+            d.LiveFrame();
         d.Frames(60);
         d.Save("05_reporter");
     }

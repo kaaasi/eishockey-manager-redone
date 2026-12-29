@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -12,10 +13,10 @@ public sealed class InjuryLineupHaltTests
 {
     private static readonly int[] ManagedClubs = [2, 5, 14];
 
-    private static GameState NewGame(int seed)
+    private static GameState NewGame(int seed, int managers = 3)
     {
         var setup = new GameSetup();
-        foreach (var club in ManagedClubs)
+        foreach (var club in ManagedClubs.Take(managers))
             setup.Managers.Add(new ManagerSetup { Name = $"M{club}", Head = 0, ClubIndex = club });
         return Core.NewGame.Create(TestGames.CreateDatabase(), setup, seed);
     }
@@ -238,5 +239,73 @@ public sealed class InjuryLineupHaltTests
         Assert.Null(run.Injury);
         Assert.Contains(run.Day!.Matches[0].Report.Events, e => e.Kind == MatchEventKind.Injury && e.Minute == run.Day.Minute);
         Finish(run);
+    }
+
+    /// <summary>
+    /// Vier Saisonwechsel mit Live-Tagen: Der passive Manager verlässt jede Aufstellung ohne Änderung (bytegleich mit dem Zwilling ohne
+    /// Halt), der aktive ersetzt jeden Verletzten von der Bank. Kein Hänger; Verletzte stehen nach dem Tag nicht in der Aufstellung.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VierSaisonwechsel_MitHalten(bool active)
+    {
+        var session = new GameSession(NewGame(3, managers: 1));
+        var twin = active ? null : new GameSession(NewGame(3, managers: 1));
+        var (injuries, replaced) = (0, 0);
+        for (var season = 0; season < 4; season++)
+        {
+            for (var guard = 0; session.Game.Seasons.Phase != SeasonPhase.SeasonOver; guard++)
+            {
+                Assert.True(guard < 1000, "Saison endet nicht");
+                Prepare(session.Game);
+                var run = session.StartLive();
+                while (!run.Completed)
+                {
+                    var more = true;
+                    while (more)
+                    {
+                        more = run.Step(haltAtInjuries: true);
+                        while (run.Injury is { } injury)
+                        {
+                            injuries++;
+                            if (run.BeginIntervention(injury.Team, injury.Club) == false && active && Replace(injury))
+                                replaced++;
+                            run.EndIntervention();
+                            more = run.Resume(haltAtInjuries: true);
+                        }
+                    }
+                    run.Release();
+                }
+                Assert.All(session.Game.Managers, m => Assert.DoesNotContain(session.Game.Clubs[m.ClubIndex].Lineup.Players, p => p.InjuredGames > 0));
+                if (twin is null)
+                    continue;
+                Prepare(twin.Game);
+                Finish(twin.StartLive());
+            }
+            if (twin is not null)
+                Assert.Equal(SaveGame.Save(twin.Game), SaveGame.Save(session.Game));
+            session.Do(game => game.Seasons.StartNextSeason());
+            twin?.Do(game => game.Seasons.StartNextSeason());
+        }
+        Assert.True(injuries > 4, $"{injuries} Verletzungen");
+        Assert.Equal(active, replaced > 0);
+    }
+
+    private static void Prepare(GameState game)
+    {
+        SquadKeeper.KeepSquads(game, extendExpired: true);
+        if (game.National.WorldCupSquadTooSmall)
+            game.National.AutoNominate(); // Bundestrainer mit weniger als 10 Spielern: „Tag weiter“ ist sonst abgewiesen
+    }
+
+    private static bool Replace(LiveInjury injury)
+    {
+        var club = injury.Club;
+        if (club.Lineup.FindSlot(injury.Player) is not { } slot
+            || club.Players.FirstOrDefault(p => p.Role == injury.Player.Role && p.Available && club.IsDressed(p) && !club.Lineup.Contains(p)) is not { } bench)
+            return false;
+        int? line = Lineup.LineOf(slot);
+        return club.ClickPlayerInMatch(bench, ref line, right: false, LineupGrid.Build(club.Lineup)) == LineupResult.Assigned;
     }
 }
