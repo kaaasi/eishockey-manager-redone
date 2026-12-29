@@ -115,3 +115,69 @@ Prüfung ersatzlos abgeschwächt. `src/EishockeyManager.Core/**` unverändert.
 
 **Akzeptierte `[APPROX]`:** keine neuen. **Annahmen:** Die Meldung am Saisonende liegt hinter allen anderen Sätzen; am selben Tag frei gewordene Sätze davor bildet
 das Remake nicht nach. Echtes Windows verhält sich bei Pfaden wie Wine.
+
+# Nachprüfung
+
+29.12.2026, Claude Opus 5.6 (frische Sitzung ohne Anteil an Umsetzung und Erstreview). Base `d10422cebe5c6cab8fd50bb956e5843c0e821d47`,
+Head `8f9a423f95da056cea711297489865f1959bd5e3` (`git rev-parse HEAD` gleich, Arbeitsbaum sauber). Umfang: Delta seit `fb55b46c`, AR-01 bis AR-04 und R35-E11 bis E13.
+
+## N1. Merge-Empfehlung
+
+**Ja** für Head `8f9a423f95da056cea711297489865f1959bd5e3`. AR-01 bis AR-04 sind behoben, E11 bis E13 umgesetzt. Kein P0, P1 oder P2; zwei neue P3 (AR-05, AR-06).
+
+**Rebase:** `git range-diff e8291c08..fb55b46c d10422ce..8f9a423f`: sieben Commits gleich, zwei nur im Kontext von `docs/arbeitspakete.md` verschieden. Der Fixlauf ist
+allein Commit `8f9a423f`; `src/EishockeyManager.Core/**` ist darin unverändert.
+
+## N2. Befunde
+
+### AR-05 (P3): Ohne Spielmodus bleibt „Los jetzt!“ stumm, auch bei unvollständiger Zeile
+
+[`SetupScreen.cs`, `TryStart`](https://github.com/kaaasi/eishockey-manager-redone/blob/8f9a423f95da056cea711297489865f1959bd5e3/src/EishockeyManager.UI/Screens/SetupScreen.cs#L342). Fahne und Weltkugel ausschalten, Verein ohne Kopf wählen, „Los jetzt!“: keine Meldung. In der
+Probe (N3) blieb der Klick 205-mal bei unvollständiger und 18-mal bei vollständiger Zeile stumm; nur ohne jeden Manager kommt eine Meldung. Das
+Original schweigt hier ebenso (0x295DF), und das Erstreview hat den Fall so beschrieben. Der Prüfauftrag „in keinem Modus stumm“ ist damit für die beiden Modi und
+für beide zusammen erfüllt, ohne Modus nicht. Vorschlag: auch hier den Grund nennen (`[REMAKE]`, z. B. „Bitte einen Spielmodus wählen.“).
+
+### AR-06 (P3): „Sichern“ überschreibt bei `NAME.ems` neben `name.ems` nicht die angeklickte Datei
+
+[`SaveLoadScreen.cs`, `Execute` und `Save`](https://github.com/kaaasi/eishockey-manager-redone/blob/8f9a423f95da056cea711297489865f1959bd5e3/src/EishockeyManager.UI/Screens/SaveLoad/SaveLoadScreen.cs#L670). Nur bei Dateisystemen mit Groß- und Kleinschreibung (Linux). Probe: beide
+Dateien anlegen, im Dialog „Sichern“ `name.ems` anklicken, Enter, Rückfrage „NAME.EMS“ mit Enter bestätigen. Ergebnis: `NAME.ems` überschrieben, `name.ems`
+unverändert. Laden und Löschen nutzen seit dem Fixlauf die gemerkte Datei, Sichern nur den Namen. Vorschlag: bei angeklickter `*.ems` auch hier `_file` nehmen.
+
+### Stand der alten Befunde
+
+| ID | Ergebnis |
+|---|---|
+| AR-01 | behoben: Kachel „Neuer“ in 250 Folgen nie stumm |
+| AR-02 | behoben: a) `NAME.ems.HOK` neben `NAME.HOK` und b) `name.hok` neben `NAME.HOK` löschen die angeklickte Datei, in „Laden“ und „Sichern“ |
+| AR-03 | behoben: Rückweg über „C:“ und `H:UNTEN` stimmen; fehlendes Laufwerk oder Verzeichnis wird gemeldet, der Dialog bleibt stehen |
+| AR-04 | behoben: alle dort genannten Mutationen sind jetzt rot |
+
+## N3. Ausgeführte Prüfungen
+
+`tools/pruefen.sh --schnell` auf dem Head, SDK 10.0.402, Ergebnis „bestanden“; CI (`build`) auf dem Head grün. Keine unzuverlässigen Tests gesehen.
+
+| Lauf | bestanden | fehlgeschlagen | übersprungen |
+|---|---:|---:|---:|
+| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`) | 6033 | 0 | 0 |
+
+Die Proben sind Tests in einer Kopie des Heads (`ScreenDriver`, Originaldaten, Laufwerke C, D und H nachgestellt).
+
+- **„LÖSCHEN“ und „Sichern“, Zufallsfolgen:** 6 × 4.000 Schritte in 7 Ordnern mit `NAME.HOK`, `name.hok`, `NAME.ems`, `name.ems`, `NAME.ems.HOK`, `Name.EMS.hok` u. a.;
+  Klicks, Tippen, Rücktaste, Laufwerksknöpfe, getippte Pfade. 2.093 Rückfragen, davon 1.682 zu einer angeklickten Datei; 1.049 Löschungen, davon 501 `*.HOK`.
+  Jedes Mal verschwand genau eine Datei: die in der Rückfrage genannte im gezeigten Ordner und, wenn angeklickt, genau diese. 73-mal gesichert, nie eine
+  `*.HOK` geändert; dreimal traf es AR-06. Spielstand bytegleich (zwei Folgen je Schritt, vier Folgen alle 40 Schritte verglichen).
+- **„Los jetzt!“, je 250 Zufallsfolgen, Klick und Enter:** Fahne und Weltkugel, nur Fahne, nur Weltkugel und „Neuer“: 0-mal stumm; nie mit
+  unvollständiger Zeile gestartet; Meldung passt in die Bildbreite; bei „Neuer“ bleibt der Spielstand bis zur Annahme bytegleich. Ohne Modus: AR-05.
+- **Getippte Pfade, „Laden“ und „Sichern“:** `D:\DA`, `D:\DA\`, `D:/DA` sofort gezeigt; `G:`, `G:\X` „Kein Zugriff auf Laufwerk G: !“; `D:\FEHLT` „Kein Zugriff auf
+  das Verzeichnis !“.
+- **Rückschaltungen:** 26 von 26 rot: sieben aus AR-04, dazu 19 weitere (exakte Schreibweise, gemerkte Datei, HOK beim Sichern wählbar bzw. überschrieben, Rückfrage vor dem Überschreiben, „Oh nein!“, Laufwerk
+  sofort, verlassenes und gelöschtes Verzeichnis, Meldung bei fehlendem Laufwerk, Esc in Namenszeile und Managername, Grund in beiden Wegen, Kopf- und Vereinspflicht, leeres
+  Namensfeld, Titelschatten, Titellinie). Filter: `SaveLoad`, `HokImportAccess`, `Setup`, `AddManagerScreen`, `TransferBuyWindow`, `TransferListKlicks` (244 Tests).
+- **Bildvergleich (k):** Ablauf `transfer-kauffenster-file40` gegen `file40_08` und `file40_09`, x 0–170, y 26–73: je 0 abweichende Pixel.
+- **em.exe, am Disassembly gelesen, nicht nachgebildet:** 0x29617–0x29693 (Kopf und Verein nur zusammen, keine Abfrage des Modus), 0x28A8F–0x28A9C (Namensfeld
+  x 45–136), 0x0BBEF (Esc leert den Text), 0x5E53B und 0x5E594 (leerer Name bleibt im Dialog), 0x5E720–0x5E75B (Fragefenster), 0x4917B–0x491DA (Linie, Titel, Farben
+  0x0A und 0x1C). Keine Abweichung gefunden.
+- **Angepasste ältere Tests:** Der Aufbau folgt den neuen Regeln (Verein wählen, Kopf- statt Namensfeld); `SaveDialog_DoesNotSelectHok` prüfte das Gegenteil von E12.
+
+**Akzeptierte `[APPROX]`:** Eine Zeile mit Namen verlangt immer Kopf und Verein (schon vorher vorhanden, jetzt auch beim neuen Spiel). **Nicht geprüft:** echtes
+Windows; Laufwerke nur nachgestellt. Die Unterschiede (n) und (o) der Übergabe habe ich nicht geprüft.
