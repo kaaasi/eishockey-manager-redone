@@ -15,8 +15,8 @@ public sealed class VerlaufFile84FelderTests
     private const int EndOfMessageText = 0x3A;
 
     /// <summary>
-    /// [ORIGINAL] Vorher wichen 26 Felder ab: 0xA88D und Kaderplatz +0x16 (Satznummer nach dem Saisonwechsel), der Rückkehrer vom Markt
-    /// (+0x0A), Tabellensicherungen der Absteiger (0x8257 Sätze 39 und 41), Zwangsabstieg in den Paarungen (0xCED8 +0x48, +0x6C),
+    /// [ORIGINAL] Vorher wichen 26 Felder ab: 0xA88D und Kaderplatz +0x16 (Satznummer nach dem Saisonwechsel), die Reihe des
+    /// Rückkehrers vom Markt (+0x15), Tabellensicherungen der Absteiger (0x8257 Sätze 39 und 41), Zwangsabstieg in den Paarungen (0xCED8 +0x48, +0x6C),
     /// Linienwechsel-Modus ohne Spiel und der Text der Meldung vom 26. April (0xD294 Satz 2). Übrig bleiben zwei Satznummern der
     /// Zuschauerstatistik, die im Original nach dem Saisonwechsel auf fremde Vereine zeigen (+0x114, +0x115; das Remake nennt weiter
     /// den wirklichen Gegner), und die Stapelreste hinter dem Text der Meldung.

@@ -106,7 +106,8 @@ public sealed partial class SquadModule
         foreach (var (player, _, _, dressed) in players)
             if (dressed && !club.Lineup.Contains(player) && club.DressedCount < Club.MaxDressed)
                 club.Dress(player);
-        // Der Spieler auf dem Markt-Platz stand im Hilfsaufbau noch im Kader: Er ist nicht mehr eingesetzt (+0x0A = 0, Datei 0x47093).
+        // Der Spieler auf dem Markt-Platz stand im Hilfsaufbau noch im Kader, je nach dessen Zufallsfolge als Ersatz: Er ist nicht mehr
+        // eingesetzt (+0x0A = 0, Datei 0x47093), auch nicht nach der Rückkehr.
         foreach (var player in onMarket)
             club.ForgetDressed(player);
         // A939: +0x15 der Plätze ohne Platz in der Aufstellung (Verletzte, nicht Ausgewählte der Neuaufstellung) bleibt erhalten

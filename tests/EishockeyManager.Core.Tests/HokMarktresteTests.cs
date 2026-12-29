@@ -48,6 +48,29 @@ public sealed class HokMarktresteTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Der Spieler auf dem Markt-Platz ist nicht eingesetzt (+0x0A = 0, Datei 0x47093), auch nicht nach der Rückkehr in den Kader
+    /// (FILE84 HOHENADL, Export Verlauf FILE84 Tag 1 Satz 0 Platz 10). Im Kader des Hilfsaufbaus kann er dagegen als Ersatz eingesetzt
+    /// sein, je nach dessen Zufallsfolge; der Test stellt diesen Fall vor der Übernahme von Hand her.
+    /// </summary>
+    [GameDataFact]
+    public void MarketPlayerDressedBeforeImport_ReturnsUndressed()
+    {
+        var (game, original, raw) = Import("FILE84.HOK");
+        var club = game.Clubs[game.Managers[0].ClubIndex];
+        var player = game.Transfers.TransferMarket.Listings.Single(l => l.Seller == game.Managers[0]).Player;
+        PlayerFactory.InsertSlot(club, player, managerSquad: true);
+        if (club.DressedCount >= Club.MaxDressed)
+            Assert.Equal(LineupResult.Undressed, club.Undress(club.Dressed.First(p => !club.Lineup.Contains(p))));
+        Assert.Equal(LineupResult.Dressed, club.Dress(player));
+
+        game.Squads.ApplySquad(original, club, 0, OriginalImport.ClubIndices(original, ClubDatabase.Parse(raw)), []);
+
+        Assert.DoesNotContain(player, club.Players);
+        PlayerFactory.InsertSlot(club, player, managerSquad: true);
+        Assert.False(club.IsDressed(player));
+    }
+
+    /// <summary>
     /// [ORIGINAL] Freigabe eines Platzes vor Platz 10 (FILE41: zehn Angebote, Rest auf Platz 10): die Plätze dahinter rücken auf,
     /// der Rest von Platz 10 steht danach auf Platz 9 und 10 (wie FILE43). Spielstand sichern und laden behält ihn.
     /// </summary>

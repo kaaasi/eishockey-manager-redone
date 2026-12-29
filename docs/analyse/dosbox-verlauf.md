@@ -255,8 +255,8 @@ aufstellen“ ab). Übrig an Tag 1: Satznummern und Tabellen (#1409, 17), Nachri
 anders) und die Anzeigereihe 0xA88D (0x36 → 0x3E, ohne Issue).
 
 **Nachrechnung `export-reste` (Runde 35, Cloud):** Felder Tag 1 mit Schalter 26 → 6, Tag 2 weiter 29, Tag 3–6 und FILE52 Tag 1–8 weiter 0,
-`file80-weltkugel` TAG07 3 → 2, Zugfolgen gleich. Behoben: Satznummern in 0xA88D und Kaderplatz +0x16 (#1428, #1409), Rückkehrer vom Markt nicht
-eingesetzt, Tabellensicherungen der Absteiger, Zwangsabstieg in 0xCED8, Linienwechsel-Modus ohne Spiel (Z-40), Nachrichten Satz 2 (#1411). Dessen
+`file80-weltkugel` TAG07 3 → 2, Zugfolgen gleich. Behoben: Satznummern in 0xA88D und Kaderplatz +0x16 (#1428, #1409), Reihe des Rückkehrers vom
+Markt (Kaderplatz +0x15), Tabellensicherungen der Absteiger, Zwangsabstieg in 0xCED8, Linienwechsel-Modus ohne Spiel (Z-40), Nachrichten Satz 2 (#1411). Dessen
 Meldung trug zudem das falsche Datum: In Schritt (c) der WM-Schleife gilt der Tag der Spiele, nach dem Laden am Markierungstag mit
 Zählerversatz. Übrig an Tag 1: Managersatz +0x114 und +0x115 (Rekordgegner; das Original zeigt nach dem Satztausch einen fremden Verein, hier bewusst
 der wirkliche Gegner) und vier Zeilen Stapelreste hinter dem Text von Satz 2. Tag 2: nur solche Stapelreste (Sätze 2–5), im Original von Lauf zu

@@ -57,8 +57,9 @@ public static partial class MatchEngine
     // in 60 Minuten entschiedenen Pokalpaarung 0x32/0x33 = 4/9 → 5/0 (Mitschnitt tag05-schreiber: 0x32 04 → 05 in 0x38A36,
     // Kette über 0x35691, vor der Pokalwertung 0x34B76).
     // Schon am Ende jedes Spieltagsablaufs 0x36B5D läuft dieselbe Leerung für die Vereine der Managersätze 0 … 5 (Datei 0x377F7–0x37831,
-    // zusammen höchstens 2.000 Aufrufe): Satz 5 trägt das Land des Bundestrainers (0xFD ohne Amt, 0x35540 kehrt dann zurück), ein
-    // Managersatz ohne Manager den Vereinssatz 0 (+0x14 = 0, FILE01, FILE52, FILE84). Ein Land ohne Bundestrainer und die übrigen
+    // je Satz, bis keine Strafe mehr läuft): Satz 5 trägt das Land des Bundestrainers (0xFD ohne Amt, 0x35540 kehrt dann zurück), ein
+    // Managersatz ohne Manager den Vereinssatz 0 (+0x14 = 0, FILE01, FILE52, FILE84). Der Zähler [bp−0xA] mit der Grenze 0x7D0 zählt nur
+    // Sätze, nicht Aufrufe (Datei 0x3782A), begrenzt also nichts. Ein Land ohne Bundestrainer und die übrigen
     // Computervereine behalten ihre Strafbank.
     // [APPROX] Das Remake leert sie am Ende der Paarung (nach Tabelle und Statistik des Termins) statt nach allen Wettbewerben des
     // Tages; dazwischen liest nichts die Felder (ein Managerverein spielt einmal am Tag).

@@ -346,7 +346,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Schemanummer und Vorgänger-Sonderfall wie bei `saison-reste`; Tests, betroffene Doku.
 - **Abnahme:** FILE84 Tag 1 bis auf die Ausnahmen aus R33-E4 = B feldgleich, jeder übrige Rest einzeln im PR begründet; die vier Punkte aus Z-40 und Z-25 einzeln mit Test oder
   Beleg „schon erledigt“; Teil 6: Tests für die 40. und 41. Nachricht, Export mit mehr als 24 und Bildprobe mit 40; Zugfolge unverändert, solange höchstens 24 Nachrichten liegen; Rundreise weiter 0.
-- **Status:** PR #1526: alle sechs Teile fertig (29.12.2026), wartet auf das Erstreview. FILE84 Tag 1: 26 → 6 Felder, alle begründet.
+- **Status:** PR #1526: alle sechs Teile fertig, Erstreview Ja, P3-1 bis P3-3 behoben (29.12.2026), wartet auf die Delta-Prüfung. FILE84 Tag 1: 26 → 6 Felder, alle begründet.
 
 ### Spur `p5-spieler` – Schreibschutz für Spieler, statische Felder
 
