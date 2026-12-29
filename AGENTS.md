@@ -61,6 +61,8 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
   Pakets in eine eigene Datei** im Ordner ihres Moduls (`Finanzen/FinanceModule.Kredit.cs` o. ä.).
   Neue Daten eines herausgelösten Moduls gehören in dessen Modulklasse (`Ablauf/GameModule.cs`), nicht in `GameState`: im Beispiel
   `partial class FinanceModule` in `Finanzen/FinanceModule.Kredit.cs`. Feldnamen müssen über Rahmen und Module eindeutig sein.
+  Wer ein Zustandsfeld oder eine gespeicherte Aufzählung ändert, legt Stufe und Umstellungsschritt an, damit alte Spielstände laden
+  (`docs/formate/spielstand.md`, „Format ändern“).
   Jede Core-Datei liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
   `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand` (Import, Export, Restfelder), `Spielstand`
   (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen einer Spur nennen Modulordner.

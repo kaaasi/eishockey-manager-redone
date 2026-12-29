@@ -494,9 +494,9 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 80) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 81) ↔ HOK
 
-> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar ist nur das aktuelle Schema. Die Vermerke bleiben als Herkunft der Felder.
+> Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind Stände ab Schema 81 ([spielstand.md](spielstand.md), „Alte Spielstände laden“). Die Vermerke bleiben als Herkunft der Felder.
 
 Spur `hok-import`, Teil 1 (Runde 14, E14-1 C). Jedes Feld des Remake-Spielstands (`SaveGame.SchemaDescription()`, ohne die
 Hilfsfelder von Tupeln) steht hier genau einmal; der Test `OriginalImportFieldMapTests` prüft das gegen das Schema und wird
@@ -1322,6 +1322,7 @@ liegt bei den genannten Spuren.
 - Schema 79 (Runde 35, Spur `funde-vertrag`): `PlayerLoan.FromMarket` (Pool +0x1A = 4 bei einer Leihe vom Computermarkt). Keine Migration.
 - Schema 80 (Runde 35, Spur `funde-ablauf`): `Playoffs.DatesPlayed` (0x5D3B/0xCCA3, gespielte Endspieltermine) und Ereignis
   `SeasonEvent.CareerEnded` (Symbol 11). Keine Migration.
+- Schema 81 (Runde 35, Spur `spielstand-stufen`): Prüfsumme der Datei, kein Feld geändert. Erste Stufe, die spätere Versionen laden.
 
 ### Zugang (Teil 3)
 
