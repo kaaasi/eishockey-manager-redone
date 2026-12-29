@@ -122,6 +122,8 @@ GPT-6.2 Sol. Plan-Review Sonnet 5.6 (reiner Doku-PR).
 | `funde-vertrag` | 1b | Funde zu Verträgen, Transfermarkt, Versicherung | Opus 5.6, Erstreview Opus 5.6 | Regeln, Geld, Zufallsfolge |
 | `funde-anzeige` | 1b | P3 der Anzeige, Laufwerksknöpfe, P3 aus den Reviews | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Dateizugriff |
 | `export-reste` | 2 | #1409, #1411, #1428, #1412, Z-25, Z-40 | Opus 5.6, Erstreview Opus 5.6 | Disassembly, HOK-Export |
+| `anzeige-reste` | 2 | acht Unterschiede aus #1515, „Wer weiß...“ ohne Kopf | Opus 5.6, Erstreview Opus 5.6 | Bildvergleich, Bedienung |
+| `verlauf-strafbank` | 2 | 617 und 681 abweichende Felder beim Strafbank-Vergleich (Review #1492) | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge gegen Mitschnitt |
 | `spielstand-stufen` | 3 | P7 | Opus 5.6, Erstreview Opus 5.6 | Datenverlust bei Fehlern, trägt alle späteren Versionen |
 | `p5-spieler` | 3 | private Setter für `Player`, statische Felder | Opus 5.6, Erstreview Opus 5.6 | Zustand im ganzen Kern |
 | `p5-schnitt-2` | 4 | Projekte Sitzung und Grundlagen (P-C) | Opus 5.6, Erstreview Opus 5.6 | Architektur |
@@ -219,7 +221,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   Tests, `docs/spielberechnung.md`, `docs/analyse/live-spieltag.md`. Nicht `Saison/**`, `Wettbewerbe/**`, `Finanzen/**`.
 - **Abnahme:** je umgesetztem Fund Nachbildung am em.exe bzw. vorhandener Beleg des Reviews, Test rot → grün; Z-02: Summe der Spielertore gleich den Toren des Vereins bei allen
   drei Stufen des Zusehens; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet (R21-D2).
-- **Status:** fertig (PR #1512, Erstreview ja, P3-1 und P3-2 behoben, Delta-Prüfung ausstehend; Claude Code, 29.12.2026).
+- **Status:** fertig (PR #1512, Erstreview ja, P3-1 und P3-2 behoben; gemergt 29.12.2026).
 
 ### Spur `funde-ablauf` – Funde zu Tag, Saison und Wettbewerben
 
@@ -235,7 +237,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
   `Statistik/**` nur Bestenliste und Verlauf, `Originalstand/**` nur für dieselben Werte und PR35-01; Tests, betroffene Doku. Nicht `Spiel/**`.
 - **Abnahme:** je Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Liste aller Nummern im PR (Soll = umgesetzt + bewusst anders + widerlegt mit Beleg);
   Mehrsaisonprobe passiv und aktiv in allen drei Modi; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig (PR #1513, Erstreview ja, P3-1 und P3-2 behoben; nach #1514 rebased, Schema 80, Delta-Prüfung des Rebase ausstehend; Claude Code, 29.12.2026).
+- **Status:** fertig (PR #1513, Erstreview ja, P3-1 und P3-2 behoben; nach #1514 rebased, Schema 80; gemergt 29.12.2026).
 
 ### Spur `funde-vertrag` – Funde zu Verträgen, Transfermarkt und Versicherung
 
@@ -248,7 +250,7 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Abnahme:** je umgesetztem Fund Nachbildung oder vorhandener Beleg, Test rot → grün; Z-45: 500 Verhandlungen mit leerer Eingabe, alle angenommen, kein Zufallszug, ebenso mit getipptem gleichem
   Betrag ohne Drittelrest; Mehrsaisonprobe passiv und
   aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig (#1514, Erstreview ja, P3-1 bis P3-3 behoben, Delta-Prüfung ausstehend). Z-06, Z-07, Z-08, Z-16, Z-44, Z-45, Z-46, Z-48, Z-49, Eingabe „0“ und beide Punkte des Beifangs umgesetzt; Z-24 bleibt mit Marke. Schema 79.
+- **Status:** gemergt 29.12.2026 (#1514, Erstreview ja, P3-1 bis P3-3 behoben). Z-06, Z-07, Z-08, Z-16, Z-44, Z-45, Z-46, Z-48, Z-49, Eingabe „0“ und beide Punkte des Beifangs umgesetzt; Z-24 bleibt mit Marke. Schema 79.
 
 ### Spur `funde-anzeige` – Funde der Anzeige, Laufwerksknöpfe, P3 aus den Reviews
 
@@ -263,6 +265,32 @@ Jede führt im PR eine Liste ihrer Nummern (Soll = umgesetzt + bewusst anders mi
 - **Abnahme:** je umgesetztem Fund Test rot → grün, Bildvergleich, wo ein Original-Bild vorliegt (im PR nennen, wo nicht); Öffnen ändert keinen Zustand; Pfade unter Windows am
   Code und mit Tests, Probe auf echtem Windows durch den Nutzer vor 0.91.
 - **Status:** offen, wartet auf den Merge von Welle 1.
+
+### Spur `anzeige-reste` – Reste der Anzeige und Bedienung vor 0.91
+
+Nutzer 29.12.2026: R35-E5 = Kopf bei „Wer weiß...“ weglassen, R35-E6 = alle acht Unterschiede vor 0.91.
+
+- **Teile:** 1. Fenster „Weltmeister – Wer weiß...“ im Modus „nur Fahne“: kein Kopf (Fehler des Originals: es zeigt den Manager auf Vereinssatz 0), Marke `[ABWEICHUNG]`.
+  2. (a) Finanzen: Das Original wählt die Seite beim Überfahren, das Remake erst beim Klick. (b) Banner „DEB-Pokal“ auch an Terminen ohne eigenes Spiel (35E4Ch).
+  3. (c) Laden: Verzeichniszeile per Klick editierbar, Rechtsklick auf Verzeichnis- oder Namenszeile führt aus. (d) Blättern in der Leiste am Saisonende.
+  (e) Glyphe „ß“ (7Fh im Original, 7Eh hier) prüfen. 4. (f) Bei offenem Kauffenster bleibt die Herkunftszeile stehen (`file40_08`). (g) „unfair“ ist ein Fragefenster mit „Nie“ und „Nein“ (4C246h).
+  (h) Spielvorbereitung: Klick auf das leere Wappenfeld öffnet die Vereinswahl; nach jeder Kopfwahl wird der Name neu gefragt.
+- **Vor dem Umbau** je Punkt am em.exe bestätigen (die Übergaben in #1515 nennen sie nur). Hat die Antwort auf (g) eine Folge im Spiel, diese mit umsetzen und im PR nennen.
+- **Dateien:** `src/EishockeyManager.UI/**`, Tests, Bildschirmfoto-Abläufe, Doku; im Kern nur, wenn (g) es verlangt, minimal und mit Begründung.
+- **Abnahme:** je Punkt Test rot → grün oder begründet „schon gleich“; Bildvergleich, wo ein Original-Bild vorliegt; Öffnen ändert keinen Zustand. Nummernliste im PR (Soll 9).
+- **Status:** offen, wartet auf den Merge von `funde-anzeige` (#1515).
+
+### Spur `verlauf-strafbank` – Abweichung beim Strafbank-Vergleich klären
+
+Nutzer 29.12.2026: R35-E7 = vor 0.91 untersuchen. Grundlage: „Hinweis an die Leitstelle“ in `docs/reviews/2026-12-29-dosbox-strafbank.md`, `docs/analyse/dosbox-verlauf.md` Abschnitt „Strafbank“.
+
+- **Frage:** Warum weicht das Remake (`verlauf-tag`, `srand` +2 s) zu 12:00:00 in 681 und zu 16:37:00 in 617 Feldern vom Original ab, zu 18:26:00 nur in 35? Startwert des Vergleichs oder Regelunterschied?
+- **Teile:** 1. Abweichung auf aktuellem `main` neu messen. 2. Zu 16:37:00 den ersten abweichenden Zug gegen den Mitschnitt (`zuege-original.tsv.gz`, 2.930 rand, 28.231 lrandom) bestimmen und die
+  Ursache am em.exe belegen. 3. Prüfen, ob dieselbe Ursache 12:00:00 und die 35 Felder zu 18:26:00 erklärt. 4. Regelunterschied beheben (erst roter Test), wenn er in `Spiel` oder `Ablauf` liegt; sonst Befund
+  und Vorschlag in der Übergabe. Liegt es am Vergleich, Werkzeug oder Beschreibung berichtigen.
+- **Dateien:** `src/EishockeyManager.Core/Spiel/**`, `Ablauf/**`, `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`. Nicht `Originalstand/**` (`export-reste`) und nicht `UI/**` (`anzeige-reste`).
+- **Abnahme:** Felderzahl je Startuhr vorher und nachher; übrige Verlaufsvergleiche nicht schlechter; geänderte Abdrücke je Testdatei begründet. Nach zwei Teilen ohne Ursache: Stand dokumentieren und enden.
+- **Status:** offen.
 
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
