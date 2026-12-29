@@ -138,9 +138,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x05B0D,0x059B8,Basis 0x238,Tagesablauf,Schleife,MatchEngine.LiveStep.cs,183,umgesetzt,Transfer.Unsolicited.cs:Bidder,"Wiederholen bis zur Annahme; das Remake endet nur ohne passenden Verein nach 10.000 Versuchen ([APPROX], synthetisch)"
 0x05B39,0x05B1A,Basis 0x238,Spiel,Bedingung,Player.Attributes.cs,0,umgesetzt,MatchEngine.Injuries.cs:Inflict,Poolform nur über 20 mindern.
 0x05BB9,0x05B1A,Basis 0x238,Spiel,Schleife,Player.Attributes.cs,61,umgesetzt,MatchEngine.Injuries.cs:Inflict,"Art neu ziehen, bis random(0, 15) die Häufigkeit nicht übersteigt."
-0x05BFB,0x05B1A,Basis 0x238,Spiel,Bedingung,MatchEngine.Intervention.cs,85,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
-0x05C2E,0x05B1A,Basis 0x238,Spiel,Bedingung,MatchEngine.Intervention.cs,34,umgesetzt,MatchEngine.Injuries.cs:Permanent,Schwere Art mit gleicher Wahrscheinlichkeit für immer (0xFF).
-0x05C3F,0x05B1A,Basis 0x238,Spiel,Schleife,MatchEngine.Intervention.cs,17,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
+0x05BFB,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.cs,85,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
+0x05C2E,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.cs,34,umgesetzt,MatchEngine.Injuries.cs:Permanent,Schwere Art mit gleicher Wahrscheinlichkeit für immer (0xFF).
+0x05C3F,0x05B1A,Basis 0x238,Spiel,Schleife,CupsNational.Lineup.cs,17,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
 0x05CCB,0x05CA0,Basis 0x238,übrige,Schleife,OriginalImport.League.cs,0,,,
 0x05CEC,0x05CA0,Basis 0x238,übrige,Bedingung,ClubScheduleWindow.cs,0,,,
 0x05D18,0x05CA0,Basis 0x238,übrige,Bedingung,ClubScheduleWindow.cs,0,,,
@@ -828,34 +828,34 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0BB1D,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,14,,,
 0x0BB31,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,34,,,
 0x0BB71,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,98,,,
-0x0BBB5,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,58,,,
-0x0BBF4,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,5,,,
-0x0BC05,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,22,,,
-0x0BC0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,31,,,
-0x0BC4F,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,96,,,
-0x0BCB1,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,194,,,
-0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,203,,,
-0x0BCC0,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,209,,,
-0x0BCFA,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,189,,,
-0x0BD06,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,177,,,
-0x0BD0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,169,,,
-0x0BD13,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,164,,,
-0x0BD19,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,158,,,
-0x0BD1F,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,152,,,
-0x0BD29,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,142,,,
-0x0BD39,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,126,,,
-0x0BD3F,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,120,,,
+0x0BBB5,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,58,,,
+0x0BBF4,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,,,
+0x0BC05,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,8,,,
+0x0BC0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,17,,,
+0x0BC4F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,82,,,
+0x0BCB1,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x0BCC0,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x0BCFA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x0BD06,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,10,,,
+0x0BD0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,18,,,
+0x0BD13,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,23,,,
+0x0BD19,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,29,,,
+0x0BD1F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,35,,,
+0x0BD29,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,45,,,
+0x0BD39,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,61,,,
+0x0BD3F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,67,,,
 0x0BDDD,0x0BAFB,Basis 0x99f,übrige,Schleife,TransferDialog.cs,13,,,
 0x0BE28,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,88,,,
 0x0BE5D,0x0BAFB,Basis 0x99f,übrige,Schleife,TransferDialog.cs,141,,,
-0x0BE7E,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BE84,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BE8D,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BE93,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BE9C,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BEA2,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BEB6,0x0BE71,Basis 0x99f,übrige,Bedingung,,,,,
-0x0BEC6,0x0BE71,Basis 0x99f,übrige,Schleife,,,,,
+0x0BE7E,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,13,,,
+0x0BE84,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,19,,,
+0x0BE8D,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,28,,,
+0x0BE93,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,34,,,
+0x0BE9C,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,43,,,
+0x0BEA2,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,49,,,
+0x0BEB6,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,69,,,
+0x0BEC6,0x0BE71,Basis 0x99f,übrige,Schleife,SaveLoadScreen.cs,85,,,
 0x0BED6,0x0BECD,Basis 0x99f,übrige,Bedingung,ClubScheduleWindow.cs,9,,,
 0x0BF7E,0x0BF64,Basis 0x99f,übrige,Bedingung,,,,,
 0x0BFA9,0x0BF64,Basis 0x99f,übrige,Schleife,,,,,
@@ -1853,7 +1853,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x312B6,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsWorld.cs,0,umgesetzt,CupsNational.GameState.cs:SetNationalBudget;CupsNational.cs:BudgetFor,"Etat nach dem Platz Deutschlands, sonst Mindestetat"
 0x312CA,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsWorld.cs,0,umgesetzt,CupsNational.GameState.cs:SetNationalBudget;CupsNational.cs:BudgetFor,"Etat nach dem Platz Deutschlands, sonst Mindestetat"
 0x312D3,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsWorld.cs,0,umgesetzt,CupsNational.GameState.cs:SetNationalBudget;CupsNational.cs:BudgetFor,"Etat nach dem Platz Deutschlands, sonst Mindestetat"
-0x31362,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,SeasonEndScreen.cs,13,umgesetzt,CupsWorld.cs:PlayDay;SeasonRecord.cs:TrophyStep,Sieger des Endspiels: Weltmeister und Foto
+0x31362,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsWorld.cs,17,umgesetzt,CupsWorld.cs:PlayDay;SeasonRecord.cs:TrophyStep,Sieger des Endspiels: Weltmeister und Foto
 0x31395,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsWorld.cs,29,umgesetzt,CupsWorld.cs:PlayDay,Vier Spiele je K.-o.-Termin
 0x313AF,0x3139F,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,MatchDayScreen.cs,0,fehlt,MatchDayScreen.cs:Enqueue,"Original zeigt an jedem Europapokaltermin das Banner „Europacup“; Remake nur, wenn ein Managerverein an dem Termin spielt"
 0x313D1,0x3139F,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,7,umgesetzt,CupsEurope.cs:StartSeason;CupsEurope.cs:PlayDay,Anmeldung oder Spieltag
@@ -2337,8 +2337,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x35C9B,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
 0x35CE0,0x35CBE,Ov 0xf0 (42E9),übrige,Bedingung,LivePenaltyScreen.cs,34,,,
 0x35E19,0x35D5D,Ov 0xf0 (42E9),übrige,Bedingung,MatchDayScreen.cs,4,,,
-0x35E56,0x35E4C,Ov 0xf0 (42E9),Wettbewerbe,Bedingung,MatchEngine.Injuries.cs,10,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;CupsDeb.cs:PlayDay,"Ohne offene Paarung kein Spieltag, nur Wertung und Auslosung."
-0x35E5D,0x35E4C,Ov 0xf0 (42E9),Wettbewerbe,Bedingung,MatchEngine.Injuries.cs,17,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;CupsDeb.cs:PlayDay,"Ohne offene Paarung kein Spieltag, nur Wertung und Auslosung."
+0x35E56,0x35E4C,Ov 0xf0 (42E9),Wettbewerbe,Bedingung,MatchDayScreen.cs,0,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;CupsDeb.cs:PlayDay,"Ohne offene Paarung kein Spieltag, nur Wertung und Auslosung."
+0x35E5D,0x35E4C,Ov 0xf0 (42E9),Wettbewerbe,Bedingung,MatchDayScreen.cs,0,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;CupsDeb.cs:PlayDay,"Ohne offene Paarung kein Spieltag, nur Wertung und Auslosung."
 0x35F99,0x35EDD,Ov 0xf0 (42E9),Saisonwechsel,Bedingung,CupsWorld.cs,0,ohne Wirkung,,Führt die Satznummer Deutschlands beim Ländertausch nach; im Remake behalten Länder ihren Index
 0x35FA7,0x35EDD,Ov 0xf0 (42E9),Saisonwechsel,Bedingung,CupsWorld.cs,0,ohne Wirkung,,Führt die Satznummer Deutschlands beim Ländertausch nach; im Remake behalten Länder ihren Index
 0x35FCD,0x35EDD,Ov 0xf0 (42E9),Saisonwechsel,Schleife,CupsWorld.cs,4,umgesetzt,CupsWorld.cs:Mix;Rng.Start.cs:StartProgram,20 Tausche der Länder
@@ -3521,7 +3521,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,,,
 0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,,,
 0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,,,
-0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,68,,,
+0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,,,
 0x4233D,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,,,
 0x423AA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,,,
 0x423F1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,31,,,
@@ -3912,8 +3912,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x469B5,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,FinanceTalent.cs,0,umgesetzt,FinanceTalent.cs:StartTalentSearch,Konto muss größer als der Preis sein.
 0x469F8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,FinanceTalent.cs,0,umgesetzt,FinanceTalent.cs:StartTalentSearch,Zähler mit 1/4 um 6 länger.
 0x46A92,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,5,umgesetzt,TransferScreen.cs:SquadRowAt,Zeile des eigenen Kaders getroffen.
-0x46AAA,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,fehlt,TransferScreen.cs:Update,Z-51: Linksklick verlässt den Bildschirm nur oberhalb von y 14; im Remake auch neben und unter den Fenstern.
-0x46AB0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,TransferScreen.cs,0,fehlt,TransferScreen.cs:Update,Z-51: Linksklick verlässt den Bildschirm nur oberhalb von y 14; im Remake auch neben und unter den Fenstern.
+0x46AAA,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Update,
+0x46AB0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Update,
 0x46AC8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:HoveredEntry,Eintrag unter der Maus.
 0x46AD1,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:HoveredEntry,Eintrag unter der Maus.
 0x46AE8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:HoveredEntry,Eintrag unter der Maus.
@@ -3922,13 +3922,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x46BE2,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:OriginText,Statuszeile „von“ bzw. „aus“ bei Nationalspielern.
 0x46C0C,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:OriginText,Bei Spielern eines Managers steht dessen Name.
 0x46CD5,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Update,Linksklick auf einen Eintrag.
-0x46CDB,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,fehlt,TransferScreen.cs:EntryBuy,"Z-51: Kauf oder Leihe gilt im ganzen Eintrag (Grenze x 250); im Remake nur in der Preiszeile, die Namenszeile öffnet die Spielerdaten."
-0x46CF8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,TransferScreen.cs,0,fehlt,TransferScreen.cs:Update,Z-51: Rechtsklick auf einen Spieler (Liste oder eigener Kader) öffnet die Spielerdaten; im Remake verlässt er den Bildschirm.
+0x46CDB,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:EntryBuy,
+0x46CF8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:ShowPlayerData,
 0x46D19,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:TrackHoverEntry,Markierungslinien.
 0x46D22,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:TrackHoverEntry,Markierungslinien.
 0x46D8A,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,ohne Wirkung,,Verteiler der Klickart.
 0x46D97,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,ohne Wirkung,,Verteiler der Klickart.
-0x46DA1,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,fehlt,TransferScreen.cs:Update,Z-51: Rechtsklick auf einen Spieler (Liste oder eigener Kader) öffnet die Spielerdaten; im Remake verlässt er den Bildschirm.
+0x46DA1,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:ShowPlayerData,
 0x46DDD,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,ShortMessageTexts.cs:AnnouncedRetirement,
 0x46E09,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,SquadResidue.cs,0,umgesetzt,Transfer.Unsolicited.cs:OpenUnsolicitedOffer,
 0x46E2B,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,SquadResidue.cs,0,umgesetzt,Transfer.Unsolicited.cs:AmountThirds,Höheres Angebot aus dem Ausland.
@@ -3947,12 +3947,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4718C,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.cs,46,ohne Wirkung,,"Das Bit des Managers steht nie ohne Bit 0x80, dieser Fall ist bei 0x4715C beendet."
 0x471A9,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.cs,75,umgesetzt,TransferScreen.cs:Update,Eigener oder fremder Marktplatz.
 0x472AB,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,8,umgesetzt,Transfer.Bidding.cs:Bid,"Annahme des Computermarkts, sonst Sperre."
-0x472B3,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,fehlt,Transfer.Bidding.cs:Bid,Z-51: Leeres Gebot oder 0 beendet den Vorgang ohne Meldung; das Remake gibt den Preis vor und meldet bei 0 „unfair“.
+0x472B3,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,umgesetzt,TransferDialog.cs:UpdateAmount,
 0x472D0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,8,umgesetzt,Transfer.Bidding.cs:Bid,"Annahme des Computermarkts, sonst Sperre."
 0x4732C,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,5,umgesetzt,TransferScreen.cs:Update,Eigener oder fremder Marktplatz.
 0x47339,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,0,umgesetzt,TransferScreen.cs:OpenBid,"Angebot liegt vor, sonst zurück in den Kader."
 0x47437,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,15,umgesetzt,TransferScreen.cs:Confirm,„Verkaufen“ oder „Behalten“.
-0x474EE,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,fehlt,Transfer.Bidding.cs:Bid,Z-51: Leeres Gebot oder 0 beendet den Vorgang ohne Meldung; das Remake gibt den Preis vor und meldet bei 0 „unfair“.
+0x474EE,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,umgesetzt,TransferDialog.cs:UpdateAmount,
 0x47506,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,22,umgesetzt,Transfer.Bidding.cs:Bid,Geldprüfung.
 0x47508,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,24,umgesetzt,Transfer.Bidding.cs:Bid,Geldprüfung.
 0x4750D,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Bidding.cs,29,umgesetzt,Transfer.Bidding.cs:Bid,Geldprüfung.
@@ -3989,7 +3989,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x47A98,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Purchase.cs,0,fehlt,Transfer.Purchase.cs:Sign,"Z-46: Scheitert die Verhandlung nach einem Kauf vom Computermarkt (auch durch „Abbruch“), wird der Marktplatz für den Bieter gesperrt."
 0x47ABD,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,9,umgesetzt,Transfer.Unsolicited.cs:AnswerSeller,"„Nein !“ sperrt, „unfair“ nicht."
 0x47AC6,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,0,umgesetzt,Transfer.Unsolicited.cs:AnswerSeller,"„Nein !“ sperrt, „unfair“ nicht."
-0x47AED,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,fehlt,Transfer.Bidding.cs:Bid,Z-51: Leeres Gebot oder 0 beendet den Vorgang ohne Meldung; das Remake gibt den Preis vor und meldet bei 0 „unfair“.
+0x47AED,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferDialog.cs,0,umgesetzt,TransferDialog.cs:UpdateAmount,
 0x47B1D,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TransferScreen.cs,12,umgesetzt,TransferScreen.cs:TrackHoverEntry,Markierungslinien.
 0x47C31,0x47BCD,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,100,,,
 0x47C92,0x47BCD,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,197,,,
@@ -4283,7 +4283,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4B37B,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,0,umgesetzt,FinanceInbox.cs:DateDay;Season.cs:FormatShort,"Tag unter 1 geht in den Vormonat, im Januar in den Dezember des Vorjahrs."
 0x4B455,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,46,ohne Wirkung,,Setzt Texte und Zahlen in die Platzhalter der Vorlage ein; das Remake bildet die fertigen Zeilen direkt beim Aufrufer.
 0x4B49E,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,119,ohne Wirkung,,Setzt Texte und Zahlen in die Platzhalter der Vorlage ein; das Remake bildet die fertigen Zeilen direkt beim Aufrufer.
-0x4B537,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Schleife,FinanceInbox.cs,13,ohne Wirkung,,Setzt Texte und Zahlen in die Platzhalter der Vorlage ein; das Remake bildet die fertigen Zeilen direkt beim Aufrufer.
+0x4B537,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Schleife,SeasonEndSummaryScreen.cs,6,ohne Wirkung,,Setzt Texte und Zahlen in die Platzhalter der Vorlage ein; das Remake bildet die fertigen Zeilen direkt beim Aufrufer.
 0x4B548,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,4,umgesetzt,FinanceInbox.cs:Post,Bei vollem Speicher entfällt die Nachricht samt Kennzeichen.
 0x4B551,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,13,umgesetzt,FinanceInbox.cs:Notify;FinanceInbox.cs:NotifyAbout,"Meldungen ohne Spieler altern, Meldungen mit Spieler bleiben."
 0x4B557,0x4B2F6,Ov 0x120 (57D6),Tagesablauf,Bedingung,FinanceInbox.cs,19,umgesetzt,FinanceInbox.cs:Notify;FinanceInbox.cs:NotifyAbout,"Meldungen ohne Spieler altern, Meldungen mit Spieler bleiben."
@@ -4366,15 +4366,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4BDF9,0x4BDE6,Ov 0x120 (57D6),Spiel,Bedingung,MatchEngine.PowerPlay.cs,19,umgesetzt,Squad.Tactics.cs:AutoEffort,"Betrag der Differenz, im Remake Math.Abs an der jeweiligen Stelle."
 0x4BE23,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,12,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
 0x4BE42,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,43,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
-0x4BE6C,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,85,umgesetzt,MatchEngine.Injuries.cs:ScorerIndex,"Zählart 0: belegte Kaderplätze, im Remake die Länge der Kaderliste."
-0x4BE76,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,95,umgesetzt,MatchEngine.Injuries.cs:ScorerIndex,"Zählart 0: belegte Kaderplätze, im Remake die Länge der Kaderliste."
-0x4BE7E,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,103,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
-0x4BE88,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,113,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
-0x4BE8F,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,120,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
-0x4BE97,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,128,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
-0x4BEA1,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,138,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
-0x4BEA8,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,CupsNational.Lineup.cs,145,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
-0x4BEB5,0x4BE17,Ov 0x120 (57D6),Spiel,Schleife,CupsNational.Lineup.cs,158,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
+0x4BE6C,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,45,umgesetzt,MatchEngine.Injuries.cs:ScorerIndex,"Zählart 0: belegte Kaderplätze, im Remake die Länge der Kaderliste."
+0x4BE76,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,35,umgesetzt,MatchEngine.Injuries.cs:ScorerIndex,"Zählart 0: belegte Kaderplätze, im Remake die Länge der Kaderliste."
+0x4BE7E,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,27,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
+0x4BE88,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,17,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
+0x4BE8F,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,10,umgesetzt,MatchEngine.Injuries.cs:LineupPlayers,Zählart 1: eingesetzt und aufgestellt.
+0x4BE97,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,2,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
+0x4BEA1,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,8,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
+0x4BEA8,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,15,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
+0x4BEB5,0x4BE17,Ov 0x120 (57D6),Spiel,Schleife,LineupScreen.cs,28,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
 0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,36,,,
 0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,,,
 0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,,,
@@ -4814,7 +4814,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5251A,0x52430,Ov 0x130 (5E73),übrige,Schleife,LiveClock.cs,234,,,
 0x5252F,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52539,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
-0x52562,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,5,,,
+0x52562,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52584,0x52520,Ov 0x130 (5E73),übrige,Tabellengrenze,LiveClock.cs,0,,,
 0x52588,0x52520,Ov 0x130 (5E73),übrige,Tabelle 7 Fälle,LiveClock.cs,0,,,
 0x525D7,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,0,,,
@@ -4828,8 +4828,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5279D,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,12,,,
 0x527AC,0x52520,Ov 0x130 (5E73),übrige,Tabellengrenze,LiveReporter.cs,27,,,
 0x527B0,0x52520,Ov 0x130 (5E73),übrige,Tabelle 7 Fälle,LiveReporter.cs,31,,,
-0x527EA,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,89,,,
-0x52815,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,92,,,
+0x527EA,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
+0x52815,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,10,,,
 0x5284E,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,35,,,
 0x5289C,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,13,,,
 0x52906,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,101,,,
@@ -5896,22 +5896,22 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5E3E6,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E3F0,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E429,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,,,
-0x5E433,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,8,,,
-0x5E43A,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,15,,,
-0x5E443,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,24,,,
-0x5E44D,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,34,,,
-0x5E456,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,43,,,
-0x5E45F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,52,,,
-0x5E468,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,61,,,
-0x5E478,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,77,,,
-0x5E47C,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,81,,,
-0x5E48E,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,99,,,
-0x5E4C1,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,150,,,
-0x5E4C8,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,157,,,
-0x5E507,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,147,,,
-0x5E53F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,91,,,
-0x5E54F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,75,,,
-0x5E579,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,33,,,
+0x5E433,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E43A,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E443,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E44D,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E456,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E45F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E468,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E478,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E47C,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E48E,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E4C1,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E4C8,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E507,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E53F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E54F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E579,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E59F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E5A6,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E5AF,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
@@ -5921,11 +5921,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5E60B,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E625,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E68A,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
-0x5E711,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,117,,,
-0x5E718,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,110,,,
-0x5E71E,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,104,,,
-0x5E727,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,95,,,
-0x5E75B,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,43,,,
+0x5E711,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,15,,,
+0x5E718,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,8,,,
+0x5E71E,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,,,
+0x5E727,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5E75B,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E78A,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
 0x5E79F,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,,,
 0x5E7A8,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveContext.cs,0,,,
