@@ -341,15 +341,7 @@ public sealed partial class GameState
         game.Season = OriginalImport.Season(save);
         SquadSetup.Initialize(game, seed, forImport: true);
         game.Squads.AssignStartPlayerIds();
-        s_startMix = startMix;
-        try
-        {
-            game.InitializeManagerSystems();
-        }
-        finally
-        {
-            s_startMix = null;
-        }
+        game.InitializeManagerSystems(startMix, drawsAtOriginalPlace: false);
         game.Seasons.InitializeLeagueSlots(clubOf.Take(4 * ClubsPerLeague).ToList());
         game.BeginFirstTurn();
         // Der Aufbau ist ein Hilfsmittel des Imports und zieht im Original nicht (Lader 0x5C3E3): Ströme wie nach dem Startpfad.

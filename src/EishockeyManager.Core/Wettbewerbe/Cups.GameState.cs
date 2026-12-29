@@ -3,15 +3,6 @@ namespace EishockeyManager.Core;
 /// <summary>Spielstand – Teil des Pakets „wettbewerbe“: Anmeldung und Abrechnung der Pokalwettbewerbe.</summary>
 public sealed partial class CompetitionModule
 {
-    /// <summary>
-    /// Nur während <see cref="NewGame.Create(Formats.ClubDatabase, GameSetup, int)"/> gesetzt (kein Spielzustand): Das neue Spiel lost
-    /// Europapokal und DEB-Pokal an den Stellen des Originals aus (<see cref="DrawStartEuropeanCup"/>,
-    /// <see cref="DrawStartDebCup"/>) und würfelt dort auch Werbeangebote und Börse; <see cref="InitializeCompetitions"/> und
-    /// <see cref="GameState.InitializeManagerSystems"/> ziehen dann nicht.
-    /// </summary>
-    [ThreadStatic]
-    internal static bool s_startDrawsAtOriginalPlace;
-
     /// <summary>DEB-Pokal dieser Saison oder null (Spielmodus „DEB-Pokal aus“).</summary>
     public DebCup? DebCup => _game.Seasons.Competitions.OfType<DebCup>().FirstOrDefault();
 
@@ -86,19 +77,19 @@ public sealed partial class CompetitionModule
     /// Spielstart: Wettbewerbe nach dem Spielmodus der Spielvorbereitung anmelden und die erste Saison beginnen.
     /// Wird einmal aus <see cref="GameState.InitializeManagerSystems"/> aufgerufen; jede weitere Saison startet
     /// <see cref="SeasonModule.StartNextSeason"/> über <see cref="StartCompetitionSeasons"/>. Das neue Spiel lost Europapokal und DEB-Pokal an
-    /// den Stellen des Originals aus (<see cref="s_startDrawsAtOriginalPlace"/>); der Import eines Originalspielstands hat keine
+    /// den Stellen des Originals aus (<paramref name="drawsAtOriginalPlace"/>); der Import eines Originalspielstands hat keine
     /// solche Stelle und lost hier in der Reihenfolge des Saisonwechsels.
     /// </summary>
-    internal void InitializeCompetitions()
+    /// <param name="startMix">Länderreihenfolge der ersten WM aus dem Startpfad (<see cref="OriginalRandom.StartProgram"/>).</param>
+    internal void InitializeCompetitions(OriginalStartMix startMix, bool drawsAtOriginalPlace)
     {
         RegisterCompetitions();
         // [ORIGINAL] Datei 0x298A3 → 0x30E7B(0): keine Würfe. Die eigene Quelle CupRandom ist
         // entfernt – Auslosungen und Pokalspiele ziehen aus OriginalRandom.
         // [ORIGINAL] Die Länder mischt 0x35EDD vor der Spielvorbereitung (Datei 0x43A17, mit der Ligamischung NewGame.StartOrder):
         // Züge aus dem Startpfad (OriginalRandom.StartProgram), ohne einen Strom weiterzuschalten.
-        var startMix = GameState.s_startMix ?? throw new InvalidOperationException("Startpfad fehlt (s_startMix).");
         WorldCup?.StartSeason(_game, order => WorldCup.Mix(order, startMix.CountryDraws));
-        if (!s_startDrawsAtOriginalPlace)
+        if (!drawsAtOriginalPlace)
         {
             DrawEuropeanCup();
             DrawDebCup();

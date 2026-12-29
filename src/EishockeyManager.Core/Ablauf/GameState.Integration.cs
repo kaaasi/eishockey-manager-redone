@@ -11,7 +11,11 @@ public sealed partial class GameState
     /// Pokalwettbewerbe anmelden.
     /// Verarbeitet keinen Tag; die Bildschirme lesen danach ausschließlich den vorhandenen Zustand.
     /// </summary>
-    internal void InitializeManagerSystems()
+    /// <param name="startMix">Ergebnis des Startpfads (<see cref="OriginalRandom.StartProgram"/>) mit der Länderreihenfolge der ersten WM.</param>
+    /// <param name="drawsAtOriginalPlace">Neues Spiel: <see cref="NewGame.Create(ClubDatabase, GameSetup, int)"/> lost Europapokal und
+    /// DEB-Pokal an den Stellen des Originals aus (<see cref="CompetitionModule.DrawStartEuropeanCup"/>,
+    /// <see cref="CompetitionModule.DrawStartDebCup"/>) und würfelt dort auch Werbeangebote und Börse; hier wird dann nicht gezogen.</param>
+    internal void InitializeManagerSystems(OriginalStartMix startMix, bool drawsAtOriginalPlace)
     {
         Squads.BindLineupOwners(); // A936: „automatisch aufstellen“ je Manager (Squad.AutoLineup.Manager.cs)
         // Startgehalt der Kaderplätze der Manager = Wert(Gehalt) (0x29EE4). 
@@ -21,18 +25,18 @@ public sealed partial class GameState
         // Das neue Spiel würfelt Werbeangebote (Datei 0x2A03B–0x2A061) und Börse (Datei 0x43AD5) an den
         // Stellen des Originals (NewGame.Create); hier nur noch für den Import eines Originalspielstands. Dort legt diese Stelle
         // auch die Finanzdaten an (NewGame.Create legt sie in der Managerschleife an).
-        if (!CompetitionModule.s_startDrawsAtOriginalPlace)
+        if (!drawsAtOriginalPlace)
             Finances.CreateStartStocks();
         foreach (var manager in Managers)
         {
             CreateFinance(manager);
-            if (!CompetitionModule.s_startDrawsAtOriginalPlace)
+            if (!drawsAtOriginalPlace)
                 Finances.RenewOffers(manager);
             Squads.PrepareTraining(manager);
         }
 
         // DEB-Pokal (später Europapokal, WM) nach dem Spielmodus anmelden und auslosen.
-        Cups.InitializeCompetitions();
+        Cups.InitializeCompetitions(startMix, drawsAtOriginalPlace);
 
         // Managervereine zum Zusehen markieren (Datei 0x298EA, GameState.Watch.cs).
         MarkStartWatches();
