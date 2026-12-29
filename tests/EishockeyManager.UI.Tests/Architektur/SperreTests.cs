@@ -27,6 +27,7 @@ public sealed class SperreTests(ITestOutputHelper output)
         ["SquadModule.PlayerValueOf"] = "zieht nur aus der übergebenen Zufallsquelle",
         ["LiveClock.Minute"] = "Zwinkern je live gezeigter Minute",
         ["LRandom.Next"] = "Zwinkern je live gezeigter Minute",
+        ["SaveGame.Load"] = "stellt nur den eingelesenen Text eines älteren Spielstands um und legt ein neues Spiel an",
     };
 
     /// <summary>

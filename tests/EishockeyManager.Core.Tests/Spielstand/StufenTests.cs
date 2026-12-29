@@ -28,11 +28,13 @@ public class StufenTests
     [MemberData(nameof(Stufen))]
     public void Feldliste_JederStufe_IstDieEingefrorene(int stufe)
     {
+        const string Hinweis = "Entwurf prüfen und nach tests/EishockeyManager.Core.Tests/Spielstand/Stufen kopieren: ";
         if (!File.Exists(Path.Combine(EingefroreneStaende.Ordner, EingefroreneStaende.Feldliste(stufe))))
-            Assert.Fail(stufe == SaveGame.SchemaVersion
-                ? $"Stufe {stufe} ist noch nicht eingefroren. Entwurf prüfen und nach tests/EishockeyManager.Core.Tests/Spielstand/Stufen kopieren: {EingefroreneStaende.Entwurf()}"
-                : $"Feldliste der Stufe {stufe} fehlt.");
-        Assert.Equal("", Abweichung(stufe, EingefroreneStaende.LiesFeldliste(stufe), SaveGame.Stages.Describe(stufe)));
+            Assert.Fail(stufe == SaveGame.SchemaVersion ? $"Stufe {stufe} ist noch nicht eingefroren. {Hinweis}{EingefroreneStaende.Entwurf()}" : $"Feldliste der Stufe {stufe} fehlt.");
+        var abweichung = Abweichung(stufe, EingefroreneStaende.LiesFeldliste(stufe), SaveGame.Stages.Describe(stufe));
+        if (abweichung.Length > 0 && stufe == SaveGame.SchemaVersion)
+            abweichung += $"\nNur wenn Stufe {stufe} noch nicht veröffentlicht ist: {Hinweis}{EingefroreneStaende.Entwurf()}";
+        Assert.True(abweichung.Length == 0, abweichung); // ungekürzt
     }
 
     /// <summary>Leer oder die abweichenden Zeilen mit Stufe.</summary>
@@ -87,7 +89,8 @@ public class StufenTests
         var loaded = SaveGame.Load(data);
 
         Assert.True(loaded.Success, loaded.Error);
-        Assert.Empty(WertAbdruck.Unterschiede(EingefroreneStaende.LiesSollwerte(stufe, art), WertAbdruck.Von(loaded.Game!)));
+        var unterschiede = WertAbdruck.Unterschiede(EingefroreneStaende.LiesSollwerte(stufe, art), WertAbdruck.Von(loaded.Game!));
+        Assert.True(unterschiede.Count == 0, string.Join('\n', unterschiede));
         SaveGameTests.AssertRoundTrip(loaded.Game!);
         if (stufe == SaveGame.SchemaVersion)
             Assert.Equal(data, SaveGame.Save(loaded.Game!));

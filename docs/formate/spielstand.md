@@ -170,8 +170,8 @@ nicht sein Typ, muss die Spur selbst daran denken.
    Werte stehen in der Datei wie unter „Datei“ beschrieben (Kommazahlen als Zeichenkette, Aufzählungen als Name). Ein geerbtes Feld braucht den
    Schritt für jede Klasse, die der Wächter nennt. Passt kein Schritt, eine eigene Klasse von `SaveStep` ableiten.
 3. **Wächter grün:** `dotnet test tests/EishockeyManager.Core.Tests --filter Spielstand`. Für die neue Stufe schreibt der Wächter einen Entwurf aller
-   Dateien und nennt den Ordner; prüfen und nach `Spielstand/Stufen/` kopieren. Bei einer unveröffentlichten Stufe vorher deren
-   Dateien löschen.
+   Dateien und nennt den Ordner; prüfen und nach `Spielstand/Stufen/` kopieren. Bei einer unveröffentlichten Stufe
+   ersetzt er deren Dateien.
 4. **Abweichungen benennen:** In `EingefroreneStaende.Abweichungen` für die alte Stufe eintragen, was die Schritte an den Werten ändern, je Feld
    einzeln, z. B. `[81] = [WertAbdruck.NeuesFeld("Club.Mascot", "0")]`. Alles andere muss gleich bleiben.
 5. **Doku:** Zeile in der Tabelle unten, Feldkarte in `spielstand-original.md` und Klasse in `HokCompareClasses.cs`.

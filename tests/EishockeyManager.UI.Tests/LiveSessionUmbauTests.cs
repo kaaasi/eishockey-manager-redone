@@ -199,7 +199,7 @@ public sealed class LiveSessionUmbauTests
     /// mit und wird mit Beleg neu gesetzt; ein Umbau ohne Verhaltensänderung lässt ihn
     /// stehen. Ihn bestimmen u. a. der Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22) und dessen geleerte Felder (Energie
     /// +0x1B = 0, Datei 0x42E2A–0x42E3A) samt den Gegentoren eines gelisteten Torhüters (Datei 0x42E93–0x42E9A), die Poolverteilung des Spielstarts nach
-    /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Ausländernamen und
+    /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Prüfsumme, Ausländernamen und
     /// -kennung (Pool +0x13), Stand im DEB-Pokal (+0xE6) und Strafbanksätze (0xD095). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
     /// Dazu im Spielstart die Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
     /// </summary>
