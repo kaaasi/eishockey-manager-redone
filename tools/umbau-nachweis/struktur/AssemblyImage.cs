@@ -35,6 +35,8 @@ internal sealed class AssemblyImage
     // Dateilokale Typen zu [GeneratedRegex]: Die Kennung ist der Abdruck des Dateipfads und in jeder Arbeitskopie anders.
     private static readonly Regex RegexGeneratorFile = new(@"^(<RegexGenerator_g>F)[0-9A-F]{64}(?=__)", RegexOptions.Compiled);
 
+    private readonly IReadOnlySet<string> _core;
+    private readonly string _name;
     private readonly PEReader _pe;
     private readonly MetadataReader _md;
     private readonly HashSet<EntityHandle> _visited = [];
@@ -50,10 +52,13 @@ internal sealed class AssemblyImage
     public int FieldCount => _md.FieldDefinitions.Count;
     public int BodyCount { get; private set; }
 
-    public AssemblyImage(string path)
+    /// <param name="core">Assemblies des Spielkerns: Verweise auf sie stehen ohne die einzelne Assembly da, damit ein Umzug zwischen ihnen keiner ist.</param>
+    public AssemblyImage(string path, IReadOnlySet<string> core)
     {
+        _core = core;
         _pe = new PEReader(ImmutableArray.Create(File.ReadAllBytes(path)));
         _md = _pe.GetMetadataReader();
+        _name = _md.GetString(_md.GetAssemblyDefinition().Name);
         foreach (var handle in _md.TypeDefinitions)
             if (!IsGeneratedType(handle))
                 AddType(handle);
@@ -67,6 +72,9 @@ internal sealed class AssemblyImage
     }
 
     private string Name(StringHandle h) => RegexGeneratorFile.Replace(_md.GetString(h), "$1<Kennung>");
+
+    /// <summary>Vorsatz eines Verweises auf eine andere Assembly; innerhalb des Kerns keiner, von außen auf den Kern immer derselbe.</summary>
+    private string Scope(string assembly) => !_core.Contains(assembly) ? $"[{assembly}]" : _core.Contains(_name) ? "" : "[Kern]";
 
     private bool IsGeneratedType(TypeDefinitionHandle h) => GeneratedType.IsMatch(Name(_md.GetTypeDefinition(h).Name));
 
@@ -612,7 +620,7 @@ internal sealed class AssemblyImage
             return type.ResolutionScope.Kind switch
             {
                 HandleKind.TypeReference => $"{TypeRef((TypeReferenceHandle)type.ResolutionScope)}/{name}",
-                HandleKind.AssemblyReference => $"[{N(Md.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name)}]{name}",
+                HandleKind.AssemblyReference => image.Scope(N(Md.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name)) + name,
                 _ => name,
             };
         }
@@ -795,10 +803,22 @@ internal sealed class AssemblyImage
                 var constructor = Token(a.Constructor);
                 if (constructor.Contains("AssemblyInformationalVersionAttribute", StringComparison.Ordinal))
                     return null; // enthält die Commit-Kennung
+                // Der eigene Name und Freigaben innerhalb des Kerns ändern sich, wenn sich der Kern auf mehr Assemblies verteilt.
+                if (constructor.Contains("AssemblyTitleAttribute", StringComparison.Ordinal) && FirstString(a) == image._name
+                    || constructor.Contains("InternalsVisibleToAttribute", StringComparison.Ordinal) && image._core.Contains(image._name) && image._core.Contains(FirstString(a)))
+                    return null;
                 // Das Argument ist der nummerierte Name des Zustandsautomaten; dessen Inhalt hängt am Rumpf der Methode.
                 var argument = constructor.Contains("StateMachineAttribute", StringComparison.Ordinal) ? "" : Convert.ToHexString(Md.GetBlobBytes(a.Value));
                 return $"[{constructor} {argument}]";
             }).Where(t => t is not null).Order(StringComparer.Ordinal));
+
+        /// <summary>Erstes Argument eines Attributs, dessen Konstruktor mit einer Zeichenkette beginnt.</summary>
+        private string FirstString(CustomAttribute attribute)
+        {
+            var reader = Md.GetBlobReader(attribute.Value);
+            reader.ReadUInt16(); // Vorspann
+            return reader.ReadSerializedString() ?? "";
+        }
 
         // Signaturen
 

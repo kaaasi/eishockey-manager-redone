@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Sitzung über dem Kern: Speichern, Laden, GameSession und die Aktionen der Oberfläche. Der Kern kennt dieses Projekt nicht. -->
+  <PropertyGroup>
+    <RootNamespace>EishockeyManager.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="EishockeyManager.Core.Tests" />
+    <InternalsVisibleTo Include="EishockeyManager.UI.Tests" />
+    <InternalsVisibleTo Include="emtool" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EishockeyManager.Core\EishockeyManager.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests.Spielstand;
 
@@ -141,7 +142,7 @@ public class StufenTests
     {
         var inFeldliste = SaveGame.SchemaDescription().Where(z => z.Contains(" = ", StringComparison.Ordinal)).Select(z => z[..z.IndexOf(" = ", StringComparison.Ordinal)]).ToList();
         Assert.Empty(SaveGame.IndexedEnums.Select(SaveGame.TypeName).Except(inFeldliste));
-        var alle = new[] { typeof(GameState).Assembly, typeof(PlayerRole).Assembly }.SelectMany(a => a.GetTypes()).Where(t => t.IsEnum).Select(SaveGame.TypeName).ToList();
+        var alle = CoreAssemblies.Types.Concat(typeof(PlayerRole).Assembly.GetTypes()).Where(t => t.IsEnum).Select(SaveGame.TypeName).ToList();
         Assert.Equal(alle.Order(StringComparer.Ordinal), inFeldliste.Concat(NichtGespeichert).Order(StringComparer.Ordinal));
     }
 

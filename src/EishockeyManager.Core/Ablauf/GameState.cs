@@ -84,9 +84,6 @@ public sealed partial class Manager
     internal void SetMoney(long marks) => _moneyThirds = marks * FinanceRules.ThirdsPerMark;
 }
 
-/// <summary>Ein Spieltag: Paarungen (Heim, Gast) als Vereinsindizes.</summary>
-public sealed record MatchDay(int Number, IReadOnlyList<(int Home, int Away)> Matches);
-
 /// <summary>Gesamter Spielstand.</summary>
 public sealed partial class GameState
 {

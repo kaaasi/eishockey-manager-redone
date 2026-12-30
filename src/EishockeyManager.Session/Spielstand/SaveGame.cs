@@ -74,10 +74,10 @@ public static partial class SaveGame
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";
 
-    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;
-    private static readonly Assembly FormatsAssembly = typeof(Formats.PlayerRole).Assembly;
+    /// <summary>Assemblies, deren Typen Zustand sein können. Fehlt eine, bricht das Sichern ab.</summary>
+    private static readonly Assembly[] StateAssemblies = [typeof(GameState).Assembly, typeof(OriginalRandom).Assembly, typeof(Formats.PlayerRole).Assembly];
 
-    private static bool IsStateAssembly(Assembly assembly) => assembly == CoreAssembly || assembly == FormatsAssembly;
+    private static bool IsStateAssembly(Assembly assembly) => StateAssemblies.Contains(assembly);
 
     /// <summary>Art eines Feldtyps im Format.</summary>
     internal enum Kind
@@ -210,13 +210,13 @@ public static partial class SaveGame
     }
 
     private static readonly Lazy<Dictionary<string, Type>> PolymorphicTypes = new(() =>
-        CoreAssembly.GetTypes().Concat(FormatsAssembly.GetTypes())
+        StateAssemblies.SelectMany(a => a.GetTypes())
             .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } && !typeof(Delegate).IsAssignableFrom(t)
                         && !t.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false))
             .GroupBy(TypeName, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal));
 
-    /// <summary>Konkrete Zustandsklasse zu einem Namen aus „$type“ (nur Core und Formats, nie fremde Typen).</summary>
+    /// <summary>Konkrete Zustandsklasse zu einem Namen aus „$type“ (nur aus <see cref="StateAssemblies"/>, nie fremde Typen).</summary>
     private static Type? ResolveType(string name) => PolymorphicTypes.Value.GetValueOrDefault(name);
 
     /// <summary>Elementtyp einer Sequenz bzw. Schlüssel- und Werttyp einer Zuordnung.</summary>

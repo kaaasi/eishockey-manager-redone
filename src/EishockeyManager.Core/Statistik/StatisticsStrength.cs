@@ -2,14 +2,6 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-/// <summary>Ansicht der Stärken-Tabelle (Knöpfe „Gesamt“, „Abwehr“, „Sturm“).</summary>
-public enum StrengthView
-{
-    Gesamt,
-    Abwehr,
-    Sturm,
-}
-
 /// <summary>Eine Zeile der Stärken-Tabelle.</summary>
 public sealed record StrengthRow(Club Club, int Condition, int Technique, int Form, int Average, int Sum, int Trend);
 

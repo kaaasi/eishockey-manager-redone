@@ -78,7 +78,7 @@ ihn (analyse/zufall-zugkarte.md Teil 1).
 **Remake (Schema 70):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
 `random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Zufall/Rng.Original.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
-genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Core/Zufall/Rng.Start.cs`):
+genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Basics/Zufall/Rng.Start.cs`):
 
 - **Uhr:** `OriginalClock.Time` bildet `time(0)` der Bibliothek nach (EST, US-Sommerzeit); der Startwert eines Spiels ist dieser
   Wert (`NewGame.Create`, `GameState.ImportOriginal`: Parameter `seed`). Spielvorbereitung: Uhr des Rechners; `emtool hok export

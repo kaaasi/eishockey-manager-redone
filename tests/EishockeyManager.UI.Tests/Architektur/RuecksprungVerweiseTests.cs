@@ -438,14 +438,13 @@ public sealed class RuecksprungVerweiseTests
     [Fact]
     public void AlleFelderMitVerweisenSindEingeordnet()
     {
-        var core = typeof(GameState).Assembly;
         IEnumerable<Type> Leaves(Type t) => t.IsArray ? Leaves(t.GetElementType()!)
             : t.IsGenericType ? t.GetGenericArguments().SelectMany(Leaves) : [t];
         var fields = typeof(Screen).Assembly.GetTypes()
             .Where(t => !t.IsDefined(typeof(CompilerGeneratedAttribute)) && !t.Name.Contains('<'))
             .SelectMany(t => t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
             .Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType))
-            .Where(f => Leaves(f.FieldType).Any(t => t.Assembly == core && !t.IsEnum && t != typeof(GameSession)))
+            .Where(f => Leaves(f.FieldType).Any(t => CoreAssemblies.All.Contains(t.Assembly) && !t.IsEnum && t != typeof(GameSession)))
             .Select(f => f.DeclaringType!.FullName!.Replace("EishockeyManager.UI.Screens.", "", StringComparison.Ordinal) + "."
                 + (f.Name.StartsWith('<') ? f.Name[1..f.Name.IndexOf('>')] : f.Name))
             .Order(StringComparer.Ordinal).ToList();

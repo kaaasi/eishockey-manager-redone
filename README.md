@@ -12,7 +12,9 @@ mit dem Ziel, das Spiel originalgetreu nachzubauen und anschließend um neue Fun
 |---|---|
 | `src/EishockeyManager.Desktop` | **Das Spiel** (MonoGame-Fenster) |
 | `src/EishockeyManager.UI` | Bildschirme des Spiels – zeichnen in einen 320×240-Palettenpuffer, ohne Fensterabhängigkeit |
+| `src/EishockeyManager.Basics` | Grundlagen des Kerns: Zufall, Aufzählungen, kleine Datentypen |
 | `src/EishockeyManager.Core` | Spielzustand und Regeln (Vereine, Manager, Spielplan, …) |
+| `src/EishockeyManager.Session` | Spielstände (Speichern, Laden), Sitzung und Aktionen der Oberfläche |
 | `src/EishockeyManager.Formats` | Lesen/Schreiben der Originalformate (Grafiken, Paletten, Datenbank, Fonts, …) |
 | `src/EishockeyManager.Tools` | `emtool` – Untersuchen, Exportieren, Bildschirme als PNG |
 | `src/EishockeyManager.Viewer` | Grafik-Betrachter (MonoGame) |

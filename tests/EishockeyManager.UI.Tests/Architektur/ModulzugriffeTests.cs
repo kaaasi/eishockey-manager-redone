@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 using Xunit.Abstractions;
 
 namespace EishockeyManager.UI.Tests.Architektur;
@@ -35,7 +36,7 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         """;
 
     private static readonly Lazy<ModuleAccesses> Accesses = new(() =>
-        new(typeof(GameState).Assembly, CoreState.Types, Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core")));
+        new(CoreAssemblies.All, CoreState.Types, CoreAssemblies.SourceRoots));
 
     /// <summary>
     /// Felder von <see cref="Club"/>, <see cref="Manager"/> und <see cref="Player"/> schreibt nur der <c>partial</c>-Teil im Ordner ihres
@@ -65,14 +66,5 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
                     over.Add($"{row[0]} → {to}: {count.Total}/{count.Writes}, erlaubt {parts[0]}/{parts[1]}");
             }
         Assert.True(over.Count == 0, string.Join("\n", over));
-    }
-
-    private static string RepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "EishockeyManager.slnx")))
-            directory = directory.Parent;
-        Assert.NotNull(directory);
-        return directory.FullName;
     }
 }

@@ -23,5 +23,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\EishockeyManager.Core\EishockeyManager.Core.csproj" />
+    <ProjectReference Include="..\..\src\EishockeyManager.Session\EishockeyManager.Session.csproj" />
   </ItemGroup>
 </Project>

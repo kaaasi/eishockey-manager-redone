@@ -27,7 +27,7 @@ Kopien der geprüften Dateien; braucht ein neuer Ablauf einen weiteren Spielstan
 | Schema | `SaveGame.SchemaVersion` und `SchemaDescription()` | nur berichtet |
 | Verlauf | FILE52 Tag 1–8 und FILE84 Tag 1–6, je Tag vom Original-Stand des Vortags (Modus „einzeln“), dazu die Rundreise jedes Ausgangsstands ohne Tag: `zuege.txt` (jeder Zufallszug), `tag.ems`, exportiertes HOK, Bild des Hauptmenüs, alle bytegleich | `tag.ems` nur berichtet |
 | Bilder | alle Bildschirmfoto-Abläufe von `emtool screens`; Soll = Liste von `emtool` und gemeldete Bilder, Ist = Dateien | gleich |
-| Struktur (`--struktur`) | Formats, Core, Audio, UI und `emtool`: Typen, Mitglieder, Sichtbarkeit, Attribute, Signaturen, `MarshalAs`, Konstanten, IL-Rümpfe, Inhalt eingebetteter Ressourcen | nicht kombinierbar |
+| Struktur (`--struktur`) | Formats, Spielkern (Basics, Core und Session zusammen), Audio, UI und `emtool`: Typen, Mitglieder, Sichtbarkeit, Attribute, Signaturen, `MarshalAs`, Konstanten, IL-Rümpfe, Inhalt eingebetteter Ressourcen | nicht kombinierbar |
 
 **Benannte Ausnahme (Bilder):** Die Dialoge „Laden/Speichern“ zeigen den Temp-Ordner des Ablaufs, dessen Name aus 32 Hexziffern bei jedem Lauf
 neu gewürfelt wird. In 13 Bildern (Liste `AUSNAHMEN` in `nachweis.py`) liest der Vergleich diesen Namen mit dem Zeichensatz des Spiels; nur
@@ -36,6 +36,10 @@ dastehen. Ändert ein Umbau eine dieser Zeilen gewollt, sind die festen Texte in
 Bild und in keiner verglichenen Datei (sie kommt nur in `vergleich.txt` von `tools/dosbox/verlauf-remake.ps1` vor, das hier nicht läuft).
 
 ## Strukturvergleich
+
+Die Projekte des Spielkerns (`KERN` in `nachweis.py`) gelten als eine Assembly: Ein Typ, der von Core nach Basics oder Session zieht, ist kein
+Unterschied, jede Änderung an ihm schon. Die Ausgabe nennt sie unter `EishockeyManager.Core`. Nicht gewertet sind nur der Name der Assembly und
+`InternalsVisibleTo` zwischen diesen Projekten. Ein neues Projekt des Kerns ist dort und in `ASSEMBLIES` einzutragen.
 
 Unabhängig von Dateizuordnung und Mitgliederreihenfolge: Token stehen als Namen, vom Compiler durchnummerierte Namen (Lambdas, Closures,
 Iteratoren) werden an der Verwendungsstelle neu benannt und mit ihrem Inhalt verglichen. Die Kennung der Typen zu `[GeneratedRegex]` (`<RegexGenerator_g>F…__`)
@@ -49,7 +53,7 @@ statischen und bei Instanzkonstruktoren:
   (`VERBUNDEN`). Auch ein Unterschied, bis er begründet ist: Datei mit Zeilen `Schlüssel⇥Begründung` (Schlüssel = Ausgabe von `Methode` bis vor
   dem Tabulator, samt Abdruck `#…`) über `--begruendet <datei>`. Der Abdruck
   steht für die Folge der Anfangswerte in Base und Head, ihren Inhalt und die benutzten statischen Felder: Ändert sich davon etwas (weiterer Umzug,
-  Rebase), ist der Eintrag wieder rot und neu zu begründen. Begründungen gelten nur für Core und nur für reine Reihenfolgen; eine Begründung ohne
+  Rebase), ist der Eintrag wieder rot und neu zu begründen. Begründungen gelten nur für den Spielkern und nur für reine Reihenfolgen; eine Begründung ohne
   Anlass ist ein Fehler. Die Angabe „keine gemeinsamen statischen Felder“ ist ein Anhaltspunkt, kein Beweis: Aufrufe
   und statische Konstruktoren anderer Typen sind mitverfolgt, virtuelle Aufrufe und Wirkungen außerhalb der Assembly nicht.
 
@@ -71,6 +75,6 @@ Bei ausgeschriebenem statischem Konstruktor und bei Strukturen gilt der ganze Ru
 und der Rest grün bleibt: Unverändertes, Konstante, zusätzlicher Zufallszug, statischer Anfangswert und Feldfolge, Bildpunkt (auch
 direkt neben der Ausnahme), Sichtbarkeit, umbenanntes Zustandsfeld (voll rot, schemaunabhängig grün), reiner Umzug (nur `REIHENFOLGE`, begründet grün).
 Dazu Einzelproben ohne ganzen Lauf: `originaldaten` (Datei fehlt oder ist verändert), `begruendung` (geänderte Folge mit alter Begründung),
-`temp-zeile` (Farbe, Text, Lage, fehlende Zeile), `metadaten` (Ressource, `MarshalAs`, statischer Konstruktor eines anderen Typs) und `umfang` (Audio,
-Hinweis auf Desktop). Auswahl mit `--probe <name>`.
+`temp-zeile` (Farbe, Text, Lage, fehlende Zeile), `metadaten` (Ressource, `MarshalAs`, statischer Konstruktor eines anderen Typs) und `umfang` (Audio, Basics
+und Session, Hinweis auf Desktop). Auswahl mit `--probe <name>`.
 Rund 21 Minuten, die Einzelproben allein 2 Minuten. Nach jeder Änderung an diesem Ordner ausführen; meldet eine Probe „Anker … gefunden“, die Fundstelle nachziehen.

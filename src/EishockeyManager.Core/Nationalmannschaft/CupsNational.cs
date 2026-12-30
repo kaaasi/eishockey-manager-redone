@@ -20,37 +20,6 @@ public sealed record NationalSquadMember(Player Player, int Club)
     public Player Source { get; init; } = Player;
 }
 
-/// <summary>Ein Freundschaftsspiel der „WM Vorbereitung“ (Heim, Gast, Ergebnis) und der Wertebonus für den Kader.</summary>
-public sealed record FriendlyMatch(int Home, int Away, int HomeGoals, int AwayGoals, int Bonus);
-
-/// <summary>Ergebnis eines Klicks in „Spieler in WM-Kader“.</summary>
-public enum NominationResult
-{
-    Added,
-    Removed,
-
-    /// <summary>[ORIGINAL] Schon 29 Spieler im Kader (Datei 0x3CAD5: Zähler &gt; 28 → abgelehnt, ohne Meldung).</summary>
-    SquadFull,
-
-    /// <summary>[ORIGINAL] Ausländer (Pool +0x13 ≠ 0): der Klick bewirkt nichts, ohne Meldung (Datei 0x3C952–0x3C95A).</summary>
-    Foreigner,
-}
-
-/// <summary>Ergebnis einer Vereinbarung in „WM Vorbereitung“.</summary>
-public enum FriendlyResult
-{
-    Played,
-
-    /// <summary>„Nicht mehr als / 8 Freundschaftsspiele“.</summary>
-    TooMany,
-
-    /// <summary>„Sie haben nicht / genug Geld !“</summary>
-    NotEnoughMoney,
-
-    /// <summary>Das eigene Land ist gesperrt (kein Spiel, keine Meldung).</summary>
-    OwnNation,
-}
-
 /// <summary>
 /// Bundestrainer: WM-Kader und Freundschaftsspiele („WM Vorbereitung“) eines Managers für ein Nationalteam.
 /// </summary>
@@ -297,7 +266,7 @@ public sealed partial class NationalModule
     /// der Bundestrainer am Zug (DGROUP 0xA70E = 5) und zählt 0x4BE17(5, 0) (Plätze des Satzes 5 mit +0x0F ≠ 0) weniger als 10,
     /// springt die Menüschleife an den Anfang zurück (0x4535B): kein Tag, kein Zufall, kein Schreibzugriff. Den Kader leert der
     /// Saisonwechsel (<see cref="StartNationalSeason"/>; im Original Satz 5 nach dem Saisonwechsel 0 Plätze, davor 29).
-    /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<see cref="GameSession.RequestDay"/>), nicht in
+    /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<c>GameSession.RequestDay</c>), nicht in
     /// <see cref="GameState.Continue"/>.
     /// </summary>
     public bool WorldCupSquadTooSmall =>

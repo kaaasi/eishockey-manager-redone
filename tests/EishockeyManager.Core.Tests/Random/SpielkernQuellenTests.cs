@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -16,15 +17,11 @@ public class SpielkernQuellenTests
     [Fact]
     public void Spielkern_LiveSpiel_Spielstart_Import_ohneEigeneQuellen()
     {
-        var root = RepositoryRoot();
-        var core = Path.Combine(root, "src", "EishockeyManager.Core");
-        var files = Directory.EnumerateFiles(Path.Combine(core, "Spiel"), "MatchEngine*.cs")
-            .Concat(new[] { "Spiel/LiveClock.cs", "Saison/NewGame.cs" }.Select(f => Path.Combine(core, f)))
-            .Concat(Directory.EnumerateFiles(Path.Combine(core, "Originalstand"), "OriginalImport*.cs"))
+        var files = CoreAssemblies.SourceFiles()
             .Concat(new[] { "LiveMatchScreen.cs", "LiveReporter.cs" }.Select(f =>
-                Path.Combine(root, "src", "EishockeyManager.UI", "Screens", "Live", f)))
+                Path.Combine(CoreAssemblies.RepositoryRoot(), "src", "EishockeyManager.UI", "Screens", "Live", f)))
             .ToList();
-        Assert.True(files.Count > 40, "MatchEngine*.cs oder OriginalImport*.cs nicht gefunden");
+        Assert.True(files.Count(f => Path.GetFileName(f).StartsWith("MatchEngine", StringComparison.Ordinal)) > 20, "MatchEngine*.cs nicht gefunden");
         var offenders = files
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: Path.GetFileName(f), Line: i + 1, Text: line.Trim())))
             .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal) && Forbidden.IsMatch(l.Text))
@@ -42,7 +39,7 @@ public class SpielkernQuellenTests
     [Fact]
     public void Core_ohneSystemRandom_Typen()
     {
-        var offenders = typeof(GameState).Assembly.GetTypes()
+        var offenders = CoreAssemblies.Types
             .SelectMany(UsesOfSystemRandom)
             .ToList();
         Assert.Empty(offenders);
@@ -50,18 +47,15 @@ public class SpielkernQuellenTests
 
     /// <summary>
     /// Wie <see cref="Core_ohneSystemRandom_Typen"/> im Quelltext: kein <c>new Random(…)</c>, <c>System.Random</c>,
-    /// <c>Random.Shared</c> oder <c>GameRandom</c> in <c>src/EishockeyManager.Core</c> und <c>src/EishockeyManager.UI</c>, ohne
+    /// <c>Random.Shared</c> oder <c>GameRandom</c> in den Projekten des Kerns und <c>src/EishockeyManager.UI</c>, ohne
     /// Ausnahme. Vorher rot: die Aufdeckreihenfolge der DEB-Pokal-Auslosung live (A271/A274, <c>DebCupDrawLive.cs</c>) mischte
     /// mit <c>new System.Random(seed)</c>.
     /// </summary>
     [Fact]
     public void CoreUndUi_ohneSystemRandom_Quelltext()
     {
-        var root = RepositoryRoot();
         var pattern = new Regex(@"\bGameRandom\b|\bSystem\.Random\b|\bRandom\.Shared\b|\bnew\s+Random\s*\(", RegexOptions.Compiled);
-        var offenders = new[] { "EishockeyManager.Core", "EishockeyManager.UI" }
-            .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, "src", p), "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+        var offenders = CoreAssemblies.SourceFiles().Concat(CoreAssemblies.SourceFiles(Path.Combine(CoreAssemblies.RepositoryRoot(), "src", "EishockeyManager.UI")))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (File: Path.GetFileName(f), Line: i + 1, Text: line.Trim())))
             .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal) && pattern.IsMatch(l.Text))
             .Select(l => $"{l.File}:{l.Line}: {l.Text}")
@@ -91,14 +85,5 @@ public class SpielkernQuellenTests
             foreach (var parameter in method.GetParameters().Where(p => IsRandom(p.ParameterType)))
                 yield return $"{type.FullName}.{method.Name}({parameter.Name})";
         }
-    }
-
-    private static string RepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "EishockeyManager.slnx")))
-            directory = directory.Parent;
-        Assert.NotNull(directory);
-        return directory.FullName;
     }
 }

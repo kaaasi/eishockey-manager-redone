@@ -16,6 +16,8 @@ import nachweis
 from nachweis import Abbruch, Daten, Stand, TEILE, WURZEL
 
 KERN = "src/EishockeyManager.Core/"
+GRUNDLAGEN = "src/EishockeyManager.Basics/"
+SITZUNG = "src/EishockeyManager.Session/"
 UI = "src/EishockeyManager.UI/Screens/"
 
 
@@ -74,6 +76,10 @@ def verschieben(quelle):
     b.unlink()
 
 
+# Statisches Feld für die Probe „statische-folge“.
+ZUSTAND = ("    private static readonly Assembly[] StateAssemblies = "
+           "[typeof(GameState).Assembly, typeof(OriginalRandom).Assembly, typeof(Formats.PlayerRole).Assembly];\n")
+
 # Name: (Änderung, Teile die rot werden müssen, Teile die grün bleiben müssen, Teile die auch schemaunabhängig rot sein müssen)
 PROBEN = {
     "unveraendert": (nichts, set(), set(TEILE), set()),
@@ -85,10 +91,9 @@ PROBEN = {
                         {"struktur", "bilder"}, {"schema"}, {"bilder"}),
     # Zwei statische Felder in vertauschter Folge, das zweite benutzt das erste: zur Laufzeit hier ohne Wirkung (Lazy), im Strukturvergleich rot.
     "statische-folge": (lambda q: (
-        ersetzen(KERN + "Spielstand/SaveGame.cs", "    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;\n", "")(q),
-        ersetzen(KERN + "Spielstand/SaveGame.cs", "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen",
-                 "    private static readonly Assembly CoreAssembly = typeof(GameState).Assembly;\n\n"
-                 "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen")(q)),
+        ersetzen(SITZUNG + "Spielstand/SaveGame.cs", ZUSTAND, "")(q),
+        ersetzen(SITZUNG + "Spielstand/SaveGame.cs", "    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen",
+                 ZUSTAND + "\n    /// <summary>Alle von <see cref=\"GameState\"/> aus erreichbaren Typen")(q)),
         {"struktur"}, {"schema", "verlauf", "bilder"}, set()),
     "bildpunkt": (ersetzen(UI + "Team/ContractsScreen.cs", 's.Text(mini, 7, HeaderY, "ART", h);', 's.Text(mini, 8, HeaderY, "ART", h);'),
                   {"struktur", "bilder"}, {"schema", "verlauf"}, {"bilder"}),
@@ -174,7 +179,7 @@ def probe_begruendung(stand, daten, ablage):
     return fehler, bericht
 
 
-INFO_ZEILE = 'InfoText(s, 167 - mini.Measure("SPIELSTAND:" + _infoPath) / 2, 77, "SPIELSTAND:" + _infoPath, Colors.White);'
+INFO_ZEILE = 'InfoText(s, 167 - mini.Measure(path) / 2, 77, path, Colors.White);'
 
 
 def probe_temp_zeile(stand, daten, ablage):
@@ -195,7 +200,7 @@ def probe_temp_zeile(stand, daten, ablage):
     fehler, bericht = [], []
     for name, neu, rot in (("unverändert", None, False),
                            ("Farbe", INFO_ZEILE.replace("Colors.White", "1"), True),
-                           ("Text", INFO_ZEILE.replace('77, "SPIELSTAND:"', '77, "SPIELSTNAD:"'), True),
+                           ("Text", INFO_ZEILE.replace("77, path", '77, path.Replace("SPIELSTAND", "SPIELSTNAD")'), True),
                            ("1 Pixel rechts", INFO_ZEILE.replace("167 -", "168 -"), True),
                            ("1 Pixel tiefer", INFO_ZEILE.replace("/ 2, 77,", "/ 2, 78,"), True),
                            ("fehlt", "", True)):
@@ -229,24 +234,28 @@ def probe_metadaten(stand, daten, ablage):
 
 
 def probe_umfang(stand, daten, ablage):
-    """Audio wird verglichen; eine Änderung in Desktop bleibt grün, das Ergebnis nennt sie aber."""
-    base, head = (Stand(n, ablage, daten).aus_git(stand) for n in ("umfang-base", "umfang-head"))
+    """Audio und jedes Projekt des Kerns werden verglichen; eine Änderung in Desktop bleibt grün, das Ergebnis nennt sie aber."""
+    base = Stand("umfang-base", ablage, daten).aus_git(stand)
     base.bauen()
-    ersetzen("src/EishockeyManager.Desktop/DesktopGame.cs", "DefaultScale = 3;", "DefaultScale = 4;")(head.quelle)
     fehler, bericht = [], []
-    for name, soll in (("Desktop", set()), ("Desktop und Audio", {"struktur"})):
-        if soll:
-            ersetzen("src/EishockeyManager.Audio/AudioMixer.cs", "MaxVolume = 10;", "MaxVolume = 11;")(head.quelle)
+    for name, datei, alt, neu, rot in (
+            ("Desktop", "src/EishockeyManager.Desktop/DesktopGame.cs", "DefaultScale = 3;", "DefaultScale = 4;", None),
+            ("Audio", "src/EishockeyManager.Audio/AudioMixer.cs", "MaxVolume = 10;", "MaxVolume = 11;", "EishockeyManager.Audio"),
+            ("Grundlagen", GRUNDLAGEN + "Zufall/DayCounter.cs", "=> day + 1;", "=> day + 2;", "EishockeyManager.Core"),
+            ("Sitzung", SITZUNG + "Spielstand/SaveGame.cs", 'FileExtension = ".ems";', 'FileExtension = ".emt";', "EishockeyManager.Core")):
+        head = Stand("umfang-head", ablage, daten).aus_git(stand)
+        ersetzen(datei, alt, neu)(head.quelle)
         head.bauen()
         e = nachweis.vergleichen(base, head, ["struktur"])
-        hinweis = [z for z in e.zeilen if z.startswith("Hinweis") and "EishockeyManager.Desktop" in z]
-        bericht.append(f"{name}: rot in [{', '.join(e.teile()) or '–'}]; {hinweis[0] if hinweis else 'kein Hinweis'}")
-        if e.teile() != soll:
-            fehler.append(f"{name}: rot in {sorted(e.teile())}, erwartet {sorted(soll)}")
-        if not hinweis:
-            fehler.append(f"{name}: kein Hinweis auf Desktop")
-    for s in (base, head):
-        shutil.rmtree(s.ordner)
+        hinweis = next((z for z in e.zeilen if z.startswith("Hinweis")), "kein Hinweis")
+        rote = [text.split(":")[0] for _, text in e.unterschiede]
+        bericht.append(f"{name}: rot in [{', '.join(rote) or '–'}]; {hinweis}")
+        if (rot not in rote) if rot else rote:
+            fehler.append(f"{name}: rot in {rote}, erwartet {rot or 'nichts'}")
+        if ("EishockeyManager.Desktop" in hinweis) != (name == "Desktop"):
+            fehler.append(f"{name}: {hinweis}")
+        shutil.rmtree(head.ordner)
+    shutil.rmtree(base.ordner)
     return fehler, bericht
 
 

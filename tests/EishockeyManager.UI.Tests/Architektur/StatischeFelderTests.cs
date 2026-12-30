@@ -1,5 +1,6 @@
 using System.Reflection;
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.UI.Tests.Architektur;
 
@@ -56,6 +57,7 @@ public sealed class StatischeFelderTests
         ["FinanceModule.s_stockDayPerManager"] = "Vergleichsschalter",
         ["FinanceModule.s_championshipRemnant"] = "Vergleichsschalter",
         ["Draws.Active"] = "Protokoll der Züge",
+        ["SaveGame.PolymorphicTypes"] = "Verzeichnis der Zustandsklassen: einmal angelegt, danach nur gelesen",
     };
 
     /// <summary>Statische Sammlungen, die nach dem Anlegen noch wachsen.</summary>
@@ -65,7 +67,7 @@ public sealed class StatischeFelderTests
         ["SaveGame.FieldNames"] = "Zwischenspeicher der Feldnamen",
     };
 
-    private static readonly IReadOnlyList<Type> CoreTypes = OwnTypes(typeof(GameState).Assembly.GetTypes());
+    private static readonly IReadOnlyList<Type> CoreTypes = OwnTypes(CoreAssemblies.Types);
 
     [Fact]
     public void BeschreibbareFelder_NurDieGenannten()
@@ -79,16 +81,16 @@ public sealed class StatischeFelderTests
 
     /// <summary>Tabellen in statischen Feldern (Arrays, Listen) ändert nur der statische Konstruktor.</summary>
     [Fact]
-    public void Tabellen_AendertNurDerStatischeKonstruktor() => AssertExact(Growing, ChangedTables(typeof(GameState).Assembly, CoreTypes));
+    public void Tabellen_AendertNurDerStatischeKonstruktor() => AssertExact(Growing, ChangedTables(CoreAssemblies.All, CoreTypes));
 
     /// <summary>Gegenprobe: Jede der drei Suchen findet ihre Art von Feld, und nur sie.</summary>
     [Fact]
     public void Suche_FindetJedeArt()
     {
         Assert.Equal(["Sample.Property", "Sample.Written"], WritableFields(typeof(Sample)).Select(Name).Order(StringComparer.Ordinal));
-        Assert.Equal(["Sample.Cell", "Sample.Table"], HolderFields(typeof(Sample)).Select(Name).Order(StringComparer.Ordinal));
-        Assert.Equal(["Sample.Filled", "Sample.Numbers"],
-            ChangedTables(typeof(Sample).Assembly, [typeof(Sample)]).Order(StringComparer.Ordinal));
+        Assert.Equal(["Sample.BoxList", "Sample.Boxes", "Sample.Cell", "Sample.Late", "Sample.Pair", "Sample.Table"], HolderFields(typeof(Sample)).Select(Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["Sample.Filled", "Sample.Numbers", "Sample.Trimmed"],
+            ChangedTables([typeof(Sample).Assembly], [typeof(Sample)]).Order(StringComparer.Ordinal));
     }
 
     private static void AssertExact(Dictionary<string, string> expected, IEnumerable<string> found)
@@ -108,24 +110,38 @@ public sealed class StatischeFelderTests
     private static IEnumerable<FieldInfo> HolderFields(Type type) => type.GetFields(Statics).Where(f => f.IsInitOnly && HoldsState(f.FieldType));
 
     /// <summary>
-    /// Kann sich das Objekt eines <c>readonly</c>-Felds ändern? Im Zweifel ja: Ausgenommen sind Wertetypen, Delegaten, Sammlungen
-    /// (<see cref="Tabellen_AendertNurDerStatischeKonstruktor"/>), eigene Klassen ohne beschreibbares Feld und die genannten Typen.
+    /// Kann sich das Objekt eines <c>readonly</c>-Felds ändern? Im Zweifel ja: Ausgenommen sind einfache Werte, Delegaten, eigene Klassen ohne
+    /// beschreibbares Feld, die genannten Typen und Sammlungen, deren Elemente keinen Zustand halten: Ihre Änderungen findet
+    /// <see cref="Tabellen_AendertNurDerStatischeKonstruktor"/>. In <c>Lazy</c>, Tupeln und eigenen Strukturen (<paramref name="nested"/>) verfolgt
+    /// diese Suche keine Sammlung; dort zählt eine veränderbare selbst als Zustand. Grenze beider Suchen: eine Tabelle, die eine Methode als
+    /// Parameter bekommt oder über einen Ausschnitt (<c>Span</c>) ändert, und eine Sammlung in einem <c>readonly</c>-Feld eines eigenen Objekts.
     /// </summary>
-    private static bool HoldsState(Type type)
+    private static bool HoldsState(Type type, bool nested = false, HashSet<Type>? seen = null)
     {
-        if (type.IsValueType || type == typeof(string) || typeof(Delegate).IsAssignableFrom(type)
-            || type.IsArray || type.Namespace is "System.Collections.Generic" or "System.Reflection"
-            || type == typeof(System.Text.RegularExpressions.Regex) || type == typeof(System.Globalization.NumberFormatInfo)
-            || type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Lazy<>))
+        seen ??= [];
+        if (type.IsPrimitive || type.IsEnum || type == typeof(string) || typeof(Delegate).IsAssignableFrom(type) || type.Namespace == "System.Reflection"
+            || type == typeof(Type) || type == typeof(System.Text.RegularExpressions.Regex) || type == typeof(System.Globalization.NumberFormatInfo))
             return false;
-        if (type.FullName?.StartsWith("EishockeyManager.", StringComparison.Ordinal) != true)
-            return true;
-        return type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Any(f => !f.IsInitOnly || HoldsState(f.FieldType));
+        if (type.IsArray)
+            return nested || HoldsState(type.GetElementType()!, seen: seen);
+        if (type.Namespace == "System.Collections.Generic")
+            return nested && type.IsClass || type.GetGenericArguments().Any(t => HoldsState(t, seen: seen));
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Lazy<>))
+            return HoldsState(type.GetGenericArguments()[0], nested: true, seen);
+        if (!seen.Add(type))
+            return false; // schon in Arbeit: Der Typ verweist auf sich selbst.
+        var own = type.FullName?.StartsWith("EishockeyManager.", StringComparison.Ordinal) == true;
+        // Ein readonly-Feld hält seinen Wert fest; veränderlich ist höchstens, worauf er verweist.
+        if (type.IsValueType)
+            return (own || type.FullName!.StartsWith("System.ValueTuple`", StringComparison.Ordinal)) && Fields().Any(f => HoldsState(f.FieldType, nested: true, seen));
+        return !own || Fields().Any(f => !f.IsInitOnly || HoldsState(f.FieldType, seen: seen));
+
+        IEnumerable<FieldInfo> Fields() => type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
     }
 
     /// <summary>Geänderte Tabellen; beschreibbare Felder und Objekte mit Zustand stehen schon in den anderen Listen.</summary>
-    private static IEnumerable<string> ChangedTables(Assembly assembly, IEnumerable<Type> types) =>
-        new StaticMutations(assembly, types).Fields.Where(f => f.IsInitOnly && !HoldsState(f.FieldType)).Select(Name);
+    private static IEnumerable<string> ChangedTables(IReadOnlyCollection<Assembly> assemblies, IEnumerable<Type> types) =>
+        new StaticMutations(assemblies, types).Fields.Where(f => f.IsInitOnly && !HoldsState(f.FieldType)).Select(Name);
 
     private static string Name(FieldInfo field) =>
         $"{field.DeclaringType!.Name}.{(field.Name.StartsWith('<') ? field.Name[1..field.Name.IndexOf('>')] : field.Name)}";
@@ -135,7 +151,7 @@ public sealed class StatischeFelderTests
     {
         public HashSet<FieldInfo> Fields { get; } = [];
 
-        public StaticMutations(Assembly assembly, IEnumerable<Type> types) : base(assembly)
+        public StaticMutations(IReadOnlyCollection<Assembly> assemblies, IEnumerable<Type> types) : base(assemblies)
         {
             var walked = types.ToHashSet();
             foreach (var method in Types.Where(t => walked.Contains(t) || IsGenerated(t) && t.DeclaringType is { } outer && walked.Contains(outer))
@@ -159,6 +175,12 @@ public sealed class StatischeFelderTests
         public static readonly int[] Numbers = [1, 2];
         public static readonly int[] Constant = [1, 2];
         public static readonly string Text = "";
+        public static readonly HashSet<int> Trimmed = [1];
+        public static readonly List<Box> BoxList = [new()];
+        public static readonly Box[] Boxes = [new()];
+        public static readonly Lazy<List<int>> Late = new(() => []);
+        public static readonly (int Number, List<int> Items) Pair = (1, []);
+        public static readonly List<Fixed> Harmless = [new(1)];
 
         public static int Property { get; set; }
 
@@ -167,7 +189,20 @@ public sealed class StatischeFelderTests
             Table.Add(Text, Text);
             Filled.Add(2);
             Numbers[0] = 3;
+            Trimmed.RemoveWhere(n => n > 0);
+            BoxList[0].Value = 1;
+            Boxes[0].Value = 1;
+            Late.Value.Add(1);
+            Pair.Items.Add(1);
+            _ = Harmless.Count;
             _ = Constant[0];
         }
+
+        public sealed class Box
+        {
+            public int Value;
+        }
+
+        public sealed record Fixed(int Value);
     }
 }

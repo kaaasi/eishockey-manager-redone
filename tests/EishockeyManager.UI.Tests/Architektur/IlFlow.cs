@@ -34,24 +34,25 @@ internal abstract class IlFlow
     private static readonly HashSet<string> Mutators =
     [
         "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "Clear", "Insert", "InsertRange", "Sort", "Reverse", "set_Item",
-        "TryAdd", "UnionWith", "ExceptWith", "Enqueue", "Dequeue", "Push", "Pop", "EnsureCapacity",
+        "TryAdd", "UnionWith", "ExceptWith", "IntersectWith", "SymmetricExceptWith", "RemoveWhere", "Enqueue", "Dequeue", "Push", "Pop", "EnsureCapacity",
     ];
 
     /// <summary>Felder erzeugter Klassen (Lambda-Umgebung, Iterator), in die auch schon eine fremde Sammlung gelegt wurde.</summary>
     private readonly HashSet<FieldInfo> _sharedCaptures = [];
 
-    protected Assembly Core { get; }
+    /// <summary>Untersuchte Assemblies; ein Mitglied außerhalb gilt als fremd.</summary>
+    protected IReadOnlyCollection<Assembly> Core { get; }
 
-    /// <summary>Typen der Assembly mit eigenem Namensraum samt ihren eingebetteten.</summary>
+    /// <summary>Typen der Assemblies mit eigenem Namensraum samt ihren eingebetteten.</summary>
     protected IReadOnlyList<Type> Types { get; }
 
     /// <summary>Zugriffsmethode einer automatischen Eigenschaft und Lesemethode, die nur ein Feld zurückgibt → dieses Feld.</summary>
     protected Dictionary<MethodBase, FieldInfo> AutoFields { get; } = [];
 
-    protected IlFlow(Assembly core)
+    protected IlFlow(IReadOnlyCollection<Assembly> core)
     {
         Core = core;
-        Types = [.. core.GetTypes().Where(t => Outermost(t).Namespace?.StartsWith("EishockeyManager", StringComparison.Ordinal) == true)];
+        Types = [.. core.SelectMany(a => a.GetTypes()).Where(t => Outermost(t).Namespace?.StartsWith("EishockeyManager", StringComparison.Ordinal) == true)];
         var accessors = Types.SelectMany(t => t.GetProperties(All)).SelectMany(p => p.GetAccessors(true).Select(a => (Property: p, Accessor: a))).ToList();
         foreach (var (property, accessor) in accessors.Where(a => a.Accessor.IsDefined(typeof(CompilerGeneratedAttribute), false)))
             if (property.DeclaringType!.GetField($"<{property.Name}>k__BackingField", All) is { } field)
@@ -221,7 +222,7 @@ internal abstract class IlFlow
 
         void Field(OpCode op, FieldInfo field, int start)
         {
-            var own = field.DeclaringType!.Assembly == Core;
+            var own = Core.Contains(field.DeclaringType!.Assembly);
             var definition = own ? Definition(field) : field;
             var tracked = IsContainer(field.FieldType) || op == OpCodes.Ldflda || op == OpCodes.Ldsflda;
             if (op == OpCodes.Ldfld || op == OpCodes.Ldflda)
@@ -263,7 +264,7 @@ internal abstract class IlFlow
 
         void Call(OpCode op, MethodBase callee, int start)
         {
-            var own = callee.DeclaringType!.Assembly == Core && !callee.DeclaringType.IsArray;
+            var own = Core.Contains(callee.DeclaringType!.Assembly) && !callee.DeclaringType.IsArray;
             if (op == OpCodes.Ldftn || op == OpCodes.Ldvirtftn)
             {
                 if (op == OpCodes.Ldvirtftn)

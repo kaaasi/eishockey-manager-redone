@@ -19,7 +19,7 @@ internal sealed class StateWrites : IlFlow
     private MethodBase _current = null!;
     private bool _changed;
 
-    public StateWrites(Assembly core, IEnumerable<Type> stateTypes) : base(core)
+    public StateWrites(IReadOnlyCollection<Assembly> core, IEnumerable<Type> stateTypes) : base(core)
     {
         _state = [.. stateTypes];
         var methods = Types.SelectMany(Methods).ToList();
@@ -27,7 +27,7 @@ internal sealed class StateWrites : IlFlow
         {
             foreach (var method in type.GetMethods(All).Where(m => m.IsVirtual && m.GetBaseDefinition() != m))
                 Override(method.GetBaseDefinition(), method);
-            foreach (var contract in type.GetInterfaces().Where(i => i.Assembly == core && !type.IsGenericTypeDefinition))
+            foreach (var contract in type.GetInterfaces().Where(i => core.Contains(i.Assembly) && !type.IsGenericTypeDefinition))
             {
                 var map = type.GetInterfaceMap(contract);
                 for (var i = 0; i < map.InterfaceMethods.Length; i++)

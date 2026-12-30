@@ -56,7 +56,7 @@ public sealed class ManagerSetup
     /// Start-Liga. [ORIGINAL] Ein Wert für alle Manager (DGROUP 0x11A); die Spielvorbereitung setzt ihn
     /// über <see cref="GameSetup.StartLeague"/> für alle gleich. Je Manager geführt bleibt er für ältere Spielstände
     /// und Tests, die Manager einzeln anlegen. Der Spielstart liest ihn je Manager (Tausch in die Start-Liga U15-a,
-    /// <see cref="NewGame.PlaceInStartLeague"/>; Zufallsverein; Kadergröße) – bei gleichem Wert für alle wie im Original.
+    /// <c>NewGame.PlaceInStartLeague</c>; Zufallsverein; Kadergröße) – bei gleichem Wert für alle wie im Original.
     /// </summary>
     public League StartLeague { get; set; } = League.Bundesliga;
 
@@ -199,7 +199,7 @@ public sealed class GameSetup
     /// <summary>
     /// Zählen diese Einstellungen für die Bestenliste (auch ohne Manager)? [ORIGINAL] Bedingung der Spielvorbereitung Datei 0x2899D–0x289CC:
     /// „nur Weltkugel“ immer; mit Fahne ab Level 3 bei Start-Stärke Mittelfeld oder bei „eine Saison“ in der Bundesliga. Danach wählt sie das
-    /// Bild unten links und den Schlüssel DGROUP 0x256 (<see cref="HighscoreRules.Key"/>).
+    /// Bild unten links und den Schlüssel DGROUP 0x256 (<c>HighscoreRules.Key</c>).
     /// </summary>
     public bool CountsForHighscore =>
         Mode == GameMode.WorldOnly

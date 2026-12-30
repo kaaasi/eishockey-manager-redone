@@ -20,20 +20,19 @@ internal readonly record struct AccessCount(int Calls, int Reads, int Writes)
 internal sealed class ModuleAccesses : IlFlow
 {
     private readonly HashSet<Type> _state;
-    private readonly string _root;
-    private readonly Dictionary<int, List<(int Offset, string Module)>> _places = [];
+    private readonly Dictionary<(Module Module, int Token), List<(int Offset, string Module)>> _places = [];
     private readonly Dictionary<MemberInfo, string> _modules = [];
     private readonly Dictionary<(string From, string To), AccessCount> _counts = [];
     private readonly Lazy<ILookup<string, string>> _sources;
     private MethodBase _current = null!;
 
-    public ModuleAccesses(Assembly core, IEnumerable<Type> stateTypes, string sourceRoot) : base(core)
+    public ModuleAccesses(IReadOnlyCollection<Assembly> core, IEnumerable<Type> stateTypes, IReadOnlyCollection<string> sourceRoots) : base(core)
     {
         _state = [.. stateTypes];
-        _root = sourceRoot;
-        _sources = new(() => Directory.EnumerateDirectories(_root).Where(d => Path.GetFileName(d) is not ("bin" or "obj"))
+        _sources = new(() => sourceRoots.SelectMany(Directory.EnumerateDirectories).Where(d => Path.GetFileName(d) is not ("bin" or "obj"))
             .SelectMany(d => Directory.EnumerateFiles(d, "*.cs")).ToLookup(f => Path.GetFileName(Path.GetDirectoryName(f))!, File.ReadAllText));
-        ReadPlaces();
+        foreach (var assembly in core)
+            ReadPlaces(assembly);
         foreach (var method in Types.SelectMany(Methods).Where(m => !AutoFields.ContainsKey(m)))
         {
             _current = method;
@@ -47,9 +46,9 @@ internal sealed class ModuleAccesses : IlFlow
     public List<(FieldInfo Field, MethodBase Method)> ForeignStores { get; } = [];
 
     /// <summary>Datei und Zeile je Befehl aus den Symbolen der Assembly.</summary>
-    private void ReadPlaces()
+    private void ReadPlaces(Assembly assembly)
     {
-        using var provider = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(Path.ChangeExtension(Core.Location, ".pdb")));
+        using var provider = MetadataReaderProvider.FromPortablePdbStream(File.OpenRead(Path.ChangeExtension(assembly.Location, ".pdb")));
         var reader = provider.GetMetadataReader();
         foreach (var handle in reader.MethodDebugInformation)
         {
@@ -57,7 +56,7 @@ internal sealed class ModuleAccesses : IlFlow
                 .Select(p => (p.Offset, Path: reader.GetString(reader.GetDocument(p.Document).Name).Replace('\\', '/').Split('/')))
                 .Where(p => !p.Path.Contains("obj")).Select(p => (p.Offset, p.Path[^2])).ToList();
             if (places.Count > 0)
-                _places[MetadataTokens.GetToken(handle.ToDefinitionHandle())] = places;
+                _places[(assembly.ManifestModule, MetadataTokens.GetToken(handle.ToDefinitionHandle()))] = places;
         }
     }
 
@@ -65,7 +64,7 @@ internal sealed class ModuleAccesses : IlFlow
     {
         if (_modules.TryGetValue(member, out var module))
             return module;
-        if (member is MethodBase && _places.TryGetValue(member.MetadataToken, out var places))
+        if (member is MethodBase && _places.TryGetValue((member.Module, member.MetadataToken), out var places))
             module = places[0].Module;
         else
         {
@@ -101,7 +100,7 @@ internal sealed class ModuleAccesses : IlFlow
 
     private bool Count(MemberInfo member, int offset, Func<AccessCount, AccessCount> add)
     {
-        var from = _current.IsConstructor && _places.TryGetValue(_current.MetadataToken, out var places)
+        var from = _current.IsConstructor && _places.TryGetValue((_current.Module, _current.MetadataToken), out var places)
             ? places.LastOrDefault(p => p.Offset <= offset, places[0]).Module : ModuleOf(_current);
         var to = ModuleOf(member);
         if (from == to)
@@ -134,7 +133,7 @@ internal sealed class ModuleAccesses : IlFlow
 
     protected override void OnMutate(Value container, int offset)
     {
-        if (container.Field is { } field && field.DeclaringType!.Assembly == Core && IsState(field))
+        if (container.Field is { } field && Core.Contains(field.DeclaringType!.Assembly) && IsState(field))
             Count(field, offset, c => c with { Writes = c.Writes + 1 });
     }
 

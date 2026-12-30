@@ -154,14 +154,6 @@ public sealed partial class Club
     }
 }
 
-/// <summary>Ergebnis von <see cref="Lineup.PlaceInMatchRight"/>.</summary>
-internal enum RightClickPlacement
-{
-    Placed,
-    NoRoom,
-    Ignored,
-}
-
 /// <summary>
 /// A678: Aufstellweg der rechten Taste im Spiel ohne Art-Prüfung. [ORIGINAL] Im Spiel (Kennwert DGROUP 0x2D6 + Manager ≠ 0) geht
 /// das Mausereignis 3 an der Art-Prüfung „Der darf da / nicht rein !“ vorbei (nur Ereignis 1, Datei 0x40E63–0x40EB9) in den Aufstellweg

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens;
 using Xunit.Abstractions;
 
@@ -39,7 +40,7 @@ public sealed class SperreTests(ITestOutputHelper output)
         "TransferListing.Price", "PoolSlot.Player", "PoolSlot.Club", "TalentSearch.TicksLeft",
     ];
 
-    private static readonly Lazy<StateWrites> Flow = new(() => new(typeof(GameState).Assembly, CoreState.WithLiveMatch));
+    private static readonly Lazy<StateWrites> Flow = new(() => new(CoreAssemblies.All, CoreState.WithLiveMatch));
 
     private const BindingFlags PublicDeclared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly;
 
@@ -55,7 +56,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void SetterDesKerns_NichtOeffentlich()
     {
-        var open = typeof(GameState).Assembly.GetExportedTypes()
+        var open = CoreAssemblies.ExportedTypes
             .Where(t => !IsSetup(t) && !t.IsEnum)
             .SelectMany(t => t.GetProperties(PublicDeclared))
             .Where(p => p.SetMethod is { IsPublic: true } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit)))
@@ -76,8 +77,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void AenderndeMethodenDesKerns_NichtOeffentlich()
     {
-        var core = typeof(GameState).Assembly;
-        var open = core.GetExportedTypes()
+        var open = CoreAssemblies.ExportedTypes
             .Where(t => !IsSetup(t) && !IsWriteAccess(t))
             .SelectMany(t => t.GetMethods(PublicDeclared).Cast<MethodBase>().Concat(t.GetConstructors(PublicDeclared)))
             .Where(m => !m.Name.StartsWith("set_", StringComparison.Ordinal) && Flow.Value.Writes(m))
@@ -143,7 +143,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void SammlungenDesKerns_NurLesend()
     {
-        var open = typeof(GameState).Assembly.GetExportedTypes()
+        var open = CoreAssemblies.ExportedTypes
             .Where(t => !IsSetup(t) && !t.IsEnum && !typeof(Delegate).IsAssignableFrom(t))
             .SelectMany(t => t.GetProperties(PublicDeclared).Where(p => p.GetMethod is { IsPublic: true }).Select(p => (Member: (MemberInfo)p, Type: p.PropertyType))
                 .Concat(t.GetFields(PublicDeclared).Select(f => (Member: (MemberInfo)f, Type: f.FieldType)))
@@ -210,7 +210,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void FelderDesKerns_NichtOeffentlichBeschreibbar()
     {
-        var open = typeof(GameState).Assembly.GetExportedTypes()
+        var open = CoreAssemblies.ExportedTypes
             .Where(t => !IsSetup(t) && !t.IsEnum)
             .SelectMany(t => t.GetFields(PublicDeclared))
             .Where(f => f is { IsLiteral: false, IsInitOnly: false })
@@ -224,7 +224,7 @@ public sealed class SperreTests(ITestOutputHelper output)
     [Fact]
     public void OberflaecheOhneWerkzeugzugang()
     {
-        var visibleTo = typeof(GameState).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>().Select(a => a.AssemblyName).ToList();
+        var visibleTo = CoreAssemblies.All.SelectMany(a => a.GetCustomAttributes<InternalsVisibleToAttribute>()).Select(a => a.AssemblyName).ToList();
         Assert.DoesNotContain(typeof(Screen).Assembly.GetName().Name, visibleTo);
         Assert.DoesNotContain("EishockeyManager.Desktop", visibleTo);
     }

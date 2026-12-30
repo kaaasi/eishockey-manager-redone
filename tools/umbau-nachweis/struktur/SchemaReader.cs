@@ -3,7 +3,7 @@ using System.Runtime.Loader;
 
 namespace EishockeyManager.UmbauNachweis;
 
-/// <summary>Liest das Spielstandschema aus der gebauten Core-Assembly eines Stands (eigener Prozess je Stand).</summary>
+/// <summary>Liest das Spielstandschema aus der gebauten Assembly eines Stands, in der <c>SaveGame</c> steht (eigener Prozess je Stand).</summary>
 internal static class SchemaReader
 {
     public static IEnumerable<string> Read(string dll)
