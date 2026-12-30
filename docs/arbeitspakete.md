@@ -420,10 +420,11 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   dem letzten Codestand. 2. `release.yml`: nur noch `win-x64`, Texte in Paket, Release und `README.md` angepasst (Linux nur
   für die Entwicklung). 3. `Version` 0.91, `CHANGELOG.md`: Änderungen seit 0.9 aus Sicht des Spielers, darunter behobene Fehler des Originals, F12-Fehlerbericht,
   Zusage zu den Spielständen (R35-D2), Hinweis, dass Stände aus 0.9 nicht laden.
-- **Dateien:** `tests/**` nur Kommentare, `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `.github/workflows/release.yml`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
+  4. Aus `docs/reviews/2026-12-30-p5-schnitt-2.md`: P3-1 (Pfad in `docs/formate/spielstand-original.md`) und P3-2 (in `ModulzugriffeTests.Limits` Transfer, Finanzen und Statistik → Kader auf das gemessene Ist senken).
+- **Dateien:** `tests/**` nur Kommentare (dazu die drei Zahlen aus Teil 4), `docs/formate/spielstand-original.md`, `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `.github/workflows/release.yml`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
 - **Abnahme:** `markerliste.py` endet mit Rückgabe 0, 0 Stellen ohne Klasse; kein Kommentar „Saat N statt M“ mehr in `tests/**` (#1361, laden-zuege-2 P3-2); `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein
   Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh` (Änderung unter `.github/`).
-- **Status:** offen, wartet auf `p5-schnitt-2`.
+- **Status:** freigegeben 30.12.2026.
 
 ### Release 0.91 (Leitstelle, nach Gesamtreview und R35-D3)
 
