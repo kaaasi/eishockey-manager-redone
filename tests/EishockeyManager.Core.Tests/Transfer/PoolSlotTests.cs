@@ -42,10 +42,10 @@ public class PoolSlotTests
         var game = Create();
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var p in club.Players)
-            (p.ContractYears, p.Age) = (3, 25);
+            p.With(contractYears: 3, age: 25);
         var lost = club.Players[3];
         var index = game.Transfers.TransferMarket.Pool.First(s => ReferenceEquals(s.Player, lost)).Index;
-        lost.ContractYears = 1;
+        lost.SetContractYears(1);
 
         PlayToSeasonOver(game);
         game.Seasons.StartNextSeason();
@@ -165,8 +165,8 @@ public class PoolSlotTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.InsurancePremium = 100;
-            p.Strain = 100;
+            p.SetInsurancePremium(100);
+            p.SetStrain(100);
         }
         var kinds = new HashSet<int>();
         var injuries = 0;
@@ -192,8 +192,8 @@ public class PoolSlotTests
                 injuries++;
                 kinds.Add(p.InjuryKind);
                 Assert.InRange(p.InjuryKind, 0, 27);
-                p.InjuredGames = 0; // geheilt, damit der nächste Lauf wieder würfelt
-                p.InjuryKind = InjuryKinds.Unknown;
+                p.SetInjuredGames(0); // geheilt, damit der nächste Lauf wieder würfelt
+                p.SetInjuryKind(InjuryKinds.Unknown);
             }
         }
         Assert.InRange(injuries, 100, 700); // 25 Plätze · 3000 Läufe / ~300
@@ -214,17 +214,17 @@ public class PoolSlotTests
         var other = game.Clubs.First(c => c.Index != club.Index && c.League is not null);
         foreach (var (p, i) in club.Players.Select((p, i) => (p, i)))
         {
-            p.Strain = 100;
+            p.SetStrain(100);
             if (i % 2 == 0)
-                (p.InjuredGames, p.InjuryKind) = (1_000, 5);
+                p.With(injuredGames: 1_000, injuryKind: 5);
             else
-                p.UnsolicitedOffer = other;
+                p.SetUnsolicitedOffer(other);
         }
         for (var run = 0; run < 3000; run++)
         {
             // Der Verfall des Angebots (Datei 0x0762D) folgt im selben Lauf auf den Verletzungswurf: neu setzen.
             foreach (var p in club.Players.Where((p, i) => i % 2 == 1))
-                p.UnsolicitedOffer = other;
+                p.SetUnsolicitedOffer(other);
             game.Transfers.AnnounceContractEnds(10, manager);
         }
         Assert.All(club.Players.Where((p, i) => i % 2 == 0), p => Assert.Equal((1_000, 5), (p.InjuredGames, p.InjuryKind)));

@@ -120,7 +120,7 @@ public sealed partial class GameState
             foreach (var listing in Transfers.TransferMarket.Listings.ToList())
             {
                 if (listing.Player.Strain is var strain and > NationalModule.MarketDecayAbove)
-                    listing.Player.Strain = strain - NationalModule.MarketDecay;
+                    listing.Player.SetStrain(strain - NationalModule.MarketDecay);
                 TransferMarket.ReleaseBidLock(listing, OriginalRandom);
                 // [ORIGINAL] Datei 0x07227–0x0726A: nur mit offener Meldung (Pool +0x1E ≠ 0) fallen Gebot und Meldung (0x4B270).
                 if (TransferRules.Random16(OriginalRandom, 0, 3) == 0 && Finances.HasMessageAbout(listing.Player))

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -24,7 +25,7 @@ public class ManagerPairingPenaltyTests
     }
 
     private static Player P(PlayerRole role, int number) =>
-        new() { Name = $"P{number}", Role = role, Number = number, Condition = 60, Technique = 50, Form = 50, Energy = 100 };
+        new Player { Name = $"P{number}", Role = role }.With(number: number, condition: 60, technique: 50, form: 50, energy: 100);
 
     /// <summary>Sieben Kaderplätze, Reihe 0 aufgestellt; <paramref name="dressed"/> = eingesetzt.</summary>
     private static LiveSquad Squad(bool dressed)

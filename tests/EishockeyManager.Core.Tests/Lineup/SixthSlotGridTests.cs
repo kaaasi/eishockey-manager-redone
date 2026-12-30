@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -15,7 +16,7 @@ public class SixthSlotGridTests
 
     private static Player NewPlayer(PlayerRole role, string name)
     {
-        var p = new Player { Name = name, Role = role, Condition = 70, Technique = 70, Form = 50, Age = 25, ContractYears = 2 };
+        var p = new Player { Name = name, Role = role }.With(condition: 70, technique: 70, form: 50, age: 25, contractYears: 2);
         typeof(Player).GetProperty(nameof(Player.Id))!.SetValue(p, Interlocked.Increment(ref s_nextId));
         return p;
     }

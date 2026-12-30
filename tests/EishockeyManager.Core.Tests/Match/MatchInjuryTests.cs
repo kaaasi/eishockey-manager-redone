@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -38,7 +39,7 @@ public class MatchInjuryTests
     }
 
     private static Player P(PlayerRole role, int number) =>
-        new() { Name = $"P{number}", Role = role, Number = number, Condition = 60, Technique = 50, Form = 50, Energy = 100 };
+        new Player { Name = $"P{number}", Role = role }.With(number: number, condition: 60, technique: 50, form: 50, energy: 100);
 
     /// <summary>Neun Kaderplätze: Torhüter, zwei Verteidiger und drei Stürmer in Reihe 1, zwei Stürmer in Reihe 2, ein Ersatz.</summary>
     private static LiveSquad Squad()
@@ -80,7 +81,7 @@ public class MatchInjuryTests
     public void Inflict_SeriousKind_Permanent()
     {
         var player = P(PlayerRole.Defender, 4);
-        player.Form = 20;
+        player.SetForm(20);
         var random = new ScriptedRandom(0, 1, 20, 0);
         PlayerInjuries.Inflict(player, inMatch: false, difficulty: 2, random);
         Assert.Equal(20, player.Form);
@@ -96,8 +97,8 @@ public class MatchInjuryTests
         var club = game.Clubs[game.Managers[0].ClubIndex];
         var a = club.Players[0];
         var b = club.Players[1];
-        a.InjuredGames = 2;
-        b.InjuredGames = PlayerInjuries.Permanent;
+        a.SetInjuredGames(2);
+        b.SetInjuredGames(PlayerInjuries.Permanent);
         // Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also Remake-Tage 6, 13, 20, 27.
         // Der Tageslauf über die Zeitleiste heilt
         // ab Spielbeginn: nach dem ersten Heiltag (6) eine Woche weniger, nach dem zweiten (13) geheilt.

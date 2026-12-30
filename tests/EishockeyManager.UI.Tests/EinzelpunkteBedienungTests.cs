@@ -10,10 +10,8 @@ namespace EishockeyManager.UI.Tests;
 /// <summary>Bedienung und Anzeige der Spielerdaten.</summary>
 public class EinzelpunkteBedienungTests
 {
-    private static Player Skater(int skill1, int skill2) => new()
-    {
-        Name = "TEST", Role = PlayerRole.Forward, Condition = 3, Technique = 9, HiddenSkill1 = skill1, HiddenSkill2 = skill2,
-    };
+    private static Player Skater(int skill1, int skill2) => new Player { Name = "TEST", Role = PlayerRole.Forward }
+        .With(condition: 3, technique: 9, hiddenSkill1: skill1, hiddenSkill2: skill2);
 
     /// <summary>
     /// A371, em.exe Datei 0x4B09–0x4B23 (Unterzahl: (+0x19 &amp; 0xF) · 94 / 15) und 0x4B4A–0x4B52 (Überzahl: (+0x19 &gt;&gt; 4) · 94 / 15),
@@ -38,12 +36,8 @@ public class EinzelpunkteBedienungTests
     [Fact]
     public void DataWindow_GoalsAndGames_PerCompetitionWithClubCounters()
     {
-        var p = new Player
-        {
-            Name = "TEST", Role = PlayerRole.Forward,
-            Games = 30, CupGames = 3, EuropeGames = 2, Goals = 12, CupGoals = 2, EuropeGoals = 1,
-            ClubGamesCarry = 40, ClubCupGamesCarry = 6, ClubGoalsCarry = 9,
-        };
+        var p = new Player { Name = "TEST", Role = PlayerRole.Forward }
+            .With(games: 30, cupGames: 3, europeGames: 2, goals: 12, cupGoals: 2, europeGoals: 1, clubGamesCarry: 40, clubCupGamesCarry: 6, clubGoalsCarry: 9);
         // Liga: 25 Spiele (30 − 3 − 2), 9 Tore (12 − 2 − 1); beim Verein 25 + 40 und 9 + 9; Pokal 3 + 6 Spiele, 2 + 0 Tore.
         Assert.Equal("9( 18)", PlayerDataWindow.CompetitionCell(p, 0, goals: true));
         Assert.Equal("25( 65)", PlayerDataWindow.CompetitionCell(p, 0, goals: false));

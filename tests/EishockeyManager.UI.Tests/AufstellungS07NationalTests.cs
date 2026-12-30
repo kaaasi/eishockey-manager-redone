@@ -46,7 +46,7 @@ public sealed class AufstellungS07NationalTests
         // Spielende nicht noch einmal.
         var reserve = squad.Players.First(p => p.Position == 0 && !p.Dressed).Player;
         Assert.InRange(reserve.Strain, 50, 150);
-        reserve.Strain = 400;
+        reserve.SetStrain(400);
         var goalsBefore = coach.Squad.Sum(m => m.Player.Goals);
 
         // [ORIGINAL] nach dem Drittel zeigt der Seitenwähler 0x3A88A die

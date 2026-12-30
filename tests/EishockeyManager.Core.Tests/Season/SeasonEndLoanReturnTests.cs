@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -23,10 +24,10 @@ public class SeasonEndLoanReturnTests
     private static Player Lend(Club origin, Club borrower, PlayerRole role, int years, int salary, int premium)
     {
         var p = origin.Players.Last(q => q.Role == role && !q.OnLoan);
-        p.Age = 25; // kein Laufbahnende
+        p.SetAge(25); // kein Laufbahnende
         origin.RemovePlayer(p);
         PlayerFactory.Join(borrower, p, 1, loan: true, new PlayerLoan(origin, 4, 999, true));
-        (p.ContractYears, p.MonthlySalary, p.InsurancePremium) = (years, salary, premium);
+        p.With(contractYears: years, monthlySalary: salary, insurancePremium: premium);
         return p;
     }
 
@@ -60,7 +61,7 @@ public class SeasonEndLoanReturnTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var donor = game.Clubs.First(c => c != club && c.Index < 48 && c.Players.Count(p => p.Role == PlayerRole.Forward) > 3);
         var p = donor.Players.Last(q => q.Role == PlayerRole.Forward);
-        p.Age = 32; // nach dem Altern 33 > SquadRules.FreeAgentMaxAge: das Auffüllen der Computervereine zieht ihn nicht
+        p.SetAge(32); // nach dem Altern 33 > SquadRules.FreeAgentMaxAge: das Auffüllen der Computervereine zieht ihn nicht
         donor.RemovePlayer(p);
         PlayerFactory.Join(club, p, 1, loan: true, new PlayerLoan(donor, 3, 4_321, false), managerSquad: true);
         using (SeasonEndArrange.Before(g => Assert.DoesNotContain(p, g.Transfers.TransferMarket.FreeAgents)))
@@ -169,7 +170,7 @@ public class SeasonEndLoanReturnTests
         using (SeasonEndArrange.Before(_ =>
                {
                    p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan);
-                   (p.Age, p.ContractYears, p.Notice) = (32, 1, ContractNotice.None);
+                   p.With(age: 32, contractYears: 1, notice: ContractNotice.None);
                    before = p.MonthlySalary;
                }))
             FinishSeason(game);
@@ -194,8 +195,7 @@ public class SeasonEndLoanReturnTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         FinishSeason(game);
         var p = club.Players.First(q => q.Role == PlayerRole.Forward && !q.OnLoan && q.ContractYears > 1);
-        p.Penalties2 = 4;
-        p.Penalties5 = 1;
+        p.SetPenalties(4, 1);
         p.CountGame(CompetitionSlot.Cup);
         p.CountGoal(CompetitionSlot.Cup);
         p.CountGoal(CompetitionSlot.League);
@@ -227,7 +227,7 @@ public class SeasonEndLoanReturnTests
         var defenders = club.Players.Where(q => q.Role == PlayerRole.Defender && !q.OnLoan).ToArray();
         var p = defenders[^1];
         Assert.True(p.PurchasePrice > 0); // Spielstart: Wert(Preis) / 3 (Datei 0x29EB4)
-        p.PurchasePrice = 316_000;
+        p.SetPurchasePrice(316_000);
 
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
 
@@ -236,7 +236,7 @@ public class SeasonEndLoanReturnTests
         Assert.Equal(105_333, listing.LoanFee);
 
         var q = defenders[^2];
-        q.PurchasePrice = 0;
+        q.SetPurchasePrice(0);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, q));
         Assert.Equal(TransferMarket.Price(q), game.Transfers.TransferMarket.ListingOf(q)!.Price);
     }
@@ -266,7 +266,7 @@ public class SeasonEndLoanReturnTests
                 var donor = game.Clubs.First(c => !game.Managers.Any(m => m.ClubIndex == c.Index) && c.Index < 48
                                                  && c.Players.Count(p => p.Role == PlayerRole.Defender) > 4);
                 var market = donor.Players.Last(p => p.Role == PlayerRole.Defender);
-                market.Age = 25;
+                market.SetAge(25);
                 donor.RemovePlayer(market);
                 if (borrower.Players.Count < 29)
                     PlayerFactory.Join(borrower, market, 1, loan: true, new PlayerLoan(donor, 2, market.MonthlySalary, false));

@@ -141,7 +141,6 @@ public class OriginalStartpfadTests
         Assert.NotNull(game.Cups.WorldCup);
         Assert.Equal(order, game.Cups.WorldCup.Order);
         Assert.Equal(mix.Places, NewGame.StartOrder(seed));
-        Assert.Null(GameState.s_startMix);
     }
 
     /// <summary>
@@ -163,7 +162,6 @@ public class OriginalStartpfadTests
         var expected = new BorlandRandom(0x1A043692);
         expected.Rand();
         Assert.Equal(new OriginalRandomState(expected.State, 3_204_375), game.OriginalRandom.Capture());
-        Assert.Null(GameState.s_startMix);
     }
 
     [Fact]

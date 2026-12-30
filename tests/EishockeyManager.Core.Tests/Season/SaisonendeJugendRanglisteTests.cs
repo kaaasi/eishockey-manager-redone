@@ -1,5 +1,6 @@
 using EishockeyManager.Formats;
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -63,7 +64,7 @@ public class SaisonendeJugendRanglisteTests
                 foreach (var other in g.Transfers.TransferMarket.Pool.Where(s => s.Owner == PoolOwner.Free && s != slot))
                     other.Owner = PoolOwner.Taken;
                 slot.Club = club1.Index;
-                (slot.Player.Games, slot.Player.GoalsAgainst, slot.Player.GoalieMinutes) = (1, 0, 3000);
+                slot.Player.With(games: 1, goalsAgainst: 0, goalieMinutes: 3000);
                 Assert.Same(slot.Player, PlayerStatistics.BestGoalie(g, club1.League!.Value)!.Player);
             };
             try

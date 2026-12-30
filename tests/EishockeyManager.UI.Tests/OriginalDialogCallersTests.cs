@@ -270,7 +270,7 @@ public class OriginalDialogCallersTests
         club.SetAutoLineupEnabled(false);
         var rows = TeamUi.Rows(club).ToList();
         var forward = rows.First(p => p.Role == PlayerRole.Forward && p.Available && !club.Lineup.Contains(p));
-        forward.SuspendedGames = 2;
+        forward.SetSuspendedGames(2);
         var slot = LineupScreen.SlotButton(LineupSlot.Forward(0, 0));
         d.Click(slot.X + 5, slot.Y + 5);
         d.Click(60, LineupScreen.FirstRowY + rows.IndexOf(forward) * LineupScreen.RowPitch + 2);

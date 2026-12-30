@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -18,7 +19,7 @@ public class PlayerAnnouncementsTests
     }
 
     private static Player Skater(int age, int condition = 50, int technique = 50) =>
-        new() { Name = "X", Role = PlayerRole.Forward, Age = age, Condition = condition, Technique = technique, Form = 50 };
+        new Player { Name = "X", Role = PlayerRole.Forward }.With(age: age, condition: condition, technique: technique, form: 50);
 
     /// <summary>
     /// [ORIGINAL] Datei 0x0754D–0x0760F: random(350, 450) &lt; Alter · c / 10, c = 100 (Torhüter 85) − (Technik − Kondition) / 2.
@@ -29,9 +30,9 @@ public class PlayerAnnouncementsTests
     {
         Assert.False(SquadRules.RetirementRoll(Skater(35), new Lowest()));
         Assert.True(SquadRules.RetirementRoll(Skater(36), new Lowest()));
-        var goalie = new Player { Name = "T", Role = PlayerRole.Goalkeeper, Age = 41, Condition = 50, Technique = 50, Form = 50 };
+        var goalie = new Player { Name = "T", Role = PlayerRole.Goalkeeper }.With(age: 41, condition: 50, technique: 50, form: 50);
         Assert.False(SquadRules.RetirementRoll(goalie, new Lowest()));
-        goalie.Age = 42;
+        goalie.SetAge(42);
         Assert.True(SquadRules.RetirementRoll(goalie, new Lowest()));
         Assert.False(SquadRules.RetirementRoll(Skater(38, 40, 60), new Lowest()));
         Assert.True(SquadRules.RetirementRoll(Skater(39, 40, 60), new Lowest()));
@@ -48,9 +49,9 @@ public class PlayerAnnouncementsTests
         Assert.Equal(30, SquadRules.OfferLimit(Skater(33)));
         Assert.Equal(60, SquadRules.OfferLimit(Skater(27))); // a = 100 − 100 · 2 / 8 = 75 → (3000 + 3000) / 100
         var regular = Skater(25);
-        regular.Games = 72; // e = 2
+        regular.SetGames(72); // e = 2
         Assert.Equal(70 - 70 * 2 / 10, SquadRules.OfferLimit(regular));
-        regular.Games = 400; // e höchstens 5
+        regular.SetGames(400); // e höchstens 5
         Assert.Equal(35, SquadRules.OfferLimit(regular));
     }
 
@@ -95,8 +96,8 @@ public class PlayerAnnouncementsTests
         var (game, club) = Game();
         var old = club.Players.First(p => p.Role == PlayerRole.Forward);
         var young = club.Players.Last(p => p.Role == PlayerRole.Forward);
-        (old.Age, old.ContractYears, old.Condition, old.Technique) = (40, 3, 50, 50);
-        (young.Age, young.ContractYears) = (35, 1);
+        old.With(age: 40, contractYears: 3, condition: 50, technique: 50);
+        young.With(age: 35, contractYears: 1);
         Days(game, 30);
         Assert.InRange(game.CurrentDay, 30, 40);
         Assert.Equal(ContractNotice.Retiring, old.Notice);
@@ -115,10 +116,10 @@ public class PlayerAnnouncementsTests
     {
         var (game, club) = Game();
         var p = club.Players.First(x => x.Role == PlayerRole.Defender);
-        p.ContractYears = 2;
-        p.Notice = ContractNotice.Retiring;
+        p.SetContractYears(2);
+        p.SetNotice(ContractNotice.Retiring);
         foreach (var other in club.Players.Where(x => x != p))
-            other.ContractYears = 3;
+            other.SetContractYears(3);
         SeasonHelper.PlaySeason(game);
         game.Seasons.StartNextSeason();
         Assert.Contains(p, club.Players);
@@ -145,8 +146,8 @@ public class PlayerAnnouncementsTests
         var twoYears = club.Players.Where(p => p.Role == PlayerRole.Forward).Take(3).ToList();
         foreach (var p in club.Players)
         {
-            p.ContractYears = twoYears.Contains(p) ? 2 : 1;
-            p.Age = Math.Min(p.Age, 30); // kein Ruhestand
+            p.SetContractYears(twoYears.Contains(p) ? 2 : 1);
+            p.SetAge(Math.Min(p.Age, 30)); // kein Ruhestand
         }
         var expiring = club.Players.Where(p => !twoYears.Contains(p)).ToList();
         SeasonHelper.PlaySeason(game);
@@ -175,8 +176,8 @@ public class PlayerAnnouncementsTests
         var (game, club) = Game();
         foreach (var p in club.Players)
         {
-            p.ContractYears = 2;
-            p.Age = Math.Min(p.Age, 30); // kein Ruhestand
+            p.SetContractYears(2);
+            p.SetAge(Math.Min(p.Age, 30)); // kein Ruhestand
         }
         SeasonHelper.PlaySeason(game);
         Assert.All(club.Players, p => Assert.Equal(0, Offers(game, p)));
@@ -192,7 +193,7 @@ public class PlayerAnnouncementsTests
         var loaned = other.Players.First(p => p.Role == PlayerRole.Forward);
         other.WritablePlayers.Remove(loaned);
         PlayerFactory.Join(club, loaned, 1, loan: true, new PlayerLoan(other, 2, loaned.MonthlySalary, false));
-        loaned.Age = 25;
+        loaned.SetAge(25);
         SeasonHelper.PlaySeason(game);
         Assert.Equal(0, Offers(game, loaned));
         Assert.NotEqual(ContractNotice.Offered, loaned.Notice);

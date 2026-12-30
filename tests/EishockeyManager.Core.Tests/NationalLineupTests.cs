@@ -156,7 +156,7 @@ public class NationalLineupTests
         coach.AutoFormation();
         var forward = coach.Formation[LineupSlot.Forward(0, 0)]!;
         Assert.Contains(forward, coach.Lineup().Players);
-        forward.InjuredGames = 2;
+        forward.SetInjuredGames(2);
         Assert.DoesNotContain(forward, coach.Lineup().Players);
         coach.ClearSlot(LineupSlot.Forward(0, 0));
         Assert.Equal(LineupResult.Injured, coach.Assign(LineupSlot.Forward(0, 0), forward));

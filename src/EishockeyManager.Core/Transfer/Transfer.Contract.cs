@@ -161,7 +161,7 @@ public sealed partial class TransferModule
         foreach (var club in _game.Seasons.ActiveManagers.Where(m => only is null || m == only).Select(m => _game.Clubs[m.ClubIndex]).Distinct())
             foreach (var p in club.Players)
                 if (p.NegotiationLock > 0)
-                    p.NegotiationLock--;
+                    p.SetNegotiationLock(p.NegotiationLock - 1);
     }
 
     // Leistung der Spielerversicherung (em.exe 0x07089 und Saisonende 0x2772B).

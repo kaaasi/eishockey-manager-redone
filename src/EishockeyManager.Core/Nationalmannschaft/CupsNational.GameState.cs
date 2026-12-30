@@ -336,7 +336,7 @@ public sealed partial class NationalModule
         BookNational(NationalBookingKind.Friendly, -cost);
         if (coach.Friendlies.Count == 0)
             foreach (var member in coach.Squad)
-                member.Player.Strain = NationalCoach.FriendlyEnergy; // Kaderplatz +0x13 (A184)
+                member.Player.SetStrain(NationalCoach.FriendlyEnergy); // Kaderplatz +0x13 (A184)
 
         var random = _game.OriginalRandom; // Gemeinsamer Strom (Freundschaftsspiel 0x3C05E → 0x30365)
         // Reihenfolge der Zufallszahlen wie im Original: x vor dem Spiel, Bonus danach.
@@ -357,7 +357,7 @@ public sealed partial class NationalModule
             // A551: [ORIGINAL] Nach dem Spiel zeichnet „WM Vorbereitung“ neu (Datei 0x3C291: Merker [bp−5] = 1,
             // 0x3C34D → 0x3B929) und setzt dabei die Belastung aller belegten Plätze des Satzes 5 wieder auf 70 (0x3BB51). Die
             // Belastungszüge des Spiels (0x8C53) bleiben deshalb nicht stehen: DOSBox FILE18 → FILE19 alle 29 Plätze +0x13 = 70.
-            member.Player.Strain = NationalCoach.FriendlyEnergy;
+            member.Player.SetStrain(NationalCoach.FriendlyEnergy);
         }
         coach.AddFriendly(new FriendlyMatch(homeClub, awayClub, hg, ag, bonus));
         FriendlyRow = coach.Friendlies[^1]; // DGROUP 0x5CAB/0x5CAC (NationalTeamResidue.cs)
@@ -464,7 +464,7 @@ public sealed partial class NationalModule
             var own = slot.Owner == PoolOwner.Taken && _game.Clubs.FirstOrDefault(c => c.Players.Contains(slot.Player)) is { } club
                 ? database[ClubIdentity.Of(database, club)].Players
                 : [];
-            slot.Player.IsForeigner = own.Any(p => p.IsForeigner && p.Name == slot.Player.Name && p.Role == slot.Player.Role);
+            slot.Player.SetIsForeigner(own.Any(p => p.IsForeigner && p.Name == slot.Player.Name && p.Role == slot.Player.Role));
         }
     }
 
@@ -473,7 +473,7 @@ public sealed partial class NationalModule
     {
         var names = _foreignNames.ToHashSet(StringComparer.Ordinal);
         foreach (var slot in renamed)
-            slot.Player.IsForeigner = names.Contains(slot.Player.Name);
+            slot.Player.SetIsForeigner(names.Contains(slot.Player.Name));
     }
 
     // Spielstand – Taktik des Nationalteams über die Amtszeiten hinweg.

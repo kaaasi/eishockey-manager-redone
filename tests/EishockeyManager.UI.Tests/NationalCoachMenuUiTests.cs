@@ -232,9 +232,9 @@ public class NationalCoachMenuUiTests
         var slot = LineupSlot.Defender(0, 0);
         var placed = coach.Formation[slot]!;
         if (suspended)
-            placed.SuspendedGames = 1;
+            placed.SetSuspendedGames(1);
         else
-            placed.InjuredGames = 2;
+            placed.SetInjuredGames(2);
 
         d.OpenTile("Aufstellung");
         var screen = Assert.IsType<NationalLineupScreen>(d.Host.Current);

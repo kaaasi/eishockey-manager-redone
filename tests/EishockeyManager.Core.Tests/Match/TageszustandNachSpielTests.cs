@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -97,10 +98,8 @@ public sealed class TageszustandNachSpielTests
         plan.Prepare(level: 3);
         int Bonus(int age, int trendScore)
         {
-            var p = new Player
-            {
-                Name = "TEST", Role = PlayerRole.Forward, Condition = 50, Technique = 50, Form = 50, Age = age, TrendScore = trendScore,
-            };
+            var p = new Player { Name = "TEST", Role = PlayerRole.Forward }
+                .With(condition: 50, technique: 50, form: 50, age: age, trendScore: trendScore);
             return TrainingRules.Apply(p, plan, 3, OriginalRandom.FromSeed(1)).Bonus;
         }
 

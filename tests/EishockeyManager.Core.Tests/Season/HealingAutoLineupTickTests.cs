@@ -26,7 +26,7 @@ public class HealingAutoLineupTickTests
         Assert.True(club.ApplyAutoLineup());
         var p = club.Players.First(q => q.Role == PlayerRole.Defender && !q.OnLoan && TransferMarket.CanLeave(club, q));
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
-        p.InjuredGames = 3;
+        p.SetInjuredGames(3);
 
         var healingTicks = 0;
         for (var guard = 0; healingTicks < 2; guard++)

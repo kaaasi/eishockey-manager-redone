@@ -215,8 +215,8 @@ public class WeltkugelDosboxTests
         var outsider = game.National.NationalCandidates().Select(c => c.Player).First(p => !coach.Contains(p));
         var i = 0;
         foreach (var m in coach.Squad)
-            m.Player.Energy = 50 + i++ % 30;
-        outsider.Energy = 55;
+            m.Player.SetEnergy(50 + i++ % 30);
+        outsider.SetEnergy(55);
         var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
         game.National.NationalAccount = 10_000_000;
 
@@ -229,7 +229,7 @@ public class WeltkugelDosboxTests
         // die Belastung wieder auf 70 (0x3BB51) – auch nach dem zweiten Spiel (DOSBox 25 → 45: nach drei Spielen alle 46; FILE19
         // alle +0x13 = 70). Bis dahin prüfte der Test „ein zweites Spiel setzt nicht erneut“ (Energie 40 bliebe); Rückschaltprobe:
         // alter Code → 40 → rot.
-        coach.Squad[0].Player.Energy = 40;
+        coach.Squad[0].Player.SetEnergy(40);
         Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
         Assert.Equal(150 - NationalCoach.FriendlyEnergy, coach.Squad[0].Player.Energy);
     }
@@ -243,7 +243,7 @@ public class WeltkugelDosboxTests
         var coach = game.National.NationalCoach!;
         game.National.AutoNominate();
         foreach (var m in coach.Squad)
-            m.Player.Energy = 51;
+            m.Player.SetEnergy(51);
         game.National.NationalAccount = 0;
         var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
         Assert.Equal(FriendlyResult.NotEnoughMoney, game.National.PlayFriendly(opponent, home: false));
@@ -273,7 +273,7 @@ public class WeltkugelDosboxTests
         var game = d.Host.View.Game;
         game.National.AutoNominate();
         foreach (var m in game.National.NationalCoach!.Squad)
-            m.Player.Energy = 60;
+            m.Player.SetEnergy(60);
         var before = StateFingerprint.Of(game);
         d.Host.Show(new FriendliesScreen(d.Host, d.Host.Current!));
         d.Move(0, 0);
@@ -345,7 +345,7 @@ public class WeltkugelDosboxTests
                 game.National.AutoNominate();
                 Assert.NotEmpty(coach.Squad);
                 foreach (var m in coach.Squad)
-                    m.Player.Energy = 55;
+                    m.Player.SetEnergy(55);
                 var opponent = NationalTeams.First == coach.Nation ? NationalTeams.First + 1 : NationalTeams.First;
                 Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(opponent, home: false));
                 Assert.All(coach.Squad, m => Assert.Equal(NationalCoach.FriendlyEnergy, m.Player.Strain));

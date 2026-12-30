@@ -115,7 +115,7 @@ public class NationalInMatchLineupTests
         Assert.Equal(NationalCoach.MaxDressed, coach.DressedCount);
         int? line = Lineup.LineOf(slot);
 
-        player.InjuredGames = 5;
+        player.SetInjuredGames(5);
         Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
         Assert.Equal(LineupResult.Assigned, coach.ClickPlayer(spare, ref line, right: false));
         Assert.Same(spare, coach.Formation[slot]);

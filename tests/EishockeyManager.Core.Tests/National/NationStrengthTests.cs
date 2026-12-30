@@ -152,11 +152,11 @@ public class NationStrengthTests
         game.Clubs[NationalTeams.Germany].SetTeamValues(new ClubTeamValues(0, 0, 0, 0, 50, 50, 52));
         void Set(Player p, int c, int t, int f, int caps)
         {
-            p.Condition = c;
-            p.Technique = t;
-            p.Form = f;
-            p.Caps = caps;
-            p.Energy = 100;
+            p.SetCondition(c);
+            p.SetTechnique(t);
+            p.SetForm(f);
+            p.SetCaps(caps);
+            p.SetEnergy(100);
         }
         var available = coach.Rows.Where(p => p.Available).ToList();
         var keeper = available.First(p => p.Role == PlayerRole.Goalkeeper);

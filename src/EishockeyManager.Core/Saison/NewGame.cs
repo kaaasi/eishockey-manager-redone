@@ -142,17 +142,7 @@ public static class NewGame
         SquadSetup.FinishStartSquads(game, seed); // Computerkader, Rückennummern, Aufstellung
         game.National.SetStartForeigners(database); // Pool +0x13 (CupsNational.GameState.cs)
         game.Squads.AssignStartPlayerIds(); // dauerhafte Spieler-IDs, verbraucht keinen Zufall
-        CompetitionModule.s_startDrawsAtOriginalPlace = true;
-        GameState.s_startMix = startMix;
-        try
-        {
-            game.InitializeManagerSystems();
-        }
-        finally
-        {
-            CompetitionModule.s_startDrawsAtOriginalPlace = false;
-            GameState.s_startMix = null;
-        }
+        game.InitializeManagerSystems(startMix, drawsAtOriginalPlace: true);
         game.Seasons.InitializeLeagueSlots(places); // S-K6/R-K5: Satzfolge = Startmischung mit den Plätzen nach dem Managertausch
         observer?.Invoke(StartStep.Drift, game);
         MatchEngine.StartGame(game); // Teamwerte der Managervereine (0x2A073), Wanderung des Spielstarts (0x43A73)

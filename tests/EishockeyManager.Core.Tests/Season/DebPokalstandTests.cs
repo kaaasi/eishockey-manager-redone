@@ -101,7 +101,7 @@ public sealed class DebPokalstandTests
         var game = TestGames.Create(3);
         var players = game.Clubs[game.Managers[0].ClubIndex].Players;
         Assert.All(players, p => Assert.Equal(0, p.MatchEnergy));
-        players[0].Strain = 160;
+        players[0].SetStrain(160);
         game.BeginMatchDayFields(MatchEngine.PreparedPlayerEnergy);
         Assert.All(players, p => Assert.Equal(MatchEngine.PreparedPlayerEnergy(p), p.MatchEnergy));
         var before = players[0].MatchEnergy;

@@ -36,7 +36,7 @@ public class SpielwertungVorbereitungTests
         var (home, away) = (game.Clubs[m0.ClubIndex], game.Clubs[m1.ClubIndex]);
         away.SetForfeitsMatch(true);
         foreach (var p in home.Players)
-            p.PlayedLine = 0;
+            p.SetPlayedLine(0);
 
         var twin = Copy(game.OriginalRandom);
         var tableMatchDay = game.Cups.PlayedMatchDays + 1;
@@ -117,9 +117,10 @@ public class SpielwertungVorbereitungTests
         var bench = home.Players.Where(p => !lineup.Contains(p)).ToList();
         Assert.NotEmpty(bench);
         var (low, high) = (home.Players.First(lineup.Contains), bench[0]);
-        (low.Strain, high.Strain) = (10, 200);
+        low.SetStrain(10);
+        high.SetStrain(200);
         foreach (var p in away.Players)
-            p.Strain = 10;
+            p.SetStrain(10);
         var homeBefore = home.Players.ToDictionary(p => p, p => (p.Games, p.CupGames, p.EuropeGames));
         var awayBefore = away.Players.Select(p => (p.Games, p.CupGames, p.EuropeGames)).ToList();
 
@@ -156,9 +157,10 @@ public class SpielwertungVorbereitungTests
         var bench = home.Players.Where(p => !lineup.Contains(p)).ToList();
         Assert.NotEmpty(bench);
         var (low, high) = (home.Players.First(lineup.Contains), bench[0]);
-        (low.Strain, high.Strain) = (10, 200);
+        low.SetStrain(10);
+        high.SetStrain(200);
         foreach (var p in away.Players)
-            p.Strain = 10;
+            p.SetStrain(10);
         var homeBefore = home.Players.ToDictionary(p => p, p => (p.Games, p.CupGames, p.EuropeGames));
         var awayBefore = away.Players.Select(p => (p.Games, p.CupGames, p.EuropeGames)).ToList();
 
@@ -192,7 +194,7 @@ public class SpielwertungVorbereitungTests
         var (home, away) = firstManagerAway ? (second, first) : (first, second);
         var players = home.Players.Concat(away.Players).ToList();
         foreach (var p in players)
-            p.Strain = 10;
+            p.SetStrain(10);
         var before = players.Select(p => p.Games).ToList();
 
         var report = MatchEngine.PlayWithEvents(game, home, away, MatchCompetition.League, knockOut: false, OriginalRandom.FromSeed(1));

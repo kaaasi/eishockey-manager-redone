@@ -297,8 +297,10 @@ public sealed partial class Player
     public int RoleValue
     {
         get => _roleValue >= 0 ? _roleValue : DefaultRoleValue(Role);
-        internal set => _roleValue = value;
+        private set => _roleValue = value;
     }
+
+    internal void SetRoleValue(int value) => RoleValue = value;
 
     /// <summary>Hat der Spieler einen gewürfelten bzw. aus einem Originalstand gelesenen Rollenwert?</summary>
     public bool HasRoleValue => _roleValue >= 0;

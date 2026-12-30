@@ -203,14 +203,6 @@ public sealed partial class GameState
     /// </summary>
     internal OriginalRandom OriginalRandom { get; init; } = new();
 
-    /// <summary>
-    /// Ergebnis des Startpfads (<see cref="OriginalRandom.StartProgram"/>), nur während <see cref="InitializeManagerSystems"/> beim
-    /// Spielstart und Import gesetzt (kein Spielzustand, nicht im Spielstand): die Länderreihenfolge der ersten WM
-    /// (<see cref="CompetitionModule.InitializeCompetitions"/>).
-    /// </summary>
-    [ThreadStatic]
-    internal static OriginalStartMix? s_startMix;
-
     /// <summary>Kopie des Zustands von <see cref="TransferModule.ComputerSquadRandom"/> und <see cref="OriginalRandom"/>. Erzeugt keine noch nicht erzeugte Quelle (zustandsrein).</summary>
     public RngSnapshot CaptureRng() =>
         new(Transfers._contractRandom?.Capture(), OriginalRandom.Capture());

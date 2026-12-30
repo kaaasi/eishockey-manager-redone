@@ -383,10 +383,10 @@ public sealed partial class TransferMarket
 /// </remarks>
 public sealed partial class Player
 {
-    private Club? _unsolicitedOffer;
-
     /// <summary>Verein des zuletzt gesetzten Angebots (+0x16), null ohne Angebot seit dem Beginn des Kaderplatzes.</summary>
-    public Club? OfferClubResidue { get; internal set; }
+    public Club? OfferClubResidue { get; private set; }
+
+    internal void SetOfferClubResidue(Club? value) => OfferClubResidue = value;
 }
 
 public sealed partial class SquadModule
@@ -412,6 +412,6 @@ public sealed partial class SquadModule
     {
         foreach (var player in _game.Clubs.Where(c => c.LineupOwner is not null).SelectMany(c => c.Players))
             if (player.OfferClubResidue is { } club && player.UnsolicitedOffer is null)
-                player.OfferClubResidue = _game.Clubs[successor[club.Index]];
+                player.SetOfferClubResidue(_game.Clubs[successor[club.Index]]);
     }
 }

@@ -152,7 +152,7 @@ public class WorldCupLoopAllModesTests
         Assert.Null(game.National.NationalCoach);
         var injured = game.Clubs[2].Players[0];
         // Heilung 0x07C12 läuft weiter: Tage 223, 230 (Zähler 224, 231 ≡ 0 mod 7); die von Tag 216 (217) liegt vor dem Halt
-        injured.InjuredGames = 2;
+        injured.SetInjuredGames(2);
         var before = Window.Take(game);
         var strains = SetListingStrains(game);
         ClearLeagueForms(game);
@@ -372,7 +372,7 @@ public class WorldCupLoopAllModesTests
         var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 2, "zu wenige Marktspieler");
         for (var i = 0; i < listings.Count; i++)
-            listings[i].Player.Strain = i == 0 ? 60 : 120;
+            listings[i].Player.SetStrain(i == 0 ? 60 : 120);
         return ListingStrains(game);
     }
 
@@ -458,7 +458,7 @@ public class WorldCupLoopAllModesTests
         var listings = game.Transfers.TransferMarket.Listings;
         Assert.True(listings.Count >= 3, "zu wenige Marktspieler");
         for (var i = 0; i < listings.Count; i++)
-            listings[i].Player.Strain = i < 3 ? 57 + i : 120;
+            listings[i].Player.SetStrain(i < 3 ? 57 + i : 120);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
@@ -486,7 +486,7 @@ public class WorldCupLoopAllModesTests
         game.Continue(); // Sprung zum ersten WM-Tag
         Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
         var injured = game.Clubs[SecondLeagueClub()].Players[^1];
-        injured.InjuredGames = 4;
+        injured.SetInjuredGames(4);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 200, "Saisonende nicht erreicht");
@@ -515,8 +515,8 @@ public class WorldCupLoopAllModesTests
         Assert.Null(game.National.NationalCoach);
         var own = game.Clubs[game.Managers[0].ClubIndex].Players[^1];
         var other = game.Clubs[SecondLeagueClub(2)].Players[^1];
-        own.InjuredGames = 5;
-        other.InjuredGames = 3;
+        own.SetInjuredGames(5);
+        other.SetInjuredGames(3);
 
         PlayToSeasonOver(game);
 

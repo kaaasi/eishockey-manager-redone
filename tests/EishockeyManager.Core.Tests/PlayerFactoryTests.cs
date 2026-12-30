@@ -49,7 +49,7 @@ public class PlayerFactoryTests
         var club = game.Clubs[manager.ClubIndex];
         manager.SetMoney(5_000_000);
         var listing = game.Transfers.TransferMarket.Listings[0];
-        listing.Player.Number = club.Players[0].Number; // gleiche Nummer wie ein eigener Spieler
+        listing.Player.SetNumber(club.Players[0].Number); // gleiche Nummer wie ein eigener Spieler
 
         var offer = (loan ? listing.LoanFee : listing.Price) * 135 / 100; // 135 %: im Original immer angenommen (über random(110, 130) %, 0x4991D)
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Buy(game, manager, listing, offer, loan));
@@ -72,7 +72,7 @@ public class PlayerFactoryTests
         var bid = Assert.Single(game.Transfers.TransferMarket.Bids);
         var buyer = bid.Buyer;
         Assert.True(buyer.Players.Count > 0, $"Vorbedingung verletzt: Bieter {buyer.Name} ohne Kader");
-        player.Number = buyer.Players[0].Number;
+        player.SetNumber(buyer.Players[0].Number);
 
         game.Transfers.TransferMarket.Accept(game, bid);
         AssertComplete(buyer, player);

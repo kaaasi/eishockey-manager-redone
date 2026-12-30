@@ -39,7 +39,7 @@ public class SalaryTests
         var raise = player.MonthlySalary * 3; // Startgehalt = Wert(Gehalt) (0x29EE4), höher als die Forderung
         // Gleiche Laufzeit, höheres Gehalt: im Original ohne Zufall angenommen (0x4AC1A).
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, me, player, 0, raise, insured: true, demandFilled: false));
-        club.Players[1].Insured = true;
+        club.Players[1].SetInsured(true);
 
         long salaries = 0, insurance = 0;
         foreach (var p in club.Players)
@@ -71,8 +71,8 @@ public class SalaryTests
         var me = game.ActiveManager;
         var club = game.Clubs[me.ClubIndex];
         var before = game.MonthlyExpenses(me);
-        club.Players[0].MonthlySalary += 5_000;
-        club.Players[0].Insured = true;
+        club.Players[0].SetMonthlySalary(club.Players[0].MonthlySalary + 5_000);
+        club.Players[0].SetInsured(true);
         Assert.Equal(before + 5_000 + club.Players[0].MonthlySalary / 10, game.MonthlyExpenses(me));
     }
 

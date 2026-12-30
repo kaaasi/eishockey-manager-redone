@@ -131,7 +131,7 @@ public class StrengthBalanceFaceScreenTests
     [Fact]
     public void GoalieClubGoalsAgainst_AlwaysDash()
     {
-        var goalie = new Player { Name = "T", Role = Formats.PlayerRole.Goalkeeper, GoalsAgainst = 17 };
+        var goalie = new Player { Name = "T", Role = Formats.PlayerRole.Goalkeeper }.With(goalsAgainst: 17);
         Assert.Equal("17( -)", PlayerDataWindow.CompetitionCell(goalie, 0, goals: true));
     }
 }

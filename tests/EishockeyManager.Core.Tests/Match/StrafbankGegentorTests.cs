@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -15,7 +16,7 @@ public class StrafbankGegentorTests
 {
     private static LivePlayer Skater(string name) => new()
     {
-        Player = new Player { Name = name, Role = PlayerRole.Defender, Condition = 80, Technique = 80, Form = 50 },
+        Player = new Player { Name = name, Role = PlayerRole.Defender }.With(condition: 80, technique: 80, form: 50),
         Position = 2,
         Dressed = true,
         Energy = 80,

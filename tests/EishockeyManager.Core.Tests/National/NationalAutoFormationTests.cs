@@ -36,7 +36,7 @@ public class NationalAutoFormationTests
         // Unterschiedliche Belastung, damit der alte Weg (Spielwert mit Energie) sichtbar abweicht.
         var rows = coach.Rows;
         for (var i = 0; i < rows.Count; i++)
-            rows[i].Strain = 50 + i * 37 % 101;
+            rows[i].SetStrain(50 + i * 37 % 101);
         var expected = new Lineup();
         var dressed = AutoLineupRule.Apply(expected, rows);
 
@@ -54,7 +54,7 @@ public class NationalAutoFormationTests
     {
         var coach = Nominated(3);
         var injured = coach.Rows.First(p => p.Role == PlayerRole.Forward);
-        injured.InjuredGames = 2;
+        injured.SetInjuredGames(2);
         coach.AutoFormation();
         Assert.False(coach.Formation.Contains(injured));
         Assert.False(coach.IsDressed(injured));

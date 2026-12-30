@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens;
 using EishockeyManager.UI.Screens.SaveLoad;
 using EishockeyManager.UI.Screens.Team;
@@ -170,7 +171,7 @@ public sealed class RuecksprungVerweiseTests
         Rollback(host);
         var player = host.View.Game.Squads.FindPlayer(old.Id)!;
         Assert.NotSame(old, player);
-        (player.Condition, player.Technique) = (player.Condition + 20, player.Technique + 20);
+        player.With(condition: player.Condition + 20, technique: player.Technique + 20);
         host.Update(Click(dialog.InsuranceField));
         Assert.Same(dialog, screen.Contract);
         Assert.True(dialog.Insurance > before, $"Versicherung {dialog.Insurance}, vor dem Rücksprung {before}");
@@ -229,7 +230,7 @@ public sealed class RuecksprungVerweiseTests
         {
             var game = NewGame();
             var player = game.Clubs[game.ActiveManager.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-            player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index));
+            player.SetUnsolicitedOffer(game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index)));
             return game;
         }, TransferDialog.DialogKind.Offer,
         (host, _) => ClickSquad(host, OwnClub(host).Players.First(p => p.UnsolicitedOffer is not null)), Confirm);
@@ -260,8 +261,8 @@ public sealed class RuecksprungVerweiseTests
     {
         var (host, screen) = Open(NewGame());
         var player = Sellable(host);
-        player.UnsolicitedOffer = host.View.Game.Clubs.First(c => c.Index != host.View.Game.ActiveManager.ClubIndex
-            && !host.View.Game.Seasons.IsClubManaged(c.Index));
+        player.SetUnsolicitedOffer(host.View.Game.Clubs.First(c => c.Index != host.View.Game.ActiveManager.ClubIndex
+            && !host.View.Game.Seasons.IsClubManaged(c.Index)));
         ClickSquad(host, player);
         Assert.Equal(TransferDialog.DialogKind.Offer, screen.Dialog?.Kind);
         var other = SaveGame.Load(SaveGame.Save(host.View.Game)).Game!;
@@ -286,7 +287,7 @@ public sealed class RuecksprungVerweiseTests
             var players = game.Managers
                 .Select(m => game.Clubs[m.ClubIndex].Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan)).ToList();
             foreach (var p in players)
-                (p.ContractYears, p.Notice, p.NoticeYears) = (0, ContractNotice.Offered, 1);
+                p.With(contractYears: 0, notice: ContractNotice.Offered, noticeYears: 1);
             var screen = Assert.IsType<ContractsScreen>(ContractsScreen.ForSeasonEnd(host, () => back));
             host.Show(screen);
             if (rollback)

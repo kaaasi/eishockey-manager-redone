@@ -46,7 +46,7 @@ public class SquadDetailRulesTests
         var game = TestGames.Create();
         var club = game.Clubs[game.Managers[0].ClubIndex];
         foreach (var g in club.Players.Where(p => p.Role == PlayerRole.Goalkeeper))
-            g.InjuredGames = 5;
+            g.SetInjuredGames(5);
         Assert.True(club.ApplyAutoLineup());
 
         Assert.Null(club.Lineup.Goalkeeper);

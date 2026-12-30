@@ -43,7 +43,7 @@ public class SlotPoolValuesMultiSeasonTests
     [Fact]
     public void SetSlotStrengths_PinsEqualPoolValue_KeepsDifferentOne()
     {
-        var p = new Player { Name = "PROBE", Role = PlayerRole.Defender, Condition = 80, Technique = 80 };
+        var p = new Player { Name = "PROBE", Role = PlayerRole.Defender }.With(condition: 80, technique: 80);
         p.SetPoolStrengths(80, 75, hasSlot: true);
         Assert.Equal((null, (int?)75), (p.PoolCondition, p.PoolTechnique));
 

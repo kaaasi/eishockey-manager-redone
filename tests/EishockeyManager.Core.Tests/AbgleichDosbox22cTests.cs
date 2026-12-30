@@ -191,7 +191,7 @@ public class AbgleichDosbox22cTests
         Assert.True(kept.Count > 100, $"zu wenige freie Ligaplätze: {kept.Count}");
         var players = kept.ToDictionary(s => s.Index, s => s.Player);
         foreach (var s in kept)
-            (s.Player.Age, s.Player.Talent) = (SquadRules.CareerEndMin - 1, 5);
+            s.Player.With(age: SquadRules.CareerEndMin - 1, talent: 5);
 
         game.Seasons.StartNextSeasonWithRenewals();
         foreach (var manager in game.Managers)

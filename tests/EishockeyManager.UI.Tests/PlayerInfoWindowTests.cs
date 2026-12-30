@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens.Team;
 
@@ -13,7 +14,7 @@ namespace EishockeyManager.UI.Tests;
 public class PlayerInfoWindowTests
 {
     private static Player Skater(int age = 24, int talent = 3, PlayerRole role = PlayerRole.Forward, string name = "TEST") =>
-        new() { Name = name, Role = role, Age = age, Talent = talent, Condition = 50, Technique = 50, Form = 50 };
+        new Player { Name = name, Role = role }.With(age: age, talent: talent, condition: 50, technique: 50, form: 50);
 
     /// <summary>[ORIGINAL] 0x041AC 0x335–0x3D1: Spalte (3 − Altersstufe) · 17, Zeile Talent · 21; Stufe = (Alter − 18) / 5, höchstens 3.</summary>
     [Theory]
@@ -68,13 +69,12 @@ public class PlayerInfoWindowTests
     public void Data_PenaltyMinutes_AreFiveTimesFivePlusTwiceTwo()
     {
         var p = Skater();
-        p.Penalties5 = 2;
-        p.Penalties2 = 3;
+        p.SetPenalties(3, 2);
         Assert.Equal(16, PlayerDataWindow.PenaltyMinutes(p));
-        p.SuspendedGames = 4; // zählt nicht als Strafminuten
+        p.SetSuspendedGames(4); // zählt nicht als Strafminuten
         var values = PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown);
         Assert.Equal("16", values[3]);
-        p.Penalties5 = p.Penalties2 = 0;
+        p.With(penalties5: 0, penalties2: 0);
         Assert.Equal("-", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[3]);
     }
 
@@ -82,13 +82,13 @@ public class PlayerInfoWindowTests
     [Fact]
     public void Data_Goalkeeper_ShowsOnlyLeagueColumnAndGoalsAgainst()
     {
-        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper, Games = 7, Goals = 0, GoalsAgainst = 19 };
+        var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper }.With(games: 7, goals: 0, goalsAgainst: 19);
         Assert.Equal(1, PlayerDataWindow.CompetitionColumns(g));
         Assert.Equal("GTore:", PlayerDataWindow.GoalsLabel(g));
         Assert.Equal("19( -)", PlayerDataWindow.CompetitionCell(g, 0, goals: true));
         var f = Skater();
-        f.Games = 7;
-        f.Goals = 4;
+        f.SetGames(7);
+        f.SetGoals(4);
         Assert.Equal(3, PlayerDataWindow.CompetitionColumns(f));
         Assert.Equal("Tore:", PlayerDataWindow.GoalsLabel(f));
         // einzelpunkte A367: in Klammern der Zähler beim Verein (Datei 0x4651–0x469B), ohne Übertrag = Saisonwert.
@@ -104,7 +104,7 @@ public class PlayerInfoWindowTests
     public void Data_MarketValueAndSalary_HiddenForForeignClub(bool same, int levelValue, string market, string salary)
     {
         var p = Skater();
-        p.MonthlySalary = 1200;
+        p.SetMonthlySalary(1200);
         var values = PlayerDataWindow.DataValues(p, 150_000, new PlayerDataContext(30_000, same, levelValue));
         Assert.Equal("150.000 DM", values[0]);
         Assert.Equal(market, values[1]);
@@ -116,11 +116,11 @@ public class PlayerInfoWindowTests
     public void Data_Contract_LoanOverridesYears()
     {
         var p = Skater();
-        p.ContractYears = 1;
+        p.SetContractYears(1);
         Assert.Equal("1 Jahr", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[5]);
-        p.ContractYears = 3;
+        p.SetContractYears(3);
         Assert.Equal("3 Jahre", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[5]);
-        p.OnLoan = true;
+        p.SetLoan(true, p.Loan);
         Assert.Equal("GELIEHEN", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[5]);
     }
 
@@ -204,7 +204,7 @@ public class PlayerInfoWindowTests
         Assert.Equal("Stürmer", PlayerHintLine.Text(Skater(), 1, InLine2, false));
         Assert.Equal("Abwehrspieler", PlayerHintLine.Text(Skater(role: PlayerRole.Defender), 1, InLine2, false));
         var g = Skater(role: PlayerRole.Goalkeeper);
-        g.OnLoan = true;
+        g.SetLoan(true, g.Loan);
         Assert.Equal("Torwart (ausgeliehen)", PlayerHintLine.Text(g, 1, InLine2, false));
     }
 
@@ -219,9 +219,9 @@ public class PlayerInfoWindowTests
     public void Hint_StrengthColumn_AppendsAverageOfThree()
     {
         var p = Skater();
-        p.Condition = 16;
-        p.Technique = 20;
-        p.Form = 53;
+        p.SetCondition(16);
+        p.SetTechnique(20);
+        p.SetForm(53);
         Assert.Equal("Kondition, Technik, Form (29)", PlayerHintLine.Text(p, 7, InLine2, false));
     }
 
@@ -244,10 +244,10 @@ public class PlayerInfoWindowTests
         Assert.Equal("Status: IM TEAM", PlayerHintLine.Text(p, 14, InLine2, false));
         Assert.Equal("Status: RESERVE", PlayerHintLine.Text(p, 14, new PlayerHintInfo(true, 0), false));
         Assert.Equal("Status: Hängt halt so rum...", PlayerHintLine.Text(p, 14, new PlayerHintInfo(false, 0), false));
-        p.InjuredGames = 3;
+        p.SetInjuredGames(3);
         Assert.Equal("Status: Verletzt.", PlayerHintLine.Text(p, 14, InLine2, false));
-        p.InjuredGames = 0;
-        p.SuspendedGames = 5;
+        p.SetInjuredGames(0);
+        p.SetSuspendedGames(5);
         Assert.Equal("Status: Noch 5 Minuten Gesperrt.", PlayerHintLine.Text(p, 14, InLine2, false));
         // eingesetzt ohne Reihe gilt vor Verletzung und Sperre
         Assert.Equal("Status: RESERVE", PlayerHintLine.Text(p, 14, new PlayerHintInfo(true, 0), false));
@@ -257,11 +257,11 @@ public class PlayerInfoWindowTests
     public void Hint_Trend_ListsExhaustionOnlyInLineup()
     {
         var p = Skater();
-        p.Energy = 70; // Belastung +0x13 = 80 → 80 · 10 / 15 = 53 (Datei 0x41B29–0x41B38)
-        p.Trend = PlayerTrend.Rising;
+        p.SetEnergy(70); // Belastung +0x13 = 80 → 80 · 10 / 15 = 53 (Datei 0x41B29–0x41B38)
+        p.SetTrend(PlayerTrend.Rising);
         Assert.Equal("Tendenz des Spielers: Steigend.", PlayerHintLine.Text(p, 15, InLine2, false));
         Assert.Equal("Tendenz des Spielers: Steigend. (Erschöpfung:53)", PlayerHintLine.Text(p, 15, InLine2, true));
-        p.Trend = PlayerTrend.Falling;
+        p.SetTrend(PlayerTrend.Falling);
         Assert.StartsWith("Tendenz des Spielers: Fallend.", PlayerHintLine.Text(p, 15, InLine2, false));
     }
 }

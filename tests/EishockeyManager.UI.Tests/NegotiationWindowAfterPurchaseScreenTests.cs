@@ -69,11 +69,11 @@ public class NegotiationWindowAfterPurchaseScreenTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.ContractYears = 3;
-            p.Notice = ContractNotice.None;
+            p.SetContractYears(3);
+            p.SetNotice(ContractNotice.None);
         }
         var expiring = club.Players.First(p => p.Role == PlayerRole.Forward && !p.OnLoan);
-        expiring.ContractYears = 0; // am 29. April heruntergezählt (Datei 0x27500)
+        expiring.SetContractYears(0); // am 29. April heruntergezählt (Datei 0x27500)
 
         ContractsScreen? contracts = null;
         for (var guard = 0; contracts is null; guard++)

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Tests;
@@ -10,7 +11,7 @@ namespace EishockeyManager.UI.Tests;
 /// </summary>
 public class SquadSlotFieldsUiTests
 {
-    private static Player Skater() => new() { Name = "TEST", Role = PlayerRole.Forward, Age = 24, Condition = 50, Technique = 50, Form = 50 };
+    private static Player Skater() => new Player { Name = "TEST", Role = PlayerRole.Forward }.With(age: 24, condition: 50, technique: 50, form: 50);
 
     private static readonly PlayerHintInfo InLine2 = new(true, 2);
 
@@ -20,7 +21,7 @@ public class SquadSlotFieldsUiTests
     {
         var p = Skater();
         Assert.Equal("keine", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[2]);
-        p.InsurancePremium = 4_950;
+        p.SetInsurancePremium(4_950);
         Assert.Equal("4.950 DM", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[2]);
     }
 
@@ -30,7 +31,7 @@ public class SquadSlotFieldsUiTests
     {
         var p = Skater();
         Assert.Equal("-", PlayerDataWindow.DataValues(p, PlayerDataWindow.PurchasePrice(p), PlayerDataContext.Unknown)[0]);
-        p.PurchasePrice = 400_000;
+        p.SetPurchasePrice(400_000);
         Assert.Equal("400.000 DM", PlayerDataWindow.DataValues(p, PlayerDataWindow.PurchasePrice(p), PlayerDataContext.Unknown)[0]);
     }
 
@@ -42,13 +43,13 @@ public class SquadSlotFieldsUiTests
     public void Hint_Injured_ShowsKind()
     {
         var p = Skater();
-        p.InjuredGames = 3;
+        p.SetInjuredGames(3);
         Assert.Equal("Status: Verletzt.", PlayerHintLine.Text(p, 14, InLine2, false));
-        p.InjuryKind = 2;
+        p.SetInjuryKind(2);
         Assert.Equal("Status: Verletzt.(Gehirnerschütterung)", PlayerHintLine.Text(p, 14, InLine2, false));
-        p.InjuryKind = 27;
+        p.SetInjuryKind(27);
         Assert.Equal("Status: Verletzt.(Darmerkrankung)", PlayerHintLine.Text(p, 14, InLine2, false));
-        p.InjuredGames = 0; // geheilt: Art bleibt im Feld, Anzeige nicht
+        p.SetInjuredGames(0); // geheilt: Art bleibt im Feld, Anzeige nicht
         Assert.Equal("Status: IM TEAM", PlayerHintLine.Text(p, 14, InLine2, false));
     }
 }

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -65,7 +66,7 @@ public class ListedPlayerSaveLoadTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        p.ContractYears = 3;
+        p.SetContractYears(3);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         var forward = p;
         var clubGames = 0;
@@ -74,7 +75,7 @@ public class ListedPlayerSaveLoadTests
                    Assert.Contains(g.Transfers.TransferMarket.OwnListingsOutsideSquad(club), l => l.Player == p);
                    forward = club.Players.First(q => q.Role == PlayerRole.Forward);
                    foreach (var q in new[] { p, forward })
-                       (q.Games, q.CupGames, q.Goals, q.Penalties2, q.Assists) = (7, 2, 3, 4, 5);
+                       q.With(games: 7, cupGames: 2, goals: 3, penalties2: 4, assists: 5);
                    clubGames = p.ClubGames(CompetitionSlot.League);
                }))
             RunToSeasonOver(game);
@@ -97,7 +98,7 @@ public class ListedPlayerSaveLoadTests
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
-        p.InjuredGames = 2;
+        p.SetInjuredGames(2);
 
         // Heiltag nach dem Zähler 0x3B7 = Tag + 1 (DayCounter), also die
         // Tageslauf-Tage 6, 13 … statt 7, 14 …. Früher über den Heilweg GameState.HealInjuries ohne Aufrufer (K4); jetzt der

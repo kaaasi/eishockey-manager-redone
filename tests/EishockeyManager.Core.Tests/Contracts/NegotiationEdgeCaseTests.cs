@@ -44,7 +44,7 @@ public class NegotiationEdgeCaseTests
         var game = TestGames.Create();
         var manager = game.Managers[0];
         var p = game.Clubs[manager.ClubIndex].Players.First(x => Contracts.Availability(game, x) is null);
-        (p.ContractYears, p.MonthlySalary, p.NegotiationLock) = (2, 4_000, 0);
+        p.With(contractYears: 2, monthlySalary: 4_000, negotiationLock: 0);
         var state = game.OriginalRandom.Capture();
         var money = manager.Money;
 
@@ -74,8 +74,8 @@ public class NegotiationEdgeCaseTests
         LifecycleRegressionTests.FinishSeason(game);
         Assert.True(game.Transfers.AfterSeasonEnd);
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && Contracts.Availability(game, x) is null);
-        p.ContractYears = 3;
-        p.MonthlySalary = 2_300;
+        p.SetContractYears(3);
+        p.SetMonthlySalary(2_300);
         if (level < 5) // Vorbedingung (auf Level 5 ist das Feld leer, die Forderung wird trotzdem geschrieben)
             Assert.True(Contracts.DemandAfterYears(game, manager, p, 3) > 2_300);
 

@@ -101,7 +101,7 @@ public class SeasonEndEventsAccountTests
     private static void MakeTopScorer(Club club)
     {
         if (club.Players.FirstOrDefault(p => p.Role != PlayerRole.Goalkeeper) is { } player)
-            player.Assists = Math.Max(player.Assists, 1_000);
+            player.SetAssists(Math.Max(player.Assists, 1_000));
     }
 
     private static void AssertWindowShowsMoneyBeforePremium(ScreenDriver d, GameState game, long premium)

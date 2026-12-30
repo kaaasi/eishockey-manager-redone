@@ -127,7 +127,8 @@ public class MessageStoreTests
         var a = game.Managers[0];
         var club = game.Clubs[a.ClubIndex];
         var (p, q) = (club.Players[0], club.Players[1]);
-        (p.Notice, q.Notice) = (ContractNotice.Offered, ContractNotice.Offered);
+        p.SetNotice(ContractNotice.Offered);
+        q.SetNotice(ContractNotice.Offered);
         var offerP = game.Finances.NotifyAbout(a, p, "Spieler P bietet Ihnen an", "zu verlängern.")!;
         var offerQ = game.Finances.NotifyAbout(a, q, "Spieler Q bietet Ihnen an", "zu verlängern.")!;
         for (var i = 0; i < 5; i++)
@@ -139,7 +140,7 @@ public class MessageStoreTests
         Assert.DoesNotContain(offerP, game.Finances.Inbox(a));
         Assert.Contains(offerQ, game.Finances.Inbox(a));
 
-        q.Notice = ContractNotice.None; // Angebot erledigt (angenommen, verfallen): Tageslauf räumt die Meldung
+        q.SetNotice(ContractNotice.None); // Angebot erledigt (angenommen, verfallen): Tageslauf räumt die Meldung
         Day(game);
         Assert.DoesNotContain(offerQ, game.Finances.Inbox(a));
     }

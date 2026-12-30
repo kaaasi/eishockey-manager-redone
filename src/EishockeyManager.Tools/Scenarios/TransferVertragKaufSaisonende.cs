@@ -32,7 +32,7 @@ internal static class TransferVertragKaufSaisonende
         listings.RemoveAll(l => l != market);
         var russler = market.Player;
         typeof(Player).GetProperty(nameof(Player.Name))!.SetValue(russler, "RUSSLER"); // init-only, nur im Ablauf
-        russler.Age = 25;
+        russler.SetAge(25);
         d.OpenTile("Transfer");
         var screen = (TransferScreen)d.Host.Current!;
         var buy = TransferScreen.EntryBuy(0);
@@ -62,14 +62,14 @@ internal static class TransferVertragKaufSaisonende
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         foreach (var p in club.Players)
         {
-            p.ContractYears = 3;
-            p.Notice = ContractNotice.None;
+            p.SetContractYears(3);
+            p.SetNotice(ContractNotice.None);
         }
         var rows = TeamUi.Rows(club).ToList();
         var onnen = rows.Take(12).Last(p => p is not null && !p.OnLoan)!;
-        onnen.ContractYears = 0; // am Saisonende schon heruntergezählt
+        onnen.SetContractYears(0); // am Saisonende schon heruntergezählt
         typeof(Player).GetProperty(nameof(Player.Name))!.SetValue(onnen, "A.ONNEN"); // init-only, nur im Ablauf
-        onnen.Age = 27;
+        onnen.SetAge(27);
         ContractsScreen? contracts = null;
         for (var guard = 0; contracts is null && guard < 200; guard++)
         {

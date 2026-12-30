@@ -189,7 +189,7 @@ public class HeimspielStatistikTests
         game.SettleHomeMatch(club.Index, club.Index + 1, 1);
         Assert.True(me.Money > before);
 
-        club.Lineup.Players.First().InjuredGames = 2;
+        club.Lineup.Players.First().SetInjuredGames(2);
         Assert.True(game.Finances.IsShortHanded(club));
     }
 
@@ -249,7 +249,7 @@ public class HeimspielStatistikTests
             var activeClub = game.Clubs[active.ClubIndex];
             var passiveClub = game.Clubs[passive.ClubIndex];
             foreach (var player in activeClub.Players)
-                player.ContractYears = Math.Max(player.ContractYears, 2);
+                player.SetContractYears(Math.Max(player.ContractYears, 2));
             var stadium = game.Finance(active).Stadium;
             stadium.TicketPrice = Math.Min(Stadium.MaxTicketPrice, stadium.TicketPrice + 1);
             var penaltyHomeGames = new Dictionary<Manager, int> { [passive] = 0, [active] = 0 };

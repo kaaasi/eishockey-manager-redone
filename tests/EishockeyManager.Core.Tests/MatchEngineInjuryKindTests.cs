@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -15,7 +16,7 @@ public class MatchEngineInjuryKindTests
     [InlineData(7, true)]
     public void Inflict_StoresDrawnKind(int seed, bool inMatch)
     {
-        var player = new Player { Name = "X", Role = PlayerRole.Forward, Age = 25, Form = 60 };
+        var player = new Player { Name = "X", Role = PlayerRole.Forward }.With(age: 25, form: 60);
         Assert.Equal(InjuryKinds.Unknown, player.InjuryKind);
         var kind = PlayerInjuries.Inflict(player, inMatch, difficulty: 2, OriginalRandom.FromSeed(seed));
         Assert.Equal(kind, player.InjuryKind);

@@ -118,11 +118,11 @@ public class PurchaseNegotiationTests
         var club = game.Clubs[manager.ClubIndex];
         foreach (var other in club.Players)
         {
-            other.ContractYears = 3;
-            other.Notice = ContractNotice.None;
+            other.SetContractYears(3);
+            other.SetNotice(ContractNotice.None);
         }
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        p.ContractYears = 0; // am Saisonende heruntergezählt, Verhandlung steht an
+        p.SetContractYears(0); // am Saisonende heruntergezählt, Verhandlung steht an
         return (game, manager, club, p);
     }
 

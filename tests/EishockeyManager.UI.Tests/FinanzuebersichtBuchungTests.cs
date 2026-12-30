@@ -77,7 +77,7 @@ public class FinanzuebersichtBuchungTests
             case "A207":
             {
                 var p = club.Players[0];
-                p.InsurancePremium = Math.Max(p.InsurancePremium, 1_000);
+                p.SetInsurancePremium(Math.Max(p.InsurancePremium, 1_000));
                 return (FinanceCategory.Versicherung, game.Transfers.PayInsurance(me, p, careerEnd: false));
             }
             case "A511":

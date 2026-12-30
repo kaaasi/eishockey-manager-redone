@@ -26,7 +26,7 @@ public class PoolRetirementKeepSquadTests
         Assert.Equal(10, slots.Count);
         var before = slots.ToDictionary(s => s, s => (Old: s.Player, s.Player.Role));
         foreach (var slot in slots)
-            slot.Player.Age = 60;
+            slot.Player.SetAge(60);
 
         // Nur Plätze, die am Saisonende noch frei sind: Ein Platz kann in der Saison an den Markt und in einen Kader gehen
         // (anderer Zufallsverbrauch: einer von zehn bei Saat 11).
@@ -59,9 +59,9 @@ public class PoolRetirementKeepSquadTests
         var game = TestGames.Create();
         var manager = game.ActiveManager;
         var player = game.Clubs[manager.ClubIndex].Players.First(p => !p.OnLoan);
-        player.ContractYears = 1;
-        player.Notice = ContractNotice.None;
-        player.NegotiationLock = 0;
+        player.SetContractYears(1);
+        player.SetNotice(ContractNotice.None);
+        player.SetNegotiationLock(0);
 
         TestSeason.KeepSquad(game, manager);
         Assert.Equal(1, player.ContractYears);

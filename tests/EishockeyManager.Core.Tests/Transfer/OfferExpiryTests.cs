@@ -40,10 +40,10 @@ public class OfferExpiryTests
     {
         var game = TestGames.Create();
         var p = OwnClub(game).Players.First(q => q.Role == PlayerRole.Forward);
-        p.ContractYears = 1;
-        p.Notice = ContractNotice.Offered;
-        p.NoticeYears = 3;
-        p.NegotiationLock = 0;
+        p.SetContractYears(1);
+        p.SetNotice(ContractNotice.Offered);
+        p.SetNotice(p.Notice, 3);
+        p.SetNegotiationLock(0);
         game.Finances.NotifyAbout(game.ActiveManager, p, SquadRules.OfferText(p, p.NoticeYears));
 
         var days = 0;
@@ -65,7 +65,7 @@ public class OfferExpiryTests
     {
         var game = TestGames.Create();
         var p = OwnClub(game).Players.First(q => q.Role == PlayerRole.Forward);
-        p.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex);
+        p.SetUnsolicitedOffer(game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex));
 
         var days = 0;
         while (p.UnsolicitedOffer is not null && days++ < MaxDays)
@@ -142,7 +142,7 @@ public class OfferExpiryTests
         var game = TestGames.Create();
         var club = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && c.Players.Count > 0);
         var old = club.Players.First(p => p.Role == PlayerRole.Defender);
-        old.Age = 60;
+        old.SetAge(60);
         var defenders = club.Players.Count(p => p.Role == PlayerRole.Defender);
         var others = club.Players.Where(p => p != old).ToHashSet();
 
@@ -173,7 +173,7 @@ public class OfferExpiryTests
         var olderThan36 = 0;
         // Startalter 19–31: In vier Wechseln erreicht keiner die Grenze. Sechs Jahre älter machen, damit sie greift.
         foreach (var p in computer.SelectMany(c => c.Players))
-            p.Age += 6;
+            p.SetAge(p.Age + 6);
 
         for (var change = 1; change <= 4; change++)
         {

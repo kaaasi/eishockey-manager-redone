@@ -20,10 +20,10 @@ public class NegotiationInsuranceFieldScreenTests
         var rows = TeamUi.Rows(club).ToList();
         var p = rows.First(x => !x.OnLoan);
         var other = rows.Last(x => !x.OnLoan && x != p);
-        p.InsurancePremium = 0;
-        p.InsuranceLocked = false;
-        other.InsurancePremium = 777;
-        other.InsuranceLocked = true;
+        p.SetInsurancePremium(0);
+        p.SetInsuranceLocked(false);
+        other.SetInsurancePremium(777);
+        other.SetInsuranceLocked(true);
         var save = SaveGame.Save(game);
 
         d.OpenTile("Verträge");

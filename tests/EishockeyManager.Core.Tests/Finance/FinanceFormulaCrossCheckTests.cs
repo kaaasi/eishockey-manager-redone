@@ -26,8 +26,8 @@ public class FinanceFormulaCrossCheckTests
         Assert.Equal(salaries.Length, club.Players.Count);
         for (var i = 0; i < salaries.Length; i++)
         {
-            club.Players[i].MonthlySalary = salaries[i];
-            club.Players[i].Insured = false;
+            club.Players[i].SetMonthlySalary(salaries[i]);
+            club.Players[i].SetInsured(false);
         }
     }
 

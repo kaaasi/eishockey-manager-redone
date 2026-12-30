@@ -20,7 +20,7 @@ public class InMatchInsuranceTests
         var club = game.Clubs[manager.ClubIndex];
         club.SetWatchMode(watch);
         foreach (var p in club.Players)
-            p.InsurancePremium = insured ? 1_000 : 0;
+            p.SetInsurancePremium(insured ? 1_000 : 0);
         var opponent = game.LeagueClubs(club.League!.Value).First(c => c != club);
         var injuries = 0;
         for (var i = 0; i < 400; i++)
@@ -33,7 +33,7 @@ public class InMatchInsuranceTests
             Assert.Equal(insured ? hurt.Count : 0,
                 hurt.Count(p => game.Finances.Inbox(manager).Any(m => m.Lines.SequenceEqual(TransferModule.InsuranceMessage(p.Name, 4_000, false)))));
             foreach (var p in club.Players)
-                p.InjuredGames = 0;
+                p.SetInjuredGames(0);
             club.AutoLineup();
         }
         Assert.True(injuries >= 10, $"{injuries} Verletzungen");

@@ -17,7 +17,7 @@ internal static class TransferAngebot
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var rows = TeamUi.Rows(club);
         var player = rows.First(p => !p.OnLoan);
-        player.UnsolicitedOffer = game.Clubs.First(c => c.Index < 43 && game.Managers.All(m => m.ClubIndex != c.Index));
+        player.SetUnsolicitedOffer(game.Clubs.First(c => c.Index < 43 && game.Managers.All(m => m.ClubIndex != c.Index)));
         d.OpenTile("Transfer");
         d.Click(20, TransferScreen.FirstRowY + rows.ToList().IndexOf(player) * TransferScreen.RowPitch + 1);
         d.Save("transfer_angebot");

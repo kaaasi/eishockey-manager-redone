@@ -245,17 +245,18 @@ public sealed class SaisonwechselNeueSpielerTests
                 foreach (var slot in game.Transfers.TransferMarket.Pool)
                 {
                     var p = slot.Player;
-                    p.Caps = slot.Index;
+                    p.SetCaps(slot.Index);
                     if (game.National.WorldOnly) // sonst löscht das Saisonende die Zähler
-                        (p.Goals, p.Assists, p.GoalsAgainst, p.GoalieMinutes) = p.Role == PlayerRole.Goalkeeper
-                            ? (0, 0, slot.Index, slot.Index) : (slot.Index, slot.Index, 0, 0);
+                        _ = p.Role == PlayerRole.Goalkeeper
+                            ? p.With(goals: 0, assists: 0, goalsAgainst: slot.Index, goalieMinutes: slot.Index)
+                            : p.With(goals: slot.Index, assists: slot.Index, goalsAgainst: 0, goalieMinutes: 0);
                     before.Add((slot, p, p.Caps, game.National.WorldOnly ? Counters(p) : 0));
                 }
                 // Kaderspieler außerhalb des Pools: eigene Länderspiele, die an keinem Poolplatz vorkommen.
                 var inPool = before.Select(b => b.Player).ToHashSet();
                 foreach (var p in game.Clubs.SelectMany(c => c.Players).Where(p => !inPool.Contains(p)))
                 {
-                    p.Caps = 1000 + squads.Count;
+                    p.SetCaps(1000 + squads.Count);
                     squads.Add(p, (p.Caps, game.National.WorldOnly ? Counters(p) : 0));
                 }
             });

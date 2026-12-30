@@ -250,7 +250,7 @@ public sealed partial class TransferMarket
 
     internal void Release(Club from, Player player)
     {
-        player.UnsolicitedOffer = null; // Kaderplatz entfällt samt +0x09 Bit 0x40
+        player.SetUnsolicitedOffer(null); // Kaderplatz entfällt samt +0x09 Bit 0x40
         _freeAgents.Add(new TransferListing { Player = player, From = from, Price = 0, IsFreeAgent = true });
     }
 

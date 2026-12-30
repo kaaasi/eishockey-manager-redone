@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -37,11 +38,8 @@ public class RechtsklickSpielrechnungTests
         var i = 0;
         foreach (var (role, position) in Squads[name])
         {
-            var p = new Player
-            {
-                Name = $"P{i}", Role = role, Condition = 60 + 2 * i, Technique = 60 + 4 * i, Form = 40 + 3 * i, Age = 25,
-                ContractYears = 2, PlayedLine = 1,
-            };
+            var p = new Player { Name = $"P{i}", Role = role }
+                .With(condition: 60 + 2 * i, technique: 60 + 4 * i, form: 40 + 3 * i, age: 25, contractYears: 2, playedLine: 1);
             typeof(Player).GetProperty(nameof(Player.Id))!.SetValue(p, Interlocked.Increment(ref s_nextId));
             squad.Players.Add(new LivePlayer { Player = p, Position = position, Dressed = true, Energy = 80 });
             i++;

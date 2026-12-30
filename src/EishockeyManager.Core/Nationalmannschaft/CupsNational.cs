@@ -143,7 +143,7 @@ public sealed partial class NationalCoach
     internal void CountCaps()
     {
         foreach (var member in _squad)
-            member.Player.Caps = member.Source.Caps = Math.Min(byte.MaxValue, member.Source.Caps + 1);
+            member.Player.SetCaps(member.Source.CountCap());
     }
 
     /// <summary>Kosten eines Freundschaftsspiels in DM; Heimspiel doppelt (Datei 0x3BE78).</summary>
@@ -202,9 +202,10 @@ public sealed partial class NationalCoach
         if (bonus <= 0)
             return;
         int Delta(int k) => bonus - ((x > 2 && k == 0) || (x < 3 && k == 1) ? 1 : 0);
-        player.Condition = Math.Min(Player.MaxValue, player.Condition + Delta(0));
-        player.Technique = Math.Min(Player.MaxValue, player.Technique + Delta(1));
-        player.Form = Math.Min(Player.MaxValue, player.Form + Delta(2));
+        player.SetStrengths(
+            Math.Min(Player.MaxValue, player.Condition + Delta(0)),
+            Math.Min(Player.MaxValue, player.Technique + Delta(1)),
+            Math.Min(Player.MaxValue, player.Form + Delta(2)));
     }
 
     /// <summary>

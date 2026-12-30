@@ -45,7 +45,7 @@ public class StrengthTableFieldsTests
         var club = ComputerClub(game);
         var before = StrengthTable.Compute(game, [club], StrengthView.Gesamt).Single();
         foreach (var p in club.Players)
-            p.Form = Math.Min(99, p.Form + 30);
+            p.SetForm(Math.Min(99, p.Form + 30));
         Assert.Equal(before, StrengthTable.Compute(game, [club], StrengthView.Gesamt).Single());
         var v = club.TeamValues!.Value;
         club.SetTeamValues(v with { DefenseForm = v.DefenseForm + 4, AttackForm = v.AttackForm + 4, DayForm = 47 });

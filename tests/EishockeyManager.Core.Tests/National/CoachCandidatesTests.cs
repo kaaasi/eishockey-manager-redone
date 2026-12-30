@@ -52,8 +52,8 @@ public class CoachCandidatesTests
         var (early, late) = forwards.SelectMany((a, i) => forwards.Skip(i + 1).Select(b => (a, b))).First(t => t.a.Id > t.b.Id);
         foreach (var p in new[] { early, late })
         {
-            p.Condition = p.Technique = p.Form = Player.MaxValue;
-            p.PoolForm = null;
+            p.With(condition: Player.MaxValue, technique: Player.MaxValue, form: Player.MaxValue);
+            p.SetPoolForm(null);
         }
         game.National.AutoNominate();
         Assert.Equal([early, late], coach.Rows.Where(p => p.Role == PlayerRole.Forward).Take(2).Select(coach.SourceOf));

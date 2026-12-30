@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -29,10 +30,10 @@ public class CoachSquadValuesTests
     [Fact]
     public void A023_FriendlyBonus_AsFile18ToFile19()
     {
-        var kuenast = new Player { Name = "KÜNAST", Role = PlayerRole.Goalkeeper, Condition = 79, Technique = 81, Form = 53 };
+        var kuenast = new Player { Name = "KÜNAST", Role = PlayerRole.Goalkeeper }.With(condition: 79, technique: 81, form: 53);
         NationalCoach.ApplyBonus(kuenast, x: 3, bonus: 2);
         Assert.Equal((80, 83, 55), (kuenast.Condition, kuenast.Technique, kuenast.Form));
-        var zerwesz = new Player { Name = "ZERWESZ", Role = PlayerRole.Forward, Condition = 99, Technique = 90, Form = 54 };
+        var zerwesz = new Player { Name = "ZERWESZ", Role = PlayerRole.Forward }.With(condition: 99, technique: 90, form: 54);
         NationalCoach.ApplyBonus(zerwesz, x: 3, bonus: 2);
         Assert.Equal((99, 92, 56), (zerwesz.Condition, zerwesz.Technique, zerwesz.Form));
     }
@@ -55,8 +56,8 @@ public class CoachSquadValuesTests
             .First(t => string.CompareOrdinal(t.a.Name, t.b.Name) > 0);
         foreach (var p in new[] { early, late })
         {
-            p.Condition = p.Technique = p.Form = Player.MaxValue;
-            p.PoolForm = null;
+            p.With(condition: Player.MaxValue, technique: Player.MaxValue, form: Player.MaxValue);
+            p.SetPoolForm(null);
         }
 
         game.National.AutoNominate();
@@ -100,9 +101,9 @@ public class CoachSquadValuesTests
         var (game, coach) = Coach();
         coach.ClearFormation();
         var jooris = First(coach, PlayerRole.Forward);
-        jooris.Condition = 88;
-        jooris.Technique = 96;
-        jooris.Form = 57;
+        jooris.SetCondition(88);
+        jooris.SetTechnique(96);
+        jooris.SetForm(57);
         Assert.Equal(LineupResult.Assigned, coach.Assign(LineupSlot.Forward(0, 0), jooris));
 
         game.National.OnNationalLineupLeft();
@@ -236,7 +237,7 @@ public class CoachSquadValuesTests
         Assert.Equal(LineupResult.Undressed, coach.ClickPlayer(forward, ref line, right: true));
         Assert.False(coach.IsDressed(forward));
 
-        forward.InjuredGames = 2;
+        forward.SetInjuredGames(2);
         Assert.Equal(LineupResult.Injured, coach.ClickPlayer(forward, ref line, right: true));
         Assert.False(coach.IsDressed(forward));
     }

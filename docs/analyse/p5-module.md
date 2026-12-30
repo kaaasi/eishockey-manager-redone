@@ -291,3 +291,7 @@ geöffneten Mitglieder im PR. Zugriffe auf `private` von außen sind allein kein
 
 **Folgt nach Runde 34** (kein Hindernis für 0.91): F2 D für `Player` (155 Stellen, dazu Import und Tests), die 11 statischen Felder auflösen,
 Unter-Namensräume (F5 B), eigene Projekte je Modul (R34-D2 E).
+
+**Stand nach `p5-spieler`:** Setter von `Player` privat; 338 Schreibziele des Kerns außerhalb der Klasse (103 im Import und Export, 92 im eigenen
+Modul, 143 in anderen Modulen) und 26 im fremden Ordner innerhalb der Klasse gehen über Methoden des Besitzers, danach 0. Von den 11
+statischen Feldern sind 2 aufgelöst (`s_startMix`, `s_startDrawsAtOriginalPlace`); die übrigen 9 stehen mit Grund in `StatischeFelderTests`.

@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -16,7 +17,7 @@ public sealed class LiveInterventionInMatchTests
 
     private static Player NewPlayer(PlayerRole role, string name)
     {
-        var p = new Player { Name = name, Role = role, Condition = 70, Technique = 70, Form = 50, Age = 25, ContractYears = 2 };
+        var p = new Player { Name = name, Role = role }.With(condition: 70, technique: 70, form: 50, age: 25, contractYears: 2);
         typeof(Player).GetProperty(nameof(Player.Id))!.SetValue(p, Interlocked.Increment(ref s_nextId));
         return p;
     }
@@ -104,9 +105,9 @@ public sealed class LiveInterventionInMatchTests
     {
         var club = NewClub();
         var a = club.Lineup[LineupSlot.Forward(1, 2)]!;
-        a.InjuredGames = 2;
+        a.SetInjuredGames(2);
         club.RefillLineup();
-        a.InjuredGames = 0;
+        a.SetInjuredGames(0);
         Assert.Equal(0x82, club.SlotLine(a));
         Assert.False(club.IsDressed(a));
         int? line = null;

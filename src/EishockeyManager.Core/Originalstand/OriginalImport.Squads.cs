@@ -55,10 +55,10 @@ public sealed partial class SquadModule
             if (listed)
             {
                 if (player.InjuredGames == 0)
-                    player.InjuryKind = InjuryKinds.Unknown;
-                player.OfferClubResidue = player.UnsolicitedOffer;
+                    player.SetInjuryKind(InjuryKinds.Unknown);
+                player.SetOfferClubResidue(player.UnsolicitedOffer);
             }
-            player.RoleValue = entry[0x18]; // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
+            player.SetRoleValue(entry[0x18]); // [ORIGINAL] Pool +0x18 (K11, Player.RoleValue)
             squadPlayers[slot[0x0F]] = player;
             if (listed)
             {
@@ -113,7 +113,7 @@ public sealed partial class SquadModule
         // A939: +0x15 der Plätze ohne Platz in der Aufstellung (Verletzte, nicht Ausgewählte der Neuaufstellung) bleibt erhalten
         // (Player.LastLine, Squad.LastLine.cs); der Export schreibt es zurück (Club.SlotLine).
         foreach (var (player, line) in lastLines)
-            player.LastLine = club.Lineup.Contains(player) ? 0 : line;
+            player.SetLastLine(club.Lineup.Contains(player) ? 0 : line);
         return;
 
         LineupSlot? NextSlot(int block, PlayerRole role, int capacity)
@@ -135,39 +135,33 @@ public sealed partial class SquadModule
     /// <param name="club">Verein des Kaderplatzes (Leihe: nie der Verleiher) oder null für einen Markt-Platz.</param>
     private void ApplySlot(Player p, ReadOnlySpan<byte> slot, ReadOnlySpan<byte> entry, int[] clubOf, Club? club)
     {
-        p.Age = entry[0x14];
-        p.Talent = entry[0x12];
+        p.SetAge(entry[0x14]);
+        p.SetTalent(entry[0x12]);
         ApplyPoolIdentity(p, entry);
-        p.Condition = slot[0x10];
-        p.Technique = slot[0x11];
-        p.Form = slot[0x12];
-        p.PoolForm = entry[0x17] != slot[0x12] ? entry[0x17] : null; // A066: Poolform nach einer Verletzung
+        p.SetStrengths(slot[0x10], slot[0x11], slot[0x12]);
+        p.SetPoolForm(entry[0x17] != slot[0x12] ? entry[0x17] : null); // A066: Poolform nach einer Verletzung
         // A714: Poolwerte nach der Drift, wenn sie vom Kaderplatz abweichen.
-        p.PoolCondition = entry[0x15] != slot[0x10] ? entry[0x15] : null;
-        p.PoolTechnique = entry[0x16] != slot[0x11] ? entry[0x16] : null;
-        p.Strain = slot[0x13];
-        p.TrendControl = slot[0x14];
+        p.SetPoolCondition(entry[0x15] != slot[0x10] ? entry[0x15] : null);
+        p.SetPoolTechnique(entry[0x16] != slot[0x11] ? entry[0x16] : null);
+        p.SetStrain(slot[0x13]);
         // [ORIGINAL] Kennzeichen „hat gespielt“ +0x1A Bit 7 und Energie +0x1B vom letzten Spiel (Player.Slot.cs); im Marktplatz
         // trägt +0x1A die Sperre, der Export schreibt dort die Sperre darüber.
         p.RecordMatchSlot((slot[0x1A] & 0x80) != 0, slot[0x1B]);
         // [ORIGINAL] Tendenzwert Kaderplatz +0x0E (30 … 68, Start random(35, 65) Datei 0x4907A; Anzeige (Wert − 30) / 13, 0x41AE0 –
         // Player.Slot.cs); die Stufe folgt daraus. [APPROX] 0 (nicht gesetzt) lässt die Stufe des Nachspielens stehen.
-        p.TrendScore = slot[0x0E];
-        p.PlayedLine = slot[0x02]; // A093: eingespielte Reihe, Stand a093 FILE73/FILE74
-        if (p.TrendScore != 0)
-            p.Trend = Player.TrendOf(p.TrendScore);
-        p.Penalties5 = slot[0x00];
-        p.Penalties2 = slot[0x01];
+        p.TakeSlotTrend(slot[0x0E], slot[0x14]);
+        p.SetPlayedLine(slot[0x02]); // A093: eingespielte Reihe, Stand a093 FILE73/FILE74
+        p.SetPenalties(two: slot[0x01], five: slot[0x00]);
         var goals = slot[0x03] + slot[0x04] + slot[0x05];
-        p.Games = slot[0x06] + slot[0x07] + slot[0x08];
+        p.SetGames(slot[0x06] + slot[0x07] + slot[0x08]);
         // A135 (Schema 43): Zähler je Wettbewerb – Saisonspiele +0x06/+0x07/+0x08 (Byte), beim Verein
         // +0x1C/+0x1E/+0x20 (Wort); der Übertrag ist der Vereinswert ohne die laufende Saison (Player.Competitions.cs).
-        p.CupGames = slot[0x07];
-        p.EuropeGames = slot[0x08];
-        p.PlayoffGames = club is null ? 0 : slot[0x06] - entry[0x1C]; // Pool +0x1C ohne Play-offs und Aufstiegsrunde (Player.Competitions.cs)
-        p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - slot[0x06];
-        p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - slot[0x07];
-        p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - slot[0x08];
+        p.SetCupGames(slot[0x07]);
+        p.SetEuropeGames(slot[0x08]);
+        p.SetPlayoffGames(club is null ? 0 : slot[0x06] - entry[0x1C]); // Pool +0x1C ohne Play-offs und Aufstiegsrunde (Player.Competitions.cs)
+        p.SetClubGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - slot[0x06]);
+        p.SetClubCupGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - slot[0x07]);
+        p.SetClubEuropeGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - slot[0x08]);
         if (p.Role == PlayerRole.Goalkeeper)
         {
             // [ORIGINAL] A624: Gegentore des Torhüters stehen nur in +0x03. Der einzige zählende Schreiber
@@ -176,53 +170,58 @@ public sealed partial class SquadModule
             // (Datei 0x542F4–0x54333, Feldspieler). An allen Ständen FILE01–FILE49A sind sie bei jedem Torhüter 0 – das HOK führt
             // keine Gegentore je Wettbewerb und keinen Vereinswert, der Import verliert nichts. Tore je Wettbewerb und Überträge 0.
             // Beim Anlegen des Platzes kopiert 0x42E9A noch Pool +0x1B (kein zählender Schreiber).
-            p.CupGoals = p.EuropeGoals = 0;
-            p.ClubGoalsCarry = p.ClubCupGoalsCarry = p.ClubEuropeGoalsCarry = 0;
-            p.Goals = 0;
-            p.GoalsAgainst = slot[0x03];
-            p.GoalieMinutes = BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]);
-            p.Assists = 0;
+            p.SetCupGoals(0);
+            p.SetEuropeGoals(0);
+            p.SetClubGoalsCarry(0);
+            p.SetClubCupGoalsCarry(0);
+            p.SetClubEuropeGoalsCarry(0);
+            p.SetGoals(0);
+            p.SetGoalsAgainst(slot[0x03]);
+            p.SetGoalieMinutes(BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]));
+            p.SetAssists(0);
         }
         else
         {
-            p.Goals = goals;
-            p.CupGoals = slot[0x04];
-            p.EuropeGoals = slot[0x05];
-            p.ClubGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - slot[0x03];
-            p.ClubCupGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - slot[0x04];
-            p.ClubEuropeGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - slot[0x05];
-            p.Assists = BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]);
+            p.SetGoals(goals);
+            p.SetCupGoals(slot[0x04]);
+            p.SetEuropeGoals(slot[0x05]);
+            p.SetClubGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - slot[0x03]);
+            p.SetClubCupGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - slot[0x04]);
+            p.SetClubEuropeGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - slot[0x05]);
+            p.SetAssists(BinaryPrimitives.ReadUInt16LittleEndian(entry[0x1F..]));
         }
-        p.InjuredGames = (slot[0x09] & 0x02) != 0 ? slot[0x0D] : 0;
+        p.SetInjuredGames((slot[0x09] & 0x02) != 0 ? slot[0x0D] : 0);
         // [ORIGINAL] Die Heilung 0x7C12 löscht nur Bit 0x02 und +0x0D; die Art +0x17 eines Kaderplatzes bleibt stehen (FILE23,
         // FILE37A–FILE46); 0 ohne Verletzung gilt als unbekannt.
         if (p.InjuredGames > 0)
-            p.InjuryKind = slot[0x17];
+            p.SetInjuryKind(slot[0x17]);
         else if (club is not null)
-            p.InjuryKind = slot[0x17] != 0 ? slot[0x17] : InjuryKinds.Unknown;
+            p.SetInjuryKind(slot[0x17] != 0 ? slot[0x17] : InjuryKinds.Unknown);
         // [ORIGINAL] A625: Das Original führt im Spielstand keine Spielsperre. Bit 0 von Kaderplatz +0x09 setzt nur Datei 0x35C03
         // und löschen Datei 0x35796, 0x55164, 0x551E1 und 0x07C73 – eine Laufzeitmarke, beim Sichern immer 0 (alle 97 Stände des
         // Referenz-Repos; DOSBox FILE85 → F85TAG, alle 54 belegten Plätze 0). Der Import setzt die Sperre deshalb auf 0.
-        p.SuspendedGames = 0;
-        p.ContractYears = slot[0x0B];
+        p.SetSuspendedGames(0);
+        p.SetContractYears(slot[0x0B]);
         // [ORIGINAL] Kaderplatz +0x18 (docs/transfer.md): Bit 0x80 „wird sich mit Ablauf des Vertrages zur Ruhe setzen“ (Test bei 0x4A6C7 im Zweig ab 0x4A692),
         // > 99 Angebot des Spielers „von 1 auf n Jahre“ mit n = +0x18 − 100 (0x4A3AF; Saisonende 0x27D05 schreibt 101), sonst
         // Verhandlungssperre in Tagen. Die Meldung dazu steht im Pool +0x1E (offene Meldung), nicht im Vertragsfeld.
         var notice = slot[0x18];
-        (p.Notice, p.NoticeYears, p.NegotiationLock) = (notice & 0x80) != 0 ? (ContractNotice.Retiring, 0, 0)
+        var (kind, years, days) = (notice & 0x80) != 0 ? (ContractNotice.Retiring, 0, 0)
             : notice > 99 ? (ContractNotice.Offered, notice - 100, 0)
             : (ContractNotice.None, 0, (int)notice);
-        p.HiddenSkill1 = slot[0x19] & 0x0F;
-        p.HiddenSkill2 = slot[0x19] >> 4;
-        p.MonthlySalaryThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x28..]);
+        p.SetNotice(kind, years);
+        p.SetNegotiationLock(days);
+        p.SetHiddenSkill1(slot[0x19] & 0x0F);
+        p.SetHiddenSkill2(slot[0x19] >> 4);
+        p.SetMonthlySalaryThirds(BinaryPrimitives.ReadInt32LittleEndian(slot[0x28..]));
         var price = BinaryPrimitives.ReadUInt32LittleEndian(slot[0x2C..]);
-        p.InsuranceLocked = (price & 0x8000_0000) != 0;
-        p.PurchasePrice = (price & 0x7FFF_FFFF) / 3;
-        p.InsurancePremiumThirds = BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]);
-        p.UnsolicitedOffer = (slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? _game.Clubs[clubOf[slot[0x16]]] : null;
+        p.SetInsuranceLocked((price & 0x8000_0000) != 0);
+        p.SetPurchasePrice((price & 0x7FFF_FFFF) / 3);
+        p.SetInsurancePremiumThirds(BinaryPrimitives.ReadInt32LittleEndian(slot[0x30..]));
+        p.SetUnsolicitedOffer((slot[0x09] & 0x40) != 0 && slot[0x16] < clubOf.Length ? _game.Clubs[clubOf[slot[0x16]]] : null);
         // [ORIGINAL] Verein eines erloschenen Angebots bleibt in +0x16 stehen (SquadResidue.cs); 0 gilt als leer.
-        p.OfferClubResidue = p.UnsolicitedOffer
-                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? _game.Clubs[clubOf[c]] : null);
+        p.SetOfferClubResidue(p.UnsolicitedOffer
+                             ?? (club is not null && slot[0x16] is > 0 and var c && c < clubOf.Length ? _game.Clubs[clubOf[c]] : null));
         // A115: Leihe. [ORIGINAL] Kaderplatz +0x0C = Verein + 0x80 (Datei 0x47920–0x47925 bei der Leihe, 0 sonst;
         // Prüfung „… ist leider von <Verein> nur ausgeliehen“ Datei 0x4A692, docs/transfer.md), Pool +0x1A bleibt beim Verleiher
         // (4 = Markt). FILE44 VALLIERE: +0x0C = 0xB9 (Vereinssatz 57, ein Land), Pool +0x1A = 4; am Saisonende frei ohne Ablöse (FILE46,
@@ -234,14 +233,12 @@ public sealed partial class SquadModule
         if (club is not null && (slot[0x0C] & 0x80) != 0 && loanSlot < clubOf.Length && _game.Clubs[clubOf[loanSlot]] is { } lender
             && (entry[0x1A] >= OriginalImport.PoolOwnerMarket || lender != club))
         {
-            p.OnLoan = true;
-            p.Loan = new PlayerLoan(lender, p.ContractYears, p.MonthlySalary, p.Insured,
-                FromMarket: entry[0x1A] >= OriginalImport.PoolOwnerMarket);
+            p.SetLoan(true, new PlayerLoan(lender, p.ContractYears, p.MonthlySalary, p.Insured,
+                FromMarket: entry[0x1A] >= OriginalImport.PoolOwnerMarket));
         }
         else
         {
-            p.OnLoan = false;
-            p.Loan = null;
+            p.SetLoan(false, null);
         }
     }
 
@@ -251,8 +248,8 @@ public sealed partial class SquadModule
     /// </summary>
     private static void ApplyPoolIdentity(Player p, ReadOnlySpan<byte> entry)
     {
-        p.IsForeigner = entry[0x13] != 0;
-        p.Caps = entry[0x19];
+        p.SetIsForeigner(entry[0x13] != 0);
+        p.SetCaps(entry[0x19]);
     }
 
     /// <summary>
@@ -267,13 +264,11 @@ public sealed partial class SquadModule
             player = new Player { Name = name, Role = role };
             AssignPlayerId(player);
         }
-        player.Age = e[0x14];
-        player.Talent = e[0x12];
-        player.Condition = e[0x15];
-        player.Technique = e[0x16];
-        player.Form = e[0x17];
-        player.ContractYears = 0;
-        player.MonthlySalary = 0;
+        player.SetAge(e[0x14]);
+        player.SetTalent(e[0x12]);
+        player.SetStrengths(e[0x15], e[0x16], e[0x17]);
+        player.SetContractYears(0);
+        player.SetMonthlySalary(0);
         ApplyPoolStatistics(player, e);
         return player;
     }
@@ -282,7 +277,7 @@ public sealed partial class SquadModule
     internal static void ApplyPoolPlace(Player player, ReadOnlySpan<byte> e)
     {
         ApplyPoolIdentity(player, e);
-        player.RoleValue = e[0x18]; // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
+        player.SetRoleValue(e[0x18]); // [ORIGINAL] Pool +0x18 bleibt am Platz (K11, Player.RoleValue)
     }
 
     /// <summary>
@@ -298,10 +293,10 @@ public sealed partial class SquadModule
         // Vereinswerte (+0x1C–0x27) bleiben die des Marktplatzes, die Überträge gleichen den Unterschied aus.
         ApplyPoolStatistics(p, e);
         KeepMarketClubCounters(p, s);
-        p.ContractYears = 0; // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
-        p.PurchasePrice = 0;
-        p.InsurancePremium = 0;
-        p.InsuranceLocked = false;
+        p.SetContractYears(0); // +0x0B = 0 bzw. 0xFF nach dem Saisonende (0x27500), kein Vertrag
+        p.SetPurchasePrice(0);
+        p.SetInsurancePremium(0);
+        p.SetInsuranceLocked(false);
     }
 
     /// <summary>
@@ -335,15 +330,10 @@ public sealed partial class SquadModule
                 else
                 {
                     // Kein Poolspieler dieser Art übrig: neuer Spieler mit den Werten des alten und einem freien Datenbanknamen.
-                    stand = new Player
-                    {
-                        Name = freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {NextPlayerId}",
-                        Role = p.Role, Age = p.Age, Talent = p.Talent, Condition = p.Condition, Technique = p.Technique, Form = p.Form,
-                        Strain = p.Strain,
-                    };
+                    stand = p.CopyBaseValues(freeNames.Count > 0 ? freeNames.Dequeue() : $"SPIELER {NextPlayerId}");
                     AssignPlayerId(stand);
                 }
-                stand.UnsolicitedOffer = null;
+                stand.SetUnsolicitedOffer(null);
                 PlayerFactory.Join(club, stand, Math.Max(1, p.ContractYears), loan: false, managerSquad: false);
             }
             if (removed.Count > 0)
@@ -357,14 +347,14 @@ public sealed partial class SquadModule
     /// </summary>
     private static void KeepMarketClubCounters(Player p, ReadOnlySpan<byte> slot)
     {
-        p.ClubGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - (p.Games - p.CupGames - p.EuropeGames);
-        p.ClubCupGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - p.CupGames;
-        p.ClubEuropeGamesCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - p.EuropeGames;
+        p.SetClubGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x1C..]) - (p.Games - p.CupGames - p.EuropeGames));
+        p.SetClubCupGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x1E..]) - p.CupGames);
+        p.SetClubEuropeGamesCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x20..]) - p.EuropeGames);
         if (p.Role == PlayerRole.Goalkeeper)
             return;
-        p.ClubGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - (p.Goals - p.CupGoals - p.EuropeGoals);
-        p.ClubCupGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - p.CupGoals;
-        p.ClubEuropeGoalsCarry = BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - p.EuropeGoals;
+        p.SetClubGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x22..]) - (p.Goals - p.CupGoals - p.EuropeGoals));
+        p.SetClubCupGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x24..]) - p.CupGoals);
+        p.SetClubEuropeGoalsCarry(BinaryPrimitives.ReadInt16LittleEndian(slot[0x26..]) - p.EuropeGoals);
     }
 
     /// <summary>
@@ -376,21 +366,23 @@ public sealed partial class SquadModule
     /// </summary>
     private static void ApplyPoolStatistics(Player player, ReadOnlySpan<byte> e)
     {
-        player.Games = e[0x1C];
-        player.Penalties2 = player.Penalties5 = 0;
+        player.SetGames(e[0x1C]);
+        player.SetPenalties(0, 0);
         player.ResetCompetitionCounters();
         var word = BinaryPrimitives.ReadUInt16LittleEndian(e[0x1F..]);
         if (player.Role == PlayerRole.Goalkeeper)
         {
-            player.Goals = player.Assists = 0;
-            player.GoalsAgainst = e[0x1B];
-            player.GoalieMinutes = word;
+            player.SetGoals(0);
+            player.SetAssists(0);
+            player.SetGoalsAgainst(e[0x1B]);
+            player.SetGoalieMinutes(word);
         }
         else
         {
-            player.Goals = e[0x1B];
-            player.Assists = word;
-            player.GoalsAgainst = player.GoalieMinutes = 0;
+            player.SetGoals(e[0x1B]);
+            player.SetAssists(word);
+            player.SetGoalsAgainst(0);
+            player.SetGoalieMinutes(0);
         }
     }
 
@@ -402,7 +394,7 @@ public sealed partial class SquadModule
     {
         var slot = player.CopyForNationalSlot();
         ApplySlot(slot, s, e, clubOf, club: null);
-        slot.PoolForm = null;
+        slot.SetPoolForm(null);
         AssignPlayerId(slot);
         return slot;
     }

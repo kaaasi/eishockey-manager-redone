@@ -543,7 +543,8 @@ public sealed partial class MatchModule
         {
             if (_game.National.WorldOnly && pool.Contains(p))
                 continue;
-            p.Games = p.Goals = p.Assists = p.Penalties2 = p.Penalties5 = p.GoalsAgainst = p.GoalieMinutes = 0;
+            p.ClearSeasonCounters();
+            p.SetPenalties(0, 0);
             p.ResetCompetitionCounters(); // A135: +0x04/+0x05, +0x07/+0x08
         }
     }

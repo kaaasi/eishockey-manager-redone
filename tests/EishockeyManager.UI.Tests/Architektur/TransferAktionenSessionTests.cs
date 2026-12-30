@@ -188,7 +188,7 @@ public sealed class TransferAktionenSessionTests
         var (host, screen) = Open(NewGame());
         var game = host.View.Game;
         var player = Sellable(host);
-        player.UnsolicitedOffer = game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index));
+        player.SetUnsolicitedOffer(game.Clubs.First(c => c.Index != game.ActiveManager.ClubIndex && !game.Seasons.IsClubManaged(c.Index)));
         var money = game.ActiveManager.Money;
 
         OneAction(host, SquadRow(host, player));

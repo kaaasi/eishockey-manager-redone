@@ -32,14 +32,14 @@ public sealed class SaisonwechselSatznummernTests
     {
         var game = AtSeasonEnd(3);
         var player = game.Clubs[game.Managers[0].ClubIndex].Players[0];
-        player.UnsolicitedOffer = null;
+        player.SetUnsolicitedOffer(null);
         var before = OriginalExport.Slots(game);
         var moved = 0;
         var rows = game.LeagueClubs(League.Bundesliga).Take(4).Select(c => c.Index).ToArray();
         for (var row = 0; row < rows.Length; row++)
             game.Cups.SetShownRowHome(row, rows[row]);
         var nation = NationalTeams.Germany;
-        player.OfferClubResidue = game.Clubs[rows[0]];
+        player.SetOfferClubResidue(game.Clubs[rows[0]]);
         var nationSlot = before[nation];
 
         game.Seasons.StartNextSeason();

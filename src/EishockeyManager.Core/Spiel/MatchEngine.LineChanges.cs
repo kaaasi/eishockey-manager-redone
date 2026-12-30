@@ -84,7 +84,7 @@ public static partial class OriginalMinutes
                 // 0x8C53–0x8C82 überein; die Messung FILE19 → FILE20 (JOORIS 76 nach fünf WM-Spielen) erklärt die Rücksetzung aller
                 // belegten Plätze des Satzes 5 auf 70 beim Aufbau von „WM Vorbereitung“ (0x3BB20–0x3BB5A, A883 Klasse E).
                 if (OriginalMatch.LRnd(random, 0, 4 + (p.Player.Condition > p.Player.Technique ? 1 : 0)) == 0)
-                    p.Player.Strain = (p.Player.Strain + 1) & 0xFF;
+                    p.Player.SetStrain((p.Player.Strain + 1) & 0xFF);
                 p.Energy = Math.Clamp(p.Energy - Drain(team.Effort, minutes, random), 1, 99);
             }
             var l = p.Position & 0x7F;

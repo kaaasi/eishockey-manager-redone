@@ -12,7 +12,7 @@ namespace EishockeyManager.Core.Tests;
 public class PlayedLineValuesTests
 {
     private static Player P(PlayerRole role, int technique, int playedLine, int number) =>
-        new() { Name = $"P{number}", Role = role, Number = number, Condition = 60, Technique = technique, Form = 50, PlayedLine = playedLine };
+        new Player { Name = $"P{number}", Role = role }.With(number: number, condition: 60, technique: technique, form: 50, playedLine: playedLine);
 
     private static LivePlayer L(Player p, int position) => new() { Player = p, Position = position, Dressed = true, Energy = 100 };
 
@@ -54,7 +54,7 @@ public class PlayedLineValuesTests
         var s = new LiveSquad { Difficulty = 0 };
         s.Players.Add(L(P(PlayerRole.Defender, 26, 0, 1), 0x82));
         Assert.Equal(1 / 3, MatchEngine.ManagedLineValues(s, 1, 1, 0, 100, 1, inMatch: true).Technique);
-        s.Players[0].Player.Technique = 90;
+        s.Players[0].Player.SetTechnique(90);
         Assert.Equal((90 - 10 - 15) / 3, MatchEngine.ManagedLineValues(s, 1, 1, 0, 100, 1, inMatch: true).Technique);
     }
 
@@ -68,7 +68,7 @@ public class PlayedLineValuesTests
         var game = TestGames.Create(5);
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         foreach (var p in club.Players)
-            p.PlayedLine = 9;
+            p.SetPlayedLine(9);
         var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
         var expected = club.Players.Select(p =>
         {
@@ -97,7 +97,7 @@ public class PlayedLineValuesTests
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         club.SetAutoLineupEnabled(false);
         foreach (var p in club.Players)
-            p.PlayedLine = 9;
+            p.SetPlayedLine(9);
         var before = new Dictionary<Player, int>(ReferenceEqualityComparer.Instance);
         foreach (var p in club.Players)
             before[p] = club.Lineup.FindSlot(p) is { } s ? LiveSquad.PositionOf(s) & 0x7F : 0;
@@ -118,10 +118,10 @@ public class PlayedLineValuesTests
     public void ApplyNewSlot_ResetsPlayedLine_ExceptFromManager()
     {
         var start = new SlotStart(100, 50, 1);
-        var p = new Player { Name = "A", Role = PlayerRole.Forward, PlayedLine = 3 };
+        var p = new Player { Name = "A", Role = PlayerRole.Forward }.With(playedLine: 3);
         p.ApplyNewSlot(start, fromManager: false);
         Assert.Equal(0, p.PlayedLine);
-        p.PlayedLine = 2;
+        p.SetPlayedLine(2);
         p.ApplyNewSlot(start, fromManager: true);
         Assert.Equal(2, p.PlayedLine);
     }

@@ -406,7 +406,7 @@ public sealed class InjuryLineupHaltTests
         var slot = Assert.IsType<LineupSlot>(coach.Formation.FindSlot(injured));
         Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);
 
-        injured.InjuredGames = 1;
+        injured.SetInjuredGames(1);
         Assert.True(PlayerInjuries.Heal(injured));
         Assert.False(coach.IsDressed(injured));
         Assert.Equal(NationalCoach.MaxDressed - 1, coach.DressedCount);

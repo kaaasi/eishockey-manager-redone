@@ -384,12 +384,12 @@ public sealed class AblaufSaisonFundeTests
                 foreach (var manager in g.Managers)
                 {
                     foreach (var p in g.Clubs[manager.ClubIndex].Players)
-                        (p.ContractYears, p.Notice, p.InjuredGames) = (3, ContractNotice.None, 0);
+                        p.With(contractYears: 3, notice: ContractNotice.None, injuredGames: 0);
                     var last = g.Clubs[manager.ClubIndex].Players[0];
                     if (invalid)
-                        last.InjuredGames = PlayerInjuries.Permanent;
+                        last.SetInjuredGames(PlayerInjuries.Permanent);
                     else
-                        (last.ContractYears, last.Notice) = (1, ContractNotice.Retiring);
+                        last.With(contractYears: 1, notice: ContractNotice.Retiring);
                 }
             };
             try

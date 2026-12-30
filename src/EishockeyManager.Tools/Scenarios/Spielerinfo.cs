@@ -18,11 +18,12 @@ internal static class Spielerinfo
         d.StartNewGame();
         d.OpenTile("Transfer");
         var screen = (TransferScreen)d.Host.Current!;
-        var hanft = new Player
-        {
-            Name = "HANFT", Role = PlayerRole.Forward, Age = 18, Talent = 8, Condition = 16, Technique = 20, Form = 53,
-            Energy = 70, Trend = PlayerTrend.Constant,
-        };
+        var hanft = new Player { Name = "HANFT", Role = PlayerRole.Forward };
+        hanft.SetAge(18);
+        hanft.SetTalent(8);
+        hanft.SetStrengths(16, 20, 53);
+        hanft.SetEnergy(70);
+        hanft.SetTrend(PlayerTrend.Constant);
         screen.Info.Show(hanft, 150_000);
         d.Move(300, 5);
         d.Save("01_spielerdaten_oberflaeche_1115");

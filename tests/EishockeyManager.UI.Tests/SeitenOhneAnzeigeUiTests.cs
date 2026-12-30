@@ -229,7 +229,7 @@ public sealed class SeitenOhneAnzeigeUiTests
             Assert.True(guard < 200, "dritter Europapokal-Termin nicht erreicht");
             if (forfeits && dates.Contains(game.CurrentDay))
                 foreach (var p in game.Clubs[2].Players)
-                    p.InjuredGames = 5;
+                    p.SetInjuredGames(5);
             var run = session.StartLive(stopsAt: d => LivePageScreens.Any(game, d));
             while (run.Day is { } day)
             {

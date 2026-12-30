@@ -265,10 +265,7 @@ public static partial class MatchEngine
             // beim Torhüter zählt keiner (ohne Spieler gibt es kein Ereignis).
             if (e.Kind != MatchEventKind.Penalty || e.Side != side || e.Player is not { } penalized)
                 continue;
-            if (e.PenaltyMinutes == 5)
-                penalized.Penalties5++;
-            else
-                penalized.Penalties2++;
+            penalized.CountPenalty(e.PenaltyMinutes);
         }
     }
 

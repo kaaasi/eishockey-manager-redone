@@ -210,7 +210,7 @@ public class PowerPlayCountersTests
         // DOSBox 27 → 41: der Bonus der Freundschaftsspiele wirkt über die Aufstellung auf die Form im Stärkevergleich.
         var before = StrengthTable.Compute(game, [germany], StrengthView.Gesamt).Single();
         foreach (var p in coach.Formation.Players)
-            p.Form += 5;
+            p.SetForm(p.Form + 5);
         Assert.Equal(before, StrengthTable.Compute(game, [germany], StrengthView.Gesamt).Single()); // A009: erst nach der Rechnung
         game.National.OnNationalLineupLeft();
         var after = StrengthTable.Compute(game, [germany], StrengthView.Gesamt).Single();

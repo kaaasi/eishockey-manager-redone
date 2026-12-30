@@ -23,7 +23,7 @@ public class NummerierungMigrationTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         club.SetAutoLineupEnabled(false);
-        club.Players[0].Number = 77;
+        club.Players[0].SetNumber(77);
         var before = SaveGame.Save(game);
 
         game.OnMainMenu(manager, isReturn: false);
@@ -41,7 +41,7 @@ public class NummerierungMigrationTests
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(club.AutoLineupEnabled);
-        club.Players[0].Number = 77;
+        club.Players[0].SetNumber(77);
 
         game.OnMainMenu(manager, isReturn: false);
 
@@ -57,7 +57,7 @@ public class NummerierungMigrationTests
     {
         var game = Create();
         var player = game.Clubs[game.ActiveManager.ClubIndex].Players[0];
-        player.Number = 77;
+        player.SetNumber(77);
         var data = SaveGame.Save(game);
         var loaded = SaveGame.Load(data);
         Assert.True(loaded.Success, loaded.Error);

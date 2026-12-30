@@ -84,8 +84,8 @@ public class PurchasePriceInjuryKindTests
     {
         var game = TestGames.Create(4);
         var p = game.Clubs[game.ActiveManager.ClubIndex].Players[3];
-        p.PurchasePrice = 123_456;
-        p.InjuryKind = 13;
+        p.SetPurchasePrice(123_456);
+        p.SetInjuryKind(13);
         var saved = SaveGame.Save(game);
         var loaded = SaveGame.Load(saved);
         Assert.True(loaded.Success, loaded.Error);

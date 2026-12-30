@@ -19,8 +19,8 @@ internal static class ManagedSquads
             var value = Math.Min(Player.MaxValue, club.Strength);
             foreach (var p in club.Players)
             {
-                p.Condition = p.Technique = value;
-                p.Form = 50;
+                p.With(condition: value, technique: value);
+                p.SetForm(50);
             }
         }
     }
@@ -42,8 +42,8 @@ internal static class ManagedSquads
         foreach (var m in managers.Select(i => game.Managers[i]))
             foreach (var p in game.Clubs[m.ClubIndex].Players)
             {
-                p.Condition = p.Technique = Player.MaxValue;
-                p.Form = 50;
+                p.With(condition: Player.MaxValue, technique: Player.MaxValue);
+                p.SetForm(50);
             }
     }
 }

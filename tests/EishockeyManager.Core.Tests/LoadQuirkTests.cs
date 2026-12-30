@@ -107,11 +107,11 @@ public class LoadQuirkTests
         Assert.Equal(1, game.LoadCounterOffset);
         var national = game.National.NationalCoach?.Squad.Select(m => m.Player).ToHashSet() ?? [];
         var player = game.Clubs[game.Managers[0].ClubIndex].Players.First(p => p.InjuredGames == 0 && !national.Contains(p));
-        player.InjuredGames = 20;
+        player.SetInjuredGames(20);
         var listed = game.Transfers.TransferMarket.Listings.Select(l => l.Player).ToList();
         Assert.NotEmpty(listed);
         foreach (var p in listed)
-            p.Strain = 99;
+            p.SetStrain(99);
         for (var guard = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
         {
             Assert.True(guard < 500, "Saisonende nicht erreicht");

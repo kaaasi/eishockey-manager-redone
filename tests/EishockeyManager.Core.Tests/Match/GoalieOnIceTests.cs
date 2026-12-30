@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -31,7 +32,7 @@ public class GoalieOnIceTests
         for (var i = 0; i < 6; i++)
         {
             foreach (var p in club.Players)
-                p.GoalsAgainst = p.GoalieMinutes = 0;
+                p.With(goalsAgainst: 0, goalieMinutes: 0);
             var day = LiveMatchDay.Begin(game, [new LiveFixture(club, opponent, competition, KnockOut: false, game.OriginalRandom)]);
             var match = day.Matches[0];
             var squad = match.HomeTeam!.Squad!;
@@ -60,7 +61,7 @@ public class GoalieOnIceTests
     [Fact]
     public void GoalsAgainst_StopAt255()
     {
-        var goalie = new Player { Name = "T", Role = PlayerRole.Goalkeeper, GoalsAgainst = 254 };
+        var goalie = new Player { Name = "T", Role = PlayerRole.Goalkeeper }.With(goalsAgainst: 254);
         var squad = new LiveSquad();
         squad.Players.Add(new LivePlayer { Player = goalie, Position = 1, Dressed = true });
         var team = new LiveTeam { Managed = true, PenaltySquad = squad };
@@ -84,7 +85,7 @@ public class GoalieOnIceTests
             {
                 goals += MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, game.OriginalRandom).AwayGoals;
                 foreach (var p in club.Players)
-                    p.InjuredGames = 0;
+                    p.SetInjuredGames(0);
             }
             return goals;
         }
@@ -114,7 +115,7 @@ public class GoalieOnIceTests
             for (var slot = 0; slot < 20; slot++)
                 squad.Players.Add(new LivePlayer
                 {
-                    Player = new Player { Name = "S", Role = PlayerRole.Forward, Condition = 60, Technique = 50 },
+                    Player = new Player { Name = "S", Role = PlayerRole.Forward }.With(condition: 60, technique: 50),
                     Position = slot < 12 ? 0x81 + slot / 3 : 0, Dressed = slot < dressed || slot >= 12,
                 });
             var team = new LiveTeam { Managed = true, PenaltySquad = squad };
@@ -133,9 +134,9 @@ public class GoalieOnIceTests
     {
         var (game, club, opponent) = Setup(GameState.WatchLive);
         foreach (var p in club.Players)
-            p.Strain = 170;
+            p.SetStrain(170);
         var spare = club.Players.First(p => !club.Lineup.Contains(p));
-        spare.Strain = 10;
+        spare.SetStrain(10);
         MatchEngine.PlayWithEvents(game, club, opponent, MatchCompetition.League, knockOut: false, game.OriginalRandom);
         Assert.Equal(50, spare.Strain);
         Assert.All(club.Players.Where(p => p != spare), p => Assert.InRange(p.Strain, 150, 215));

@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -30,8 +31,8 @@ public class ContractWindowTests
         for (var n = 0; n < 500; n++)
         {
             var p = players[n % players.Length];
-            p.ContractYears = 1 + n % 4;
-            p.MonthlySalaryThirds = 3 * (1_000 + 7 * n) + (typed ? 0 : n % 3);
+            p.SetContractYears(1 + n % 4);
+            p.SetMonthlySalaryThirds(3 * (1_000 + 7 * n) + (typed ? 0 : n % 3));
             var before = (p.ContractYears, p.MonthlySalaryThirds);
             var fields = Contracts.OpenFields(p).EnterSalary(typed ? p.MonthlySalary : null);
 
@@ -52,7 +53,7 @@ public class ContractWindowTests
     {
         var (game, manager, club) = Start();
         var p = club.Players.First(x => Contracts.Availability(game, x) is null);
-        (p.ContractYears, p.MonthlySalaryThirds) = (2, 9_001);
+        p.With(contractYears: 2, monthlySalaryThirds: 9_001);
 
         var fields = Contracts.OpenFields(p).EnterSalary(3_000);
 
@@ -65,8 +66,8 @@ public class ContractWindowTests
     {
         var (game, manager, club) = Start();
         var p = club.Players.First(x => x.Role == PlayerRole.Forward && !x.OnLoan);
-        (p.ContractYears, p.MonthlySalaryThirds, p.NegotiationLock) = (1, 9_001, 0);
-        (p.Notice, p.NoticeYears) = (ContractNotice.Offered, years);
+        p.With(contractYears: 1, monthlySalaryThirds: 9_001, negotiationLock: 0);
+        p.With(notice: ContractNotice.Offered, noticeYears: years);
         game.Finances.NotifyAbout(manager, p, SquadRules.OfferText(p, years));
         Assert.True(game.Finances.HasMessageAbout(p));
         return (game, manager, p);
@@ -137,7 +138,7 @@ public class ContractWindowTests
         }
         Assert.False(p.InsuranceLocked);
         Assert.Equal(premium, p.InsurancePremiumThirds);
-        p.InjuredGames = 0;
+        p.SetInjuredGames(0);
         Assert.Equal(NegotiationResult.Accepted, Contracts.Negotiate(game, manager, p, Contracts.OpenFields(p), insured: false));
         Assert.False(p.Insured);
     }

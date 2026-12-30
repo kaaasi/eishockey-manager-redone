@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -87,7 +88,7 @@ public class SquadTests
         Assert.Same(b, lineup[LineupSlot.Forward(0, 0)]);
 
         var injured = lineup[LineupSlot.Defender(0, 0)]!;
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         Assert.Equal(PlayerStatus.Injured, club.StatusOf(injured));
         lineup.RemoveUnavailable(club.Players);
         Assert.False(lineup.Contains(injured));
@@ -98,7 +99,7 @@ public class SquadTests
     public void Strength_IsAverageOfConditionTechniqueForm()
     {
         // Belegt im Video: 33/30/41 → 34, 16/20/53 → 29
-        Assert.Equal(34, new Player { Name = "A", Role = PlayerRole.Goalkeeper, Condition = 33, Technique = 30, Form = 41 }.Strength);
-        Assert.Equal(29, new Player { Name = "B", Role = PlayerRole.Defender, Condition = 16, Technique = 20, Form = 53 }.Strength);
+        Assert.Equal(34, new Player { Name = "A", Role = PlayerRole.Goalkeeper }.With(condition: 33, technique: 30, form: 41).Strength);
+        Assert.Equal(29, new Player { Name = "B", Role = PlayerRole.Defender }.With(condition: 16, technique: 20, form: 53).Strength);
     }
 }

@@ -54,7 +54,7 @@ public class ListedReturnFullSquadTests
     {
         var (game, manager, club) = Create();
         var p = ListableDefender(club);
-        p.ContractYears = 3;
+        p.SetContractYears(3);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
         Player? last = null;
         var at = -1;
@@ -88,7 +88,8 @@ public class ListedReturnFullSquadTests
         var first = ListableDefender(club);
         var second = club.Players.First(q => q != first && q.Role == PlayerRole.Defender && !q.OnLoan
                                              && TransferMarket.CanLeave(club, q));
-        first.ContractYears = second.ContractYears = 3;
+        first.SetContractYears(3);
+        second.SetContractYears(3);
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, first));
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, second));
         Player[] lastTwo = [];
@@ -131,7 +132,7 @@ public class ListedReturnFullSquadTests
                                                           && TransferMarket.CanLeave(club, p));
                 if (listed is not null)
                 {
-                    listed.ContractYears = Math.Max(listed.ContractYears, 2);
+                    listed.SetContractYears(Math.Max(listed.ContractYears, 2));
                     Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, listed));
                 }
             }

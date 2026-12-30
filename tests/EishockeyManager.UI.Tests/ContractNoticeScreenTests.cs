@@ -20,8 +20,8 @@ public class ContractNoticeScreenTests
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
         var p = TeamUi.Rows(club)[0];
-        p.ContractYears = 1;
-        p.Notice = notice;
+        p.SetContractYears(1);
+        p.SetNotice(notice);
         var salary = p.MonthlySalary;
 
         d.Click(60, ContractsScreen.FirstRowY + 2);
@@ -50,8 +50,8 @@ public class ContractNoticeScreenTests
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
         var p = TeamUi.Rows(club)[0];
-        p.ContractYears = 1;
-        p.Notice = ContractNotice.Refused;
+        p.SetContractYears(1);
+        p.SetNotice(ContractNotice.Refused);
         var salary = p.MonthlySalary;
 
         d.Click(60, ContractsScreen.FirstRowY + 2);
@@ -76,9 +76,9 @@ public class ContractNoticeScreenTests
         d.OpenTile("Verträge");
         var screen = Assert.IsType<ContractsScreen>(d.Host.Current);
         var p = TeamUi.Rows(club)[0];
-        p.ContractYears = 1;
-        p.Notice = ContractNotice.Offered;
-        p.NoticeYears = 2;
+        p.SetContractYears(1);
+        p.SetNotice(ContractNotice.Offered);
+        p.SetNotice(p.Notice, 2);
 
         d.Click(60, ContractsScreen.FirstRowY + 2);
 

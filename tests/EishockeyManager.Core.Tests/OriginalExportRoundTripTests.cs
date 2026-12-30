@@ -447,8 +447,8 @@ public sealed class OriginalExportRoundTripTests(ITestOutputHelper output)
         var i = 0;
         foreach (var p in club.Players)
         {
-            p.MonthlySalaryThirds = 30_001 + 3 * i + i % 3;
-            p.InsurancePremiumThirds = i % 2 == 0 ? 0 : 1_000 + 3 * i + 1;
+            p.SetMonthlySalaryThirds(30_001 + 3 * i + i % 3);
+            p.SetInsurancePremiumThirds(i % 2 == 0 ? 0 : 1_000 + 3 * i + 1);
             expected.Add((p.Name, p.MonthlySalaryThirds, p.InsurancePremiumThirds));
             i++;
         }

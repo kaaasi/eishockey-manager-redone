@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -62,7 +63,7 @@ public class SeriesSkaterRecountTests
     // ---- WS-04: Neuzählung 0x38A36, Grenze 5 und Abzug vom Sturm ------------------------------------------------------
 
     private static Player P(PlayerRole role, int number) =>
-        new() { Name = $"{role}{number}", Role = role, Condition = 50, Technique = 50, Form = 50, Number = number };
+        new Player { Name = $"{role}{number}", Role = role }.With(condition: 50, technique: 50, form: 50, number: number);
 
     private static (LiveTeam Team, LiveSquad Squad) Team(int defenders, int forwards, bool goalie)
     {

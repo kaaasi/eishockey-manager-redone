@@ -149,9 +149,9 @@ public sealed partial class TransferMarket
             game.Book(seller, FinanceCategory.Transfers, offer);
         Move(game, listing, game.Clubs[manager.ClubIndex], loan, managerSquad: true, lastImage);
         if (loan)
-            listing.Player.MonthlySalary = loanSalary;
+            listing.Player.SetMonthlySalary(loanSalary);
         // [ORIGINAL] Datei 0x4781B–0x47833: +0x2C des neuen Kaderplatzes = Gebot (Kauf und Leihe), Bit 31 bleibt.
-        listing.Player.PurchasePrice = offer;
+        listing.Player.SetPurchasePrice(offer);
         // [ORIGINAL] Datei 0x47A18–0x47A34: nach dem Abzug Frage nach dem Sponsorzuschuss (nur Computermarkt).
         return RollSponsorSubsidy(game, listing, manager, offer);
     }
@@ -178,7 +178,7 @@ public sealed partial class TransferMarket
                 from.Lineup.FillGaps(from.Players); // Computerverein stellt selbst um, Manager nicht
         }
 
-        p.UnsolicitedOffer = null; // Kaderplatz entfällt samt +0x09 Bit 0x40
+        p.SetUnsolicitedOffer(null); // Kaderplatz entfällt samt +0x09 Bit 0x40
         game.Transfers.DropOpenMessage(p); // [ORIGINAL] mit dem Markt-Platz fällt die offene Meldung (0x425B6, Datei 0x42617–0x42635)
         var agreement = loan ? new PlayerLoan(from, p.ContractYears, p.MonthlySalary, p.Insured, FromMarket: listing.Seller is null) : null;
         _freeAgents.Remove(listing);

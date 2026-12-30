@@ -262,7 +262,7 @@ public class SpielberechnungTests
 
         // [ORIGINAL] Byte-Grenze 255: darüber bleibt der Zähler stehen (Datei 0x4ED0).
         var full = Squad(1, 0, 0);
-        full[0].GoalsAgainst = 254;
+        full[0].SetGoalsAgainst(254);
         MatchStatistics.CreditGoalies(full, 2, random);
         Assert.Equal(254, full[0].GoalsAgainst);
 

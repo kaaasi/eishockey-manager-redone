@@ -75,7 +75,7 @@ public class MeldungenAnschluesseUiTests : IDisposable
         var club = game.Clubs[game.ActiveManager.ClubIndex];
         var rows = TeamUi.Rows(club);
         var row = Enumerable.Range(0, rows.Count).First(i => !rows[i].OnLoan);
-        rows[row].Notice = ContractNotice.Retiring;
+        rows[row].SetNotice(ContractNotice.Retiring);
         d.OpenTile("Transfer");
         var screen = Assert.IsType<TransferScreen>(d.Host.Current);
         var before = StateFingerprint.Of(game);

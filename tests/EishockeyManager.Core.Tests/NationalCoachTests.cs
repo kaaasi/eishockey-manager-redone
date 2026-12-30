@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -86,10 +87,10 @@ public class NationalCoachTests
     [Fact]
     public void ApplyBonus_OneValueGetsOneLess_CappedAt99()
     {
-        var p = new Player { Name = "A", Role = PlayerRole.Forward, Condition = 50, Technique = 98, Form = 60 };
+        var p = new Player { Name = "A", Role = PlayerRole.Forward }.With(condition: 50, technique: 98, form: 60);
         NationalCoach.ApplyBonus(p, x: 3, bonus: 2); // x > 2: erster Wert eins weniger
         Assert.Equal((51, 99, 62), (p.Condition, p.Technique, p.Form));
-        var q = new Player { Name = "B", Role = PlayerRole.Defender, Condition = 40, Technique = 40, Form = 40 };
+        var q = new Player { Name = "B", Role = PlayerRole.Defender }.With(condition: 40, technique: 40, form: 40);
         NationalCoach.ApplyBonus(q, x: 1, bonus: 2); // x < 3: zweiter Wert eins weniger
         Assert.Equal((42, 41, 42), (q.Condition, q.Technique, q.Form));
         NationalCoach.ApplyBonus(q, x: 7, bonus: 0);
@@ -106,7 +107,7 @@ public class NationalCoachTests
         var candidates = game.National.NationalCandidates();
         Assert.All(candidates, c => Assert.False(c.Player.IsForeigner));
         var injured = candidates.Where(c => c.Player.Role == PlayerRole.Forward).MaxBy(c => Sum(c.Player))!.Player; // A873: der stärkste
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
 
         game.National.AutoNominate();
         var squad = game.National.NationalCoach!.Squad;
@@ -143,7 +144,7 @@ public class NationalCoachTests
         Assert.Empty(game.National.NationalCoach!.Squad);
 
         // A873: [ORIGINAL] Datei 0x3C952–0x3C983 prüft keine Verletzung, 0x3CABF nimmt auf.
-        candidates[1].Player.InjuredGames = 2;
+        candidates[1].Player.SetInjuredGames(2);
         Assert.Equal(NominationResult.Added, game.National.ToggleNomination(candidates[1].Player));
         Assert.Equal(0, game.National.NationalCoach.SlotOf(candidates[1].Player).InjuredGames);
         Assert.Equal(NominationResult.Removed, game.National.ToggleNomination(candidates[1].Player));

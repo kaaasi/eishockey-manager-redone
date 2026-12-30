@@ -136,7 +136,7 @@ public class ManagerClubLineupFieldsTests
         Assert.False(club.AutoLineupEnabled);
         var before = club.Lineup.Players.Count();
 
-        injured.InjuredGames = 3;
+        injured.SetInjuredGames(3);
         PlayerInjuries.RefillLineup(club);
 
         Assert.Null(club.Lineup[slot]);

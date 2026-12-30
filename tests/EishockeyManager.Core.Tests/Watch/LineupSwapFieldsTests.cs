@@ -54,7 +54,7 @@ public class LineupSwapFieldsTests
         var other = game.Clubs.First(c => c.Players.Count > 0 && game.Managers.All(m => m.ClubIndex != c.Index));
         var before = MatchEngine.ClubFieldValues(other);
         foreach (var p in other.Lineup.Block(0))
-            p.Technique = Math.Max(1, p.Technique - 30);
+            p.SetTechnique(Math.Max(1, p.Technique - 30));
         game.OnLineupLeft(other);
         Assert.Equal(before, MatchEngine.ClubFieldValues(other));
     }

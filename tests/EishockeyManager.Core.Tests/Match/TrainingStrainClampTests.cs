@@ -12,10 +12,8 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class TrainingStrainClampTests
 {
-    private static Player Defender(int strain) => new()
-    {
-        Name = "TEST", Role = PlayerRole.Defender, Condition = 50, Technique = 50, Form = 50, Age = 30, Energy = 80, Strain = strain,
-    };
+    private static Player Defender(int strain) => new Player { Name = "TEST", Role = PlayerRole.Defender }
+        .With(condition: 50, technique: 50, form: 50, age: 30, energy: 80, strain: strain);
 
     private static int StrainAfterWeights(int strain)
     {

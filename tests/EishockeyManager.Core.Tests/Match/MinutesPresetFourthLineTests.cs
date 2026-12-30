@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -11,7 +12,7 @@ public class MinutesPresetFourthLineTests
 {
     private static LivePlayer Skater(int position, bool dressed) => new()
     {
-        Player = new Player { Name = "P", Role = PlayerRole.Forward, Condition = 60, Technique = 60, Form = 50 },
+        Player = new Player { Name = "P", Role = PlayerRole.Forward }.With(condition: 60, technique: 60, form: 50),
         Position = position, Dressed = dressed, Energy = 90,
     };
 
