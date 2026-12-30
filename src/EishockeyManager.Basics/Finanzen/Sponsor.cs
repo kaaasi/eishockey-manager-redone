@@ -4,7 +4,7 @@ namespace EishockeyManager.Core;
 /// Werbeflächen im Bildschirm Werbung (kb\151). [ORIGINAL] Das Original führt elf Flächen je Manager (Verträge DGROUP
 /// 0xC15B + 0x6E · Manager, 10 Byte je Fläche): 0–6 Banden, 7 Trikot, 8 Fernsehen, 9 und 10 die beiden Tafeln auf
 /// dem Eis; Angebote je Art k (0xC313 + 0x1F4 · Manager + 0x64 · k): 0 Bande, 1 Trikot, 2 Fernsehen, 3 und 4 Eis
-/// (Lesen der Art 4: <see cref="Sponsoring.OfferFrom"/>).
+/// (Lesen der Art 4: <c>Sponsoring.OfferFrom</c>).
 /// </summary>
 public enum AdSlotKind
 {
@@ -73,7 +73,7 @@ public enum RenewalOutcome
     /// <summary>Kein Vertrag, der auf Verhandlung wartet.</summary>
     None,
 
-    /// <summary>„Möchten Sie den Vertrag mit … verlängern ?“ – Antwort mit <see cref="FinanceModule.AnswerRenewal"/>.</summary>
+    /// <summary>„Möchten Sie den Vertrag mit … verlängern ?“ – Antwort mit <c>FinanceModule.AnswerRenewal</c>.</summary>
     Question,
 
     /// <summary>„Die Firma … wird den Vertrag nicht verlängern.“ – Vertrag gelöscht.</summary>

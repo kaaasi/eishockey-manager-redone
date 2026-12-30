@@ -27,7 +27,7 @@ public enum LineupResult
     /// <summary>„Der darf da / nicht rein !“ – falsche Art für den Platz.</summary>
     WrongRole,
 
-    /// <summary>„Schon 22 Mann / im Team !“ – <see cref="NationalCoach.MaxDressed"/> bzw. <see cref="Club.MaxDressed"/> erreicht.</summary>
+    /// <summary>„Schon 22 Mann / im Team !“ – <c>NationalCoach.MaxDressed</c> bzw. <c>Club.MaxDressed</c> erreicht.</summary>
     RosterFull,
 
     /// <summary>„Kein / Platz mehr !“ – in der gewählten Reihe ist kein Platz der Art mehr frei (Datei 0x414BC–0x414C6).</summary>
@@ -41,7 +41,7 @@ public enum LineupResult
 
     /// <summary>
     /// „Schon 6 Feldspieler / auf dem Eis !“ – Torhüter in die Torhüterreihe, während der sechste Feldspielerplatz offen ist (Datei
-    /// 0x40EF7, <see cref="Lineup.SixthSkaterOpen"/>).
+    /// 0x40EF7, <c>Lineup.SixthSkaterOpen</c>).
     /// </summary>
     SixSkaters,
 }

@@ -190,6 +190,6 @@ public sealed partial class OriginalRandom : RandomSource
 /// <summary>
 /// Zustand aller Zufallsquellen eines Spielstands. Die verzögert erzeugte Quelle der Computerkader ist <c>null</c>, solange
 /// sie noch nicht erzeugt wurde – sie wird dann beim ersten Zugriff wie bisher aus dem Saison-Seed gebildet.
-/// <paramref name="Original"/> ist der Zustand der beiden Original-Ströme (<see cref="GameState.OriginalRandom"/>).
+/// <paramref name="Original"/> ist der Zustand der beiden Original-Ströme (<c>GameState.OriginalRandom</c>).
 /// </summary>
 public sealed record RngSnapshot(OriginalRandomState? ComputerSquads, OriginalRandomState Original);

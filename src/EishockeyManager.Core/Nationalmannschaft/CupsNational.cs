@@ -266,7 +266,7 @@ public sealed partial class NationalModule
     /// der Bundestrainer am Zug (DGROUP 0xA70E = 5) und zählt 0x4BE17(5, 0) (Plätze des Satzes 5 mit +0x0F ≠ 0) weniger als 10,
     /// springt die Menüschleife an den Anfang zurück (0x4535B): kein Tag, kein Zufall, kein Schreibzugriff. Den Kader leert der
     /// Saisonwechsel (<see cref="StartNationalSeason"/>; im Original Satz 5 nach dem Saisonwechsel 0 Plätze, davor 29).
-    /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<see cref="GameSession.RequestDay"/>), nicht in
+    /// Die Prüfung gehört zum Menü und steht deshalb in der Session (<c>GameSession.RequestDay</c>), nicht in
     /// <see cref="GameState.Continue"/>.
     /// </summary>
     public bool WorldCupSquadTooSmall =>

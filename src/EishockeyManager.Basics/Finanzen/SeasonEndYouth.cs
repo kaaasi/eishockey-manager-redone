@@ -10,7 +10,7 @@ public sealed class TalentSearch
     public required int TicksLeft { get; set; }
 }
 
-/// <summary>Werte der Jugend am Saisonende (<see cref="FinanceModule.JoinSeasonEndYouth"/>).</summary>
+/// <summary>Werte der Jugend am Saisonende (<c>FinanceModule.JoinSeasonEndYouth</c>).</summary>
 public static class SeasonEndYouth
 {
     /// <summary>Höchstzahl je Manager und Saison. [ORIGINAL] random(0, 2), Datei 0x2728C–0x27293.</summary>

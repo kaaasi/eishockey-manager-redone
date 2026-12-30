@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Eine Torchance einer Anzeigereihe: Minute (1 … 70), Seite (0 Heim, 1 Gast), Tor oder vergeben. A456: in der Managerpaarung
-/// Namen von Schütze und Vorlage aus 0x541D9 (<see cref="OriginalMinutes.ScoringPlayers"/>), auch bei vergebener Chance.
+/// Namen von Schütze und Vorlage aus 0x541D9 (<c>OriginalMinutes.ScoringPlayers</c>), auch bei vergebener Chance.
 /// </summary>
 public readonly record struct ScoreboardChance(int Minute, int Side, bool Goal, string? Shooter = null, string? Assist = null);
 

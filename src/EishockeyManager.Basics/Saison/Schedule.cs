@@ -43,7 +43,7 @@ public static class Schedule
     /// <summary>
     /// Liga-Spielplan über die Satzfolge (A113). [ORIGINAL] em.exe Datei 0x4E7C7 schreibt die Paarungen als Satzplatz
     /// <c>Buchstabe − 'a' + Basis</c> (DGROUP 0x5D7B/0x5D7C); Buchstabe a … l ist also der Platz des Vereins in der Satzfolge
-    /// der Liga (<see cref="SeasonModule.LeagueSlots"/>: Startmischung Datei 0x43A17, Mischung im Saisonwechsel Datei 0x5644E,
+    /// der Liga (<c>SeasonModule.LeagueSlots</c>: Startmischung Datei 0x43A17, Mischung im Saisonwechsel Datei 0x5644E,
     /// Tausch 0x36169), nicht der Rang seines Vereinsindex. Aufrufer mit der Liga-Tabelle DGROUP 0x2DC: Datei 0x05CA0,
     /// 0x36B5D, 0x44E22, 0x4E8A3, 0x50B45 (je Spieltag neu berechnet; die Satzfolge ändert sich nur beim Spielstart und im
     /// Saisonwechsel, das Remake legt den Plan deshalb dann an). Andere Ligagrößen gibt es im Original nicht (DGROUP 0x7B1

@@ -98,7 +98,7 @@ public enum PowerPlayCounter
 
 /// <summary>
 /// Über- und Unterzahl der Managervereine. Gezählt wird in der Minutenrechnung
-/// (<see cref="OriginalMinutes.GoalScored"/>, <see cref="OriginalMinutes.Penalty"/>);
+/// (<c>OriginalMinutes.GoalScored</c>, <c>OriginalMinutes.Penalty</c>);
 /// hier stehen die Regeln, der Zustand, der Saisonwechsel und die Anzeige.
 /// <list type="bullet">
 /// <item>[ORIGINAL] Tore (Datei 0xAA2C–0xAAEF in der Abschlussfunktion 0xA484, nach einem Treffer): Feldspieler Heim

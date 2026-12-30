@@ -15,13 +15,13 @@ public readonly record struct MatchSide(int Strength, int Skaters = OriginalMatc
 
 /// <summary>
 /// Rechenteil der Spielberechnung des Originals ohne Anzeige.
-/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <see cref="MatchEngine.PlayWithEvents"/>.
+/// Fundstellen und Ablauf: <c>docs/spielberechnung.md</c>. Angeschlossen über <c>MatchEngine.PlayWithEvents</c>.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>[ORIGINAL] Zwei Zufallsfunktionen: <c>random(a, b)</c> (C-<c>rand</c>, Datei 0xC037) und eine eigene Folge
 ///   (Datei 0xBFD5, x = (16·x + 167) mod 4.000.000). Beide liefern a … b einschließlich.</item>
-/// <item>[ORIGINAL] Im Spiel ziehen sie aus den beiden Strömen des Spielstands (<see cref="GameState.OriginalRandom"/>):
+/// <item>[ORIGINAL] Im Spiel ziehen sie aus den beiden Strömen des Spielstands (<c>GameState.OriginalRandom</c>):
 ///   <see cref="Rnd"/> aus rand, <see cref="LRnd"/> aus lrandom. Tests geben Züge über eine eigene <see cref="RandomSource"/> vor.</item>
 /// </list>
 /// </remarks>

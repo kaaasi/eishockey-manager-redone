@@ -13,7 +13,7 @@ public enum PlayerValueKind
 /// <summary>
 /// Eingänge der Spielerwert-Funktion in den Feldern des Originals: Kaderplatz (0x34 Byte, DGROUP 0x5DC3 + 0x618 · Satz +
 /// 0x34 · Platz), Spielerpool (33 Byte, <c>far:8253</c>) und DGROUP 0xED8. Bytes werden als 0–255, Wörter als 0–65535
-/// erwartet; größere Werte schneidet <see cref="PlayerValue.Compute"/> wie das Original ab.
+/// erwartet; größere Werte schneidet <c>PlayerValue.Compute</c> wie das Original ab.
 /// </summary>
 public readonly record struct PlayerValueInputs
 {
@@ -64,7 +64,7 @@ public readonly record struct PlayerValueInputs
     /// <summary>Torhüter (Rollenwert Spielerpool +0x18 = 0).</summary>
     public bool Goalkeeper { get; init; }
 
-    /// <summary>Spielklasse des Vereins (Spielerpool +0x1D über 0x34FD5, <see cref="CupClass.Of"/>): 1, 2 oder 4.</summary>
+    /// <summary>Spielklasse des Vereins (Spielerpool +0x1D über 0x34FD5, <c>CupClass.Of</c>): 1, 2 oder 4.</summary>
     public int ClubClass { get; init; }
 
     /// <summary>„5 − Level“ (DGROUP 0xED8); nur beim Gehalt von Belang.</summary>

@@ -6,7 +6,7 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// [REMAKE] Modul des Spielkerns: eigener Zustand, Bezug auf andere Module nur über den Rahmen <see cref="GameState"/>.
 /// <para>
-/// Der Spielstand kennt keine Module: <see cref="SaveGame"/> schreibt die Felder jedes Moduls flach neben die des Rahmens. Diese
+/// Der Spielstand kennt keine Module: <c>SaveGame</c> schreibt die Felder jedes Moduls flach neben die des Rahmens. Diese
 /// Klasse trägt deshalb nur den Rückverweis; ein weiteres Feld hier stünde in keinem Spielstand.
 /// </para>
 /// </summary>

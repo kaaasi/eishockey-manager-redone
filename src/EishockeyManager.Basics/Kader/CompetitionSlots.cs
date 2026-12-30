@@ -21,8 +21,8 @@ public static class CompetitionSlots
 
     /// <summary>
     /// Zähler eines Wettbewerbs (siehe <see cref="CompetitionSlot"/>). Die WM des Bundestrainers bucht das Original am Satz 5
-    /// (Spiele Europapokal, Tore Liga; A628, <see cref="MatchEngine.CreditNationalSquad"/>), nicht über diese Zuordnung; ebenso die
-    /// Freundschaftsspiele (Tore: <see cref="MatchEngine.GoalSlotOf"/>).
+    /// (Spiele Europapokal, Tore Liga; A628, <c>MatchEngine.CreditNationalSquad</c>), nicht über diese Zuordnung; ebenso die
+    /// Freundschaftsspiele (Tore: <c>MatchEngine.GoalSlotOf</c>).
     /// </summary>
     public static CompetitionSlot Of(MatchCompetition competition) => competition switch
     {

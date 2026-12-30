@@ -3,7 +3,7 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Trainingsarten in der Reihenfolge der Leiste unten in kb\5 (Bildchen 29 × 20 bei x = 26 + 30·Art, y = 218).
 /// Das Original zeigt nur Bildchen; die Namen hier sind nach den Bildchen gewählt. Wirkungen: siehe
-/// <see cref="TrainingRules.Load"/>.
+/// <c>TrainingRules.Load</c>.
 /// </summary>
 public enum TrainingKind : byte
 {

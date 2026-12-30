@@ -27,7 +27,7 @@ public enum ReportKind
 /// auch anderer Zufallsverbrauch.
 /// </para>
 /// <para>
-/// Index 14 (Scrolling) gilt je Manager: <see cref="Manager.Scrolling"/>. [APPROX] Nicht geführt: Index 13 (Hintergrundgrafik, DGROUP 0x22A)
+/// Index 14 (Scrolling) gilt je Manager: <c>Manager.Scrolling</c>. [APPROX] Nicht geführt: Index 13 (Hintergrundgrafik, DGROUP 0x22A)
 /// – reine Darstellung.
 /// </para>
 /// </summary>

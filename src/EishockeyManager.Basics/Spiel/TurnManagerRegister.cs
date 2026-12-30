@@ -39,7 +39,7 @@ public sealed class TurnManagerRegister
 
     /// <summary>
     /// Live-Anzeige am Spieltag (DGROUP 0x5A56): die Verletzung setzt den Merker dann nicht. Im Minutenschritt setzt
-    /// <see cref="LiveMatchDay.Begin"/> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs.
+    /// <c>LiveMatchDay.Begin</c> nach der Vorbereitung aller Paarungen den Wert des ganzen Ablaufs.
     /// </summary>
     public bool LiveDisplay { get; internal set; }
 

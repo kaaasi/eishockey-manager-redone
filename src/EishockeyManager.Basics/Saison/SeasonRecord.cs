@@ -45,13 +45,13 @@ public enum SeasonEvent
 
     /// <summary>
     /// Zwangsabstieg wegen Schulden, Statusbit 0x04 (Symbol 0, Tabelle DGROUP 0x4B2E, S-K3,
-    /// <see cref="SeasonModule.InsertForcedRelegation"/>). Steht anstelle der Pfeile.
+    /// <c>SeasonModule.InsertForcedRelegation</c>). Steht anstelle der Pfeile.
     /// </summary>
     ForcedRelegation,
 
     /// <summary>
     /// Ein Junior rückt am Saisonende in den Kader (Symbol 9, je Neuzugang einmal). [ORIGINAL] Fenster
-    /// „Saisonende“ 0x26F20, Datei 0x27302–0x2730F, nach den Einzelprämien; <see cref="FinanceModule.JoinSeasonEndYouth(Manager, int)"/>.
+    /// „Saisonende“ 0x26F20, Datei 0x27302–0x2730F, nach den Einzelprämien; <c>FinanceModule.JoinSeasonEndYouth(Manager, int)</c>.
     /// Ohne Prämie.
     /// </summary>
     YouthJoined,
@@ -112,7 +112,7 @@ public sealed class SeasonRecord
 
     /// <summary>
     /// Stand der Abschlusstabelle für Statusbit 0x40: Steht der Verein unter den ersten fünf der 1. Liga (Plätze 1–5 der Bundesliga)?
-    /// Abgeleitet, nicht gespeichert – die Abschlusstabelle liegt schon im Spielstand (siehe <see cref="SeasonModule.HasTopFiveStatus"/>).
+    /// Abgeleitet, nicht gespeichert – die Abschlusstabelle liegt schon im Spielstand (siehe <c>SeasonModule.HasTopFiveStatus</c>).
     /// </summary>
     public bool IsTopFive(int club) => FinalTables[League.Bundesliga].Take(5).Contains(club);
 

@@ -182,7 +182,7 @@ public static class DrawScopes
 
 /// <summary>
 /// Zugstelle der Spielregeln: <c>random(lo, hi)</c> (rand-Strom) und <c>lrandom(lo, hi)</c> des Originals. Im Spiel ist es immer
-/// <see cref="OriginalRandom"/> (<see cref="GameState.OriginalRandom"/>, bzw. eigene Ströme für Würfe ohne Gegenstück im
+/// <see cref="OriginalRandom"/> (<c>GameState.OriginalRandom</c>, bzw. eigene Ströme für Würfe ohne Gegenstück im
 /// Original); Tests leiten davon ab, um Züge vorzugeben. <see cref="Next(int, int)"/> hat wie die Aufrufer eine ausschließliche
 /// obere Grenze: <c>Next(lo, hi)</c> ist <c>random(lo, hi − 1)</c>.
 /// </summary>

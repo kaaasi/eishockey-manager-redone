@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Modus der Wanderung <see cref="MatchEngine.DriftTeamValues"/> (em.exe 0x9D1B; jedes Argument ≠ 1 wirkt als 3).</summary>
+/// <summary>Modus der Wanderung <c>MatchEngine.DriftTeamValues</c> (em.exe 0x9D1B; jedes Argument ≠ 1 wirkt als 3).</summary>
 public enum TeamValueDrift
 {
     /// <summary>Tageslauf, zweimal je Woche: kleiner Schritt, begrenzt auf 1 … 99.</summary>

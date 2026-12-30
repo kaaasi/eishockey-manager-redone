@@ -8,7 +8,7 @@ public enum MessageKind
 
     /// <summary>
     /// „Möchten Sie den Vertrag mit … verlängern ?“ – Ja/Nein. Nur noch in Spielständen vor Schema 7: kommt die
-    /// Frage im Werbebildschirm (<see cref="FinanceModule.OpenRenewal"/>), der Posteingang meldet nur den Verhandlungstisch.
+    /// Frage im Werbebildschirm (<c>FinanceModule.OpenRenewal</c>), der Posteingang meldet nur den Verhandlungstisch.
     /// </summary>
     SponsorRenewal,
 

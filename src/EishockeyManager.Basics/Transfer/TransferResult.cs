@@ -32,7 +32,7 @@ public enum TransferResult
 
     /// <summary>
     /// Der verkaufende Manager wird gefragt („Nehmen Sie das Angebot (…) für … an ?“, Datei 0x47655–0x47743); Antwort mit
-    /// <see cref="TransferMarket.AnswerSeller"/>. (A258).
+    /// <c>TransferMarket.AnswerSeller</c>. (A258).
     /// </summary>
     SellerAsked,
 

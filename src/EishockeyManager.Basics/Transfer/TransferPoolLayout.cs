@@ -14,9 +14,9 @@ public enum PoolOwner
     /// <summary>
     /// Vergeben: Spieler eines Managerkaders (Startkader, gekauft, geliehen, Talent) oder nach Vertragsende verloren.
     /// [ORIGINAL] Besitzer = Nummer des Managers (0–3; Datei 0x5B1E9, 0x479DA, 0x06ED7). auch die Startkader
-    /// stehen im Pool (<see cref="TransferMarket.SeatManagerSquads"/>). [APPROX] Das Original gibt den Platz beim Verkauf an
+    /// stehen im Pool (<c>TransferMarket.SeatManagerSquads</c>). [APPROX] Das Original gibt den Platz beim Verkauf an
     /// einen Computerverein sofort frei (Datei 0x46FCA); das Remake erst beim Saisonwechsel
-    /// (<see cref="TransferMarket.AgePool"/>), weil der Spieler im Kader des Computervereins weiterlebt.
+    /// (<c>TransferMarket.AgePool</c>), weil der Spieler im Kader des Computervereins weiterlebt.
     /// </summary>
     Taken,
 }
@@ -88,7 +88,7 @@ public sealed record TransferPoolLayout(
 /// <summary>Spieler auf einem Kaderplatz der Datenbank (kb\23), vor dem Aufbau der Kader festgehalten.</summary>
 public sealed class PoolDatabaseName
 {
-    /// <summary>Verein (Index in <see cref="GameState.Clubs"/>).</summary>
+    /// <summary>Verein (Index in <c>GameState.Clubs</c>).</summary>
     public required int Club { get; init; }
 
     /// <summary>Kaderplatz 0–24 (0–1 Torhüter, 2–11 Verteidiger, 12–24 Stürmer).</summary>

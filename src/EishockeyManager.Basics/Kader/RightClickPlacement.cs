@@ -1,6 +1,6 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Ergebnis von <see cref="Lineup.PlaceInMatchRight"/>.</summary>
+/// <summary>Ergebnis von <c>Lineup.PlaceInMatchRight</c>.</summary>
 internal enum RightClickPlacement
 {
     Placed,

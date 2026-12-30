@@ -2,7 +2,7 @@ namespace EishockeyManager.Core;
 
 /// <summary>
 /// Eine neue Pokalrunde wurde ausgelost (Bildschirm „DEB-Pokal Auslosung“ im Spieltagsablauf).
-/// <paramref name="Slots"/> = Plätze in Ziehungsreihenfolge (<see cref="DebCup.Draw"/>) zum Zeitpunkt der Auslosung: Ein
+/// <paramref name="Slots"/> = Plätze in Ziehungsreihenfolge (<c>DebCup.Draw</c>) zum Zeitpunkt der Auslosung: Ein
 /// „und tschüß…“ kann nach dem dritten Termin weitere Tage spielen, die Anzeige darf dann nicht die spätere Runde zeigen.
 /// </summary>
 /// <remarks>
@@ -13,7 +13,7 @@ namespace EishockeyManager.Core;
 public sealed record CupDrawStep(int Day, Competition Competition, int Round, IReadOnlyList<int> Slots) : SeasonStep(Day)
 {
     /// <summary>
-    /// Schon gezogene Aufdeckreihenfolge (Endspiel ohne Frage, <see cref="DebCup.RevealOrder"/>); null, wenn erst die Antwort im
+    /// Schon gezogene Aufdeckreihenfolge (Endspiel ohne Frage, <c>DebCup.RevealOrder</c>); null, wenn erst die Antwort im
     /// Fragefenster entscheidet oder die Auslosung nicht angezeigt wird.
     /// </summary>
     public IReadOnlyList<int>? Reveal { get; init; }

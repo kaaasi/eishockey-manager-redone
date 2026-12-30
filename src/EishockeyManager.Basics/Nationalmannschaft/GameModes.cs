@@ -30,7 +30,7 @@ public static class GameModes
     };
 }
 
-/// <summary>Art einer Buchung auf dem Konto des Bundestrainers (<see cref="NationalModule.NationalBookings"/>).</summary>
+/// <summary>Art einer Buchung auf dem Konto des Bundestrainers (<c>NationalModule.NationalBookings</c>).</summary>
 public enum NationalBookingKind
 {
     /// <summary>Etat beim Amtsantritt (Datei 0x554A6).</summary>
