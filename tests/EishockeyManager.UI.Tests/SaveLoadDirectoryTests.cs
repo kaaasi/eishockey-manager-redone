@@ -887,6 +887,94 @@ public sealed class SaveLoadDirectoryTests : IDisposable
     }
 
     /// <summary>
+    /// Verschwindet die ausgewählte Datei vor „LÖSCHEN“ oder während der Rückfrage, wird keine andere gelöscht, auch keine, deren Name sich nur in der
+    /// Schreibweise oder der Endung unterscheidet.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden", "DUP.HOK", "dup.hok", false)]
+    [InlineData("Laden", "dup.ems", "DUP.ems", false)]
+    [InlineData("Sichern", "DUP.HOK", "dup.hok", false)]
+    [InlineData("Sichern", "dup.hok", "DUP.HOK", false)]
+    [InlineData("Sichern", "DUP.ems", "dup.ems", false)]
+    [InlineData("Sichern", "dup.ems", "DUP.ems", false)]
+    [InlineData("Sichern", "DUP.HOK", "dup.hok", true)]
+    [InlineData("Sichern", "DUP.ems", "dup.ems", true)]
+    [InlineData("Laden", "DUP.ems", "DUP.HOK", false)]
+    [InlineData("Laden", "DUP.HOK", "DUP.ems", false)]
+    public void Delete_SelectedFileVanished_KeepsTheOther(string tile, string clicked, string other, bool whileAsking)
+    {
+        if (!WriteTwins(clicked, other))
+            return; // Dateisystem ohne Unterscheidung: den Fall gibt es dort nicht
+        var d = NewDriver();
+        var screen = Open(d, tile);
+        ClickEntry(d, screen, clicked);
+        if (!whileAsking)
+            File.Delete(Path.Combine(Game, clicked));
+        d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+        Assert.Equal(whileAsking, screen.IsConfirming); // ohne Datei keine Rückfrage
+        if (whileAsking)
+        {
+            File.Delete(Path.Combine(Game, clicked));
+            d.Press(Key.Enter);
+        }
+        Assert.Empty(screen.MessageLines);
+        Assert.Equal("Zwilling", File.ReadAllText(Assert.Single(Directory.GetFiles(Game))));
+    }
+
+    /// <summary>Verschwindet die ausgewählte Datei vor dem Laden, lädt der Dialog keine andere, sondern meldet sie als nicht vorhanden.</summary>
+    [GameDataTheory]
+    [InlineData("DUP.HOK", "dup.hok")]
+    [InlineData("dup.hok", "DUP.HOK")]
+    [InlineData("DUP.ems", "dup.ems")]
+    [InlineData("dup.ems", "DUP.ems")]
+    [InlineData("DUP.ems", "DUP.HOK")]
+    [InlineData("DUP.HOK", "DUP.ems")]
+    public void Load_SelectedFileVanished_ReportsItMissing(string clicked, string other)
+    {
+        if (!WriteTwins(clicked, other))
+            return; // Dateisystem ohne Unterscheidung: den Fall gibt es dort nicht
+        var d = NewDriver();
+        var game = d.Host.View.Game;
+        var screen = Open(d, "Laden");
+        ClickEntry(d, screen, clicked);
+        File.Delete(Path.Combine(Game, clicked));
+        d.Press(Key.Enter);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(["Die Datei", clicked.ToUpperInvariant(), "kann nicht geladen werden.", "Sie ist nicht vorhanden."], screen.MessageLines);
+        Assert.Same(game, d.Host.View.Game);
+        d.CloseMessage();
+        ClickEntry(d, screen, other); // eine andere Datei: wählt nur
+        Assert.Empty(screen.MessageLines);
+    }
+
+    /// <summary>Verschwindet die ausgewählte Datei vor dem Sichern, entsteht sie neu; eine andere Schreibweise desselben Namens bleibt unberührt.</summary>
+    [GameDataTheory]
+    [InlineData("DUP.ems", "dup.ems")]
+    [InlineData("dup.ems", "DUP.ems")]
+    public void Save_SelectedFileVanished_KeepsTheOther(string clicked, string other)
+    {
+        if (!WriteTwins(clicked, other))
+            return; // Dateisystem ohne Unterscheidung: den Fall gibt es dort nicht
+        var d = NewDriver();
+        var screen = Open(d, "Sichern");
+        ClickEntry(d, screen, clicked);
+        File.Delete(Path.Combine(Game, clicked));
+        d.Press(Key.Enter);
+        Assert.False(screen.IsConfirming);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.NotNull(SaveGame.Load(File.ReadAllBytes(Path.Combine(Game, clicked))).Game);
+        Assert.Equal("Zwilling", File.ReadAllText(Path.Combine(Game, other)));
+    }
+
+    /// <summary>Legt zwei Dateien an; <c>false</c>, wenn das Dateisystem ihre Namen nicht unterscheidet.</summary>
+    private bool WriteTwins(string clicked, string other)
+    {
+        File.WriteAllText(Path.Combine(Game, clicked), "gemeint");
+        File.WriteAllText(Path.Combine(Game, other), "Zwilling");
+        return Directory.GetFiles(Game).Length == 2;
+    }
+
+    /// <summary>
     /// Die Rückfrage ist das Fragefenster 0x4C246 mit „FILE“, dem Namen und „Wirklich löschen ?“, Knöpfe „Mach schon!“ und „Oh nein!“ (0x5E729–0x5E75B);
     /// ein Klick daneben lässt sie offen.
     /// </summary>

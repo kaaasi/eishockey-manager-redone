@@ -166,7 +166,10 @@ public sealed class SaveLoadScreen : Screen
         var last = Context.LastFileName;
         // [REMAKE] Beim Sichern ist nach dem Laden eines Original-Spielstands die eigene Datei vorbelegt: Das Remake schreibt kein HOK.
         if (mode == SaveLoadMode.Save && SaveFiles.IsOriginalFileName(last))
-            last = SaveFiles.FileNameOf(SaveFiles.NormalizeName(Path.GetFileNameWithoutExtension(last))!);
+        {
+            var name = SaveFiles.NormalizeName(Path.GetFileNameWithoutExtension(last))!;
+            last = Directory is { } directory ? Path.GetFileName(SaveFiles.PathOf(directory, name)) : SaveFiles.FileNameOf(name);
+        }
         SetFile(last);
     }
 
@@ -634,7 +637,7 @@ public sealed class SaveLoadScreen : Screen
         // [ORIGINAL] em.exe 0x5E66A–0x5E68C: gleicher Name wie im Feld → ausführen, sonst Name übernehmen.
         var same = _selected == index || (_extension.Length == 0
             ? string.Equals(_name, entry.BaseName, StringComparison.OrdinalIgnoreCase)
-            : Path.GetFileName(SaveFiles.FindFile(Directory!, _file)) == entry.FileName);
+            : Path.GetFileName(SaveFiles.PathOfSelected(Directory!, _file)) == entry.FileName);
         SetFile(entry.FileName); // die angeklickte Datei gilt (gleicher Name als .ems und .HOK oder in anderer Schreibweise)
         _selected = index;
         if (same)
@@ -674,9 +677,7 @@ public sealed class SaveLoadScreen : Screen
 
         if (Mode == SaveLoadMode.Load)
         {
-            var path = _extension.Length > 0 ? SaveFiles.FindFile(directory, _file) : "";
-            if (!File.Exists(path))
-                path = PathOfTyped(directory, name);
+            var path = _extension.Length > 0 ? SaveFiles.PathOfSelected(directory, _file) : PathOfTyped(directory, name);
             if (SaveFiles.IsOriginalFileName(Path.GetFileName(path)))
                 Import(path);
             else
@@ -694,13 +695,10 @@ public sealed class SaveLoadScreen : Screen
 
     /// <summary>
     /// Ziel beim Sichern: die angeklickte oder vorbelegte <c>*.ems</c> in genau ihrer Schreibweise (neben <c>name.ems</c> kann <c>NAME.ems</c>
-    /// liegen), sonst die Datei zum Namen.
+    /// liegen), auch wenn es sie nicht mehr gibt; sonst die Datei zum Namen.
     /// </summary>
-    private string PathToSave(string directory, string name)
-    {
-        var shown = SaveFiles.IsSaveFileName(_file) && _extension.Length > 0 ? SaveFiles.FindFile(directory, _file) : "";
-        return File.Exists(shown) ? shown : SaveFiles.PathOf(directory, name);
-    }
+    private string PathToSave(string directory, string name) => SaveFiles.IsSaveFileName(_file) && _extension.Length > 0
+        ? SaveFiles.PathOfSelected(directory, _file) : SaveFiles.PathOf(directory, name);
 
     /// <summary>
     /// Gibt es die Datei schon, fragt das Spiel vor dem Überschreiben. [ORIGINAL] Datei 0x5BA94–0x5BAEC: Fragefenster 0x4C246, Modus 1, mit „File
@@ -744,7 +742,7 @@ public sealed class SaveLoadScreen : Screen
     {
         if (Directory is not { } directory || _name.Length == 0)
             return;
-        var path = _extension.Length > 0 ? SaveFiles.FindFile(directory, _file)
+        var path = _extension.Length > 0 ? SaveFiles.PathOfSelected(directory, _file)
             : SaveFiles.NormalizeName(_name) is { } name ? PathOfTyped(directory, name) : "";
         if (!File.Exists(path))
             return;

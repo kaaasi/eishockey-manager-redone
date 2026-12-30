@@ -32,6 +32,7 @@ public sealed class CrashReport
     private readonly Func<string, Func<byte[]?>, byte[]?> _make;
     private readonly Func<string?> _screenName;
     private readonly Func<TimeSpan>? _elapsed;
+    private readonly Func<string, Thread, TimeSpan, bool> _wait;
     private readonly ManualResetEventSlim _done = new();
     private int _started;
     private volatile string? _directory;
@@ -41,14 +42,17 @@ public sealed class CrashReport
     /// <param name="make">Erzeugt den Inhalt der genannten Datei (für Tests); Standard: ohne Umweg.</param>
     /// <param name="screenName">Liefert den Namen des Bildschirms (für Tests); Standard: der laufende.</param>
     /// <param name="elapsed">Bisherige Dauer des Berichts (für Tests); Standard: gemessen.</param>
+    /// <param name="wait">Wartet höchstens die genannte Zeit auf den Thread eines Teils (für Tests); Standard: <see cref="Thread.Join(TimeSpan)"/>.</param>
     public CrashReport(BugReportControl control, Action<string> notify, TimeSpan? partLimit = null, Func<string, Func<byte[]?>, byte[]?>? make = null,
-        Func<string?>? screenName = null, Func<TimeSpan>? elapsed = null)
+        Func<string?>? screenName = null, Func<TimeSpan>? elapsed = null,
+        Func<string, Thread, TimeSpan, bool>? wait = null)
     {
         _control = control;
         _notify = notify;
         _partLimit = partLimit ?? DefaultPartLimit;
         _screenName = screenName ?? (() => control.RunningScreen);
         _elapsed = elapsed;
+        _wait = wait ?? ((_, thread, limit) => thread.Join(limit));
         _make = make ?? ((_, create) => create());
     }
 
@@ -201,7 +205,7 @@ public sealed class CrashReport
             }
             var result = default(T);
             string? reason = null;
-            var finished = Start(() => result = step(), e => reason = Reason(e)).Join(remaining < _partLimit ? remaining : _partLimit);
+            var finished = _wait(name, Start(() => result = step(), e => reason = Reason(e)), remaining < _partLimit ? remaining : _partLimit);
             if (finished && reason is null)
                 return result;
             expired = !finished && remaining <= _partLimit;

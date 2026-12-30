@@ -52,6 +52,7 @@ Das Paket gibt es nur noch für Windows; Linux dient nur der Entwicklung.
 - WM-Kader: Ausländer, Werte der Kandidaten und Länderspiele stimmen.
 - Die Meldung zur Ablösesumme am Saisonende hängt nicht mehr an der Spracheinstellung des Rechners.
 - Laden/Sichern stürzt nicht mehr ab, wenn ein Datei- oder Ordnername Emojis enthält; sie erscheinen als „?“.
+- Laden: Ist der ausgewählte Spielstand inzwischen verschwunden, kommt eine Meldung, statt dass der gleichnamige DOS-Spielstand lädt.
 
 ### Fehler des Originals behoben
 

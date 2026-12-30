@@ -102,6 +102,28 @@ public class SaveLoadScreenTests : IDisposable
         Assert.Equal([path], Directory.GetFiles(_directory));
     }
 
+    /// <summary>
+    /// Wird der Datenträger beim Schreiben voll, bleibt die alte Datei und die Zwischendatei verschwindet; ist wieder Platz, gelingt das nächste
+    /// Sichern.
+    /// </summary>
+    [Fact]
+    public void WriteAtomic_DiskFull_KeepsOldFile_AndCanBeRepeated()
+    {
+        var path = Path.Combine(_directory, "X.ems");
+        SaveFiles.WriteAtomic(path, [1, 2, 3]);
+        Assert.ThrowsAny<IOException>(() => SaveFiles.WriteAtomic(path, path + ".neu", [4, 5, 6, 7], createDirectory: true, (stream, data) =>
+        {
+            stream.Write(data.AsSpan(0, 2));
+            stream.Flush();
+            throw new IOException("No space left on device", 28);
+        }));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(path));
+        Assert.Equal([path], Directory.GetFiles(_directory));
+        SaveFiles.WriteAtomic(path, path + ".neu", [4, 5, 6, 7], createDirectory: true, (stream, data) => stream.Write(data));
+        Assert.Equal([4, 5, 6, 7], File.ReadAllBytes(path));
+        Assert.Equal([path], Directory.GetFiles(_directory));
+    }
+
     /// <summary>Gibt es den Zwischennamen schon, scheitert das Schreiben; die fremde Datei bleibt unverändert stehen.</summary>
     [Fact]
     public void WriteAtomic_ForeignFileAtTempName_IsKept()
