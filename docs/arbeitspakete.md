@@ -386,7 +386,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; eingefrorene Spielstände aus `spielstand-stufen` laden unverändert; jeder Zustandstyp steht im Schema (Zahl vorher und nachher gleich); jede der neun Testdateien einzeln im PR (betroffen oder nicht, mit
   Grund); Zahl der Typen und Dateien Soll und Ist; Gegenproben: Aufruf von `SaveGame` im Kern und Zugriff der Grundlagen auf den Kern bauen nicht, jeder Verstoß der Tabelle
   aus P5K2-01 bleibt in den neuen Projekten rot; Obergrenzen in `ModulzugriffeTests` unverändert, Soll = Ist; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** fertig, wartet auf Erstreview (#1556, 30.12.2026).
+- **Status:** gemergt 30.12.2026 (#1556, Erstreview ja).
 
 ### Spur `spielstand-stufen` – alte Spielstände laden (P7)
 
@@ -424,7 +424,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
 - **Dateien:** `tests/**` nur Kommentare (dazu die drei Zahlen aus Teil 4), `docs/formate/spielstand-original.md`, `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `.github/workflows/release.yml`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
 - **Abnahme:** `markerliste.py` endet mit Rückgabe 0, 0 Stellen ohne Klasse; kein Kommentar „Saat N statt M“ mehr in `tests/**` (#1361, laden-zuege-2 P3-2); `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein
   Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh` (Änderung unter `.github/`).
-- **Status:** freigegeben 30.12.2026; Teile 0–4 fertig (PR #1560), Befunde des Erstreviews (#1561) behoben, wartet auf Delta-Prüfung.
+- **Status:** gemergt 30.12.2026 (#1560; Erstreview nein wegen des Changelogs, behoben, Delta-Prüfung ja). Nächster Schritt: Gesamtreview.
 
 ### Release 0.91 (Leitstelle, nach Gesamtreview und R35-D3)
 
