@@ -34,7 +34,7 @@ internal abstract class IlFlow
     private static readonly HashSet<string> Mutators =
     [
         "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "Clear", "Insert", "InsertRange", "Sort", "Reverse", "set_Item",
-        "TryAdd", "UnionWith", "ExceptWith", "Enqueue", "Dequeue", "Push", "Pop", "EnsureCapacity",
+        "TryAdd", "UnionWith", "ExceptWith", "IntersectWith", "SymmetricExceptWith", "RemoveWhere", "Enqueue", "Dequeue", "Push", "Pop", "EnsureCapacity",
     ];
 
     /// <summary>Felder erzeugter Klassen (Lambda-Umgebung, Iterator), in die auch schon eine fremde Sammlung gelegt wurde.</summary>
