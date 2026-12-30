@@ -13,13 +13,12 @@ Das Paket gibt es nur noch für Windows; Linux dient nur der Entwicklung.
 
 - **Fehler melden mit F12** auf jedem Bildschirm: Das Spiel hält an, die Beschreibung wird samt Bild, Spielständen und letzten
   Eingaben im Ordner `Fehlerberichte` abgelegt. Nach einem Absturz entsteht der Bericht von selbst. Nichts wird verschickt.
-- Fehlt der Spielordner, erscheint statt eines stummen Endes eine Meldung mit Ordnerwahl; die Wahl wird gemerkt. Groß- und
-  Kleinschreibung der DOS-Dateien spielt keine Rolle.
-- Laden/Sichern: Laufwerksknöpfe A: bis G:, Verzeichniswechsel mit „.“ und „..“, editierbare Verzeichniszeile, Rückfrage vor dem
-  Überschreiben. Auch DOS-Spielstände (`*.HOK`) lassen sich löschen.
+- Fehlt der Spielordner, erscheint statt eines stummen Endes eine Meldung mit Ordnerwahl; die Wahl wird gemerkt.
+- Laden/Sichern: Laufwerksknöpfe A: bis G:, Verzeichniswechsel mit „.“ und „..“, editierbare Verzeichniszeile; ein ungültiges
+  Verzeichnis führt zu einer Meldung. Auch DOS-Spielstände (`*.HOK`) lassen sich löschen.
 - Ligatabellen nach dem Spieltag (Schalter „Tabelle“), WM-Tabellen nach jedem Gruppentermin, Option „Scrolling“ je Manager.
-- Rollende Regler in der Spielvorbereitung, Animation der DEB-Pokal-Auslosung, im Saisonende-Fenster Symbole für Europapokal
-  und Laufbahnende.
+- Rollende Regler in der Spielvorbereitung, Animation beim Aufdecken der DEB-Pokal-Auslosung, im Saisonende-Fenster Symbole für
+  die Teilnahme am nächsten Europapokal und für das Laufbahnende.
 
 ### Geändert
 
@@ -27,18 +26,18 @@ Das Paket gibt es nur noch für Windows; Linux dient nur der Entwicklung.
   das DOS-Spiel. Geladene DOS-Spielstände laufen dadurch weitgehend wie dort weiter.
 - Geld wird wie im Original in Dritteln einer Mark gerechnet.
 - **Spiel und Live-Spiel:** Tore und Vorlagen werden auch ohne Zusehen vergeben, die Versicherung zahlt auch bei Verletzungen im Spiel,
-  Torhüterstatistik, leeres Tor und Strafen folgen dem Original. Nach der Verletzung eines eigenen Spielers öffnet sich die
-  Aufstellung; im Spiel lassen sich nur vorher eingesetzte Spieler aufstellen, „automatisch aufstellen“ ist dort aus.
-- **Verträge und Transfers:** Unveränderte Verträge werden ohne Zufall angenommen, angebotene Verlängerungen sind nicht
-  nachverhandelbar, eine gescheiterte Verhandlung nach einem Kauf vom Computermarkt sperrt den Spieler, „Schon 29 Mann“ kommt erst
-  nach der Annahme, Versicherungen sind nach Monatsende wieder kündbar.
-- **Saison und Wettbewerbe:** Europapokal auch im Modus „nur Fahne“; Meister erst am fünften Endspieltermin; Europapokalwertung,
-  Pokalprämie vor der Schuldenprüfung, Spielende und freie Spieler beim Spielstart wie im Original.
-- **Bandenwerbung:** Angebot und Vertrag beim Zeigen bzw. Klicken, Sortierung der Banden und Klickflächen wie im Original.
-- **Modus „nur Weltkugel“:** Kein Verein mehr nötig; „Tag weiter“ verlangt mindestens 10 Spieler im WM-Kader; WM-Tage nach dem ersten
-  nur für den Bundestrainer.
-- **Bedienung:** viele Klickflächen und Tasten an das Original angeglichen (Transferliste, Aufstellung, Finanzen, Spielvorbereitung:
-  Manager per Rechtsklick entfernen, jeder Kopf nur einmal). Namen lassen sich vor Spielstart ändern.
+  Torhüterstatistik, leeres Tor und Strafen folgen dem Original. Verletzt sich im Live-Spiel ein eigener Spieler, öffnet sich
+  die Aufstellung; im Spiel lassen sich nur vorher eingesetzte Spieler aufstellen, „automatisch aufstellen“ ist dort aus.
+- **Verträge und Transfers:** In der Verhandlung behält ein leeres Feld den bisherigen Wert, ein so unveränderter Vertrag wird immer
+  angenommen; angebotene Verlängerungen sind nicht nachverhandelbar, eine gescheiterte Verhandlung nach einem Kauf vom
+  Computermarkt sperrt den Spieler, „Schon 29 Mann“ kommt erst nach der Annahme, Versicherungen sind nach Monatsende wieder
+  kündbar.
+- **Saison und Wettbewerbe:** Europapokal auch im Modus „nur Fahne“; Meister erst am fünften Endspieltermin; mit Vereinssaison und
+  WM ist nach dem ersten WM-Tag nur noch der Bundestrainer am Zug; Punkte der Bestenliste für den Europapokal, Pokalprämie vor
+  der Schuldenprüfung und freie Spieler beim Spielstart wie im Original.
+- **Bandenwerbung:** Vertrag schon beim Zeigen, Angebot beim Klicken, Sortierung der Banden und Klickflächen wie im Original.
+- **Bedienung:** viele Klickflächen und Tasten an das Original angeglichen (Transferliste, Aufstellung, Finanzen). In der
+  Spielvorbereitung entfernt ein Rechtsklick auf Kopf oder Wappen den Manager, nicht mehr auf den Namen; jeder Kopf nur einmal.
 - **Darstellung:** Infoleiste, Listen, Tabellen, Knöpfe, Farben und viele Einzelheiten pixelgenauer.
 - Bis zu 40 Nachrichten statt 24 (beim Export für das DOS-Spiel bleiben es 24); Nachrichten tragen das Datum wie im Original.
 
@@ -47,12 +46,12 @@ Das Paket gibt es nur noch für Windows; Linux dient nur der Entwicklung.
 - Absturz bei „Minuten-Vorgabe“, wenn die vierte Reihe während ihres Einsatzes wegfiel (auch ein Fehler des Originals).
 - Statistik-Kacheln „Totale“, „Früher“ und „Verein“ öffneten die falschen Bildschirme.
 - Laden von DOS-Spielständen: Tabellen, Statistiken, Taktikwerte, Nachrichten, offene Angebote, 30. Kaderplatz, Teamwerte
-  Deutschlands, Zuschauerzahlen und eingesetzte Verteidiger werden richtig übernommen.
-- Saisonende: Torhüter- und Torschützenprämie ging bei mehreren Managern durch die Jugendaufnahme verloren.
+  Deutschlands, Zuschauerzahlen und eingesetzte Verteidiger werden richtig übernommen; das Spiel endet nach
+  der eingestellten Spieldauer.
+- Saisonende: Torhüter- und Torschützenprämie konnte bei mehreren Managern durch die Jugendaufnahme verloren gehen.
 - WM-Kader: Ausländer, Werte der Kandidaten und Länderspiele stimmen.
-- Spielordner-Meldung unter Windows mit normaler Ordnerauswahl; Ablösesummen und Spielstände hängen nicht mehr an der
-  Spracheinstellung.
-- Ungültige Verzeichnisse, fehlende Schreibrechte und Sonderzeichen in Ordnernamen führen zu einer Meldung statt zum Absturz.
+- Die Meldung zur Ablösesumme am Saisonende hängt nicht mehr an der Spracheinstellung des Rechners.
+- Laden/Sichern stürzt nicht mehr ab, wenn ein Datei- oder Ordnername Emojis enthält; sie erscheinen als „?“.
 
 ### Fehler des Originals behoben
 
@@ -60,7 +59,10 @@ Eindeutige Fehler des DOS-Spiels werden nicht nachgebaut; dazu einige bewusste A
 
 - Wer beim Start den Meister oder EV Landshut wählt, behält Titel, Europapokalplatz bzw. Pokaltitel.
 - Der Reihenwechsel nach Energie berücksichtigt alle besetzten Reihen.
-- Die Grenze von 29 Spielern gilt immer.
+- Die Grenze von 29 Spielern gilt bei Kauf, Leihe und Rücknahme vom Markt; am Saisonende kann ein Rückkehrer der 30. sein.
+- Beim Listenwechsel des Transfermarkts werden nicht versehentlich mehr Spieler ausgetauscht als vorgesehen.
+- Kehrt ein Spieler vom Markt oder aus einer Leihe zum zweiten, dritten oder vierten Manager zurück, werden Leih- und
+  Vertragsvermerk bei ihm gelöscht, nicht bei einem Spieler des ersten Managers.
 - Im Modus „nur Weltkugel“ zeigt der Verlauf weder Play-offs noch Pokal, die nicht gespielt wurden; auch Ewige Tabelle und
   Titel werden nicht für ungespielte Saisons fortgeschrieben.
 - Neue Spieler erben keine Länderspiele oder WM-Tore ihres Vorgängers, vergebene Namen werden nicht noch einmal gezogen.
