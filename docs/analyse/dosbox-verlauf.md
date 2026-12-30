@@ -33,10 +33,15 @@ Nr 7205 haben unlesbare Grenzen und zählen nur als Zug). Der Zustand nach dem L
 | Ursache im Remake | em.exe | Tage |
 |---|---|---|
 | Der dritte Verteidiger der Reihe 3 (Manager 1: T.STERFLING, +0x15 = 3, eingesetzt) fiel beim Import aus der Reihe: Managerwert 21 statt 22, andere Strafen, Verletzungen und Teamwerte | 0x952C, 0x98F8 (lesen nur +0x0A und +0x15) | alle |
-| Dieselbe Reihe fehlte in den Teamwerten der Zuschauerformel | 0x545AB → 0x3F185 | 4, 5, 8, 11, 15 |
+| Dieselbe Reihe fehlte in den Teamwerten der Zuschauerformel | 0x545AB → 0x3F185 | 4, 5, 6, 8, 11, 12, 15 |
 | Vergangene Platzfelder wurden aus den Ergebnissen neu gerechnet; bei Gleichstand kam ein anderer Platz heraus als am Spieltag | 0x51049 (Schreiber), 0x43BED (Leser) | 3–5 (Werbebewertung) |
 | Bietender Verein beim unaufgeforderten Angebot: Das Original misst den Pooleintrag mit der Nummer des Kaderplatzes | 0x07A81 → 0x059B8 | 2 |
-| Betrag der Fernsehangebote 5–9 blieb beim Erneuern stehen | 0x3FBDA → 0x3FDB5 | 11 |
+| Betrag der Fernsehangebote 5–9 blieb beim Erneuern stehen | 0x3FBDA → 0x3FDB5 | 6, 11 |
+
+**Dritter Verteidiger beim Eingriff im Spiel und beim Klick:** Das Gitter der Aufstellung führt ihn in Zelle 5 seiner Reihe (0x40478–0x404D7), gezeichnet
+wird sie nicht. Ein Eingriff ohne Änderung lässt ihn mitspielen: mit einem solchen Eingriff an Tag 1, 3, 7 und 9 bleiben alle Züge gleich dem Mitschnitt. Ein
+Klick auf seine Zeile der Kaderliste nimmt ihn aus der Reihe und wählt sie: links ist er danach nicht eingesetzt, rechts Ersatz; im Spiel bleibt er nach dem
+Linksklick eingesetzt, der Rechtsklick ändert nichts (0x40F1E–0x41210, 0x41287–0x4129E; Nachbildung `r35_dritter_verteidiger.py`).
 
 **Fehler des Originals, im Spiel nicht nachgebaut:**
 

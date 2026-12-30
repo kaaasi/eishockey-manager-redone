@@ -335,9 +335,9 @@ public sealed partial class FinanceModule
 
     /// <summary>
     /// Platzfelder der gespielten Ligaspieltage speichern ([ORIGINAL] Datei 0x51049 aus der Minutenschleife, je
-    /// Ligaspieltag für alle Vereine der Liga). [APPROX] Das Remake schreibt sie im nächsten Tagesabschluss nach; gelesen
-    /// werden die Felder der laufenden Saison ohnehin aus der Tabelle (<see cref="RankSlot"/>), gespeichert bleiben sie
-    /// für die nächste Saison stehen.
+    /// Ligaspieltag für alle Vereine der Liga). [APPROX] Das Remake schreibt sie im nächsten Tagesabschluss nach. <see cref="RankSlot"/>
+    /// liest die festgehaltenen Felder (<see cref="RankSlotsRecorded"/>) und rechnet nur noch nicht festgehaltene aus der Tabelle; für die
+    /// nächste Saison bleiben sie stehen.
     /// </summary>
     internal void RecordRankSlots()
     {

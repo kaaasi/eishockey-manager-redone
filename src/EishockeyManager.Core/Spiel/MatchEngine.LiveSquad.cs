@@ -116,7 +116,7 @@ public sealed class LiveSquad
             squad.Players.Add(new LivePlayer
             {
                 Player = p,
-                Position = club.IsFielded(p) ? club.SlotLine(p) : club.Lineup.PositionOf(p),
+                Position = club.MatchPosition(p),
                 Dressed = p.Available && club.IsDressed(p),
                 Energy = MatchEngine.PreparedPlayerEnergy(p),
                 // A677: wie bisher die Aufstellung (CreditLineup), jetzt zu Spielbeginn festgehalten. Der Feldspieler im Tor (A672) steht

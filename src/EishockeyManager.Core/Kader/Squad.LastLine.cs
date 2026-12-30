@@ -39,6 +39,32 @@ public sealed partial class Club
     internal bool IsFielded(Player player) =>
         player.Available && (Lineup.Contains(player) || (player.LastLine != 0 && IsDressed(player)));
 
+    /// <summary>
+    /// Kaderplatz +0x15 für den Spielkader (<see cref="LiveSquad"/>): zu Spielbeginn und nach jedem Eingriff im Spiel gleich gelesen, damit ein Spieler
+    /// ohne eigene Zelle (<see cref="IsFielded"/>) seine Reihe behält.
+    /// </summary>
+    internal int MatchPosition(Player player) => IsFielded(player) ? SlotLine(player) : Lineup.PositionOf(player);
+
+    /// <summary>
+    /// Klick auf einen Spieler, der eingesetzt ist und eine Reihe hat, aber keine Zelle im Gitter des Remakes (<see cref="IsFielded"/>): Er verliert
+    /// seine Reihe. [ORIGINAL] Datei 0x40F61–0x41210: +0x15 = 0, gewählt wird die Reihe der Zelle, in der ihn das Gitter führt. Das ist für den dritten
+    /// Verteidiger der Reihen 2–4 die nicht gezeichnete Zelle 5 (Datei 0x40478–0x404D7); ohne Zelle (vierter Verteidiger der Reihe 1,
+    /// zweiter Torhüter, beide +0x15 = 1) bleibt die gewählte Reihe. Nachbildung
+    /// <c>tools/reverse-engineering/abweichungen/r35_dritter_verteidiger.py</c>.
+    /// </summary>
+    private LineupResult TakeOutWithoutCell(Player player, ref int? line, bool dressed)
+    {
+        TakeOverDressed();
+        if (player.LastLine is > 1 and <= Lineup.Blocks)
+            line = player.LastLine - 1;
+        player.SetLastLine(0);
+        if (dressed)
+            _dressed.Add(player.Id);
+        else
+            _dressed.Remove(player.Id);
+        return LineupResult.TakenOut;
+    }
+
     /// <summary>Plätze der Aufgestellten vor einer Neuaufstellung oder Bereinigung (für <see cref="KeepLastLines"/>).</summary>
     private Dictionary<Player, int> LineupPositions() =>
         Lineup.Players.Distinct().ToDictionary(p => p, Lineup.PositionOf);

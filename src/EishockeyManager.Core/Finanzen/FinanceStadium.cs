@@ -450,8 +450,9 @@ public sealed partial class FinanceModule
     /// <summary>
     /// Tabellenplatz 0–11 vor dem Spieltag. [ORIGINAL] A046: Die Zuschauerformel liest das Tabellenfeld DGROUP
     /// 0x8288 + 0x50 · Verein (Datei 0x54608–0x5464A, <see cref="Club.StoredTableRank"/>). Ab dem 2. Spieltag steht dort der
-    /// Platz nach dem letzten Ligaspieltag – das Remake rechnet ihn aus der Tabelle; vor dem 1. Spieltag 0 im ersten Spieljahr
-    /// bzw. der Endstand der Vorsaison. Ohne Liga 0.
+    /// Platz nach dem letzten Ligaspieltag; vor dem 1. Spieltag 0 im ersten Spieljahr bzw. der Endstand der Vorsaison. Das Remake liest das
+    /// gespeicherte Feld, wenn der letzte Spieltag festgehalten ist (<see cref="RankSlotsRecorded"/>), sonst rechnet es den Platz aus der Tabelle.
+    /// Ohne Liga 0.
     /// </summary>
     private int TableRank(Club club, int matchDay)
     {
