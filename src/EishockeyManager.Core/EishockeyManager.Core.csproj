@@ -8,6 +8,7 @@
          Bildschirmfoto-Abläufe (emtool) brauchen den Werkzeugzugang, die Oberfläche (EishockeyManager.UI) nicht. -->
     <InternalsVisibleTo Include="EishockeyManager.UI.Tests" />
     <InternalsVisibleTo Include="emtool" />
+    <InternalsVisibleTo Include="EishockeyManager.Session" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EishockeyManager.Formats\EishockeyManager.Formats.csproj" />

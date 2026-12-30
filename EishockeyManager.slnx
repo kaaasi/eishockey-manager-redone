@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/EishockeyManager.Formats/EishockeyManager.Formats.csproj" />
     <Project Path="src/EishockeyManager.Core/EishockeyManager.Core.csproj" />
+    <Project Path="src/EishockeyManager.Session/EishockeyManager.Session.csproj" />
     <Project Path="src/EishockeyManager.UI/EishockeyManager.UI.csproj" />
     <Project Path="src/EishockeyManager.Audio/EishockeyManager.Audio.csproj" />
     <Project Path="src/EishockeyManager.Desktop/EishockeyManager.Desktop.csproj" />
