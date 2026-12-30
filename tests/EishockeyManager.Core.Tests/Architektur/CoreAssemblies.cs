@@ -11,7 +11,7 @@ namespace EishockeyManager.Tests.Support;
 internal static class CoreAssemblies
 {
     public static IReadOnlyList<Assembly> All { get; } =
-        [.. new[] { typeof(OriginalRandom), typeof(GameState), typeof(GameSession) }.Select(t => t.Assembly).Distinct()];
+        [typeof(OriginalRandom).Assembly, typeof(GameState).Assembly, typeof(GameSession).Assembly];
 
     public static IEnumerable<Type> Types => All.SelectMany(a => a.GetTypes());
 

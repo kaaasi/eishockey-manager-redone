@@ -45,7 +45,7 @@ das Original kennt keine IDs). 0 heißt „noch nicht im Spiel“.
 
 ## Datei (Teil `-format`)
 
-Umsetzung: `src/EishockeyManager.Core/Spielstand/`. Endung `.ems`, Inhalt UTF-8-JSON mit Einrückung.
+Umsetzung: `src/EishockeyManager.Session/Spielstand/`. Endung `.ems`, Inhalt UTF-8-JSON mit Einrückung.
 
 **Warum Text (JSON):** lesbar und vergleichbar (Fehlersuche, Diff zweier Spielstände), ohne zusätzliches Paket
 (`System.Text.Json` gehört zu .NET). Größe 1 bis 3 MB je Spielstand, unkritisch.

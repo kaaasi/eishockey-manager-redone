@@ -8,12 +8,12 @@ internal static class Comparison
 {
     private const int DetailLimit = 200;
 
-    public static int Run(string basePath, string headPath, string? reasonsPath)
+    /// <param name="basePaths">Eine Assembly oder, beim Spielkern, alle seine Assemblies; sie gelten als eine.</param>
+    public static int Run(string name, IReadOnlyList<string> basePaths, IReadOnlyList<string> headPaths, IReadOnlySet<string> core, string? reasonsPath)
     {
-        var a = new AssemblyImage(basePath);
-        var b = new AssemblyImage(headPath);
+        var a = new GroupImage(basePaths, core);
+        var b = new GroupImage(headPaths, core);
         var reasons = ReadReasons(reasonsPath);
-        var name = Path.GetFileNameWithoutExtension(basePath);
         var differences = new List<string>();
         var accepted = new List<string>();
 

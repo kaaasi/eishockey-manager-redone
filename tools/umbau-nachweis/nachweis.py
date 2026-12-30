@@ -27,8 +27,13 @@ TEILE = ("schema", "struktur", "verlauf", "bilder")
 VERLAEUFE = {"file52": 8, "file84": 6}
 SRAND = "2"  # Sekunden von der DOS-Startuhr bis srand Nr. 2 (docs/analyse/dosbox-verlauf.md)
 # Verglichene Assemblies und ihr Projektordner unter src/; Änderungen in anderen Projekten nennt das Ergebnis.
-ASSEMBLIES = {"EishockeyManager.Formats": "EishockeyManager.Formats", "EishockeyManager.Core": "EishockeyManager.Core",
+ASSEMBLIES = {"EishockeyManager.Formats": "EishockeyManager.Formats", "EishockeyManager.Basics": "EishockeyManager.Basics",
+              "EishockeyManager.Core": "EishockeyManager.Core", "EishockeyManager.Session": "EishockeyManager.Session",
               "EishockeyManager.Audio": "EishockeyManager.Audio", "EishockeyManager.UI": "EishockeyManager.UI", "emtool": "EishockeyManager.Tools"}
+# Projekte des Spielkerns: Sie gelten im Strukturvergleich als eine Assembly, ein Umzug zwischen ihnen ist kein Unterschied. Ältere Stände
+# haben nur Core.
+KERN = ("EishockeyManager.Basics", "EishockeyManager.Core", "EishockeyManager.Session")
+GRUPPEN = {name: KERN if name == "EishockeyManager.Core" else (name,) for name in ASSEMBLIES if name not in KERN or name == "EishockeyManager.Core"}
 MIT_BEGRUENDUNG = "EishockeyManager.Core"
 
 GAMEDATA_DATEIEN = 166  # so viele Einträge gamedata/ hat original/SHA256SUMS im Referenz-Repo
@@ -181,14 +186,27 @@ class Stand:
     def bauen(self):
         ausfuehren(["dotnet", "build", self.quelle / "src/EishockeyManager.Tools", "-c", "Release", "-nologo", "-v", "q"], self.quelle, umgebung())
         for name in ASSEMBLIES:
-            if not (self.bin / f"{name}.dll").is_file():
+            if (name not in KERN or name == "EishockeyManager.Core" or self.hat(name)) and not self.dll(name).is_file():
                 raise Abbruch(f"{self.rolle}: {name}.dll nicht gebaut.")
+
+    def hat(self, name):
+        """Gibt es das Projekt dieser Assembly in diesem Stand?"""
+        return (self.quelle / "src" / ASSEMBLIES[name]).is_dir()
+
+    def dll(self, name):
+        return self.bin / f"{name}.dll"
+
+    def gruppe(self, name):
+        """Die Assemblies einer Gruppe, die es in diesem Stand gibt, durch Komma getrennt."""
+        return ",".join(str(self.dll(n)) for n in GRUPPEN[name] if self.hat(n))
 
     def emtool(self, *argumente, erlaubt=(0,), **env):
         return ausfuehren(["dotnet", self.bin / "emtool.dll", *argumente], self.ordner, umgebung(EM_SAVEGAMES=str(self.daten.spielstaende_kopie), **env), erlaubt)
 
     def schema(self):
-        text = ausfuehren(["dotnet", STRUKTUR, "schema", self.bin / "EishockeyManager.Core.dll"], env=umgebung()).stdout
+        # SaveGame steht im Projekt Session, in älteren Ständen in Core.
+        dll = self.dll("EishockeyManager.Session" if self.hat("EishockeyManager.Session") else "EishockeyManager.Core")
+        text = ausfuehren(["dotnet", STRUKTUR, "schema", dll], env=umgebung()).stdout
         (self.ordner / "schema.txt").write_text(text, encoding="utf-8")
 
     def tag(self, name, quelle, uhr, ohne_tag):
@@ -439,9 +457,9 @@ def vergleichen(base, head, teile, schemaunabhaengig=False, begruendet=None):
         elif not gleich:
             e.unterschied("schema", text)
     if "struktur" in teile:
-        for name in ASSEMBLIES:
+        for name in GRUPPEN:
             grund = [begruendet] if begruendet and name == MIT_BEGRUENDUNG else []
-            r = ausfuehren(["dotnet", STRUKTUR, "vergleich", base.bin / f"{name}.dll", head.bin / f"{name}.dll", *grund], env=umgebung(), erlaubt=(0, 1))
+            r = ausfuehren(["dotnet", STRUKTUR, "vergleich", "--kern=" + ",".join(KERN), f"--name={name}", base.gruppe(name), head.gruppe(name), *grund], env=umgebung(), erlaubt=(0, 1))
             for zeile in r.stdout.splitlines():
                 e.info("Struktur " + zeile if not zeile.startswith(" ") else "  " + zeile)
             if r.returncode:
