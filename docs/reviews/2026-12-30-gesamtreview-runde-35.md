@@ -3,8 +3,6 @@
 Codex (unabhängige Sitzung) · Base `e1f1cfc59c291c2fa0f35134d4badd1d43b2540f` ·
 Head `174591a1b2c54dbac02d0fdf34f9463503412930` (GitHub-`main`, sauberer separater Worktree) · Referenz `91e9139d`.
 
-**Zwischenstand während des Schnelllaufs.** Gegenbeispiele, Dateiproben und die risikoorientierten Umbauvergleiche sind ausgewertet.
-
 ## 1. Merge-Empfehlung
 
 **Nein** für diesen Head. Ein bestätigter Löschvorgang kann auf einem Dateisystem mit Groß-/Kleinschreibung den anderen
@@ -48,7 +46,9 @@ Der Ende-zu-Ende-Fall mit vollem Dateisystem und anschließendem erneutem Sicher
 
 | Lauf | bestanden | fehlgeschlagen | übersprungen |
 |---|---:|---:|---:|
-| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`, Zwischenstand) | 3923 protokolliert | 1 protokolliert | Endergebnis offen |
+| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`) | 6211 | 1 | 0 |
+
+Der Release-Build und die Kommentarprüfung waren grün. Ergebnis des Schnelllaufs war „nicht bestanden“ (P3-2).
 
 Gegenbeispiele mit `dotnet test tests/EishockeyManager.Core.Tests -c Release --no-build --filter <Filter>` erneut
 ausgeführt, **125 bestanden**. Filter umfassten `StufenTests`, `KuenstlicheStufenTests`, `DressedAfterInjuryTests` und `VerlaufFile73Tests`.
@@ -65,10 +65,15 @@ Die Enum-Mutation lief mit einer separat gebauten Basics-DLL über `dotnet vstes
 
 - Über `ScreenDriver` führte G: auf ein eigenes Linux-tmpfs. Dort wurden 3.523.447 Byte bytegleich gesichert,
   Datei abgeschnitten und im Dialog abgewiesen (laufender Spielstand unverändert). Gültige Datei geladen, weitergespielt
-  (Tag 3 → 7) und wieder gesichert. Ordner mit Modus 0500 ergab die Dateizugriffsmeldung, ohne neuen Dateieintrag.
+  (Tag 3 → 7), erneut serialisiert und geladen. Ordner mit Modus 0500 ergab die Dateizugriffsmeldung, ohne neuen Dateieintrag.
 - Das private tmpfs mit 8 MiB enthielt einen alten Stand mit 3.523.447 Byte und einen Füller von 2 MiB. Beim Überschreiben
   passte die neue Datei mit 3.529.148 Byte nicht mehr. Der Dialog meldete „Fehler beim Dateizugriff !“, alter und laufender
   Stand blieben bytegleich, keine Zwischendatei blieb. Nach Entfernung des Füllers war die neue Sicherung vollständig und ladbar.
+- Die Strafbank war an FILE52 Tag 5 nach dem Tag für den Managerverein leer. Die FILE84-Proben trafen das
+  Originalfeld am 30. Platz nach TAG02 → TAG03 und TAG03 → TAG04. Die Freigabe eines Spielers ohne Strafbankeintrag
+  ergab nach erneutem Laden denselben Einsatzstatus wie im nahtlosen Spiel.
+- Die Verletzungshalte liefen in vier Varianten über je vier Saisonwechsel, mit und ohne eigene Reihe
+  sowie mit und ohne aktiven Ersatz. Die Proben zum Abbruch in der unterbrochenen Minute waren grün.
 - Die Schema-81-Stände „saisonmitte“ und „weltkugel“ laden, sichern bytegleich und laufen
   je vier Wechsel weiter. Bei vier Wechseln mit zwei Managern hielten Markt und Sommerpause, aktiv und passiv.
   „Nur Fahne“, „nur Weltkugel“ und der kombinierte Modus hielten die Teamwertgrenzen. Vier Wechsel mit DEB-Pokal
