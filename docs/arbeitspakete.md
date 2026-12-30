@@ -424,7 +424,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
 - **Dateien:** `tests/**` nur Kommentare (dazu die drei Zahlen aus Teil 4), `docs/formate/spielstand-original.md`, `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `.github/workflows/release.yml`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
 - **Abnahme:** `markerliste.py` endet mit Rückgabe 0, 0 Stellen ohne Klasse; kein Kommentar „Saat N statt M“ mehr in `tests/**` (#1361, laden-zuege-2 P3-2); `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein
   Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh` (Änderung unter `.github/`).
-- **Status:** freigegeben 30.12.2026; Teile 0–4 fertig (PR #1560), wartet auf Erstreview.
+- **Status:** freigegeben 30.12.2026; Teile 0–4 fertig (PR #1560), Befunde des Erstreviews (#1561) behoben, wartet auf Delta-Prüfung.
 
 ### Release 0.91 (Leitstelle, nach Gesamtreview und R35-D3)
 
