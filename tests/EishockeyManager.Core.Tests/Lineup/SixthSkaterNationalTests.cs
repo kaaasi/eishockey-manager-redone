@@ -131,7 +131,9 @@ public class SixthSkaterNationalTests
         // 14–16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
         // Saat 1 statt 3 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC),
         // anderer Verlauf; unter 1–12 erfüllen 1, 2, 5, 9 und 11 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        var game = TestGames.Create(1);
+        // Saat 3 statt 1 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf;
+        // unter 1–10 erfüllen 3, 4, 5, 8, 9 und 10 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        var game = TestGames.Create(3);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

@@ -72,6 +72,9 @@ public sealed partial class Club
             line = Lineup.LineOf(from);
             return LineupResult.TakenOut;
         }
+        // [ORIGINAL] Datei 0x40F1E–0x40F7C bzw. 0x41287–0x4129E: ebenso ein Aufgestellter ohne gezeichnete Zelle (+0x0A und +0x15 ≠ 0).
+        if (IsFielded(player))
+            return right ? LineupResult.Unchanged : TakeOutWithoutCell(player, ref line, dressed: true);
         if (line is not { } l)
             return right ? LineupResult.Unchanged : LineupResult.NoLineSelected;
         var fits = (player.Role == PlayerRole.Goalkeeper) == (l == Lineup.GoalkeeperLine);

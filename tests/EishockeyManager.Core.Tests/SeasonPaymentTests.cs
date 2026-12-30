@@ -34,7 +34,9 @@ public class SeasonPaymentTests
         var cup = 0;
         // Die Probe hängt an der Saat: Ein Stadionschaden (0x3CFA0) kann ein kleines Teststadion zerstören (Kapazität 0 bei gebuchtem
         // Eintritt), und über alle Saaten muss ein Manager ein Heimspiel in der Aufstiegsrunde haben.
-        foreach (var seed in new[] { 2, 3, 6 })
+        // Saat 5 statt 3 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf: Bei 3 zerstört ein
+        // Stadionschaden das Teststadion (einzige Saat unter 1–10).
+        foreach (var seed in new[] { 2, 5, 6 })
         {
             var game = TwoBundesligaManagers(seed);
             // Nachfrage liegt sicher über diesen kleinen Kapazitäten: jede Begegnung hat einen bekannten

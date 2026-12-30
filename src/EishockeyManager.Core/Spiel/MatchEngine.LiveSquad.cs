@@ -116,13 +116,13 @@ public sealed class LiveSquad
             squad.Players.Add(new LivePlayer
             {
                 Player = p,
-                Position = club.Lineup.PositionOf(p),
+                Position = club.MatchPosition(p),
                 Dressed = p.Available && club.IsDressed(p),
                 Energy = MatchEngine.PreparedPlayerEnergy(p),
                 // A677: wie bisher die Aufstellung (CreditLineup), jetzt zu Spielbeginn festgehalten. Der Feldspieler im Tor (A672) steht
                 // auf dem sechsten Feldspielerplatz und zählt damit mit. [ORIGINAL] Datei 0x54918–0x54927: Die Spielabrechnung zählt jeden Platz mit +0x0A ≠ 0
                 // (eingesetzt) und +0x15 ≠ 0 (auch den sechsten, +0x15 = 1; vgl. MatchGate.cs).
-                Played = club.Lineup.FindSlot(p) is not null,
+                Played = club.Lineup.Contains(p) || club.IsFielded(p),
             });
         }
         return squad;

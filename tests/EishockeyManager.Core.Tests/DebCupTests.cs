@@ -207,7 +207,9 @@ public class DebCupTests
         // Bei Saat 5 sperrt kein Stadionschaden die Sitzplätze eines Managers, und keiner spielt im Europapokal (nicht mitgezählt).
         // Saat 5 statt 2: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1–12 erfüllen 1, 5, 6, 10 und
         // 12 die Voraussetzung.
-        var game = Create(5, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
+        // Saat 1 statt 5 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf; unter 1–10 erfüllen
+        // 1, 4, 6, 7 und 8 die Bedingung.
+        var game = Create(1, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];
         for (var i = 0; i < 2; i++)

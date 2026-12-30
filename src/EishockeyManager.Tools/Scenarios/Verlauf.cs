@@ -56,6 +56,10 @@ namespace EishockeyManager.Tools.Scenarios;
 /// (<see cref="TransferMarket.OriginalPoolNames"/>, <c>EM_VERLAUF_POOLNAMEN_SPIEL=1</c>) und Länderspiele, WM-Tore und -Vorlagen, die am
 /// umbenannten Platz bleiben (<see cref="TransferMarket.OriginalSlotCounters"/>, <c>EM_VERLAUF_PLATZZAEHLER_SPIEL=1</c>).
 /// </para>
+/// <para>
+/// Ebenso das Überschreiben der Oberliga-Paarungen durch die Strafbank von Manager 0 (<see cref="PenaltyBoxRecord.OriginalPairOverwrite"/>,
+/// wie das Spiel mit <c>EM_VERLAUF_PAARUNGSLISTE_SPIEL=1</c>).
+/// </para>
 /// </summary>
 internal static class Verlauf
 {
@@ -91,6 +95,7 @@ internal static class Verlauf
         using ComparisonScope? eternalTable = Count("EM_VERLAUF_EWIGE_TABELLE_SPIEL") == 0 ? StatisticsModule.OriginalEternalTable() : null;
         using ComparisonScope? poolNames = Count("EM_VERLAUF_POOLNAMEN_SPIEL") == 0 ? TransferMarket.OriginalPoolNames() : null;
         using ComparisonScope? slotCounters = Count("EM_VERLAUF_PLATZZAEHLER_SPIEL") == 0 ? TransferMarket.OriginalSlotCounters() : null;
+        using ComparisonScope? pairs = Count("EM_VERLAUF_PAARUNGSLISTE_SPIEL") == 0 ? PenaltyBoxRecord.OriginalPairOverwrite() : null;
         try
         {
             File.Copy(source, Path.Combine(directory, "VERLAUF.HOK"));

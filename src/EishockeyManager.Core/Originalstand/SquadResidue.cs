@@ -17,7 +17,9 @@ namespace EishockeyManager.Core;
 /// stehen die Sätze nicht, nach dem Programmstart sind sie 0; der Import beginnt deshalb mit 0. Der Spielstand des Remakes trägt sie
 /// (<see cref="SquadModule.PenaltyBoxDressed"/>), damit ein geladener Stand wie der laufende weiterläuft.
 /// [ABWEICHUNG] Bei Manager 0 liegt Platz −1 vor den Kadersätzen (DGROUP 0x5D98, 0x5D99 und 0x5D9C) in den Paarungen der Oberliga des
-/// Spieltags (0x5D7B + 24): Das Original überschreibt dort Vereine laufender Paarungen. Das Remake lässt sie stehen.
+/// Spieltags (0x5D7B + 24): Das Original überschreibt dort Vereine laufender Paarungen (Gast der dritten, Heim der vierten, Gast der fünften);
+/// sie spielen den Rest des Spieltags mit den Werten von Vereinssatz 0 oder 1. Das ist ein Fehler des Originals, das Remake lässt sie stehen.
+/// Beleg: Mitschnitt FILE73 Tag 1, 6 und 12. Für den Verlaufsvergleich schaltet <see cref="OriginalPairOverwrite"/> das Überschreiben ein.
 /// [APPROX] Steht auf dem 30. Platz ein Spieler (nur nach einer Rückkehr bei 29 Spielern), schreibt das Original auf ihn; das Remake nicht.
 /// </remarks>
 internal sealed class PenaltyBoxRecord
@@ -34,6 +36,20 @@ internal sealed class PenaltyBoxRecord
 
     private Span<bool> Dressed => _squads.PenaltyBoxDressed.AsSpan(Slots * _manager, Slots);
 
+    private static readonly ComparisonSwitch s_originalPairOverwrite = new();
+
+    /// <summary>
+    /// [REMAKE] Vergleichsschalter „Paarungen der Oberliga wie im Original überschreiben“ (<see cref="ComparisonSwitch"/>, siehe Klasse). Er wirkt auf
+    /// die Rechnung der Minuten (<see cref="LiveMatchDay"/>); Tabelle und Statistik schreibt das Remake weiter den angesetzten Vereinen gut.
+    /// </summary>
+    public static ComparisonScope OriginalPairOverwrite() => s_originalPairOverwrite.Begin();
+
+    /// <summary>Gilt der Vergleichsschalter <see cref="OriginalPairOverwrite"/> im laufenden Ablauf?</summary>
+    public static bool IsOriginalPairOverwrite => s_originalPairOverwrite.IsOn;
+
+    /// <summary>Freiwerden ohne Eintrag bei Manager 0 mit altem 0xD096; nur mit <see cref="OriginalPairOverwrite"/> gesetzt.</summary>
+    internal Action<bool>? PairOverwrite { get; set; }
+
     /// <summary>Satz von Manager <paramref name="manager"/> (0–3) im laufenden Spiel.</summary>
     internal static PenaltyBoxRecord Of(GameState game, int manager) => new(game.Squads, manager);
 
@@ -45,6 +61,8 @@ internal sealed class PenaltyBoxRecord
     {
         if (!Entered[slot] && _manager > 0)
             _squads.WriteBeforeFirstSlot(_manager, Dressed[slot]);
+        else if (!Entered[slot])
+            PairOverwrite?.Invoke(Dressed[slot]);
         Entered[slot] = false;
         if (slot == 0)
             MoveUp();

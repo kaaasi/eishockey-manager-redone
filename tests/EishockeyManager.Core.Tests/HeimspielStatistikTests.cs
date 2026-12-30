@@ -27,7 +27,7 @@ public class HeimspielStatistikTests
         // A068: weniger Aufgestellte gibt es nur nach einem Eingriff von Hand; der schaltet die automatische Aufstellung ab (Datei 0x40ADE), sonst stellt der Tageslauf wieder voll auf (0x07C07).
         club.SetAutoLineupEnabled(false);
         foreach (var player in club.Lineup.Players.Skip(count).ToList())
-            club.Lineup.Remove(player);
+            club.ClearLineupSlot(club.Lineup.FindSlot(player)!.Value); // von Hand: nicht mehr eingesetzt, +0x15 = 0
         Assert.Equal(count, club.Lineup.Count);
     }
 

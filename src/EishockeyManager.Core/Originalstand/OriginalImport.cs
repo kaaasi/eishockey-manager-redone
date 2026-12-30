@@ -392,6 +392,7 @@ public sealed partial class GameState
         Matches.ApplyNationFields(save, clubOf); // (MatchEngine.National.Record.cs)
         Finances.ApplyMessages(save, pool); // (OriginalImport.Messages.cs)
         Finances.KeepMessageResidue(save.Block("D294")); // Nachrichtenspeicher (MessageResidue.cs)
+        Finances.KeepRankSlots(); // (FinanceSponsorRating.cs)
         Cups.ApplyCups(save, clubOf); // (OriginalImport.Cups.cs)
         Cups.KeepGroupResidue(save); // (CompetitionResidue.cs)
         Seasons.ApplyPostseason(save, clubOf); // (OriginalImport.Playoffs.cs)

@@ -95,7 +95,7 @@ public static class MatchIntervention
 /// (DGROUP 0x5DC3 + 0x618 · Manager + 0x34 · Platz); das Remake führt sie getrennt (<see cref="Club.Lineup"/> und
 /// <see cref="LiveSquad"/>) und gleicht nach dem Eingriff ab.
 /// <list type="bullet">
-/// <item>[ORIGINAL] Platz +0x15 aus der Aufstellung (<see cref="LiveSquad.PositionOf"/>); Energie (+0x1B) und Tore des Spiels
+/// <item>[ORIGINAL] Platz +0x15 aus der Aufstellung, auch für einen Spieler ohne Zelle im Gitter (<see cref="Club.MatchPosition"/>); Energie (+0x1B) und Tore des Spiels
 ///   bleiben.</item>
 /// <item>[ORIGINAL] Eingesetzt +0x0A wie in der Aufstellung, außer für Spieler auf der Strafbank (dort +0x0A = 0 bis zum
 ///   Freiwerden 0x35691) und im Spiel Verletzte (Datei 0x5C50 → +0x0A = 0).</item>
@@ -126,7 +126,7 @@ public static class LiveLineup
         var boxed = team.Box.Occupants.Where(o => o is not null).ToHashSet();
         foreach (var p in squad.Players)
         {
-            var position = club.Lineup.PositionOf(p.Player);
+            var position = club.MatchPosition(p.Player);
             var touched = position != p.Position;
             p.Position = position;
             if (!boxed.Contains(p))

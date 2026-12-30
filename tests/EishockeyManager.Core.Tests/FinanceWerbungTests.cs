@@ -329,7 +329,9 @@ public class FinanceWerbungTests
     // fünf vergleichbaren Monatsabschlüssen (Vorbedingung), unter 1–20 erfüllen sie 1, 4, 6 und 17 passiv und aktiv.
     // Passiv Saat 10 statt 1: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1–24 erfüllen
     // 10, 13 und 24 die Vorbedingung.
-    [InlineData(false, 10)]
+    // Passiv Saat 1 statt 10: Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf;
+    // unter 1–10 erfüllt nur 1 die Vorbedingung.
+    [InlineData(false, 1)]
     [InlineData(true, 3)]
     [InlineData(true, 16)]
     public void FourSeasonChanges_SponsoringStaysConsistent(bool active, int seed) => RunSponsoringProbe(active, seed);

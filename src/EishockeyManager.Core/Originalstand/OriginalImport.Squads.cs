@@ -123,8 +123,9 @@ public sealed partial class SquadModule
                 return null;
             used[(block, role)] = n + 1;
             // [ORIGINAL] (A937): Die Abwehrhälfte hat im Gitter drei Zellen (Datei 0x40478–0x404D7); der dritte Spieler der Reihe 1
-            // mit +0x15 = 1 (auch der Feldspieler im Tor, A672) steht auf dem sechsten Feldspielerplatz. [APPROX] In den Reihen 2–3 hat
-            // das Remake keinen dritten Abwehrplatz; das Original führt ihn dort unsichtbar in Zelle 5 (nicht beobachtet).
+            // mit +0x15 = 1 (auch der Feldspieler im Tor, A672) steht auf dem sechsten Feldspielerplatz. In den Reihen 2–3 hat
+            // das Remake keinen dritten Abwehrplatz; das Original führt ihn dort unsichtbar in Zelle 5 (FILE73, Manager 1, Reihe 3). Er bleibt
+            // eingesetzt, seine Reihe steht in Player.LastLine und gilt im Spiel und für die Teamwerte (Club.IsFielded).
             return role == PlayerRole.Defender
                 ? n == Lineup.DefendersPerBlock ? LineupSlot.SixthSkater : LineupSlot.Defender(block, n)
                 : LineupSlot.Forward(block, n);

@@ -359,6 +359,7 @@ public sealed partial class FinanceModule
                     if (p >= partners.Count)
                     {
                         offers.Remove(p);
+                        sponsoring.ClearOfferAmount(kind, p); // Datei 0x3FBDA → 0x3FDB5: nur der Betrag
                         continue;
                     }
                     if (SquadSetup.Between(_game.OriginalRandom, 0, 5 - w / 200) != 0 && SquadSetup.Between(_game.OriginalRandom, 0, 4) <= p)

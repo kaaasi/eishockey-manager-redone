@@ -264,7 +264,9 @@ public class EuropeanCupTests
         // sperrt ein Stadionschaden die Sitzplätze des passiven Managers (Datei 0x3D083–0x3D0C0), und die Probe rechnet den
         // Eintritt mit fester Kapazität (Eintritt 702 statt 0); unter den Saaten 10–16 erfüllen 10, 11, 13 und 16 die
         // Bedingung. Die Probe hängt an der Saat.
-        var game = Create(10, true, EuropeanCup.InitialChampion, 7);
+        // Saat 1 statt 10 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf; unter 1–10 erfüllen
+        // 1–8 die Bedingung.
+        var game = Create(1, true, EuropeanCup.InitialChampion, 7);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

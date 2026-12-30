@@ -280,6 +280,9 @@ public sealed partial class Club
             line = Lineup.LineOf(from);
             return LineupResult.TakenOut;
         }
+        // [ORIGINAL] Datei 0x40F1E–0x40F7C: maßgebend sind +0x0A und +0x15, nicht die gezeichnete Zelle (dritter Verteidiger einer Reihe).
+        if (IsFielded(player))
+            return TakeOutWithoutCell(player, ref line, dressed: right);
         if (right)
             return IsDressed(player) ? Undress(player) : Dress(player);
         if (line is not { } l)
