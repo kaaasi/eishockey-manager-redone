@@ -386,7 +386,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; eingefrorene Spielstände aus `spielstand-stufen` laden unverändert; jeder Zustandstyp steht im Schema (Zahl vorher und nachher gleich); jede der neun Testdateien einzeln im PR (betroffen oder nicht, mit
   Grund); Zahl der Typen und Dateien Soll und Ist; Gegenproben: Aufruf von `SaveGame` im Kern und Zugriff der Grundlagen auf den Kern bauen nicht, jeder Verstoß der Tabelle
   aus P5K2-01 bleibt in den neuen Projekten rot; Obergrenzen in `ModulzugriffeTests` unverändert, Soll = Ist; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** in Arbeit (30.12.2026).
+- **Status:** fertig, wartet auf Erstreview (#1556, 30.12.2026).
 
 ### Spur `spielstand-stufen` – alte Spielstände laden (P7)
 

@@ -54,7 +54,8 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
 
 ## 4. Aufbau
 
-`Desktop (MonoGame) → UI (Bildschirme, 320×240-Palettenpuffer) → Session (Speichern, Aktionen) → Core (Spielzustand, Regeln) → Basics (Zufall, Datentypen) → Formats (Originaldateien)`
+`Desktop (MonoGame) → UI (Bildschirme, 320×240-Palettenpuffer) → Session (Speichern, Aktionen) → Core (Spielzustand, Regeln)
+→ Basics (Zufall, Datentypen) → Formats (Originaldateien)`
 
 - `src/EishockeyManager.Formats` – Dateiformate (Bilder, Paletten, Datenbank, Fonts, Halle, Figuren); `docs/formate/dateiformate.md`.
 - `src/EishockeyManager.Core` – Spielzustand und Regeln. `GameState`, `Club`, `Manager`, `Player` sind `partial`: **neue Daten eines
@@ -63,9 +64,10 @@ Blockierte Läufe sind keine Testergebnisse und werden als blockiert dokumentier
   `partial class FinanceModule` in `Finanzen/FinanceModule.Kredit.cs`. Feldnamen müssen über Rahmen und Module eindeutig sein.
   Wer ein Zustandsfeld oder eine gespeicherte Aufzählung ändert, legt Stufe und Umstellungsschritt an, damit alte Spielstände laden
   (`docs/formate/spielstand.md`, „Format ändern“).
-  Jede Datei des Spielkerns (Projekte Core, Basics und Session) liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen, Tageslauf), `Saison`, `Spiel`, `Kader`,
-  `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand` (Import, Export, Restfelder), `Spielstand`
-  (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen einer Spur nennen Modulordner.
+  Jede Datei des Spielkerns (Projekte Core, Basics und Session) liegt in genau einem Modulordner (`ModulordnerTests`): `Ablauf` (Rahmen,
+  Tageslauf), `Saison`, `Spiel`, `Kader`, `Transfer`, `Finanzen`, `Wettbewerbe`, `Nationalmannschaft`, `Statistik`, `Originalstand`
+  (Import, Export, Restfelder), `Spielstand` (Speichern, Session), `Zufall`. Eine Datei enthält nur Teile ihres Moduls; die Dateigrenzen
+  einer Spur nennen Modulordner.
   In `Originalstand` stehen Import, Export und Restfelder in der Klasse des Moduls, dessen Zustand sie schreiben, je Datei ein Modul oder
   der Rahmen; dieser (`OriginalImport.cs`, `OriginalExport.cs`) hält die Reihenfolge der Schritte und seine eigenen Felder.
 - `src/EishockeyManager.Session` – über Core: Speichern und Laden, `GameSession` und die Aktionen der Oberfläche (`…Actions`,
