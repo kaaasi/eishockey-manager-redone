@@ -51,6 +51,7 @@ public sealed class StatischeFelderTests
         ["StatisticsModule.s_originalEternalTable"] = "Vergleichsschalter",
         ["TransferMarket.s_originalPoolNames"] = "Vergleichsschalter",
         ["TransferMarket.s_originalSlotCounters"] = "Vergleichsschalter",
+        ["PenaltyBoxRecord.s_originalPairOverwrite"] = "Vergleichsschalter",
         ["TransferMarket.s_originalListRounds"] = "Vergleichsschalter",
         ["FinanceModule.s_stockDayPerManager"] = "Vergleichsschalter",
         ["FinanceModule.s_championshipRemnant"] = "Vergleichsschalter",
