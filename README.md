@@ -23,17 +23,17 @@ mit dem Ziel, das Spiel originalgetreu nachzubauen und anschließend um neue Fun
 
 ## Installation
 
-Fertige Pakete (Windows x64, Linux x64, ohne .NET-Installation) stehen unter
+Das fertige Paket (Windows x64, ohne .NET-Installation) steht unter
 [Releases](https://github.com/kaaasi/eishockey-manager-redone/releases); Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
-1. Paket entpacken (Windows: `.zip`, Linux: `tar -xzf …`).
+1. Das `.zip`-Paket entpacken. Linux dient nur der Entwicklung (aus dem Quelltext starten, siehe „Starten“).
 2. **Originaldateien bereitstellen:** Die Pakete enthalten **keine** Dateien des Originalspiels. Eine eigene Kopie der
    DOS-Version entpacken und ihren Inhalt in den Ordner `gamedata` neben dem Programm legen, sodass z. B. `gamedata/em.exe`,
    `gamedata/kb/0.vga` und `gamedata/tore/anzahl` existieren.
-3. Starten: `EishockeyManager.exe` (Windows) bzw. `./EishockeyManager` (Linux); F11 = Vollbild, F8 = Ton aus/an, F12 = Fehler melden,
+3. Starten: `EishockeyManager.exe`; F11 = Vollbild, F8 = Ton aus/an, F12 = Fehler melden,
    Esc/rechte Maustaste = zurück.
 
-Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unten. Pakete baut der Workflow
+Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unten. Das Paket baut der Workflow
 [`release.yml`](.github/workflows/release.yml) (Tag `v*` bzw. „Run workflow“).
 
 **Fehler melden:** F12 hält das Spiel an und öffnet auf jedem Bildschirm ein Fenster für die Beschreibung (Strg+Enter = absenden,
