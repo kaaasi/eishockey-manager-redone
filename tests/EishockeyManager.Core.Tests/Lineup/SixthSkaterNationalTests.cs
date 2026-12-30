@@ -32,10 +32,8 @@ public class SixthSkaterNationalTests
     [Fact]
     public void NationalClick_Line1FullWithoutGoalie_OpensSixthSkaterSlot()
     {
-        // Saat 2 statt 5 – Verletzungswurf in Schritt (c) der WM-Schleife (Ereignisbyte des WM-Tags), anderer Verlauf; bei 5 ist
-        // der Kader danach voll („Kader voll“ statt „Kein Platz mehr“). Die Probe hängt an der Saat.
         // Saat 1: „auto“ wählt den WM-Kader nach den Poolwerten (Datei 0x3CC01); unter 1–7 (ohne 5) erfüllen 1, 3, 6 und 7 die
-        // Vorbedingung.
+        // Vorbedingung, bei 5 ist der Kader voll („Kader voll“ statt „Kein Platz mehr“). Die Probe hängt an der Saat.
         var (_, coach) = CoachWithoutGoalie(1);
         var values = Enumerable.Range(0, NationalCoach.Lines).Select(l => coach.Lineup().LineValue(l, attack: false)).ToList();
         int? line = 0;
@@ -102,37 +100,13 @@ public class SixthSkaterNationalTests
     [InlineData(true)]
     public void MultiSeason_SixthSkaterLineupStaysConsistent(bool active)
     {
-        // Die Probe hängt an der Saat (Saat 10): Pokal-, Play-off- und WM-Termine rechnen je Minute alle Paarungen
-        // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), Liga- und Pokaltermine laufen verschränkt (0x37A62) mit
-        // Stadionschäden je Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der Computervereine bekommen nach dem Spieltag
-        // ihre Werte (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des
-        // Managers am Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Vorbedingung
-        // verlangt, dass der aktive Verein in Saison 4 nie ohne Torhüter spielt; Saat 9 erfüllt sie nicht, Saat 10 erfüllt sie
-        // passiv und aktiv.
-        // Saat 3 statt 10 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 10 spielt der aktive Verein in Saison 4 nie ohne Torhüter; 3 erfüllt die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 2 statt 3 – jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), anderer
-        // Zufallsverlauf ab der ersten Nachricht; bei 3 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen
-        // 2, 4, 6, 7, 10–12 und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 6 statt 2 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 2 spielt der aktive Verein in Saison 3 nie ohne Torhüter. Unter 1–16 erfüllen 6, 11, 15
-        // und 16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 2 statt 6 – Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F), anderer Zufallsverlauf ab dem ersten
-        // Saisonwechsel; bei 6 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen 2, 7 und 12 die
-        // Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 6 statt 2 – Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der
-        // Statistik, Zuschauer- und Werbewürfe); bei 2 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–12 erfüllen
-        // 6, 7, 9 und 12 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 2 statt 6 – die Verlängerung des Originals endet mit dem ersten Tor (Datei 0x383DF), Strafbank nach Gegentor (0x35691);
-        // bei 6 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 2–4, 6, 7, 9 und 12 erfüllen 2 und 12 die Vorbedingung
-        // passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 1 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 2 spielt der aktive Verein in Saison 4
-        // nie ohne Torhüter. Unter 1–7 erfüllen 1, 6 und 7 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 3 statt 1 – Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF), anderer Verlauf
-        // ab dem ersten 29. April; bei 1 spielt der aktive Verein in Saison 4 nie ohne Torhüter. Unter 1–16 erfüllen 3, 4, 6–9 und
-        // 14–16 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 1 statt 3 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC),
-        // anderer Verlauf; unter 1–12 erfüllen 1, 2, 5, 9 und 11 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
-        // Saat 3 statt 1 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf;
-        // unter 1–10 erfüllen 3, 4, 5, 8, 9 und 10 die Vorbedingung passiv und aktiv. Die Probe hängt an der Saat.
+        // Die Probe hängt an der Saat (Saat 3): Die Vorbedingung verlangt, dass der aktive Verein in Saison 4 nie ohne Torhüter
+        // spielt; unter 1–10 erfüllen 3, 4, 5, 8, 9 und 10 sie passiv und aktiv. Den Verlauf bestimmen u. a.: Pokal-, Play-off-
+        // und WM-Termine rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), Liga- und
+        // Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der
+        // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt
+        // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897; Laufbahnende bei Vertragsende und
+        // Sportinvalide Datei 0x278AB–0x279D6).
         var game = TestGames.Create(3);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

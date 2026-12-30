@@ -295,20 +295,13 @@ public class NationalValuesDayOrderTests
     /// </summary>
     [Theory]
     // Die Probe hängt an der Saat, weil Verein 2 trotz Höchstwerten in jeder Saison ernannt werden muss (Vorbedingung). Der
-    // Zufallsverlauf hängt an den Poolspielern der Computervereine (0x5028/0x4DB6, Würfe aus dem gemeinsamen Strom) und an der
+    // Zufallsverlauf hängt an den Poolspielern der Computervereine (0x5028/0x4DB6, Würfe aus dem gemeinsamen Strom), an der
     // Poolschleife des Saisonendes (random(37, 42) auch für jeden Kaderplatz des Managers am Zug, Datei 0x27897; Laufbahnende
-    // bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Passiv wird Verein 2 bei Saat 4 in Saison 3 nicht ernannt, bei
-    // Saat 5 schon.
-    // Saat 1 statt 5 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 5 gibt es in Saison 2 keine Ernennung,
-    // unter 1–3 erfüllt jede die Vorbedingung.
-    // Saat 2 statt 1 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer Verlauf;
-    // unter 1–12 fehlt die Ernennung nur bei 1 und 11.
+    // bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6), am Training mit dem Tendenzwert (Datei 0x065BD) und an
+    // Werbebewertung und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC).
+    // Passiv Saat 2: unter 1–12 fehlt die Ernennung nur bei 1 und 11.
     [InlineData(false, 2)]
-    // Aktiv gilt Saat 4: Mit dem Spielplan über die Satzfolge (A113/A142, Datei 0x4E7C7) landet Verein 2 bei Saat 3 in Saison 2
-    // trotz Höchstwerten nicht unter den ersten fünf (keine Ernennung).
-    // Saat 1 statt 4 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 4 gibt es in Saison 2 keine Ernennung, 1 erfüllt die Vorbedingung.
-    // Saat 3 statt 2 – die Computerkader ziehen aus eigenen Original-Strömen statt aus System.Random; bei 2 gibt es in Saison 4
-    // keine Ernennung.
+    // Aktiv Saat 3: Die Computerkader ziehen aus eigenen Original-Strömen; bei Saat 2 gibt es in Saison 4 keine Ernennung.
     [InlineData(true, 3)]
     public void Mode4_FourSeasonChanges_WorldCupLoopEverySeason(bool active, int seed)
     {

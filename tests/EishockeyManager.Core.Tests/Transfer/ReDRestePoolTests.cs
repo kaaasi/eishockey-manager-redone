@@ -168,9 +168,9 @@ public class ReDRestePoolTests
     /// A945: Der Wurf Alter &gt; random(37, 42) fällt im Zug jedes Managers. [ORIGINAL] Die Schleife Datei
     /// 0x2769E–0x279EA liegt in der Managerschleife von 0x26F20 (Datei 0x279ED–0x279FA bis [0x386]); das Altern 0x274A7 nur bei
     /// Manager 0 (<c>a945_verlorener_platz.py</c>: 199 Würfe je Zug). Mit zwei Managern und Alter 38 endet die Laufbahn mit
-    /// 1 − (5/6)² ≈ 0,31 statt 1/6. Rot vorher: 84 von 420 ≈ 0,20. Zehn Saaten statt drei: Die Quote hängt am Zufallsverlauf
-    /// vor der Poolschleife (Saaten 1–3 ergeben 97 von 425, 1–10 375 von 1413 ≈ 0,27, 16–55 ≈ 0,28). Saaten 11–20 statt 1–10:
-    /// mit der Verlängerung des Originals (erstes Tor entscheidet) ergeben 1–10 326 von 1408 ≈ 0,23, 11–40 1190 von 4240 ≈ 0,28.
+    /// 1 − (5/6)² ≈ 0,31 statt 1/6. Rot vorher: 84 von 420 ≈ 0,20. Zehn Saaten, weil die Quote am Zufallsverlauf vor der
+    /// Poolschleife hängt. Saaten 11–20: Mit der Verlängerung des Originals (erstes Tor entscheidet) ergeben 1–10
+    /// 326 von 1408 ≈ 0,23, 11–40 1190 von 4240 ≈ 0,28.
     /// </summary>
     [Fact]
     public void A945_FreeSlot_RollsOncePerManager()

@@ -61,12 +61,11 @@ public class PoolSeasonChangeMeansTests
     [InlineData(true)]
     public void File44_FourSeasonChanges_PoolMeansStable(bool active)
     {
-        // Saat 5: Der Zufallsverlauf hängt u. a. an den Stadionschäden (0x3CFA0, Datei 0x3D330, je Manager und Bautag mindestens
-        // random(0, 2·d + 8)) und an den Würfen Deutschlands beim Laden am Markierungstag (Datei 0x554D9–0x5556D, sechs Züge aus dem
-        // gemeinsamen Strom). Unter 1–12 scheitert nur 4 (passiv steigt die Kondition an einem Wechsel um 5,7, 41,8 → 47,5) –
-        // Eigenschaft der Probe wie oben, kein systematischer Zuwachs. Die Probe hängt an der Saat.
-        // Saat 1 statt 5 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf; unter 1–10 scheitert
-        // nur 5 (aktiv steigt die Kondition an einem Wechsel um 5,05).
+        // Saat 1: Der Zufallsverlauf hängt u. a. an den Stadionschäden (0x3CFA0, Datei 0x3D330, je Manager und Bautag mindestens
+        // random(0, 2·d + 8)), an den Würfen Deutschlands beim Laden am Markierungstag (Datei 0x554D9–0x5556D, sechs Züge aus dem
+        // gemeinsamen Strom) und am Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81). Unter 1–10 scheitert
+        // nur 5 (aktiv steigt die Kondition an einem Wechsel um 5,05) – Eigenschaft der Probe wie oben, kein systematischer
+        // Zuwachs. Die Probe hängt an der Saat.
         var game = Import("FILE44.HOK", 1);
         var manager = game.Managers[0];
         for (var season = 0; season < 4; season++)

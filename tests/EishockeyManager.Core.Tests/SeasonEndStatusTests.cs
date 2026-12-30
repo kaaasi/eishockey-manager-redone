@@ -67,8 +67,9 @@ public class SeasonEndStatusTests
     [Fact]
     public void Full_EveryManagerInTopFive_GetsStatusBit()
     {
-        // Saat 122: Der Zufallsverlauf hängt an vielen Quellen im gemeinsamen Strom: Spielstart (Platzwahl Datei 0x29C91 nach dem
-        // Pool, Startwerte Datei 0x29DA4), Pokalauslosungen (Datei 0x298B1, 0x43A8C), Werbung, Börse, Zuschauer, Talentsuche, Jugend
+        // Die Probe hängt an der Saat: Beide Managervereine (2, 1) müssen unter den ersten fünf stehen (Vorbedingung). Der
+        // Zufallsverlauf hängt an vielen Quellen im gemeinsamen Strom: Spielstart (Platzwahl Datei 0x29C91 nach dem Pool,
+        // Startwerte Datei 0x29DA4), Pokalauslosungen (Datei 0x298B1, 0x43A8C), Werbung, Börse, Zuschauer, Talentsuche, Jugend
         // und Baufirmen (Werbeangebote des Spielstarts Datei 0x2A03B–0x2A061, Börse Datei 0x43AD5), die Spielabrechnung 0x544C0
         // (A093: vor jedem Spiel eines Managervereins je Kaderplatz random(0, 4), Datei 0x548A8–0x548E7), die Jugend vor den
         // Ligaspielen (A384/A670, Datei 0x55003–0x5502C), der Markt-Takt random(0, 3) je Markt-Platz (A829, Datei 0x07215),
@@ -76,10 +77,7 @@ public class SeasonEndStatusTests
         // verschränkt 0x564D2–0x56593), Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager verschränkt (Datei
         // 0x55217–0x55251) mit der Talentsuche danach (Datei 0x5528A), die Minutenrechnung aller Liga- und Pokaltermine
         // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate) und die Stadionschäden je Manager (0x3CFA0, Datei 0x3D330).
-        // Alle zusammen ergeben einen anderen Verlauf als jede Quelle allein; bei Saat 116 und 117–121 stehen nicht beide
-        // Managervereine (2, 1) unter den ersten fünf (Vorbedingung), bei 122 ja. Die Probe hängt an der Saat.
-        // Saat 23 statt 122 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–23 stehen nur bei 23 beide Managervereine unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(1, true, true, 2, 1); // Übrige Zugstellen aus rand (anderer Zufallsverlauf): 23 → 1.
+        var game = GameModeTests.Create(1, true, true, 2, 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
         var record = game.Seasons.History[^1];
@@ -96,11 +94,9 @@ public class SeasonEndStatusTests
     [Fact]
     public void ClubOnly_ManagerInTopFive_NoStatusBit()
     {
-        // Saat 11: Pokalauslosungen (Datei 0x298B1, 0x43A8C), Pokalspiele und der Markt-Takt (A829, Datei 0x07215) ziehen aus dem
-        // gemeinsamen Strom; bei Saat 9 ist Verein 2 nicht unter den ersten fünf, unter 10–59 steht er bei 11, 13, 16, 17, 28 …
-        // unter den ersten fünf. Die Probe hängt an der Saat.
-        // Saat 3 statt 11 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; unter 1–3 steht Verein 2 erst bei 3 unter den ersten fünf. Die Probe hängt an der Saat.
-        var game = GameModeTests.Create(2, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf; übrige Zugstellen aus rand (anderer Zufallsverlauf): 3 → 2.
+        // Die Probe hängt an der Saat: Pokalauslosungen (Datei 0x298B1, 0x43A8C), Pokalspiele, der Markt-Takt (A829, Datei
+        // 0x07215) und die Ligamischung des Programmstarts (Datei 0x439F5–0x43A17) bestimmen den Zufallsverlauf.
+        var game = GameModeTests.Create(2, true, false, 2); // Vorbedingung: Verein 2 unter den ersten fünf
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         // Training mit dem Tendenzwert (Datei 0x065BD): unter den Saaten 1–16 steht Verein 2 bei keiner unter den ersten fünf
         // (bei 1 und 5 ohne Managereintrag am Saisonende). Vorbedingung wie im Modus-4-Test oben: Spielerwerte 99.
@@ -131,9 +127,9 @@ public class SeasonEndStatusTests
     [Fact]
     public void StatusBit_DoesNotChangeStoredEventsOrPremium()
     {
-        // Saat 6: Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom; bei Saat 5 tritt
-        // das Bit nicht auf, unter 3–10 bei 3, 6, 8, 9. Die Probe hängt an der Saat (Tageszähler 0x3B7).
-        // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 tritt das Bit nicht auf, bei 1 ja. Die Probe hängt an der Saat.
+        // Saat 1: Pokalauslosungen (Datei 0x298B1, 0x43A8C) und Pokalspiele ziehen aus dem gemeinsamen Strom, die Ligamischung
+        // des Programmstarts aus lrandom (Datei 0x439F5–0x43A17); bei Saat 6 tritt das Bit nicht auf, bei 1 ja. Die Probe hängt
+        // an der Saat (Tageszähler 0x3B7).
         var game = GameModeTests.Create(1, true, true, 2, 1); // Vorbedingung: Bit tritt auf
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         PlayToSeasonEnd(game);
@@ -150,11 +146,11 @@ public class SeasonEndStatusTests
     /// Verein unter den ersten fünf der Abschlusstabelle der 1. Liga steht – in Modus 4 immer, in Modus 2 nie.
     /// </summary>
     [Theory]
-    // Saat 2 statt 3 (Weltkugel): Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei 0x4B33E); bei 3 steht Verein 2 in
+    // Saat 2 (Weltkugel): Datumswurf random(0, 3) jeder Nachricht (0x4B2F6, Datei 0x4B33E); bei 3 steht Verein 2 in
     // keiner Saison unter den ersten fünf (Vorbedingung), unter 1–16 nur dort.
     [InlineData(true, true, false, 2)]
     [InlineData(true, true, true, 2)]
-    [InlineData(true, true, true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen; bei 11 ohne Saison mit Bit (Vorbedingung)
+    [InlineData(true, true, true, 1)] // Spielrechnung (MatchEngine*) und Wanderung 0x9D1B aus den Original-Strömen
     [InlineData(true, false, false, 3)]
     [InlineData(true, false, true, 11)]
     public void MultiSeason_StatusBitFollowsTopFive(bool flag, bool globe, bool active, int seed)

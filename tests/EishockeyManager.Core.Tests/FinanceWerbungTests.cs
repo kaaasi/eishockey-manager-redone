@@ -325,12 +325,10 @@ public class FinanceWerbungTests
     /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds, diese Probe je Seed die Regeln.
     /// </summary>
     [Theory]
-    // Passiv Saat 1 statt 3: Angebote hängen an der offenen Meldung (Datei 0x0784E, 0x076AA), anderer Zufallsverlauf; bei 3 fehlt eine Saison mit
-    // fünf vergleichbaren Monatsabschlüssen (Vorbedingung), unter 1–20 erfüllen sie 1, 4, 6 und 17 passiv und aktiv.
-    // Passiv Saat 10 statt 1: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1–24 erfüllen
-    // 10, 13 und 24 die Vorbedingung.
-    // Passiv Saat 1 statt 10: Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf;
-    // unter 1–10 erfüllt nur 1 die Vorbedingung.
+    // Passiv Saat 1: Die Probe braucht je Saison fünf vergleichbare Monatsabschlüsse (Vorbedingung); unter 1–10 erfüllt nur 1
+    // die Vorbedingung. Den Verlauf bestimmen u. a. Angebote an der offenen Meldung (Datei 0x0784E, 0x076AA), die Neuzählung
+    // der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8) und der Bieter beim unaufgeforderten Angebot
+    // nach der Platznummer (Datei 0x07A81).
     [InlineData(false, 1)]
     [InlineData(true, 3)]
     [InlineData(true, 16)]

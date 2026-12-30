@@ -393,15 +393,8 @@ public class ManagerMatchStrengthTests
     [InlineData(true)]
     public void FourSeasonChanges_ManagedMatchesPlausible(bool active)
     {
-        // Tageszähler 0x3B7 (anderer Zufallsverlauf): Saat 3 → 4. Mit Saat 3 ein 21:0 gegen Verein 2 bei vollständiger
-        // Aufstellung samt Torhüter (Belastung im Mittel 130), also kein fehlender Torhüter; Saat 4 bleibt unter 20 Toren.
-        // A101: Penaltyschießen der markierten Managervereine Schuss für Schuss, anderer
-        // Zufallsverlauf; mit Saat 4 ein Spiel mit 20 Toren (aktiv). Saat 4 → 5; alter Code mit Saat 5 ebenfalls grün (geprüft).
-        // Saat 6 statt 5 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 5 ist die Vorbedingung verfehlt. Die Probe hängt an der Saat.
-        // Saat 7 statt 6 – Zugfolge des Spieltags wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Schützenwahl mit
-        // Ligatoren); bei 6 ein Spiel mit 20 Toren, unter 6–14 erfüllen alle außer 6 und 13 die Vorbedingung passiv und aktiv.
+        // Saat 7: Die Vorbedingung verlangt bei passivem und aktivem Manager kein Spiel mit 20 Toren; unter 6–14 erfüllen alle
+        // außer 6 und 13 sie. Die Probe hängt an der Saat.
         var game = GameModeTests.Create(7, true, true, 2, 30);
         long goals = 0, games = 0, maxGoals = 0;
         RngTwinProbeTests.Run(game, active, beforeChange: g =>

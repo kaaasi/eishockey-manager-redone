@@ -19,8 +19,7 @@ public class LeaguePenaltyMinutesOriginalTests(ITestOutputHelper output)
     /// <summary>
     /// Strafminuten eines Spieltags: Summe der Liga-Strafminuten aller Vereine FILE05 → FILE24 im Mittel über 64 Saaten
     /// höchstens 8 % neben dem Original (+441). Rot mit dem Einsatz vor (Grundwert + 20/15: Mittel 487,9).
-    /// 16 statt 4 Saaten – seit der Import Einsatz 0x26 aus dem Stand liest, lag das
-    /// Mittel der Saaten 1–4 bei 483,5 (16 Saaten: 474,4; vorher 465,0), Streuung der Einzelwerte 418–530.
+    /// Gemittelt wird über viele Saaten, weil die Einzelwerte stark streuen (418–530).
     /// </summary>
     [GameDataFact]
     public void File05To24_LeaguePenaltyMinutes_LikeOriginal()
@@ -30,8 +29,7 @@ public class LeaguePenaltyMinutesOriginalTests(ITestOutputHelper output)
         Assert.Equal(441, original);
 
         var sums = new List<int>();
-        // 64 statt 16 Saaten – mit den Würfen des Tageslaufs 0x07169 im gemeinsamen Strom liegt das
-        // Mittel der Saaten 1–16 bei 478,3 (Grenze 476,3), über 64 Saaten bei 463,3 (+5,1 %; Einzelwerte 408–581). Sollwert und Grenze bleiben.
+        // 64 Saaten: Über wenige Saaten schwankt das Mittel (1–16: 478,3 bei Grenze 476,3; 1–64: 463,3, +5,1 %; Einzelwerte 408–581).
         foreach (var seed in Enumerable.Range(1, 64))
         {
             var game = Import("FILE05", seed);

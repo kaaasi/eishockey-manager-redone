@@ -1,9 +1,9 @@
 # Release-Paket (Spur release-v1, R29-D3 = A): baut und testet ohne Originaldaten und packt das Spiel
-# für Windows x64 und Linux x64 (self-contained). Die Pakete enthalten KEINE Originaldateien (AGENTS.md §2.1).
+# für Windows x64 (self-contained). Linux dient nur der Entwicklung. Das Paket enthält KEINE Originaldateien (AGENTS.md §2.1).
 #
 # Starten:
 #   - „Run workflow“ / `gh workflow run release.yml -f release=<keins|entwurf|veroeffentlichen>`:
-#       keins             nur Pakete als Artefakte (7 Tage), kein Release (Standard, z. B. zum Prüfen auf einem Branch)
+#       keins             nur das Paket als Artefakt (7 Tage), kein Release (Standard, z. B. zum Prüfen auf einem Branch)
 #       entwurf           zusätzlich ein Entwurfs-Release (nicht öffentlich), von jedem Branch möglich
 #       veroeffentlichen  öffentliches Release `v<Version>` mit Tag auf dem gebauten Commit; nur auf main
 # Tag nicht von Hand pushen, Weg über workflow_dispatch (ein von Hand gepushter Tag `v*` löst diesen Workflow ebenfalls aus,
@@ -93,13 +93,9 @@ jobs:
         run: python3 .github/scripts/testbericht.py TestResults
 
   paket:
-    name: Paket ${{ matrix.rid }}
+    name: Paket win-x64
     needs: pruefen
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        rid: [win-x64, linux-x64]
     steps:
       - uses: actions/checkout@v4
 
@@ -110,9 +106,9 @@ jobs:
       - name: Veröffentlichen (self-contained)
         run: |
           set -euo pipefail
-          OUT="EishockeyManager-${{ needs.pruefen.outputs.version }}-${{ matrix.rid }}"
-          dotnet publish src/EishockeyManager.Desktop -c Release -r ${{ matrix.rid }} --self-contained -o "$OUT"
-          dotnet publish src/EishockeyManager.Tools -c Release -r ${{ matrix.rid }} --self-contained -o "$OUT"
+          OUT="EishockeyManager-${{ needs.pruefen.outputs.version }}-win-x64"
+          dotnet publish src/EishockeyManager.Desktop -c Release -r win-x64 --self-contained -o "$OUT"
+          dotnet publish src/EishockeyManager.Tools -c Release -r win-x64 --self-contained -o "$OUT"
           cat > "$OUT/INSTALLATION.txt" <<'TXT'
           Eishockey Manager Redone – Paket ohne Originaldateien
           =====================================================
@@ -122,8 +118,7 @@ jobs:
             1. Die DOS-Version des Eishockey Managers besorgen (eigene Kopie).
             2. Ihren Inhalt in den Ordner "gamedata" legen, der neben dem Programm liegt, sodass
                z. B. gamedata/em.exe, gamedata/kb/0.vga und gamedata/tore/anzahl existieren.
-            3. Windows: EishockeyManager.exe starten. Linux: ./EishockeyManager
-               (Vollbild F11, zurück Esc/rechte Maustaste).
+            3. EishockeyManager.exe starten (Vollbild F11, zurück Esc/rechte Maustaste).
 
           Weitere Hinweise: https://github.com/kaaasi/eishockey-manager-redone#installation
           TXT
@@ -140,7 +135,7 @@ jobs:
       - name: Inhaltsliste
         run: |
           {
-            echo "### Paket ${{ matrix.rid }} – Inhalt"
+            echo "### Paket win-x64 – Inhalt"
             echo '```'
             (cd "$OUT" && find . -type f -printf '%s\t%p\n' | sort -t$'\t' -k2)
             echo '```'
@@ -150,12 +145,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          if [ "${{ matrix.rid }}" = win-x64 ]; then
-            zip -r -q "dist/$OUT.zip" "$OUT"
-          else
-            chmod +x "$OUT/EishockeyManager" "$OUT/emtool" 2>/dev/null || true
-            tar -czf "dist/$OUT.tar.gz" "$OUT"
-          fi
+          zip -r -q "dist/$OUT.zip" "$OUT"
           ls -l dist
 
       - uses: actions/upload-artifact@v4
@@ -193,7 +183,7 @@ jobs:
             echo "(Software 2000, 1993) benötigt; ihr Inhalt kommt in den Ordner \`gamedata\` neben dem Programm"
             echo "([Installation](https://github.com/kaaasi/eishockey-manager-redone#installation))."
             echo
-            echo "Pakete: Windows x64 (\`.zip\`) und Linux x64 (\`.tar.gz\`), jeweils self-contained (keine .NET-Installation nötig)."
+            echo "Paket: Windows x64 (\`.zip\`), self-contained (keine .NET-Installation nötig)."
             echo
             awk -v v="## [$VERSION]" 'index($0, v)==1 {p=1; next} p && /^## \[/ {exit} p' CHANGELOG.md
           } > notes.md

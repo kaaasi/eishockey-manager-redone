@@ -258,8 +258,7 @@ public class MatchPreparationTests(ITestOutputHelper output)
     [InlineData(true)]
     public void MultiSeason_PreparedFieldsStayInRange(bool active)
     {
-        // Saat 22 statt 21: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8), anderer Verlauf. Einzelne Saaten
-        // hinterlassen zwei Computervereine mit dem Wert aus 0x939A (unter 15–26 nur 21), auch ohne diese Regel (dort 15).
+        // Saat 22: Einzelne Saaten hinterlassen zwei Computervereine mit dem Wert aus 0x939A (unter 15–26 nur 21).
         var game = TestGames.Create(22);
         var manager = game.ActiveManager;
         var managedClub = game.Clubs[manager.ClubIndex];

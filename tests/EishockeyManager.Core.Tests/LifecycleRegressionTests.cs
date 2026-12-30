@@ -30,8 +30,8 @@ public class LifecycleRegressionTests
     public void R204_NewSeasonCancelsListingsAndBids()
     {
         // Vorbedingung: der Markt ist am Saisonende nicht voll, das eigene Angebot also möglich. Ob er voll ist, hängt am
-        // Zufallsverbrauch der Spielberechnung (Seeds wurden dafür schon zweimal verschoben); deshalb der erste
-        // Seed, bei dem Platz ist (Managerpaarungen ziehen je Minute zusätzlich).
+        // Zufallsverbrauch der Spielberechnung (Managerpaarungen ziehen je Minute zusätzlich); deshalb der erste Seed, bei dem
+        // Platz ist.
         GameState game = null!;
         TransferBid? bid = null;
         for (var seed = 1; seed <= 20; seed++)

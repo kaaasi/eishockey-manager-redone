@@ -79,8 +79,7 @@ public class RngTwinProbeTests
     // ab dem ersten Angebot.
     [InlineData(false, 3, "9E21971E2A4C6D02")]
     [InlineData(true, 3, "45A898F36E0921EC")]
-    // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F); Saat 11 neu,
-    // unverändert.
+    // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F).
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
     // Werbebewertung ohne die beendete Aufstiegsrunde (siehe oben).

@@ -204,11 +204,8 @@ public class DebCupTests
         // Zug (Datei 0x27897; Laufbahnende bei Vertragsende und Sportinvalide Datei 0x278AB–0x279D6). Die Probe setzt gleichbleibende
         // Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze); ein Stadionschaden kann sie sperren
         // (mindestens 100, Datei 0x3D083; Kapazität 0 bei gebuchtem Eintritt).
-        // Bei Saat 5 sperrt kein Stadionschaden die Sitzplätze eines Managers, und keiner spielt im Europapokal (nicht mitgezählt).
-        // Saat 5 statt 2: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1–12 erfüllen 1, 5, 6, 10 und
-        // 12 die Voraussetzung.
-        // Saat 1 statt 5 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf; unter 1–10 erfüllen
-        // 1, 4, 6, 7 und 8 die Bedingung.
+        // Bei Saat 1 ist die Bedingung erfüllt (kein Stadionschaden sperrt die Sitzplätze eines Managers, keiner spielt im
+        // Europapokal); unter 1–10 erfüllen 1, 4, 6, 7 und 8 sie.
         var game = Create(1, true, 30, 6); // passiv: Oberligist 30, aktiv: Bundesligist 6
         var passive = game.Managers[0];
         var active = game.Managers[1];

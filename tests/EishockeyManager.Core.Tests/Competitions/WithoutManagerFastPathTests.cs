@@ -78,9 +78,9 @@ public class WithoutManagerFastPathTests
     [InlineData(MatchCompetition.Relegation, false)]
     public void PlayoffWithoutManager_FastUnlessResultsReported(MatchCompetition competition, bool knockOut)
     {
-        // Saat wieder 3. Der Weg wird über die Testhaken der beiden Wege bestimmt, nicht mehr über den gleichen
-        // Zufallsverbrauch wie ein DEB-Pokalspiel – der schnelle Weg mit Play-off-Kennung (FastCupResultWithTie mit rules.Playoff)
-        // verbraucht je nach Teamwerten anders als der DEB-Pokal (Saat 3: 3:2 gegen 5:2).
+        // Saat 3. Der Weg wird über die Testhaken der beiden Wege bestimmt, nicht über den Zufallsverbrauch eines
+        // DEB-Pokalspiels – der schnelle Weg mit Play-off-Kennung (FastCupResultWithTie mit rules.Playoff) verbraucht je nach
+        // Teamwerten anders als der DEB-Pokal (Saat 3: 3:2 gegen 5:2).
         var game = TestGames.Create(3);
         MatchEngine.EnsureTeamValues(game);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();

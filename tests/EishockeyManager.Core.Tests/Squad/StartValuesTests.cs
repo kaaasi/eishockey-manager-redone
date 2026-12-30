@@ -176,8 +176,7 @@ public class StartValuesTests
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "T", Level = level, StartLeague = league, StartStrength = strength });
-        // Seed 12 statt 9: anderer Zufallsverlauf ohne Verein 2 als Zufallswahl; bei Seed 9/10 bleibt der aktive Manager unter
-        // 18 Spielern.
+        // Seed 12: Bei Seed 9/10 bleibt der aktive Manager unter 18 Spielern.
         return NewGame.Create(TestGames.CreateDatabase(), setup, seed: 12);
     }
 }

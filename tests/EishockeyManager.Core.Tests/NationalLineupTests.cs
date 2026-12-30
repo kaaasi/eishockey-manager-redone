@@ -205,11 +205,9 @@ public class NationalLineupTests
     /// Abnahme (4): Mehrsaisonprobe Modus 1 („nur Weltkugel“), 4 Saisonwechsel, passiver und aktiver Bundestrainer.
     /// Der aktive stellt jede Saison selbst auf (schwächster Torhüter, Reihe 4 besetzt, Taktik geändert): Länderspiele
     /// zählen für den ganzen Kader; zum Saisonwechsel endet das Amt samt Aufstellung.
-    /// A408: Saat 21 – Schritt (c) trainiert Satz 0 auch im
-    /// Modus 1 und zieht dafür aus dem gemeinsamen Strom; bei Saat 19 ergibt die geänderte Aufstellung in einer Saison zufällig
-    /// dieselbe Stärke wie die Automatik (207), die Probe hängt an der Saat. Saaten 11, 13, 17, 21, 23, 29 treffen nicht. Mit allen
-    /// Zugstellen aus den Original-Strömen trifft Saat 1 statt 21. Unter 1–11 ist die Stärke bei 7, 9 und 11 in einer Saison gleich, daher Saat 2.
-    /// Saat 3 statt 2: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); unter 1–12 ist die Stärke bei 2, 7, 9 und 11 gleich.
+    /// A408: Schritt (c) trainiert Satz 0 auch im Modus 1 und zieht dafür aus dem gemeinsamen Strom. Die Probe hängt an der
+    /// Saat: Die geänderte Aufstellung darf nicht in einer Saison zufällig dieselbe Stärke wie die Automatik ergeben (unter
+    /// 1–12 ist die Stärke bei 2, 7, 9 und 11 gleich).
     /// </summary>
     [Theory]
     [InlineData(false, 7)]

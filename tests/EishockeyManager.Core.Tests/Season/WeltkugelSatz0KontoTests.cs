@@ -26,15 +26,15 @@ public class WeltkugelSatz0KontoTests
     /// Änderung des Originals (280.800 DM), Konto = 400.000 DM + Buchungen.
     /// </summary>
     [GameDataTheory]
-    [InlineData(6)] // Saat 1 mit der Spielrechnung aus den Original-Strömen außerhalb der Spanne (6.400 DM)
+    [InlineData(6)]
     // Saat 7: Das Konto hängt am Zufallsverlauf, im Modus „nur Weltkugel“ u. a. am Faktor des Menüs des Bundestrainers beim Laden
     // (Datei 0x555A3 → 0x44E3F). Unter 1–12 liegen nur 4 und 8 außerhalb der Spanne (bei 4 6.533 DM daneben, Spanne 5.616 DM).
     // Die Probe hängt an der Saat.
     [InlineData(7)]
-    // Saat 1 statt 3 mit den Zügen der Abrechnung von Satz 5 je WM-Tag (0x544C0) vor der Wanderung: unter 1–40 liegen 7 außerhalb der
-    // Spanne (3, 8, 9, 19, 26, 34, 39), ohne diese Züge 6; der Betrag folgt allein der Summe der Teamwerte.
+    // Saat 1: Vor der Wanderung zieht die Abrechnung von Satz 5 je WM-Tag (0x544C0). Unter 1–40 liegen 7 Saaten außerhalb
+    // der Spanne (3, 8, 9, 19, 26, 34, 39); der Betrag folgt allein der Summe der Teamwerte.
     [InlineData(1)]
-    [InlineData(5)] // Saat 77 mit der Verlängerung des Originals (erstes Tor entscheidet) mit 4.800 DM weniger Unterhalt
+    [InlineData(5)]
     public void File92To93_WorldOnly_AccountLikeOriginal(int seed)
     {
         var game = Import("FILE92", seed);

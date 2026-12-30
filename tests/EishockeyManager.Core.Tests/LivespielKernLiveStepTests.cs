@@ -141,9 +141,8 @@ public sealed class LivespielKernLiveStepTests
         var scenes = 0;
         var reasons = 0;
         var overtime = 0;
-        // 40 statt 12 Saaten – Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem
-        // gemeinsamen Strom, die Startwerte der Kader stehen anders; mit einem Manager im Play-off fällt die erste Verlängerung erst bei
-        // Saat 32–39 (Vorbedingung der Probe). Die Vergleiche je Saat bleiben.
+        // 40 Saaten: Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom; mit einem Manager im
+        // Play-off fällt die erste Verlängerung erst bei Saat 32–39 (Vorbedingung der Probe). Verglichen wird je Saat.
         for (var seed = 0; seed < 40; seed++)
         {
             var a = NewGame(seed, managedClubs, liveMode, speed);

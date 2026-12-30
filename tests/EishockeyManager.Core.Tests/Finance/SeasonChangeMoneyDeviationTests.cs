@@ -12,10 +12,9 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class SeasonChangeMoneyDeviationTests
 {
-    /// <summary>Saaten der Bereichsprobe (Belastung als Sägezahn) streut das Konto je Saat um ±60.000 DM, daher Mittel.</summary>
-    // 30 statt 6 Saaten und Median statt Mittel. Die Konten sind je Saat zweigipflig
-    // (FILE13: Krefeld bei 3 von 30 Saaten nicht Letzter → kein Konto auf 400.000 DM; FILE16A: ±380.000 DM je nach Restsaison); mit
-    // sechs Saaten hing das Ergebnis an der Mischung – schon der alte Code scheitert mit 12 Saaten (101.828 bzw. 186.889 > Grenze).
+    /// <summary>Saaten der Bereichsprobe: Je Saat streut das Konto um ±60.000 DM (Belastung als Sägezahn), daher der Median.</summary>
+    // 30 Saaten: Die Konten sind je Saat zweigipflig (FILE13: Krefeld bei 3 von 30 Saaten nicht Letzter → kein Konto auf
+    // 400.000 DM; FILE16A: ±380.000 DM je nach Restsaison); mit wenigen Saaten hinge das Ergebnis an der Mischung.
     // Gemessen (30 Saaten): FILE13 Median ohne 169.147 / mit 49.400, FILE16A ohne 422.739 / mit 133.408.
     private static readonly int[] Seeds = [HokCompare.DefaultSeed, 1, 2, 3, 77, 4711, .. Enumerable.Range(4, 24)];
 

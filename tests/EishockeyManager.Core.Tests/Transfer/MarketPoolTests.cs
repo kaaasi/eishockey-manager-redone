@@ -374,7 +374,7 @@ public class MarketPoolTests
     /// <summary>
     /// Saisonwechsel des Pools: freie Plätze altern um ein Jahr (0x274A7) und bekommen neue Namen (0x5ACA0); ein gekaufter
     /// Spieler im Managerkader behält seinen Platz. Sichern und Laden bleibt bytegleich, die IDs stimmen.
-    /// Saat 8 statt 6: Die Probe setzt voraus, dass kein freier Platz bei Alter &gt; random(37, 42) neu angelegt wird; mit der
+    /// Saat 8: Die Probe setzt voraus, dass kein freier Platz bei Alter &gt; random(37, 42) neu angelegt wird; mit der
     /// Verlängerung des Originals (erstes Tor entscheidet, Datei 0x383DF) geschieht das bei 6 und 7, nicht bei 8–11.
     /// </summary>
     [Fact]

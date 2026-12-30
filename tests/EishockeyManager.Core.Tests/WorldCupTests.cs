@@ -103,18 +103,11 @@ public class WorldCupTests
     [Fact]
     public void Continue_AfterClubSeason_RunsThroughWorldCupToSeasonEnd()
     {
-        // Die Probe hängt an der Saat (Saat 6), nicht an einer einzelnen Regel: Der Manager wird bei dieser Saat Bundestrainer
-        // und spielt die WM, der Zug des Bundestrainers hält dann vor dem Saisonende (PassNationalTurn; Phase bleibt
-        // ClubSeasonOver). Die Saat hängt am Spielplan über die Satzfolge (A113, Datei 0x4E7C7), an den 5-Minuten-Strafen nach
-        // dem lrandom-Zyklus (Datei 0xBFD5), an der Spielvorbereitung aus den Vereinsfeldern des Managervereins (A080, Datei
-        // 0x097F3–0x0984F; anderer Einsatz der Automatik) und an A838 (Play-off-Zusatzwurf, Startreihe).
-        // Saat 1 statt 6 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 6 wird der Manager Bundestrainer und spielt die WM (Phase bleibt ClubSeasonOver), 1 erfüllt die Vorbedingung. Die Probe hängt an der Saat.
-        // Saat 3 statt 1 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 1 und 2 wird der Manager Bundestrainer
-        // und spielt die WM. Unter 1–6 erfüllen 3, 5, 6 die Vorbedingung. Die Probe hängt an der Saat.
-        // Saat 6 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
-        // anderer Verlauf; bei 3 wird der Manager Bundestrainer. Unter 1–6 erfüllt nur 6 die Vorbedingung.
-        // Saat 3 statt 6 – neuer Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), anderer Verlauf ab dem ersten Listenwechsel; bei 6
-        // wird der Manager Bundestrainer. Unter 1–8 erfüllen 3 und 8 die Vorbedingung.
+        // Die Probe hängt an der Saat (Saat 3): Der Manager darf nicht Bundestrainer werden, sonst hält der Zug des
+        // Bundestrainers vor dem Saisonende (PassNationalTurn; Phase bleibt ClubSeasonOver); unter 1–8 erfüllen 3 und 8 die
+        // Vorbedingung. Die Saat hängt am Spielplan über die Satzfolge (A113, Datei 0x4E7C7), an den 5-Minuten-Strafen nach dem
+        // lrandom-Zyklus (Datei 0xBFD5), an der Spielvorbereitung aus den Vereinsfeldern (A080, Datei 0x097F3–0x0984F), an A838
+        // (Play-off-Zusatzwurf, Startreihe) und am neuen Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22).
         var game = Create(3, true, 30);
         while (game.Seasons.Phase == SeasonPhase.Running)
             game.Continue();
@@ -167,19 +160,10 @@ public class WorldCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // Die Probe hängt an der Saat (Saat 10): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
+        // Die Probe hängt an der Saat (Saat 6): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
         // Manager (0x3CFA0, Datei 0x3D330); die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze).
-        // Bei Saat 9 sperrt ein Stadionschaden die Sitzplätze (Sperre mindestens 100, Datei 0x3D083), die Kapazität am
-        // Saisonende ist 0 bei 1872 gebuchtem Eintritt; Saat 10 läuft ohne Sperre.
-        // Saat 2 statt 10 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 10 und 1 sperrt ein Stadionschaden die
-        // Sitzplätze. Unter 1–4 erfüllen 2, 3, 4 die Vorbedingung.
-        // Saat 3 statt 2 – Wanderung der Länder in der Satzfolge (MatchEngine.DriftOrder), anderer WM-Verlauf; bei 2 sperrt ein
-        // Stadionschaden die Sitzplätze.
-        // Saat 4 statt 3 – Verletzungswurf in Schritt (c) der WM-Schleife und Zusatzwurf der ersten WM-Paarung je K.-o.-Termin,
-        // anderer Verlauf; bei 3 sperrt ein Stadionschaden in Saison 4 die Sitzplätze, bei 1 in Saison 3. Unter 1, 4, 5, 6
-        // erfüllen 4, 5, 6 die Vorbedingung.
-        // Saat 6 statt 4 – Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); bei 4, 5 und 11 sperrt ein
-        // Stadionschaden die Sitzplätze, die übrigen unter 1–12 erfüllen die Vorbedingung.
+        // Sperrt ein Stadionschaden die Sitzplätze (mindestens 100, Datei 0x3D083), ist die Kapazität am Saisonende 0 bei
+        // gebuchtem Eintritt; bei 4, 5 und 11 ist das so, die übrigen unter 1–12 erfüllen die Vorbedingung.
         var game = Create(6, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
