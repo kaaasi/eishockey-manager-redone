@@ -41,6 +41,7 @@ SPIELSTAENDE = {
     "FILE11.HOK": "80a97c521f6a04081ea0d452f5b8a5526bdc00fb57d7ce915cecd21694582441",
     "FILE18.HOK": "a5a72d7d7e4edf3e7ede1ef2d84d9671b7270578b3fe7ea6bfeae99da92d0855",
     "FILE29.HOK": "267dc11a7bded5dc6fdd314ff8ae1aaf50b95aa3c643afbcc5474a1c649d3dbf",
+    "FILE40.HOK": "5354f62bd0d4ba6230c3d407e2c619815ec0f9bb0f76f060d60abf45678172e0",
     "FILE46.HOK": "5617f79b6bffa95c4ab9897c4fb306bb3c8bc3ce867cd57adba85a6688c787b9",
     "FILE85.HOK": "24c2906ee69140a927b17ec488c9d8c23754649646122649acede34bde659106",
     "FILE89.HOK": "a0d7f8ce2d5bf1ff81bef5626118f9f90038f6757bb7e92cc180b4438659dba8",
@@ -364,11 +365,11 @@ class Bild:
         if infofeld:
             # Mittig um x 167, vorn so weit gekürzt, dass die Zeile höchstens 178 Pixel breit ist; der Name ist derselbe wie oben. Der
             # Schatten endet über der Trennlinie y 83.
-            texte = [f"SPIELSTAND:...{namen[0][-n:]}/KOPIE30.HOK" for n in range(1, 33)]
+            texte = [f"SPIELSTAND:...{namen[0][-n:]}_KOPIE28.HOK" for n in range(1, 33)]
             text = max((t for t in texte if schrift.breite(t) <= 178), key=len)
             x = 167 - schrift.breite(text) // 2
             if not self.lesen(schrift, text, "", x, 77, 0) or not self.merken(schrift, text, x, 77, 83):
-                return f"Zeile „SPIELSTAND:...<Hexziffern>/KOPIE30.HOK“ mittig ab ({x}|77) nicht gefunden"
+                return f"Zeile „SPIELSTAND:...<Hexziffern>_KOPIE28.HOK“ mittig ab ({x}|77) nicht gefunden"
         return None
 
 
