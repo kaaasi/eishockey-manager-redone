@@ -346,7 +346,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   begründete Reste gleich ist. 3. Dasselbe für die übrigen Tage, jeder Tag aus dem Stand des Originals vom Vortag. Liegt ein Unterschied an den Grenzen des Imports, benennen statt nachbauen.
 - **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
 - **Abnahme:** Felderzahl je Tag vorher und nachher, jeder Rest begründet; FILE52, FILE84 und `file80-weltkugel` nicht schlechter; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig, wartet auf Erstreview (#1551, 30.12.2026): Zugfolge an allen 15 Tagen gleich, Felder 0 bis 24 statt 299 bis 1.065, jeder Rest begründet (`docs/analyse/dosbox-verlauf.md`).
+- **Status:** gemergt 30.12.2026 (#1551; Erstreview nein, P2-1, P3-1 und P3-2 behoben, Delta-Prüfung ja): Zugfolge an allen 15 Tagen gleich, Felder 0 bis 24 statt 299 bis 1.065, jeder Rest begründet (`docs/analyse/dosbox-verlauf.md`).
 
 ### Spur `export-reste` – Reste im Export für das DOS-Spiel
 
@@ -374,7 +374,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   kein Setter von `Player` von außen (`init` ausgenommen).
 - **Dateien:** `src/EishockeyManager.Core/**` außer `Spielstand/**`, Aufrufer in `Tools` und Tests, `tests/**/Architektur/**`. Kein neues Zustandsfeld.
 - **Abnahme:** Umbau-Nachweis ohne Unterschied; Soll- und Ist-Zahl der Stellen und Felder im PR; Gegenprobe: ein Schreibzugriff von außen baut nicht; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** fertig, wartet auf das Erstreview (#1550, 30.12.2026). Läuft neben `verlauf-file73`: Wer später mergt, rebased.
+- **Status:** gemergt 30.12.2026 (#1550, Erstreview ja; P3-1 geht an `p5-schnitt-2`).
 
 ### Spur `p5-schnitt-2` – Projekte „Sitzung“ und „Grundlagen“ (P-C, Umfang nach `docs/analyse/p5-schnitt-2.md` §4 samt Zusatz zu P-C)
 
@@ -412,7 +412,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
   (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
-- **Status:** fertig, wartet auf Erstreview (#1547). Erste Stufe ist Schema 81.
+- **Status:** gemergt 30.12.2026 (#1547; Erstreview nein, P2-1, P2-2, P3-1 und P3-2 behoben, Delta-Prüfung ja). Erste Stufe ist Schema 81.
 
 ### Spur `version-091` – Generatorlauf und Testversion
 
