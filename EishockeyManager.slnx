@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/EishockeyManager.Formats/EishockeyManager.Formats.csproj" />
+    <Project Path="src/EishockeyManager.Basics/EishockeyManager.Basics.csproj" />
     <Project Path="src/EishockeyManager.Core/EishockeyManager.Core.csproj" />
     <Project Path="src/EishockeyManager.Session/EishockeyManager.Session.csproj" />
     <Project Path="src/EishockeyManager.UI/EishockeyManager.UI.csproj" />

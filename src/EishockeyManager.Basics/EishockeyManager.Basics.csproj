@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Grundlagen unter dem Kern: Zufall, Aufzählungen und kleine Datentypen. Dieses Projekt kennt den Kern nicht. -->
+  <PropertyGroup>
+    <RootNamespace>EishockeyManager.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="EishockeyManager.Core" />
+    <InternalsVisibleTo Include="EishockeyManager.Session" />
+    <InternalsVisibleTo Include="EishockeyManager.Core.Tests" />
+    <InternalsVisibleTo Include="EishockeyManager.UI.Tests" />
+    <InternalsVisibleTo Include="emtool" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EishockeyManager.Formats\EishockeyManager.Formats.csproj" />
+  </ItemGroup>
+</Project>

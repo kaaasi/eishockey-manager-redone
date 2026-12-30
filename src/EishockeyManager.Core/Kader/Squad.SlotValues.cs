@@ -3,12 +3,6 @@ using EishockeyManager.Formats;
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Zufallswerte eines neuen Kaderplatzes in der Reihenfolge von „Kaderplatz anlegen“ (Datei 0x42CB1): Belastung +0x13, dann
-/// Tendenz +0x0E und Steuerbyte +0x14.
-/// </summary>
-public readonly record struct SlotStart(int Strain, int TrendScore, int TrendControl);
-
-/// <summary>
 /// Werte am Kaderplatz statt am Spieler (A545, A674, A690, A691, A714).
 /// </summary>
 /// <remarks>

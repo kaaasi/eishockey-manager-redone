@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EishockeyManager.Formats\EishockeyManager.Formats.csproj" />
+    <ProjectReference Include="..\EishockeyManager.Basics\EishockeyManager.Basics.csproj" />
   </ItemGroup>
 </Project>

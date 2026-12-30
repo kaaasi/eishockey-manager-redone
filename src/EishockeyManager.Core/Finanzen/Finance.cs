@@ -1,33 +1,6 @@
 namespace EishockeyManager.Core;
 
 /// <summary>
-/// Kategorien des Finanzbuchs (Klick auf Bank/Konto im Bildschirm Finanzen).
-/// Reihenfolge wie in <c>docs/anforderungen/bildschirme.md</c>.
-/// </summary>
-public enum FinanceCategory
-{
-    Eintritt,
-    // „Gastronomie“ entfällt: Das Original kennt keine Gastronomie-Einnahme, nur die Ausbaustufe.
-    Sponsoren,
-    Transfers,
-    Gehaelter,
-    Unterhalt,
-    Zinsen,
-    Training,
-    Bau,
-    Talentsuche,
-    Strafen,
-    Freundschaftsspiele,
-    Versicherung,
-    ManagerKredite,
-    Jugend,
-    Aktien,
-
-    /// <summary>Saisonprämien für Platzierung und Titel (Bildschirm „Saisonende“).</summary>
-    Praemien,
-}
-
-/// <summary>
 /// Einnahmen und Ausgaben je Kategorie für die laufende und die vorige Saison, geführt in Drittel-DM wie das Konto
 /// (<see cref="Manager.MoneyThirds"/>); die DM-Werte sind abgeschnitten wie die Anzeige des Originals.
 /// </summary>

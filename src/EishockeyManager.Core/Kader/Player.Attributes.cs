@@ -1,29 +1,5 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Status eines Spielers in den Listen „Aufstellung“, „Verträge“ (Spalte STATUS).</summary>
-public enum PlayerStatus
-{
-    /// <summary>„IM TEAM“ – in der Aufstellung.</summary>
-    InTeam,
-
-    /// <summary>„RESERVE“ – im Kader, aber nicht aufgestellt.</summary>
-    Reserve,
-
-    /// <summary>„VERL.“ – verletzt.</summary>
-    Injured,
-
-    /// <summary>„GESP.“ – gesperrt.</summary>
-    Suspended,
-}
-
-/// <summary>Tendenz eines Spielers („Fallend.“, „Konstant.“, „Steigend.“).</summary>
-public enum PlayerTrend
-{
-    Falling,
-    Constant,
-    Rising,
-}
-
 /// <summary>
 /// Spielerwerte nach der Spielerstruktur des Originals (33 Byte, siehe docs/reverse-engineering.md):
 /// Talent 0–9, Alter, Kondition, Technik, Form, dazu die in den Listen sichtbaren Spalten

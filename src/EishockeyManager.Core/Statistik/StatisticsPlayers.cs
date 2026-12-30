@@ -2,19 +2,6 @@ using EishockeyManager.Formats;
 
 namespace EishockeyManager.Core;
 
-/// <summary>Sortierung der Feldspieler in „Die besten …“ (Knöpfe TORSCH., VORLEGER, SCORER; Texte DGROUP 0x6B1 ff.).</summary>
-public enum SkaterRanking
-{
-    /// <summary>„TORSCH.“: nur Tore.</summary>
-    Goals = 0,
-
-    /// <summary>„VORLEGER“: nur Vorlagen.</summary>
-    Assists = 1,
-
-    /// <summary>„SCORER“: Tore + Vorlagen (Vorgabe, auch für die Einzelprämie).</summary>
-    Scorer = 2,
-}
-
 /// <summary>Eine Zeile der Ranglisten „Die besten …“: Spieler, Verein und Platz innerhalb der eigenen Liste.</summary>
 /// <param name="Rank">Platz in der Liste der Feldspieler bzw. Torhüter (ab 1), gezählt über alle Spieler der Liga.</param>
 public sealed record PlayerRankingEntry(Player Player, Club Club, int Rank)
