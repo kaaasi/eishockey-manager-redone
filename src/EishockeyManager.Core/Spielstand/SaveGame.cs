@@ -13,7 +13,7 @@ public sealed record SaveLoadResult(GameState? Game, string? Error)
     public bool Success => Game is not null;
 
     /// <summary>
-    /// Kennung stimmt, die Version aber nicht (Schema fehlt, ist neuer oder älter als <see cref="SaveGame.SchemaVersion"/>). [ORIGINAL] Gegenstück zu em.exe
+    /// Kennung stimmt, die Version aber nicht (Schema fehlt, ist neuer als <see cref="SaveGame.SchemaVersion"/> oder älter als jede ladbare Stufe). [ORIGINAL] Gegenstück zu em.exe
     /// Datei 0x5C3E3: „KRON_0.99“ stimmt, die folgenden 4 Byte sind nicht „EH0“ → Kurzmeldung 0x5C559 statt Meldungsfenster
     /// (UM-4).
     /// </summary>
@@ -35,8 +35,8 @@ public sealed record FieldProbe(IReadOnlyList<string> WrittenFields, string? Rea
 /// Objekte über eine Objektnummer in der Datei, damit gemeinsam genutzte Objekte gemeinsam bleiben.
 /// </para>
 /// <para>
-/// Laden ist streng: Kennung und Schemaversion werden vor allem anderen geprüft, jedes Feld muss vorhanden und bekannt
-/// sein, sonst wird mit Meldung abgebrochen. Laden erzeugt einen neuen Spielstand; der laufende bleibt unberührt.
+/// Laden ist streng: Kennung, Schemaversion und Prüfsumme werden vor allem anderen geprüft, jedes Feld muss vorhanden und bekannt
+/// sein, sonst wird mit Meldung abgebrochen. Ältere Stände bringt vorher <see cref="SaveStages"/> auf die aktuelle Stufe. Laden erzeugt einen neuen Spielstand; der laufende bleibt unberührt.
 /// </para>
 /// </summary>
 public static partial class SaveGame
@@ -45,10 +45,31 @@ public static partial class SaveGame
     public const string Identifier = "EISHOCKEY-MANAGER-REDONE-SPIELSTAND";
 
     /// <summary>
-    /// Aktuelle Schemaversion. Ändern sich die Zustandsfelder, steigt sie. Ältere Spielstände meldet der Lader als nicht ladbar
-    /// (<see cref="Load(byte[])"/>).
+    /// Aktuelle Schemaversion (Stufe). Ändern sich die Zustandsfelder, steigt sie, und <see cref="Stages"/> bekommt die Schritte dorthin.
     /// </summary>
-    public const int SchemaVersion = 80;
+    public const int SchemaVersion = 81;
+
+    /// <summary>
+    /// Stufenfolge ab der ältesten ladbaren Stufe 81. Schritte einer veröffentlichten Stufe werden nie mehr geändert.
+    /// Anleitung: <c>docs/formate/spielstand.md</c>, „Format ändern“.
+    /// </summary>
+    internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription);
+
+    /// <summary>
+    /// Aufzählungen, deren Zahlenwert im Spielstand steckt (als Index eines Feldes oder in einer Zahl), die aber in keinem Feldtyp
+    /// vorkommen. Sie stehen mit in der Feldliste, weil eine andere Reihenfolge alte Stände falsch lesen würde.
+    /// </summary>
+    internal static readonly Type[] IndexedEnums =
+    [
+        typeof(CompetitionSlot), // GameState._squadResidue
+        typeof(FinanceCategory), // FinanceBook._current, _previous
+        typeof(PowerPlayCounter), // Manager.PowerPlayCounts, NationalCoach.PowerPlayCounts
+        typeof(ReportKind), // GameOptions.Reports
+        typeof(ScoreSituation), // Tactics._effort, _attack, _shownAutoEffort, _shownAutoAttack
+        typeof(SeriesColumn), typeof(SeriesKind), // Club.SeriesCurrent, Manager.SeriesRecords
+        typeof(StadiumFeature), // Stadium._levels, _targets, _weeksLeft, _offended
+        typeof(TeamRecordKind), // GameState._teamRecords, _teamRecordOpponents
+    ];
 
     /// <summary>Dateiendung der eigenen Spielstände.</summary>
     public const string FileExtension = ".ems";
@@ -371,16 +392,21 @@ public static partial class SaveGame
 
     /// <summary>
     /// Abdruck des Schemas: alle erreichbaren Zustandstypen mit Feldname und Feldtyp. Ändert er sich, muss
-    /// <see cref="SchemaVersion"/> steigen, damit Spielstände des alten Schemas mit Meldung statt als beschädigt abgelehnt werden.
+    /// <see cref="SchemaVersion"/> steigen und <see cref="Stages"/> die Schritte bekommen, damit alte Spielstände weiter laden.
     /// </summary>
     public static string SchemaFingerprint() =>
         Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             System.Text.Encoding.UTF8.GetBytes(string.Join("\n", SchemaDescription()))))[..16];
 
-    /// <summary>Schema als Text: eine Zeile je Feld („Typ.Feld: Feldtyp“), sortiert.</summary>
+    /// <summary>
+    /// Schema als Text, sortiert: eine Zeile je Feld („Typ.Feld: Feldtyp“, mit „?“ an jedem Verweis, der leer sein darf), je Aufzählung
+    /// („Typ = Namen“, abweichende Zahlenwerte als „Name#Wert“), je Klasse einer Schnittstelle („Schnittstelle : Klasse“) und je Struktur
+    /// („Typ : struct“; sie steht anders als eine Klasse ohne Objektnummer in der Datei).
+    /// </summary>
     public static IReadOnlyList<string> SchemaDescription()
     {
-        var lines = new SortedSet<string>(StringComparer.Ordinal);
+        var lines = new SortedSet<string>(IndexedEnums.Select(EnumLine), StringComparer.Ordinal);
+        var nullability = new NullabilityInfoContext();
         var seen = new HashSet<Type>();
         var queue = new Queue<Type>([typeof(GameState)]);
         while (queue.Count > 0)
@@ -390,10 +416,13 @@ public static partial class SaveGame
                 continue;
             if (type.IsEnum)
             {
-                lines.Add($"{TypeName(type)} = {string.Join(",", Enum.GetNames(type))}");
+                lines.Add(EnumLine(type));
                 continue;
             }
-            switch (Classify(type))
+            var kind = Classify(type);
+            if (kind == Kind.Struct)
+                lines.Add($"{TypeName(type)} : struct");
+            switch (kind)
             {
                 case Kind.Nullable:
                     queue.Enqueue(Nullable.GetUnderlyingType(type)!);
@@ -412,13 +441,45 @@ public static partial class SaveGame
                 case Kind.Object or Kind.Struct or Kind.Player or Kind.Club or Kind.Manager or Kind.Game:
                     foreach (var field in Fields(type))
                     {
-                        lines.Add($"{TypeName(type)}.{FieldName(field)}: {TypeName(field.FieldType)}");
+                        lines.Add($"{TypeName(type)}.{FieldName(field)}: {FieldTypeName(field.FieldType, nullability.Create(field))}");
                         queue.Enqueue(field.FieldType);
                     }
                     break;
             }
         }
         return [.. lines];
+    }
+
+    /// <summary>
+    /// Feldtyp in der Feldliste: <see cref="TypeName"/>, dazu „?“ an jedem Verweis, den der Leser leer annimmt, auch an Einträgen von
+    /// Sammlungen („List&lt;Player?&gt;“).
+    /// </summary>
+    private static string FieldTypeName(Type type, NullabilityInfo? nullability)
+    {
+        var name = TypeName(type);
+        if (type.IsArray)
+            name = FieldTypeName(type.GetElementType()!, Argument(nullability, type, 0)) + name[name.LastIndexOf('[')..];
+        else if (Classify(type) is Kind.List or Kind.HashSet or Kind.ReadOnlySequence)
+            name = $"{name[..name.IndexOf('<')]}<{FieldTypeName(Arguments(type)[0], Argument(nullability, type, 0))}>";
+        else if (Classify(type) is Kind.Dictionary or Kind.ReadOnlyMap) // ein Schlüssel ist nie leer
+            name = $"{name[..name.IndexOf('<')]}<{TypeName(Arguments(type)[0])},{FieldTypeName(Arguments(type)[1], Argument(nullability, type, 1))}>";
+        return !type.IsValueType && MayBeEmpty(nullability) ? name + "?" : name;
+    }
+
+    /// <summary>Ob der Leser einen leeren Verweis annimmt: überall, wo die Nullable-Annotation ihn nicht ausschließt.</summary>
+    private static bool MayBeEmpty(NullabilityInfo? nullability) => nullability?.ReadState != NullabilityState.NotNull;
+
+    /// <summary>Nullbarkeit eines Elements (Index 0) bzw. von Schlüssel (0) und Wert (1) einer Sammlung.</summary>
+    private static NullabilityInfo? Argument(NullabilityInfo? info, Type declared, int index) =>
+        info is null ? null
+        : declared.IsArray ? info.ElementType
+        : index < info.GenericTypeArguments.Length ? info.GenericTypeArguments[index]
+        : null;
+
+    private static string EnumLine(Type type)
+    {
+        var values = Enum.GetValuesAsUnderlyingType(type).Cast<object>().Select(v => Convert.ToInt64(v, CultureInfo.InvariantCulture));
+        return $"{TypeName(type)} = {string.Join(",", Enum.GetNames(type).Zip(values, (name, value) => (name, value)).Select((e, i) => e.value == i ? e.name : $"{e.name}#{e.value}"))}";
     }
 
     private static string Invariant(double value) => value.ToString("R", CultureInfo.InvariantCulture);

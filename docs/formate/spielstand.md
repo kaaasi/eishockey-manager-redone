@@ -45,20 +45,21 @@ das Original kennt keine IDs). 0 heißt „noch nicht im Spiel“.
 
 ## Datei (Teil `-format`)
 
-Umsetzung: `src/EishockeyManager.Core/SaveGame*.cs`. Endung `.ems`, Inhalt UTF-8-JSON mit Einrückung.
+Umsetzung: `src/EishockeyManager.Core/Spielstand/`. Endung `.ems`, Inhalt UTF-8-JSON mit Einrückung.
 
 **Warum Text (JSON):** lesbar und vergleichbar (Fehlersuche, Diff zweier Spielstände), ohne zusätzliches Paket
-(`System.Text.Json` gehört zu .NET). Größe ca. 1 MB je Spielstand, unkritisch.
+(`System.Text.Json` gehört zu .NET). Größe 1 bis 3 MB je Spielstand, unkritisch.
 **Warum feldweise statt eigener Datenklassen:** Der Zustand ist über viele `private`-Felder in den Dateien anderer
 Spuren verteilt. Gesichert wird deshalb jedes Instanzfeld per Reflexion – neue Felder sind automatisch dabei, und der
-Schemawächter (unten) erzwingt bei jeder Änderung eine neue Schemaversion. Die Dateinamen der Felder sind damit Teil
+Wächter (unten) erzwingt bei jeder Änderung eine neue Stufe mit Umstellungsschritt. Die Dateinamen der Felder sind damit Teil
 des Schemas. Heißt ein Feld im Code anders als in der Datei (etwa der Schreibzugriff `WritablePlayers` zur Lesesicht `Players`),
 nennt `[StateName]` den Namen in der Datei.
 
 ```json
 {
   "kennung": "EISHOCKEY-MANAGER-REDONE-SPIELSTAND",
-  "schema": 3,
+  "schema": 81,
+  "pruefsumme": "3517AAC5…",                   // SHA-256, 64 Hexziffern
   "spiel":   { …Felder von GameState… },
   "vereine": [ { …Felder von Club… }, … ],     // Reihenfolge = GameState.Clubs
   "manager": [ { …Felder von Manager… }, … ],  // Reihenfolge = GameState.Managers
@@ -66,9 +67,14 @@ nennt `[StateName]` den Namen in der Datei.
 }
 ```
 
-- **Prüfung vor dem Lesen:** zuerst `kennung`, dann `schema`. Fremde Datei → „Die Datei ist kein Spielstand dieses
-  Spiels.“; höhere Version → „Der Spielstand stammt aus einer neueren Version …“. Ältere Versionen sind seit Runde 27 (A1 = B,
-  R27-D2 = B) nicht mehr ladbar: „Spielstände mit Schema … können nicht mehr geladen werden.“ Aktuell ist Schema 80 (`SaveGame.SchemaVersion`).
+- **Prüfung vor dem Lesen:** zuerst `kennung`, dann `schema`, dann `pruefsumme`. Fremde Datei → „Die Datei ist kein Spielstand
+  dieses Spiels.“; höhere Version → „Der Spielstand stammt aus einer neueren Version …“; Schema vor der ersten Stufe (unter 81) →
+  „Spielstände mit Schema … können nicht mehr geladen werden.“; Prüfsumme falsch oder fehlend → „beschädigt“. Aktuell ist
+  Schema 81 (`SaveGame.SchemaVersion`).
+- **Prüfsumme:** SHA-256 über alle Bytes der Datei außer ihren eigenen 64 Ziffern. Jede Änderung fällt auf, auch eine an Leerraum oder
+  Zeilenenden. Sie schützt vor beschädigten Dateien, nicht vor absichtlicher Änderung. Wer in einem Test den Inhalt ändert, trägt sie
+  mit `SaveGame.Seal` neu ein (`SaveText.Sealed`).
+- **Doppelte Namen** in einem Objekt gelten als beschädigt.
 - **Felder:** alle Instanzfelder (auch `private`, auch geerbte aus Core/Formats), nach Name sortiert. Rückfelder
   automatischer Eigenschaften heißen wie die Eigenschaft (`Age`), andere Felder wie im Code (`_eternal`).
   Beim Laden muss jedes Feld vorhanden und keines unbekannt sein – sonst Meldung „beschädigt“.
@@ -104,33 +110,83 @@ nennt `[StateName]` den Namen in der Datei.
 - **Sichern** prüft vorher `ValidatePlayerIdentity()` und verweigert fehlerhafte Spielstände; **Laden** erzeugt immer
   einen neuen Spielstand und prüft ihn ebenso – der laufende bleibt bei einem Fehler unverändert.
 
-**Schemawächter:** `SaveGame.SchemaDescription()` listet alle erreichbaren Typen, Felder, Feldtypen und
-Aufzählungsnamen; `SaveGame.SchemaFingerprint()` ist deren Hash. Der Test `SchemaFingerprint_MatchesSchemaVersion`
-kennt den Hash zur aktuellen Version. Wer ein Zustandsfeld hinzufügt, umbenennt oder dessen Typ ändert, erhöht
-`SchemaVersion` und führt den Hash nach (Migrationen gibt es seit Runde 27 nicht mehr, ältere Stände werden abgelehnt). `CheckSchemaCoverage()` meldet Felder, deren Typ das Format nicht kennt (z. B. Delegaten), und – über
+**Prüfung des Formats:** `SaveGame.SchemaDescription()` ist die Feldliste: alle erreichbaren Typen, Felder, Feldtypen und
+Aufzählungsnamen. Ein „?“ steht an jedem Verweis, der leer sein darf, auch an Einträgen (`Message.Player: Player?`,
+`Lineup._forwards: Player?[,]`); eine Struktur hat zusätzlich die Zeile `Typ : struct`, denn sie steht ohne `$id` in der Datei. `CheckSchemaCoverage()` meldet Felder, deren Typ das Format nicht kennt (z. B. Delegaten), und – über
 `SaveGame.CoverageProbe()` – jedes Feld, das der Writer nicht schreibt oder der Reader nicht zurückliest. Die Probe
 schreibt für **jeden** erreichbaren Typ ein leeres Objekt, auch für Typen, die in keinem Beispielspielstand vorkommen (#81).
 
-**Migrationen (Verlauf bis Runde 26, historisch):** Der Code enthält sie nicht mehr (A1 = B, R27-D2 = B); die Tabelle bleibt als Herkunft der Felder. Dateinamen `SaveGame.Migration*.cs` bestehen nicht mehr.
-
-| Von → nach | Anlass | Änderung |
-|---|---|---|
-| 1 → 2 | Spur finanzen-2 (#67) | Neue Felder `GameState.NationalAccount` (0 – in Schema 1 lag der Etat schon auf dem Vereinskonto), `ManagerFinance.CostLeague` (aktuelle Liga des Vereins), `InterestAccrualThirds`/`ManagerLoanAccrualThirds` (0), `SponsorOffer`/`SponsorContract.OptionMonths` (0). Finanzbuch: Kategorie „Gastronomie“ (Index 1) entfällt, ihr Betrag geht in „Eintritt“, die Summe bleibt. Test: `FinanceSaveGameTests`. |
-| 2 → 3 | Spur wettbewerbe-weltkugel | `GameSetup.ClubCompetitions` (Fahne, Bit 0 des Spielmodus) = `true` – Schema 2 kannte nur Modi mit Vereinssaison, `DebCup` bleibt unverändert. Neue Liste `GameState.NationalBookings`; ein Nationalkonto ≠ 0 wird eine Buchung `Carryover`, damit Konto = Summe der Buchungen. Neue Objekte bekommen Objektnummern in Dateireihenfolge, alle `$ref` werden umnummeriert. Test: `GameModeSaveGameTests`. |
-| 3 → 4 | Spur nationalteam-2 (#103) | Bundestrainer: neue Felder `Formation` (leere Aufstellung), `Tactics` (Grundtaktik, alles `Auto`) und `_dressed` (niemand eingesetzt) – er spielt damit wie bisher mit der Automatik. Ohne Bundestrainer keine Änderung. Datei `SaveGame.Migration3.cs`, Test: `NationalLineupTests.SchemaThreeSave_*`. |
-| 4 → 5 | Spur taktik-verein (#121) | Taktikwerte mit neuer Bedeutung (Einsatz 0–100 %, Angriff 0–7): eigene Werte von Vereinen und Bundestrainer werden zu Startwerten, Modi bleiben. Vereine: neue Felder `_dressed` (leer) und `_dressedByHand` (`false`), es gilt die Automatik. Datei `SaveGame.Migration4.cs`, Test: `ClubDressedTests.SchemaFourSave_IsMigrated` (Kette 4 → 5 → 6). |
-| 5 → 6 | Spur bundestrainer-modus4 (#123) | Neues Feld `_nationalTurn` (`false`, in älteren Spielständen nie offen). In der Spur als 4 → 5 eingereicht, in der Integration Runde 5 umnummeriert. Schema 5 gibt es daher in zwei Formen; fehlt den Vereinen `_dressed` (Form der Spur), wird zuerst der Schritt 4 → 5 nachgeholt (R5-01, #130). Datei `SaveGame.Migration5.cs`, Tests: `NationalCoachMode4Tests.SchemaFourSave_IsMigrated`, `IntegrationRunde5MigrationTests`. |
-| 6 → 7 | Spur finanzen-werbung (#132, #133) | Neue Felder `ManagerFinance.SponsorRating` (−1, beim nächsten Gebrauch berechnet), `SponsorOffer.Rating` und `SponsorContract.SignedRating` (0 – eine Verhandlung alter Verträge endet immer mit der Frage); zweite Eistafel ohne Daten, alte Eisverträge gelten für Tafel 1. Datei `SaveGame.Migration6.cs`, Test: `FinanceWerbungTests.SchemaSix_IsMigrated`. |
-| 7 → 8 | Spur heimspiel-statistik (#136) | Neues Feld `_homeStatistics` in `ManagerFinance` (Zuschauerstatistik der Saison) = `null`; wird beim nächsten Zugriff leer angelegt. In der Spur als 6 → 7 eingereicht, in der Integration Runde 6 umnummeriert. Schema 7 gibt es daher in zwei Formen; fehlt `SponsorRating` (Form der Spur heimspiel-statistik), wird zuerst der Schritt 6 → 7 nachgeholt. Datei `SaveGame.Migration7.cs`, Tests: `HeimspielStatistikTests.SchemaSevenSave_IsMigrated_WithEmptyStatistics`, `IntegrationRunde6MigrationTests`. |
-| 8 → 9 | Spur heimspiel-statistik (#165) | Neues Feld `ForfeitsMatch` in `Club` (Verein heute nicht spielfähig, Spielwertung 0:2/2:0) = `false`; wird vor den Spielen jedes Tages neu gesetzt. Datei `SaveGame.Migration8.cs`, Test: `HeimspielStatistikTests.SchemaEightSave_IsMigrated_ForfeitFlagFalse`. |
-| 9 → 10 | Spur boerse-start (#169) | `Stock`: `BasePrice`, `Trend`, `Exact` entfallen; neu `Base` (Basiswert in Hundertstel-DM = alter Mittelwert · 100), `Direction` (1 = keine Tendenz), `Countdown` (0 = am nächsten Tag neu); Verlauf auf die letzten 36 Tage gekürzt. Datei `SaveGame.Migration9.cs`, Test: `BoerseStartTests.Migration_FromSchema9_OldStockModel`. Nummer vorläufig (Leitstelle nummeriert in der Integration). |
-
-Hinweis: Das Finanzbuch speichert je Kategorie nur ein Feld nach dem Index von `FinanceCategory`. Eine Änderung dieser
-Aufzählung ändert den Schemaabdruck **nicht** (die Aufzählung kommt in keinem Feldtyp vor) und braucht trotzdem
-eine Migration.
-
 **Haltepunkte:** Gesichert wird zwischen zwei Aufrufen von `GameState.Continue()`. Die WM läuft nach dem Ende der
 Vereinssaison in einem einzigen Schritt; der letzte Haltepunkt davor ist `SeasonPhase.ClubSeasonOver`.
+
+## Alte Spielstände laden (Stufen)
+
+Jede Version ab 0.91 lädt alle Spielstände seit 0.91 (R35-D2 = A). Eine **Stufe** ist eine Schemanummer; die erste ist 81. Stände aus
+früheren Versionen (0.9: Schema 65) laden nicht.
+
+- **Ablauf:** Hat die Datei eine ältere Stufe, bringen die Schritte aus `SaveGame.Stages` ihren Inhalt vor dem Lesen Stufe für Stufe auf die
+  aktuelle (`SaveStages.cs`). Danach gilt dieselbe strenge Prüfung wie für neue Stände: Fehlende oder unbekannte Felder sind „beschädigt“.
+  Laden ändert die Datei nicht; erst Sichern schreibt die aktuelle Stufe.
+- **Typen in der Datei:** Die Datei nennt den Typ eines Objekts nicht. Die Schritte finden „alle Vereine“ oder „alle Werbeverträge“ über die
+  Feldliste ihrer Stufe. Sie wird aus der aktuellen berechnet, indem die Schritte rückwärts angewendet werden (`SaveSchema.cs`).
+- **Objektnummern:** Nach jedem Schritt werden `$id` und `$ref` neu vergeben. Entfällt ein Feld, dessen Objekt später noch gebraucht wird,
+  zieht das Objekt an die erste Stelle um, die darauf verweist (`SaveTree.cs`).
+- **Wächter** (`tests/…/Spielstand/StufenTests.cs`): Die berechnete Feldliste jeder Stufe muss gleich der eingefrorenen sein. Eine Änderung ohne
+  passenden Schritt macht ihn rot; er nennt Stufe und Feld.
+- **Aufzählungen als Zahl:** Neun Aufzählungen stehen in keinem Feldtyp, ihr Zahlenwert steckt aber als Index im Spielstand, z. B.
+  `FinanceCategory` im Finanzbuch. Sie sind in `SaveGame.IndexedEnums` aufgeführt und stehen so mit Namen und Reihenfolge in der Feldliste. Eine
+  neue Aufzählung im Kern muss dort oder in der Liste „nicht gespeichert“ des Tests stehen.
+- **Eingefrorene Dateien** (`tests/EishockeyManager.Core.Tests/Spielstand/Stufen/`, Brotli-gepackt, nur erfundene Daten): je Stufe die Feldliste, zwei
+  Spielstände (`saisonmitte`, `weltkugel`) und zu jedem der Abdruck aller Werte. Jeder Stand muss laden, alle Werte behalten, gleich
+  sichern und vier Saisonwechsel spielen. Dateien einer veröffentlichten Stufe werden nie geändert.
+
+### Format ändern: Was ist zu tun?
+
+Betroffen ist jede Änderung an einem Zustandsfeld (neu, entfallen, umbenannt, anderer Typ oder andere Bedeutung, Verweis darf leer sein oder
+nicht mehr), an einer gespeicherten Aufzählung, am Namen einer Zustandsklasse und der Wechsel zwischen Klasse und Struktur. Der Wächter meldet alle außer einer: Ändert sich nur die **Bedeutung** eines Werts,
+nicht sein Typ, muss die Spur selbst daran denken.
+
+1. **Stufe:** `SaveGame.SchemaVersion` um 1 erhöhen und in `SaveGame.Stages` die Stufe ergänzen, z. B. für 81 → 82:
+
+   ```csharp
+   internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription,
+       new SaveStage(81,
+           new AddField("Club", "Mascot", 0),
+           new RenameField("Stadium", "Seats", "Places")));
+   ```
+
+   Ist die aktuelle Stufe noch nicht veröffentlicht, kommt der Schritt in die vorhandene Stufe; die Nummer bleibt. Vor der ersten
+   Stufe 81 gibt es keine ältere: Bis 0.91 erscheint, genügt es, sie neu einzufrieren.
+2. **Schritte** (`SaveStep.cs`), in der Reihenfolge, in der sie auf den alten Inhalt wirken:
+
+   | Änderung | Schritt |
+   |---|---|
+   | neues Feld | `AddField`: Der Anfangswert steht immer da, auch eine 0. Er kann vom Objekt abhängen; Listen über `tree.NewItems()`. |
+   | entfallenes Feld | `RemoveField` mit dem alten Feldtyp; entfallen damit auch Typen, dazu deren alte Zeilen der Feldliste. |
+   | umbenanntes Feld | `RenameField` |
+   | anderer Typ oder andere Bedeutung | `ConvertField` mit Umrechnung |
+   | Verweis darf leer sein oder nicht mehr (`Player?` ↔ `Player`) | `ConvertField` mit dem alten Feldtyp samt „?“; ein leerer Wert braucht einen Ersatz |
+   | Klasse wird Struktur oder umgekehrt | eigener Schritt: Zeile `Typ : struct` ergänzen oder entfernen, `$id` und `$ref` der Objekte umstellen |
+   | Aufzählung geändert | `ChangeEnum` mit allen alten Namen; steht sie als Zahl im Stand, zusätzlich `ConvertField` je Feld |
+   | Klasse umbenannt | `RenameType` |
+   | neue Klasse einer Schnittstelle | `AddImplementation` |
+
+   Werte stehen in der Datei wie unter „Datei“ beschrieben (Kommazahlen als Zeichenkette, Aufzählungen als Name). Ein geerbtes Feld braucht den
+   Schritt für jede Klasse, die der Wächter nennt. Passt kein Schritt, eine eigene Klasse von `SaveStep` ableiten.
+
+   Wer mit `ConvertField` eine Liste mit Objekten umrechnet, verwendet deren ursprüngliche Knoten weiter (aus der alten Liste lösen, dann
+   `tree.NewItems`). Mit `DeepClone` kopierte Objekte haben dieselbe Objektnummer wie das Original, und kein alter Stand lädt mehr
+   („Objektnummer … doppelt“); Beispiel: `KuenstlicheStufenTests.UmgerechneteListeMitObjekten_BrauchtDieUrspruenglichenKnoten`.
+3. **Wächter grün:** `dotnet test tests/EishockeyManager.Core.Tests --filter Spielstand`. Für die neue Stufe schreibt der Wächter einen Entwurf aller
+   Dateien und nennt den Ordner; prüfen und nach `Spielstand/Stufen/` kopieren. Bei einer unveröffentlichten Stufe
+   ersetzt er deren Dateien.
+4. **Abweichungen benennen:** In `EingefroreneStaende.Abweichungen` für die alte Stufe eintragen, was die Schritte an den Werten ändern, je Feld
+   einzeln, z. B. `[81] = [WertAbdruck.NeuesFeld("Club.Mascot", "0")]`. Alles andere muss gleich bleiben.
+5. **Doku:** Zeile in der Tabelle unten, Feldkarte in `spielstand-original.md` (samt Schemanummer in der Überschrift) und Klasse in `HokCompareClasses.cs`.
+
+| Stufe | Version | Änderung |
+|---|---|---|
+| 81 | 0.91 (geplant) | erste Stufe; gegenüber Schema 80 nur die Prüfsumme neu |
 
 ## Dialog und automatisches Speichern (Teil `-dialog`)
 

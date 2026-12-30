@@ -19,33 +19,30 @@ public static partial class SaveGame
     }
 
     /// <summary>Lädt einen Spielstand. Fehler werden als Meldung zurückgegeben, nie als Teilzustand.</summary>
-    public static SaveLoadResult Load(byte[] data)
+    public static SaveLoadResult Load(byte[] data) => Load(data, Stages);
+
+    /// <summary>Lädt mit einer eigenen Stufenfolge (Tests mit künstlichen Stufen).</summary>
+    internal static SaveLoadResult Load(byte[] data, SaveStages stages)
     {
         ArgumentNullException.ThrowIfNull(data);
-        JsonObject root;
-        try
-        {
-            root = JsonNode.Parse(data, documentOptions: new JsonDocumentOptions { MaxDepth = 1024 }) as JsonObject
-                   ?? throw new JsonException();
-        }
-        catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
-        {
-            return Fail("Die Datei ist kein Spielstand dieses Spiels.");
-        }
-
         // Kennung und Version vor allem anderen prüfen.
-        if (root["kennung"] is not JsonValue identifier || !identifier.TryGetValue<string>(out var text) || text != Identifier)
+        var header = ReadHeader(data);
+        if (!header.Known)
             return Fail("Die Datei ist kein Spielstand dieses Spiels.");
-        if (root["schema"] is not JsonValue schemaValue || !schemaValue.TryGetValue<int>(out var schema) || schema < 1)
+        if (header.Schema is not (>= 1 and var schema))
             return FailVersion("Der Spielstand hat keine gültige Version.");
-        if (schema > SchemaVersion)
-            return FailVersion($"Der Spielstand stammt aus einer neueren Version (Schema {schema}, unterstützt bis {SchemaVersion}).");
-        if (schema < SchemaVersion)
+        if (schema > stages.Current)
+            return FailVersion($"Der Spielstand stammt aus einer neueren Version (Schema {schema}, unterstützt bis {stages.Current}).");
+        if (schema < stages.Oldest)
             return FailVersion($"Spielstände mit Schema {schema} können nicht mehr geladen werden.");
+        if (header.ChecksumStart == 0)
+            return Fail("Der Spielstand ist beschädigt: Die Prüfsumme fehlt.");
+        if (!data.AsSpan(header.ChecksumStart, ChecksumLength).SequenceEqual(Checksum(data, header.ChecksumStart)))
+            return Fail("Der Spielstand ist beschädigt: Die Prüfsumme stimmt nicht.");
 
         try
         {
-            using var document = JsonDocument.Parse(root.ToJsonString(), new JsonDocumentOptions { MaxDepth = 1024 });
+            using var document = JsonDocument.Parse(schema == stages.Current ? data : Upgrade(data, stages, schema), StrictJson);
             var game = new Reader(document.RootElement).Read();
             game.Squads.BindLineupOwners(); // A936 (Squad.AutoLineup.Manager.cs)
             game.CreateFinance(); // Finanzdaten fehlen nur in Ständen, die vor dem ersten Zugriff gesichert wurden; ohne Zufall
@@ -62,6 +59,22 @@ public static partial class SaveGame
         {
             return Fail("Der Spielstand ist beschädigt: " + e.Message);
         }
+    }
+
+    /// <summary>Größte Verschachtelung einer Datei.</summary>
+    internal const int MaxDepth = 1024;
+
+    /// <summary>Ein doppelter Name wäre sonst still der letzte von zweien; so gilt die Datei als beschädigt.</summary>
+    private static readonly JsonDocumentOptions StrictJson = new() { MaxDepth = MaxDepth, AllowDuplicateProperties = false };
+
+    private static byte[] Upgrade(byte[] data, SaveStages stages, int schema)
+    {
+        var root = JsonNode.Parse(data, documentOptions: StrictJson)!.AsObject();
+        stages.Upgrade(root, schema);
+        using var buffer = new MemoryStream();
+        using (var json = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = MaxDepth }))
+            root.WriteTo(json);
+        return buffer.ToArray();
     }
 
     private static SaveLoadResult Fail(string message) => new(null, message);
@@ -102,6 +115,8 @@ public static partial class SaveGame
 
             // Gleiche Reihenfolge wie beim Sichern, damit die Objektnummern übereinstimmen.
             Body(_game, typeof(GameState), Property(root, "spiel"), "spiel");
+            CheckComplete(nameof(GameState.Clubs), "$verein", _clubs.Length);
+            CheckComplete(nameof(GameState.Managers), "$manager", _managers.Length);
             var i = 0;
             foreach (var entry in clubs.EnumerateArray())
                 Body(_clubs[i], typeof(Club), entry, $"Verein {i++}");
@@ -114,11 +129,22 @@ public static partial class SaveGame
                 Body(_players[id], typeof(Player), entry, $"Spieler {id}");
             }
 
-            var expected = new HashSet<string>(["kennung", "schema", "spiel", "vereine", "manager", "spieler"]);
+            var expected = new HashSet<string>(["kennung", "schema", ChecksumName, "spiel", "vereine", "manager", "spieler"]);
             foreach (var property in root.EnumerateObject())
                 if (!expected.Remove(property.Name))
                     throw Error($"Unbekannter Abschnitt {property.Name}.");
             return _game;
+        }
+
+        /// <summary>
+        /// Vereine und Manager werden über ihren Platz verwiesen: Die Liste muss jeden genau einmal in Dateireihenfolge nennen, sonst ließe
+        /// sich der geladene Stand nicht mehr sichern.
+        /// </summary>
+        private void CheckComplete(string field, string reference, int count)
+        {
+            var items = Property(Property(Property(root, "spiel"), field), "items");
+            if (!items.EnumerateArray().Select(e => Reference(e, reference)).SequenceEqual(Enumerable.Range(0, count)))
+                throw new FormatException($"spiel.{field}: Die Liste nennt nicht jeden Eintrag genau einmal.");
         }
 
         /// <summary>Probe für <see cref="CoverageProbe"/>: liest die Felder eines einzelnen Objekts.</summary>
@@ -176,20 +202,13 @@ public static partial class SaveGame
             return info;
         }
 
-        /// <summary>Nullbarkeit eines Elements (Index 0) bzw. von Schlüssel (0) und Wert (1) einer Sammlung.</summary>
-        private static NullabilityInfo? Argument(NullabilityInfo? info, Type declared, int index) =>
-            info is null ? null
-            : declared.IsArray ? info.ElementType
-            : index < info.GenericTypeArguments.Length ? info.GenericTypeArguments[index]
-            : null;
-
         private object? ReadValue(JsonElement element, Type declared, NullabilityInfo? nullability)
         {
             if (element.ValueKind == JsonValueKind.Null)
             {
                 if (declared.IsValueType && Nullable.GetUnderlyingType(declared) is null)
                     throw Error($"Wert für {TypeName(declared)} fehlt.");
-                if (checkNullability && nullability?.ReadState == NullabilityState.NotNull)
+                if (checkNullability && !MayBeEmpty(nullability))
                     throw Error($"{TypeName(declared)} darf nicht leer sein.");
                 return null;
             }
@@ -260,11 +279,12 @@ public static partial class SaveGame
                 {
                     var elementType = declared.GetElementType()!;
                     var dims = Property(element, "dims").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+                    var items = Property(element, "items");
+                    // Vor dem Anlegen: Eine falsche Größe würde sonst Gigabytes belegen.
+                    if (dims is not [>= 0, >= 0] || (long)dims[0] * dims[1] != items.GetArrayLength())
+                        throw Error("Feldgröße passt nicht.");
                     var array = Array.CreateInstance(elementType, dims[0], dims[1]);
                     Register(array);
-                    var items = Property(element, "items");
-                    if (items.GetArrayLength() != dims[0] * dims[1])
-                        throw Error("Feldgröße passt nicht.");
                     var i = 0;
                     foreach (var item in items.EnumerateArray())
                     {

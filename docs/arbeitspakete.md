@@ -412,7 +412,7 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
   Anfangswert in der künstlichen Stufe, umgeordnete `FinanceCategory`, ein geändertes Byte, abgeschnittene Datei; Laden dauert höchstens 25 % länger als auf der Base
   (Median aus 10 Läufen, im PR). Erstreview zusätzlich mit
   Fuzzing der Datei.
-- **Status:** in Arbeit (#1547, 29.12.2026).
+- **Status:** fertig, wartet auf Erstreview (#1547). Erste Stufe ist Schema 81.
 
 ### Spur `version-091` – Generatorlauf und Testversion
 

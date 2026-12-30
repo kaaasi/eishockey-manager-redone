@@ -178,7 +178,9 @@ public class SquadStartScreenFindingsTests
         var root = JsonNode.Parse(SaveGame.Save(game), documentOptions: new System.Text.Json.JsonDocumentOptions { MaxDepth = 1024 })!
             .AsObject();
         root["vereine"]![club.Index]!["Players"]!["items"]!.AsArray().Add(new JsonObject { ["$spieler"] = p.Id });
-        var loaded = SaveGame.Load(System.Text.Encoding.UTF8.GetBytes(root.ToJsonString()));
+        var data = System.Text.Encoding.UTF8.GetBytes(root.ToJsonString());
+        SaveGame.Seal(data);
+        var loaded = SaveGame.Load(data);
         Assert.True(loaded.Success, loaded.Error);
         var legacy = loaded.Game!;
         var legacyClub = legacy.Clubs[club.Index];

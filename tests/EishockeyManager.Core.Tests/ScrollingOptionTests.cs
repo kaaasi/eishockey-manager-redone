@@ -45,7 +45,7 @@ public class ScrollingOptionTests
     {
         var root = JsonNode.Parse(SaveGame.Save(TestGames.Create()))!.AsObject();
         root["manager"]![0]!.AsObject().Remove(nameof(Manager.Scrolling));
-        Assert.Contains("Scrolling", SaveGame.Load(Encoding.UTF8.GetBytes(root.ToJsonString())).Error);
+        Assert.Contains("Scrolling", SaveGame.Load(SaveText.Sealed(root)).Error);
     }
 
     /// <summary>Import und Export des Originalstands: ein Byte je Manager, freie Plätze behalten den Anfangswert 1.</summary>

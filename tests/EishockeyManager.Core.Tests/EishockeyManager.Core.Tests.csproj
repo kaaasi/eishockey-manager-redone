@@ -15,6 +15,10 @@
     <Compile Include="..\..\src\EishockeyManager.Tools\HokCompare*.cs" Link="Abgleich\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Eingefrorene Spielstände je Stufe des Formats, nur erfundene Daten (docs/formate/spielstand.md) -->
+    <None Include="Spielstand\Stufen\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
