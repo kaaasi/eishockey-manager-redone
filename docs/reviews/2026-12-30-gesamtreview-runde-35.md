@@ -3,7 +3,7 @@
 Codex (unabhängige Sitzung) · Base `e1f1cfc59c291c2fa0f35134d4badd1d43b2540f` ·
 Head `174591a1b2c54dbac02d0fdf34f9463503412930` (GitHub-`main`, sauberer separater Worktree) · Referenz `91e9139d`.
 
-**Zwischenstand während des Prüflaufs.** Gegenbeispiele und Dateiproben sind ausgewertet. Der Schnelllauf und die Umbauvergleiche laufen.
+**Zwischenstand während des Schnelllaufs.** Gegenbeispiele, Dateiproben und die risikoorientierten Umbauvergleiche sind ausgewertet.
 
 ## 1. Merge-Empfehlung
 
@@ -48,7 +48,7 @@ Der Ende-zu-Ende-Fall mit vollem Dateisystem und anschließendem erneutem Sicher
 
 | Lauf | bestanden | fehlgeschlagen | übersprungen |
 |---|---:|---:|---:|
-| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`, läuft) | – | mindestens 1 | – |
+| Mit Originaldaten (`EM_REQUIRE_GAMEDATA=1`, Zwischenstand) | 3923 protokolliert | 1 protokolliert | Endergebnis offen |
 
 Gegenbeispiele mit `dotnet test tests/EishockeyManager.Core.Tests -c Release --no-build --filter <Filter>` erneut
 ausgeführt, **125 bestanden**. Filter umfassten `StufenTests`, `KuenstlicheStufenTests`, `DressedAfterInjuryTests` und `VerlaufFile73Tests`.
@@ -75,7 +75,11 @@ Die Enum-Mutation lief mit einer separat gebauten Basics-DLL über `dotnet vstes
   prüften Kennzeichen und Laden. Der Speicher-/Ladezwilling blieb über vier
   Wechsel bytegleich. Das Oberliga-Konto in „nur Weltkugel“ wurde viermal auf 400.000 DM gesetzt. Die Pokalprämie
   stand vor der Schuldenprüfung auf dem Konto und wurde genau einmal gebucht.
-- Die Vorher-nachher-Läufe mit `tools/umbau-nachweis/nachweis.py` für #1550 und #1556 laufen. Die Erstreviews dokumentieren jeweils gleiche Schema-, Verlaufs- und Bildausgaben.
+- Für #1550 und #1556 wurden mit `tools/umbau-nachweis/nachweis.py` die jeweiligen PR-Bases und -Heads gebaut.
+  Je Umbau waren Schema und alle 28 Verlaufspaare bei `tag.ems`, Zufallszügen, HOK-Export und Hauptmenübild bytegleich.
+  Je 57 Bildschirmfotos aus 15 Abläufen zu Aufstellung, Live-Eingriff, Kader, Finanzen, Nationalteam und Saison waren
+  bytegleich. Die zusätzlichen vollständigen Bildserien wurden nach dieser Stichprobe beendet (Skriptstatus 2).
+  [#1550](https://github.com/kaaasi/eishockey-manager-redone/pull/1550) · [#1556](https://github.com/kaaasi/eishockey-manager-redone/pull/1556)
 - `python3 tools/reverse-engineering/abweichungen/r35_verletzung.py gamedata/em.exe` ergab 22 → 21 → 20
   Eingesetzte bei Verletzung und Strafe. `r35_dritter_verteidiger.py gamedata/em.exe` bestätigte +0x15 = 3 nach Rechtsklick
   im Spiel. `r35_ablauf.py gamedata/em.exe` stützte die Stichproben zur Reihenfolge und zum Startplatz.
