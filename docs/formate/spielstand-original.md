@@ -76,7 +76,7 @@ Nach dem Laden setzt das Original also mit dem laufenden Generator fort; ein Imp
 ihn (analyse/zufall-zugkarte.md Teil 1).
 
 **Remake (Schema 70):** `GameState.OriginalRandom` führt beide Ströme als eigene Generatoren (`BorlandRandom`: `rand`,
-`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Core/Zufall/Rng.Original.cs`) und sichert ihren Zustand im
+`random(lo, hi)`; `LRandom`: `lrandom(lo, hi)`; `src/EishockeyManager.Basics/Zufall/OriginalRandom.cs`) und sichert ihren Zustand im
 Remake-Spielstand (`BorlandRandom.State`, `LRandom.State`); nach dem Laden eines Remake-Spielstands setzen beide Ströme
 genau dort fort. Startzustand nach R31-D2 = A (`src/EishockeyManager.Basics/Zufall/Rng.Start.cs`):
 
