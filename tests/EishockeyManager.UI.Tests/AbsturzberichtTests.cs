@@ -34,11 +34,12 @@ public sealed class AbsturzberichtTests : IDisposable
         private readonly InputState _input = new();
         private readonly ScreenHost? _host;
 
-        public Loop(BugReportWriter writer, ScreenHost? host, Func<string, Func<byte[]?>, byte[]?>? make = null, TimeSpan? limit = null)
+        public Loop(BugReportWriter writer, ScreenHost? host, Func<string, Func<byte[]?>, byte[]?>? make = null, TimeSpan? limit = null,
+            Func<string, Thread, TimeSpan, bool>? wait = null)
         {
             _host = host;
             Control = new BugReportControl(writer, () => Time) { Scene = () => (_input, _host, "") };
-            Crash = new CrashReport(Control, Messages.Add, limit, make);
+            Crash = new CrashReport(Control, Messages.Add, limit, make, wait: wait);
         }
 
         public BugReportControl Control { get; }
@@ -72,8 +73,8 @@ public sealed class AbsturzberichtTests : IDisposable
         public void Click(int x, int y) => Frame(i => { i.MouseX = x; i.MouseY = y; i.LeftClick = i.LeftDown = true; });
     }
 
-    private Loop NewLoop(ScreenHost? host = null, Func<string, Func<byte[]?>, byte[]?>? make = null, TimeSpan? limit = null) =>
-        new(new BugReportWriter(Program, Profile), host, make, limit);
+    private Loop NewLoop(ScreenHost? host = null, Func<string, Func<byte[]?>, byte[]?>? make = null, TimeSpan? limit = null,
+        Func<string, Thread, TimeSpan, bool>? wait = null) => new(new BugReportWriter(Program, Profile), host, make, limit, wait);
 
     private string Read(string name) => File.ReadAllText(Path.Combine(Report, name));
 
@@ -709,6 +710,10 @@ public sealed class AbsturzberichtTests : IDisposable
     }
 
     /// <summary>Jeder Teil kann für sich scheitern (Ausnahme, Zeitgrenze, Schreibfehler); alle anderen entstehen, der Bericht nennt den Grund.</summary>
+    /// <remarks>
+    /// Nur auf den hängenden Teil wird kurz gewartet, auf alle anderen, bis sie fertig sind: Wie lange sie unter Last brauchen, ist hier ohne
+    /// Bedeutung. Die eine Zeitgrenze für alle Teile prüft <see cref="AllesHaengt_EndetMitVorhandenemBericht"/>.
+    /// </remarks>
     [GameDataTheory]
     [InlineData("bild.png")]
     [InlineData("eingaben.txt")]
@@ -730,7 +735,7 @@ public sealed class AbsturzberichtTests : IDisposable
                     Thread.Sleep(Timeout.Infinite);
                 Directory.CreateDirectory(Path.Combine(Report, name)); // belegt den Dateinamen
                 return create();
-            }, how == "Zeit" ? TimeSpan.FromSeconds(3) : null);
+            }, TimeSpan.FromHours(1), (name, thread, limit) => thread.Join(how == "Zeit" && name == part ? TimeSpan.FromMilliseconds(50) : limit));
             play(loop);
             loop.Crash.Handle(new InvalidOperationException("eins"));
             Assert.Equal(AllParts.Where(n => n != part), Names());
