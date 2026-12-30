@@ -43,8 +43,8 @@ public class SeasonFlowTests
     {
         // Verein 15 (2. Liga, Mittelfeld): weder Play-Offs noch Aufstiegsrunde → wie im Video vom 44. Spieltag
         // direkt zum „Samstag, 14. April“ mit „Saisonende“.
-        // A066: Saat 1 statt 3 – mit der Poolform (Verletzung senkt die angezeigte Form nicht mehr)
-        // wird Verein 17 bei Saat 3 Zweiter (Saaten 1–8: Platz 2–7, Platz 2 nur bei 3 und 7). Die Probe hängt an der Saat.
+        // A066: Saat 1. Die Verletzung senkt die angezeigte Poolform nicht; bei Saat 3 wird Verein 17 Zweiter (Saaten 1–8:
+        // Platz 2–7, Platz 2 nur bei 3 und 7). Die Probe hängt an der Saat.
         var game = Create(clubIndex: 17, seed: 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (0x98F8)
         while (!game.RegularSeasonOver)
@@ -107,8 +107,9 @@ public class SeasonFlowTests
     [Fact]
     public void ThreeSeasons_WithPromotionAndRelegation()
     {
-        // Saat 1 statt 11 – Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom;
-        // bei Saat 11 steigt in drei Saisons niemand in die Bundesliga auf (Schlussprobe „Bewegung zwischen allen Ligen“), Saaten 1–5 erfüllen sie.
+        // Saat 1: Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz
+        // (Datei 0x42E6B) ziehen aus dem gemeinsamen Strom; bei Saat 11 steigt in drei Saisons niemand in die Bundesliga auf
+        // (Schlussprobe „Bewegung zwischen allen Ligen“), Saaten 1–5 erfüllen sie.
         var game = Create(clubIndex: 30, duration: GameDuration.DreiSaisons, seed: 1);
         var leaguesOfManager = new List<League?>();
 

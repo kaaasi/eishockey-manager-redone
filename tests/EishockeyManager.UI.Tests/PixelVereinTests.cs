@@ -160,9 +160,8 @@ public class PixelVereinTests
     public void CoachInfoBar_BeforeWorldCupMatch_ShowsGlobeWithoutVenue()
     {
         // Modus 4: Saison bis zum ersten Zug des Bundestrainers
-        // (F08 A512/A526): Saat 1994 statt 1993 – mit 11 Würfen der Baufirmen je
-        // Manager und Tag (Datei 0x3ED19–0x3ED48) und der verschränkten Sommerpause erreicht der Managerverein bei 1993 den Zug des
-        // Bundestrainers nicht (1994–1996 ja). Die Probe hängt an der Saat.
+        // Saat 1994: Die Baufirmen würfeln 11-mal je Manager und Tag (Datei 0x3ED19–0x3ED48), die Sommerpause läuft verschränkt;
+        // bei 1993 erreicht der Managerverein den Zug des Bundestrainers nicht (1994–1996 ja). Die Probe hängt an der Saat.
         var d = FlowTests.CreateDriver(1994);
         d.StartNewGame(clubIndex: 2);
         var game = d.Host.View.Game;

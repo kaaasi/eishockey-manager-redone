@@ -313,56 +313,39 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Die Poolschleife des Saisonendes würfelt random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897),
     //   Laufbahnende bei Vertragsende und Sportinvalide gehen dort mit Neuanlage des Platzes (Datei 0x278AB–0x279D6); anderer
     //   Zufallsverlauf ab dem ersten Saisonwechsel.
-    // Sollwerte neu und Saat 8 statt 5: alle übrigen Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom; bei 5 bis 7
-    // liegen die Vorlagen einer Saison knapp über den Spielertoren (Plausibilitätsprüfung unten). Die Probe hängt an der Saat.
+    // Alle übrigen Zugstellen ziehen über GameState.OriginalRandom aus dem rand-Strom.
     // - Jede Nachricht zieht beim Anlegen random(0, 3) für ihr Datum (0x4B2F6, Datei 0x4B33E), ein Gebot auf einen Marktspieler
-    //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht. Sollwerte neu und
-    //   Saat 6 statt 8: bei 8 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–16 erfüllen 6, 7, 10, 11, 13
-    //   und 15 die Plausibilitätsprüfung passiv und aktiv.
+    //   des Managers legt eine Meldung an (Datei 0x073AB); anderer Zufallsverlauf ab der ersten Nachricht.
     // - Das Endspiel des DEB-Pokals deckt seine zwei Plätze ohne Frage auf (random(0, 1) bis ein verdeckter Platz kommt, Datei
-    //   0x33BC3 → 0x349E3); anderer Zufallsverlauf ab dem ersten Endspiel. Sollwerte neu und Saat 9 statt 6: unter 1–12 erfüllen
-    //   nur 9 und 10 die Plausibilitätsprüfung passiv und aktiv.
+    //   0x33BC3 → 0x349E3); anderer Zufallsverlauf ab dem ersten Endspiel.
     // - Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F);
-    //   anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 4 statt 9: bei 9 liegen die Vorlagen im
-    //   aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 8, 11 und 12 die Plausibilitätsprüfung passiv und aktiv.
+    //   anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // - Europapokal und DEB-Pokal losen erst nach dem Tagesabschluss der Sommerpause aus (Datei 0x56512 → 0x565FF → 0x56609),
-    //   vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel. Sollwerte neu und Saat 1
-    //   statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 1, 3, 8 und 12 die
-    //   Plausibilitätsprüfung passiv und aktiv.
+    //   vor Bestenliste und Werbung (0x56647); anderer Zufallsverlauf ab dem ersten Saisonwechsel.
     // - Zugfolge des Spieltags und des Tagesabschlusses wie im Mitschnitt FILE52 (Tagesform je Liga vor der Statistik, Datenbankkader
-    //   aus eigener Quelle, Zuschauer- und Werbewürfe); anderer Zufallsverlauf ab dem ersten Spieltag. Sollwerte neu und Saat 2
-    //   statt 1: bei 1 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1–12 erfüllen 2, 4–7, 10 und 12 die
-    //   Plausibilitätsprüfung passiv und aktiv.
+    //   aus eigener Quelle, Zuschauer- und Werbewürfe); anderer Zufallsverlauf ab dem ersten Spieltag.
     // - Verlängerung mit erstem Tor entschieden (Datei 0x383DF), Strafbank nach Gegentor (0x35691), Poolstatistik und
-    //   Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D); Sollwerte neu.
+    //   Torhüterminuten nur an Ligaterminen (Datei 0x385E0, 0x874D).
     // - Training mit dem Tendenzwert (Datei 0x065BD), Drittelpausen für alle Vereine (0x84D7(1)), leerer Pokaltermin ohne
-    //   0x36B5D; anderer Zufallsverlauf ab dem ersten Trainingstag. Sollwerte neu und Saat 1 statt 2: bei 2 liegen die Vorlagen
-    //   im aktiven Lauf über den Spielertoren; unter 1–4 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
-    // - Würfe Deutschlands nur am 13. April, nicht mehr am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
-    //   WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April. Sollwerte neu
-    //   und Saat 4 statt 1: bei 1 liegen die Vorlagen im aktiven Lauf über den Spielertoren; unter 1–12 erfüllen 4, 6, 7, 8 und
-    //   12 die Plausibilitätsprüfung passiv und aktiv.
+    //   0x36B5D; anderer Zufallsverlauf ab dem ersten Trainingstag.
+    // - Würfe Deutschlands nur am 13. April, nicht am 29. April (Datei 0x553BB → 0x554CF; die Markierung am Ende der
+    //   WM-Schleife führt bei Datei 0x55743 in den Saisonwechsel); anderer Zufallsverlauf ab dem ersten 29. April.
     // - Verletzungswurf in Schritt (c) der WM-Schleife, Zusatzwurf der ersten WM-Paarung je K.-o.-Termin, Bieter aus 0x059B8
-    //   über die Satzfolge mit dem Pooleintrag des Markt-Platzes; anderer Zufallsverlauf ab der ersten WM. Sollwerte neu und
-    //   Saat 1 statt 4: bei 4 liegen die Vorlagen im passiven Lauf über den Spielertoren; unter 1, 2, 4, 6, 7, 8 und 12
-    //   erfüllen 1, 2 und 8 die Plausibilitätsprüfung passiv und aktiv.
-    // - Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5); Sollwert aktiv neu, passiv
-    //   unverändert.
+    //   über die Satzfolge mit dem Pooleintrag des Markt-Platzes; anderer Zufallsverlauf ab der ersten WM.
+    // - Werbebewertung ohne die Aufstiegsrunde nach deren letztem Termin (0x44A48 über 0x31CD5).
     // - Saisonende je Manager mit Poolschleifen vor den Verhandlungen (0x26F20), neue Namen 0x5ACA0, Vereinssätze in Poolverteilung
     //   und DEB-Pokal, Markt-Platz nach Spielerart (Datei 0x42D55–0x42E22), Listenwechsel mit erhaltenem
-    //   Durchgangszähler ([ABWEICHUNG], TransferMarket.ChangeList); anderer Zufallsverlauf ab dem Spielstart. Sollwerte neu,
-    //   Saat 2; unter 1–12 erfüllen 2–5, 11 und 12 die Plausibilitätsprüfung passiv und aktiv (sonst liegen die Vorlagen über den
-    //   Spielertoren).
+    //   Durchgangszähler ([ABWEICHUNG], TransferMarket.ChangeList); anderer Zufallsverlauf ab dem Spielstart.
     // - Kein Verletzungswurf in der Verlängerung der Play-offs (Datei 0x32AB6–0x32AC9) und Ausländerkennung der Poolplätze (Datei
     //   0x5B137, 0x5AED6, CupsNational.GameState.cs).
     // - Werbebewertung am Anfang des ersten Tageslaufs und Platzwahl ohne Meisterplatz beim Spielstart (Datei 0x54CC2, 0x29CCC),
     //   Teamwerte Deutschlands am Eintrittstag der WM, WM-Schleife ohne Züge der Vereinsmanager; anderer Zufallsverlauf ab dem Spielstart.
-    //   Sollwerte neu und Saat 5 statt 2: unter 1–12 erfüllen 5, 7, 8, 9 und 12 die Plausibilitätsprüfung passiv und aktiv.
-    // - Aktiv: Verhandlung mit leeren Feldern (0x4A1DB); passiv unverändert.
+    // - Aktiv: Verhandlung mit leeren Feldern (0x4A1DB).
     // - Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten
-    //   Verletzung. Sollwerte neu und Saat 8 statt 5: unter 1–12 erfüllen 8 und 11 die Plausibilitätsprüfung passiv und aktiv.
-    // - Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf. Sollwerte neu und Saat 1
-    //   statt 8: unter 1–10 erfüllen 1 und 4 die Plausibilitätsprüfung passiv und aktiv.
+    //   Verletzung.
+    // - Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf.
+    // Die Probe hängt an der Saat (Saat 1): Unter 1–10 erfüllen 1 und 4 die Plausibilitätsprüfung (Vorlagen nicht über den
+    // Spielertoren) passiv und aktiv.
     [InlineData(false, "D9F1432C929C19B7")]
     [InlineData(true, "DA3108DDFB02E1E5")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
@@ -514,9 +497,9 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 30, StartLeague = League.Oberliga });
-        // Seed 8: Der Startwurf (+0x19 gewürfelt) verschiebt die Zufallsfolge der
-        // Managerpaarungen; Seed 7 hatte danach in der 2. Liga 3 von 216 Unentschieden (1,4 %). Mittel über Seeds 1–16 vorher
-        // und nachher gleich (Bundesliga 11,4/11,2 %, 2. Liga 8,5/8,5 %, Oberliga 9,2/9,4 %; Tore 6,50/6,33, 7,79/7,84, 8,04/8,09).
+        // Seed 8: Der Startwurf (+0x19 gewürfelt) bestimmt die Zufallsfolge der Managerpaarungen; bei Seed 7 hat die 2. Liga nur
+        // 3 von 216 Unentschieden (1,4 %). Mittel über Seeds 1–16: Bundesliga 11,2 %, 2. Liga 8,5 %, Oberliga 9,4 %; Tore 6,33,
+        // 7,84, 8,09.
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 8);
         while (game.Cups.PlayedMatchDays < 36)
             TestSeason.PlayMatchDay(game);

@@ -37,8 +37,8 @@ public class WeltkugelDosboxTests
         // Tageslauf 0x07169 Datei 0x07402–0x07AEF, Kaderplätze der Manager im Poolaufbau Datei 0x5B0BB–0x5B2BE,
         // Platzwahl Datei 0x29C91, Startwerte Datei 0x29DA4, Markt Datei 0x43A83, Pokalauslosungen Datei 0x298B1 und
         // 0x43A8C sowie Pokalspiele); ändert sich eine davon, ist die Saat neu zu suchen.
-        // Saat 3 statt 28 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 28 wird der Manager nicht in vier Saisons Bundestrainer, unter 1–40 erfüllen 3, 5, 7, 8 … die
-        // Vorbedingung.
+        // Unter den Saaten 1–40 erfüllen 3, 5, 7, 8 … die Vorbedingung, bei 28 wird der Manager nicht in vier Saisons
+        // Bundestrainer; die Ligamischung des Programmstarts (Datei 0x439F5–0x43A17) gehört zur Folge.
         var game = NewGame.Create(Formats.ClubDatabase.Parse(data), setup, seed);
         Assert.Equal(mode, game.National.Mode);
         // Vorbedingung „Verein 2, stark“ wie NationalCoachMode4MenuTests
@@ -329,9 +329,8 @@ public class WeltkugelDosboxTests
     [InlineData(GameMode.Full)]
     public void MultiSeason_ActiveCoach_FirstFriendlySetsEnergy(GameMode mode)
     {
-        // Modus 4 mit Saat 2: bei 3 wird der Manager in keiner Saison Bundestrainer (alle Zugstellen aus den Original-Strömen).
-        // Modus 4 mit Saat 4 statt 2 – Training mit dem Tendenzwert (Datei 0x065BD), anderer Verlauf; bei 1–3 wird der Manager in
-        // keiner Saison Bundestrainer, 4 und 5 erfüllen die Vorbedingung.
+        // Modus 4 mit Saat 4: Bei 1–3 wird der Manager in keiner Saison Bundestrainer, 4 und 5 erfüllen die Vorbedingung (Verlauf
+        // u. a. durch das Training mit dem Tendenzwert, Datei 0x065BD).
         var game = Synthetic(mode, mode == GameMode.Full ? 4 : 3);
         var first = game.Season;
         var seasonsWithFriendly = new HashSet<int>();

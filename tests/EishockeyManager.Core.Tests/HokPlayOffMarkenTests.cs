@@ -203,10 +203,9 @@ public sealed class HokPlayOffMarkenTests
     [Fact]
     public void PlayDate_RecordsMarksPerGame()
     {
-        // Saat 8 statt 7 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 7 ist die Vorbedingung verfehlt. Rückschaltprobe. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 2); // Saat 2 statt 8 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+        // Die Probe hängt an der Saat (Vorbedingung): Der Ligaspieltag rechnet je Minute alle Paarungen aus dem gemeinsamen Zufall
+        // (0x37A62, docs/analyse/live-spieltag.md), alle Zugstellen ziehen aus den Original-Strömen.
+        var game = NewGame.Create(TestGames.CreateDatabase(), Setup(), 2); // Die Probe hängt an der Saat
         TestSeason.PlayRegularSeason(game);
         for (var guard = 0; game.Seasons.Playoffs is null || game.Seasons.Playoffs.Rounds.Count < 2; guard++)
         {

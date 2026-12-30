@@ -68,7 +68,7 @@ public class SaisonwechselProbenTests
     public void PlayoffWithoutManager_EachResultsFieldAloneSwitchesToMinuteLoop(MatchCompetition competition, bool knockOut,
         League league)
     {
-        var game = TestGames.Create(3); // Saat wieder 3 (die Saat 5 aus L13 verdeckte nur den brüchigen Vergleich)
+        var game = TestGames.Create(3);
         MatchEngine.EnsureTeamValues(game);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         var clubs = game.Clubs.Where(c => c.Index < 12 && !managed.Contains(c.Index)).Take(2).ToList();

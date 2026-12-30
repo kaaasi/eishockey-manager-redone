@@ -168,8 +168,7 @@ public class MarketCycleTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_DailyMarket(bool active)
     {
-        // Saat 14 statt 21 – bei Saat 21 hält der Test nur 19 Wechsel (Saaten
-        // 1–30: 13–27, über 22 nur 11, 14, 17). Wie oben: die Probe hängt an der Saat, die Grenze bleibt.
+        // Saat 14: Die Probe hängt an der Saat; bei 21 hält der Test nur 19 Wechsel (Saaten 1–30: 13–27, über 22 nur 11, 14, 17).
         var game = TestGames.Create(14);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

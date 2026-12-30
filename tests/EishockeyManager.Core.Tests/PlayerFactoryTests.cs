@@ -84,12 +84,10 @@ public class PlayerFactoryTests
         var successes = 0;
         // Die Probe hängt an der Saat (Saat 1): Startbelastung 80–120 (A130, Datei 0x42E4C), Spielplan über die Satzfolge,
         // Spielabrechnung 0x544C0 mit random(0, 4) je Kaderplatz vor jedem Spiel eines Managervereins (A093, Datei
-        // 0x548A8–0x548E7), Verletzung außerhalb des Spiels (A864, Datei 0x07462–0x07548) und Alterung verlorener Pool-Spieler
-        // (A391) bestimmen den Zufallsverlauf. Bei anderen Saaten bleiben entweder alle 15 Suchen erfolglos oder eine Suche
-        // läuft über das Saisonende (Continue im Saisonende); Saat 1 vermeidet beides.
-        // Saat 2 statt 1 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 1 bleiben alle 15 Suchen erfolglos. Die Probe hängt an der Saat.
-        // Saat 1 statt 2 – die Werbebewertung am Anfang des ersten Tageslaufs und die Platzwahl ohne Meisterplatz ziehen beim Spielstart (Datei 0x54CC2, 0x29CCC), anderer
-        // Verlauf; unter 1–12 scheitern nur 2 und 8. Die Probe hängt an der Saat.
+        // 0x548A8–0x548E7), Verletzung außerhalb des Spiels (A864, Datei 0x07462–0x07548), Alterung verlorener Pool-Spieler
+        // (A391), Ligamischung aus lrandom (Datei 0x35EDD) und Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2)
+        // bestimmen den Zufallsverlauf. Bei anderen Saaten bleiben entweder alle 15 Suchen erfolglos oder eine Suche läuft über
+        // das Saisonende (Continue im Saisonende); unter 1–12 scheitern nur 2 und 8.
         var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

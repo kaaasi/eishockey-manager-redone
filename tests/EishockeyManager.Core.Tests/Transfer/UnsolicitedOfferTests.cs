@@ -153,15 +153,9 @@ public class UnsolicitedOfferTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_UnsolicitedOffers(bool active)
     {
-        // Saat 24 statt 23 – der Ligaspieltag rechnet je
-        // Minute alle Paarungen aus dem gemeinsamen Zufall (0x37A62, docs/analyse/live-spieltag.md), anderer Zufallsverlauf ab dem
-        // ersten Ligaspieltag; mit 23 ist die Vorbedingung verfehlt. Die Probe hängt an der Saat.
-        // Saat 25 statt 24 – verschränkte
-        // Liga- und Pokaltermine (0x37A62) und Stadionschäden je Manager (0x3CFA0, Datei 0x3D330) zusammen ergeben
-        // einen anderen Zufallsverlauf als jede Änderung allein; bei 24 kommt in vier Saisons kein unaufgefordertes Angebot (passiv
-        // und aktiv, Vorbedingung), 25 ja. Rückschaltprobe: der alte Code mit Saat 25
-        // ebenfalls grün. Die Probe hängt an der Saat.
-        // Saat 6 statt 25 – Länder- und Ligamischung am Saisonwechsel ziehen aus lrandom (Datei 0x35EDD), anderer rand-Verlauf ab dem ersten Saisonwechsel; bei 25 kommt in vier Saisons kein Angebot (passiv und aktiv). Die Probe hängt an der Saat.
+        // Saat 6: Die Probe braucht in vier Saisons ein unaufgefordertes Angebot (Vorbedingung); bei Saat 25 kommt keines (passiv
+        // und aktiv). Den Verlauf bestimmen u. a. der Ligaspieltag je Minute aus dem gemeinsamen Zufall (0x37A62), Stadionschäden
+        // (0x3CFA0, Datei 0x3D330) und die Ligamischung am Saisonwechsel aus lrandom (Datei 0x35EDD). Die Probe hängt an der Saat.
         var game = TestGames.Create(6);
         var offers = 0;
         for (var change = 0; change < 4; change++)

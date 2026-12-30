@@ -99,9 +99,8 @@ public class ManagerClubLineupFieldsTests
     // Stadionschäden (0x3CFA0, Datei 0x3D330), Poolspieler der Computervereine (0x5028/0x4DB6) und die Würfe Deutschlands beim Laden
     // am Markierungstag (Datei 0x554D9–0x5556D). Unter 1–12 scheitert daran nur 9. Die Probe hängt an der Saat.
     [InlineData(10)]
-    // A864: Saat 2 → 4. Mit Saat 2 verletzt der neue Wurf außerhalb des
-    // Spiels (Datei 0x07462–0x07548) im Tageslauf einen Aufgestellten: „Expected 11, Actual 10“, die Lücke hat FILE46 nicht. Das
-    // ist ein Zufallsfeld, kein Fehler der Aufstellung; Saat 4 zieht ihn nicht.
+    // Saat 4: Kein Wurf außerhalb des Spiels (Datei 0x07462–0x07548) verletzt im Tageslauf einen Aufgestellten. Ein solcher
+    // Treffer („Expected 11, Actual 10“, die Lücke hat FILE46 nicht) wäre ein Zufallsfeld, kein Fehler der Aufstellung.
     [InlineData(4)]
     [InlineData(7)]
     [InlineData(77)]

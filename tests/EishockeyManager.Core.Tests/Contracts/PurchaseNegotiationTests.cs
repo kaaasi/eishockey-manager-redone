@@ -258,9 +258,9 @@ public class PurchaseNegotiationTests
     [InlineData(true)]
     public void MultiSeason_FourChanges_RenewalsAtSeasonEnd(bool active)
     {
-        // Saat 1 statt 11 – Bestenliste beim Saisonwechsel: je Manager am Zug Werbebewertung und Spielerwerte aller Manager aus dem rand-Strom (Datei 0x56647 → 0x5D90D → 0x5D04F), anderer Zufallsverlauf ab dem ersten
-        // Saisonwechsel; bei 11 schrumpft der aktive Kader um mehr als drei Spieler. Unter 1–16 erfüllt nur 11 die Prüfung nicht.
-        // Die Probe hängt an der Saat.
+        // Saat 1: Die Probe hängt an der Saat. Beim Saisonwechsel ziehen je Manager am Zug Werbebewertung und Spielerwerte aller
+        // Manager aus dem rand-Strom (Bestenliste, Datei 0x56647 → 0x5D90D → 0x5D04F); bei Saat 11 schrumpft der aktive Kader um
+        // mehr als drei Spieler, unter 1–16 erfüllt nur 11 die Prüfung nicht.
         var game = TestGames.Create(1);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];

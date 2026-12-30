@@ -144,7 +144,7 @@ public class FinanceCalibrationTests(ITestOutputHelper output)
     /// Spieler an jedem Saisonende, wird nicht mehr spielfähig und zahlt Strafen („Weniger als neun Spieler“).
     /// </summary>
     /// <remarks>
-    /// Der Tagestakt 0x07169 im Hauptweg hat die Saat von 3 auf 5 verschoben. Die Sommerpause bucht (wie im Original)
+    /// Die Sommerpause bucht (wie im Original)
     /// vier weitere Monatsabschlüsse ohne Spiele (Ende Mai bis August; kein April-Abschluss). Die
     /// Remake-Regel „Entlassung nach acht Wochen unter −1,5 Mio. DM“ ist entfernt – em.exe kennt keine Entlassung wegen Schulden
     /// (<c>SeasonFlow.Zwangsabstieg.cs</c>). Vorher scheiterte der Manager bei allen Saaten in Saison 2 an dieser Regel; jetzt spielt er vier

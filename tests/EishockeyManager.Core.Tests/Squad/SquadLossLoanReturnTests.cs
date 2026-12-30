@@ -53,8 +53,7 @@ public class SquadLossLoanReturnTests
     /// der Saison nur, wer sich meldet ([ORIGINAL] Datei 0x076FA–0x07951, je Takt random(0, Grenze) = 0 und random(0, 3) = 0); die
     /// übrigen kommen in die Verhandlung am Saisonende (Datei 0x27B64/0x27D05), die <see cref="SeasonModule.StartNextSeason"/> ohne
     /// Oberfläche wie „Abbruch“ abschließt (Spieler geht). Die Manager der Probe kaufen nicht nach, also schrumpft der Kader; die
-    /// übrigen Mehrsaisonproben halten ihn deshalb mit <c>extendExpired</c>. Der Aufbau entspricht der
-    /// früheren Schema-22-Fixture (synthetische Datenbank, Saat 22, Vereine 2 und 14), aber neu begonnen statt geladen.
+    /// übrigen Mehrsaisonproben halten ihn deshalb mit <c>extendExpired</c>. Aufbau: synthetische Datenbank, Vereine 2 und 14.
     /// </summary>
     [Fact]
     public void TwoManagers_SquadLoss_OnlyExpiringContracts()
@@ -62,7 +61,7 @@ public class SquadLossLoanReturnTests
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Aktiv", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "Passiv", Head = 1, ClubIndex = 14 });
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1); // Saat 1 statt 22 (alle Zugstellen aus den Original-Strömen); die Probe hängt an der Saat
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1); // Die Probe hängt an der Saat
         var lost = 0;
         for (var change = 0; change < 4; change++)
         {

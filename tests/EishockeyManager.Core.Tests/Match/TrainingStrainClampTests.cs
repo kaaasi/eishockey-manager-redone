@@ -36,11 +36,8 @@ public class TrainingStrainClampTests
     /// Abnahme FILE02 → drei Spieltage. MENDE (120, Reihe 1) fällt wie in FILE03 bei jeder Saat auf höchstens 70 (Original 50);
     /// vorher blieb er über 120. Ob auch HOCK und SIKORA (115/117) die Grenze 128 vor einem Training erreichen, hängt vom Zufall
     /// der Spiele ab (Original ja, Remake je Saat).
-    /// Mit den Reihen aus dem Vorspiel kippt MENDE bei 37 von 40 Saaten (1 … 40; alter Code 40 von 40);
-    /// bei 3, 25 und 28 steht er nach Spieltag 3 bei 125–126, also im letzten Zahn vor 128. Saat 3 deshalb durch 4 ersetzt.
-    /// Mit dem verschränkten Ligaspieltag (0x37A62, alle Paarungen je
-    /// Minute aus dem gemeinsamen Zufall) kippt MENDE wieder bei 37 von 40 Saaten (nicht 17, 21; dazu 77 mit 122, letzter Zahn).
-    /// Saat 77 deshalb durch 5 ersetzt.
+    /// MENDE kippt bei 37 von 40 Saaten (1 … 40); die Saaten der Theorie sind solche, bei denen er kippt, also nicht nach
+    /// Spieltag 3 im letzten Zahn vor 128 steht.
     /// </summary>
     [GameDataTheory]
     [InlineData(1993)]
@@ -86,15 +83,13 @@ public class TrainingStrainClampTests
                     continue;
                 var remake = start.Clubs[manager.ClubIndex].Players;
                 var distance = remake.Average(p => p.Strain) - original.Average(p => p.Strain);
-                // ±17 statt ±15 – mit den 5-Minuten-Strafen nach dem
-                // lrandom-Zyklus liegt FILE16A→17 bei Saat 77 bei +15,7 (Saaten 1993, 1–7, 77, 4711: Mittel 9,1, vorher 9,2; nur
-                // Saat 77 über 12). Das Mittel über die Saaten (unten) bleibt die eigentliche Prüfung.
+                // ±17: Mit den 5-Minuten-Strafen nach dem lrandom-Zyklus liegt FILE16A→17 bei Saat 77 bei +15,7 (Saaten 1993, 1–7,
+                // 77, 4711: Mittel 9,1; nur Saat 77 über 12). Das Mittel über die Saaten (unten) bleibt die eigentliche Prüfung.
                 Assert.InRange(distance, -17, 17);
                 distances.Add(distance);
             }
         }
-        // ±11 statt ±10 – FILE16A→17 über die fünf Saaten 10,1 (Saat 77
-        // bei 15,7); über zehn Saaten (1993, 1–7, 77, 4711) Mittel 9,1 wie vorher 9,2, also kein Abdriften durch die Änderung.
+        // ±11: FILE16A→17 über die fünf Saaten 10,1 (Saat 77 bei 15,7); über zehn Saaten (1993, 1–7, 77, 4711) Mittel 9,1.
         Assert.InRange(distances.Average(), -11, 11);
     }
 }

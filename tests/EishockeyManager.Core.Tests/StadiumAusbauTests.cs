@@ -45,13 +45,12 @@ public class StadiumAusbauTests
     [Fact]
     public void SeveralProjects_BuildInParallel()
     {
-        // Saat 2: Der Nachrichtenspeicher (24 Plätze, [ORIGINAL] FinanceInbox.Post) ist voll, wenn ein Zustand fertig wird; die
+        // Saat 1: Der Nachrichtenspeicher (24 Plätze, [ORIGINAL] FinanceInbox.Post) ist voll, wenn ein Zustand fertig wird; die
         // Meldung fällt dann wie im Original weg. Die Füllung hängt am Zufallsverlauf: Spielvorbereitung 0x8365, Spielplan über
         // die Satzfolge (A113/A142, Datei 0x4E7C7), Startbelastung 80–120 (A130, Datei 0x42E4C), Lader beim Spielstart (Datei
-        // 0x439BB), Verträge und Angebote des Tageslaufs 0x07169 (Datei 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz
-        // (Datei 0x42E6B) im gemeinsamen Strom. Bei Saat 1 ist der Speicher voll (zwei Meldungen), bei Saaten 2–6 gibt es drei
-        // Meldungen. Die Probe hängt an der Saat.
-        // Saat 1 statt 2 – Länder- und Ligamischung des Programmstarts ziehen aus lrandom nach srand(time(0)) Nr. 2 (Datei 0x439F5–0x43A17), anderer Zufallsverlauf ab dem Spielstart; bei 2 kommt nur eine Fertigmeldung an, bei 1 drei. Die Probe hängt an der Saat.
+        // 0x439BB), Ligamischung des Programmstarts (Datei 0x439F5–0x43A17), Verträge und Angebote des Tageslaufs 0x07169 (Datei
+        // 0x07402–0x07AEF), Pool (Datei 0x29896) und Starttendenz (Datei 0x42E6B) im gemeinsamen Strom. Bei Saat 1 kommen drei
+        // Fertigmeldungen an, bei Saat 2 nur eine. Die Probe hängt an der Saat.
         var game = TestGames.Create(1);
         var me = game.ActiveManager;
         me.SetMoney(Rich);

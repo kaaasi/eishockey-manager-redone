@@ -268,8 +268,7 @@ public class SaisonwechselZwangsabstiegTests
         // Mehrsaisonprobe (AGENTS.md §5), 20 Saisonwechsel: aktiver Manager mit −700.000 DM steigt jede Saison zwangsweise ab,
         // bis er in der Oberliga ist (dort kein Zwangsabstieg); passiver Manager mit Guthaben bleibt unberührt. Ligagrößen
         // bleiben 12/12/12.
-        // Saat 50 statt 49: Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8), anderer Verlauf. Einzelne
-        // Saaten verfehlen den erwarteten Zwangsabstieg (unter 41–56: 45 und 49), auch ohne diese Regel (dort 64).
+        // Saat 50: Einzelne Saaten verfehlen den erwarteten Zwangsabstieg (unter 41–56: 45 und 49).
         var game = Create(seed: 50, europe: europe, clubs: [5, 8]);
         for (var season = 0; season < 20; season++)
         {

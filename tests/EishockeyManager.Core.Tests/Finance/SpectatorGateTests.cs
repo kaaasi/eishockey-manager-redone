@@ -38,11 +38,11 @@ public class SpectatorGateTests
     [Fact]
     public void HomeGate_KnownDuringMatch_EqualsBookedSpectators()
     {
-        // Saat 11: die Probe liest nur die erste Paarung des Live-Tags (Satzfolge); unter 1–10 steht das Heimspiel von Verein 2
-        // in 40 Schritten bei keiner Saat dreimal dort, erst bei 11 (Spielrechnung (MatchEngine*), Wanderung 0x9D1B und
-        // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E aus den Original-Strömen). Die Probe hängt an der Saat.
-        // 60 statt 40 Schritte: mit dem Trainingsbonus aus dem Tendenzwert (Datei 0x065BD) anderer Verlauf; nach 40 Schritten
-        // zählt die Probe unter den Saaten 1–40 bei keiner drei Heimspiele (Saat 11: zwei), mit 60 Schritten bei Saat 11 drei.
+        // Saat 11 mit 60 Schritten: Die Probe liest nur die erste Paarung des Live-Tags (Satzfolge) und braucht dort dreimal das
+        // Heimspiel von Verein 2; unter den Saaten 1–40 zählt sie nach 40 Schritten bei keiner drei Heimspiele (Saat 11: zwei),
+        // mit 60 Schritten bei Saat 11 drei. Die Folge hängt an Spielrechnung (MatchEngine*), Wanderung 0x9D1B, Datumswurf
+        // random(0, 3) jeder Nachricht (0x4B2F6, Datei 0x4B33E) und Trainingsbonus aus dem Tendenzwert (Datei 0x065BD). Die
+        // Probe hängt an der Saat.
         var game = TwoManagers(11);
         var manager = game.Managers[0];
         var probe = new Probe(game);
