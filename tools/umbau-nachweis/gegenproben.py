@@ -179,7 +179,7 @@ def probe_begruendung(stand, daten, ablage):
     return fehler, bericht
 
 
-INFO_ZEILE = 'InfoText(s, 167 - mini.Measure("SPIELSTAND:" + _infoPath) / 2, 77, "SPIELSTAND:" + _infoPath, Colors.White);'
+INFO_ZEILE = 'InfoText(s, 167 - mini.Measure(path) / 2, 77, path, Colors.White);'
 
 
 def probe_temp_zeile(stand, daten, ablage):
@@ -200,7 +200,7 @@ def probe_temp_zeile(stand, daten, ablage):
     fehler, bericht = [], []
     for name, neu, rot in (("unverändert", None, False),
                            ("Farbe", INFO_ZEILE.replace("Colors.White", "1"), True),
-                           ("Text", INFO_ZEILE.replace('77, "SPIELSTAND:"', '77, "SPIELSTNAD:"'), True),
+                           ("Text", INFO_ZEILE.replace("77, path", '77, path.Replace("SPIELSTAND", "SPIELSTNAD")'), True),
                            ("1 Pixel rechts", INFO_ZEILE.replace("167 -", "168 -"), True),
                            ("1 Pixel tiefer", INFO_ZEILE.replace("/ 2, 77,", "/ 2, 78,"), True),
                            ("fehlt", "", True)):
