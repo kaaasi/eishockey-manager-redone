@@ -269,6 +269,33 @@ public sealed class HokImportAccessTests : IDisposable
         }
     }
 
+    /// <summary>
+    /// Nach dem Laden eines Original-Spielstands ist beim Sichern die vorhandene eigene Datei vorbelegt, auch in anderer Schreibweise; es entsteht keine
+    /// zweite zum selben Namen.
+    /// </summary>
+    [GameDataFact]
+    public void SaveDialog_AfterLoadingHok_PresetsExistingFileInAnyCase()
+    {
+        Copy("FILE05.HOK");
+        var own = Path.Combine(_directory, "file05.ems");
+        File.WriteAllText(own, "alt");
+        var d = NewDriver();
+        d.OpenTile("Laden");
+        var rect = EntryRectOf(_directory, "FILE05.HOK");
+        d.Click(rect.X + 3, rect.Y + 3);
+        d.Press(Key.Enter);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        d.OpenTile("Sichern");
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        Assert.Equal("FILE05.EMS", screen.ShownFileName);
+        d.Press(Key.Enter);
+        Assert.True(screen.IsConfirming);
+        d.Press(Key.Enter);
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.NotNull(SaveGame.Load(File.ReadAllBytes(own)).Game);
+        Assert.Equal(2, Directory.GetFiles(_directory).Length);
+    }
+
     /// <summary>Ein getippter Name ohne Endung bleibt nach „Bloß nicht !“ stehen und lässt sich weiter ergänzen.</summary>
     [GameDataFact]
     public void SaveDialog_TypedName_StaysEditableAfterNo()

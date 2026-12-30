@@ -220,6 +220,16 @@ public static class SaveFiles
         return found ?? Path.Combine(directory, wanted);
     }
 
+    /// <summary>
+    /// Pfad einer ausgewählten Datei: genau <paramref name="fileName"/>, auch wenn es sie nicht mehr gibt, nie eine andere, deren Name sich nur in der
+    /// Schreibweise unterscheidet. Auf Systemen ohne Groß-/Kleinschreibung ist das dieselbe Datei; dort gilt die Schreibweise der Platte.
+    /// </summary>
+    public static string PathOfSelected(string directory, string fileName)
+    {
+        var exact = Path.Combine(directory, fileName);
+        return File.Exists(exact) ? FindFile(directory, fileName) : exact;
+    }
+
     /// <summary>Endung der Zwischendatei beim Schreiben.</summary>
     public const string TempSuffix = ".tmp";
 
