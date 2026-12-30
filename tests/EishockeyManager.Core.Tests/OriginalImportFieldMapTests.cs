@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -95,7 +96,7 @@ public partial class OriginalImportFieldMapTests
     private static string ImportCode()
     {
         var root = RepositoryRoot();
-        var files = Directory.GetFiles(Path.Combine(root, "src", "EishockeyManager.Core", "Originalstand"), "OriginalImport*.cs")
+        var files = CoreAssemblies.ModuleFiles("Originalstand", "OriginalImport*.cs")
             .Append(Path.Combine(root, "src", "EishockeyManager.Formats", "OriginalSaveHeader.cs"));
         return string.Join("\n", files.Select(f => StripComments(File.ReadAllText(f))));
     }

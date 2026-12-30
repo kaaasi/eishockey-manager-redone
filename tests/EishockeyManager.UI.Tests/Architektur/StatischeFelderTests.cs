@@ -1,5 +1,6 @@
 using System.Reflection;
 using EishockeyManager.Core;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.UI.Tests.Architektur;
 
@@ -65,7 +66,7 @@ public sealed class StatischeFelderTests
         ["SaveGame.FieldNames"] = "Zwischenspeicher der Feldnamen",
     };
 
-    private static readonly IReadOnlyList<Type> CoreTypes = OwnTypes(typeof(GameState).Assembly.GetTypes());
+    private static readonly IReadOnlyList<Type> CoreTypes = OwnTypes(CoreAssemblies.Types);
 
     [Fact]
     public void BeschreibbareFelder_NurDieGenannten()
@@ -79,7 +80,7 @@ public sealed class StatischeFelderTests
 
     /// <summary>Tabellen in statischen Feldern (Arrays, Listen) ändert nur der statische Konstruktor.</summary>
     [Fact]
-    public void Tabellen_AendertNurDerStatischeKonstruktor() => AssertExact(Growing, ChangedTables(typeof(GameState).Assembly, CoreTypes));
+    public void Tabellen_AendertNurDerStatischeKonstruktor() => AssertExact(Growing, ChangedTables(CoreAssemblies.All, CoreTypes));
 
     /// <summary>Gegenprobe: Jede der drei Suchen findet ihre Art von Feld, und nur sie.</summary>
     [Fact]
@@ -88,7 +89,7 @@ public sealed class StatischeFelderTests
         Assert.Equal(["Sample.Property", "Sample.Written"], WritableFields(typeof(Sample)).Select(Name).Order(StringComparer.Ordinal));
         Assert.Equal(["Sample.Cell", "Sample.Table"], HolderFields(typeof(Sample)).Select(Name).Order(StringComparer.Ordinal));
         Assert.Equal(["Sample.Filled", "Sample.Numbers"],
-            ChangedTables(typeof(Sample).Assembly, [typeof(Sample)]).Order(StringComparer.Ordinal));
+            ChangedTables([typeof(Sample).Assembly], [typeof(Sample)]).Order(StringComparer.Ordinal));
     }
 
     private static void AssertExact(Dictionary<string, string> expected, IEnumerable<string> found)
@@ -124,8 +125,8 @@ public sealed class StatischeFelderTests
     }
 
     /// <summary>Geänderte Tabellen; beschreibbare Felder und Objekte mit Zustand stehen schon in den anderen Listen.</summary>
-    private static IEnumerable<string> ChangedTables(Assembly assembly, IEnumerable<Type> types) =>
-        new StaticMutations(assembly, types).Fields.Where(f => f.IsInitOnly && !HoldsState(f.FieldType)).Select(Name);
+    private static IEnumerable<string> ChangedTables(IReadOnlyCollection<Assembly> assemblies, IEnumerable<Type> types) =>
+        new StaticMutations(assemblies, types).Fields.Where(f => f.IsInitOnly && !HoldsState(f.FieldType)).Select(Name);
 
     private static string Name(FieldInfo field) =>
         $"{field.DeclaringType!.Name}.{(field.Name.StartsWith('<') ? field.Name[1..field.Name.IndexOf('>')] : field.Name)}";
@@ -135,7 +136,7 @@ public sealed class StatischeFelderTests
     {
         public HashSet<FieldInfo> Fields { get; } = [];
 
-        public StaticMutations(Assembly assembly, IEnumerable<Type> types) : base(assembly)
+        public StaticMutations(IReadOnlyCollection<Assembly> assemblies, IEnumerable<Type> types) : base(assemblies)
         {
             var walked = types.ToHashSet();
             foreach (var method in Types.Where(t => walked.Contains(t) || IsGenerated(t) && t.DeclaringType is { } outer && walked.Contains(outer))

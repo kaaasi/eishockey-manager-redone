@@ -1,4 +1,5 @@
 using System.Reflection;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.Tools;
 
 namespace EishockeyManager.Core.Tests.Architektur;
@@ -100,7 +101,7 @@ public class GameModuleTests
         Assert.Equal(Extracted.Values.Order(StringComparer.Ordinal), ModuleFields.Select(f => f.FieldType.Name).Order(StringComparer.Ordinal));
         foreach (var (folder, module) in Extracted)
         {
-            Assert.DoesNotContain(Directory.EnumerateFiles(Path.Combine(root, "src", "EishockeyManager.Core", folder), "*.cs"),
+            Assert.DoesNotContain(CoreAssemblies.ModuleFiles(folder),
                 f => File.ReadAllText(f).Contains("partial class GameState", StringComparison.Ordinal));
             var own = ModuleFields.Single(f => f.FieldType.Name == module).FieldType.GetFields(Declared).Select(Name).ToHashSet();
             Assert.Empty(own.Intersect(frame));
@@ -131,7 +132,7 @@ public class GameModuleTests
     public void OriginalStateFiles_BelongToOneModule()
     {
         var classes = Extracted.Values.Append("GameState").ToList();
-        var mixed = Directory.EnumerateFiles(Path.Combine(RepositoryRoot(), "src", "EishockeyManager.Core", "Originalstand"), "*.cs")
+        var mixed = CoreAssemblies.ModuleFiles("Originalstand")
             .Select(f => (File: Path.GetFileName(f), Text: File.ReadAllText(f)))
             .Select(f => (f.File, Owners: classes.Where(c => f.Text.Contains($"partial class {c}\n", StringComparison.Ordinal)).ToList()))
             .ToList();
