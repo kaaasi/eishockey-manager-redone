@@ -584,8 +584,9 @@ Geprüft an `em.exe` (`ndisasm -b 16`), Tests `ManagerPairingPenaltyTests`.
   schon gesetzt. Remake: kein `MatchEvent(Penalty)` mehr, Vereinsminuten und Strafbank bleiben.
 - **R8W3I-05, Managerwert.** 0x35897 liest das Byte DGROUP 0x974B + 0x1AF · (Vereinsfeld 0x16), geschrieben nur von 0x952C
   mit Schalter ≠ 0 (0x9672): clamp(d/5 + 20, 0, 40) bzw. **100 bei weniger als neun** aufgestellten und eingesetzten
-  Spielern (Zählung 0x388F6 über Stub 0x149D:0x89, 0x9698–0x96A8). Schalter 1 nur im Tageslauf 0x54C9F, Schleife über die
-  Manager 0 … [0x386] − 1 und den Bundestrainer (5) bis Tag 0x3F (0x54F9C–0x54FBF), also vor den Spielen des Tages; die
+  Spielern (Zählung 0x388F6 über Stub 0x149D:0x89, 0x9698–0x96A8). Schalter 1 im Tageslauf 0x54C9F, Schleife über die
+  Manager 0 … [0x386] − 1 und den Bundestrainer (5) bis Tag 0x3F (0x54F9C–0x54FBF), also vor den Spielen des Tages, und im Spiel
+  nach gezeigten Ligapaarungen am Drittelende (0x4F1D5, Verletzungen Punkt 4); die
   Aufrufe 0x54DAA und 0x555D6 haben Schalter 0 (nur Teamwerte). `[APPROX]` Das Remake rechnet den Wert beim Spiel aus
   demselben Stand (`LiveTeamOf`, „weniger als neun“ = `FinanceModule.IsShortHanded`); der Zweig 100 war vorher toter Code.
 - **R8W3I-06, Nationalteam des Bundestrainers.** 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0;
