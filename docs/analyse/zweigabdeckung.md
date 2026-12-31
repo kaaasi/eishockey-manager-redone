@@ -1,7 +1,7 @@
 # Zweigabdeckung von em.exe
 
 Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Zahlen und
-Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); offen sind noch drei Zweige `fehlt` (Z-57). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); offen sind noch fünf Zweige `fehlt` (Z-57). Die Zeile „übrige“ und die Summe enthalten die Zuordnungen der Runde 36 noch nicht; sie stehen in den Berichten `zweigabdeckung-36-*.md`. Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -15,9 +15,9 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Tagesablauf | 44 | 850 | 850 | 763 | 59 | 28 | 0 | 0 |
 | Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
-| Bildschirme mit Regeln | 5 | 680 | 680 | 631 | 27 | 19 | 3 | 0 |
+| Bildschirme mit Regeln | 5 | 680 | 680 | 629 | 27 | 19 | 5 | 0 |
 | übrige (vor allem Bildschirme) | 165 | 2557 | 0 | 0 | 0 | 0 | 0 | 2557 |
-| **Summe** | 320 | 5935 | 3378 | 2994 | 298 | 83 | 3 | 2557 |
+| **Summe** | 320 | 5935 | 3378 | 2992 | 298 | 83 | 5 | 2557 |
 
 Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 
@@ -31,7 +31,7 @@ Saisonwechsel und zählt ganz beim Tagesablauf.
 | 0x4A1DB | Vertragsverhandlung | 72 | 62 | 8 | 2 | 0 | Z-07, Z-44, Z-45, Z-49, Z-50 |
 | 0x465F1 | Transferliste | 94 | 84 | 10 | 0 | 0 | Z-46, Z-48, Z-51 |
 | 0x40364 | Aufstellung (Verein und Land, auch im Spiel) | 153 | 150 | 0 | 3 | 0 | Z-47, Z-52, Z-53 |
-| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 171 | 6 | 14 | 3 | Z-43, Z-54, Z-55, Z-56, Z-57 |
+| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 169 | 6 | 14 | 5 | Z-43, Z-54, Z-55, Z-56, Z-57 |
 | 0x58A57 | Finanzen | 167 | 164 | 3 | 0 | 0 | – |
 
 **Wie sicher ist das?** Beide Seiten wurden gelesen; em.exe wurde nur bei den Funden mit „nachgebildet“ ausgeführt. In den ersten vier Themen gilt: Eine zweite, blinde Zuordnung von 40 zufälligen Zweigen (10 je
@@ -123,7 +123,7 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-54 | 0x285F2 0x285FB 0x28605 0x28672 0x2869D | Spielvorbereitung, versteckt: Rechtsklick genau auf (318, 239) startet sofort ein Spiel mit festem Managernamen (DGROUP 0x4B4B), Kopf 0 und dem Verein auf Platz 0. Fehlt ohne Marke. |
 | Z-55 | 0x284CA 0x289D4 0x289DA 0x289E1 0x289E7 0x28A05 | Spielvorbereitung: Der Notizblock unten links hängt nur, wenn die Einstellungen für die Bestenliste zählen, sonst bleibt ein leerer Haken (kb\1, zwei Bilder übereinander). Das Remake zeichnet immer den Block. |
 | Z-56 | 0x28B19 0x28B49 0x2926A 0x29273 0x29279 0x293EF 0x29438 0x29453 | Spielvorbereitung: Ein vergebener Kopf ist gesperrt, im Remake können zwei Manager denselben haben. Ein Name braucht mindestens zwei Zeichen. Eine geleerte Zeile bleibt leer stehen, im Remake rücken die übrigen auf. |
-| Z-57 | 0x28F6E 0x28F74 0x28F7B | Spielvorbereitung bei offener Kopf- oder Vereinswahl: Ein Klick ins Namensfeld (x 46 bis 135) schließt das Fenster. Die Kopf- und Wappenfelder aller Zeilen bleiben bedienbar (0x28A6D–0x28ADD): Linksklick wechselt direkt zu diesem Feld, Rechtsklick leert die Zeile. Im Remake wirken dort nur Auswahl, Rechtsklick (schließt) und Esc (`SetupScreen.Update` ruft je Modus nur die Auswahl auf); am Original gelesen, am Remake nachgestellt. **Offen.** |
+| Z-57 | 0x28B9E 0x28BA7 0x28F6E 0x28F74 0x28F7B | Spielvorbereitung bei offener Kopf- oder Vereinswahl: Ein Linksklick bei x 46 bis 135 und y ab 45 schließt das Fenster, unabhängig von der Zeile, also auch zwischen und unter den Namensfeldern (nachgebildet: `docs/reviews/2026-12-31-zweige-liste.md`). Die Kopf- und Wappenfelder aller Zeilen bleiben bedienbar (0x28A6D–0x28ADD): Linksklick wechselt direkt zu diesem Feld, Rechtsklick leert die Zeile. Beim Wechsel in dieselbe Auswahl einer anderen Zeile bleibt das Fenster ohne Neuzeichnen stehen (0x28B9E); beim Wechsel zwischen Kopf- und Vereinswahl wird es neu gezeichnet, ohne Blende (0x28BA7). Im Remake wirken dort nur Auswahl, Rechtsklick (schließt) und Esc (`SetupScreen.Update` ruft je Modus nur die Auswahl auf); am Original gelesen, am Remake nachgestellt. **Offen.** |
 
 ## Entscheidungen für den Nutzer (am Rundenende)
 
