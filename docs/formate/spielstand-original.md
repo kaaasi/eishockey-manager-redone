@@ -1386,8 +1386,9 @@ rückwärts); der Export ändert den Spielstand nicht (Test `OriginalExportTests
   ab Saison 2 Titel und Startordnung der Vorsaison (History N).
 - **Import, für die Rundreise angepasst:** Managerkopf aus `0178+m` (`OriginalImport.cs`); Teamwerte Originalwert − Datenbankwert
   (#729); Eingesetzte genau
-  wie +0x0A (zuerst die nur von der Automatik Eingesetzten herausnehmen). Play-off-Spiel mit Gleichstand und Penaltysieger: der
-  Export zählt den Penaltytreffer zum Ergebnis (im Original kein Gleichstand).
+  wie +0x0A (zuerst die nur von der Automatik Eingesetzten herausnehmen). Play-off-Spiel mit Penaltyschießen: Das
+  Ergebnis enthält die Treffer wie im Original. Nur Spielstände bis 0.91 kennen einen Gleichstand mit Sieg des Heimvereins
+  (Treffer nicht gespeichert); dort gibt der Export dem Heimverein einen Treffer dazu.
 - **Zugang:** `emtool hok export <spielstand.ems> <ziel.hok> [--gamedata ordner] [--force]`; Prüfhilfe für die DOSBox-Probe:
   `emtool hok export --neu <name> <vereinsindex> <ziel.hok> [--spieltage n] [--kopf n] [--ems datei] [--seed n]` (neues Spiel mit Saat n, Vorgabe 1993, n Ligaspieltage über
   `GameState.Continue`). Ergebnis mit `emtool hok dump` lesbar.

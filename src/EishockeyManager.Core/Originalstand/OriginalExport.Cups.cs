@@ -318,8 +318,9 @@ public sealed partial class Playoffs
                     var homeFirst = m.Home == s.HomeClub;
                     // [ORIGINAL] Im Original steht der Penaltytreffer im Ergebnis (kein Gleichstand, Import: „Gleichstand zählt für den
                     // Gast“ nur zur Sicherheit). [ORIGINAL] Ein Gleichstand mit Sieg des Gastes bleibt stehen (A706, FILE77: Halbfinale
-                    // Spiel 4 4:4, Platz 8 gewinnt als Gast, 0x3166E). [APPROX] Gewinnt der Heimverein ein Remake-Spiel mit Gleichstand
-                    // im Penaltyschießen, bekommt er den Treffer dazu, sonst läse der Import den Gast als Sieger.
+                    // Spiel 4 4:4, Platz 8 gewinnt als Gast, 0x3166E). [APPROX] Nur in Spielständen
+                    // bis 0.91 gewinnt der Heimverein bei Gleichstand im Penaltyschießen (die Treffer sind dort nicht gespeichert): Er
+                    // bekommt einen Treffer dazu, sonst läse der Import den Gast als Sieger. Neue Spiele enthalten die Treffer.
                     var (hg, ag) = (m.HomeGoals, m.AwayGoals);
                     if (hg == ag && m.PenaltyWinner == m.Home)
                         hg++;

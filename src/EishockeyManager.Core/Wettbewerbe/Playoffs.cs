@@ -101,8 +101,8 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     /// nimmt eine ab (0x39088) und setzt sie wieder (0x39789) – zwei Marken. [ORIGINAL] Minutenweg, Tor in der Verlängerung: eine
     /// Marke wie beim Pokal (<see cref="CupMatch.FromReport"/>): die Verlängerung zieht die Marken ab (Datei 0x381FF–0x3824B), 0x38402
     /// schreibt den Stand ohne Marken + Tor mit Heim + 30 (C07, A924; Beleg <c>c07_marken.py</c> Zeile 2). [APPROX] Die eine Marke des schnellen Wegs (Zusatzwurf der ersten offenen Paarung, siehe
-    /// <see cref="Marks"/>) bildet das Remake nicht nach: dazu gehören die Zusatztore, und die rechnet
-    /// <see cref="OriginalMinutes.FastCupResultWithTie"/> nur bei eigenem Gleichstand.
+    /// <see cref="Marks"/>) setzt das Remake nicht; die Zusatztore dieses Wurfs rechnet
+    /// <see cref="OriginalMinutes.FastCupResultWithTie"/> auch bei ungleichem Ergebnis dazu.
     /// </summary>
     public static int MarksFromReport(MatchReport report) =>
         report.Forfeit ? 0

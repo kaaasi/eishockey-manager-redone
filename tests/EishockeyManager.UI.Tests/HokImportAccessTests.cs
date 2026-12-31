@@ -271,6 +271,45 @@ public sealed class HokImportAccessTests : IDisposable
         Assert.Equal("ZULETZT.HOK", screen.SelectedFileName);
     }
 
+    /// <summary>
+    /// Verschwindet der gezeigte Unterordner, während „Der kleine Mogelguru“ steht, gilt wieder der Spielstandordner. Eine Datei gleichen Namens
+    /// dort ist eine andere: Der erste Klick wählt sie nur, der zweite lädt sie.
+    /// </summary>
+    [GameDataFact]
+    public void AfterMogelguru_FolderGone_SameNameInSaveFolderIsOnlySelected()
+    {
+        var sub = Path.Combine(_directory, "SUB");
+        Copy("FILE11.HOK", "KAPUTT.HOK"); // gültiger Stand unter dem Namen der beschädigten Datei
+        Directory.CreateDirectory(sub);
+        File.Copy(OriginalSave("KAPUTT.HOK"), Path.Combine(sub, "KAPUTT.HOK"));
+        var d = NewDriver();
+        var before = Saved(d.Host.View.Game);
+        void Click(string directory, string name)
+        {
+            var rect = EntryRectOf(directory, name);
+            d.Click(rect.X + 3, rect.Y + 3);
+        }
+
+        d.OpenTile("Laden");
+        Click(_directory, "SUB");
+        Click(sub, "KAPUTT.HOK");
+        Click(sub, "KAPUTT.HOK");
+        Assert.IsType<MogelguruScreen>(d.Host.Current);
+        Directory.Delete(sub, recursive: true);
+        d.Click(160, 120);
+
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        Assert.Equal(_directory, screen.Directory);
+        Assert.Null(screen.SelectedFileName);
+        Assert.Equal("", screen.ShownFileName);
+        Click(_directory, "KAPUTT.HOK");
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal("KAPUTT.HOK", screen.SelectedFileName);
+        Assert.Equal(before, Saved(d.Host.View.Game));
+        Click(_directory, "KAPUTT.HOK");
+        Assert.IsType<MainMenuScreen>(d.Host.Current);
+    }
+
     [GameDataFact]
     public void TryImport_FlagsChecksumError_AndImportsValidSave()
     {

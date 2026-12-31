@@ -227,8 +227,12 @@ public sealed class SaveLoadScreen : Screen
     public override void Enter()
     {
         // [REMAKE] Gibt es das zuletzt gezeigte Verzeichnis nicht mehr (Datenträger entfernt, Ordner gelöscht), gilt wieder der Spielstandordner.
+        // Der Name im Feld gehört zum verschwundenen Ordner: Bliebe er stehen, lüde der erste Klick eine gleichnamige andere Datei.
         if (Directory is { } directory && directory != Context.Directory && SaveFiles.TryList(directory) is null)
+        {
             Context.DialogDirectory = null;
+            SetFile("");
+        }
         Refresh();
     }
 
