@@ -10,7 +10,7 @@ Spur `zweige-3` (#1276), Stand `main` c7fe2fb, 31.12.2026. Alle Adressen sind Da
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0x3F000–0x577FF | 61 | 981 | 981 | 712 | 144 | 24 | 101 | 0 |
 
-Die 101 Zweige der Klasse „fehlt“ ergeben 23 Funde: einen P1, acht P2, vierzehn P3. „Bewusst anders“ sind nur die Handbuchfrage (Kopierschutz) und der
+Die Zweige der Klasse „fehlt“ (heute 104) ergeben 24 Funde: einen P1, neun P2, vierzehn P3. „Bewusst anders“ sind nur die Handbuchfrage (Kopierschutz) und der
 versteckte Dauerlauf (DGROUP 0x1DB).
 
 **Wie sicher ist das?** Eine Zuordnung durch einen Bearbeiter, keine zweite, blinde Zuordnung. Beide Seiten wurden gelesen. „umgesetzt“ heißt
@@ -21,7 +21,7 @@ Spalte „Beleg“: **nachgebildet** = die Bytes der Funktion im Emulator (`tool
 Dateiaufrufe durch Attrappen ersetzt; **nachgestellt** = Wirkung im Remake mit einem Wegwerftest gezeigt; **gelesen** = nur gelesen. Die Skripte sind nicht eingecheckt.
 Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 
-Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z3-24, 0x484D4 in Z3-14); die Tabellen dieses Berichts zeigen den Stand davor, die CSV den heutigen.
+Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z3-24, 0x484D4 in Z3-14); die Zähltabellen (Ergebnis, je Funktion) zeigen den Stand davor, die Fundtabellen und die CSV den heutigen.
 
 ## P1 – Werte falsch
 
@@ -57,7 +57,7 @@ Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z3-2
 | Z3-17 | 0x5405F 0x54067 | Die Wiederholung einer Torszene mit „r“ oder „w“ wählt die Szene neu und zieht dabei aus dem Spielzufall. | Dieselbe Szene ohne Zug; als `[APPROX]` in `GoalSceneCall` bekannt. **Zufallsfolge weicht ab.** | nachgebildet: je Wiederholung ein neuer Ablauf mit eigener Szenenwahl |
 | Z3-18 | 0x53D85 | Ohne einen einzigen Eingesetzten endet die Torszene vor Szenenwahl und Reporter. | Die Szene wird trotzdem gezogen. Praktisch nie. | nachgebildet: kein Ablauf |
 | Z3-19 | 0x5122A | Stärken: Auch die Werte des Bundestrainers werden beim Öffnen neu gerechnet. | Zeigt die gespeicherten Werte (`StatisticsStrength.cs:Compute`). | gelesen |
-| Z3-20 | 0x48EC1 0x48EDC | Beim Verlassen der Taktik werden Zuschläge auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“. | Keine Kürzung. | nachgebildet: 60 und 60 ergibt 40 |
+| Z3-20 | 0x48EC1 0x48EDC | Beim Verlassen der Taktik werden Zuschläge auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“. | Keine Kürzung. | nachgebildet: 60 und 60 ergibt 40. Im Spiel ohne Folge: Das Remake begrenzt Grund und Zuschlag schon vorher auf 100; sichtbar nur beim nächsten Öffnen. |
 | Z3-21 | 0x422A2 | „VERL.“ in Farbe 0x10. | Farbe der Zeile. In der Aufstellung ist das Teil 4 der Spur `aufstellung-reste`; hier zusätzlich die Verträge. | nachgebildet |
 | Z3-22 | 0x43537 | Endet das Infofile genau mit einem Seitenende („#“ oder 27. Zeile), folgt keine leere Seite. | `InfoFileScreen.cs:Layout` hängt eine an. Mit dem Infofile des Originals ohne Wirkung. | nachgebildet |
 | Z3-23 | 0x41C0C 0x41C83 | Markierungslinien in Farbe 0x10 von x 7 bis 236 (Aufstellung), 258 (Verträge), 158 (Transferliste). | Farbe 17, von x 6 bis 232, 259, 163. | nachgebildet |
