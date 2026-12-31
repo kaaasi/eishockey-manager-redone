@@ -138,9 +138,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x05B0D,0x059B8,Basis 0x238,Tagesablauf,Schleife,MatchEngine.LiveStep.cs,183,umgesetzt,Transfer.Unsolicited.cs:Bidder,"Wiederholen bis zur Annahme; das Remake endet nur ohne passenden Verein nach 10.000 Versuchen ([APPROX], synthetisch)"
 0x05B39,0x05B1A,Basis 0x238,Spiel,Bedingung,Player.Attributes.cs,0,umgesetzt,MatchEngine.Injuries.cs:Inflict,Poolform nur über 20 mindern.
 0x05BB9,0x05B1A,Basis 0x238,Spiel,Schleife,Player.Attributes.cs,61,umgesetzt,MatchEngine.Injuries.cs:Inflict,"Art neu ziehen, bis random(0, 15) die Häufigkeit nicht übersteigt."
-0x05BFB,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.cs,85,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
-0x05C2E,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.cs,34,umgesetzt,MatchEngine.Injuries.cs:Permanent,Schwere Art mit gleicher Wahrscheinlichkeit für immer (0xFF).
-0x05C3F,0x05B1A,Basis 0x238,Spiel,Schleife,CupsNational.Lineup.cs,17,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
+0x05BFB,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,85,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
+0x05C2E,0x05B1A,Basis 0x238,Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,34,umgesetzt,MatchEngine.Injuries.cs:Permanent,Schwere Art mit gleicher Wahrscheinlichkeit für immer (0xFF).
+0x05C3F,0x05B1A,Basis 0x238,Spiel,Schleife,CupsNational.Lineup.InMatch.cs,17,umgesetzt,MatchEngine.Injuries.cs:Serious,Suche in der Liste der neun schweren Arten; jede Art steht nur einmal darin.
 0x05CCB,0x05CA0,Basis 0x238,übrige,Schleife,OriginalImport.League.cs,0,,,
 0x05CEC,0x05CA0,Basis 0x238,übrige,Bedingung,ClubScheduleWindow.cs,0,,,
 0x05D18,0x05CA0,Basis 0x238,übrige,Bedingung,ClubScheduleWindow.cs,0,,,
@@ -530,16 +530,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x097DA,0x0977F,Basis 0x62c,Spiel,Bedingung,CupsNational.Strength.cs,0,umgesetzt,MatchEngine.Minutes.cs:Strengths;MatchEngine.Live.cs:LiveTeamOf,
 0x097E0,0x0977F,Basis 0x62c,Spiel,Bedingung,CupsNational.Strength.cs,0,umgesetzt,MatchEngine.Minutes.cs:Strengths;MatchEngine.Live.cs:LiveTeamOf,
 0x097EE,0x0977F,Basis 0x62c,Spiel,Bedingung,CupsNational.Strength.cs,0,umgesetzt,MatchEngine.Minutes.cs:Strengths;MatchEngine.Live.cs:LiveTeamOf,
-0x09857,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
-0x0985D,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
-0x09868,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
-0x09873,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,ohne Wirkung,,"Hebt eine negative Form vorab auf 0; die Endbegrenzung auf 0 bis 100 tut dasselbe, dazwischen wird die Form nicht verrechnet."
-0x0987E,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
-0x09887,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
-0x0988D,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
-0x0989B,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
-0x098A1,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
-0x098DF,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x09857,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
+0x0985D,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
+0x09868,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,ohne Wirkung,,"Begrenzt Kondition und Technik vorab nach unten auf 0, je nach Schalter; die Endbegrenzung auf 0 bis 100 liefert für negative Werte dasselbe Ergebnis."
+0x09873,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,ohne Wirkung,,"Hebt eine negative Form vorab auf 0; die Endbegrenzung auf 0 bis 100 tut dasselbe, dazwischen wird die Form nicht verrechnet."
+0x0987E,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x09887,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x0988D,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x0989B,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x098A1,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
+0x098DF,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:LineValues,
 0x09917,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
 0x09930,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
 0x0995D,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
@@ -587,7 +587,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x09C47,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
 0x09C4D,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
 0x09C53,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues,
-0x09C6A,0x0977F,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues;MatchEngine.cs:LineValues,
+0x09C6A,0x0977F,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.Managed.cs:ManagedLineValues;MatchEngine.cs:LineValues,
 0x09D31,0x09D1B,Basis 0x62c,Saisonwechsel,Bedingung,MatchEngine.TeamValues.cs,0,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues;MatchEngine.TeamValues.cs:DriftOrder,"Vereine wandern, Länder bekommen nur neue Form"
 0x09D66,0x09D1B,Basis 0x62c,Saisonwechsel,Bedingung,Contracts.cs,48,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues;MatchEngine.TeamValues.cs:TeamValueDrift,Jeder Modus außer 1 wirkt als 3; Zuschlag 3 statt 1
 0x09D8B,0x09D1B,Basis 0x62c,Saisonwechsel,Bedingung,Contracts.cs,85,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues;MatchEngine.TeamValues.cs:TeamValueDrift,Jeder Modus außer 1 wirkt als 3; Zuschlag 3 statt 1
@@ -599,55 +599,55 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x09EF9,0x09D1B,Basis 0x62c,Saisonwechsel,Schleife,Squad.Strength.cs,9,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues,Abwehr und Sturm; Form dreimal samt Feld 0x1E
 0x09F3C,0x09D1B,Basis 0x62c,Saisonwechsel,Schleife,Squad.Strength.cs,0,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues,Abwehr und Sturm; Form dreimal samt Feld 0x1E
 0x09F51,0x09D1B,Basis 0x62c,Saisonwechsel,Schleife,MatchEngine.TeamValues.cs,16,umgesetzt,MatchEngine.TeamValues.cs:DriftTeamValues;MatchEngine.TeamValues.cs:DriftOrder,"Vereine wandern, Länder bekommen nur neue Form"
-0x09FD2,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Angriffszuschlag nicht unter 0
-0x0A019,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Angriffszuschlag nicht unter 0
-0x0A08B,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
-0x0A091,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
-0x0A0B1,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
-0x0A0D1,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
-0x0A0DA,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
-0x0A123,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
-0x0A13A,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
-0x0A157,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Gegenseite bekommt Tore nur bei Differenz unter 25
-0x0A185,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
-0x0A19F,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Gegenseite bekommt Tore nur bei Differenz unter 25
-0x0A1F9,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
-0x0A21A,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
-0x0A248,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
-0x0A260,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
-0x0A27B,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
-0x0A293,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
-0x0A29D,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
-0x0A2A3,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
-0x0A2AC,0x09F5C,Basis 0x62c,Spiel,Schleife,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
-0x0A2B1,0x09F5C,Basis 0x62c,Spiel,Schleife,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
-0x0A2B5,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,
-0x0A2BB,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,
-0x0A2C3,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
-0x0A2CB,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
-0x0A2D4,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
-0x0A2DC,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
-0x0A2E6,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
-0x0A2EC,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
-0x0A2F2,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
-0x0A2FB,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
-0x0A30B,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Unterzahl viertelt
-0x0A317,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Unterzahl viertelt
-0x0A321,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
-0x0A338,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
-0x0A34F,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
-0x0A35A,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,0,umgesetzt,MatchEngine.cs:FullResult,Endstand ohne Minutenwürfe
-0x0A360,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,6,umgesetzt,MatchEngine.cs:FullResult,Endstand ohne Minutenwürfe
-0x0A37D,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,35,umgesetzt,MatchEngine.cs:MinuteChances,
-0x0A383,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,41,umgesetzt,MatchEngine.cs:MinuteChances,
-0x0A38F,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,53,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3A7,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,59,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3AC,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,54,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3B9,0x09F5C,Basis 0x62c,Spiel,Schleife,MatchEngine.cs,41,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3C3,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,31,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3DB,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,7,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3E0,0x09F5C,Basis 0x62c,Spiel,Bedingung,MatchEngine.cs,2,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
-0x0A3EC,0x09F5C,Basis 0x62c,Spiel,Schleife,MatchEngine.cs,10,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x09FD2,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Angriffszuschlag nicht unter 0
+0x0A019,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Angriffszuschlag nicht unter 0
+0x0A08B,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
+0x0A091,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
+0x0A0B1,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Grundtore: Gast nur in der WM und bei Differenz unter 19, Heim bei Differenz über −19"
+0x0A0D1,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
+0x0A0DA,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
+0x0A123,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
+0x0A13A,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
+0x0A157,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Gegenseite bekommt Tore nur bei Differenz unter 25
+0x0A185,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget;MatchEngine.cs:ChanceLimit,
+0x0A19F,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Gegenseite bekommt Tore nur bei Differenz unter 25
+0x0A1F9,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
+0x0A21A,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Besserer von zwei Würfen bei Differenz über 8 mit Wurf 0
+0x0A248,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
+0x0A260,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
+0x0A27B,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
+0x0A293,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Je ein Zusatzpunkt; zweiter Zug nur, wenn der erste nicht 0 ist"
+0x0A29D,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
+0x0A2A3,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
+0x0A2AC,0x09F5C,Basis 0x62c,Spiel,Schleife,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
+0x0A2B1,0x09F5C,Basis 0x62c,Spiel,Schleife,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Kappung auf 10 außer beim Endstand in einem Zug
+0x0A2B5,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,
+0x0A2BB,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,
+0x0A2C3,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
+0x0A2CB,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
+0x0A2D4,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
+0x0A2DC,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Mannschaft ohne Stärke; Gegner über 20 bekommt 9
+0x0A2E6,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
+0x0A2EC,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
+0x0A2F2,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
+0x0A2FB,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,"Halbierung in Play-off, Aufstiegsrunde und Verlängerung"
+0x0A30B,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Unterzahl viertelt
+0x0A317,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Unterzahl viertelt
+0x0A321,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
+0x0A338,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
+0x0A34F,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:Budget,Torhüter draußen vor Minute 58: beide 9
+0x0A35A,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,0,umgesetzt,MatchEngine.cs:FullResult,Endstand ohne Minutenwürfe
+0x0A360,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,6,umgesetzt,MatchEngine.cs:FullResult,Endstand ohne Minutenwürfe
+0x0A37D,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,35,umgesetzt,MatchEngine.cs:MinuteChances,
+0x0A383,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,41,umgesetzt,MatchEngine.cs:MinuteChances,
+0x0A38F,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,53,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3A7,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,59,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3AC,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,54,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3B9,0x09F5C,Basis 0x62c,Spiel,Schleife,OriginalMatch.cs,41,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3C3,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,31,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3DB,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,7,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3E0,0x09F5C,Basis 0x62c,Spiel,Bedingung,OriginalMatch.cs,2,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
+0x0A3EC,0x09F5C,Basis 0x62c,Spiel,Schleife,OriginalMatch.cs,10,umgesetzt,MatchEngine.cs:MinuteChances,Je Punkt eine Chance von 1/20; beim Gast wird wie im Original um 2 erhöht
 0x0A402,0x0A3F7,Basis 0x62c,Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:Credit;MatchEngine.LiveCredit.cs:CreditLineup,Gegentore nur im Ligaspiel
 0x0A41A,0x0A3F7,Basis 0x62c,Spiel,Bedingung,MatchEngine.Minutes.cs,24,ohne Wirkung,,Reine Suchschleife über die Kaderplätze; das Remake greift direkt auf den Torhüter der Aufstellung zu
 0x0A447,0x0A3F7,Basis 0x62c,Spiel,Bedingung,MatchEngine.Minutes.cs,0,fehlt,MatchEngine.LiveCredit.cs:CreditLineup,"Original: jedes Gegentor zählt sofort beim Torhüter, der gerade auf dem Eis steht; Remake bucht am Ende alle beim Torhüter der letzten Aufstellung"
@@ -1275,10 +1275,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2970E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:TryAdd,Belegte Zeilen zählen und aufrücken.
 0x297C5,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameSetup.cs,0,umgesetzt,SetupScreen.cs:TryAdd,Belegte Zeilen zählen und aufrücken.
 0x297D6,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,6,umgesetzt,SetupScreen.cs:TryAdd,Belegte Zeilen zählen und aufrücken.
-0x29833,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,CupsNationalMode.cs,5,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
-0x2983C,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,CupsNationalMode.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
-0x2984A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,CupsNationalMode.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
-0x29860,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,CupsNationalMode.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
+0x29833,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameModes.cs,5,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
+0x2983C,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameModes.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
+0x2984A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameModes.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
+0x29860,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameModes.cs,0,umgesetzt,CupsNationalMode.cs:FromBits,Neues Spiel oder weiterer Manager; Spielmodus.
 0x2986C,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,GameSetup.cs:Duration,Endlos oder Jahr.
 0x298C9,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameState.AddManager.cs,0,umgesetzt,GameState.AddManager.cs:Seat,Nur die neuen Manager.
 0x29911,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,GameState.AddManager.cs,0,umgesetzt,GameState.AddManager.cs:Seat,Nur die neuen Manager.
@@ -1717,7 +1717,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2EEF4,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,20,,,
 0x2EF12,0x2ECA0,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,50,,,
 0x2EF7B,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Schleife,GameState.Watch.cs,45,umgesetzt,ClubDatabase.cs:Parse,"Farbcode für 150, Logo für 64 Vereine"
-0x2EFCC,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Schleife,CupsWorld.cs,18,umgesetzt,ClubDatabase.cs:Parse,"Farbcode für 150, Logo für 64 Vereine"
+0x2EFCC,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Schleife,MatchEngine.TeamValues.cs,18,umgesetzt,ClubDatabase.cs:Parse,"Farbcode für 150, Logo für 64 Vereine"
 0x2F0A6,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Bedingung,MatchEngine.TeamValues.cs,0,umgesetzt,MatchEngine.TeamValues.cs:LoadTeamValues,"Form der Europapokal-Gegner 5 niedriger; zwei Teile, 150 Vereine"
 0x2F0D2,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Bedingung,MatchEngine.National.cs,0,umgesetzt,MatchEngine.TeamValues.cs:LoadTeamValues;CupsWorld.cs:NationalTeamRatings,Zwölf Länder bekommen feste Werte ohne Streuung
 0x2F0DD,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Bedingung,MatchEngine.National.cs,0,umgesetzt,MatchEngine.TeamValues.cs:LoadTeamValues;CupsWorld.cs:NationalTeamRatings,Zwölf Länder bekommen feste Werte ohne Streuung
@@ -2235,10 +2235,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x34B01,0x3489D,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,30,ohne Wirkung,,"Der einzige Aufrufer 0x34F68 übergibt immer den DEB-Pokal, der andere Ausgang kommt nicht vor."
 0x34B0D,0x3489D,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,GameState.AddManager.Swap.cs,42,umgesetzt,CupsDeb.cs:StartRound,Heimrechtprüfung über alle Plätze der neuen Runde.
 0x34B38,0x3489D,Ov 0xe8 (3D11),Wettbewerbe,Schleife,GameState.AddManager.Swap.cs,85,umgesetzt,CupsDeb.cs:StartRound,Heimrechtprüfung über alle Plätze der neuen Runde.
-0x34B70,0x34B3E,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Cups.cs,50,umgesetzt,Cups.cs:Add,Ergebnisse des Termins werden je Paarung und Spielnummer abgelegt.
+0x34B70,0x34B3E,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsDeb.cs,50,umgesetzt,Cups.cs:Add,Ergebnisse des Termins werden je Paarung und Spielnummer abgelegt.
 0x34BC2,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,0,umgesetzt,Cups.cs:PlaysGame,Termin ohne offene Paarung wertet nichts.
 0x34BCB,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,0,umgesetzt,Cups.cs:PlaysGame,Termin ohne offene Paarung wertet nichts.
-0x34BE7,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,26,umgesetzt,Cups.cs:PlaysGame,Entschiedene Duelle (Wert 100) werden übersprungen.
+0x34BE7,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.cs,5,umgesetzt,Cups.cs:PlaysGame,Entschiedene Duelle (Wert 100) werden übersprungen.
 0x34C01,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Cups.Tiebreak.cs,5,umgesetzt,Cups.cs:PlaysGame,Entschiedene Duelle (Wert 100) werden übersprungen.
 0x34C2A,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Schleife,Cups.Tiebreak.cs,0,umgesetzt,Cups.Tiebreak.cs:FromReport,Marken stehen getrennt von den Toren.
 0x34C7A,0x34B76,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Cups.Tiebreak.cs,4,umgesetzt,Cups.Tiebreak.cs:FromReport;Playoffs.cs:Winner,"Heimsieg bei mindestens gleich vielen Toren, sonst Gastsieg."
@@ -2329,9 +2329,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x35B37,0x35818,Ov 0xf0 (42E9),Spiel,Schleife,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
 0x35B78,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
 0x35B81,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CreditLineup,
-0x35C31,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
-0x35C48,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
-0x35C63,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
+0x35C31,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
+0x35C48,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
+0x35C63,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:PenaltyReason,
 0x35C7F,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
 0x35C95,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
 0x35C9B,0x35818,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Minutes.cs,0,umgesetzt,MatchEngine.Minutes.cs:Penalty,
@@ -2380,8 +2380,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x36883,0x367B1,Ov 0xf0 (42E9),Saisonwechsel,Schleife,ClubScheduleWindow.cs,210,ohne Wirkung,,"Vergleicht nur obere Wörter von 32-Bit-Zahlen, die für Tag und Monat immer 0 sind"
 0x36885,0x367B1,Ov 0xf0 (42E9),Saisonwechsel,Bedingung,ClubScheduleWindow.cs,212,ohne Wirkung,,"Vergleicht nur obere Wörter von 32-Bit-Zahlen, die für Tag und Monat immer 0 sind"
 0x3688B,0x367B1,Ov 0xf0 (42E9),Saisonwechsel,Schleife,ClubScheduleWindow.cs,218,umgesetzt,Season.cs:LayoutDate;Season.cs:Layout,"Monat aus dem Tag des Jahres, Februar mit 28 Tagen"
-0x368A2,0x3688F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.cs,19,umgesetzt,MatchEngine.cs:BetterOf,
-0x368AA,0x3688F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.cs,27,umgesetzt,MatchEngine.cs:BetterOf,
+0x368A2,0x3688F,Ov 0xf0 (42E9),Spiel,Bedingung,OriginalMatch.cs,19,umgesetzt,MatchEngine.cs:BetterOf,
+0x368AA,0x3688F,Ov 0xf0 (42E9),Spiel,Bedingung,OriginalMatch.cs,27,umgesetzt,MatchEngine.cs:BetterOf,
 0x368BF,0x368B1,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,14,ohne Wirkung,,Schutz für Vereinsnummern ab 150 (leerer Platz 0xFF); die Aufrufer übergeben nur besetzte Paarungen
 0x368CF,0x368B1,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,30,umgesetzt,MatchEngine.Minutes.cs:Strengths,Neu rechnen oder Puffer der Minute; das Remake bildet alle drei Gewichtungen aus denselben Reihenwerten
 0x36942,0x368B1,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,145,umgesetzt,MatchEngine.cs:PartStrength,
@@ -2420,8 +2420,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x36EC3,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,100,umgesetzt,CupsDeb.cs:PlayDay;Cups.cs:PlaysGame,Entschiedene Pokalduelle spielen nicht mehr
 0x36EDC,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,75,umgesetzt,CupsDeb.cs:PlayDay;Cups.cs:PlaysGame,Entschiedene Pokalduelle spielen nicht mehr
 0x36EF6,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.GameState.cs,49,umgesetzt,CupsDeb.cs:PlayDay;Cups.cs:PlaysGame,Entschiedene Pokalduelle spielen nicht mehr
-0x36FA8,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Live.cs,12,umgesetzt,MatchEngine.Live.cs:BeginMatch;StadiumStatistics.cs:HomeForfeits,Spielwertung 0:2 bzw. 2:0
-0x36FAD,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Live.cs,17,umgesetzt,MatchEngine.Live.cs:BeginMatch;StadiumStatistics.cs:HomeForfeits,Spielwertung 0:2 bzw. 2:0
+0x36FA8,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchCompetition.cs,12,umgesetzt,MatchEngine.Live.cs:BeginMatch;StadiumStatistics.cs:HomeForfeits,Spielwertung 0:2 bzw. 2:0
+0x36FAD,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,MatchCompetition.cs,17,umgesetzt,MatchEngine.Live.cs:BeginMatch;StadiumStatistics.cs:HomeForfeits,Spielwertung 0:2 bzw. 2:0
 0x36FD9,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,CupsWorld.cs,17,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate,Ende der Paarungen bzw. leerer Platz; das Remake läuft über die Liste
 0x36FE5,0x36B5D,Ov 0xf0 (42E9),Spiel,Schleife,CupsWorld.cs,5,bewusst anders,MatchEngine.LiveDriver.cs:PlayDate,[APPROX]: Original bereitet Play-off und Aufstiegsrunde eines Tags gemeinsam vor und rechnet sie Minute für Minute zusammen; Remake je Wettbewerb nacheinander
 0x36FFE,0x36B5D,Ov 0xf0 (42E9),Spiel,Bedingung,GameOptions.cs,0,bewusst anders,MatchEngine.Live.cs:FastCupPath;GameOptions.cs:ManagerDayMinuteLoop,"[APPROX]: Spielt ein Managerverein, rechnet das Original alle Paarungen des Termins Minute für Minute; Remake je Paarung, Originalverhalten als Schalter"
@@ -2666,8 +2666,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x38BE7,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.ManagerRecord.cs,0,umgesetzt,MatchEngine.National.cs:NationalLiveTeam,Sonderfall Satz 5 (Bundestrainer).
 0x38BEE,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.ManagerRecord.cs,0,fehlt,MatchEngine.National.cs:NationalLiveTeam,"Original prüft beim Bundestrainer nur, ob er ein Land hat; Remake verlangt zusätzlich eine Anzeigereihe: ohne sie verletzt sich im Länderspiel niemand."
 0x38C04,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,CupsNational.ManagerRecord.cs,20,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Nur Manager, deren Verein in dieser Paarung spielt, nach Satznummer."
-0x38C17,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.TurnManager.cs,5,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Nur Manager, deren Verein in dieser Paarung spielt, nach Satznummer."
-0x38C2C,0x38B8F,Ov 0xf0 (42E9),Spiel,Schleife,MatchEngine.TurnManager.cs,0,umgesetzt,MatchEngine.TurnManager.cs:ManagerValue,Managerwert 100 des Merkers „am Zug“ beendet die ganze Prüfung.
+0x38C17,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,TurnManagerRegister.cs,5,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Nur Manager, deren Verein in dieser Paarung spielt, nach Satznummer."
+0x38C2C,0x38B8F,Ov 0xf0 (42E9),Spiel,Schleife,TurnManagerRegister.cs,0,umgesetzt,MatchEngine.TurnManager.cs:ManagerValue,Managerwert 100 des Merkers „am Zug“ beendet die ganze Prüfung.
 0x38C41,0x38B8F,Ov 0xf0 (42E9),Spiel,Schleife,MatchEngine.Injuries.cs,2,umgesetzt,MatchEngine.Injuries.cs:MinimumLineupForInjuries,Unter vier Eingesetzten Ende der ganzen Prüfung.
 0x38C7A,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,51,ohne Wirkung,,"Schalter 0x4E80 ist immer 0: Startwert 0, keine Schreibstelle."
 0x38CB6,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,9,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Verletzung nur, wenn der Zug 0 ergibt; gleiche Obergrenze."
@@ -2730,37 +2730,37 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x39E11,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,0,umgesetzt,FinanceYouth.cs:YouthMatchDay,"44 Schrittweiten: Wert sinkt nur, solange er über 0 ist und der Wurf 0 bis 8 null ergibt."
 0x39E23,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,0,umgesetzt,FinanceYouth.cs:YouthMatchDay,"44 Schrittweiten: Wert sinkt nur, solange er über 0 ist und der Wurf 0 bis 8 null ergibt."
 0x39E2F,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Schleife,FinanceYouth.cs,0,umgesetzt,FinanceYouth.cs:YouthMatchDay,"44 Schrittweiten: Wert sinkt nur, solange er über 0 ist und der Wurf 0 bis 8 null ergibt."
-0x39F39,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,180,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F3B,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,178,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F41,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,172,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F4B,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,162,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F4D,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,160,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F53,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,154,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
-0x39F69,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,132,umgesetzt,FinanceYouth.cs:YouthMatchDay,Bei Wurf null aus 0 bis 4 wird die Richtung neu gewürfelt.
-0x39FB2,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,59,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
-0x39FB4,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,57,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
-0x39FB9,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,52,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
-0x39FE2,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,11,umgesetzt,FinanceYouth.cs:YouthMatchDay,Übernahme der Änderung nur bei Wurf null aus 0 bis 2.
-0x3A036,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,60,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A038,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,62,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A03E,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,68,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A048,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,78,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A04A,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,80,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A050,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,86,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
-0x3A066,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,108,umgesetzt,FinanceYouth.cs:YouthMatchDay,Bei Wurf null aus 0 bis 4 wird die Richtung neu gewürfelt.
-0x3A0A5,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,171,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
-0x3A0C3,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,201,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
-0x3A0C5,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,203,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
-0x3A0C9,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceYouth.cs,207,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
-0x3A131,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Schleife,FinanceYouth.cs,311,umgesetzt,FinanceYouth.cs:YouthMatchDay,Schleife über die drei Jugendteams.
+0x39F39,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,180,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F3B,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,178,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F41,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,172,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F4B,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,162,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F4D,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,160,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F53,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,154,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen des Förderverhältnisses gegen 100, bei genau 100 null (Math.Sign)."
+0x39F69,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,132,umgesetzt,FinanceYouth.cs:YouthMatchDay,Bei Wurf null aus 0 bis 4 wird die Richtung neu gewürfelt.
+0x39FB2,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,59,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
+0x39FB4,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,57,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
+0x39FB9,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,52,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Stärke ändert sich nur, wenn der Wurf 0 bis 30 echt kleiner als der Abstand zu 100 ist."
+0x39FE2,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,11,umgesetzt,FinanceYouth.cs:YouthMatchDay,Übernahme der Änderung nur bei Wurf null aus 0 bis 2.
+0x3A036,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,60,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A038,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,62,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A03E,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,68,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A048,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,78,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A04A,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,80,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A050,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,86,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Vorzeichen von Stärke minus Bezugsstärke, bei Gleichheit null."
+0x3A066,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,108,umgesetzt,FinanceYouth.cs:YouthMatchDay,Bei Wurf null aus 0 bis 4 wird die Richtung neu gewürfelt.
+0x3A0A5,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,171,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
+0x3A0C3,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,201,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
+0x3A0C5,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,203,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
+0x3A0C9,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Bedingung,YouthTeam.cs,207,umgesetzt,FinanceYouth.cs:YouthMatchDay,"Platz bleibt, wenn der erste Wurf nicht null ist und der Wurf 1 bis 18 echt über dem doppelten Abstand liegt."
+0x3A131,0x39DEC,Ov 0xf8 (4711),Tagesablauf,Schleife,YouthTeam.cs,311,umgesetzt,FinanceYouth.cs:YouthMatchDay,Schleife über die drei Jugendteams.
 0x3A17C,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,65,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Aufstieg für Platz 1 und 2, wenn das Team nicht schon in der 1. Liga ist."
 0x3A182,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,71,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Aufstieg für Platz 1 und 2, wenn das Team nicht schon in der 1. Liga ist."
 0x3A191,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,86,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Abstieg nur für Platz 12 und nur, wenn darunter noch eine Liga ist."
 0x3A197,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,92,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Abstieg nur für Platz 12 und nur, wenn darunter noch eine Liga ist."
 0x3A1A7,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,108,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Nachrücken der Stärke nur für Jugend und Junioren, nicht für die Schüler."
 0x3A242,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Schleife,FinanceTalent.cs,263,umgesetzt,FinanceYouth.cs:YouthSeasonChange,Schleife vom ältesten zum jüngsten Team.
-0x3A33B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,119,,,
-0x3A373,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,FinanceYouth.cs,63,,,
+0x3A33B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,119,,,
+0x3A373,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,63,,,
 0x3A439,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,4,,,
 0x3A43B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,6,,,
 0x3A441,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,12,,,
@@ -2787,14 +2787,14 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3A685,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,6,,,
 0x3A68A,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,11,,,
 0x3A68F,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,16,,,
-0x3A6A5,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,14,,,
-0x3A6AA,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,9,,,
-0x3A6AE,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,5,,,
+0x3A6A5,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthTeam.cs,14,,,
+0x3A6AA,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthTeam.cs,9,,,
+0x3A6AE,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthTeam.cs,5,,,
 0x3A717,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,4,,,
 0x3A719,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,6,,,
 0x3A720,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,13,,,
-0x3A73C,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,13,,,
-0x3A73E,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,15,,,
+0x3A73C,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthTeam.cs,13,,,
+0x3A73E,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthTeam.cs,15,,,
 0x3A743,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,18,,,
 0x3A759,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,4,,,
 0x3A75B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,6,,,
@@ -3897,15 +3897,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x46525,0x463CC,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,14,,,
 0x46544,0x463CC,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,,,
 0x465D9,0x463CC,Ov 0x118 (52F7),übrige,Schleife,TransferScreen.cs,15,,,
-0x46709,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,5,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
-0x4677E,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,122,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
-0x46799,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,149,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
-0x467D8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,212,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
-0x4684F,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,114,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
-0x4689E,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,35,umgesetzt,TransferScreen.cs:Update,Rechtsklick ins Leere verlässt den Bildschirm; Linksklick auf Knöpfe.
-0x468C6,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,5,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
-0x468D0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,15,umgesetzt,TransferScreen.cs:Update,Rechtsklick ins Leere verlässt den Bildschirm; Linksklick auf Knöpfe.
-0x468E2,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Transfer.Talent.cs,33,umgesetzt,TransferScreen.cs:TalentButton,
+0x46709,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,5,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
+0x4677E,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,122,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
+0x46799,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,149,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
+0x467D8,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,212,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
+0x4684F,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,114,ohne Wirkung,,Welche Teile neu gezeichnet werden; das Remake zeichnet jedes Bild ganz.
+0x4689E,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,35,umgesetzt,TransferScreen.cs:Update,Rechtsklick ins Leere verlässt den Bildschirm; Linksklick auf Knöpfe.
+0x468C6,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,5,umgesetzt,TransferScreen.cs:DrawAccountBar;TransferScreen.cs:TalentButton,Knopf „Talent“ nur ohne laufende Suche.
+0x468D0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,15,umgesetzt,TransferScreen.cs:Update,Rechtsklick ins Leere verlässt den Bildschirm; Linksklick auf Knöpfe.
+0x468E2,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,TalentSearchStart.cs,33,umgesetzt,TransferScreen.cs:TalentButton,
 0x46978,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,FinanceTalent.cs,5,umgesetzt,TransferScreen.cs:Confirm,„Aber immer!“ oder „Lieber nicht.“.
 0x469AB,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,FinanceTalent.cs,0,umgesetzt,FinanceTalent.cs:StartTalentSearch,Konto muss größer als der Preis sein.
 0x469B0,0x465F1,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,FinanceTalent.cs,0,umgesetzt,FinanceTalent.cs:StartTalentSearch,Konto muss größer als der Preis sein.
@@ -4692,12 +4692,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x502EF,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,MeetingHistory.cs,0,umgesetzt,MeetingHistory.cs:RecordMeeting,Nur Vereine mit Manager
 0x50312,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,ClubInfoWindow.cs,0,umgesetzt,CupsNational.TeamInfo.cs:EnterNationalResult;GameState.cs:PlayNextMatchDay,"Tabelle, Serien und Rekorde nur für Liga und WM-Gruppe"
 0x50319,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,ClubInfoWindow.cs,0,umgesetzt,CupsNational.TeamInfo.cs:EnterNationalResult;GameState.cs:PlayNextMatchDay,"Tabelle, Serien und Rekorde nur für Liga und WM-Gruppe"
-0x50445,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
-0x50492,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
-0x504DF,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
-0x5052C,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
-0x505AA,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter;Season.cs:AddResult;CupsNational.TeamInfo.cs:Enter,"Sieg, Unentschieden, Niederlage"
-0x507AC,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:Enter;Season.cs:AddResult;CupsNational.TeamInfo.cs:Enter,"Sieg, Unentschieden, Niederlage"
+0x50445,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
+0x50492,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
+0x504DF,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
+0x5052C,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter,Serien ohne Gegentor und ohne eigenes Tor
+0x505AA,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter;Season.cs:AddResult;CupsNational.TeamInfo.cs:Enter,"Sieg, Unentschieden, Niederlage"
+0x507AC,0x50283,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:Enter;Season.cs:AddResult;CupsNational.TeamInfo.cs:Enter,"Sieg, Unentschieden, Niederlage"
 0x50B6F,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,0,umgesetzt,GameState.cs:PlayNextMatchDay,Nach dem letzten Spieltag wird nichts mehr eingetragen
 0x50B78,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalExport.League.cs,7,ohne Wirkung,,Liganummer über 2 übergibt kein Aufrufer
 0x50BDC,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,GameState.cs,0,bewusst anders,GameState.cs:PlayNextMatchDay,"Genau 30 Heimtore: Original überspringt das Ligaspiel in Tabelle, Serien und Rekorden (Fehler des Originals); Remake zählt jedes Spiel"
@@ -4706,10 +4706,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x50C4A,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,MatchEngine.Live.cs,103,umgesetzt,GameState.cs:PlayNextMatchDay;Season.cs:ComputeRanks,Ergebnisse aller Paarungen einmal eintragen
 0x50CCA,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,GameState.cs,17,umgesetzt,GameState.cs:PlayNextMatchDay;Season.cs:ComputeRanks,Ergebnisse aller Paarungen einmal eintragen
 0x50CD6,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,GameState.cs,5,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
-0x50D32,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
-0x50D53,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
-0x50D59,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
-0x50D63,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
+0x50D32,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,Series.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
+0x50D53,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,Series.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
+0x50D59,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,Series.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
+0x50D63,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Schleife,Series.cs,0,umgesetzt,StatisticsClub.cs:UpdateSeriesRecords;StatisticsClub.cs:UpdateRecords,"Rekordserie jedes Managers, nur echt größere Werte"
 0x50DAD,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalSaveGamePatcher.cs,0,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder Summe je Ansicht"
 0x50DD7,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalSaveGamePatcher.cs,0,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder Summe je Ansicht"
 0x50E03,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalSaveGamePatcher.cs,0,umgesetzt,Season.cs:Better,"Punkte, weniger Spiele, Tordifferenz, Tore; sonst bleibt die Folge"
@@ -4734,16 +4734,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x51038,0x50B45,Ov 0x128 (59E3),Wettbewerbe,Bedingung,OriginalSaveGamePatcher.cs,39,umgesetzt,SeasonFlow.cs:StartPlayoffs,Nach dem letzten Spieltag Play-offs und Aufstiegsrunden
 0x51077,0x51049,Ov 0x128 (59E3),Wettbewerbe,Bedingung,FinanceSponsorRating.cs,46,umgesetzt,FinanceSponsorRating.cs:RecordRankSlots,Platz je Spieltag für alle Vereine der Liga (Halbbyte nur Speicherform)
 0x5112A,0x51049,Ov 0x128 (59E3),Wettbewerbe,Schleife,FinanceSponsorRating.cs,21,umgesetzt,FinanceSponsorRating.cs:RecordRankSlots,Platz je Spieltag für alle Vereine der Liga (Halbbyte nur Speicherform)
-0x51175,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,CupsNational.TeamInfo.cs,66,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
-0x51198,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,CupsNational.TeamInfo.cs,101,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
-0x5119C,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,CupsNational.TeamInfo.cs,105,umgesetzt,CupsNational.TeamInfo.cs:Update,Negativer Faktor wird beim Eintragen 1
-0x511C3,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,CupsNational.TeamInfo.cs,144,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
-0x511C7,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,CupsNational.TeamInfo.cs,148,umgesetzt,CupsNational.TeamInfo.cs:Update,Negativer Faktor wird beim Eintragen 1
-0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,CupsWorld.cs,30,,,
-0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,CupsWorld.cs,36,,,
-0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,CupsWorld.cs,59,,,
-0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,CupsWorld.cs,194,,,
-0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,CupsWorld.cs,268,,,
+0x51175,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,66,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
+0x51198,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,101,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
+0x5119C,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,105,umgesetzt,CupsNational.TeamInfo.cs:Update,Negativer Faktor wird beim Eintragen 1
+0x511C3,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,144,umgesetzt,CupsNational.TeamInfo.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
+0x511C7,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,148,umgesetzt,CupsNational.TeamInfo.cs:Update,Negativer Faktor wird beim Eintragen 1
+0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,30,,,
+0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,,,
+0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,59,,,
+0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,194,,,
+0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,268,,,
 0x5144C,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,,,
 0x51461,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,,,
 0x51501,0x51206,Ov 0x128 (59E3),übrige,Schleife,StatisticsStrength.cs,0,,,
@@ -4805,15 +4805,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x522A3,0x5224E,Ov 0x130 (5E73),übrige,Schleife,LiveReporter.cs,23,,,
 0x522BE,0x5224E,Ov 0x130 (5E73),übrige,Schleife,LiveReporter.cs,4,,,
 0x522D5,0x5224E,Ov 0x130 (5E73),übrige,Schleife,LiveReporter.cs,0,,,
-0x522F5,0x522EC,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,9,,,
+0x522F5,0x522EC,Ov 0x130 (5E73),übrige,Bedingung,LiveMinute.cs,9,,,
 0x52391,0x52382,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,11,,,
 0x523ED,0x52382,Ov 0x130 (5E73),übrige,Schleife,LiveReporter.cs,0,,,
 0x524D3,0x52430,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,163,,,
 0x524DE,0x52430,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,174,,,
 0x524F3,0x52430,Ov 0x130 (5E73),übrige,Bedingung,LiveClock.cs,195,,,
 0x5251A,0x52430,Ov 0x130 (5E73),übrige,Schleife,LiveClock.cs,234,,,
-0x5252F,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
-0x52539,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
+0x5252F,0x52520,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
+0x52539,0x52520,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
 0x52562,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52584,0x52520,Ov 0x130 (5E73),übrige,Tabellengrenze,LiveClock.cs,0,,,
 0x52588,0x52520,Ov 0x130 (5E73),übrige,Tabelle 7 Fälle,LiveClock.cs,0,,,
@@ -4843,7 +4843,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x52A3A,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52A71,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52A77,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
-0x52A92,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
+0x52A92,0x52520,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
 0x52ACF,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52AFB,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
 0x52B28,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,,,
@@ -4939,14 +4939,14 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x53CFE,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,8,,,
 0x53D2A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,52,,,
 0x53D2F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,57,,,
-0x53D41,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,50,,,
-0x53D4A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,41,,,
-0x53D5C,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,23,,,
-0x53D62,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,17,,,
-0x53D6B,0x53C57,Ov 0x130 (5E73),übrige,Schleife,MatchEngine.GoalScene.cs,8,,,
-0x53D71,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,2,,,
-0x53D85,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,,,
-0x53D96,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,13,,,
+0x53D41,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,50,,,
+0x53D4A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,41,,,
+0x53D5C,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,23,,,
+0x53D62,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,17,,,
+0x53D6B,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneSelection.cs,8,,,
+0x53D71,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,2,,,
+0x53D85,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
+0x53D96,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,13,,,
 0x53DB8,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,18,,,
 0x53DBD,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,13,,,
 0x53DC2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,8,,,
@@ -4979,7 +4979,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5417B,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GameSession.Live.cs,0,,,
 0x541A7,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,10,,,
 0x541C0,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,11,,,
-0x541FA,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.Statistics.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
+0x541FA,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,ScorerRegister.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
 0x54217,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.Injuries.cs,0,fehlt,MatchEngine.Injuries.cs:ScoringPlayers,Unter vier Eingesetzten schreibt das Original das Tor dem zuletzt gewählten Kaderplatz gut; Remake lässt es bei Managervereinen ohne Schütze.
 0x54246,0x541D9,Ov 0x130 (5E73),Spiel,Schleife,MatchEngine.LiveCredit.cs,2,bewusst anders,MatchEngine.Injuries.cs:MaxAssistDraws,[ABWEICHUNG] Vorlage neu wählen bis ungleich dem Schützen; das Remake bricht nach 1000 Versuchen ab statt endlos zu ziehen.
 0x5424C,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CreditLineup,"Vorlage zählt nur bei einem Tor, in jedem Wettbewerb."
@@ -4989,7 +4989,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x542DA,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,bewusst anders,MatchEngine.LiveCredit.cs:CreditLineup,[APPROX] Zähler ohne die Obergrenze 255 des Originals; mit Saisontoren nicht erreichbar.
 0x54306,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,bewusst anders,MatchEngine.LiveCredit.cs:CreditLineup,[APPROX] Zähler ohne die Obergrenze 255 des Originals; mit Saisontoren nicht erreichbar.
 0x54327,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,bewusst anders,MatchEngine.LiveCredit.cs:CreditLineup,[APPROX] Zähler ohne die Obergrenze 255 des Originals; mit Saisontoren nicht erreichbar.
-0x54340,0x541D9,Ov 0x130 (5E73),Spiel,Schleife,MatchEngine.Statistics.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
+0x54340,0x541D9,Ov 0x130 (5E73),Spiel,Schleife,ScorerRegister.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
 0x544DC,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.National.Record.cs,0,umgesetzt,GameState.cs:PlayNextMatchDay;MatchGate.cs:PrepareMatchGate,abgerechnet werden nur Paarungen spielender Ligen
 0x544FB,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.National.Record.cs,0,umgesetzt,GameState.cs:PlayNextMatchDay;MatchGate.cs:PrepareMatchGate,abgerechnet werden nur Paarungen spielender Ligen
 0x54504,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.National.Record.cs,0,ohne Wirkung,,"Entscheiden nur bei Aufruf ohne Liga- und Pokalmaske etwas anderes; den gibt es nicht (0x55008, übrige Aufrufer mit fester Maske)."
@@ -5026,10 +5026,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5491D,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CountAtKickOff;MatchEngine.LiveSquad.cs:Create,"Spiel zählt für Aufgestellte, die eingesetzt sind"
 0x54927,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CountAtKickOff;MatchEngine.LiveSquad.cs:Create,"Spiel zählt für Aufgestellte, die eingesetzt sind"
 0x54935,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,umgesetzt,Player.Competitions.cs:CountGame,Poolzähler nur in der Liga; Play-off-Spiele führt das Remake getrennt
-0x54950,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,umgesetzt,Player.Competitions.cs:Of;Player.Competitions.cs:CountGame,DEB-Pokal zählt im Pokalfeld
-0x54964,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,bewusst anders,Player.Competitions.cs:Of;MatchEngine.LiveCredit.cs:NationalSlot,Europapokal und WM wie im Original; Freundschaftsspiele des Bundestrainers (auch Maske 8) zählt das Remake in der Liga ([APPROX]).
-0x5497B,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,bewusst anders,Player.Competitions.cs:Of;MatchEngine.LiveCredit.cs:NationalSlot,Europapokal und WM wie im Original; Freundschaftsspiele des Bundestrainers (auch Maske 8) zählt das Remake in der Liga ([APPROX]).
-0x5498B,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CupsNational.Lineup.InMatch.cs,0,umgesetzt,Player.Competitions.cs:Of;Player.Competitions.cs:CountGame,DEB-Pokal zählt im Pokalfeld
+0x54950,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CompetitionSlots.cs,0,umgesetzt,Player.Competitions.cs:Of;Player.Competitions.cs:CountGame,DEB-Pokal zählt im Pokalfeld
+0x54964,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CompetitionSlots.cs,0,bewusst anders,Player.Competitions.cs:Of;MatchEngine.LiveCredit.cs:NationalSlot,Europapokal und WM wie im Original; Freundschaftsspiele des Bundestrainers (auch Maske 8) zählt das Remake in der Liga ([APPROX]).
+0x5497B,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CompetitionSlots.cs,0,bewusst anders,Player.Competitions.cs:Of;MatchEngine.LiveCredit.cs:NationalSlot,Europapokal und WM wie im Original; Freundschaftsspiele des Bundestrainers (auch Maske 8) zählt das Remake in der Liga ([APPROX]).
+0x5498B,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,CompetitionSlots.cs,0,umgesetzt,Player.Competitions.cs:Of;Player.Competitions.cs:CountGame,DEB-Pokal zählt im Pokalfeld
 0x549AA,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,fehlt,MatchEngine.LiveCredit.cs:Credit;Squad.Training.cs:ClampStrain,"Original begrenzt die Belastung auf 50 … 150 vor den Minuten, das Remake nach dem Spiel; Zuwachs über 150 im Spiel geht dort verloren."
 0x549B9,0x544C0,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,fehlt,MatchEngine.LiveCredit.cs:Credit;Squad.Training.cs:ClampStrain,"Original begrenzt die Belastung auf 50 … 150 vor den Minuten, das Remake nach dem Spiel; Zuwachs über 150 im Spiel geht dort verloren."
 0x549C9,0x544C0,Ov 0x130 (5E73),Spiel,Schleife,MatchEngine.National.Record.cs,0,umgesetzt,Squad.SlotValues.cs:RollPlayedLines;MatchEngine.National.Record.cs:PrepareNationalGate,jeder Kaderplatz: mit 1/5 eingespielte Reihe
@@ -5271,10 +5271,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x56A80,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneRinkView.cs,60,,,
 0x56A9A,0x567C8,Ov 0x130 (5E73),übrige,Schleife,GoalSceneRinkView.cs,34,,,
 0x56AC0,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneRinkView.cs,0,,,
-0x56B58,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
-0x56B7A,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
-0x56B84,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
-0x56BA6,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
+0x56B58,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
+0x56B7A,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
+0x56B84,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
+0x56BA6,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,,,
 0x56BCB,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
 0x56BEA,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,,,
 0x56CB5,0x567C8,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneRinkView.cs,0,,,
@@ -5311,19 +5311,19 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x575AC,0x57480,Ov 0x138 (63A2),Spiel,Bedingung,GoalScene.cs,300,umgesetzt,GoalScene.cs:Parse,normale oder Penalty-Szenen unter 1 sind ein Fehler
 0x575B3,0x57480,Ov 0x138 (63A2),Spiel,Bedingung,GoalScene.cs,307,umgesetzt,GoalScene.cs:Parse,normale oder Penalty-Szenen unter 1 sind ein Fehler
 0x575E1,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneCall.cs,14,ohne Wirkung,,"Neuwahl bis 50-mal nur, wenn die Szenendatei fehlt; mit den Dateien des Spiels (Szenen 2–11, Sonderszene 2) sind alle wählbaren vorhanden."
-0x575F0,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,2,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty-Szene mit 1/211 bei Tor, 1/256 sonst"
-0x57618,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,33,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty-Szene mit 1/211 bei Tor, 1/256 sonst"
-0x57622,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,35,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty geht vor Sechser-Szene, je ein weiterer Zug"
-0x5762E,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,23,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty geht vor Sechser-Szene, je ein weiterer Zug"
-0x57679,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
-0x5769A,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
-0x576B8,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
-0x576C0,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
-0x576D8,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
-0x57700,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,23,ohne Wirkung,,"Neuwahl bis 50-mal nur, wenn die Szenendatei fehlt; mit den Dateien des Spiels (Szenen 2–11, Sonderszene 2) sind alle wählbaren vorhanden."
-0x57707,0x575C3,Ov 0x138 (63A2),Spiel,Schleife,MatchEngine.GoalScene.cs,30,ohne Wirkung,,"Neuwahl bis 50-mal nur, wenn die Szenendatei fehlt; mit den Dateien des Spiels (Szenen 2–11, Sonderszene 2) sind alle wählbaren vorhanden."
-0x5772F,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,70,ohne Wirkung,,"Speicheranforderung für die Szenendatei gescheitert: Abbruch mit Fehler 4, reine DOS-Technik."
-0x57759,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,MatchEngine.GoalScene.cs,112,ohne Wirkung,,Rückgabewert Penalty ja/nein; der Aufrufer prüft nur auf Fehler −1 (0x56BC7).
+0x575F0,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,2,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty-Szene mit 1/211 bei Tor, 1/256 sonst"
+0x57618,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,33,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty-Szene mit 1/211 bei Tor, 1/256 sonst"
+0x57622,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,35,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty geht vor Sechser-Szene, je ein weiterer Zug"
+0x5762E,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,23,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Penalty geht vor Sechser-Szene, je ein weiterer Zug"
+0x57679,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
+0x5769A,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
+0x576B8,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
+0x576C0,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
+0x576D8,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:Choose,"Dateiname aus Seite, Tor, Penalty und Sechser"
+0x57700,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,23,ohne Wirkung,,"Neuwahl bis 50-mal nur, wenn die Szenendatei fehlt; mit den Dateien des Spiels (Szenen 2–11, Sonderszene 2) sind alle wählbaren vorhanden."
+0x57707,0x575C3,Ov 0x138 (63A2),Spiel,Schleife,GoalSceneSelection.cs,30,ohne Wirkung,,"Neuwahl bis 50-mal nur, wenn die Szenendatei fehlt; mit den Dateien des Spiels (Szenen 2–11, Sonderszene 2) sind alle wählbaren vorhanden."
+0x5772F,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,70,ohne Wirkung,,"Speicheranforderung für die Szenendatei gescheitert: Abbruch mit Fehler 4, reine DOS-Technik."
+0x57759,0x575C3,Ov 0x138 (63A2),Spiel,Bedingung,GoalSceneSelection.cs,112,ohne Wirkung,,Rückgabewert Penalty ja/nein; der Aufrufer prüft nur auf Fehler −1 (0x56BC7).
 0x57785,0x57768,Ov 0x138 (63A2),Tagesablauf,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:TotalDebts;FinanceMonthly.cs:MonthlyDebtInterestThirds,Alle anderen vorhandenen Manager und die Bank
 0x57791,0x57768,Ov 0x138 (63A2),Tagesablauf,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:TotalDebts;FinanceMonthly.cs:MonthlyDebtInterestThirds,Alle anderen vorhandenen Manager und die Bank
 0x57797,0x57768,Ov 0x138 (63A2),Tagesablauf,Bedingung,StatisticsClub.cs,0,umgesetzt,StatisticsClub.cs:TotalDebts;FinanceMonthly.cs:MonthlyDebtInterestThirds,Alle anderen vorhandenen Manager und die Bank
@@ -5747,14 +5747,14 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5B318,0x5AF50,Ov 0x140 (66C3),übrige,Bedingung,CupsNational.GameState.cs,47,,,
 0x5B367,0x5AF50,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolDistribution.cs,2,,,
 0x5B36F,0x5AF50,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolDistribution.cs,0,,,
-0x5B38C,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolTypes.cs,5,,,
-0x5B3B2,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolTypes.cs,0,,,
+0x5B38C,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,TransferPoolLayout.cs,5,,,
+0x5B3B2,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,TransferPoolLayout.cs,0,,,
 0x5B3E6,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,HokCompareClasses.cs,0,,,
 0x5B41B,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,HokCompareClasses.cs,0,,,
 0x5B43F,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,HokCompareClasses.cs,0,,,
 0x5B474,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,HokCompareClasses.cs,0,,,
-0x5B4A9,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolTypes.cs,0,,,
-0x5B4B2,0x5AF50,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolTypes.cs,9,,,
+0x5B4A9,0x5AF50,Ov 0x140 (66C3),übrige,Schleife,TransferPoolLayout.cs,0,,,
+0x5B4B2,0x5AF50,Ov 0x140 (66C3),übrige,Bedingung,TransferPoolLayout.cs,9,,,
 0x5B517,0x5B4CB,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,0,,,
 0x5B554,0x5B4CB,Ov 0x140 (66C3),übrige,Bedingung,NationalSquadScreen.cs,0,,,
 0x5B5C7,0x5B4CB,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,0,,,
@@ -5768,10 +5768,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5B9C3,0x5B661,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,,,
 0x5B9F3,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,AutoSave.cs,22,,,
 0x5BA79,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,9,,,
-0x5BA8D,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,29,,,
-0x5BAA8,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,56,,,
-0x5BAEA,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,HokCompareFields.cs,103,,,
-0x5BB16,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,HokCompareFields.cs,59,,,
+0x5BA8D,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,7,,,
+0x5BAA8,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5BAEA,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,,,
+0x5BB16,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,42,,,
 0x5BB8C,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,HokCompareFields.cs,59,,,
 0x5C3D3,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,27,,,
 0x5C46E,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,38,,,
@@ -5825,16 +5825,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5D4FB,0x5D4C2,Ov 0x140 (66C3),Saisonwechsel,Bedingung,Highscore.cs,32,umgesetzt,Highscore.cs:Entry,Im Modus „nur Weltkugel“ eigene Punkte
 0x5D5FE,0x5D4C2,Ov 0x140 (66C3),Saisonwechsel,Schleife,Highscore.cs,0,umgesetzt,Highscore.cs:WorldOnlyScore,Summe über alle gespielten Weltmeisterschaften
 0x5D605,0x5D4C2,Ov 0x140 (66C3),Saisonwechsel,Bedingung,Highscore.cs,7,umgesetzt,Highscore.cs:Entry,Mindestens 1 Punkt
-0x5D627,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,16,,,
-0x5D68F,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,120,,,
-0x5D693,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,124,,,
-0x5D69A,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,131,,,
-0x5D6AA,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,147,,,
-0x5D6C1,0x5D617,Ov 0x140 (66C3),übrige,Schleife,Highscore.cs,170,,,
-0x5D6D3,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,188,,,
-0x5D6D7,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,192,,,
-0x5D6DB,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,196,,,
-0x5D709,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,242,,,
+0x5D627,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,16,,,
+0x5D68F,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,120,,,
+0x5D693,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,124,,,
+0x5D69A,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,131,,,
+0x5D6AA,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,147,,,
+0x5D6C1,0x5D617,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,170,,,
+0x5D6D3,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,188,,,
+0x5D6D7,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,192,,,
+0x5D6DB,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,196,,,
+0x5D709,0x5D617,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,242,,,
 0x5D76D,0x5D73D,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,48,,,
 0x5D78C,0x5D73D,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,79,,,
 0x5D79D,0x5D73D,Ov 0x140 (66C3),übrige,Schleife,Highscore.cs,96,,,
