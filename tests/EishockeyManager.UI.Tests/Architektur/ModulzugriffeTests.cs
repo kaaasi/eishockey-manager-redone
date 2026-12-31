@@ -23,7 +23,7 @@ public sealed class ModulzugriffeTests(ITestOutputHelper output)
         von / nach             Abl     Sai     Spi     Kad     Tra     Fin     Wet     Nat     Sta     Ori     Sps     Zuf
         Ablauf                   -    28/0    20/0    27/1    42/2    62/4    38/2    35/0     5/0    14/0     9/0    22/0
         Saison              247/23       -     9/0    33/0    36/4    16/0    61/3    25/0     7/0     7/0     5/0    40/1
-        Spiel                229/5    12/0       -   168/0     9/0    25/3    28/0    56/0     4/0    13/0     8/0    25/0
+        Spiel                228/5    12/0       -   168/0     9/0    25/3    28/0    56/0     4/0    14/0     8/0    25/0
         Kader               211/15    10/0     8/0       -   102/0       -     8/0    25/0       -     4/0    19/0    11/0
         Transfer             319/3    37/0    25/4   269/0       -    23/0    10/0    17/0     1/0    11/1    14/0    49/0
         Finanzen             209/2    10/0     8/0    54/0    36/2       -    30/0     1/0     3/0     7/0    15/0    26/0

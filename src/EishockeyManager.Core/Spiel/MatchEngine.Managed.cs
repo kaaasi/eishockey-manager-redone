@@ -223,16 +223,17 @@ public static partial class MatchEngine
     /// (Datei 0x38C27, 0x38C50) und mit dem Satz des nächsten Managers die Strafen (Datei 0x35897); die Zufallsfolge läuft ab hier anders. Ein Verein ohne
     /// Reihe spielt mit den neuen Vereinsfeldern weiter. Nachbildung <c>r36_funde_live.py</c>, Abschnitt 1.
     /// </summary>
+    /// <param name="managers">Manager des Spielstands (Managersätze).</param>
     /// <param name="teams">Mannschaften des Spieltags. Ein Manager ohne Spiel behält seinen Wert: Seine Aufstellung ändert sich im Spieltag nicht.</param>
-    internal static void OnLeaguePairingsShown(GameState game, IEnumerable<LiveTeam> teams)
+    internal static void OnLeaguePairingsShown(IReadOnlyList<Manager> managers, IEnumerable<LiveTeam> teams)
     {
         var managed = teams.Where(t => t.ManagerSlot is >= 0 and < OriginalImport.MarketRecord).OrderBy(t => t.ManagerSlot).ToList();
         foreach (var team in managed)
         {
             var record = team.ManagerSlot!.Value;
-            if (record >= game.Managers.Count || RecalculateInMatch(team) is not { } value)
+            if (record >= managers.Count || RecalculateInMatch(team) is not { } value)
                 continue;
-            game.Managers[record].SetStoredManagerValue(value);
+            managers[record].SetStoredManagerValue(value);
             team.TurnManager?.SetManagerValue(record, value);
             team.ManagerValue = value;
             foreach (var previous in managed.Where(t => t.ManagerSlot == record - 1))

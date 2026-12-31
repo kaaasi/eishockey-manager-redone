@@ -37,7 +37,7 @@ public sealed class LeaguePairingsRecountTests
                 StoreTeamValues = (d, a) => stored = [d.Condition, a.Condition, d.Technique, a.Technique, d.Form, a.Form],
             };
             var first = new LiveTeam { Managed = true, ManagerSlot = 0, InjuryManager = 0, Squad = OriginalSquads.Create(), TurnManager = register };
-            MatchEngine.OnLeaguePairingsShown(game, [team, first]);
+            MatchEngine.OnLeaguePairingsShown(game.Managers, [team, first]);
             Assert.Equal(fields, stored);
             Assert.Equal((value, 40), (game.Managers[1].StoredManagerValue, game.Managers[0].StoredManagerValue));
             Assert.Equal((value, 40), (register.ManagerValue(1), register.ManagerValue(0)));

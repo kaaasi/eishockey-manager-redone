@@ -89,7 +89,7 @@ public static partial class OriginalMinutes
     internal static void PenaltyReason(LiveTeam club, LiveTeam opponent, int side, int minute, int minutes, RandomSource random)
     {
         if (Display is not { DayActive: true, Options: { } options } display || (!club.Managed && !opponent.Managed)
-            || options.MatchSpeed >= LiveClock.FastSpeed || PermanentRink(options))
+            || LiveClock.IsFast(options) || PermanentRink(options))
             return;
         var reason = GoalSceneSelection.PenaltyReason(minutes, random);
         display.Row?.AddPenaltyReason(new ScoreboardPenaltyReason(minute, side, reason));

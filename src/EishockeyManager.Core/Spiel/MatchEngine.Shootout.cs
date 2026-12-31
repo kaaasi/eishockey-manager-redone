@@ -63,8 +63,8 @@ public static partial class OriginalMinutes
         if (watched)
         {
             var shots = new List<ShootoutShot>();
-            var result = ShotByShot(random, first, shots, options is { LiveMode: not 0 },
-                reported: options is { LiveMode: 0, MatchSpeed: < LiveClock.FastSpeed }, homeTeam, awayTeam);
+            var scenes = options is { LiveMode: not 0 };
+            var result = ShotByShot(random, first, shots, scenes, reported: !scenes && !LiveClock.IsFast(options), homeTeam, awayTeam);
             if (report is not null)
                 Shots.AddOrUpdate(report, shots);
             return result;
