@@ -38,8 +38,7 @@ public sealed partial class TransferMarket
         var layout = PoolLayout;
         var naming = layout.NationalNaming;
         var league = layout.LeagueRoleStarts;
-        var nations = game.Cups.WorldCup?.NextOrder ?? game.Cups.WorldCup?.Order ?? game.National.NationSlotOrder
-            ?? Enumerable.Range(NationalTeams.First, NationalTeams.Last - NationalTeams.First + 1).ToList();
+        var nations = game.National.NationRecords(game.Cups.WorldCup);
         IReadOnlyList<int> clubs = [.. game.Seasons.LeagueSlots(League.Bundesliga), .. game.Seasons.LeagueSlots(League.ZweiteLiga)];
         var original = IsOriginalPoolNames;
         // Plätze, die ihren Namen behalten oder schon einen neuen haben: Ihre Namen sind vergeben.

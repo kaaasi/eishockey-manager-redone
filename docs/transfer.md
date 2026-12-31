@@ -237,8 +237,10 @@ v1.0 vorgemerkt (`docs/anforderungen/zusatzfunktionen.md`, Abschnitt C). Gegenpr
   verloren (weder vertragslos noch für Computervereine verfügbar); sein Poolplatz bleibt vergeben (`[APPROX]` ohne weiteres Altern).
   Bis Runde 14 standen sie zusätzlich auf der Liste (höchstens 6), bis zum Fixlauf blieben sie vertragslos; dieses Verhalten ist
   als Einstellung nach v1.0 vorgemerkt.
-- Sonderprüfung DGROUP 0x6AC (Startwert 56 = Deutschland) in 0x5ACA0 am Saisonwechsel abgebildet, beim Spielstart nicht (FILE05 zeigt einen Poolspieler
-  Deutschlands); Vereinsfelder aus Datenbankstärke und Abweichung des Laders, Nationalteams seit Teil 4 aus der Ländertabelle 0x4C4E (A209);
+- Sonderprüfung DGROUP 0x6AC (Satz Deutschlands, nach der Startmischung 0x35EDD) in 0x5ACA0 am Saisonwechsel und beim Spielstart
+  (0x2A0B5) abgebildet: ohne Bundestrainer wird der Satz sofort neu gezogen (Datei 0x5ADA5–0x5ADC0,
+  `tools/reverse-engineering/abgleich/r36_regeln.py`). Die frühere Angabe, FILE05 zeige einen Poolspieler Deutschlands, war falsch (sie nahm
+  Satz 56 an, dort ist Deutschland Satz 62): in 92 Ständen des Originals ist keiner der 1.711 freien Nationalspieler Deutscher. Vereinsfelder aus Datenbankstärke und Abweichung des Laders, Nationalteams seit Teil 4 aus der Ländertabelle 0x4C4E (A209);
   Energie auf 99 begrenzt; 0x4907A (0x118:0x4D) seit Teil 4 abgebildet (Tendenz, Steuerbyte).
 - Poolspieler sind für den WM-Kader nicht nominierbar (`NationalCandidates`, ihr Platz wird neu vergeben).
 

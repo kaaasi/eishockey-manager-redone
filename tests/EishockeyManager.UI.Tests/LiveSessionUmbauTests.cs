@@ -201,8 +201,9 @@ public sealed class LiveSessionUmbauTests
     /// +0x1B = 0, Datei 0x42E2A–0x42E3A) samt den Gegentoren eines gelisteten Torhüters (Datei 0x42E93–0x42E9A), die Poolverteilung des Spielstarts nach
     /// Vereinssatz (0x07EF1); der Abdruck läuft über den gesicherten Spielstand, also auch über Schemanummer, Prüfsumme, Ausländernamen und
     /// -kennung (Pool +0x13), Stand im DEB-Pokal (+0xE6) und Strafbanksätze (0xD095). Der Eingriff lässt „automatisch aufstellen“ an (0x54FCE–0x54FE8): Nach dem Spieltag ist neu aufgestellt.
-    /// Dazu im Spielstart die Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
+    /// Dazu im Spielstart die Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC),
+    /// ebenso die Nationalspieler des Pools (Datei 0x2A0B5: gemischte Länderfolge, Deutschland neu gezogen).
     /// Der Eingriff verlässt die Taktik und schreibt damit den Einsatz des laufenden Spiels (0x48E62, Datei 0x4903E).
     /// </summary>
-    private const string Sollabdruck = "0230F215B3FE89A7";
+    private const string Sollabdruck = "03A36DCA5676ED6B";
 }

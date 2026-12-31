@@ -64,8 +64,8 @@ public static class CupMatch
             // [ORIGINAL] Zusatzwurf für eine ungleiche Paarung, hinter der am Termin noch eine offene steht
             // (0x32AA3 meldet 0:0 bzw. 30:0 als Gleichstand, 0x376F0 würfelt bis Heim + x ≠ Gast + y, 0x3775D eine Marke); der
             // Sieger folgt der Summe (0x34C76 nach Abzug der Marke, 0x34C06–0x34C2A) und kann kippen.
-            // [APPROX] WM-Endrunde (MatchEngine.WorldCupExtraRoll): Summe, eine Marke und Sieger nach der Summe wie im DEB-Pokal;
-            // die Wertung der Zeile 3 (0x31017) ist nicht gelesen.
+            // [ORIGINAL] WM-Endrunde (MatchEngine.WorldCupExtraRoll) ebenso: Die Wertung nach dem Termin zieht die Marken ab und vergleicht
+            // die Summe (Datei 0x3103E–0x310A3; Nachbildung tools/reverse-engineering/abgleich/r36_regeln.py).
             var (sumHome, sumAway) = (hg + roll.Home, ag + roll.Away);
             var rollWinner = sumHome > sumAway ? home.Index : away.Index;
             return (new KnockoutMatch(day, home.Index, away.Index, sumHome, sumAway, rollWinner), 1);

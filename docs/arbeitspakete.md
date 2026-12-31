@@ -131,7 +131,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 - **Dateien:** `src/EishockeyManager.Core/Statistik/**`, `Wettbewerbe/**`, `Transfer/**`, `Nationalmannschaft/CupsNational.GameState.cs`, `Kader/**` nur Torhüterzähler beim Platzwechsel, `Originalstand/Highscore.cs` nur Kommentar, `Originalstand/OriginalExport.Squads.cs` nur der Kommentar zu A1134 (das Feld +0x32 gehört `aufstellung-reste`),
   Session `Spielstand/**` nur für einen Umstellungsschritt; `PlayoffGamesScreen.cs`, `PromotionRoundScreen.cs`, `SetupScreen.cs`, `SaveLoad/**`, `TransferScreen.cs` nur Kommentar; Tests, betroffene Doku.
 - **Abnahme:** je Teil 1 bis 6 Beleg am em.exe (Teil 6: Ablauf im Remake) und Test rot → grün oder widerlegt mit Beleg (Soll 6); eingefrorene Stände der Stufe 81 laden; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
-- **Status:** in Arbeit (Claude Code, seit 31.12.2026), Draft-PR.
+- **Status:** umgesetzt (#1574), wartet auf Erstreview. Teile 2, 3, 4 und 6 behoben, 1 und 5 widerlegt bzw. bestätigt (Code unverändert), 7 erledigt.
 
 ### Spur `zweige-liste` – Zweigliste und Werkzeug auf den Stand des Codes (#1276, kein Spielcode)
 

@@ -115,9 +115,11 @@ public class RngTwinProbeTests
     // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten Verletzung.
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf
     // ab dem ersten Angebot.
-    [InlineData(false, "EFB01E6EF6258140")]
+    // Nationalspieler des Pools beim Spielstart nach der gemischten Länderfolge, der Satz Deutschlands wird neu gezogen (Datei
+    // 0x5AD9B–0x5ADC0); anderer Zufallsverlauf ab dem Spielstart.
+    [InlineData(false, "B27D48185568FF88")]
     // Aktiv: Angebote nach der offenen Meldung (Datei 0x0784E, 0x076AA) und Verhandlung mit leeren Feldern (0x4A1DB).
-    [InlineData(true, "F0BA4A4F4D4BA034")]
+    [InlineData(true, "B7BA9D49C5B765E1")]
     public void FourSeasonChanges_OriginalDatabase_FingerprintUnchanged(bool active, string expected)
     {
         var setup = new GameSetup();

@@ -132,7 +132,7 @@ public static class NewGame
         }
 
         observer?.Invoke(StartStep.Nationals, game);
-        game.Transfers.TransferMarket.RenameStartNationals(game, held); // Datei 0x2A0B5 → 0x5ACA0, nach der Managerschleife
+        game.Transfers.TransferMarket.RenameStartNationals(game, held, startMix.CountryDraws); // Datei 0x2A0B5 → 0x5ACA0, nach der Managerschleife
 
         observer?.Invoke(StartStep.Rest, game);
         // Der Plan richtet sich nach der Satzfolge (A113, Schedule.ForSlots); das Original mischt hier nicht.
