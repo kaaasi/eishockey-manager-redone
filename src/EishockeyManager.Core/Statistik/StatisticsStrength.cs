@@ -53,7 +53,7 @@ public static class StrengthTable
         var order = 0;
         foreach (var club in clubs)
         {
-            var (defense, attack) = (currentCoachLineup ? CoachValues(game, club) : null) ?? FieldValues(game, club);
+            var (defense, attack) = FieldValues(game, club, currentCoachLineup);
             var parts = view switch
             {
                 StrengthView.Abwehr => new[] { defense },
@@ -83,32 +83,22 @@ public static class StrengthTable
     private static int Clamp(int v) => Math.Clamp(v, 0, 99);
 
     /// <summary>
-    /// [ORIGINAL] 0x952C(5, 0) beim Öffnen (Datei 0x5122A–0x51236): Werte des Bundestrainers aus seiner aktuellen Aufstellung; <c>null</c> für
-    /// jedes andere Team. Bedingungen wie <c>NationalModule.UpdateNationalTeamValues</c>.
-    /// </summary>
-    private static ((double C, double T, double F) Defense, (double C, double T, double F) Attack)? CoachValues(GameState game, Club club)
-    {
-        if (game.National.NationalCoach is not { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach || coach.Nation != club.Index)
-            return null;
-        var (d, a) = MatchEngine.NationLineupValues(coach.TeamValueFormation(), game.National.NationFieldTactics(coach.Nation));
-        return ((d.Condition, d.Technique, d.Form), (a.Condition, a.Technique, a.Form));
-    }
-
-    /// <summary>
     /// (Kondition, Technik, Form) für Abwehr und Sturm aus den Vereinsfeldern 0x18–0x1D – wie die Stärketabelle
     /// (<see cref="Compute"/>) und für die Finanzen (Zuschauer <c>SpectatorRules.Strength</c>, Datei 0x4D316).
     /// </summary>
     public static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) TeamValues(GameState game, Club club) => FieldValues(game, club);
 
     /// <summary>(Kondition, Technik, Form) für Abwehr und Sturm aus den Vereinsfeldern 0x18–0x1D (siehe Klassenbeschreibung).</summary>
-    private static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) FieldValues(GameState game, Club club)
+    private static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) FieldValues(GameState game, Club club,
+        bool currentCoachLineup = false)
     {
         if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
         {
             // A009: [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
             // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (NationalModule.UpdateNationalTeamValues), nicht
-            // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
-            return Of(game.National.NationalTeamValuesOf(club));
+            // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder). Das Öffnen der Stärken schreibt sie vorher neu
+            // (Datei 0x5122A–0x51236: 0x952C(5, 0)).
+            return Of(game.National.NationalTeamValuesOf(club, currentCoachLineup));
         }
         if (game.Seasons.IsClubActivelyManaged(club.Index) && club.Lineup.Count > 0)
             return Of(MatchEngine.ClubLineupTeamValues(club));

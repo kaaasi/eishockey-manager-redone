@@ -103,9 +103,10 @@ public sealed partial class StatisticsModule
     /// </summary>
     internal void RecordSeasonStatistics()
     {
-        if (StatisticsRecordedSeason == _game.Season || _game.Seasons.CurrentRecord is not { } record)
+        var season = _game.Season;
+        if (StatisticsRecordedSeason == season || _game.Seasons.CurrentRecord is not { } record)
             return;
-        StatisticsRecordedSeason = _game.Season;
+        StatisticsRecordedSeason = season;
 
         // [ABWEICHUNG] Ohne gespielte Liga (Modus „nur Weltkugel“) bleibt die Ewige Tabelle stehen. Das Original ruft 0x5667A ohne Prüfung des
         // Spielmodus und schreibt jede Saison Punkte und den stehenden Titelträgern einen weiteren Titel gut.
