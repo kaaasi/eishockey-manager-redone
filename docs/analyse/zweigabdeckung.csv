@@ -6,7 +6,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0460F,0x041AC,Basis 0x238,übrige,Bedingung,PlayerDataWindow.cs,0,umgesetzt,PlayerDataWindow.cs:GoalsLabel,
 0x04707,0x041AC,Basis 0x238,übrige,Bedingung,PlayerDataWindow.cs,0,umgesetzt,PlayerDataWindow.cs:CompetitionColumns,
 0x0471A,0x041AC,Basis 0x238,übrige,Schleife,PlayerDataWindow.cs,0,umgesetzt,PlayerDataWindow.cs:CompetitionColumns,
-0x047F9,0x041AC,Basis 0x238,übrige,Schleife,PlayerDataWindow.cs,0,fehlt,PlayerInfoPopup.cs:Draw,Z1-10: Die Zeile „Spiele“ hat im Original auch beim Torhüter drei Spalten; das Remake zeigt dort nur die Liga.
+0x047F9,0x041AC,Basis 0x238,übrige,Schleife,PlayerDataWindow.cs,0,umgesetzt,PlayerDataWindow.cs:CompetitionColumns,
 0x0489A,0x041AC,Basis 0x238,übrige,Bedingung,PlayerDataWindow.cs,0,ohne Wirkung,,"Währungszeichen vor dem Betrag: Feldnummer 7 gibt es nicht (sechs Felder), DGROUP 0x6B0 ist 0."
 0x048A1,0x041AC,Basis 0x238,übrige,Bedingung,PlayerDataWindow.cs,0,ohne Wirkung,,"Währungszeichen vor dem Betrag: Feldnummer 7 gibt es nicht (sechs Felder), DGROUP 0x6B0 ist 0."
 0x048C2,0x041AC,Basis 0x238,übrige,Tabellengrenze,PlayerDataWindow.cs,0,ohne Wirkung,,Feldnummer über 5 kommt nicht vor: Die Schleife zählt 0 bis 5.
@@ -834,7 +834,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0BC0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,17,umgesetzt,SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BC4F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,82,ohne Wirkung,,Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
 0x0BCB1,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,ohne Wirkung,,Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
-0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SetupScreen.cs:UpdateNameEntry;ContractDialog.cs:Update,"Z1-06: Managername höchstens 19 Zeichen (Remake 16), Gehalt höchstens 6 Ziffern (Remake 7). Gebot 7 und Laufzeit 1 stimmen."
+0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SetupScreen.cs:UpdateNameEntry,"Z1-06: Managername höchstens 19 Zeichen (Remake 16). Gehalt 6 Ziffern, Gebot 7 und Laufzeit 1 stimmen (ContractDialog.cs, TransferDialog.cs)."
 0x0BCC0,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,ohne Wirkung,,Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
 0x0BCFA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SetupScreen.cs:UpdateNameEntry,Z1-06: Der Managername muss schmaler als 80 Pixel sein; das Remake prüft die Breite nicht (16-mal „W“ sind 96).
 0x0BD06,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,10,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
@@ -3285,13 +3285,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3FD62,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:Duration,Option nur bei Wurf 0 von 0 bis 7
 0x3FDCA,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
 0x3FDD3,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
-0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,2,fehlt,ContractsScreen.cs:Update,"Z3-14: nur ein Linksklick oberhalb von y 14 verlässt den Bildschirm, im Remake auch rechts und unter der Liste."
-0x400B8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,fehlt,ContractsScreen.cs:Update,"Z3-14: nur ein Linksklick oberhalb von y 14 verlässt den Bildschirm, im Remake auch rechts und unter der Liste."
-0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,ContractsScreen.cs:Update,Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
-0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,ContractsScreen.cs:Update,Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
-0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,ContractsScreen.cs:Update,Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
-0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,ContractsScreen.cs:Update,Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
-0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,ContractsScreen.cs:Update,Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,2,umgesetzt,ContractsScreen.cs:LeaveBelowY,
+0x400B8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:LeaveBelowY,
+0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
+0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
 0x4011F,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,18,umgesetzt,ContractsScreen.cs:Update,Rechtsklick sonst verlässt den Bildschirm.
 0x40129,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,28,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x40132,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,37,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
@@ -3487,8 +3487,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x41B0F,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Text,
 0x41B78,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Text,
 0x41C02,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,ohne Wirkung,,Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
-0x41C0C,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,fehlt,TeamUi.cs:HoverRow,"Z3-23: Markierungslinien in Farbe 0x10 von x 7 bis zum rechten Rand + 3, im Remake Farbe 17 mit anderer Länge."
-0x41C83,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,fehlt,TeamUi.cs:HoverRow,"Z3-23: Markierungslinien in Farbe 0x10 von x 7 bis zum rechten Rand + 3, im Remake Farbe 17 mit anderer Länge."
+0x41C0C,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,TeamUi.cs:HoverRow,
+0x41C83,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,TeamUi.cs:HoverRow,
 0x41DC1,0x41DA9,Ov 0x108 (4D30),übrige,Schleife,,,umgesetzt,Player.Attributes.cs:Strength,Mittel aus drei Werten.
 0x41DDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,13,umgesetzt,LineupScreen.cs:Draw,„Eingesetzt: n“ nur in der Aufstellung.
 0x41E32,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,101,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
@@ -3498,28 +3498,28 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x41E57,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,ContractsScreen.cs,138,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x41F0E,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,76,ohne Wirkung,,Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
 0x41F41,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,25,ohne Wirkung,,Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
-0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,7,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
-0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,14,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
-0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,31,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,7,umgesetzt,TransferScreen.cs:Draw,
+0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,14,umgesetzt,TransferScreen.cs:Draw,
+0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,31,umgesetzt,TransferScreen.cs:Draw,
 0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,82,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
-0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,92,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,101,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,94,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,84,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,77,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,70,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,56,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
-0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,46,fehlt,TransferScreen.cs:Draw,Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
-0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,39,fehlt,TransferScreen.cs:Draw,Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
-0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,29,fehlt,TransferScreen.cs:Draw,Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
+0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,92,umgesetzt,TeamUi.cs:ContractRowColor;TeamUi.cs:TransferRowColor,
+0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,101,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,94,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,84,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,77,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,70,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,56,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,46,umgesetzt,TeamUi.cs:TransferRowColor,
+0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,39,umgesetzt,TeamUi.cs:TransferRowColor,
+0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,29,umgesetzt,TeamUi.cs:TransferRowColor,
 0x4201B,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,LineupScreen.cs,12,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x42022,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x4202F,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,Nummer nur bei Eingesetzten.
-0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,43,fehlt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13.
+0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,43,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
 0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
-0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,fehlt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,Z3-21: „VERL.“ steht in Farbe 0x10 (für die Aufstellung schon Teil 4 von aufstellung-reste).
+0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,TeamUi.cs:StatusColor,
 0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x4233D,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,Squad.Training.cs:ExhaustionWarning,Belastung über 130 in Farbe 0x10.
@@ -3880,10 +3880,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x45D3E,0x45CD0,Ov 0x110 (502F),übrige,Schleife,GameState.AddManager.Swap.cs,110,ohne Wirkung,,Der einzige Aufrufer übergibt immer Zeile 1.
 0x45D51,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,11,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
 0x45D74,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,46,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
-0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,536,fehlt,TransferScreen.cs:Draw,Z3-09: eigener Spieler mit offenem Gebot in Farbe 0 (schwarz).
-0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,510,fehlt,TransferScreen.cs:Draw,Z3-09: eigener Spieler mit offenem Gebot in Farbe 0 (schwarz).
-0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,421,fehlt,TransferScreen.cs:Draw,Z3-09: Buchstabe der Art in Farbe 0x10 (Nationalspieler) oder 0x16 (Spieler eines Managers).
-0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,390,fehlt,TransferScreen.cs:Draw,Z3-09: Buchstabe der Art in Farbe 0x10 (Nationalspieler) oder 0x16 (Spieler eines Managers).
+0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,536,umgesetzt,TransferScreen.cs:Draw,
+0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,510,umgesetzt,TransferScreen.cs:Draw,
+0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,421,umgesetzt,TransferScreen.cs:Draw;Transfer.cs:HasNationRecord,
+0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,390,umgesetzt,TransferScreen.cs:Draw,
 0x461E3,0x46000,Ov 0x118 (52F7),übrige,Schleife,Transfer.cs,168,umgesetzt,TransferScreen.cs:Draw,
 0x463BE,0x46000,Ov 0x118 (52F7),übrige,Schleife,TransferScreen.cs,19,umgesetzt,TransferScreen.cs:Draw,
 0x46426,0x463CC,Ov 0x118 (52F7),übrige,Tabellengrenze,Transfer.Purchase.cs,62,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Zeile ist höchstens 3.
@@ -5708,8 +5708,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5AB20,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,128,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AB2E,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,142,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AB34,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,148,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,219,fehlt,Transfer.Pool.cs:CaptureDatabaseNames,Z1-03: Leere Datenbankplätze rückt das Remake zusammen ([APPROX]); beim EC Harz Braunlage ist deshalb Platz 7 belegt und Platz 8 leer.
-0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,263,fehlt,Transfer.Pool.cs:DrawLeagueName,"Z1-02: Steht der gezogene Name schon in einem Managerkader, zieht das Original weiter aus 36 Vereinen; das Remake hält den Platz für leer und bleibt bei 12."
+0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,219,umgesetzt,Transfer.Pool.cs:DrawLeagueName;Transfer.Pool.cs:CaptureDatabaseNames,
+0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,263,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5ABB8,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,280,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5ABC4,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,292,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5ABD1,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,305,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
