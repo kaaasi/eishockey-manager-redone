@@ -1,0 +1,914 @@
+0x2A21B	umgesetzt	StatisticsClub.cs:FairPlayTable	Zwölf Ligaplätze nach Strafminuten aufsteigend, Tausch wie im Original.
+0x2A268	umgesetzt	StatisticsClub.cs:FairPlayTable	Zwölf Ligaplätze nach Strafminuten aufsteigend, Tausch wie im Original.
+0x2A289	umgesetzt	StatisticsClub.cs:FairPlayTable	Zwölf Ligaplätze nach Strafminuten aufsteigend, Tausch wie im Original.
+0x2A292	umgesetzt	StatisticsClub.cs:FairPlayTable	Zwölf Ligaplätze nach Strafminuten aufsteigend, Tausch wie im Original.
+0x2A29B	umgesetzt	StatisticsClub.cs:SinglePremiumEvents	Argument 0: ist der Fair-Play-Erste der Verein des Managers?
+0x2A2C3	umgesetzt	StatisticsClub.cs:SinglePremiumEvents	Argument 0: ist der Fair-Play-Erste der Verein des Managers?
+0x2A3BE	umgesetzt	FairplayScreen.cs:Draw	Farbe der Managervereine.
+0x2A4E1	umgesetzt	StatisticsClub.cs:PerGameHundredths	Ohne Spiel wird durch 1 geteilt.
+0x2A547	umgesetzt	FairplayScreen.cs:PerGame	Hundertstel zweistellig.
+0x2A5BD	umgesetzt	FairplayScreen.cs:Draw	Zwölf Zeilen.
+0x2A6BC	umgesetzt	AdvertisingScreen.cs:DrawContracts	Bitmaske der neu zu zeichnenden Flächen; das Remake zeichnet immer alle.
+0x2A6CB	umgesetzt	AdvertisingScreen.cs:DrawContracts	Bitmaske der neu zu zeichnenden Flächen; das Remake zeichnet immer alle.
+0x2A6D2	umgesetzt	AdvertisingScreen.cs:DrawContracts	Bitmaske der neu zu zeichnenden Flächen; das Remake zeichnet immer alle.
+0x2A6FC	umgesetzt	AdvertisingScreen.cs:DrawContracts	Banden mit Vertrag zeigen das Logo, sonst den Hintergrund.
+0x2A7A0	umgesetzt	AdvertisingScreen.cs:DrawContracts	Banden mit Vertrag zeigen das Logo, sonst den Hintergrund.
+0x2A7BB	umgesetzt	AdvertisingScreen.cs:DrawContracts	Trikot mit Vertrag.
+0x2A7D8	umgesetzt	AdvertisingScreen.cs:LogoTile	Trikotbilder 0–7 und 8–9 liegen in zwei Spalten.
+0x2A85F	umgesetzt	AdvertisingScreen.cs:DrawContracts	Fernsehen mit Vertrag.
+0x2A8EB	umgesetzt	AdvertisingScreen.cs:DrawContracts	Eistafeln mit Vertrag.
+0x2A98F	umgesetzt	AdvertisingScreen.cs:DrawContracts	Eistafeln mit Vertrag.
+0x2A99B	umgesetzt	AdvertisingScreen.cs:DrawContracts	Schleife über die vier Flächenarten.
+0x2A9F8	umgesetzt	AdvertisingScreen.cs:PanelLogoOf	Logo bei Vertrag oder beim Blättern.
+0x2A9FE	umgesetzt	AdvertisingScreen.cs:PanelLogoOf	Logo bei Vertrag oder beim Blättern.
+0x2AA14	umgesetzt	AdvertisingScreen.cs:Browse	Option „Scrolling“: Logo rollt oder springt.
+0x2AA4E	umgesetzt	AdvertisingScreen.cs:LogoColumn	Sender in der zweiten Spalte.
+0x2AA92	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Name aus der Liste der Firmen oder Sender.
+0x2AAC9	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„noch unbefleckt“ bzw. „kein Angebot“.
+0x2AB1A	umgesetzt	AdvertisingScreen.cs:DrawOfferPanel	Leere Fläche schwarz, nur beim Zeigen.
+0x2ABAF	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Dauer mit Option und Mehrzahl.
+0x2AC0F	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Dauer mit Option und Mehrzahl.
+0x2AC16	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Dauer mit Option und Mehrzahl.
+0x2AC55	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„! Option !“ vor „Kündbar.“, nur im Vertrag.
+0x2AC5F	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„! Option !“ vor „Kündbar.“, nur im Vertrag.
+0x2AC66	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„! Option !“ vor „Kündbar.“, nur im Vertrag.
+0x2AC88	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„! Option !“ vor „Kündbar.“, nur im Vertrag.
+0x2AC92	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„! Option !“ vor „Kündbar.“, nur im Vertrag.
+0x2ACC2	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Zeile „Banden“ nur bei Banden; im Vertrag gezählt über die Vertragsnummer, im Remake ein Vertrag mit mehreren Feldern.
+0x2AD07	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Zeile „Banden“ nur bei Banden; im Vertrag gezählt über die Vertragsnummer, im Remake ein Vertrag mit mehreren Feldern.
+0x2AD40	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Zeile „Banden“ nur bei Banden; im Vertrag gezählt über die Vertragsnummer, im Remake ein Vertrag mit mehreren Feldern.
+0x2AD4A	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Zeile „Banden“ nur bei Banden; im Vertrag gezählt über die Vertragsnummer, im Remake ein Vertrag mit mehreren Feldern.
+0x2AD95	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	„Angebot“ oder „Prämie“.
+0x2AE59	umgesetzt	AdvertisingScreen.cs:StepPauseFrames	Nach dem Rollen keine Pause.
+0x2AE76	umgesetzt	AdvertisingScreen.cs:StepPauseFrames	Pause ohne „Scrolling“; beim bloßen Zeigen (0,16 s) nicht nachgebaut, dort ohne Folge.
+0x2B150	fehlt		Z2-01: Videowürfel im Bild bei Überdachung HALLE (kb\24) fehlt.
+0x2B18B	fehlt		Z2-01: Schriftzug auf dem Eis bei Kühlanlage MEGAFROST (kb\24) fehlt.
+0x2B357	umgesetzt	AdvertisingScreen.cs:Enter	Klick aus der Angebotsschleife gilt der neuen Fläche.
+0x2B376	umgesetzt	AdvertisingScreen.cs:BoardHit	Trefferfläche der Banden.
+0x2B37B	umgesetzt	AdvertisingScreen.cs:BoardHit	Trefferfläche der Banden.
+0x2B382	umgesetzt	AdvertisingScreen.cs:BoardHit	Trefferfläche der Banden.
+0x2B387	umgesetzt	AdvertisingScreen.cs:BoardHit	Trefferfläche der Banden.
+0x2B3A0	umgesetzt	AdvertisingScreen.cs:TvPanel	Trefferflächen Trikot und Fernseher.
+0x2B3A5	umgesetzt	AdvertisingScreen.cs:TvPanel	Trefferflächen Trikot und Fernseher.
+0x2B3AB	umgesetzt	AdvertisingScreen.cs:TvPanel	Trefferflächen Trikot und Fernseher.
+0x2B3B1	umgesetzt	AdvertisingScreen.cs:TvPanel	Trefferflächen Trikot und Fernseher.
+0x2B3CE	umgesetzt	AdvertisingScreen.cs:IceBoardHit	Trefferflächen der Eistafeln.
+0x2B3D5	umgesetzt	AdvertisingScreen.cs:IceBoardHit	Trefferflächen der Eistafeln.
+0x2B3E4	umgesetzt	AdvertisingScreen.cs:IceBoardHit	Trefferflächen der Eistafeln.
+0x2B3F3	umgesetzt	AdvertisingScreen.cs:IceBoardHit	Trefferflächen der Eistafeln.
+0x2B408	umgesetzt	AdvertisingScreen.cs:IceBoardHit	Trefferflächen der Eistafeln.
+0x2B410	umgesetzt	AdvertisingScreen.cs:Point	Neu gezeichnet wird nur bei anderer Fläche.
+0x2B41B	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B421	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B474	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B4BF	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B4C8	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B505	umgesetzt	AdvertisingScreen.cs:DrawSelection	Auswahlrahmen; das Original stellt den alten Untergrund einzeln her, das Remake zeichnet das Bild neu.
+0x2B548	umgesetzt	AdvertisingScreen.cs:DrawSelection	Rahmen und Vertrag der Fläche, gesperrte Eistafeln leer.
+0x2B556	umgesetzt	AdvertisingScreen.cs:DrawSelection	Rahmen und Vertrag der Fläche, gesperrte Eistafeln leer.
+0x2B56E	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Eistafeln nur mit HALLE bzw. MEGAFROST.
+0x2B577	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Eistafeln nur mit HALLE bzw. MEGAFROST.
+0x2B57D	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Eistafeln nur mit HALLE bzw. MEGAFROST.
+0x2B587	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Eistafeln nur mit HALLE bzw. MEGAFROST.
+0x2B5D9	umgesetzt	AdvertisingScreen.cs:DrawSelection	Rahmen und Vertrag der Fläche, gesperrte Eistafeln leer.
+0x2B5F5	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Vertrag der Fläche, nicht bei gesperrter Eistafel.
+0x2B5FC	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Vertrag der Fläche, nicht bei gesperrter Eistafel.
+0x2B600	umgesetzt	AdvertisingScreen.cs:PanelTextsOf	Vertrag der Fläche, nicht bei gesperrter Eistafel.
+0x2B63D	umgesetzt	AdvertisingScreen.cs:DrawSelection	Rahmen und Vertrag der Fläche, gesperrte Eistafeln leer.
+0x2B6DA	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Gesperrte Eistafel: Klick ohne Wirkung.
+0x2B6E3	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Gesperrte Eistafel: Klick ohne Wirkung.
+0x2B6E9	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Gesperrte Eistafel: Klick ohne Wirkung.
+0x2B6F3	umgesetzt	FinanceSponsors.cs:IsAdSlotAvailable	Gesperrte Eistafel: Klick ohne Wirkung.
+0x2B6FC	umgesetzt	AdvertisingScreen.cs:Point	Linke Taste auf einer nutzbaren Fläche.
+0x2B705	umgesetzt	AdvertisingScreen.cs:Point	Linke Taste auf einer nutzbaren Fläche.
+0x2B70C	umgesetzt	AdvertisingScreen.cs:Point	Linke Taste auf einer nutzbaren Fläche.
+0x2B764	umgesetzt	FinanceSponsors.cs:AwaitsRenewal	Abgelaufen mit Option.
+0x2B76E	umgesetzt	FinanceSponsors.cs:AwaitsRenewal	Abgelaufen mit Option.
+0x2B7BC	umgesetzt	FinanceSponsors.cs:OpenRenewal	Alte Bewertung mal 90 bis 120 Prozent gegen die neue.
+0x2B7BE	umgesetzt	FinanceSponsors.cs:OpenRenewal	Alte Bewertung mal 90 bis 120 Prozent gegen die neue.
+0x2B7C3	umgesetzt	FinanceSponsors.cs:OpenRenewal	Alte Bewertung mal 90 bis 120 Prozent gegen die neue.
+0x2B7ED	umgesetzt	AdvertisingScreen.cs:Negotiate	Name aus der Liste der Firmen oder Sender.
+0x2B820	umgesetzt	FinanceSponsors.cs:AnswerRenewal	Ja verlängert um die Option, Nein löscht.
+0x2B84E	umgesetzt	AdvertisingScreen.cs:Negotiate	Name aus der Liste der Firmen oder Sender.
+0x2B895	umgesetzt	FinanceSponsors.cs:AnswerRenewal	Übertragen auf alle Banden desselben Vertrags; im Remake ein Vertrag.
+0x2B8A3	umgesetzt	FinanceSponsors.cs:AnswerRenewal	Übertragen auf alle Banden desselben Vertrags; im Remake ein Vertrag.
+0x2B8C5	umgesetzt	FinanceSponsors.cs:AnswerRenewal	Übertragen auf alle Banden desselben Vertrags; im Remake ein Vertrag.
+0x2B8FC	umgesetzt	FinanceSponsors.cs:AnswerRenewal	Übertragen auf alle Banden desselben Vertrags; im Remake ein Vertrag.
+0x2B932	umgesetzt	AdvertisingScreen.cs:StartBrowsing	Letztes vorhandenes Angebot zuerst.
+0x2B972	bewusst anders	FinanceSponsors.cs:OfferFrom	Zweite Eistafel liest im Remake ihre eigene Angebotsreihe ([ABWEICHUNG], Fehler des Originals).
+0x2B97B	umgesetzt	AdvertisingScreen.cs:StartBrowsing	Letztes vorhandenes Angebot zuerst.
+0x2B981	umgesetzt	AdvertisingScreen.cs:StartBrowsing	Letztes vorhandenes Angebot zuerst.
+0x2B9C1	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9CA	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9CF	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9D6	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9DB	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9ED	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9F2	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9F8	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2B9FE	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA1C	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA23	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA31	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA3F	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA51	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA5A	umgesetzt	AdvertisingScreen.cs:SlotAt	Klick auf eine andere Fläche während des Blätterns.
+0x2BA81	umgesetzt	AdvertisingScreen.cs:Handle	Ohne Pfeil und Klick bleibt das Bild.
+0x2BA88	umgesetzt	AdvertisingScreen.cs:Handle	Ohne Pfeil und Klick bleibt das Bild.
+0x2BA8E	umgesetzt	AdvertisingScreen.cs:Handle	Ohne Pfeil und Klick bleibt das Bild.
+0x2BA98	umgesetzt	AdvertisingScreen.cs:Handle	Knopf „Annehmen“ oder „Info“.
+0x2BAA1	umgesetzt	AdvertisingScreen.cs:Handle	Knopf „Annehmen“ oder „Info“.
+0x2BAB0	umgesetzt	AdvertisingScreen.cs:Handle	Knopf „Annehmen“ oder „Info“.
+0x2BAB9	umgesetzt	AdvertisingScreen.cs:Handle	Knopf „Annehmen“ oder „Info“.
+0x2BAC6	umgesetzt	AdvertisingScreen.cs:Handle	Knopf „Annehmen“ oder „Info“.
+0x2BACF	umgesetzt	FinanceSponsors.cs:AcceptOffer	Je Bande das erste freie oder kündbare Feld.
+0x2BAFB	umgesetzt	FinanceSponsors.cs:AcceptOffer	Je Bande das erste freie oder kündbare Feld.
+0x2BB17	umgesetzt	FinanceSponsors.cs:AcceptOffer	Je Bande das erste freie oder kündbare Feld.
+0x2BB6B	umgesetzt	FinanceSponsors.cs:AcceptOffer	Je Bande das erste freie oder kündbare Feld.
+0x2BB7B	umgesetzt	FinanceSponsors.cs:AcceptOffer	Je Bande das erste freie oder kündbare Feld.
+0x2BBCB	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BBD0	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BBD6	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BC79	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BC85	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BC8C	umgesetzt	FinanceSponsors.cs:SortBoards	Sortieren der Banden nach Betrag bis ohne Tausch.
+0x2BCFA	umgesetzt	AdvertisingScreen.cs:Handle	Nach „Annehmen“: weiter mit der Fläche, solange Banden frei sind.
+0x2BD0F	umgesetzt	AdvertisingScreen.cs:Handle	Nach „Annehmen“: weiter mit der Fläche, solange Banden frei sind.
+0x2BD21	ohne Wirkung		Nicht erreichbar: beim Fernsehen gibt es keinen Knopf „Info“.
+0x2BD94	umgesetzt	AdvertisingScreen.cs:DrawInfo	Firmen-Info: Titel und vier Zeilen.
+0x2BDB0	umgesetzt	AdvertisingScreen.cs:DrawInfo	Firmen-Info: Titel und vier Zeilen.
+0x2BDEC	umgesetzt	AdvertisingScreen.cs:DrawInfo	Firmen-Info: Titel und vier Zeilen.
+0x2BE0E	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE14	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE1A	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE20	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE36	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE3C	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE44	umgesetzt	AdvertisingScreen.cs:Browse	Index klemmt bei 0 und 9, Sender 4.
+0x2BE9F	umgesetzt	AdvertisingScreen.cs:Browse	Neu gezeichnet wird nur bei anderem Partner.
+0x2BEA4	umgesetzt	AdvertisingScreen.cs:Browse	Neu gezeichnet wird nur bei anderem Partner.
+0x2BEAD	umgesetzt	FinanceSponsors.cs:FreeBoards	Zahl freier oder kündbarer Banden.
+0x2BED5	umgesetzt	FinanceSponsors.cs:FreeBoards	Zahl freier oder kündbarer Banden.
+0x2BEF1	umgesetzt	FinanceSponsors.cs:FreeBoards	Zahl freier oder kündbarer Banden.
+0x2BEFD	umgesetzt	FinanceSponsors.cs:FreeBoards	Zahl freier oder kündbarer Banden.
+0x2BF11	umgesetzt	AdvertisingScreen.cs:DrawOfferPanel	Alte Knöpfe entfernen.
+0x2BF30	umgesetzt	AdvertisingScreen.cs:DrawOfferPanel	Alte Knöpfe entfernen.
+0x2BF51	umgesetzt	AdvertisingScreen.cs:CanShowInfo	„Info“ außer beim Fernsehen.
+0x2BF57	umgesetzt	AdvertisingScreen.cs:CanShowInfo	„Info“ außer beim Fernsehen.
+0x2BF84	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BF8A	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BF96	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BF9D	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BFA3	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BFAF	umgesetzt	AdvertisingScreen.cs:CurrentOffer	„Annehmen“ nur bei freier Fläche bzw. genug Banden.
+0x2BFE2	umgesetzt	AdvertisingScreen.cs:Handle	Zweite Abfrage der Pfeile je Durchlauf (gehaltene Taste).
+0x2C007	umgesetzt	AdvertisingScreen.cs:Handle	Rechte Taste: erst zurück zum Zeigen, dann aus dem Bildschirm.
+0x2C011	umgesetzt	AdvertisingScreen.cs:Handle	Rechte Taste: erst zurück zum Zeigen, dann aus dem Bildschirm.
+0x2C023	umgesetzt	AdvertisingScreen.cs:Handle	Rechte Taste: erst zurück zum Zeigen, dann aus dem Bildschirm.
+0x2C059	ohne Wirkung		Aufräumen der Knöpfe beim Verlassen.
+0x2C078	ohne Wirkung		Aufräumen der Knöpfe beim Verlassen.
+0x2C0D2	umgesetzt	HistoryScreen.cs:PlayoffText	Ab 0x32 „Play-Off“ mit der Runde statt Platz.
+0x2C0DB	umgesetzt	HistoryScreen.cs:PlayoffText	„Deutscher Meister“ bei Bit 7.
+0x2C171	umgesetzt	HistoryScreen.cs:PlayoffText	„Deutscher Meister“ bei Bit 7.
+0x2C1C0	umgesetzt	HistoryScreen.cs:PlayoffText	Drittes Wort ist „ENDSPIEL“.
+0x2C388	umgesetzt	HistoryScreen.cs:Draw	Achsen und Punkte der drei Diagramme.
+0x2C3C3	umgesetzt	HistoryScreen.cs:Draw	Achsen und Punkte der drei Diagramme.
+0x2C42B	umgesetzt	HistoryScreen.cs:Draw	Achsen und Punkte der drei Diagramme.
+0x2C435	umgesetzt	HistoryScreen.cs:Draw	Pfeile nur mit abgeschlossener Saison.
+0x2C476	umgesetzt	HistoryScreen.cs:Draw	Höchstens 50 Saisons.
+0x2C482	umgesetzt	HistoryScreen.cs:Draw	Höchstens 50 Saisons.
+0x2C4A0	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C4B1	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C4B7	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C4C2	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C4CD	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C4E8	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C558	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C567	umgesetzt	HistoryScreen.cs:Bars	Ligabalken aus drei Blöcken, Play-off-Stufen und Meister.
+0x2C5E2	umgesetzt	HistoryScreen.cs:Bars	DEB-Pokal, Sieger gelb.
+0x2C65C	umgesetzt	HistoryScreen.cs:Bars	Europacup nur bei Teilnahme, Sieger gelb.
+0x2C66E	umgesetzt	HistoryScreen.cs:Bars	Europacup nur bei Teilnahme, Sieger gelb.
+0x2C6C8	umgesetzt	HistoryScreen.cs:Draw	Höchstens 50 Saisons.
+0x2C700	umgesetzt	HistoryScreen.cs:Draw	„Im ersten Jahr gibt's hier noch keine Einträge...“.
+0x2C742	fehlt		Z2-04: Ohne Eintrag schließt nur die rechte Taste, im Remake auch die linke.
+0x2C75B	ohne Wirkung		Kurze Pause nach dem Klick.
+0x2C78E	fehlt		Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste.
+0x2C794	fehlt		Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste.
+0x2C7A1	fehlt		Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste.
+0x2C7AC	fehlt		Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste.
+0x2C7B2	fehlt		Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste.
+0x2C7BF	umgesetzt	HistoryScreen.cs:Draw	Textfeld nur neu bei anderer Saison.
+0x2C91B	umgesetzt	HistoryScreen.cs:Marker	Markierung unter allen drei Achsen.
+0x2C9A7	fehlt		Z2-03: „...spielten Sie noch gar nicht mit !“ für Saisons vor dem Einstieg des Managers fehlt, ebenso die gelben Balken dieser Jahre.
+0x2CA54	umgesetzt	HistoryScreen.cs:Lines	DEB-Pokal: „SIEGER“ oder Runde.
+0x2CB04	umgesetzt	HistoryScreen.cs:Lines	Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“.
+0x2CB29	umgesetzt	HistoryScreen.cs:Lines	Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“.
+0x2CB57	umgesetzt	HistoryScreen.cs:Lines	Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“.
+0x2CBBA	fehlt		Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben die Pfeile.
+0x2CBFD	umgesetzt	GameOptionsScreen.cs:DrawSwitch	Pinguin oder Loch.
+0x2CCAA	umgesetzt	GameOptionsScreen.cs:DrawSpeed	Acht Pinguine der Spielgeschwindigkeit.
+0x2CCD0	umgesetzt	GameOptionsScreen.cs:DrawSpeed	Acht Pinguine der Spielgeschwindigkeit.
+0x2CCDA	umgesetzt	GameOptionsScreen.cs:DrawSpeed	Acht Pinguine der Spielgeschwindigkeit.
+0x2CFEA	umgesetzt	GameOptionsScreen.cs:SwitchValue	Schalter 0–13 allgemein, 14 je Manager.
+0x2D046	umgesetzt	GameOptionsScreen.cs:SwitchValue	Schalter 0–13 allgemein, 14 je Manager.
+0x2D04D	umgesetzt	GameOptionsScreen.cs:DrawRedDot	Roter Punkt bei Torszenen 2.
+0x2D0C2	umgesetzt	GameOptionsScreen.cs:DrawRedDot	Roter Punkt bei Torszenen 2.
+0x2D103	umgesetzt	GameOptionsScreen.cs:HeaderText	„Nie.“ oder Endjahr.
+0x2D232	ohne Wirkung		Nicht erreichbar, der Merker ist hier immer 0.
+0x2D26D	ohne Wirkung		Wartet, bis die Tastatur nichts mehr meldet.
+0x2D271	ohne Wirkung		Nicht erreichbar, der Merker ist hier immer 0.
+0x2D29A	umgesetzt	GameOptionsScreen.cs:Update	Nur linke Taste.
+0x2D2B2	umgesetzt	GameOptionsScreen.cs:SwitchRect	Trefferfläche der 15 Schalter.
+0x2D2C3	umgesetzt	GameOptionsScreen.cs:SwitchRect	Trefferfläche der 15 Schalter.
+0x2D2ED	umgesetzt	GameOptionsScreen.cs:SwitchRect	Trefferfläche der 15 Schalter.
+0x2D318	umgesetzt	GameOptionsScreen.cs:SwitchRect	Trefferfläche der 15 Schalter.
+0x2D321	umgesetzt	GameOptionsScreen.cs:Toggle	Scrolling gehört dem Manager am Zug.
+0x2D32A	umgesetzt	GameOptionsScreen.cs:Toggle	Torszenen haben drei Stufen.
+0x2D341	umgesetzt	GameOptions.cs:NextLiveMode	Nach 2 folgt 0; Stufe 2 nicht während eines Live-Spieltags.
+0x2D34E	umgesetzt	GameOptions.cs:NextLiveMode	Nach 2 folgt 0; Stufe 2 nicht während eines Live-Spieltags.
+0x2D355	umgesetzt	GameOptions.cs:NextLiveMode	Nach 2 folgt 0; Stufe 2 nicht während eines Live-Spieltags.
+0x2D36E	ohne Wirkung		Freier DOS-Speicher unter 200.000 Byte; im Remake ohne Bedeutung ([APPROX] bei GameOptionsScreen).
+0x2D370	ohne Wirkung		Freier DOS-Speicher unter 200.000 Byte; im Remake ohne Bedeutung ([APPROX] bei GameOptionsScreen).
+0x2D375	ohne Wirkung		Freier DOS-Speicher unter 200.000 Byte; im Remake ohne Bedeutung ([APPROX] bei GameOptionsScreen).
+0x2D3BC	umgesetzt	GameOptionsScreen.cs:SwitchValue	An oder aus nach dem Umschalten.
+0x2D3D9	umgesetzt	GameState.Watch.cs:ToggleWorldCupOption	WM-Spiele markiert Deutschland zum Zusehen, nicht im Zug des Bundestrainers.
+0x2D3EE	umgesetzt	GameState.Watch.cs:ToggleWorldCupOption	WM-Spiele markiert Deutschland zum Zusehen, nicht im Zug des Bundestrainers.
+0x2D409	umgesetzt	GameOptionsScreen.cs:Toggle	Scrolling gehört dem Manager am Zug.
+0x2D45B	umgesetzt	GameOptionsScreen.cs:Draw	Roter Punkt nur beim Schalter Torszenen.
+0x2D46B	umgesetzt	GameOptionsScreen.cs:DrawRedDot	Roter Punkt bei Torszenen 2.
+0x2D4E3	umgesetzt	GameOptionsScreen.cs:DrawRedDot	Roter Punkt bei Torszenen 2.
+0x2D4EC	bewusst anders	GameOptionsScreen.cs:Toggle	Meldung „Neuer Spielmodus:“ einmal je geöffnetem Bildschirm statt je Programmlauf ([APPROX]).
+0x2D516	umgesetzt	GameOptionsScreen.cs:SwitchRect	Trefferfläche der 15 Schalter.
+0x2D51F	umgesetzt	GameOptionsScreen.cs:SpeedArea	Klickfläche der Spielgeschwindigkeit.
+0x2D525	umgesetzt	GameOptionsScreen.cs:SpeedArea	Klickfläche der Spielgeschwindigkeit.
+0x2D52A	umgesetzt	GameOptionsScreen.cs:SpeedArea	Klickfläche der Spielgeschwindigkeit.
+0x2D52F	umgesetzt	GameOptionsScreen.cs:SpeedArea	Klickfläche der Spielgeschwindigkeit.
+0x2D562	umgesetzt	GameOptionsScreen.cs:Update	Rechte Taste schließt.
+0x2D583	umgesetzt	ClubStatisticsScreen.cs:SeriesValue	Null als Strich.
+0x2D6C0	umgesetzt	ClubStatisticsScreen.cs:GradientPalette	Dreizehn Farben des Verlaufs.
+0x2D6CF	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D6DC	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D6E5	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D6EE	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D6F7	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D70F	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2D855	umgesetzt	ClubStatisticsScreen.cs:Layout	Spalte der Monatswerte, linke Werte.
+0x2D85E	umgesetzt	ClubStatisticsScreen.cs:Layout	Spalte der Monatswerte, linke Werte.
+0x2D86B	umgesetzt	ClubStatisticsScreen.cs:Layout	Spalte der Monatswerte, linke Werte.
+0x2D885	umgesetzt	ClubStatisticsScreen.cs:Layout	Serien mit Rekord, Tore und Gegentore je Spiel in drei Spalten.
+0x2D8DB	umgesetzt	ClubStatisticsScreen.cs:Layout	Serien mit Rekord, Tore und Gegentore je Spiel in drei Spalten.
+0x2D8F9	umgesetzt	ClubStatisticsScreen.cs:Layout	Serien mit Rekord, Tore und Gegentore je Spiel in drei Spalten.
+0x2D92B	umgesetzt	ClubStatisticsScreen.cs:Layout	Serien mit Rekord, Tore und Gegentore je Spiel in drei Spalten.
+0x2D9C1	umgesetzt	ClubStatisticsScreen.cs:Layout	Serien mit Rekord, Tore und Gegentore je Spiel in drei Spalten.
+0x2D9CC	umgesetzt	ClubStatisticsScreen.cs:Layout	Über- und Unterzahl.
+0x2D9D4	umgesetzt	ClubStatisticsScreen.cs:Layout	Über- und Unterzahl.
+0x2D9F9	umgesetzt	ClubStatisticsScreen.cs:Layout	Über- und Unterzahl.
+0x2DA01	umgesetzt	Series.cs:PowerPlaySuccess	Prozent nur mit Überzahlspielen.
+0x2DA15	umgesetzt	Series.cs:PowerPlaySuccess	Prozent nur mit Überzahlspielen.
+0x2DA89	umgesetzt	Series.cs:ShortHandedSuccess	Ohne Unterzahlspiel 100 Prozent.
+0x2DA91	umgesetzt	Series.cs:ShortHandedSuccess	Ohne Unterzahlspiel 100 Prozent.
+0x2DAA6	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DAA8	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DAAE	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DABE	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DAC0	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DAC6	umgesetzt	ClubStatisticsScreen.cs:Layout	Begrenzung auf 0 bis 100.
+0x2DAF1	umgesetzt	ClubStatisticsScreen.cs:Layout	Prozentzeichen bei den beiden Erfolgen.
+0x2DB2B	umgesetzt	ClubStatisticsScreen.cs:SideValues	Verteiler der rechten Spalte.
+0x2DB4F	umgesetzt	ClubStatisticsScreen.cs:SideValues	Verteiler der rechten Spalte.
+0x2DB56	umgesetzt	ClubStatisticsScreen.cs:SideValues	Verteiler der rechten Spalte.
+0x2DB62	umgesetzt	ClubStatisticsScreen.cs:SideValues	„(noch keiner...)“.
+0x2DBC8	umgesetzt	ClubStatisticsScreen.cs:SideValues	„(noch keiner...)“.
+0x2DC31	umgesetzt	ClubStatisticsScreen.cs:SideValues	„(noch keine...)“ bei der Minuskulisse.
+0x2DC37	umgesetzt	ClubStatisticsScreen.cs:SideValues	„(noch keine...)“ bei der Minuskulisse.
+0x2DC93	ohne Wirkung		DGROUP 0x6B0 ist immer 0; der Zusatztext wäre leer.
+0x2DCC8	ohne Wirkung		DGROUP 0x6B0 ist immer 0; der Zusatztext wäre leer.
+0x2DD19	umgesetzt	ClubStatisticsScreen.cs:SideValues	Zweite Zeile mit Gegner bei Rekord und Minuskulisse.
+0x2DD1E	umgesetzt	ClubStatisticsScreen.cs:SideValues	Zweite Zeile mit Gegner bei Rekord und Minuskulisse.
+0x2DD24	umgesetzt	ClubStatisticsScreen.cs:SideValues	Zweite Zeile mit Gegner bei Rekord und Minuskulisse.
+0x2DD2B	umgesetzt	ClubStatisticsScreen.cs:SideValues	Zweite Zeile mit Gegner bei Rekord und Minuskulisse.
+0x2DD33	umgesetzt	ClubStatisticsScreen.cs:SideValues	Zweite Zeile mit Gegner bei Rekord und Minuskulisse.
+0x2DDBC	ohne Wirkung		DGROUP 0x6B0 ist immer 0; der Zusatztext wäre leer.
+0x2DDD8	umgesetzt	ClubStatisticsScreen.cs:Layout	Einnahmen und Ausgaben des Monats.
+0x2DDDD	umgesetzt	ClubStatisticsScreen.cs:Layout	Einnahmen und Ausgaben des Monats.
+0x2DE57	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2DE62	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2DE7A	umgesetzt	ClubStatisticsScreen.cs:Layout	Lage der 30 Texte, Überschriften mit „!“.
+0x2DFD0	umgesetzt	ClubStatisticsScreen.cs:Draw	Dreizehn Streifen.
+0x2E009	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E011	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E043	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E055	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E089	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E09E	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E0A0	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E0A4	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E0B7	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E0D3	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E15D	umgesetzt	ClubStatisticsScreen.cs:AudienceBars	Streuung, Grenzen und Höhe der Heimspielbalken.
+0x2E193	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E195	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E19A	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E1C7	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E1CC	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E1DC	umgesetzt	ClubStatisticsScreen.cs:AccountBar	Kontobalken je Pixel.
+0x2E211	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E213	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E21A	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E23E	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E240	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E245	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E272	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E276	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E286	umgesetzt	ClubStatisticsScreen.cs:DebtBar	Schuldenbalken samt negativem Konto.
+0x2E2AF	fehlt		Z2-04: Nur die rechte Taste schließt, im Remake jeder Linksklick; das [APPROX] „kein Warten“ ist widerlegt.
+0x2E306	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E308	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E30D	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E313	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E315	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E31B	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E344	umgesetzt	ClubStatisticsScreen.cs:IntegerSqrt	Ganzzahlige Wurzel in Schritten 100, 10, 1.
+0x2E386	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E3D5	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E3D7	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E3DD	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E41A	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E426	umgesetzt	StatisticsHistory.cs:EternalTable	Tauschsortierung nach Punkten.
+0x2E550	umgesetzt	EternalTableScreen.cs:Draw	Drei Pokale.
+0x2E61A	umgesetzt	EternalTableScreen.cs:DrawList	Vereine der Manager gelb, Platz des eigenen.
+0x2E637	umgesetzt	EternalTableScreen.cs:DrawList	Vereine der Manager gelb, Platz des eigenen.
+0x2E644	umgesetzt	EternalTableScreen.cs:DrawList	Vereine der Manager gelb, Platz des eigenen.
+0x2E656	umgesetzt	EternalTableScreen.cs:DrawList	Vereine der Manager gelb, Platz des eigenen.
+0x2E785	umgesetzt	EternalTableScreen.cs:DrawList	Drei Titelspalten, 42 Zeilen.
+0x2E791	umgesetzt	EternalTableScreen.cs:DrawList	Drei Titelspalten, 42 Zeilen.
+0x2E7FE	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E818	ohne Wirkung		DGROUP 0x6B0 ist immer 0: Minuspunkte werden immer gezeigt.
+0x2E83C	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E866	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E893	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E898	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E89D	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E8B8	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E8D7	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E8EE	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E918	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E920	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E9A7	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2E9B3	umgesetzt	EternalTableScreen.cs:DrawBalance	Fünf Zeilen in drei Spalten, die ersten beiden als Paar.
+0x2EB1F	fehlt		Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick.
+0x2EB2A	fehlt		Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick.
+0x2EB59	umgesetzt	EternalTableScreen.cs:Update	Klick auf einen Pfeil.
+0x2EB5F	fehlt		Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick.
+0x2EB67	fehlt		Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake.
+0x2EB6C	fehlt		Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake.
+0x2EB71	fehlt		Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake.
+0x2EB7A	fehlt		Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake.
+0x2EB83	umgesetzt	EternalTableScreen.cs:Update	Eine Zeile je Schritt, Grenzen 0 und 30.
+0x2EB88	fehlt		Z2-05: Obere Zeilen rollen vorwärts, untere zurück.
+0x2EB8D	fehlt		Z2-05: Obere Zeilen rollen vorwärts, untere zurück.
+0x2EB93	umgesetzt	EternalTableScreen.cs:Update	Eine Zeile je Schritt, Grenzen 0 und 30.
+0x2EB9C	umgesetzt	EternalTableScreen.cs:Update	Eine Zeile je Schritt, Grenzen 0 und 30.
+0x2EBA1	fehlt		Z2-05: Obere Zeilen rollen vorwärts, untere zurück.
+0x2EBA7	fehlt		Z2-05: Obere Zeilen rollen vorwärts, untere zurück.
+0x2EBAD	umgesetzt	EternalTableScreen.cs:Update	Eine Zeile je Schritt, Grenzen 0 und 30.
+0x2EBB8	umgesetzt	EternalTableScreen.cs:Update	Neu gezeichnet nur bei anderer Lage.
+0x2EBDA	fehlt		Z2-05: Die Liste gleitet in drei Schritten zu 2 Pixeln, im Remake springt sie um 6.
+0x2EC58	fehlt		Z2-05: Die Liste gleitet in drei Schritten zu 2 Pixeln, im Remake springt sie um 6.
+0x2EC83	fehlt		Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben die Fenster.
+0x2ECBD	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ECD8	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ECE4	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ECE9	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ECEE	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ED15	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2ED6F	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EDA7	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EDAC	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EDB1	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EDD8	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EE30	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2EEEE	umgesetzt	TeamInfoWindow.cs:Draw	Trennzeichen zwischen Heim und Auswärts im Gegnerfenster.
+0x2EEF4	umgesetzt	TeamInfoWindow.cs:Draw	Trennzeichen zwischen Heim und Auswärts im Gegnerfenster.
+0x2EF12	umgesetzt	StatisticsClub.cs:GoalsPerGameTenths	Zehntel aus Toren und Spielen, ohne Spiel 0.
+0x2F5AF	umgesetzt	Widgets.cs:Logo	Flaggen der zwölf Länder.
+0x2F62C	umgesetzt	WorldCupScreen.cs:Draw	Knopf der anderen Gruppe nur aus dem Menü.
+0x2F775	umgesetzt	WorldCupScreen.cs:Draw	Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4.
+0x2F832	umgesetzt	WorldCupScreen.cs:Draw	Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4.
+0x2FA01	umgesetzt	WorldCupScreen.cs:Draw	Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4.
+0x2FA32	umgesetzt	WorldCupScreen.cs:Update	Klickfläche des Gruppenknopfs.
+0x2FA4F	umgesetzt	WorldCupScreen.cs:Update	Klickfläche des Gruppenknopfs.
+0x2FA56	umgesetzt	WorldCupScreen.cs:Update	Klickfläche des Gruppenknopfs.
+0x2FA5C	umgesetzt	WorldCupScreen.cs:Update	Klickfläche des Gruppenknopfs.
+0x2FA62	umgesetzt	WorldCupScreen.cs:Update	Klickfläche des Gruppenknopfs.
+0x2FA78	umgesetzt	WorldCupScreen.cs:RowAt	Klick auf eine Zeile öffnet das Gegnerfenster.
+0x2FA86	umgesetzt	WorldCupScreen.cs:RowAt	Klick auf eine Zeile öffnet das Gegnerfenster.
+0x2FACA	umgesetzt	WorldCupScreen.cs:RowAt	Klick auf eine Zeile öffnet das Gegnerfenster.
+0x2FAD1	umgesetzt	WorldCupScreen.cs:Update	Rechte Taste schließt.
+0x2FADA	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38).
+0x2FB55	umgesetzt	CupPairingsScreen.cs:Buttons	Trefferfläche des Pfeils.
+0x2FB5D	umgesetzt	CupPairingsScreen.cs:Buttons	Trefferfläche des Pfeils.
+0x2FB6A	umgesetzt	CupPairingsScreen.cs:Buttons	Trefferfläche des Pfeils.
+0x2FB72	umgesetzt	CupPairingsScreen.cs:Buttons	Trefferfläche des Pfeils.
+0x2FB7F	umgesetzt	CupPairingsScreen.cs:Buttons	Trefferfläche des Pfeils.
+0x2FBC5	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBCA	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBD4	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBD9	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBE3	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC07	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC11	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC16	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC20	bewusst anders	CupPairingsScreen.cs:Update	Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FCAF	umgesetzt	CupPairingsScreen.cs:DrawScreen	Vier Knöpfe nur aus dem Menü.
+0x2FCE7	umgesetzt	CupPairingsScreen.cs:DrawScreen	Vier Knöpfe nur aus dem Menü.
+0x2FDCC	umgesetzt	CupPairingsScreen.cs:StartDay	Höchstens der fünfte Spieltag.
+0x2FE1A	umgesetzt	CupPairingsScreen.cs:TrophiesIn	Pokale nicht im Zug des Bundestrainers.
+0x2FF4A	umgesetzt	CupPairingsScreen.cs:Title	Spieltag oder Minute.
+0x30066	umgesetzt	CupPairingsScreen.cs:DrawScreen	Land mit Bundestrainer rot umrandet.
+0x30160	umgesetzt	CupPairingsScreen.cs:DrawScreen	Drei Begegnungen, Doppelpunkt einmal.
+0x30198	umgesetzt	CupPairingsScreen.cs:DrawScreen	Drei Begegnungen, Doppelpunkt einmal.
+0x301A7	umgesetzt	CupPairingsScreen.cs:DrawScreen	Drei Begegnungen, Doppelpunkt einmal.
+0x30212	umgesetzt	CupPairingsScreen.cs:Update	Pfeile laufen im Kreis über fünf Spieltage.
+0x30217	umgesetzt	CupPairingsScreen.cs:Update	Pfeile laufen im Kreis über fünf Spieltage.
+0x30237	umgesetzt	CupPairingsScreen.cs:Update	Pfeile laufen im Kreis über fünf Spieltage.
+0x3023D	umgesetzt	CupPairingsScreen.cs:Update	Pfeile laufen im Kreis über fünf Spieltage.
+0x3024C	fehlt		Z2-08: Im Spielablauf wirkt der Linksklick nur auf Flaggen, im Remake schließt er die Seite.
+0x3025D	umgesetzt	CupPairingsScreen.cs:FlagAt	Flagge unter der Maus.
+0x30268	umgesetzt	CupPairingsScreen.cs:FlagAt	Flagge unter der Maus.
+0x30299	umgesetzt	CupPairingsScreen.cs:FlagAt	Flagge unter der Maus.
+0x302C4	umgesetzt	CupPairingsScreen.cs:FlagAt	Flagge unter der Maus.
+0x302CB	umgesetzt	CupPairingsScreen.cs:Update	Knöpfe nur aus dem Menü.
+0x302D4	umgesetzt	CupPairingsScreen.cs:Update	Knöpfe nur aus dem Menü.
+0x302F2	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x302FB	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30301	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30307	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30313	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30321	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30327	umgesetzt	CupPairingsScreen.cs:Update	„Endrunde“ und andere Gruppe.
+0x30334	fehlt		Z2-08: WM-Gruppenseite im Spielablauf schließt nur die rechte Taste, im Remake jeder Klick.
+0x3033D	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38).
+0x31D05	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x31D2D	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x31D88	umgesetzt	EuropeanCupScreen.cs:Title	Titel je Wettbewerb und Gruppe.
+0x31DC6	umgesetzt	EuropeanCupScreen.cs:TrophySource	Pokalbild je Wettbewerb.
+0x31E96	umgesetzt	EuropeanCupScreen.cs:Title	Titel je Wettbewerb und Gruppe.
+0x31F08	umgesetzt	EuropeanCupScreen.cs:Title	Titel je Wettbewerb und Gruppe.
+0x31F7A	umgesetzt	EuropeanCupScreen.cs:Targets	Beschriftung und Ziel der beiden Knöpfe.
+0x32070	umgesetzt	EuropeanCupScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x32077	umgesetzt	EuropeanCupScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x3207D	umgesetzt	EuropeanCupScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x32084	umgesetzt	EuropeanCupScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x3208A	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x320F3	umgesetzt	CupsGroup.cs:Pairings	Verein zum Platz der Gruppe.
+0x3213E	umgesetzt	CupsGroup.cs:Pairings	Verein zum Platz der Gruppe.
+0x3214D	umgesetzt	CupsGroup.cs:Pairings	Verein zum Platz der Gruppe.
+0x32198	umgesetzt	CupsGroup.cs:Pairings	Verein zum Platz der Gruppe.
+0x3224B	umgesetzt	EuropeanCupScreen.cs:Draw	Vereine der Manager gelb.
+0x3225E	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x3226E	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x32281	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x3228F	umgesetzt	EuropeanCupScreen.cs:ShowsDate	Termin in der ersten Zeile der Runde.
+0x3229A	umgesetzt	EuropeanCupScreen.cs:ShowsDate	Termin in der ersten Zeile der Runde.
+0x322C4	umgesetzt	EuropeanCupScreen.cs:ShowsDate	Termin in der ersten Zeile der Runde.
+0x322DF	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x32302	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x3230A	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x3230F	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x32315	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x3231E	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x32324	umgesetzt	PromotionRoundScreen.cs:DayOf	Termin aus der Kalendertabelle; die Aufstiegsrunde zählt nur Rest 0 und 2.
+0x323E1	umgesetzt	EuropeanCupScreen.cs:ShowsDate	Termin in der ersten Zeile der Runde.
+0x32434	umgesetzt	EuropeanCupScreen.cs:Draw	Vereine der Manager gelb.
+0x32447	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x32457	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x3246C	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x324EC	umgesetzt	EuropeanCupScreen.cs:ShowsResult	Ergebnis für gespielte Termine und im Spiel für den laufenden.
+0x32510	umgesetzt	EuropeanCupScreen.cs:ShowsResult	Ergebnis für gespielte Termine und im Spiel für den laufenden.
+0x32519	umgesetzt	EuropeanCupScreen.cs:ShowsResult	Ergebnis für gespielte Termine und im Spiel für den laufenden.
+0x3262C	umgesetzt	EuropeanCupScreen.cs:ShowsResult	Ergebnis für gespielte Termine und im Spiel für den laufenden.
+0x32644	umgesetzt	EuropeanCupScreen.cs:Draw	Drei Runden und Tabelle der Gruppe.
+0x32666	umgesetzt	EuropeanCupScreen.cs:Draw	Drei Runden und Tabelle der Gruppe.
+0x3266F	umgesetzt	CupsGroup.cs:Pairings	Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel.
+0x3275A	umgesetzt	EuropeanCupScreen.cs:Draw	Vereine der Manager gelb.
+0x32814	umgesetzt	CupsGroup.cs:Table	Minuspunkte aus höchstens sechs Spielen.
+0x3281A	umgesetzt	CupsGroup.cs:Table	Minuspunkte aus höchstens sechs Spielen.
+0x32820	umgesetzt	CupsGroup.cs:Table	Minuspunkte aus höchstens sechs Spielen.
+0x3291D	umgesetzt	EuropeanCupScreen.cs:Draw	Drei Runden und Tabelle der Gruppe.
+0x32949	umgesetzt	EuropeanCupScreen.cs:Update	Linke Taste.
+0x32978	umgesetzt	EuropeanCupScreen.cs:Update	Zwei Knöpfe.
+0x32981	umgesetzt	EuropeanCupScreen.cs:Update	Zwei Knöpfe.
+0x32987	umgesetzt	EuropeanCupScreen.cs:Update	Zwei Knöpfe.
+0x3299A	umgesetzt	EuropeanCupScreen.cs:Update	Linke Taste.
+0x329A6	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x329C5	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x329DA	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x329E8	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A05	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A1A	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A2F	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A4B	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A53	fehlt		Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x32A6C	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38).
+0x32A73	fehlt		Z2-04: Europapokal schließt nur die rechte Taste, im Remake auch jeder Linksklick neben die Knöpfe.
+0x32A7F	umgesetzt	EuropeanCupPages.cs:Current	Ohne Knopf bleibt die gezeigte Seite gemerkt.
+0x32E38	ohne Wirkung		Es gibt nur die Wettbewerbe 0 bis 3.
+0x32E43	umgesetzt	LivePageScreens.cs:Create	Im Spielablauf vor der Endrunde beide Gruppenseiten.
+0x32E4A	umgesetzt	LivePageScreens.cs:Create	Im Spielablauf vor der Endrunde beide Gruppenseiten.
+0x32E50	umgesetzt	LivePageScreens.cs:Create	Im Spielablauf vor der Endrunde beide Gruppenseiten.
+0x32EB4	umgesetzt	DebCupGamesScreen.cs:Of	Zahl der Paarungen.
+0x32EC2	umgesetzt	DebCupGamesScreen.cs:Of	Zahl der Paarungen.
+0x32EC8	umgesetzt	PlayoffGamesScreen.cs:Of	Vor den Play-offs bzw. der WM-Endrunde keine Zeilen.
+0x32ECF	umgesetzt	PlayoffGamesScreen.cs:Of	Vor den Play-offs bzw. der WM-Endrunde keine Zeilen.
+0x32ED5	umgesetzt	PlayoffGamesScreen.cs:Of	Vor den Play-offs bzw. der WM-Endrunde keine Zeilen.
+0x32EDC	umgesetzt	PlayoffGamesScreen.cs:Of	Vor den Play-offs bzw. der WM-Endrunde keine Zeilen.
+0x32EE9	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32F21	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32F30	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32F48	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x32F90	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x32F9C	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32FA7	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32FAE	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32FC4	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32FDC	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x32FEE	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x32FFA	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x33000	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x33008	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x3300C	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x33018	umgesetzt	DebCupGamesScreen.cs:GroupClasses	Paarungen nach Spielklassen, leere Gruppen zählen eine Zeile.
+0x3301E	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x33040	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x33060	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Höhe des Rahmens aus Zeilen und Überschriften.
+0x3306A	umgesetzt	PlayoffGamesScreen.cs:Draw	Knopf nur aus dem Menü und nicht beim DEB-Pokal.
+0x33072	umgesetzt	PlayoffGamesScreen.cs:Draw	Knopf nur aus dem Menü und nicht beim DEB-Pokal.
+0x33078	umgesetzt	WorldCupKnockoutScreen.cs:FrameFor	Hoher Rahmen rückt nach oben, damit der Knopf frei bleibt.
+0x3311D	umgesetzt	WorldCupKnockoutScreen.cs:TrophySource	Pokalbild je Wettbewerb.
+0x33128	umgesetzt	WorldCupKnockoutScreen.cs:TrophySource	Pokalbild je Wettbewerb.
+0x33209	umgesetzt	DebCupGamesScreen.cs:RoundTitle	Rundenname nur beim DEB-Pokal.
+0x33220	umgesetzt	DebCupGamesScreen.cs:RoundTitle	Rundenname nur beim DEB-Pokal.
+0x3325A	umgesetzt	DebCupGamesScreen.cs:LiveLine	Minute statt Datum.
+0x332AB	umgesetzt	DebCupGamesScreen.cs:NextDay	Nächster Termin des Wettbewerbs, nicht nach dem letzten.
+0x332C0	umgesetzt	DebCupGamesScreen.cs:NextDay	Nächster Termin des Wettbewerbs, nicht nach dem letzten.
+0x332E6	umgesetzt	DebCupGamesScreen.cs:NextDay	Nächster Termin des Wettbewerbs, nicht nach dem letzten.
+0x332EE	umgesetzt	DebCupGamesScreen.cs:NextDay	Nächster Termin des Wettbewerbs, nicht nach dem letzten.
+0x33300	umgesetzt	DebCupGamesScreen.cs:NextDay	Nächster Termin des Wettbewerbs, nicht nach dem letzten.
+0x3337F	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33386	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x3338C	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33393	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33414	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33421	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x3342A	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33431	umgesetzt	WorldCupKnockoutScreen.cs:NotYetKnown	„Die Paarungen stehen noch nicht fest...“.
+0x33443	umgesetzt	DebCupGamesScreen.cs:Draw	Sechs Gruppen beim DEB-Pokal, sonst ein Durchlauf.
+0x3345A	umgesetzt	DebCupGamesScreen.cs:Draw	Sechs Gruppen beim DEB-Pokal, sonst ein Durchlauf.
+0x33473	umgesetzt	DebCupGamesScreen.cs:Draw	Sechs Gruppen beim DEB-Pokal, sonst ein Durchlauf.
+0x334BD	umgesetzt	WorldCupKnockoutScreen.cs:Of	Überschriften der WM-Abschnitte.
+0x334D2	umgesetzt	WorldCupKnockoutScreen.cs:Of	Überschriften der WM-Abschnitte.
+0x33519	umgesetzt	WorldCupKnockoutScreen.cs:Of	Überschriften der WM-Abschnitte.
+0x3351F	umgesetzt	PlayoffGamesScreen.cs:SectionTitles	Überschriften der Play-off-Runden.
+0x33534	umgesetzt	PlayoffGamesScreen.cs:SectionTitles	Überschriften der Play-off-Runden.
+0x33583	umgesetzt	PlayoffGamesScreen.cs:SectionTitles	Überschriften der Play-off-Runden.
+0x33589	umgesetzt	DebCupGamesScreen.cs:KeyOf	Paarung gehört zur Gruppe ihrer Klassen.
+0x33595	umgesetzt	DebCupGamesScreen.cs:KeyOf	Paarung gehört zur Gruppe ihrer Klassen.
+0x3359B	umgesetzt	DebCupGamesScreen.cs:KeyOf	Paarung gehört zur Gruppe ihrer Klassen.
+0x335D0	ohne Wirkung		Leere Plätze der Tabelle; im Remake gibt es keine leeren Paarungen.
+0x335FF	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33605	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33612	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33627	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33635	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33640	umgesetzt	WorldCupKnockoutScreen.cs:Draw	Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x33646	umgesetzt	WorldCupKnockoutScreen.cs:Draw	Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x336BE	ohne Wirkung		Leere Plätze der Tabelle; im Remake gibt es keine leeren Paarungen.
+0x33703	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33709	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33716	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x3372B	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33739	umgesetzt	DebCupGamesScreen.cs:Draw	Vereine der Manager gelb.
+0x33744	umgesetzt	WorldCupKnockoutScreen.cs:Draw	Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x3374A	umgesetzt	WorldCupKnockoutScreen.cs:Draw	Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x33776	umgesetzt	PlayoffGamesScreen.cs:Of	Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin.
+0x33790	umgesetzt	PlayoffGamesScreen.cs:Of	Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin.
+0x33796	umgesetzt	PlayoffGamesScreen.cs:Of	Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin.
+0x337AE	umgesetzt	DebCupGamesScreen.cs:Of	Spalten nach Terminen der Runde.
+0x337C3	fehlt		Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall).
+0x337C9	fehlt		Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall).
+0x337D0	fehlt		Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall).
+0x337D8	fehlt		Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall).
+0x337DE	fehlt		Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall).
+0x337EC	umgesetzt	LivePageScreens.cs:Create	Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand.
+0x3381F	umgesetzt	LivePageScreens.cs:Create	Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand.
+0x33827	umgesetzt	LivePageScreens.cs:Create	Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand.
+0x3382F	umgesetzt	LivePageScreens.cs:Create	Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand.
+0x33842	umgesetzt	LivePageScreens.cs:Create	Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand.
+0x33899	umgesetzt	DebCupGamesScreen.cs:Row	Nicht ausgetragene Spiele bleiben leer.
+0x338A2	umgesetzt	DebCupGamesScreen.cs:Row	Nicht ausgetragene Spiele bleiben leer.
+0x338AF	umgesetzt	DebCupGamesScreen.cs:Dots	Ein oder zwei Punkte für Verlängerung und Penaltyschießen.
+0x338C1	umgesetzt	DebCupGamesScreen.cs:Dots	Ein oder zwei Punkte für Verlängerung und Penaltyschießen.
+0x338CF	umgesetzt	DebCupGamesScreen.cs:Dots	Ein oder zwei Punkte für Verlängerung und Penaltyschießen.
+0x338DD	umgesetzt	DebCupGamesScreen.cs:Dots	Ein oder zwei Punkte für Verlängerung und Penaltyschießen.
+0x3393A	umgesetzt	PlayoffGamesScreen.cs:ResultX	Farbe und Spalte je Spiel und Wettbewerb.
+0x33952	umgesetzt	PlayoffGamesScreen.cs:ResultX	Farbe und Spalte je Spiel und Wettbewerb.
+0x3396A	umgesetzt	PlayoffGamesScreen.cs:ResultX	Farbe und Spalte je Spiel und Wettbewerb.
+0x33980	umgesetzt	PlayoffGamesScreen.cs:ResultX	Farbe und Spalte je Spiel und Wettbewerb.
+0x339E3	umgesetzt	DebCupGamesScreen.cs:Dots	Ein oder zwei Punkte für Verlängerung und Penaltyschießen.
+0x339F4	umgesetzt	PlayoffGamesScreen.cs:ResultX	Farbe und Spalte je Spiel und Wettbewerb.
+0x33A01	umgesetzt	DebCupGamesScreen.cs:Draw	Zeilen der Gruppe.
+0x33A0C	umgesetzt	DebCupGamesScreen.cs:Draw	Striche für eine leere Gruppe.
+0x33A16	umgesetzt	DebCupGamesScreen.cs:Draw	Striche für eine leere Gruppe.
+0x33A49	umgesetzt	DebCupGamesScreen.cs:Draw	Sechs Gruppen beim DEB-Pokal, sonst ein Durchlauf.
+0x33A76	umgesetzt	PlayoffGamesScreen.cs:Update	Knopf nur aus dem Menü.
+0x33A7C	umgesetzt	PlayoffGamesScreen.cs:Update	Knopf nur aus dem Menü.
+0x33A8A	umgesetzt	PlayoffGamesScreen.cs:Update	Knopf nur aus dem Menü.
+0x33A91	umgesetzt	PlayoffGamesScreen.cs:Update	Knopf nur aus dem Menü.
+0x33A9D	umgesetzt	LeaguePairingsPages.cs:Open	Ziel des Knopfs je Wettbewerb.
+0x33AC4	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33ACB	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33ADD	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33AF2	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33AFD	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33B03	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33B0A	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33B0F	umgesetzt	DebCupGamesScreen.cs:ClubAt	Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33B38	umgesetzt	DebCupGamesScreen.cs:Update	Rechte Taste schließt; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33B41	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38).
+0x35003	umgesetzt	DebCupGamesScreen.cs:GroupTitle	Namen der beiden Klassen je Gruppe.
+0x3500D	umgesetzt	DebCupGamesScreen.cs:GroupTitle	Namen der beiden Klassen je Gruppe.
+0x3504F	umgesetzt	DebCupGamesScreen.cs:GroupTitle	Namen der beiden Klassen je Gruppe.
+0x35059	umgesetzt	DebCupGamesScreen.cs:GroupTitle	Namen der beiden Klassen je Gruppe.
+0x3505F	umgesetzt	DebCupGamesScreen.cs:GroupTitle	Namen der beiden Klassen je Gruppe.
+0x350F4	umgesetzt	SeasonEndTrophyScreen.cs:Part	Pokalteil je Titel, beim Europacup keiner.
+0x351C3	umgesetzt	SeasonEndTrophyScreen.cs:TitleX	„Weltmeister“ 32 Pixel weiter rechts.
+0x35CE0	umgesetzt	LivePenaltyScreen.cs:Stripes	DGROUP 0x6AE ist immer 1: die drei Streifen erscheinen immer.
+0x35E19	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38).
+0x39BE8	umgesetzt	YouthScreen.cs:Draw	Eine oder alle drei Mannschaften; das Remake zeichnet immer alle.
+0x39DA0	umgesetzt	YouthTeam.cs:BarFill	Balken erst ab 3 Pixeln.
+0x39DA2	umgesetzt	YouthTeam.cs:BarFill	Balken erst ab 3 Pixeln.
+0x39DA8	umgesetzt	YouthTeam.cs:BarFill	Balken erst ab 3 Pixeln.
+0x39DDD	umgesetzt	YouthScreen.cs:Draw	Eine oder alle drei Mannschaften; das Remake zeichnet immer alle.
+0x3A33B	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A373	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A439	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A43B	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A441	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A447	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A449	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A44F	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A455	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A457	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A45D	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A463	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A465	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A46B	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A471	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A473	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A479	umgesetzt	YouthScreen.cs:LabelBaseline	Beschriftung über oder unter der Fahne.
+0x3A558	umgesetzt	YouthScreen.cs:Draw	Drei Fahnen.
+0x3A565	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A56B	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A5CE	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A629	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A62B	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A631	fehlt		Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen.
+0x3A65A	umgesetzt	YouthScreen.cs:Update	Linke Taste.
+0x3A685	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A68A	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A68F	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A6A5	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A6AA	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A6AE	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A717	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A719	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A720	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A73C	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A73E	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A743	umgesetzt	FinanceYouth.cs:StepYouthFunding	Rechts vom Balken ein Schritt mehr bis zum Deckel.
+0x3A759	umgesetzt	FinanceYouth.cs:StepYouthFunding	Links vom Balken ein Schritt weniger bis 0.
+0x3A75B	umgesetzt	FinanceYouth.cs:StepYouthFunding	Links vom Balken ein Schritt weniger bis 0.
+0x3A761	umgesetzt	FinanceYouth.cs:StepYouthFunding	Links vom Balken ein Schritt weniger bis 0.
+0x3A769	umgesetzt	FinanceYouth.cs:StepYouthFunding	Links vom Balken ein Schritt weniger bis 0.
+0x3A77F	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A781	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A787	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A78D	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A78F	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A796	umgesetzt	YouthTeam.cs:BarFunding	Klick in den Balken, abgerundet auf den Schritt.
+0x3A7FC	umgesetzt	YouthScreen.cs:Update	Neu gezeichnet nur nach einer Änderung.
+0x3A857	umgesetzt	YouthScreen.cs:Update	Zeile der Mannschaft über die ganze Breite.
+0x3A861	fehlt		Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben das Förderfenster.
+0x3A87C	ohne Wirkung		Der Rückgabewert wird vom Hauptmenü nicht gelesen.
+0x3AEEE	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Kästchen in Spalte 0 und 3 bis 18, acht Zeilen.
+0x3AEF4	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Kästchen in Spalte 0 und 3 bis 18, acht Zeilen.
+0x3AFCF	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Kästchen in Spalte 0 und 3 bis 18, acht Zeilen.
+0x3AFE4	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Kästchen in Spalte 0 und 3 bis 18, acht Zeilen.
+0x3B03A	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Platz 1 rot, Linien unter den Plätzen 1, 2 und 4.
+0x3B070	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Platz 1 rot, Linien unter den Plätzen 1, 2 und 4.
+0x3B0AC	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Platz 1 rot, Linien unter den Plätzen 1, 2 und 4.
+0x3B1A6	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Zwölf Länder in zwei Reihen.
+0x3B1BD	umgesetzt	WorldCupStatisticsScreen.cs:Points	Plätze 1 bis 8 jeder WM.
+0x3B243	umgesetzt	WorldCupStatisticsScreen.cs:Points	Plätze 1 bis 8 jeder WM.
+0x3B24F	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Zwölf Länder in zwei Reihen.
+0x3B299	umgesetzt	WorldCupStatisticsScreen.cs:Standings	Tauschsortierung nach Punkten.
+0x3B2E9	umgesetzt	WorldCupStatisticsScreen.cs:Standings	Tauschsortierung nach Punkten.
+0x3B2F5	umgesetzt	WorldCupStatisticsScreen.cs:Standings	Tauschsortierung nach Punkten.
+0x3B3FD	umgesetzt	WorldCupStatisticsScreen.cs:DrawScreen	Acht Zeilen mit Punkten.
+0x3B45B	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B462	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B469	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B470	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B484	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B49D	umgesetzt	WorldCupStatisticsScreen.cs:FlagAt	Land unter der Maus, linke Taste.
+0x3B4BB	umgesetzt	WorldCupStatisticsScreen.cs:Update	Rechte Taste schließt.
+0x3B4E9	umgesetzt	NationalWidgets.cs:LineValue	Werte des eigenen Landes aus der Aufstellung.
+0x3B6E4	umgesetzt	NationalWidgets.cs:TeamPanel	Drei Reihen, Abwehr und Sturm.
+0x3B6F0	umgesetzt	NationalWidgets.cs:TeamPanel	Drei Reihen, Abwehr und Sturm.
+0x3B72E	umgesetzt	NationalWidgets.cs:Box	Drei Rahmenlinien und Fläche.
+0x3B783	umgesetzt	NationalWidgets.cs:Box	Drei Rahmenlinien und Fläche.
+0x3B789	umgesetzt	FriendliesScreen.cs:Draw	Kasten nur mit gespieltem Freundschaftsspiel gefüllt.
+0x3B795	umgesetzt	FriendliesScreen.cs:Draw	Kasten nur mit gespieltem Freundschaftsspiel gefüllt.
+0x3B7AF	umgesetzt	FriendliesScreen.cs:Draw	Land des Bundestrainers farbig.
+0x3B818	umgesetzt	FriendliesScreen.cs:Draw	Kasten nur mit gespieltem Freundschaftsspiel gefüllt.
+0x3B835	umgesetzt	FriendliesScreen.cs:Draw	Land des Bundestrainers farbig.
+0x3B92D	umgesetzt	FriendliesScreen.cs:Draw	Merker, was neu zu zeichnen ist; das Remake zeichnet immer alles.
+0x3BA98	umgesetzt	FriendliesScreen.cs:Tile	Zwölf Länder in vier Spalten, acht Kästen.
+0x3BAA8	umgesetzt	FriendliesScreen.cs:Tile	Zwölf Länder in vier Spalten, acht Kästen.
+0x3BB1E	umgesetzt	FriendliesScreen.cs:Tile	Zwölf Länder in vier Spalten, acht Kästen.
+0x3BB3B	bewusst anders	CupsNational.GameState.cs:PlayFriendly	Belastung 70 schon beim Öffnen, im Remake vor dem ersten und nach jedem Spiel ([APPROX], Entscheidung des Nutzers).
+0x3BB5A	bewusst anders	CupsNational.GameState.cs:PlayFriendly	Belastung 70 schon beim Öffnen, im Remake vor dem ersten und nach jedem Spiel ([APPROX], Entscheidung des Nutzers).
+0x3BB83	umgesetzt	FriendliesScreen.cs:Draw	Merker, was neu zu zeichnen ist; das Remake zeichnet immer alles.
+0x3BB8C	umgesetzt	FriendliesScreen.cs:Draw	Merker, was neu zu zeichnen ist; das Remake zeichnet immer alles.
+0x3BC5C	umgesetzt	FriendliesScreen.cs:Draw	Drei Zeilen Gegner, Kosten, Kontostand.
+0x3BCD6	umgesetzt	FriendliesScreen.cs:Draw	Merker, was neu zu zeichnen ist; das Remake zeichnet immer alles.
+0x3BDB9	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BDC9	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BDDC	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BDEF	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BDF8	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BDFE	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3BE12	umgesetzt	FriendliesScreen.cs:Update	Eigenes Land gesperrt.
+0x3BE1E	umgesetzt	FriendliesScreen.cs:Hovered	Neue Anzeige nur bei anderem Land.
+0x3BE7C	umgesetzt	CupsNational.cs:FriendlyCost	Heimspiel kostet das Doppelte.
+0x3BF57	umgesetzt	FriendliesScreen.cs:Update	Erster Klick wählt, zweiter vereinbart.
+0x3BF60	umgesetzt	FriendliesScreen.cs:Update	Erster Klick wählt, zweiter vereinbart.
+0x3BF80	umgesetzt	FriendliesScreen.cs:Draw	Heim links, Gast rechts.
+0x3BFA0	umgesetzt	CupsNational.GameState.cs:PlayFriendly	Höchstens acht Spiele, vor der Geldprüfung.
+0x3BFAF	umgesetzt	CupsNational.GameState.cs:PlayFriendly	Konto muss die Kosten decken; zur Art der Meldung siehe Z2-11.
+0x3BFB4	umgesetzt	CupsNational.GameState.cs:PlayFriendly	Konto muss die Kosten decken; zur Art der Meldung siehe Z2-11.
+0x3BFB9	umgesetzt	CupsNational.GameState.cs:PlayFriendly	Konto muss die Kosten decken; zur Art der Meldung siehe Z2-11.
+0x3C0A1	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0A9	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0CA	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0CC	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0D2	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0E8	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0EA	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C0F0	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C104	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C106	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C10C	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C118	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C11E	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C120	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C126	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C13B	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C13D	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C143	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C154	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C15A	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C15C	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C162	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C176	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C178	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C17E	umgesetzt	CupsNational.cs:FriendlyBonus	Bonus aus Tordifferenz, Kosten und Zufall mit Grenzen.
+0x3C187	umgesetzt	CupsNational.cs:ApplyBonus	Nur ein positiver Bonus wirkt.
+0x3C1B9	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1BB	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1C1	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1C5	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1CB	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1CD	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1D3	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1D8	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C1F3	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C203	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C205	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C20B	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C20F	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C215	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C217	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C21D	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C222	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C22B	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C243	umgesetzt	CupsNational.cs:ApplyBonus	Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99.
+0x3C2D4	umgesetzt	FriendliesScreen.cs:Update	Erster Klick wählt, zweiter vereinbart.
+0x3C2DA	umgesetzt	FriendliesScreen.cs:NationAt	Trefferliste der Länder und des Infofelds.
+0x3C2E8	umgesetzt	FriendliesScreen.cs:Hovered	Neue Anzeige nur bei anderem Land.
+0x3C34B	umgesetzt	FriendliesScreen.cs:Update	Rechte Taste schließt.
+0x3C58E	umgesetzt	NationalSquadScreen.cs:ButtonRect	Drei Knöpfe.
+0x3C594	umgesetzt	NationalSquadScreen.cs:Draw	Liste nur neu nach einer Änderung.
+0x3C5CE	umgesetzt	CupsNational.GameState.cs:NationalSquadList	15 Zeilen, Poolplätze bis 0xB3.
+0x3C5EE	umgesetzt	NationalSquadScreen.cs:Draw	Farbe für Kaderspieler und Ausländer.
+0x3C608	umgesetzt	NationalSquadScreen.cs:Draw	Farbe für Kaderspieler und Ausländer.
+0x3C82E	umgesetzt	CupsNational.GameState.cs:NationalSquadList	15 Zeilen, Poolplätze bis 0xB3.
+0x3C8A3	umgesetzt	NationalSquadScreen.cs:Update	Linke Taste.
+0x3C8AF	umgesetzt	NationalSquadScreen.cs:Update	Blättern um 15 Zeilen.
+0x3C8B5	umgesetzt	NationalSquadScreen.cs:Update	Blättern um 15 Zeilen.
+0x3C8C5	umgesetzt	CupsNational.GameState.cs:AutoNominate	„auto“ stellt den Kader neu zusammen.
+0x3C8FF	umgesetzt	NationalSquadScreen.cs:Update	Blättern um 15 Zeilen.
+0x3C904	umgesetzt	NationalSquadScreen.cs:Update	Blättern um 15 Zeilen.
+0x3C912	umgesetzt	NationalSquadScreen.cs:At	Zeile unter der Maus; das Original prüft x nicht und endet eine Pixelzeile früher.
+0x3C91B	umgesetzt	NationalSquadScreen.cs:At	Zeile unter der Maus; das Original prüft x nicht und endet eine Pixelzeile früher.
+0x3C923	umgesetzt	NationalSquadScreen.cs:At	Zeile unter der Maus; das Original prüft x nicht und endet eine Pixelzeile früher.
+0x3C940	bewusst anders	NationalSquadScreen.cs:At	Leere letzte Zeile nominiert im Original einen unsichtbaren Platz ([ABWEICHUNG]).
+0x3C95A	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Ausländer nicht, Kaderspieler heraus, andere hinein, solange Platz ist.
+0x3C971	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Ausländer nicht, Kaderspieler heraus, andere hinein, solange Platz ist.
+0x3C981	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Ausländer nicht, Kaderspieler heraus, andere hinein, solange Platz ist.
+0x3C993	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Kaderplatz des Spielers suchen und leeren.
+0x3C9A7	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Kaderplatz des Spielers suchen und leeren.
+0x3C9AD	umgesetzt	CupsNational.GameState.cs:ToggleNomination	Kaderplatz des Spielers suchen und leeren.
+0x3C9C9	umgesetzt	NationalSquadScreen.cs:Update	Rechte Taste schließt.
+0x3C9F1	umgesetzt	NationalSquadScreen.cs:ButtonRect	Drei Knöpfe.
+0x3D502	umgesetzt	StadiumScreen.cs:FeatureValue	Stufe oder Baustelle mit Restwochen, Einzahl bei einer Woche.
+0x3D515	umgesetzt	StadiumScreen.cs:FeatureValue	Stufe oder Baustelle mit Restwochen, Einzahl bei einer Woche.
+0x3D568	umgesetzt	StadiumScreen.cs:FeatureValue	Stufe oder Baustelle mit Restwochen, Einzahl bei einer Woche.
+0x3D5CF	umgesetzt	StadiumScreen.cs:FeatureValue	Stufe oder Baustelle mit Restwochen, Einzahl bei einer Woche.
+0x3D638	umgesetzt	StadiumScreen.cs:Draw	Neun Bereiche, zwei Platzarten.
+0x3D690	umgesetzt	StadiumScreen.cs:PlacesValue	Plätze oder Baustelle mit Restwochen.
+0x3D6A5	umgesetzt	StadiumScreen.cs:PlacesValue	Plätze oder Baustelle mit Restwochen.
+0x3D6E8	umgesetzt	StadiumScreen.cs:PlacesValue	Plätze oder Baustelle mit Restwochen.
+0x3D774	umgesetzt	StadiumScreen.cs:Draw	Neun Bereiche, zwei Platzarten.
+0x3D925	umgesetzt	StadiumScreen.cs:DrawBuildings	Fünf Teile ab Stufe 1.
+0x3D9E9	umgesetzt	StadiumScreen.cs:DrawBuildings	Fünf Teile ab Stufe 1.
+0x3DB29	umgesetzt	StadiumScreen.cs:Arrows	Pfeilpaar des Eintritts.
+0x3DB60	umgesetzt	StadiumScreen.cs:BuildSwitchY	Rechte Taste in der Tafel schaltet auf die Baustellen um.
+0x3DB66	umgesetzt	StadiumScreen.cs:BuildSwitchY	Rechte Taste in der Tafel schaltet auf die Baustellen um.
+0x3DBA7	umgesetzt	StadiumScreen.cs:Hotspots	Bereich im Bild, erster Treffer.
+0x3DBE5	umgesetzt	StadiumScreen.cs:Hotspots	Bereich im Bild, erster Treffer.
+0x3DC02	umgesetzt	StadiumScreen.cs:Hotspots	Bereich im Bild, erster Treffer.
+0x3DC3C	umgesetzt	StadiumScreen.cs:Hotspots	Bereich im Bild, erster Treffer.
+0x3DC54	umgesetzt	StadiumScreen.cs:Hotspots	Bereich im Bild, erster Treffer.
+0x3DC5D	umgesetzt	StadiumScreen.cs:HitTest	Ohne Treffer im Bild zählt die Liste; zu den zusätzlichen Flächen des Remakes siehe Z2-12.
+0x3DC63	umgesetzt	StadiumScreen.cs:FeatureRow	Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12).
+0x3DC69	umgesetzt	StadiumScreen.cs:FeatureRow	Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12).
+0x3DC70	umgesetzt	StadiumScreen.cs:FeatureRow	Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12).
+0x3DC77	umgesetzt	StadiumScreen.cs:SeatsRow	Zeilen der Sitz- und Stehplätze.
+0x3DC80	umgesetzt	StadiumScreen.cs:SeatsRow	Zeilen der Sitz- und Stehplätze.
+0x3DC89	umgesetzt	StadiumScreen.cs:SeatsRow	Zeilen der Sitz- und Stehplätze.
+0x3DC92	umgesetzt	StadiumScreen.cs:HitTest	Bild vor Liste.
+0x3DC99	umgesetzt	StadiumScreen.cs:SeatsRow	Zeilen der Sitz- und Stehplätze.
+0x3DC9F	umgesetzt	StadiumScreen.cs:SeatsRow	Zeilen der Sitz- und Stehplätze.
+0x3DCC0	umgesetzt	StadiumScreen.cs:DrawRight	Hinweis „… ausbauen“, außerhalb leer.
+0x3DD49	umgesetzt	StadiumScreen.cs:DrawRight	Hinweis „… ausbauen“, außerhalb leer.
+0x3DD98	umgesetzt	StadiumScreen.cs:Update	Linke Taste.
+0x3DD9F	umgesetzt	StadiumScreen.cs:Update	Eintritt 10 bis 30 DM.
+0x3DDBC	umgesetzt	StadiumScreen.cs:Update	Eintritt 10 bis 30 DM.
+0x3DDC5	umgesetzt	StadiumScreen.cs:Update	Eintritt 10 bis 30 DM.
+0x3DE75	umgesetzt	StadiumScreen.cs:Select	Nur mit Bereich unter der Maus.
+0x3DE8D	umgesetzt	StadiumScreen.cs:Select	„Die Baufirma ist noch beleidigt...“.
+0x3DEAF	umgesetzt	StadiumScreen.cs:Select	Nur mit Bereich unter der Maus.
+0x3DEB8	umgesetzt	FinanceStadium.cs:MaxTarget	Höchste Stufe oder 25.000 Plätze, Baustelle zählt mit dem Ziel.
+0x3DED3	umgesetzt	FinanceStadium.cs:MaxTarget	Höchste Stufe oder 25.000 Plätze, Baustelle zählt mit dem Ziel.
+0x3DF04	umgesetzt	FinanceStadium.cs:MaxTarget	Höchste Stufe oder 25.000 Plätze, Baustelle zählt mit dem Ziel.
+0x3DF23	umgesetzt	FinanceStadium.cs:IsUnderConstruction	Projekt schon im Bau.
+0x3DF3A	umgesetzt	FinanceStadium.cs:IsUnderConstruction	Projekt schon im Bau.
+0x3DF43	umgesetzt	FinanceStadium.cs:IsUnderConstruction	Projekt schon im Bau.
+0x3DF55	umgesetzt	FinanceStadium.cs:IsUnderConstruction	Projekt schon im Bau.
+0x3DF5E	umgesetzt	FinanceStadium.cs:CanSelect	Nichts mehr auszubauen.
+0x3DF62	umgesetzt	FinanceStadium.cs:CanSelect	Nichts mehr auszubauen.
+0x3DF6B	umgesetzt	FinanceStadium.cs:CanSelect	Nichts mehr auszubauen.
+0x3DF7F	umgesetzt	FinanceStadium.cs:CanSelect	Nichts mehr auszubauen.
+0x3DFF4	umgesetzt	StadiumScreen.cs:Arrows	Pfeilpaar der Stufenwahl.
+0x3DFFA	umgesetzt	FinanceStadium.cs:FirstTarget	Jetzige Stufe, bei Plätzen 0.
+0x3E080	fehlt		Z2-13: Rechte Taste bricht nur die Stufenwahl ab; im Remake verlässt sie den Bildschirm oder schaltet die Tabelle um.
+0x3E08A	umgesetzt	StadiumScreen.cs:LevelBox	Klick auf das Feld der Stufe.
+0x3E091	umgesetzt	StadiumScreen.cs:LevelBox	Klick auf das Feld der Stufe.
+0x3E098	umgesetzt	StadiumScreen.cs:LevelBox	Klick auf das Feld der Stufe.
+0x3E09E	umgesetzt	StadiumScreen.cs:LevelBox	Klick auf das Feld der Stufe.
+0x3E0A4	umgesetzt	StadiumScreen.cs:LevelBox	Klick auf das Feld der Stufe.
+0x3E0C8	umgesetzt	StadiumScreen.cs:Update	Pfeile nur beim Drücken.
+0x3E0D2	umgesetzt	StadiumScreen.cs:Update	Pfeile nur beim Drücken.
+0x3E0E0	umgesetzt	FinanceStadium.cs:Cost	Ziel über der jetzigen und höchstens der größten Stufe.
+0x3E11F	fehlt		Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
+0x3E124	fehlt		Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
+0x3E12A	fehlt		Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
+0x3E135	umgesetzt	FinanceStadium.cs:Cost	Ziel über der jetzigen und höchstens der größten Stufe.
+0x3E203	umgesetzt	StadiumScreen.cs:Update	Nur die linke Taste fragt nach.
+0x3E20E	umgesetzt	FinanceStadium.cs:FirstTarget	Ziel gleich der jetzigen Stufe: keine Frage.
+0x3E229	fehlt		Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
+0x3E22E	fehlt		Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
+0x3E233	fehlt		Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
+0x3E314	umgesetzt	FinanceStadium.cs:DrawOffer	Rabatt in einem Drittel der Fälle 0.
+0x3E384	umgesetzt	FinanceStadium.cs:AnswerConstruction	Ja baut, Nein lässt die Baufirma beleidigt.
+0x3E426	umgesetzt	FinanceStadium.cs:Begin	Zielstufe oder Zielplätze.
+0x3E4D9	umgesetzt	StadiumScreen.cs:Update	Rechte Taste schließt.
+0x3E5B0	fehlt		Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
+0x3E5B2	fehlt		Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
+0x3E5B7	fehlt		Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
+0x3E5ED	umgesetzt	StadiumScreen.cs:TargetText	Stufenname oder Platzzahl.
+0x3EBD0	umgesetzt	StatisticsClub.cs:RequiredAverage	Benötigter Schnitt nie unter 0.
+0x3EBD2	umgesetzt	StatisticsClub.cs:RequiredAverage	Benötigter Schnitt nie unter 0.
+0x3EBD8	umgesetzt	StatisticsClub.cs:RequiredAverage	Benötigter Schnitt nie unter 0.
