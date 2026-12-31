@@ -28,12 +28,13 @@ public sealed class InfoBarWindows
 
     public bool Visible => Nation.Visible || Club.Visible;
 
-    public void Show(int team)
+    /// <summary>Öffnet das Fenster zu <paramref name="team"/>; <paramref name="page"/> ist die Seite des Vereinsfensters.</summary>
+    public void Show(int team, TableView page = TableView.Gesamt)
     {
         if (team is >= NationalTeams.First and <= NationalTeams.Last)
             Nation.Show(team);
         else
-            Club.Show(team);
+            Club.Show(team, page);
     }
 
     /// <summary>

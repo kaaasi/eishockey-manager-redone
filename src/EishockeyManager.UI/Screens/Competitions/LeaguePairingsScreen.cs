@@ -153,7 +153,7 @@ public sealed class LeaguePairingsScreen : Screen
             if (input.RightClick || input.Keys.Count > 0)
                 Host.Show(_back);
             else if (input.LeftClick && ClubAt(input.MouseX, input.MouseY) is { } liveClub)
-                InfoWindows.Show(liveClub);
+                InfoWindows.Show(liveClub, PageAt(input.MouseX));
             return;
         }
         if (input.Pressed(Key.Escape) || input.RightClick)
@@ -168,7 +168,7 @@ public sealed class LeaguePairingsScreen : Screen
         }
         if (input.LeftClick && ClubAt(input.MouseX, input.MouseY) is { } club)
         {
-            InfoWindows.Show(club);
+            InfoWindows.Show(club, PageAt(input.MouseX));
             return;
         }
         if (Count == 0)
@@ -180,6 +180,12 @@ public sealed class LeaguePairingsScreen : Screen
         else if (input.Clicked(Buttons[2]))
             Day = Day >= Count ? 1 : Day + 1;
     }
+
+    /// <summary>
+    /// [ORIGINAL] Seite des Vereinsfensters: Heim bis x = 140, sonst Auswärts (Datei 0x4F119). Die Vereine trennt x = 160 (<see cref="ClubAt"/>):
+    /// Von 141 bis 160 zeigt auch der Heimverein seine Auswärtsseite.
+    /// </summary>
+    public static TableView PageAt(int x) => x > 140 ? TableView.Auswaerts : TableView.Heim;
 
     /// <summary>Vereinsfenster nach Klick auf eine Begegnung.</summary>
     public InfoBarWindows InfoWindows { get; } = new();
