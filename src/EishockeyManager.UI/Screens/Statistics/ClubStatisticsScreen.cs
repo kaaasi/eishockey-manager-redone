@@ -6,7 +6,7 @@ namespace EishockeyManager.UI.Screens.Statistics;
 
 /// <summary>
 /// Statistiken → Totale: Serien, Über-/Unterzahl, Zuschauer, Finanzen und Einnahmen/Ausgaben je Monat des Managers am
-/// Zug. Zeigt nur vorhandenen Zustand; jeder Klick oder jede Taste schließt.
+/// Zug. Zeigt nur vorhandenen Zustand; die rechte Maustaste schließt.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] em.exe Ov 0xE0, Funktion Datei 0x2D5AE (3356 Byte, Menüsprung 0x457E1 Index 0), Texte DGROUP 0xADC
@@ -30,8 +30,8 @@ namespace EishockeyManager.UI.Screens.Statistics;
 ///   (217 | 105)–(299 | 145) Farbe 6 mit 13 Streifen (218 … 298, je 3 Zeilen ab 106, Farben 28 … 16); Balken der
 ///   Heimspiele (<see cref="AudienceBars"/>); Konto- und Schuldenbalken (<see cref="AccountBar"/>, <see cref="DebtBar"/>)
 ///   in (223 … 293 | 179 … 188) bzw. (… | 206 … 215), Grund 0, Rahmen Farbe 6.</item>
-/// <item>[APPROX] Das Original kehrt nach dem Zeichnen ins Menü zurück (kein Aufruf von 0x38:0x118 in Datei 0x2D5AE–0x2E2CA);
-/// wie bei „Fairplay“ schließt hier ein Klick. Tasten schließen nicht wie im Original, Escape als Komfort.</item>
+/// <item>[ORIGINAL] Danach wartet die Funktion auf die rechte Maustaste (Datei 0x2E29B–0x2E2AF: 0x0C068, bis DGROUP 0x5A16 = 3); die linke
+///   und Tasten bewirken nichts. [REMAKE] Escape schließt als Komfort.</item>
 /// <item>[ORIGINAL] Über-/Unterzahl: Managerfelder DGROUP 0x97D2 + 2 · k (<see cref="Manager.PowerPlayCounts"/>), gezählt in der
 ///   Minutenrechnung (Tor 0xA939–0xA9A2 und 0xAA2C–0xAAEF, Strafe 0x35A84/0x35B18; <c>docs/spielberechnung.md</c> §18).
 /// Anschluss über die Zeitleiste geprüft (A349: <c>ClubStatisticsPowerplayScreenTests</c>).</item>
@@ -295,13 +295,13 @@ public sealed class ClubStatisticsScreen : Screen
 
     /// <summary>
     /// Kontobalken (Datei 0x2E162–0x2E1DC): je Pixel ab x = 223 bis 293 gezeichnet, solange Konto (Drittel-DM) &gt; Schwelle;
-    /// Schwelle ab −2.449.488 je Pixel + 70.000, Farbe 0x4C3E[s] mit s + 1 nach je 6 Pixeln (rot → grün).
+    /// Schwelle ab −2.450.000 (0xFFDA9DB0, Datei 0x2E168) je Pixel + 70.000, Farbe 0x4C3E[s] mit s + 1 nach je 6 Pixeln (rot → grün).
     /// Liefert (x, Farbe) je gezeichnetem Pixel.
     /// </summary>
     public static IReadOnlyList<(int X, byte Color)> AccountBar(long moneyThirds)
     {
         var bar = new List<(int, byte)>();
-        long threshold = -2_449_488;
+        long threshold = -2_450_000;
         var s = 0;
         for (var x = BarLeft; x < BarEnd;)
         {
@@ -342,7 +342,7 @@ public sealed class ClubStatisticsScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        if (input.LeftClick || input.RightClick || input.Pressed(Key.Escape))
+        if (input.RightClick || input.Pressed(Key.Escape))
             Host.Show(_back);
     }
 
