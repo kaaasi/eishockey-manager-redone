@@ -4,6 +4,23 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Ganze Saison ab FILE73 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
+
+Stand 31.12.2026, lokale Claude-Code-Session auf JK-OPTIPLEX (Windows 11 Pro, DOSBox Staging 0.83.1).
+
+**Teil 1, Rechnerwahl:** je Rechner FILE73 Tag 1 ohne Debugger (`tage-sichern.ps1 -Tage 1 -Ablauf tag-sichern-2m`) und derselbe Tag mit
+Mitschnitt (`ablauf.ps1 -Ablauf tag-mitschnitt-2m -Mitschnitt`), Halte der letzten 120 s vor dem Abbruch. Startuhr 09/10/1993 08:00:10.
+
+| Rechner | Prozessor | Sekunden je Tag | Halte je Sekunde (120 / 60 / 30 s) |
+|---|---|---:|---:|
+| JK-OPTIPLEX | Core i5-10500T | 102,1 | 42,4 / 42,5 / 42,2 |
+| JK-NUC6CAY | – | offen | offen |
+
+Der Mitschnitt lief auf dem Optiplex 420 s statt der geplanten Dauer (Abbruch von Hand, Tag nicht zu Ende gespielt); er dient nur der Messung.
+Zustand nach dem Laden: rand `0xB7F391E9`, lrandom 3.204.375, wie an allen Tagen des Verlaufs FILE73.
+
+**Teil 2, Probe (JK-OPTIPLEX):** FILE73 Tag 1 bytegleich mit dem abgelegten `verlauf/file73/TAG01.HOK` (SHA-256 `be5249ad…07fb`).
+
 ## Verlauf ab FILE73 geklärt (Runde 35, Spur `verlauf-file73`)
 
 Stand 29.12.2026. **Ergebnis: Alle rand- und lrandom-Züge der 15 Tage sind gleich dem Mitschnitt** (Grenzen und Ergebnis; Tag 1 Nr 26180 und Tag 15
