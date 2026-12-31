@@ -1,6 +1,10 @@
 namespace EishockeyManager.Core;
 
-/// <summary>Spiel außerhalb der Ligatabelle (Play-Off, Pokal …). Bei Gleichstand entscheidet ein Penaltyschießen.</summary>
+/// <summary>
+/// Spiel außerhalb der Ligatabelle (Play-Off, Pokal …) mit dem Endstand samt Penaltytoren; <paramref name="PenaltyWinner"/> nennt den
+/// Sieger eines Penaltyschießens. Ein Gleichstand mit Sieger bleibt im schnellen Weg möglich; in Play-offs aus Spielständen bis 0.91
+/// ist er der Stand vor dem Penaltyschießen.
+/// </summary>
 public sealed record KnockoutMatch(int Day, int Home, int Away, int HomeGoals, int AwayGoals, int? PenaltyWinner = null)
 {
     public int Winner => HomeGoals > AwayGoals ? Home : HomeGoals < AwayGoals ? Away : PenaltyWinner ?? Home;
@@ -26,22 +30,16 @@ public sealed record KnockoutMatch(int Day, int Home, int Away, int HomeGoals, i
     }
 
     /// <summary>
-    /// Endstand und Marken eines gerechneten K.-o.-Spiels (wie <see cref="PlayWithMarks"/>). Bei
-    /// Gleichstand bringt der Bericht den Sieger des Penaltyschießens mit (<see cref="MatchReport.ShootoutHomeWins"/>, beide Wege
-    /// setzen ihn im K.-o.-Spiel: <c>MatchEngine.FinishMinuteLoop</c>, schneller Weg in <c>MatchEngine.Live.cs</c>); der frühere
-    /// Rückfall nach Stärke-Zufall ist als unerreichbar entfallen (Thema C08).
+    /// Endstand und Marken eines gerechneten Play-off-Spiels (wie <see cref="PlayWithMarks"/>). [ORIGINAL] Nach einem Penaltyschießen
+    /// stehen die Treffer im Ergebnis (Datei 0x39770–0x397B3), im schnellen Weg der Zusatzwurf (Datei 0x3775D–0x3779F). Der Play-off-Tag
+    /// kopiert dieses Ergebnis nach DGROUP 0xCCB2 (Datei 0x31B0E–0x31B4D) für „Play-Off Spiele“, 0x315E9 trägt es ohne Marken in die
+    /// Begegnungstabelle ein (0x50283). Bleibt der Zusatzwurf gleich, gewinnt der Gast (0x3166E).
     /// </summary>
     public static (KnockoutMatch Match, int Marks) FromReport(int day, Club home, Club away, MatchReport report)
     {
-        int? penalty = null;
-        if (report.HomeGoals == report.AwayGoals)
-        {
-            var homeWins = report.ShootoutHomeWins
-                ?? throw new InvalidOperationException("K.-o.-Spiel unentschieden ohne Penaltyschießen.");
-            penalty = homeWins ? home.Index : away.Index;
-        }
-        return (new KnockoutMatch(day, home.Index, away.Index, report.HomeGoals, report.AwayGoals, penalty),
-            PlayoffSeries.MarksFromReport(report));
+        if (!report.Forfeit && report.HomeGoals == report.AwayGoals && report.ShootoutHomeWins is null)
+            throw new InvalidOperationException("K.-o.-Spiel unentschieden ohne Penaltyschießen.");
+        return (CupMatch.FromReport(day, home, away, report).Match, PlayoffSeries.MarksFromReport(report));
     }
 }
 

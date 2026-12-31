@@ -30,7 +30,7 @@ namespace EishockeyManager.Core;
 /// </list>
 /// Der Spielbericht (<see cref="MatchReport"/>) hält weiter den Gleichstand und die Penaltytore getrennt, damit die
 /// Spielerzähler nur echte Tore zählen; <see cref="KnockoutMatch.PenaltyWinner"/> nennt nach einem Penaltyschießen den
-/// Sieger. Die Play-offs (<c>Playoffs.cs</c>) bleiben bei Gleichstand + Sieger.
+/// Sieger. Die Play-offs (<see cref="KnockoutMatch.FromReport"/>) bilden den Endstand ebenso.
 /// </remarks>
 public static class CupMatch
 {
