@@ -23,6 +23,9 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 
 Nach dem Erstreview standen drei Zweige von „umgesetzt“ auf „fehlt“ (Z3-24, 0x484D4 in Z3-14); die neun Zweige von Z3-06, Z3-11, Z3-16, Z3-17, Z3-18 und Z3-24 sind inzwischen erledigt (`funde-live`, Nachbildung `r36_funde_live.py`); die Zähltabellen (Ergebnis, je Funktion) zeigen den Stand davor, die Fundtabellen und die CSV den heutigen.
 
+Umgesetzt durch `funde-mannschaft`: Z3-01, Z3-02 (nicht bei „AUTOM.“), Z3-03, Z3-20, Z3-14 (Taktik), Z3-09 (Spalte ART in beiden Aufstellungen) und der Zeilenklick der
+Aufstellungen; Nachbildung `r36_funde_mannschaft.py`. Die Spalte „Remake“ beschreibt den Stand davor.
+
 ## P1 – Werte falsch
 
 | Nr. | Zweige | Original | Remake | Wann | Beleg |

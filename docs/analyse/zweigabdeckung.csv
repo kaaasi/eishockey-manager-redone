@@ -217,13 +217,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x06A4F,0x0659C,Basis 0x46e,Tagesablauf,Schleife,Squad.Training.cs,85,umgesetzt,Squad.Training.cs:Apply,
 0x06AF2,0x0659C,Basis 0x46e,Tagesablauf,Bedingung,Squad.Training.cs,0,umgesetzt,Squad.Training.cs:Apply;Squad.Training.cs:HiddenSkill1,Torhüter behalten Über- und Unterzahl
 0x06B48,0x06B33,Basis 0x46e,übrige,Bedingung,,,ohne Wirkung,,Managernummer über der Managerzahl kommt nicht vor: einziger Aufrufer ist die Managerschleife (Datei 0x29B61).
-0x06B53,0x06B33,Basis 0x46e,übrige,Bedingung,,,fehlt,Squad.Training.cs:Prepare,Z1-01: Der freie Plan bei Level 5 gilt nur beim Spielstart (einziger Aufrufer 0x29B66); das Remake setzt ihn an jedem Trainingstag neu und löscht den Plan des Spielers.
+0x06B53,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
 0x06B86,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Fill,
 0x06B8F,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Fill,
 0x06BC2,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:IsEmpty,
 0x06BCF,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:IsEmpty,
 0x06BD8,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:IsEmpty,
-0x06BDE,0x06B33,Basis 0x46e,übrige,Bedingung,,,fehlt,Squad.Training.cs:Prepare,Z1-01: Der Standardplan gilt nur beim Spielstart; das Remake ersetzt an jedem Trainingstag auch einen Plan aus 28-mal „Special“.
+0x06BDE,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
 0x06C16,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
 0x06C1C,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
 0x06C28,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
@@ -4021,18 +4021,18 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x483A6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,189,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
 0x483EC,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,259,umgesetzt,TacticsScreen.cs:Draw,
 0x4847D,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,GameState.MatchDayFields.cs,227,umgesetzt,TacticsScreen.cs:Draw,
-0x484B2,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,174,fehlt,TacticsScreen.cs:Handle,Z3-14: Linksklick oberhalb von y 14 verlässt den Bildschirm.
-0x484B9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,167,fehlt,TacticsScreen.cs:Handle,Z3-14: Linksklick oberhalb von y 14 verlässt den Bildschirm.
+0x484B2,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,174,umgesetzt,TacticsScreen.cs:LeaveBelowY,
+0x484B9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,167,umgesetzt,TacticsScreen.cs:LeaveBelowY,
 0x484C3,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,157,umgesetzt,TacticsScreen.cs:Handle,
 0x484CD,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,GameState.MatchDayFields.cs,147,umgesetzt,TacticsScreen.cs:Handle,
-0x484D4,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,140,fehlt,,"Z3-14: Knopf „Aufstellung“ x ab 246 bis zum Rand, y ab 225; im Remake x 246 bis 317, y 224 bis 239."
+0x484D4,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,140,umgesetzt,TacticsScreen.cs:LineupHit,
 0x484DA,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,134,umgesetzt,TacticsScreen.cs:Handle,
-0x484FC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,100,fehlt,TacticsScreen.cs:BlockTab,Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
-0x48515,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,75,fehlt,TacticsScreen.cs:BlockTab,Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
-0x48528,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,56,fehlt,TacticsScreen.cs:BlockTab,Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
-0x4853C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,36,fehlt,TacticsScreen.cs:BlockTab,Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
+0x484FC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,100,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x48515,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,75,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x48528,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,56,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x4853C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,36,umgesetzt,TacticsScreen.cs:BlockTabHit,
 0x48549,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,23,umgesetzt,TacticsScreen.cs:Handle,
-0x4855B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,5,fehlt,TacticsScreen.cs:Handle,"Z3-02: der Reiter lädt die eigenen Werte seines Blocks in die Vereinsfelder, auch bei „AUTOM.“; beim Verlassen zählt der gezeigte Block."
+0x4855B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,5,bewusst anders,TacticsScreen.cs:Handle;Squad.Tactics.cs:TacticsBlockOf,"Bei „AUTOM.“ lädt der Reiter die eigenen Werte nicht, sonst spielte die Automatik ohne Einsatz ([ABWEICHUNG])."
 0x4858B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,27,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
 0x485DB,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,CupsNational.GameState.cs,44,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
 0x486B8,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,57,ohne Wirkung,,Löscht die alten Zahlen vor dem Neuzeichnen.
@@ -4042,9 +4042,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x48740,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,79,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
 0x48753,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,85,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
 0x48767,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,65,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
-0x4877A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,46,fehlt,TacticsScreen.cs:Step,Z3-14: unterste Zeile der Pfeile und bei den Modusfeldern die Grenze zwischen oben und unten je ein Pixel tiefer.
+0x4877A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,46,umgesetzt,TacticsScreen.cs:Step,
 0x48787,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,33,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
-0x487AF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,fehlt,TacticsScreen.cs:Step,Z3-14: unterste Zeile der Pfeile und bei den Modusfeldern die Grenze zwischen oben und unten je ein Pixel tiefer.
+0x487AF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,
 0x487BF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,7,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
 0x48823,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
 0x48848,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,12,umgesetzt,TacticsScreen.cs:ClickField,
@@ -4064,12 +4064,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x489CC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,9,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
 0x48A26,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,99,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
 0x48A3E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,123,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x48B20,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,178,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48B55,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,125,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48B6E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,100,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48B8A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,72,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48BA9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,41,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48BBC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,22,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
+0x48B20,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,178,umgesetzt,TacticsScreen.cs:Hold,
+0x48B55,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,125,umgesetzt,TacticsScreen.cs:Hold,
+0x48B6E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,100,umgesetzt,TacticsScreen.cs:Hold,
+0x48B8A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,72,umgesetzt,TacticsScreen.cs:Hold,
+0x48BA9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,41,umgesetzt,TacticsScreen.cs:Hold,
+0x48BBC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,22,umgesetzt,TacticsScreen.cs:Hold,
 0x48BD6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
 0x48BDF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
 0x48BE5,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
@@ -4078,9 +4078,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x48C19,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Richtung.
 0x48C35,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:StartRoll,Rollen nur mit der Option „Scrolling“.
 0x48C9D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,21,umgesetzt,TacticsScreen.cs:SetAutoSetting,
-0x48CA6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,30,fehlt,TacticsScreen.cs:ClickField,"Z3-01: steht ein Modus danach auf 1 („SEMI“, „Spiel nur mit 2 Reihen“), werden die gezeigten Werte die eigenen Werte des Blocks."
-0x48D4D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,17,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
-0x48D53,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,11,fehlt,TacticsScreen.cs:Handle,"Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller."
+0x48CA6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,30,bewusst anders,Squad.Tactics.cs:SwitchMode;SquadActions.cs:SetLineChange,"„SEMI“ übernimmt die gezeigten Werte wie im Original; „Spiel nur mit 2 Reihen“ nicht, der Manager verlöre Eingaben ([ABWEICHUNG])."
+0x48D4D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,17,umgesetzt,TacticsScreen.cs:Hold,
+0x48D53,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,11,umgesetzt,TacticsScreen.cs:Hold,
 0x48D5C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,2,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
 0x48DAC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,78,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
 0x48DD7,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,66,umgesetzt,TacticsScreen.cs:ClickField,
@@ -4089,8 +4089,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x48E5E,0x48E28,Ov 0x118 (52F7),Spiel,Schleife,CupsNational.Lineup.cs,54,umgesetzt,LiveIntervention.cs:Open,
 0x48E6E,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,CupsNational.AutoLineup.cs,12,ohne Wirkung,,Gibt die Bilder der Modusfelder frei.
 0x48E96,0x48E62,Ov 0x118 (52F7),übrige,Schleife,CupsNational.AutoLineup.cs,52,ohne Wirkung,,Gibt die Bilder der Modusfelder frei.
-0x48EC1,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,41,fehlt,Squad.Tactics.cs:OnTacticsLeft,Z3-20: Zuschläge der Vereinsfelder werden auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“.
-0x48EDC,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,14,fehlt,Squad.Tactics.cs:OnTacticsLeft,Z3-20: Zuschläge der Vereinsfelder werden auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“.
+0x48EC1,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,41,umgesetzt,Squad.Tactics.cs:TrimEffort,
+0x48EDC,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,14,umgesetzt,Squad.Tactics.cs:TrimEffort,
 0x48F35,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x48FA2,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x48FAB,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
@@ -5644,15 +5644,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x59E8D,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,206,ohne Wirkung,,Legt nur örtliche Felder an bzw. leer; das Remake beginnt mit neuen Werten.
 0x59F5D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,414,umgesetzt,Squad.Training.cs:Bars,
 0x59F90,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,465,umgesetzt,Squad.Training.cs:Bars,
-0x59FAE,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,495,fehlt,,Z1-13: Ohne Spieler der Gruppe zählt das Original die x-Lage nicht weiter; das Remake rechnet mit festen Plätzen.
+0x59FAE,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,495,umgesetzt,TrainingScreen.cs:Draw,
 0x5A02C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,621,umgesetzt,TrainingScreen.cs:Draw,
 0x5A061,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,674,umgesetzt,TrainingScreen.cs:Draw,
 0x5A06A,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,683,umgesetzt,TrainingScreen.cs:Draw,
-0x5A088,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,713,fehlt,,Z1-13: Ohne Spieler der Gruppe zählt das Original die x-Lage nicht weiter; das Remake rechnet mit festen Plätzen.
+0x5A088,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,713,umgesetzt,TrainingScreen.cs:Draw,
 0x5A0E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,802,umgesetzt,TrainingScreen.cs:Draw,
 0x5A116,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,855,umgesetzt,TrainingScreen.cs:Draw,
 0x5A11F,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,864,umgesetzt,TrainingScreen.cs:Draw,
-0x5A13D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,894,fehlt,,Z1-13: Ohne Spieler der Gruppe zählt das Original die x-Lage nicht weiter; das Remake rechnet mit festen Plätzen.
+0x5A13D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,894,umgesetzt,TrainingScreen.cs:Draw,
 0x5A196,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,983,umgesetzt,TrainingScreen.cs:Draw,
 0x5A1CB,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1036,umgesetzt,TrainingScreen.cs:Draw,
 0x5A1D4,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1045,umgesetzt,TrainingScreen.cs:Draw,
@@ -5668,7 +5668,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5A34C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1421,umgesetzt,TrainingScreen.cs:KindBar,
 0x5A355,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1430,umgesetzt,TrainingScreen.cs:KindBar,
 0x5A361,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1442,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
-0x5A377,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1464,fehlt,TrainingScreen.cs:Draw,"Z1-12: Beim Wechsel der Art übermalt das Original die alte Unterstreichung mit Farbe 2; der Strich bleibt sichtbar, beim Öffnen unter der zweiten Art."
+0x5A377,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1464,umgesetzt,TrainingScreen.cs:Update,
 0x5A3E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1570,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
 0x5A402,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1603,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
 0x5A4DC,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1821,umgesetzt,TrainingScreen.cs:UnitHit,
