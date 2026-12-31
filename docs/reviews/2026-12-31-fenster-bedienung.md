@@ -41,7 +41,7 @@ upd=567 draw=561 Rechtsklick (gehalten), 400 ms
 upd=591 draw=562 Linksklick wirkt, SetupScreen -> SaveLoadScreen      (24 Update zwischen zwei Bildern)
 ```
 
-*Vorschlag (so erprobt):* Den Stillstand merken und erst im ersten `Update` nach einem `Draw` auswerten; nur dort liegen neu abgeholte Ereignisse vor:
+*Vorschlag (sinngleich mit einem Bildzähler erprobt):* Den Stillstand merken und erst im ersten `Update` nach einem `Draw` auswerten; nur dort liegen neu abgeholte Ereignisse vor:
 
 ```csharp
 _stalled |= Stopwatch.GetElapsedTime(_lastUpdate) > StallLimit;
@@ -91,7 +91,8 @@ verspricht sie. Maustasten meldet der `EventWatch` schon beim Einsammeln durch S
 | Fenster 1300 × 900 nach jeder von 6 Rückkehren | 960 × 720 | 1300 × 900 |
 
 Einfügen im F12-Fenster: Umlaute, vier Zeilen mit CRLF, Tabulator, Emoji und typografische Zeichen stehen richtig in `bericht.md`. Von 5001 Zeichen
-bleiben 4000 (3000 „ä“, Zeilenende, 999 „x“) mit Hinweis. Eine leere Zwischenablage ändert nichts, 3 Millionen Zeichen beenden das Programm nicht.
+bleiben 4000 (3000 „ä“, Zeilenende, 999 „x“) mit Hinweis. Eine leere Zwischenablage ändert nichts, bei 3 Millionen
+Zeichen läuft das Programm weiter, eingefügt war nach 3 Sekunden noch nichts (Ursache nicht geprüft, `xclip` überträgt so viel in Teilen).
 
 **Eingaben im laufenden Programm, alle richtig:** zwei und fünf Linksklicks ohne Pause (jeder einmal, je mit Loslassen dazwischen); links gehalten
 und rechts geklickt; Taste 1,5 s gehalten (einmal); Pfeiltaste, Strg und Maustaste bei Fokusverlust gehalten und außerhalb losgelassen (nichts hängt, der
