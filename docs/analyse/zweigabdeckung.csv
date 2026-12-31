@@ -4740,7 +4740,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x511C3,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,144,umgesetzt,TeamRecords.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
 0x511C7,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,148,umgesetzt,TeamRecords.cs:Update,Negativer Faktor wird beim Eintragen 1
 0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,30,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
-0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,umgesetzt,StatisticsStrength.cs:CoachValues,
+0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,umgesetzt,CupsNational.Strength.cs:NationalTeamValuesOf;MatchEngine.NationValues.cs:ShownNationValues,
 0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,59,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
 0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,194,umgesetzt,StrengthScreen.cs:Draw,
 0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,268,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
