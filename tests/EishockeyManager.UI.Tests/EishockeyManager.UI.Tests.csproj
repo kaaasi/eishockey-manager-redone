@@ -14,6 +14,8 @@
     <Compile Include="..\EishockeyManager.Core.Tests\Support\SquadKeeper.cs" Link="Support\SquadKeeper.cs" />
     <Compile Include="..\EishockeyManager.Core.Tests\Architektur\CoreAssemblies.cs" Link="Architektur\CoreAssemblies.cs" />
     <Compile Include="..\EishockeyManager.Core.Tests\Support\PlayerValues.cs" Link="Support\PlayerValues.cs" />
+    <!-- Lage des Ordnerdialogs: Das Desktop-Projekt ist ein Programm, die Datei braucht aus ihm nichts -->
+    <Compile Include="..\..\src\EishockeyManager.Desktop\WindowsFolderDialog.cs" Link="Desktop\WindowsFolderDialog.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

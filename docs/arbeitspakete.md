@@ -105,6 +105,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 - **Abnahme:** Teile 1 bis 4 mit Test, soweit ohne Fenster prüfbar (Logik der Eingabe und Umschaltung herauslösen), rot → grün; CI baut `win-x64`. Was nur unter Windows prüfbar ist, steht als
   Prüfliste in der Übergabe für die Probe (F11 zwölfmal, Auflösung danach jedes Mal unverändert). Bis zur Probe bleibt #1565 offen.
 - **Status:** Befunde des Erstreviews behoben, wartet auf die Delta-Prüfung der Leitstelle (PR #1572); Probe unter Windows offen, Prüfliste in der Übergabe.
+- **Status `ordnerdialog-lage`** (Einzelfix zu Punkt 4 der Windows-Probe, #1588): fertig, wartet auf Review (PR #1597); Nachprobe auf dem NUC offen, Schritte in der Übergabe.
 
 ### Spur `aufstellung-reste` – Aufstellung, Verletzung und Taktik
 
