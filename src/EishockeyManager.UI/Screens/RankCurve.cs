@@ -1,3 +1,5 @@
+using EishockeyManager.Core;
+
 namespace EishockeyManager.UI.Screens;
 
 /// <summary>
@@ -13,8 +15,9 @@ namespace EishockeyManager.UI.Screens;
 /// <item>[ORIGINAL] Schrittweite d = ⌊85 / (n − 1)⌋ (n − 1 = gespielte Spieltage), d = 1 → 2; Punkt k bei x = X + 2 + (k + 1) · d,
 ///   y = Y + 49 + 2 · p (p = Platz − 1); die Linie beginnt bei (X + 3 | Y + 49 + 2 · p₀). Eigener Verein Farbe 24, Gegner Farbe 7.
 ///   Im Bild <c>folge06_00000</c> (35 Spieltage, d = 2) endet die gelbe Kurve bei x 75; Achsen und Plätze 3 / 12 stimmen.</item>
-/// <item>[APPROX] Lage der Platzzahl (x = Kurvenende + 1, Oberkante = y − 4, im Bild <c>folge06_00000</c> auf ±1 Pixel) und die
-///   Verschiebung bei |Δy| &lt; 7 (Datei 0x44801–0x44891 nicht im Pixel ausgewertet: die Zahl des Gegners rückt auf 7 Pixel Abstand).</item>
+/// <item>[ORIGINAL] Platzzahlen (Datei 0x4472E–0x4497B, <see cref="NumberY"/>): Text ab Kurvenende + 2 mit der Grundlinie des Endpunkts; ab
+///   Platz 10 nach dem letzten Spieltag (Zähler DGROUP 0x7A9 + Liga &gt; 0x7B6 + Liga) Kurvenende + 1 und 1 Pixel höher. Nachbildung
+///   <c>r36_tabellen.py</c> (144 Platzpaare).</item>
 /// </list>
 /// </remarks>
 public static class RankCurve
@@ -58,16 +61,35 @@ public static class RankCurve
         int originX = OriginX, int baseY = BaseY)
     {
         DrawAxes(s, originX, baseY);
-        var ownY = own.Count > 0 ? Y(own[^1], baseY) : int.MinValue;
+        var (ownY, opponentY) = NumberY(own.Count > 0 ? own[^1] : null, opponent is { Count: > 0 } ? opponent[^1] : null, baseY);
         if (opponent is { Count: > 0 })
-        {
-            var y = Y(opponent[^1], baseY);
-            if (own.Count > 0 && Math.Abs(y - ownY) < 7)
-                y = y >= ownY ? ownY + 7 : ownY - 7; // [APPROX]
-            DrawOne(s, a, opponent, Colors.White, y, originX, baseY);
-        }
+            DrawOne(s, a, opponent, Colors.White, opponentY, originX, baseY);
         if (own.Count > 0)
             DrawOne(s, a, own, Colors.Yellow, ownY, originX, baseY);
+    }
+
+    /// <summary>
+    /// Grundlinien der beiden Platzzahlen. [ORIGINAL] Datei 0x447EF–0x4488F: Liegen sie weniger als 7 Pixel auseinander, rückt eine von beiden
+    /// pixelweise weg, bis es 7 sind: beim eigenen Platz 1–4 die untere (der schlechtere Platz) nach unten, sonst die obere (der bessere Platz)
+    /// nach oben; bei gleichem Platz immer die eigene.
+    /// </summary>
+    public static (int Own, int Opponent) NumberY(int? own, int? opponent, int baseY = BaseY)
+    {
+        var ownY = Y(own ?? 1, baseY);
+        var opponentY = Y(opponent ?? 1, baseY);
+        if (own is not { } p || opponent is not { } q)
+            return (ownY, opponentY);
+        var down = p < 5;
+        var moveOwn = down ? p >= q : p <= q;
+        var shift = down ? 1 : -1;
+        while (Math.Abs(ownY - opponentY) < 7)
+        {
+            if (moveOwn)
+                ownY += shift;
+            else
+                opponentY += shift;
+        }
+        return (ownY, opponentY);
     }
 
     private static void DrawOne(Surface s, Assets a, IReadOnlyList<int> ranks, byte color, int numberY, int originX, int baseY)
@@ -76,7 +98,8 @@ public static class RankCurve
         for (var i = 1; i < points.Count; i++)
             Line(s, points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, color);
         var end = points[^1];
-        s.Text(a.Mini, end.X + 1, numberY - 4, $"{ranks[^1]}.", color);
+        var near = ranks[^1] > 9 && ranks.Count >= ContractRules.SeasonMatchDays ? 1 : 0;
+        CompetitionWidgets.Left(s, a.Mini, end.X + 2 - near, numberY - near, $"{ranks[^1]}.", color);
     }
 
     private static void Line(Surface s, int x0, int y0, int x1, int y1, byte color)
