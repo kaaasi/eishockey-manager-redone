@@ -42,13 +42,15 @@ public sealed partial class NationalModule
 
     /// <summary>
     /// Wie <see cref="NationalTeamValues"/> für den Platz <paramref name="team"/> – auch für die Stärketabelle
-    /// (<see cref="StrengthTable"/>, Nationalteam-Zweig).
+    /// (<see cref="StrengthTable"/>, Nationalteam-Zweig). Mit <paramref name="currentLineup"/> das Land des Bundestrainers aus seiner
+    /// aktuellen Aufstellung, ohne die Felder zu schreiben (Bedingungen wie <see cref="UpdateNationalTeamValues"/>).
     /// </summary>
-    internal (PartValues Defense, PartValues Attack, int DayForm) NationalTeamValuesOf(Club team)
+    internal (PartValues Defense, PartValues Attack, int DayForm) NationalTeamValuesOf(Club team, bool currentLineup = false)
     {
-        var loaded = MatchEngine.TeamValuesOf(team);
-        var (cd, td, ca, ta) = NationalRatings(team.Index);
-        return (new PartValues(cd, td, loaded.DefenseForm), new PartValues(ca, ta, loaded.AttackForm), loaded.DayForm);
+        var nation = team.Index;
+        return currentLineup && nation == NationalTeams.Germany && NationalCoach is { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach
+            ? MatchEngine.ShownNationValues(team, coach.TeamValueFormation(), NationFieldTactics(nation))
+            : MatchEngine.StoredNationValues(team, NationalRatings(nation));
     }
 
     /// <summary>

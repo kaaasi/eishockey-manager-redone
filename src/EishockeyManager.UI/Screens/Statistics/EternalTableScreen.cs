@@ -22,25 +22,34 @@ namespace EishockeyManager.UI.Screens.Statistics;
 ///   Kopf „GESAMT … HEIM … AUSWÄRTS“ (118 | 183), Zeilen PUNKTE, TORE, SIEGE, NIEDERLAGEN, UNENTSCH. bei
 ///   (62 | 192 + 7 k) in Farbe 24, Werte (Mindestbreite 4) in Farbe 24: Paare „a:b“ (PUNKTE, TORE) bei x = 110 + 52 Spalte, Einzelwerte
 ///   bei x = 120 + 52 Spalte (Datei 0x2E950–0x2E98A; Probe FILE85 `pixel_frueher`).</item>
-/// <item>[APPROX] Bildlauf je Klick eine Zeile (Schrittweite im Original nicht gelesen).</item>
+/// <item>[ORIGINAL] Bedienung (Datei 0x2EB0B–0x2EC83): Pfeilpaar 0x4BA58 (165, 30, 165, 39, 0) oder gedrückte linke Taste bei
+///   57 &lt; y &lt; 68 (vorwärts) bzw. 117 &lt; y &lt; 129 (zurück), jeweils bei jedem x; solange gedrückt ist, rollt die Liste weiter, je Zeile
+///   in drei Schritten zu 2 Pixeln. Nur die rechte Taste schließt. [APPROX] Ein Schritt je Bild (das Original wartet je Schritt auf den
+///   Strahlrücklauf, 70 Hz). [REMAKE] Pfeiltasten und Mausrad rollen, Escape schließt.</item>
 /// </list>
 /// </remarks>
 public sealed class EternalTableScreen : Screen
 {
     public static readonly Rect TopWindow = new(50, 23, 216, 114);
     public static readonly Rect BottomWindow = new(50, 154, 216, 76);
-    public static readonly Rect ArrowUp = new(165, 30, 9, 8);
-    public static readonly Rect ArrowDown = new(165, 39, 9, 8);
     public const int VisibleRows = 12;
+    private const int RowHeight = 6, StepHeight = 2;
     public const string Header = "GESAMT             HEIM              AUSWÄRTS";
     public static readonly string[] RowLabels = ["PUNKTE", "TORE", "SIEGE", "NIEDERLAGEN", "UNENTSCH."];
 
     private readonly Screen _back;
+    private readonly ArrowPair _arrows = new(165, 30, 165, 39);
     private int _scroll;
+    private int _offset; // gezeichnete Lage in Pixeln, läuft _scroll nach
+    private bool _held;  // [bp−0x18]: linke Taste auf diesem Bildschirm gedrückt
 
     public EternalTableScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
+    /// <summary>Erste sichtbare Zeile, auf die die Liste rollt.</summary>
     public int Scroll => _scroll;
+
+    /// <summary>Gezeichnete Verschiebung der Liste in Pixeln.</summary>
+    public int Offset => _offset;
 
     private int MaxScroll => Math.Max(0, (Host.View.GameOrNull?.Statistics.EternalTable.Count ?? 0) - VisibleRows);
 
@@ -51,12 +60,21 @@ public sealed class EternalTableScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (input.Clicked(ArrowUp) || input.Pressed(Key.Up) || input.Wheel > 0)
-            _scroll = Math.Max(0, _scroll - 1);
-        else if (input.Clicked(ArrowDown) || input.Pressed(Key.Down) || input.Wheel < 0)
-            _scroll = Math.Min(MaxScroll, _scroll + 1);
-        else if (input.LeftClick && !TopWindow.Contains(input.MouseX, input.MouseY) && !BottomWindow.Contains(input.MouseX, input.MouseY))
-            Host.Show(_back);
+        _held = input.LeftClick || (_held && input.LeftDown);
+        var arrow = _arrows.Update(input);
+        var key = input.Pressed(Key.Down) || input.Wheel < 0 ? 1 : input.Pressed(Key.Up) || input.Wheel > 0 ? -1 : 0;
+        // Ein neuer Klick oder Tastendruck während des Rollens beendet die laufende Zeile, damit er nicht verloren geht.
+        if (input.LeftClick || key != 0)
+            _offset = RowHeight * _scroll;
+        if (_offset == RowHeight * _scroll)
+        {
+            var y = input.MouseY;
+            if (key > 0 || arrow == 1 || (_held && y is > 57 and < 68))
+                _scroll = Math.Min(MaxScroll, _scroll + 1);
+            if (key < 0 || arrow == -1 || (_held && y is > 117 and < 129))
+                _scroll = Math.Max(0, _scroll - 1);
+        }
+        _offset += StepHeight * Math.Sign(RowHeight * _scroll - _offset);
     }
 
     public override void Draw(Surface s, GameView view)
@@ -71,7 +89,8 @@ public sealed class EternalTableScreen : Screen
         var trophies = Assets.Image(EuropeanCupScreen.TrophyGraphic);
         for (var k = 0; k < 3; k++)
             s.Blit(trophies, new Rect(0, 22 * k, 22, 22), 189 + 24 * k, 29);
-        s.Blit(Assets.Image(4), new Rect(20, 0, 9, 17), 165, 30);
+        s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, 0, 9, 17), 165, 30);
+        _arrows.Draw(s, Assets.Image(ArrowPair.Image));
 
         if (view.GameOrNull is not { } game)
             return;
@@ -86,19 +105,22 @@ public sealed class EternalTableScreen : Screen
         var mini = Assets.Mini;
         var managers = game.Managers.Select(m => m.ClubIndex).ToHashSet();
         var table = game.Statistics.EternalTable;
-        // Nur die sichtbaren Zeilen (das Original zeichnet alle und blendet ab Zeile 2 + 6 · Bildlauf ein).
-        for (var n = _scroll; n < table.Count && n < _scroll + VisibleRows + 1; n++)
+        // Nur die sichtbaren Zeilen (das Original zeichnet alle und blendet ab Pixelzeile 2 + Verschiebung ein); der Rand nimmt die oben
+        // angeschnittene Zeile auf.
+        const int margin = 12;
+        var first = _offset / RowHeight;
+        for (var n = first; n < table.Count && n < first + VisibleRows + 2; n++)
         {
             var e = table[n];
             var color = managers.Contains(e.Club) ? Colors.Yellow : Colors.TileBackground;
-            var y = 6 + 6 * (n - _scroll);
+            var y = margin + 6 + RowHeight * n - _offset;
             CompetitionWidgets.Left(buffer, mini, 9, y, CompetitionWidgets.Number(n + 1, 2) + ". " + game.Clubs[e.Club].Name, color);
             CompetitionWidgets.Left(buffer, mini, 105, y, CompetitionWidgets.Number((int)(e.Points % 100000), 5), color);
             int[] titles = [e.Championships, e.CupWins, e.EuropeanCupWins];
             for (var k = 0; k < 3; k++)
                 CompetitionWidgets.Left(buffer, mini, 137 + 24 * k, y, CompetitionWidgets.Number(titles[k], 2), color);
         }
-        s.Blit(buffer.Pixels, Surface.Width, new Rect(0, 2, 200, 72), 57, 58);
+        s.Blit(buffer.Pixels, Surface.Width, new Rect(0, margin + 2, 200, 72), 57, 58);
     }
 
     private void DrawBalance(Surface s, GameState game)

@@ -160,19 +160,7 @@ public sealed class PromotionRoundScreen : Screen
     {
         if (Page is not { } page)
             return null;
-        for (var i = 0; i < page.Pairings.Count; i++)
-        {
-            var line = EuropeanCupScreen.PairingBaseline + 26 * (i / 2) + 6 * (i % 2);
-            if (line - 5 < y && line + 2 > y)
-                return x > 120 ? page.Pairings[i].Away : page.Pairings[i].Home;
-        }
-        foreach (var row in page.Table)
-        {
-            var line = EuropeanCupScreen.TableBaseline + 10 * (row.Rank - 1);
-            if (line - 8 < y && line + 2 > y)
-                return row.Club.Index;
-        }
-        return null;
+        return EuropeanCupScreen.ClubAt([.. page.Pairings.Select(p => (p.Home, p.Away))], [.. page.Table.Select(row => row.Club.Index)], x, y);
     }
 
     public override void Update(InputState input, GameActions actions)

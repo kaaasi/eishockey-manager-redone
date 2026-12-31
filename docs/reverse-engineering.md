@@ -474,7 +474,7 @@ Umsetzung: `Core/Statistik/StatisticsClub.cs`, `UI/Screens/Statistics/ClubStatis
   Farbverlauf in die Paletteneinträge 0x4C3E[12 − i] (16, 17, 18, 10, 11, 8, 22–28) mit RGB 0x4C24[i] (Grün 0x0C0 → Rot
   0xD00, je 4 Bit · 4) über 0x50:0x63F; Schleife 0x2D6CC–0x2DE7C über die Texte mit x/y-Sprüngen bei 19, 23, 24, 26, 27;
   Überschriften Schrift 2 (0x38:0x6DD) mit Doppellinie, Text Schrift 3 Farbe 1, Werte Farbe 30. Danach (0x2DE7F–0x2E2B5)
-  Spaltenköpfe, Rahmen Farbe 6, Streifen, Balken. Kein Warten: die Funktion kehrt nach 0x38:0xDDE / 0x38:0x878 zurück.
+  Spaltenköpfe, Rahmen Farbe 6, Streifen, Balken. Danach wartet die Funktion auf die rechte Maustaste (0x2E29B–0x2E2AF).
 * **Zahlenausgabe 0x0B954** (über 0x38:0x2C2 bzw. 0x2D8 mit Drittel → DM): Mindestbreite DGROUP 0x374, fehlende Stellen
   „%“ (Ziffernabstand), bei 0 zuerst „0“; Tausenderpunkt nur bei DGROUP 0x38D = 0 (Komma, wenn [0x79D] = 4 und
   [0x79F] = 0); negativ: „-“ ohne Auffüllen. Der Bildschirm setzt 0x374 = 2 (Serien), 3 (ab Über-/Unterzahl), 8 (Monat)
@@ -500,7 +500,7 @@ Umsetzung: `Core/Statistik/StatisticsClub.cs`, `UI/Screens/Statistics/ClubStatis
   Wurzel (Schritte 100, 10, 1). Balken 0x2DFD2–0x2E162: k = Benötigter Schnitt / 1000, Streuung √(Σ |v − k|² / n) ≥ 10,
   Halbbreite aus Streuung, Min und Max, Höhe (v − k) · 19 / r + 19 auf 0 … 37, Linie Farbe 4 bei x = 227 + 3 i.
 * **Finanzen** (0x2DC8A–0x2DD13, 0x2E162–0x2E286): Kontostand 0x97EA; Schulden 0x57768(0, 0x63) = Summe der negativen
-  Salden gegen die Manager 0 … [0x386] − 1 und die Bank (4); Balken je Pixel 223 … 293: Konto > −2.449.488 + 70.000 · i
+  Salden gegen die Manager 0 … [0x386] − 1 und die Bank (4); Balken je Pixel 223 … 293: Konto > −2.450.000 + 70.000 · i
   (Farbe 0x4C3E[i / 6]), Schulden + negatives Konto > 25.000 · i (Farbe 0x4C3E[12 − i / 6]).
 * **Spielerdaten-Fenster aus Rangliste und Aufstellung:** 0x26B13–0x26BF5 (Linksklick, Zeile (y − Oberkante + 4) / 7, Suche
   der Poolnummer in den Kaderplätzen +0xF aller Manager 0 … [0x386] − 1 und 4, DGROUP 0xA70E vorübergehend auf diesen
@@ -815,8 +815,8 @@ Hauptmenüschleife 0x44E22 (Datei 0x450EC, Gegner DGROUP 0xE1A6, Heim DGROUP 0xE
   Aufstiegsrundentag 1 (Datei 0x31AB7). Probe `SeriesSkaterRecountTests.Series_OnlyLeagueResults_NotCupsOrPostseason`.
 * **Tabellenkurve 0x445E0** (Abgleich, nicht umgebaut): x-Schritt `max(2, 8500 / (n − 1) / 100)` mit n = DGROUP 0x7A9,
   Punkte ab x + 5, y = Grundlinie + 2 · Platz + 0x31; ohne Kurve (n ≤ 1) „Vor dem ersten Spieltag.“ (Zeiger 0x674); Platzzahl
-  mit „.“ (0x522F) rechts, bei Überschneidung der beiden Kurven verschoben (Datei 0x44801–0x44891). Das Remake skaliert auf
-  die volle Breite (`MainMenuScreen.DrawRankCurve`, [APPROX]) – Anpassung als Folgeschritt (gemeinsame Datei).
+  mit „.“ (0x522F) rechts, bei Überschneidung der beiden Kurven verschoben (Datei 0x44801–0x44891). Umgesetzt in
+  `UI/Screens/RankCurve.cs`; Regel der Platzzahlen: `tools/reverse-engineering/abweichungen/r36_tabellen.py`.
 * **Datumstext 0x43B1F**: wie oben; das Remake formatiert in Core, Bild und Text stimmen (Pixelvergleiche der Spur `pixel-verein`).
 
 ## Nationalteam, Welle 3 (Spur `nationalteam-2`, Runde 8)

@@ -62,6 +62,8 @@ sind Grenzen und Ergebnis jedes Zufallszugs (rund 2.200 je Start):
 
 Die 46 gleichen Starts belegen zugleich Reihenfolge und Grenzen aller übrigen Züge des Poolaufbaus.
 
+**Umgesetzt** (Spur `funde-tabellen`, #1592): Z1-09.
+
 ## Zweifelsfälle für den Nutzer
 
 1. **Z1-07:** Dialog Laden/Sichern nach „Bloß nicht !“ oder einem Fehler schließen wie im Original, oder offen lassen (bequemer) und als `[ABWEICHUNG]` kennzeichnen?

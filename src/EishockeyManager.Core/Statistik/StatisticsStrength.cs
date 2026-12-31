@@ -21,12 +21,14 @@ public sealed record StrengthRow(Club Club, int Condition, int Technique, int Fo
 /// <item>Computervereine: [ORIGINAL] Teamwerte des Laders 0x2EF1B samt Wanderung 0x9D1B (<see cref="MatchEngine.ClubFieldValues"/>,
 ///   dieselben Werte wie in der Minutenrechnung).</item>
 /// <item>Managervereine: [ORIGINAL] 0x952C schreibt die Felder 0x18–0x1D im Tageslauf 0x54F9C–0x54FBF für jeden Manager aus
-///   Reihe 0–2 der Aufstellung (<see cref="MatchEngine.LineupTeamValues"/>). [APPROX] Aus der aktuellen Aufstellung statt dem
-///   Stand des letzten Tageslaufs; ohne Aufstellung die Felder des Laders.</item>
+///   Reihe 0–2 der Aufstellung (<see cref="MatchEngine.LineupTeamValues"/>), ebenso beim Öffnen der Stärken für alle Manager und den
+///   Bundestrainer (Datei 0x5121C–0x5123A, Nachbildung <c>b29_staerken.py</c>), daher die aktuelle Aufstellung. [APPROX] Ohne Aufstellung die
+///   Felder des Laders.</item>
 /// <item>Länderteams: Kondition und Technik aus <see cref="NationalModule.NationalRatings"/> (DGROUP 0x4C4E, Deutschland vor der
 ///   WM neu ausgewürfelt), Form und Tagesform aus den Feldern des Vereinsplatzes (<see cref="NationalModule.NationalTeamValues"/>).
 ///   Land des Bundestrainers: dieselben Felder, geschrieben von 0x952C aus seiner Aufstellung (A009,
-///   <c>NationalModule.UpdateNationalTeamValues</c>).</item>
+///   <c>NationalModule.UpdateNationalTeamValues</c>); in der Stärketabelle beim Öffnen neu gerechnet (Datei 0x5122A). [ABWEICHUNG] Das
+///   Original speichert die Werte dabei; hier zeigt der Bildschirm sie nur, weil Öffnen keinen Spielzustand ändert.</item>
 /// <item>[ORIGINAL] Vor dem ersten Spiel: die Werte des Laders 0x2EF1B, der beim Programmstart läuft (Datei 0x439BB vor 0x43A61);
 ///   das Remake zieht sie in <see cref="NewGame.Create"/> (<see cref="MatchEngine.LoadTeamValues(GameState)"/>). DOSBox
 ///   <c>nur-weltkugel/27</c> zeigt vor dem ersten WM-Spiel Form 46 … 54 (Abweichung B29/A700, Probe
@@ -41,15 +43,17 @@ public static class StrengthTable
     /// Zeilen der Stärken-Ansicht absteigend nach Summe. Mit <paramref name="exchangeSort"/> wie das Original (Datei 0x51429–0x515A1):
     /// Liste in der Folge von <paramref name="clubs"/> (dort die Satzfolge), dann für jede Stelle i jede spätere Stelle j: größere
     /// Summe → tauschen; bei Gleichstand nicht stabil (FILE85 Oberliga: ESC WOLFSBURG vor EC KASSEL, beide 45). Ohne den Schalter
-    /// stabil nach der Folge von <paramref name="clubs"/>.
+    /// stabil nach der Folge von <paramref name="clubs"/>. <paramref name="currentCoachLineup"/>: Land des Bundestrainers aus seiner aktuellen
+    /// Aufstellung statt aus den gespeicherten Feldern (Bildschirm „Stärken“).
     /// </summary>
-    public static IReadOnlyList<StrengthRow> Compute(GameState game, IEnumerable<Club> clubs, StrengthView view, bool exchangeSort = false)
+    public static IReadOnlyList<StrengthRow> Compute(GameState game, IEnumerable<Club> clubs, StrengthView view, bool exchangeSort = false,
+        bool currentCoachLineup = false)
     {
         var rows = new List<(StrengthRow Row, int Order)>();
         var order = 0;
         foreach (var club in clubs)
         {
-            var (defense, attack) = FieldValues(game, club);
+            var (defense, attack) = FieldValues(game, club, currentCoachLineup);
             var parts = view switch
             {
                 StrengthView.Abwehr => new[] { defense },
@@ -85,14 +89,16 @@ public static class StrengthTable
     public static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) TeamValues(GameState game, Club club) => FieldValues(game, club);
 
     /// <summary>(Kondition, Technik, Form) für Abwehr und Sturm aus den Vereinsfeldern 0x18–0x1D (siehe Klassenbeschreibung).</summary>
-    private static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) FieldValues(GameState game, Club club)
+    private static ((double C, double T, double F) Defense, (double C, double T, double F) Attack) FieldValues(GameState game, Club club,
+        bool currentCoachLineup = false)
     {
         if (club.Index is >= NationalTeams.First and <= NationalTeams.Last)
         {
             // A009: [ORIGINAL] Auch das Land des Bundestrainers zeigt die gespeicherten Felder
             // 0x18–0x1D, die 0x952C mit Manager 5 aus dessen Aufstellung schreibt (NationalModule.UpdateNationalTeamValues), nicht
-            // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder).
-            return Of(game.National.NationalTeamValuesOf(club));
+            // die aktuelle Aufstellung (Datei 0x5149A–0x514E3 liest nur die Vereinsfelder). Das Öffnen der Stärken schreibt sie vorher neu
+            // (Datei 0x5122A–0x51236: 0x952C(5, 0)).
+            return Of(game.National.NationalTeamValuesOf(club, currentCoachLineup));
         }
         if (game.Seasons.IsClubActivelyManaged(club.Index) && club.Lineup.Count > 0)
             return Of(MatchEngine.ClubLineupTeamValues(club));

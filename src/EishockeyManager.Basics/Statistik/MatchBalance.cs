@@ -60,3 +60,6 @@ public enum CupOutcome
 public sealed record ManagerSeasonHistory(
     int Season, int Club, League League, int Rank, LeagueOutcome LeagueOutcome,
     CupOutcome Deb, int DebRound, CupOutcome Europe, bool EuropeFinalRound);
+
+/// <summary>Platz einer Saison des Spiels im Verlauf eines Managers; <paramref name="Entry"/> fehlt für Saisons vor seinem Einstieg.</summary>
+public sealed record ManagerSeason(int Season, ManagerSeasonHistory? Entry);

@@ -44,6 +44,10 @@ public sealed class TableScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
+            return;
+        // [ORIGINAL] Nur der Rechtsklick endet die Tabelle, aus dem Hauptmenü wie nach dem Spieltag (Datei 0x501B6: Mausereignis DGROUP
+        // 0x5A16 = 3; DOSBox: Linksklick an (294 | 53) ließ die Seite stehen). [REMAKE] Escape als Komfort.
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
             Host.Show(_back);
@@ -52,11 +56,22 @@ public sealed class TableScreen : Screen
         for (var i = 0; i < 3; i++)
             if (input.Clicked(Widgets.ButtonRect(ButtonX[i], ButtonY)))
                 _view = (TableView)i;
-        // [ORIGINAL] Nach dem Spieltag endet die Tabelle nur mit dem Rechtsklick (Datei 0x501B6: Mausereignis DGROUP 0x5A16 = 3;
-        // DOSBox: Linksklick an (294 | 53) ließ die Seite stehen). [REMAKE] Esc wie in der Tabelle aus dem Hauptmenü.
-        if (!AfterMatchDay && input.LeftClick && !Window.Contains(input.MouseX, input.MouseY))
-            Host.Show(_back);
+        if (input.LeftClick && actions.View.GameOrNull is { } game && RowAt(input.MouseX, input.MouseY) is { } row
+            && Rows(game).ElementAtOrDefault(row) is { } clicked)
+            InfoWindows.Show(clicked.Club.Index, _view);
     }
+
+    /// <summary>Vereinsfenster nach Klick auf eine Zeile.</summary>
+    public InfoBarWindows InfoWindows { get; } = new();
+
+    /// <summary>
+    /// [ORIGINAL] Zeile unter der Maus (Datei 0x50147–0x5018A): im Fenster (0x0B0E6), 66 &lt; y &lt; 160, Zeile = (y − 66) / 7; der Klick öffnet
+    /// das Vereinsfenster mit der Seite der Ansicht (DGROUP 0x5377), auch nach dem Spieltag. Nachbildung <c>r36_tabellen.py</c>.
+    /// </summary>
+    public static int? RowAt(int x, int y) => Window.Contains(x, y) && y is > 66 and < 160 ? (y - 66) / RowPitch : null;
+
+    private IReadOnlyList<TableRow> Rows(GameState game) =>
+        [.. LeagueTable.Compute(game, _league, _view, _matchDay ?? game.Cups.PlayedMatchDays).OrderBy(r => r.Rank)];
 
     public override void Draw(Surface s, GameView view)
     {
@@ -97,6 +112,8 @@ public sealed class TableScreen : Screen
             var color = own.Contains(row.Club.Index) ? Colors.Yellow : Colors.TileBackground;
             CompetitionWidgets.Left(s, mini, 10, baseline, CompetitionWidgets.Number(row.Rank, 2) + ".", 8);
 
+            // [ABWEICHUNG] Das Gesicht vergleicht mit dem Platz vom Vortag in derselben Ansicht. Das Original nimmt auch in „Heim“ und
+            // „Auswärts“ den Platz der Gesamttabelle (Datei 0x4FCFF–0x4FD20): ein Fehler, denn das zeigt dort keine Tendenz.
             var mood = row.PreviousRank == 0 || row.PreviousRank == row.Rank ? Widgets.Mood.Same
                 : row.Rank < row.PreviousRank ? Widgets.Mood.Up : Widgets.Mood.Down;
             Widgets.Smiley(s, Assets, mood, 24, baseline - 4);
@@ -108,6 +125,7 @@ public sealed class TableScreen : Screen
 
         for (var i = 0; i < 3; i++)
             Widgets.Button(s, Assets, ButtonX[i], ButtonY, ButtonText[i]); // [ORIGINAL] alle ungedrückt (pixel_tabelle_*)
+        InfoWindows.Draw(s, Assets, game);
     }
 
     /// <summary>Titel wie 0x4F78D (Belege in <see cref="Draw"/>).</summary>

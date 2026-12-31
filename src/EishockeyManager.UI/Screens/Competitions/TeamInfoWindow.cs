@@ -243,7 +243,14 @@ public sealed class TeamInfoWindow
         return (value + " (" + name + ")", low);
     }
 
-    /// <summary>[ORIGINAL] Wert der Rekordzeile <paramref name="row"/> 0 … 3 auf der Seite „Gesamt“ (Datei 0x4DF3D–0x4E030).</summary>
+    /// <summary>[ORIGINAL] Zusatz hinter dem Rekord eines Vereins: aus einem Heim- oder Auswärtsspiel (DGROUP 0xFC5, 0xFC9).</summary>
+    public const string HomeRecordSuffix = " (H)", AwayRecordSuffix = " (A)";
+
+    /// <summary>
+    /// [ORIGINAL] Wert der Rekordzeile <paramref name="row"/> 0 … 3 auf der Seite „Gesamt“ (Datei 0x4DF76–0x4E03C): der größere
+    /// Rekord aus Heim und Auswärts, bei Gleichstand der auswärtige. Bei Vereinen nennt ein Zusatz den Ort, bei Ländern
+    /// ([bp−0x14] ≠ 0, Datei 0x4E003 und 0x4E028) und bei zwei leeren Rekorden nicht.
+    /// </summary>
     public static string RecordValue(GameState game, int club, int row)
     {
         var (homeText, home) = RecordText(game, club, (TeamRecordKind)row);
@@ -255,7 +262,10 @@ public sealed class TeamInfoWindow
             home = Math.Abs((home >> 4) - (home & 0xF));
             away = Math.Abs((away >> 4) - (away & 0xF));
         }
-        return home > away ? homeText : awayText;
+        var isNation = club is >= NationalTeams.First and <= NationalTeams.Last;
+        return home > away
+            ? homeText + (isNation ? "" : HomeRecordSuffix)
+            : awayText + (isNation ? "" : AwayRecordSuffix);
     }
 
     /// <summary>

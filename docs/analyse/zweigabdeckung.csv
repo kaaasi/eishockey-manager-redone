@@ -1515,21 +1515,21 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2C66E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,272,umgesetzt,HistoryScreen.cs:Bars,"Europacup nur bei Teilnahme, Sieger gelb."
 0x2C6C8,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,182,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
 0x2C700,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,126,umgesetzt,HistoryScreen.cs:Draw,„Im ersten Jahr gibt's hier noch keine Einträge...“.
-0x2C742,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,60,fehlt,,"Z2-04: Ohne Eintrag schließt nur die rechte Taste, im Remake auch die linke."
+0x2C742,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,60,umgesetzt,HistoryScreen.cs:Update,
 0x2C75B,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,35,ohne Wirkung,,Kurze Pause nach dem Klick.
-0x2C78E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,16,fehlt,,"Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste."
-0x2C794,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,22,fehlt,,"Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste."
-0x2C7A1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,35,fehlt,,"Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste."
-0x2C7AC,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,46,fehlt,,"Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste."
-0x2C7B2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,52,fehlt,,"Z2-02: Pfeil oben zeigt die spätere, Pfeil unten die frühere Saison; im Remake umgekehrt, ohne Wiederholung bei gehaltener Taste."
+0x2C78E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,16,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C794,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,22,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7A1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,35,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7AC,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,46,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7B2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,52,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
 0x2C7BF,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,65,umgesetzt,HistoryScreen.cs:Draw,Textfeld nur neu bei anderer Saison.
 0x2C91B,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,50,umgesetzt,HistoryScreen.cs:Marker,Markierung unter allen drei Achsen.
-0x2C9A7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,32,fehlt,,"Z2-03: „...spielten Sie noch gar nicht mit !“ für Saisons vor dem Einstieg des Managers fehlt, ebenso die gelben Balken dieser Jahre."
+0x2C9A7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,32,umgesetzt,HistoryScreen.cs:NotYetPlaying;StatisticsHistory.cs:ManagerSeasons,
 0x2CA54,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,65,umgesetzt,HistoryScreen.cs:Lines,DEB-Pokal: „SIEGER“ oder Runde.
 0x2CB04,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,79,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
 0x2CB29,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,116,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
 0x2CB57,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,86,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
-0x2CBBA,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,fehlt,,"Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben die Pfeile."
+0x2CBBA,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,umgesetzt,HistoryScreen.cs:Update,
 0x2CBFD,0x2CBC5,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,56,umgesetzt,GameOptionsScreen.cs:DrawSwitch,Pinguin oder Loch.
 0x2CCAA,0x2CC26,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,64,umgesetzt,GameOptionsScreen.cs:DrawSpeed,Acht Pinguine der Spielgeschwindigkeit.
 0x2CCD0,0x2CC26,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,102,umgesetzt,GameOptionsScreen.cs:DrawSpeed,Acht Pinguine der Spielgeschwindigkeit.
@@ -1631,9 +1631,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2E0B7,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AudienceBars,"Streuung, Grenzen und Höhe der Heimspielbalken."
 0x2E0D3,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AudienceBars,"Streuung, Grenzen und Höhe der Heimspielbalken."
 0x2E15D,0x2D5AE,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AudienceBars,"Streuung, Grenzen und Höhe der Heimspielbalken."
-0x2E193,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,fehlt,,"Z2-17: Der Kontobalken beginnt bei −2.450.000 Drittel-DM, im Remake bei −2.449.488."
-0x2E195,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,fehlt,,"Z2-17: Der Kontobalken beginnt bei −2.450.000 Drittel-DM, im Remake bei −2.449.488."
-0x2E19A,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,fehlt,,"Z2-17: Der Kontobalken beginnt bei −2.450.000 Drittel-DM, im Remake bei −2.449.488."
+0x2E193,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,
+0x2E195,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,
+0x2E19A,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,
 0x2E1C7,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,Kontobalken je Pixel.
 0x2E1CC,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,Kontobalken je Pixel.
 0x2E1DC,0x2D5AE,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:AccountBar,Kontobalken je Pixel.
@@ -1646,7 +1646,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2E272,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:DebtBar,Schuldenbalken samt negativem Konto.
 0x2E276,0x2D5AE,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:DebtBar,Schuldenbalken samt negativem Konto.
 0x2E286,0x2D5AE,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:DebtBar,Schuldenbalken samt negativem Konto.
-0x2E2AF,0x2D5AE,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,0,fehlt,,"Z2-04: Nur die rechte Taste schließt, im Remake jeder Linksklick; das [APPROX] „kein Warten“ ist widerlegt."
+0x2E2AF,0x2D5AE,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,0,umgesetzt,ClubStatisticsScreen.cs:Update,
 0x2E306,0x2E2CA,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,60,umgesetzt,ClubStatisticsScreen.cs:IntegerSqrt,"Ganzzahlige Wurzel in Schritten 100, 10, 1."
 0x2E308,0x2E2CA,Ov 0xe0 (3810),übrige,Bedingung,ClubStatisticsScreen.cs,62,umgesetzt,ClubStatisticsScreen.cs:IntegerSqrt,"Ganzzahlige Wurzel in Schritten 100, 10, 1."
 0x2E30D,0x2E2CA,Ov 0xe0 (3810),übrige,Schleife,ClubStatisticsScreen.cs,67,umgesetzt,ClubStatisticsScreen.cs:IntegerSqrt,"Ganzzahlige Wurzel in Schritten 100, 10, 1."
@@ -1681,26 +1681,26 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2E920,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,OriginalImport.Statistics.cs,0,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
 0x2E9A7,0x2E356,Ov 0xe0 (3810),übrige,Schleife,OriginalImport.Statistics.cs,10,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
 0x2E9B3,0x2E356,Ov 0xe0 (3810),übrige,Schleife,OriginalImport.Statistics.cs,22,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
-0x2EB1F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,43,fehlt,,"Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick."
-0x2EB2A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,32,fehlt,,"Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick."
+0x2EB1F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,43,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB2A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,32,umgesetzt,EternalTableScreen.cs:Update,
 0x2EB59,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,15,umgesetzt,EternalTableScreen.cs:Update,Klick auf einen Pfeil.
-0x2EB5F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,21,fehlt,,"Z2-05: Die Ewige Tabelle rollt weiter, solange die Taste gehalten wird; im Remake eine Zeile je Klick."
-0x2EB67,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,29,fehlt,,"Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake."
-0x2EB6C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,34,fehlt,,"Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake."
-0x2EB71,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,39,fehlt,,"Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake."
-0x2EB7A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,48,fehlt,,"Z2-05: Drücken auf die beiden obersten oder untersten Zeilen der Liste rollt ebenfalls, fehlt im Remake."
+0x2EB5F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,21,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB67,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,29,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB6C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,34,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB71,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,39,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB7A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,48,umgesetzt,EternalTableScreen.cs:Update,
 0x2EB83,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,57,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EB88,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,62,fehlt,,"Z2-05: Obere Zeilen rollen vorwärts, untere zurück."
-0x2EB8D,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,67,fehlt,,"Z2-05: Obere Zeilen rollen vorwärts, untere zurück."
+0x2EB88,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,62,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB8D,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,67,umgesetzt,EternalTableScreen.cs:Update,
 0x2EB93,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,73,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
 0x2EB9C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,82,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EBA1,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,87,fehlt,,"Z2-05: Obere Zeilen rollen vorwärts, untere zurück."
-0x2EBA7,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,93,fehlt,,"Z2-05: Obere Zeilen rollen vorwärts, untere zurück."
+0x2EBA1,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,87,umgesetzt,EternalTableScreen.cs:Update,
+0x2EBA7,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,93,umgesetzt,EternalTableScreen.cs:Update,
 0x2EBAD,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,99,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
 0x2EBB8,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,110,umgesetzt,EternalTableScreen.cs:Update,Neu gezeichnet nur bei anderer Lage.
-0x2EBDA,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,144,fehlt,,"Z2-05: Die Liste gleitet in drei Schritten zu 2 Pixeln, im Remake springt sie um 6."
-0x2EC58,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,30,fehlt,,"Z2-05: Die Liste gleitet in drei Schritten zu 2 Pixeln, im Remake springt sie um 6."
-0x2EC83,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,fehlt,,"Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben die Fenster."
+0x2EBDA,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,144,umgesetzt,EternalTableScreen.cs:Update,
+0x2EC58,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,30,umgesetzt,EternalTableScreen.cs:Update,
+0x2EC83,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,umgesetzt,EternalTableScreen.cs:Update,
 0x2ECBD,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,29,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
 0x2ECD8,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,56,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
 0x2ECE4,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,68,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
@@ -1966,17 +1966,17 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x32981,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
 0x32987,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
 0x3299A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Linke Taste.
-0x329A6,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x329C5,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x329DA,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x329E8,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x32A05,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x32A1A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x32A2F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x32A4B,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
-0x32A53,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,fehlt,,Z2-06: Klick auf einen Verein (Paarung oder Tabelle) öffnet das Vereinsfenster; beim Europapokal schließt er im Remake den Bildschirm. Bei der Aufstiegsrunde umgesetzt.
+0x329A6,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329C5,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329DA,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329E8,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A05,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A1A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A2F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A4B,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A53,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
 0x32A6C,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,10,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
-0x32A73,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupPages.cs,5,fehlt,,"Z2-04: Europapokal schließt nur die rechte Taste, im Remake auch jeder Linksklick neben die Knöpfe."
+0x32A73,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupPages.cs,5,umgesetzt,EuropeanCupScreen.cs:Update,
 0x32A7F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupPages.cs,0,umgesetzt,EuropeanCupPages.cs:Current,Ohne Knopf bleibt die gezeigte Seite gemerkt.
 0x32AC9,0x32AA3,Ov 0xe8 (3D11),Wettbewerbe,Schleife,MatchEngine.Injuries.cs,0,umgesetzt,MatchEngine.Injuries.cs:InjuriesPossible,Managermerker nach Minute 60 gelöscht: keine Verletzungen in der Verlängerung von Play-off und WM.
 0x32AE1,0x32AA3,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Cups.Tiebreak.cs,19,umgesetzt,MatchEngine.LiveStep.cs:EndOfMinute,"Nur Wettbewerbe mit K.-o.-Merker laufen durch die Markierung (Zeilen 0, 2, 3)."
@@ -2087,11 +2087,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x33790,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,94,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
 0x33796,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,88,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
 0x337AE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,64,umgesetzt,DebCupGamesScreen.cs:Of,Spalten nach Terminen der Runde.
-0x337C3,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,43,fehlt,,"Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall)."
-0x337C9,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,37,fehlt,,"Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall)."
-0x337D0,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,30,fehlt,,"Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall)."
-0x337D8,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,22,fehlt,,"Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall)."
-0x337DE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,16,fehlt,,"Z2-07: Nach dem DEB-Pokalendspiel fehlt im Original das Ergebnis des dritten Spiels, nur am Tageszähler 218 steht es da; das Remake zeigt es immer (Zweifelsfall)."
+0x337C3,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,43,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337C9,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,37,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337D0,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,30,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337D8,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,22,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337DE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,16,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
 0x337EC,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,2,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
 0x3381F,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,8,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
 0x33827,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,16,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
@@ -3708,19 +3708,19 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x44818,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4481A,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4481F,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
-0x44825,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
-0x44833,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
-0x44848,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
-0x44850,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
-0x44856,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
-0x4485E,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,fehlt,RankCurve.cs:Draw,"Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde."
+0x44825,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
+0x44833,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
+0x44848,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
+0x44850,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
+0x44856,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
+0x4485E,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:NumberY,
 0x44888,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4488A,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4488F,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x448A8,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,23,umgesetzt,RankCurve.cs:Draw,
-0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,114,fehlt,RankCurve.cs:DrawOne,Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
-0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,99,fehlt,RankCurve.cs:DrawOne,Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
-0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,58,fehlt,RankCurve.cs:DrawOne,Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
+0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,114,umgesetzt,RankCurve.cs:DrawOne,
+0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,99,umgesetzt,RankCurve.cs:DrawOne,
+0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,58,umgesetzt,RankCurve.cs:DrawOne,
 0x44979,0x445E0,Ov 0x110 (502F),übrige,Schleife,ClubInfoWindow.cs,5,umgesetzt,RankCurve.cs:Draw,
 0x44982,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,4,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
 0x44992,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,20,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
@@ -4509,18 +4509,18 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4DE8E,0x4D385,Ov 0x128 (59E3),übrige,Schleife,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
 0x4DE9A,0x4D385,Ov 0x128 (59E3),übrige,Schleife,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
 0x4DEA7,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
-0x4DEE4,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
-0x4DEEA,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
-0x4DEF0,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
-0x4DEF9,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
-0x4DF02,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
-0x4DF5F,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,fehlt,ClubInfoWindow.cs:Show,"Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt."
+0x4DEE4,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
+0x4DEEA,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
+0x4DEF0,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
+0x4DEF9,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
+0x4DF02,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
+0x4DF5F,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
 0x4DFAE,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
 0x4DFB4,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
 0x4DFBD,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
 0x4DFFB,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
-0x4E003,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
-0x4E028,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
+0x4E003,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Zusatz „ (H)“ nur bei Vereinen.
+0x4E028,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Zusatz „ (A)“ nur bei Vereinen.
 0x4E06C,0x4D385,Ov 0x128 (59E3),übrige,Schleife,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
 0x4E081,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,CompetitionCode.cs:IsMainMenu,Frühere Ergebnisse nur aus dem Hauptmenü.
 0x4E08D,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot,
@@ -4609,7 +4609,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4F0C4,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:ClubAt,
 0x4F0CD,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,ohne Wirkung,,Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
 0x4F0D3,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,ohne Wirkung,,Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
-0x4F119,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,fehlt,LeaguePairingsScreen.cs:Update,"Z3-05: links von x 141 öffnet das Vereinsfenster die Seite Heim, rechts die Seite Auswärts."
+0x4F119,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:PageAt,
 0x4F16B,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,7,umgesetzt,LeaguePairingsScreen.cs:Update,
 0x4F174,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,LeaguePairingsScreen.cs,16,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x4F17D,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,25,ohne Wirkung,,Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
@@ -4645,8 +4645,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4FCD3,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,222,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
 0x4FCE4,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,205,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
 0x4FCF6,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,187,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
-0x4FD18,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,153,fehlt,Season.cs:Compute,"Z3-15: das Gesicht vergleicht mit dem Platz der Gesamttabelle vom Vortag, auch in den Ansichten Heim und Auswärts."
-0x4FD20,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,145,fehlt,Season.cs:Compute,"Z3-15: das Gesicht vergleicht mit dem Platz der Gesamttabelle vom Vortag, auch in den Ansichten Heim und Auswärts."
+0x4FD18,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,153,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
+0x4FD20,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,145,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
 0x4FD4C,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,101,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
 0x4FD64,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,77,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
 0x4FD7E,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,51,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
@@ -4675,13 +4675,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x50127,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,101,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
 0x50130,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,92,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
 0x50145,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,ClubScheduleWindow.cs,71,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x5014B,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,65,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x50152,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,58,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x50158,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,52,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x5016D,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,31,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x50179,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,19,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x5018A,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,2,fehlt,TableScreen.cs:Update,Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
-0x501BB,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,MatchDayTables.cs,5,fehlt,TableScreen.cs:Update,"Z3-14: nur der Rechtsklick verlässt den Bildschirm, im Remake auch ein Linksklick neben das Fenster."
+0x5014B,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,65,umgesetzt,TableScreen.cs:RowAt,
+0x50152,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,58,umgesetzt,TableScreen.cs:RowAt,
+0x50158,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,52,umgesetzt,TableScreen.cs:RowAt,
+0x5016D,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,31,umgesetzt,TableScreen.cs:RowAt,
+0x50179,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,19,umgesetzt,TableScreen.cs:RowAt,
+0x5018A,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,2,umgesetzt,TableScreen.cs:RowAt,
+0x501BB,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,MatchDayTables.cs,5,umgesetzt,TableScreen.cs:Update,
 0x501C4,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,MatchDayTables.cs,14,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x50208,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,CupsNationalMode.cs,78,ohne Wirkung,,Verwaltet nur die Liste der Knopfplätze.
 0x50224,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,CupsNationalMode.cs,50,umgesetzt,Season.cs:ComputeRanks,Letzter Spieltag beim Sortieren.
@@ -4740,7 +4740,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x511C3,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,144,umgesetzt,TeamRecords.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
 0x511C7,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,148,umgesetzt,TeamRecords.cs:Update,Negativer Faktor wird beim Eintragen 1
 0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,30,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
-0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,fehlt,StatisticsStrength.cs:TeamValues,Z3-19: auch die Werte des Bundestrainers werden beim Öffnen neu gerechnet; das Remake zeigt die gespeicherten.
+0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,umgesetzt,CupsNational.Strength.cs:NationalTeamValuesOf;MatchEngine.NationValues.cs:ShownNationValues,
 0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,59,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
 0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,194,umgesetzt,StrengthScreen.cs:Draw,
 0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,268,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
@@ -4773,7 +4773,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x51A0D,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
 0x51A26,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
 0x51A37,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
-0x51A69,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,16,fehlt,StrengthScreen.cs:Update,"Z3-14: nur der Rechtsklick verlässt den Bildschirm, im Remake auch ein Linksklick neben das Fenster."
+0x51A69,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,16,umgesetzt,StrengthScreen.cs:Update,
 0x51A9A,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,65,ohne Wirkung,,Verwaltet nur die Liste der Knopfplätze.
 0x51AC3,0x51AAF,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,20,umgesetzt,TableScreen.cs:Draw,Fester Wert statt der Bilanz in der Tabelle.
 0x51AE1,0x51AAF,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,50,umgesetzt,ClubInfoWindow.cs:Form,
@@ -5849,8 +5849,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5D970,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,Highscore.cs,10,umgesetzt,Highscore.cs:Update,
 0x5D97E,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,4,umgesetzt,HighscoreScreen.cs:Record;HighscoreScreen.cs:RecordSeasonChange,
 0x5DA05,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,47,umgesetzt,HighscoreScreen.cs:Draw,
-0x5DA2D,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,87,fehlt,HighscoreScreen.cs:Draw,"Z1-09: Der Vergleichswert DGROUP 0xA9A3 wird nie geschrieben und ist 0; das Original zeigt praktisch jede Zeile in Farbe 10, das Remake eigene Einträge der Sitzung in Farbe 7."
-0x5DA33,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,93,fehlt,HighscoreScreen.cs:Draw,"Z1-09: Der Vergleichswert DGROUP 0xA9A3 wird nie geschrieben und ist 0; das Original zeigt praktisch jede Zeile in Farbe 10, das Remake eigene Einträge der Sitzung in Farbe 7."
+0x5DA2D,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,87,umgesetzt,HighscoreScreen.cs:Draw,
+0x5DA33,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,93,umgesetzt,HighscoreScreen.cs:Draw,
 0x5DAA3,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,205,umgesetzt,HighscoreScreen.cs:Shorten,
 0x5DB52,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,134,umgesetzt,HighscoreScreen.cs:Draw,
 0x5DB8A,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,78,umgesetzt,HighscoreTable.cs:TitleText,

@@ -27,6 +27,10 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   dann wie im Länderzweig; „Historische Ergebnisse gegen “ + Verein des Managers am Zug (Datei 0x4E0F6), darunter
 ///   „H: …“ (Heimspiele des Vereins = Seite 1 der Tabelle des Managers) „ -- A: …“, leere Seite „ Noch keine“ (Datei
 ///   0x4E15C–0x4E31A), danach + 8. Ohne Liste (eigener Verein, Bundestrainer am Zug) folgt die nächste Zeile ohne Abstand.</item>
+/// <item>[ORIGINAL] Seite (Argument 2: 0 Heim, 1 Auswärts, 2 Gesamt; <see cref="Page"/>): „Tore / Spiel“, „Serien“ und die vier Rekorde gelten
+///   für die Seite (Texte DGROUP 0xF5D, 0xF35, 0xABC, 0xF69; Datei 0x4DBE6–0x4E065), die übrigen Zeilen sind auf allen Seiten gleich.
+///   Ligatabelle: Seite der Ansicht (Datei 0x50190); Ligapaarungen: Heim bis x = 140, sonst Auswärts (Datei 0x4F119); DEB-Pokal und Play-offs:
+///   links Heim, rechts Auswärts (Datei 0x33ACB); alle übrigen Aufrufe Gesamt. Nachbildung <c>r36_tabellen.py</c>.</item>
 /// <item>[ORIGINAL] „Punkte in der Ewigen Tabelle: “ + Punkte (Farbe 1) bzw. „Noch keine...“ (Farbe 6), x 98 (Datei
 ///   0x4E348–0x4E3CE).</item>
 /// <item>[ORIGINAL] Knöpfe auf y 215: „Reicht mir“ (103) und „Spielplan“ (173), dieser nur bei Tageszähler DGROUP 0x3B7 ≠ 0 und
@@ -85,9 +89,13 @@ public sealed class ClubInfoWindow
     /// <summary>Spielplan des Gegners (Knopf „Spielplan“, Datei 0x05CA0).</summary>
     public ClubScheduleWindow Schedule { get; } = new();
 
-    public void Show(int club)
+    /// <summary>[ORIGINAL] Gezeigte Seite (Argument 2 von 0x4D385).</summary>
+    public TableView Page { get; private set; } = TableView.Gesamt;
+
+    public void Show(int club, TableView page = TableView.Gesamt)
     {
         _club = club;
+        Page = page;
         Schedule.Close();
     }
 
@@ -217,8 +225,20 @@ public sealed class ClubInfoWindow
         return text;
     }
 
+    /// <summary>[ORIGINAL] Rekordtexte der Seiten Heim und Auswärts (DGROUP 0xABC ff.).</summary>
+    public static readonly string[] HomeRecordTexts = ["Höchster H-Sieg", "Höchste H-Niederl.", "Erzielte H-Tore", "Kassierte H-Tore"],
+        AwayRecordTexts = ["Höchster A-Sieg", "Höchste A-Niederl.", "Erzielte A-Tore", "Kassierte A-Tore"];
+
+    /// <summary>[ORIGINAL] Name der Seite in den Überschriften (DGROUP 0xF5D ff.).</summary>
+    private static string PageName(TableView page) => page switch
+    {
+        TableView.Heim => "Heim",
+        TableView.Auswaerts => "Auswärts",
+        _ => "Gesamt",
+    };
+
     /// <summary>Zeilen ab „Heimbilanz:“ in der Reihenfolge des Originals (Datei 0x4D8EC–0x4E3CE); leer für Teams ab 0x40.</summary>
-    public static IReadOnlyList<TeamInfoWindow.Line> Lines(GameState game, int club)
+    public static IReadOnlyList<TeamInfoWindow.Line> Lines(GameState game, int club, TableView page = TableView.Gesamt)
     {
         var lines = new List<TeamInfoWindow.Line>();
         if (IsForeign(club))
@@ -242,26 +262,37 @@ public sealed class ClubInfoWindow
         y += TeamInfoWindow.LineStep;
 
         int games = 0, goalsFor = 0, goalsAgainst = 0;
-        foreach (var r in game.Cups.Results.Where(r => r.Involves(club)))
+        foreach (var r in game.Cups.Results.Where(r => page switch
+                 {
+                     TableView.Heim => r.Home == club,
+                     TableView.Auswaerts => r.Away == club,
+                     _ => r.Involves(club),
+                 }))
         {
             games++;
             goalsFor += r.Home == club ? r.HomeGoals : r.AwayGoals;
             goalsAgainst += r.Home == club ? r.AwayGoals : r.HomeGoals;
         }
-        Add("Tore / Spiel (Gesamt):  ", labelX);
+        Add($"Tore / Spiel ({PageName(page)}):  ", labelX);
         Add(TeamInfoWindow.Average(goalsFor, games) + ":" + TeamInfoWindow.Average(goalsAgainst, games), valueX);
         y += TeamInfoWindow.LineStep;
 
-        Add("Serien (Gesamt):  ", labelX);
+        Add($"Serien ({PageName(page)}):  ", labelX);
         y += TeamInfoWindow.LineStep;
+        var (column, place) = page switch
+        {
+            TableView.Heim => (SeriesColumn.Home, "zuhause "),
+            TableView.Auswaerts => (SeriesColumn.Away, "auswärts "),
+            _ => (SeriesColumn.Total, ""),
+        };
         var series = game.Clubs[club].SeriesCurrent;
         var count = 0;
         for (var kind = 0; kind < TeamInfoWindow.SeriesTexts.Length && count < 4; kind++)
         {
-            var value = series[Series.Index((SeriesKind)kind, SeriesColumn.Total)];
+            var value = series[Series.Index((SeriesKind)kind, column)];
             if (value <= 1)
                 continue;
-            Add(CompetitionWidgets.Number(value, 2) + " Spiele in Folge " + TeamInfoWindow.SeriesTexts[kind], labelX);
+            Add(CompetitionWidgets.Number(value, 2) + " Spiele in Folge " + place + TeamInfoWindow.SeriesTexts[kind], labelX);
             y += TeamInfoWindow.LineStep;
             count++;
         }
@@ -274,8 +305,15 @@ public sealed class ClubInfoWindow
 
         for (var r = 0; r < 4; r++)
         {
-            Add(TeamInfoWindow.RecordTexts[r], labelX);
-            Add(TeamInfoWindow.RecordValue(game, club, r), TeamInfoWindow.RecordValueX);
+            // [ORIGINAL] Rekorde 0–3 der Heim-, 4–7 der Auswärtsspiele (Datei 0x4DEDD–0x4DF76).
+            var (label, value) = page switch
+            {
+                TableView.Heim => (HomeRecordTexts[r], TeamInfoWindow.RecordText(game, club, (TeamRecordKind)r).Text),
+                TableView.Auswaerts => (AwayRecordTexts[r], TeamInfoWindow.RecordText(game, club, (TeamRecordKind)(r + 4)).Text),
+                _ => (TeamInfoWindow.RecordTexts[r], TeamInfoWindow.RecordValue(game, club, r)),
+            };
+            Add(label, labelX);
+            Add(value, TeamInfoWindow.RecordValueX);
             y += TeamInfoWindow.LineStep;
         }
         y += 2;
@@ -334,7 +372,7 @@ public sealed class ClubInfoWindow
                 CompetitionWidgets.Centered(s, mini, Left, Left + 0xE0, baselines[i], NoInformation[i], 1, null);
             return;
         }
-        foreach (var line in Lines(game, club))
+        foreach (var line in Lines(game, club, Page))
             CompetitionWidgets.Left(s, mini, line.X, line.Baseline, line.Text, line.Color);
     }
 

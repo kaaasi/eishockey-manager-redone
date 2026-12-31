@@ -114,7 +114,7 @@ public sealed record PlayoffOverview(IReadOnlyList<PlayoffSection> Sections, int
 ///   ab heute (Maske 0x20 auf DGROUP 0x828 &gt;&gt; 1), nur bis Tag 209; ohne Play-Offs stattdessen „Die Paarungen stehen noch
 ///   nicht fest...“ (DGROUP 0x924, Datei 0x3337B–0x333C8).</item>
 /// <item>[ORIGINAL] Bedienung (Datei 0x33A70–0x33B43): Knopf „Liga“ (136 | 201) → Ligapaarungen (Rückgabe 7); Klick auf einen
-///   Namen (Zeile y − 6 &lt; Maus-y ≤ y, rechts ab x = 100) → Vereinsfenster 0x128:0x2A; Rechtsklick oder Taste → Hauptmenü;
+///   Namen (Zeile y − 6 &lt; Maus-y ≤ y, rechts ab x = 100) → Vereinsfenster 0x128:0x2A, links Seite Heim, rechts Auswärts; Rechtsklick oder Taste → Hauptmenü;
 ///   andere Linksklicks bewirken nichts.</item>
 /// <item>[ORIGINAL] Im Spielablauf (S04, A436; Seitenwähler 0x3A88A Seite 1 mit Minute, <c>Live/LivePageScreens.cs</c>) ohne Knopf
 ///   „Liga“ (Datei 0x33A70–0x33A7C) und mit „       n.Minute“ statt der Datumszeile (<see cref="DebCupGamesScreen.LiveLine"/>); das
@@ -200,7 +200,7 @@ public sealed class PlayoffGamesScreen : Screen
         else if (_liveMinute is null && input.Clicked(Button))
             Host.Show(LeaguePairingsPages.Open(Host, _back, League.Bundesliga, LeaguePairingsPages.Pairings));
         else if (input.LeftClick && actions.View.GameOrNull is not null && ClubAt(Overview, input.MouseX, input.MouseY) is { } club)
-            InfoWindows.Show(club);
+            InfoWindows.Show(club, DebCupGamesScreen.PageAt(input.MouseX));
     }
 
     public override void Draw(Surface s, GameView view)

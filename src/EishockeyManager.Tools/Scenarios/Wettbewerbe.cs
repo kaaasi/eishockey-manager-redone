@@ -164,6 +164,7 @@ internal static class Wettbewerbe
         d.Move(5, 120); d.Save("01_ewige_tabelle");
         for (var i = 0; i < 30; i++)
             d.Press(Key.Down);
+        d.Frames(2); // eine Zeile rollt in drei Bildern
         d.Move(5, 120); d.Save("02_ewige_tabelle_unten");
         d.Press(Key.Escape);
         d.OpenTile("Verein");

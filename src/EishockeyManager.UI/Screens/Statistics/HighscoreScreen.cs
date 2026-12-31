@@ -18,8 +18,9 @@ public sealed class HighscoreStore
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScreenHost, HighscoreStore> Stores = new();
 
     /// <summary>
-    /// Kennung dieser Sitzung (Sekunden seit 1970 beim ersten Zugriff). [APPROX] Im Original steht an dieser Stelle der Wert
-    /// DGROUP 0x2C4; seine Herkunft ist nicht geprüft. Einträge dieser Sitzung zeigt der Bildschirm weiß.
+    /// Kennung dieser Sitzung (Sekunden seit 1970 beim ersten Zugriff). [APPROX] Das Original trägt hier die Kennung des Spielstands ein
+    /// (DGROUP 0x2C4: beim Spielstart und bei jedem Sichern neu gewürfelt, Datei 0x43A5A und 0x5BBDB, beim Laden übernommen, 0x5C52E); das
+    /// Remake führt sie nicht. Auf die Anzeige wirkt sie nicht (<see cref="HighscoreScreen"/>).
     /// </summary>
     public static uint SessionStamp { get; } = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -128,7 +129,8 @@ public sealed class HighscoreStore
 /// <item>[ORIGINAL] Hintergrund kb\195; Titel „Highscore“ (Schrift Bold, Farbe 14, Schatten 1) zentriert 0 … 320, Grundlinie 15.</item>
 /// <item>[ORIGINAL] Zeilen (Mini) für jeden Eintrag mit Punkten ≠ 0, Grundlinie 154 + 10 · Zeile: Name ab x = 56 (so lange gekürzt, bis er
 ///   höchstens 57 Pixel breit ist), Verein ab x = 115, Punkte fünfstellig aufgefüllt ab x = 207, „(X/X/X)“ ab x = 240; Schatten Farbe 4.
-///   Farbe 10, Einträge dieser Sitzung (gleiche Kennung) Farbe 7.</item>
+///   Farbe 10. Farbe 7 bekäme nur eine Zeile, deren Kennung gleich DGROUP 0xA9A3 ist (Datei 0x5DA2D/0x5DA33); dieses Feld schreibt em.exe
+///   nie, es bleibt 0, und eine gewürfelte Kennung ist nicht 0 (Bilder <c>pixel_highscore</c>, <c>file54_4</c>: nur Farbe 10).</item>
 /// </list>
 /// Eintrag und Aufruf zu den Zeitpunkten des Originals: Kachel Highscore (Datei 0x45773), Spielende (0x5642E), Saisonwechsel (0x56647).
 /// [ORIGINAL] Danach Warten auf eine Maustaste (0x38:0x118, Datei 0x5DBD8; Mausereignis DGROUP 0x5A16 = 1 oder 3, Datei
@@ -160,26 +162,18 @@ public sealed class HighscoreScreen : Screen
     public const int TitlesX = 240;
     public const byte RowShadow = 4;
     public const byte RowColor = 10;
-    public const byte NewRowColor = 7;
 
     private readonly Screen _back;
 
     /// <param name="table">Nur für Bildschirmfotos: feste Liste statt der des laufenden Spiels (dann ohne Eintragen).</param>
-    /// <param name="atGameEnd">
-    /// Anzeige am Spielende (<see cref="SeasonEndGameOverScreen"/>). [ORIGINAL] <c>file54_4</c>: Der Eintrag der
-    /// Sitzung steht dort in Farbe 10 (130, 211, 227), nicht in Farbe 7. [APPROX] Ursache: Im Original steht an der Stelle der Sitzungs-
-    /// kennung DGROUP 0x2C4, deren Herkunft nicht geprüft ist; das Remake behält Farbe 7 für Einträge der Sitzung im Menü.
-    /// </param>
-    public HighscoreScreen(ScreenHost host, Screen back, HighscoreTable? table = null, bool atGameEnd = false) : base(host)
+    public HighscoreScreen(ScreenHost host, Screen back, HighscoreTable? table = null) : base(host)
     {
         _back = back;
-        _atGameEnd = atGameEnd;
         _showTitles = host.View.GameOrNull is not { National.WorldOnly: true };
         Table = table ?? HighscoreStore.For(host).Record() ?? new HighscoreTable();
     }
 
     private readonly bool _showTitles;
-    private readonly bool _atGameEnd;
 
     public HighscoreTable Table { get; }
 
@@ -203,7 +197,7 @@ public sealed class HighscoreScreen : Screen
             if (entry.IsEmpty)
                 continue;
             var y = FirstBaseline + RowPitch * i;
-            var color = !_atGameEnd && entry.Stamp == HighscoreStore.SessionStamp ? NewRowColor : RowColor;
+            const byte color = RowColor;
             CompetitionWidgets.Centered(s, mini, NameX, 0, y, Shorten(mini, entry.Name), color, RowShadow, left: true);
             CompetitionWidgets.Centered(s, mini, ClubX, 0, y, entry.Club, color, RowShadow, left: true);
             CompetitionWidgets.Centered(s, mini, ScoreX, 0, y, CompetitionWidgets.Number(entry.Score, 5), color, RowShadow, left: true);
