@@ -36,7 +36,7 @@ public sealed record WorldCupKnockoutSection(string Title, IReadOnlyList<WorldCu
 ///   „4: 3..“ neben „4: 3.“ widerspricht nicht).</item>
 /// <item>[ORIGINAL] Klick auf ein Land (C07, A277; Beleg <c>c07_klick.py</c>, Art 3 = Seite 2, Datei 0x33AD9): Linksklick auf eine Zeile
 ///   wie bei <see cref="DebCupGamesScreen.ClubAt"/> öffnet das Gegner-Fenster (<see cref="TeamInfoWindow"/>), der Bildschirm bleibt
-///   stehen; Rechtsklick führt zurück. [REMAKE] Eine Taste führt als Komfort des Remakes ebenfalls zurück.</item>
+///   stehen; Rechtsklick führt zurück, auch in der Anzeige im Spielablauf (Datei 0x33B05–0x33B38). [REMAKE] Eine Taste führt als Komfort des Remakes ebenfalls zurück.</item>
 /// <item>[ORIGINAL] Die Anzeige im Spielablauf („60.Minute“, A292): Der Spielkern wählt bei eingeschalteter WM-Ergebnisanzeige zur
 ///   Minute 60 die WM-Endrundenseite (<c>MatchEngine.LivePages</c>), der Live-Aufrufer übergibt die Minute (<c>liveMinute</c>), dieser
 ///   Bildschirm zeichnet <see cref="LiveLine"/> (S04/S05, <c>LivePageScreens</c>).</item>
@@ -169,7 +169,7 @@ public sealed class WorldCupKnockoutScreen : Screen
             Host.Show(_back);
         else if (_liveMinute is null && input.Clicked(Button))
             Host.Show(_groupPage?.Invoke() ?? new WorldCupScreen(Host, _back));
-        else if (input.Keys.Count > 0 || (_liveMinute is not null && input.LeftClick))
+        else if (input.Keys.Count > 0)
             Host.Show(_back);
         else if (input.LeftClick && actions.View.GameOrNull is not null && TeamAt(input.MouseX, input.MouseY) is { } team)
             InfoWindows.Show(team);
