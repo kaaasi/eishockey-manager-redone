@@ -7,9 +7,11 @@ far pointer DGROUP 0xC147, y first, then x). Drawing primitives are recorded ins
   Z2-04  youth: left click into the void does not end the function, the right button does
   Z2-09  youth: lines and tick marks of the league chart
   Z2-11  friendlies: account too small -> short message 0x0C0B8 (no window with a button)
+         and the selected country survives the message (same country clicked again and again)
   Z2-12  stadium: hint line for every mouse position, areas per feature
   Z2-13  stadium: events while a level is selected
   Z2-16  stadium: frame and click area of the level field
+  table  stadium 0x3D45F: remaining weeks have a minimum width of 2, the table is cleared up to x 188 only
   Z2-15  champion photo: waits until a mouse button is pressed
 Usage: python3 r36_funde_verein.py [em.exe]
 """
@@ -108,15 +110,16 @@ def youth():
 
 
 def friendlies():
-    print("Z2-11 WM-Vorbereitung 0x3B8F7: Konto 0, Land zweimal angeklickt")
-    c, log, _ = machine(0xF8, [(NONE, 40, 40), (LEFT, 40, 40), (UP, 40, 40), (LEFT, 40, 40), (UP, 40, 40), (RIGHT, 0, 0), (NONE, 0, 0)])
-    c.sdb(0x6AC, 60)
-    c.sdb(0x6AD, 53)
-    c.sdw(0xA055, 0)
-    c.sdw(0xA057, 0)
-    finish(c, 0x3B8F7)
-    messages = [(c.cstr(a[1], a[0]), c.cstr(a[3], a[2])) for n, a, _ in log if n == "short message"]
-    print("   Kurzmeldung 0x0C0B8:", messages or "keine")
+    print("Z2-11 WM-Vorbereitung 0x3B8F7: Konto 0, dasselbe Land mehrmals angeklickt")
+    for clicks in (2, 3, 4):
+        c, log, _ = machine(0xF8, [(NONE, 40, 40)] + [(LEFT, 40, 40), (UP, 40, 40)] * clicks + [(RIGHT, 0, 0), (NONE, 0, 0)])
+        c.sdb(0x6AC, 60)
+        c.sdb(0x6AD, 53)
+        c.sdw(0xA055, 0)
+        c.sdw(0xA057, 0)
+        finish(c, 0x3B8F7)
+        messages = [(c.cstr(a[1], a[0]), c.cstr(a[3], a[2])) for n, a, _ in log if n == "short message"]
+        print(f"   {clicks} Klicks: {len(messages)}-mal Kurzmeldung 0x0C0B8", sorted(set(messages)))
 
 
 def hint_at(points):
@@ -172,6 +175,21 @@ def stadium():
     print("   Konto 1.000 DM, Klick auf das Feld: Frage", any(n == "question" for n, _, _ in log), "Stufenwahl läuft vor Ereignis", entered)
 
 
+def build_table():
+    print("Stadion, Tabelle „Bau“ 0x3D45F (Modus 1), „%“ = Füllzeichen: Sitzkomfort und Sitzplätze im Bau")
+    for weeks in (1, 8, 12):
+        c, log, _ = machine(0x100, [])
+        c.sdb(0x374, 2)                      # set by the screen at 0x3DA0E
+        c.sdb(0x38D, 0)                      # thousands separator on (0x0B98D)
+        c.sdb(CLUB + 2 * 3 + 1, 1)           # target level of feature 3
+        c.sdb(CLUB + 0x12 + 3, weeks)
+        c.sdw(CLUB + 0x1F, 3500)             # seats after the work
+        c.sdb(CLUB + 0x1B, weeks)
+        finish(c, 0x3D45F, CLUB, emu16.DGROUP, 1)
+        print(f"   {weeks} Wochen:", [(a[4], a[5], a[6], t) for n, a, t in log if n == "text" and "(" in t and "kein" not in t])
+    print("   gelöschte Flächen (x1, y1, x2, y2):", [(a[2], a[3], a[4], a[5]) for n, a, _ in log if n == "fill"])
+
+
 def photo():
     print("Z2-15 Meisterfoto 0x350B6")
     waiting = [(NONE, 0, 0)] * 2000
@@ -188,4 +206,5 @@ if __name__ == "__main__":
     youth()
     friendlies()
     stadium()
+    build_table()
     photo()

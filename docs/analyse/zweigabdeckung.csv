@@ -489,8 +489,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x09061,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,38,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09067,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,44,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09072,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,55,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
-0x090C9,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.PowerPlay.cs,83,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
-0x090CF,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.PowerPlay.cs,77,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
+0x090C9,0x08EF2,Basis 0x62c,Spiel,Bedingung,TransferScreen.cs,3,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
+0x090CF,0x08EF2,Basis 0x62c,Spiel,Bedingung,TransferScreen.cs,9,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09147,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,7,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09181,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,bewusst anders,MatchEngine.LineChanges.cs:ChangeLines,"[ABWEICHUNG] „≥“ statt „=“: Der Ring beginnt auch dann bei Reihe 1, wenn die vierte Reihe wegfällt, während sie spielt."
 0x0918F,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,14,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
@@ -2981,7 +2981,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3C222,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,NationalTeamResidue.cs,38,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
 0x3C22B,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,NationalTeamResidue.cs,29,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
 0x3C243,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,NationalTeamResidue.cs,5,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
-0x3C2D4,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,15,umgesetzt,FriendliesScreen.cs:Update,"Erster Klick wählt, zweiter vereinbart."
+0x3C2D4,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,7,umgesetzt,FriendliesScreen.cs:Update,"Erster Klick wählt, zweiter vereinbart."
 0x3C2DA,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,10,umgesetzt,FriendliesScreen.cs:NationAt,Trefferliste der Länder und des Infofelds.
 0x3C2E8,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,4,umgesetzt,FriendliesScreen.cs:Hovered,Neue Anzeige nur bei anderem Land.
 0x3C34B,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,CupsNational.GameState.cs,2,umgesetzt,FriendliesScreen.cs:Update,Rechte Taste schließt.
@@ -3285,16 +3285,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3FD62,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:Duration,Option nur bei Wurf 0 von 0 bis 7
 0x3FDCA,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
 0x3FDD3,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
-0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,2,umgesetzt,ContractsScreen.cs:LeaveBelowY,
+0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:LeaveBelowY,
 0x400B8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:LeaveBelowY,
-0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
-0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
-0x4011F,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,18,umgesetzt,ContractsScreen.cs:Update,Rechtsklick sonst verlässt den Bildschirm.
-0x40129,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,28,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
-0x40132,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,37,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
+0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
+0x4011F,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Rechtsklick sonst verlässt den Bildschirm.
+0x40129,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x40132,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x40162,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x4019D,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x401DA,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractDialog.cs,4,umgesetzt,ContractsScreen.cs:DialogRect,Lage der Verhandlung nach Zeile < 12.
@@ -3498,29 +3498,29 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x41E57,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,ContractsScreen.cs,138,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x41F0E,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,76,ohne Wirkung,,Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
 0x41F41,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,25,ohne Wirkung,,Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
-0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,7,umgesetzt,TransferScreen.cs:Draw,
-0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,14,umgesetzt,TransferScreen.cs:Draw,
-0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,31,umgesetzt,TransferScreen.cs:Draw,
-0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,82,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
-0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,92,umgesetzt,TeamUi.cs:ContractRowColor;TeamUi.cs:TransferRowColor,
-0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,101,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,94,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,84,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,77,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,70,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,56,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,46,umgesetzt,TeamUi.cs:TransferRowColor,
-0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,39,umgesetzt,TeamUi.cs:TransferRowColor,
-0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,29,umgesetzt,TeamUi.cs:TransferRowColor,
+0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,5,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
+0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor;TeamUi.cs:TransferRowColor,
+0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,8,umgesetzt,TeamUi.cs:TransferRowColor,
+0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,2,umgesetzt,TeamUi.cs:TransferRowColor,
+0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:TransferRowColor,
 0x4201B,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,LineupScreen.cs,12,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x42022,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x4202F,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,Nummer nur bei Eingesetzten.
-0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,43,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
+0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
-0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
-0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
+0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
+0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,TeamUi.cs:StatusColor,
-0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
+0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x4233D,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,Squad.Training.cs:ExhaustionWarning,Belastung über 130 in Farbe 0x10.
 0x423AA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:ContractText,„kein V.“ bei Laufzeit 0.
@@ -3880,10 +3880,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x45D3E,0x45CD0,Ov 0x110 (502F),übrige,Schleife,GameState.AddManager.Swap.cs,110,ohne Wirkung,,Der einzige Aufrufer übergibt immer Zeile 1.
 0x45D51,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,11,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
 0x45D74,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,46,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
-0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,536,umgesetzt,TransferScreen.cs:Draw,
-0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,510,umgesetzt,TransferScreen.cs:Draw,
-0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,421,umgesetzt,TransferScreen.cs:Draw;Transfer.cs:HasNationRecord,
-0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,390,umgesetzt,TransferScreen.cs:Draw,
+0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,0,umgesetzt,TransferScreen.cs:Draw;Transfer.cs:HasNationRecord,
+0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
 0x461E3,0x46000,Ov 0x118 (52F7),übrige,Schleife,Transfer.cs,168,umgesetzt,TransferScreen.cs:Draw,
 0x463BE,0x46000,Ov 0x118 (52F7),übrige,Schleife,TransferScreen.cs,19,umgesetzt,TransferScreen.cs:Draw,
 0x46426,0x463CC,Ov 0x118 (52F7),übrige,Tabellengrenze,Transfer.Purchase.cs,62,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Zeile ist höchstens 3.
@@ -5704,16 +5704,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5AA7D,0x5AA34,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,73,ohne Wirkung,,Ende der Suche nach 64 Vereinen; jeder Satz steht in der Datenbank.
 0x5AADB,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,59,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AAE7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,71,ohne Wirkung,,Vergleicht den gerade gesetzten Wert mit sich selbst; immer wahr.
-0x5AB0D,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,109,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB20,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,128,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB2E,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,142,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB34,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,148,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,219,umgesetzt,Transfer.Pool.cs:DrawLeagueName;Transfer.Pool.cs:CaptureDatabaseNames,
-0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,263,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABB8,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,280,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABC4,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,292,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABD1,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,305,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABDA,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,314,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB0D,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,106,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB20,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,87,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB2E,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,73,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB34,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,67,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,4,umgesetzt,Transfer.Pool.cs:DrawLeagueName;Transfer.Pool.cs:CaptureDatabaseNames,
+0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,0,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABB8,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,15,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABC4,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,27,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABD1,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,40,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABDA,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,49,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AC1D,0x5AC03,Ov 0x140 (66C3),übrige,Bedingung,,,ohne Wirkung,,Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
 0x5AC44,0x5AC03,Ov 0x140 (66C3),übrige,Bedingung,,,ohne Wirkung,,Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
 0x5ACF8,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,42,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,

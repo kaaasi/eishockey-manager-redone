@@ -29,6 +29,9 @@ public sealed class StadiumScreen : Screen
     private const int ListLabelX = 1;
     private const int ListValueX = 0x37;
 
+    /// <summary>[ORIGINAL] Letzte Spalte, die vor dem Zeichnen der Tabelle gelöscht wird (Datei 0x3D471: 0xBC).</summary>
+    private const int ListClearRight = 0xBC;
+
     /// <summary>[ORIGINAL] Maus-y, oberhalb derer die rechte Taste nicht umschaltet (Datei 0x3DB62: <c>cmp si, 0xA7</c>, „größer“).</summary>
     public const int BuildSwitchY = 167;
 
@@ -40,7 +43,8 @@ public sealed class StadiumScreen : Screen
 
     /// <summary>
     /// Wert einer Zeile der Teile-Tabelle ohne „: “. [ORIGINAL] Datei 0x3D4FE–0x3D5E9: Modus 1 ohne Zielstufe „(keine Bautätigkeiten)“
-    /// (DGROUP 0xDD0), sonst Name der Zielstufe + „ (Noch “ + Restwochen + „ Wochen“ (bei genau 1 ohne das letzte Zeichen) + „)“.
+    /// (DGROUP 0xDD0), sonst Name der Zielstufe + „ (Noch “ + Restwochen + „ Wochen“ (bei genau 1 ohne das letzte Zeichen) + „)“. Die
+    /// Restwochen haben die Mindestbreite 2 (Zahlenausgabe 0x0BAB2 in Datei 0x3D595, DGROUP 0x374 = 2 aus Datei 0x3DA0E).
     /// </summary>
     public static string FeatureValue(Stadium stadium, StadiumFeature feature, bool buildMode)
     {
@@ -50,12 +54,12 @@ public sealed class StadiumScreen : Screen
         if (target == 0)
             return "(keine Bautätigkeiten)";
         var weeks = stadium.WeeksLeft(StadiumProject.Feature, feature);
-        return Stadium.Features[(int)feature].Levels[target] + " (Noch " + weeks + (weeks == 1 ? " Woche" : " Wochen") + ")";
+        return Stadium.Features[(int)feature].Levels[target] + " (Noch " + CompetitionWidgets.Number(weeks, 2) + (weeks == 1 ? " Woche" : " Wochen") + ")";
     }
 
     /// <summary>
     /// Wert einer Platzzeile. [ORIGINAL] Datei 0x3D63D–0x3D76A: Modus 0 die Plätze, Modus 1 ohne Bau „(kein Bau...)“ (DGROUP 0xDD4),
-    /// sonst Plätze nach dem Bau + „ (“ + Restwochen + „)“.
+    /// sonst Plätze nach dem Bau + „ (“ + Restwochen mit Mindestbreite 2 (Datei 0x3D70F) + „)“.
     /// </summary>
     public static string PlacesValue(Stadium stadium, StadiumProject project, bool buildMode)
     {
@@ -63,7 +67,7 @@ public sealed class StadiumScreen : Screen
         if (!buildMode)
             return Number(seats ? stadium.Seats : stadium.Standing);
         var target = seats ? stadium.SeatsTarget : stadium.StandingTarget;
-        return target == 0 ? "(kein Bau...)" : Number(target) + " (" + stadium.WeeksLeft(project, StadiumFeature.Ueberdachung) + ")";
+        return target == 0 ? "(kein Bau...)" : Number(target) + " (" + CompetitionWidgets.Number(stadium.WeeksLeft(project, StadiumFeature.Ueberdachung), 2) + ")";
     }
 
     /// <summary>[ORIGINAL] Trefferflächen der Platzzeilen: x &gt; 212, 171 &lt; y &lt; 186, Stehplätze ab y 179 (Datei 0x3DC72–0x3DCA8).</summary>
@@ -174,6 +178,13 @@ public sealed class StadiumScreen : Screen
     /// (Datei 0x3E4D4). Aufbau des Bildschirms: Modus 0.
     /// </summary>
     private bool _showBuild;
+
+    /// <summary>
+    /// Werte der zuletzt gezeigten Tabelle „Bau“, null vor dem ersten Umschalten. [ORIGINAL] Vor jeder Tabelle löscht Datei 0x3D46A nur bis
+    /// <see cref="ListClearRight"/>; was weiter rechts steht (die Klammer von „SITZE MIT KISSEN (Noch 8 Wochen)“), bleibt auch neben der
+    /// Tabelle „Ist“ stehen (Bild <c>file43_7</c>).
+    /// </summary>
+    private string[]? _drawnBuildValues;
     /// <summary>Bereich unter der Maus ([bp−0x0D]); während der Stufenwahl unverändert.</summary>
     private Choice? _hover;
 
@@ -239,6 +250,7 @@ public sealed class StadiumScreen : Screen
                 actions.Finances.AnswerConstruction(quote, answer == 1);
                 _quote = null;
                 _dialog = null;
+                RememberBuildValues();
                 EndSelection();
             }
             return;
@@ -256,6 +268,7 @@ public sealed class StadiumScreen : Screen
         if (input.RightClick && input.MouseY > BuildSwitchY)
         {
             _showBuild = !_showBuild;
+            RememberBuildValues();
             return;
         }
         if (input.RightClick)
@@ -301,6 +314,13 @@ public sealed class StadiumScreen : Screen
         var level = _levelArrows.Update(input);
         if (input.LeftClick && level != 0)
             Step(-level);
+    }
+
+    /// <summary>Hält die Werte fest, wenn die Tabelle „Bau“ neu gezeichnet wird (Datei 0x3DB77 beim Umschalten, 0x3E47A nach dem Auftrag).</summary>
+    private void RememberBuildValues()
+    {
+        if (_showBuild)
+            _drawnBuildValues = [.. Enumerable.Range(0, Stadium.FeatureCount).Select(i => FeatureValue(Stadium, (StadiumFeature)i, buildMode: true))];
     }
 
     private void EndSelection()
@@ -435,6 +455,12 @@ public sealed class StadiumScreen : Screen
     private void DrawList(Surface s, Stadium stadium)
     {
         var mini = Assets.Mini;
+        if (!_showBuild && _drawnBuildValues is { } drawn)
+        {
+            for (var i = 0; i < drawn.Length; i++)
+                CompetitionWidgets.Left(s, mini, ListValueX, RowBaseline(i), ": " + drawn[i], BuildValueColor);
+            s.Fill(new Rect(0, ImageHeight + 1, ListClearRight + 1, Surface.Height - ImageHeight - 1), PanelColor);
+        }
         for (var i = 0; i < Stadium.FeatureCount; i++)
         {
             CompetitionWidgets.Left(s, mini, ListLabelX, RowBaseline(i), Stadium.Features[i].Label, LabelColor);

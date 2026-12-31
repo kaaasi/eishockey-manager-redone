@@ -99,6 +99,50 @@ public class VereinsbildschirmeOriginalTests
         Assert.Equal(91, Bounds(d, new Rect(36, 89, 118, 8), FinanceScreen.BarTextColor).Y0);
     }
 
+    /// <summary>
+    /// Mitspieler: Kopf 38 × 38 bei (128 + 71 · i | 10) (Datei 0x58B87–0x58BB7), darunter Betrag und Monatszins auf den Grundlinien 62 und 70,
+    /// zentriert zwischen den Grenzen aus DGROUP 0x5520 (0, 112, 181, 253, 315; Datei 0x57E7B–0x57EA6).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(1, 128, 112, 181)]
+    [InlineData(2, 199, 181, 253)]
+    [InlineData(3, 270, 253, 315)]
+    public void Finanzen_Mitspieler_KopfBetragUndZins(int box, int headX, int left, int right)
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        foreach (var (name, head, club) in new[] { ("Anna", 2, 2), ("Bert", 7, 14), ("Carl", 3, 5), ("Dora", 4, 8) })
+            setup.Managers.Add(new ManagerSetup { Name = name, Head = head, ClubIndex = club });
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
+        d.Host.Start(game);
+        var self = game.CurrentManager;
+        var other = Enumerable.Range(0, 4).Where(i => i != self).ElementAt(box - 1);
+        game.Managers[other].SetMoney(5_000_000);
+        Assert.Equal(400_000, game.Finances.PayToManager(other, self, 400_000));
+        d.Host.Show(new FinanceScreen(d.Host, new MainMenuScreen(d.Host)));
+        d.Move(319, 239);
+
+        var source = Widgets.HeadSource(game.Managers[other].Head);
+        var heads = d.Host.Assets.Image(0);
+        for (var y = 0; y < 38; y++)
+            for (var x = 0; x < 38; x++)
+                Assert.Equal(heads.Pixels[(source.Y + 1 + y) * heads.Width + source.X + 1 + x], At(d, headX + x, 10 + y));
+
+        // Schulden stehen ohne Auffüllung in Farbe 16
+        AssertCentered("-400.000 DM", 62);
+        AssertCentered("-10.000 DM/M.", 70);
+
+        void AssertCentered(string text, int baseline)
+        {
+            var expected = new Surface();
+            var mini = d.Host.Assets.Mini;
+            CompetitionWidgets.Left(expected, mini, left + (right - left) / 2 - mini.Measure(text) / 2, baseline, text, 16);
+            for (var y = baseline - 4; y <= baseline; y++)
+                for (var x = left; x < right; x++)
+                    Assert.True((expected.Pixels[y * Surface.Width + x] == 16) == (At(d, x, y) == 16), $"„{text}“ bei ({x}|{y})");
+        }
+    }
+
     // ---- Werbung ---------------------------------------------------------------------------
 
     /// <summary>Videowürfel bei HALLE, Schriftzug bei MEGAFROST (Datei 0x2B14C–0x2B1BC), sonst der unveränderte Hintergrund.</summary>
@@ -193,6 +237,41 @@ public class VereinsbildschirmeOriginalTests
         var ticks = Enumerable.Range(54, 72).Where(y => At(d, 56, y) == 29 && At(d, 57, y) == 29);
         Assert.Equal(Enumerable.Range(0, 36).Select(i => 54 + 2 * i), ticks);
         Assert.Equal(161, Bounds(d, new Rect(120, 158, 38, 9), 1).Y0); // Beschriftung der Förderung in Farbe 1
+    }
+
+    /// <summary>
+    /// Ligatafel: Rahmen (31 | 21)–(270 | 134) (Datei 0x3A277–0x3A28B), Titel Farbe 7 mit Schatten 1 (Datei 0x3A2C9–0x3A2EB), Fahnentext mit
+    /// zweistelliger Liga (Datei 0x3A483–0x3A541, DGROUP 0x374 = 2).
+    /// </summary>
+    [GameDataFact]
+    public void Jugend_Ligatafel_RahmenTitelFahnentext()
+    {
+        var d = Start();
+        var team = d.Game.Finance(d.Game.ActiveManager).Youth[0];
+        (team.League, team.Rank) = (2, 3);
+        d.OpenTile("Jugend");
+        d.Move(319, 239);
+
+        var background = d.Host.Assets.Image(MainMenuScreen.Background);
+        bool Plain(int y) => Enumerable.Range(31, 240).All(x => At(d, x, y) == background.Pixels[y * background.Width + x]);
+        Assert.True(Plain(20));
+        Assert.False(Plain(21));
+        Assert.False(Plain(134));
+        Assert.True(Plain(135));
+
+        var title = Bounds(d, new Rect(60, 25, 180, 21), 7);
+        var shadow = Bounds(d, new Rect(60, 25, 180, 21), 1);
+        Assert.Equal((title.X0 + 1, title.X1 + 1, title.Y0 + 1, title.Y1 + 1), shadow);
+
+        // Stange bei x 60 ab y 54 + 24 + 4 = 82, Text ab x 62 auf Grundlinie 82 + 16 − 5 = 93; vor der Liga steht eine Ziffernbreite Abstand
+        var mini = d.Host.Assets.Mini;
+        var expected = new Surface();
+        var color = YouthScreen.TeamColors[0];
+        CompetitionWidgets.Left(expected, mini, 62, 93, "3.Platz", color);
+        CompetitionWidgets.Left(expected, mini, 62 + mini.Measure("3.Platz") + mini.Measure("0"), 93, "2.Liga", color);
+        for (var y = 89; y <= 93; y++)
+            for (var x = 62; x < 128; x++)
+                Assert.True((expected.Pixels[y * Surface.Width + x] == color) == (At(d, x, y) == color), $"({x}|{y})");
     }
 
     // ---- Stadion ---------------------------------------------------------------------------
@@ -299,6 +378,88 @@ public class VereinsbildschirmeOriginalTests
         Assert.Equal(0, At(d, 160, 168));
     }
 
+    /// <summary>
+    /// Kosten der Stufe: Farbe 8, wenn das Konto reicht, sonst 17; eine höhere Stufe nur, wenn das Konto sie deckt. Im Minus gilt das Konto
+    /// abweichend vom Original (Datei 0x3E11F–0x3E12A, 0x3E5B0–0x3E5B7) als zu klein.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(2_000_000, true)]
+    [InlineData(0, false)]
+    [InlineData(-1, false)]
+    [InlineData(-50_000, false)]
+    public void Stadion_KostenfarbeUndHoehereStufe(long money, bool affordable)
+    {
+        var (d, screen, _) = Stadion(money);
+        d.Click(50, 50);
+        var costs = new Rect(213, 221, 103, 5);
+        int Count(byte color) => Enumerable.Range(costs.Y, costs.H).Sum(y => Enumerable.Range(costs.X, costs.W).Count(x => At(d, x, y) == color));
+        Assert.Equal((affordable, !affordable), (Count(8) > 0, Count(17) > 0));
+        Click(d, StadiumScreen.LevelUp);
+        Assert.Equal(affordable ? 2 : 1, screen.Target);
+    }
+
+    /// <summary>
+    /// Mit dem Ende der Stufenwahl verschwindet die Hinweiszeile (Datei 0x3E490); sie erscheint erst wieder, wenn die Maus einen anderen Bereich
+    /// erreicht (Datei 0x3DCBA).
+    /// </summary>
+    [GameDataFact]
+    public void Stadion_HinweiszeileNachDemAbbruch()
+    {
+        var (d, screen, _) = Stadion(2_000_000);
+        d.Click(50, 50);
+        Assert.True(HasHint());
+        d.RightClick(50, 50);
+        Assert.Null(screen.Selected);
+        Assert.False(HasHint());
+        d.Move(51, 51); // noch im Kino
+        Assert.False(HasHint());
+        d.Move(260, 100);
+        Assert.True(HasHint());
+
+        bool HasHint() => Enumerable.Range(201, 5).Any(y => Enumerable.Range(213, 100).Any(x => At(d, x, y) == 31));
+    }
+
+    /// <summary>Restwochen der Tabelle „Bau“ mit Mindestbreite 2 (Datei 0x3D582–0x3D5A3, 0x3D6FC–0x3D71D), die Lücke ist so breit wie „0“.</summary>
+    [Theory]
+    [InlineData(1, "SITZE MIT KISSEN (Noch \u20071 Woche)", "3.500 (\u20071)")]
+    [InlineData(8, "SITZE MIT KISSEN (Noch \u20078 Wochen)", "3.500 (\u20078)")]
+    [InlineData(12, "SITZE MIT KISSEN (Noch 12 Wochen)", "3.500 (12)")]
+    public void Stadion_BauTabelle_RestwochenZweistellig(int weeks, string feature, string places)
+    {
+        var stadium = new Stadium { Seats = 3_000, Standing = 3_000 };
+        stadium.Begin(StadiumProject.Feature, StadiumFeature.Sitzkomfort, 1, weeks);
+        stadium.Begin(StadiumProject.Sitzplaetze, default, 1, weeks);
+        stadium.Begin(StadiumProject.Stehplaetze, default, 1, weeks);
+        Assert.Equal(feature, StadiumScreen.FeatureValue(stadium, StadiumFeature.Sitzkomfort, buildMode: true));
+        Assert.Equal(places, StadiumScreen.PlacesValue(stadium, StadiumProject.Sitzplaetze, buildMode: true));
+        Assert.Equal(places, StadiumScreen.PlacesValue(stadium, StadiumProject.Stehplaetze, buildMode: true));
+    }
+
+    /// <summary>
+    /// Vor jeder Tabelle wird nur bis x 188 gelöscht (Datei 0x3D46A): Nach dem Zurückschalten bleibt die Klammer von „(Noch 8 Wochen)“ bei x 189
+    /// und 190 stehen (Bild <c>file43_7</c>), vor dem ersten Umschalten ist dort nichts.
+    /// </summary>
+    [GameDataFact]
+    public void Stadion_KlammerDerBauTabelleBleibtStehen()
+    {
+        var (d, screen, stadium) = Stadion(2_000_000);
+        stadium.Begin(StadiumProject.Feature, StadiumFeature.Sitzkomfort, 1, 8);
+        var free = new Rect(189, 169, 3, 71);
+        d.Move(319, 239);
+        Assert.Equal(0, Marks(free));
+        d.RightClick(100, 232);
+        Assert.True(screen.ShowsBuildTable);
+        var bracket = Marks(free);
+        Assert.Equal((189, 190, 194, 198), Bounds(d, free, 1));
+        d.RightClick(100, 232);
+        Assert.False(screen.ShowsBuildTable);
+        Assert.Equal(bracket, Marks(free));
+        Assert.Equal((189, 190, 194, 198), Bounds(d, free, 1));
+        Assert.Equal(0, Marks(new Rect(0, 169, 189, 71)));
+
+        int Marks(Rect area) => Enumerable.Range(area.Y, area.H).Sum(y => Enumerable.Range(area.X, area.W).Count(x => At(d, x, y) == 1));
+    }
+
     // ---- WM-Vorbereitung und Meisterfoto ---------------------------------------------------
 
     /// <summary>„Sie haben nicht / genug Geld !“ ist eine Kurzmeldung (Datei 0x3C2A3 → 0x3C2C5), die von selbst verschwindet.</summary>
@@ -319,6 +480,66 @@ public class VereinsbildschirmeOriginalTests
         d.Frames(message.TotalFrames);
         Assert.Null(screen.Message.Short);
         Assert.False(screen.Message.Visible);
+    }
+
+    /// <summary>
+    /// Nach der Kurzmeldung bleibt das Land gewählt (Datei 0x3C2CD → 0x3C346): Jeder weitere Klick darauf meldet wieder, n Klicks ergeben
+    /// n − 1 Meldungen. Verlässt die Maus das Land, verfällt die Wahl (Datei 0x3C2E4–0x3C342).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void WmVorbereitung_LandBleibtNachDerKurzmeldungGewaehlt(int clicks)
+    {
+        var d = Start();
+        var game = d.Game;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        var screen = new FriendliesScreen(d.Host, new MainMenuScreen(d.Host));
+        d.Host.Show(screen);
+        game.National.NationalAccount = 0;
+        var tile = FriendliesScreen.Tile(Enumerable.Range(0, WorldCup.Teams).First(i => screen.Nations[i] != NationalTeams.Germany));
+        var messages = 0;
+        for (var i = 0; i < clicks; i++)
+        {
+            Click(d, tile);
+            if (screen.Message.Short is not { } message)
+                continue;
+            messages++;
+            d.Frames(message.TotalFrames);
+            Assert.False(screen.Message.Visible);
+        }
+        Assert.Equal(clicks - 1, messages);
+        Assert.NotNull(screen.Selected);
+        d.Move(5, 120);
+        Assert.Null(screen.Selected);
+        Assert.Empty(game.National.NationalCoach!.Friendlies);
+    }
+
+    /// <summary>Ein Spiel hebt die Wahl auf (Datei 0x3C298), die Kurzmeldung nach dem achten nicht (Datei 0x3C2B5 → 0x3C346).</summary>
+    [GameDataFact]
+    public void WmVorbereitung_WahlNachSpielUndNachAchtSpielen()
+    {
+        var d = Start();
+        var game = d.Game;
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        game.National.NationalAccount = 10_000_000;
+        var screen = new FriendliesScreen(d.Host, new MainMenuScreen(d.Host));
+        d.Host.Show(screen);
+        var tile = FriendliesScreen.Tile(Enumerable.Range(0, WorldCup.Teams).First(i => screen.Nations[i] != NationalTeams.Germany));
+        for (var i = 0; i < NationalCoach.MaxFriendlies; i++)
+        {
+            Click(d, tile);
+            Assert.NotNull(screen.Selected);
+            Click(d, tile);
+            Assert.Null(screen.Selected);
+            Assert.Equal(i + 1, game.National.NationalCoach!.Friendlies.Count);
+        }
+        Click(d, tile);
+        Click(d, tile);
+        Assert.Equal("Nicht mehr als", Assert.IsType<ShortMessage>(screen.Message.Short).Line1);
+        Assert.NotNull(screen.Selected);
     }
 
     /// <summary>Das Meisterfoto wartet auf eine Maustaste (Datei 0x0B908), links wie rechts.</summary>

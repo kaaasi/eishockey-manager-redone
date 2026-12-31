@@ -51,9 +51,10 @@ internal static class PixelVereinskasse
         d.Save("file43_4_stadion_sitze-mit-kissen_370000");
 
         Open(d, "FILE43.HOK", "Stadion");
-        Shot(d, "file43_7_stadion_ist_nachher_konto-668860");
         d.RightClick(100, 232);
         Shot(d, "file43_6_stadion_bau-tabelle_sitzkomfort-noch-8-wochen");
+        d.RightClick(100, 232); // Reihenfolge wie bei der Aufnahme: Rechts neben der Tabelle bleibt die Klammer der Tabelle „Bau“ stehen
+        Shot(d, "file43_7_stadion_ist_nachher_konto-668860");
 
         Open(d, "FILE43A.HOK", "Stadion");
         Shot(d, "file44_1_stadion_ist_43a-geladen_konto-20mio");
