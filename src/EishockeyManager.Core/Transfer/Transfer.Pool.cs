@@ -131,8 +131,9 @@ public sealed partial class TransferMarket
     }
 
     /// <summary>
-    /// Kaderplätze der Datenbank aus den Kadern beim Spielstart (<see cref="NewGame"/> übernimmt die Datenbankspieler je Art in
-    /// Platzreihenfolge). [APPROX] Leere Plätze sind nicht mehr bekannt: Platz = Anfang der Art + laufende Nummer.
+    /// Kaderplätze der Datenbank aus den Kadern beim Spielstart. [ORIGINAL] Ein leerer Platz bleibt leer, auch zwischen zwei Spielern der Art
+    /// (EC HARZ BRAUNLAGE Platz 7; Prüfung beim Ziehen Datei 0x5AB77); den Platz kennt <see cref="SquadSetup.DatabaseSlotOf"/>. [REMAKE] Spieler
+    /// ohne gemerkten Platz (Aufbauten ohne <see cref="NewGame.Create"/>) zählen ab Anfang der Art.
     /// </summary>
     private void CaptureDatabaseNames(GameState game)
     {
@@ -143,7 +144,10 @@ public sealed partial class TransferMarket
                 var start = SlotStart(role);
                 var players = club.Players.Where(p => p.Role == role && p.Name.Length > 0).ToList();
                 for (var j = 0; j < players.Count && start + j < SlotBounds[(int)RoleIndex(role) + 1]; j++)
-                    _databaseNames.Add(new PoolDatabaseName { Club = club.Index, Slot = start + j, Name = players[j].Name });
+                    _databaseNames.Add(new PoolDatabaseName
+                    {
+                        Club = club.Index, Slot = SquadSetup.DatabaseSlotOf(players[j]) ?? start + j, Name = players[j].Name,
+                    });
             }
     }
 
@@ -383,7 +387,9 @@ public sealed partial class TransferMarket
 
     /// <summary>
     /// Würfe von 0x5AAA0 (siehe <see cref="NameFromLeague"/>): freier Datenbankname der Art und sein Verein; null, wenn es keinen
-    /// gibt (dann ohne Wurf).
+    /// gibt (dann ohne Wurf). [ORIGINAL] Auch ein Name, der für einen leeren Kaderplatz eines Managers gezogen wurde, steht schon im Pool (Datei
+    /// 0x5B1AB) und gilt als doppelt: Danach kommt der Verein aus allen drei Ligen (Datei 0x5AB83–0x5ABA9). Hier trägt ihn
+    /// <paramref name="held"/>, der Spieler kommt erst später an seinen Poolplatz.
     /// </summary>
     private (string Name, int Club)? DrawLeagueName(GameState game, int role, RandomSource random,
         Dictionary<(int Club, int Slot), string> names, HashSet<string> held)
@@ -401,10 +407,9 @@ public sealed partial class TransferMarket
             do
                 c = TransferRules.Random16(random, 0, wide ? 35 : 11);
             while (IsManaged(game, game.Clubs[c]));
-            var name = NameAt(names, held, c, s);
-            if (name is null)
+            if (!names.TryGetValue((c, s), out var name))
                 continue;
-            if (_pool.Any(o => o.Player.Name == name))
+            if (held.Contains(name) || _pool.Any(o => o.Player.Name == name))
             {
                 wide = true;
                 continue;
