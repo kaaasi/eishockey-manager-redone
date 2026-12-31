@@ -92,7 +92,8 @@ public sealed class LiveSession
     {
         var game = _view.Game;
         var key = (game.Day, day.Matches[0].Competition);
-        LiveDays.Add(key);
+        foreach (var competition in day.Matches.Select(m => m.Competition).Distinct()) // Play-offs und Aufstiegsrunden in einem Termin
+            LiveDays.Add((game.Day, competition));
         if (_shownKey != key)
             _shown.Clear();
         _shownKey = key;

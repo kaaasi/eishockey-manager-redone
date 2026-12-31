@@ -91,7 +91,7 @@ public static class Contracts
         var club = game.Clubs[manager.ClubIndex];
         if (purchase?.NewSlot is not { } start)
             return game.Squads.SalaryValueOf(p, club, manager.Level);
-        var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level);
+        var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level, fromManager: purchase.Listing.Seller is not null);
         return PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 

@@ -108,8 +108,16 @@ public sealed partial class SeasonModule
     internal bool ManagerPlaysOn(int day) =>
         ActiveManagers.Any(m => MatchOn(day, m.ClubIndex) is not null) || _game.National.NationalCoachPlaysOn(day); // Bundestrainer:
 
+    /// <summary>
+    /// Gespielte Ligaspieltage am letzten Halt der Zeitleiste (Hauptmenü), für die Paarungszeile DGROUP 0x5D7B
+    /// (<see cref="CompetitionModule.KeepGroupDraw"/>); gilt nur während eines <see cref="RunDays"/>, kein Spielstandsfeld.
+    /// </summary>
+    [ThreadStatic]
+    internal static int MatchDaysAtMenu;
+
     internal List<SeasonStep> RunDays()
     {
+        MatchDaysAtMenu = _game.Cups.PlayedMatchDays;
         var steps = new List<SeasonStep>();
         MatchModule.runningSteps = steps; // Schritte vor einem Live-Halt, MatchEngine.LiveDriver.cs
         // Im Modus „nur Weltkugel“ springt der erste Tag der Saison zur WM.
@@ -271,8 +279,9 @@ public sealed partial class SeasonModule
         {
             var top = tables[upper];
             var bottom = tables[upper + 1];
-            WritableRelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]], _game.OriginalRandom));
+            WritableRelegationGroups.Add(new RelegationGroup(upper, [top[^2], top[^1], bottom[0], bottom[1]]));
         }
+        _game.Cups.KeepGroupDraw(competition: 1, groups: 2);
     }
 
     /// <summary>Abschlusstabellen der Hauptrunde (Vereinsindizes, Platz 1 zuerst).</summary>
@@ -293,9 +302,10 @@ public sealed partial class SeasonModule
         bool Involves(int home, int away) => managerClubs.Contains(home) || managerClubs.Contains(away);
 
         var hadChampion = Playoffs.Champion is not null;
-        var playoffGames = Playoffs.PlayDate(index, day, _game, _game.OriginalRandom);
+        var before = RelegationGroups.Select(g => g.Results.Count).ToList();
+        var playoffGames = Playoffs.PlayDate(index, day, _game, _game.OriginalRandom, RelegationGroups);
         PlayoffResults.AddRange(playoffGames);
-        var relegationGames = RelegationGroups.SelectMany(g => g.PlayDate(index, _game, _game.OriginalRandom)).ToList();
+        var relegationGames = RelegationGroups.SelectMany((g, i) => g.Results.Skip(before[i])).ToList();
         _game.SettlePostseasonMatches(playoffGames.Select(g => (g.Home, g.Away)) // gemeinsame Spielabrechnung
             .Concat(relegationGames.Select(g => (g.Home, g.Away))));
         // [ORIGINAL] Begegnungstabellen auch für Play-offs (Datei 0x3165B, nur gespielte Spiele) und Aufstiegsrunden (0x30942,

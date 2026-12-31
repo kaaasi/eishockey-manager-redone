@@ -100,9 +100,9 @@ public sealed class PlayoffSeries(int homeClub, int awayClub)
     /// Penaltyschießen: 0x32AA3 nach 60 Minuten (Schalter 0) und nach der Verlängerung (Schalter 1, Datei 0x32D72) je + 30, 0x3901B
     /// nimmt eine ab (0x39088) und setzt sie wieder (0x39789) – zwei Marken. [ORIGINAL] Minutenweg, Tor in der Verlängerung: eine
     /// Marke wie beim Pokal (<see cref="CupMatch.FromReport"/>): die Verlängerung zieht die Marken ab (Datei 0x381FF–0x3824B), 0x38402
-    /// schreibt den Stand ohne Marken + Tor mit Heim + 30 (C07, A924; Beleg <c>c07_marken.py</c> Zeile 2). [APPROX] Die eine Marke des schnellen Wegs (Zusatzwurf der ersten offenen Paarung, siehe
-    /// <see cref="Marks"/>) setzt das Remake nicht; die Zusatztore dieses Wurfs rechnet
-    /// <see cref="OriginalMinutes.FastCupResultWithTie"/> auch bei ungleichem Ergebnis dazu.
+    /// schreibt den Stand ohne Marken + Tor mit Heim + 30 (C07, A924; Beleg <c>c07_marken.py</c> Zeile 2). Die eine Marke des schnellen Wegs (Zusatzwurf der ersten offenen Paarung, siehe
+    /// <see cref="Marks"/>) kennt der Bericht nicht, sie setzt der Termin (<see cref="Playoffs.PlayDate"/>; Verlauf FILE94 TAG57); die
+    /// Zusatztore dieses Wurfs rechnet <see cref="OriginalMinutes.FastCupResultWithTie"/> auch bei ungleichem Ergebnis dazu.
     /// </summary>
     public static int MarksFromReport(MatchReport report) =>
         report.Forfeit ? 0
@@ -142,6 +142,10 @@ public sealed partial class Playoffs
 {
     public const int Teams = 8;
     public const int DatesPerRound = 5;
+
+    /// <summary>[ORIGINAL] Anfang der Runde in der Platztabelle, DGROUP 0xCFFA.</summary>
+    internal static readonly int[] RoundSlots = [0, 8, 12];
+
     internal static readonly string[] RoundNames = ["Viertelfinale", "Halbfinale", "Endspiel"];
 
     private readonly List<List<PlayoffSeries>> _rounds = [];
@@ -206,30 +210,51 @@ public sealed partial class Playoffs
         return series?.FirstOrDefault(s => s.Involves(club) && !s.IsDecided);
     }
 
-    /// <summary>Spielt alle offenen Serien der Runde dieses Termins je ein Spiel weiter.</summary>
-    internal IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, RandomSource random)
+    /// <summary>
+    /// Spielt alle offenen Serien der Runde dieses Termins je ein Spiel weiter, dazu die Gruppenspiele der Aufstiegsrunden
+    /// <paramref name="groups"/> an diesem Termin (<see cref="RelegationGroup.RecordDate"/>). [ORIGINAL] Beide laufen in einem Aufruf von
+    /// 0x36B5D mit Maske 0xC (Datei 0x31A3C, 0x31ACC): Vorbereitung und jede Minute rechnen erst die Pokalzeile 2 (Serien in Platzfolge),
+    /// dann die Zeile 3 (Gruppe 1, Gruppe 2) aus dem gemeinsamen Zufall (Verlauf FILE94 TAG55, TAG57).
+    /// </summary>
+    internal IReadOnlyList<KnockoutMatch> PlayDate(int dateIndex, int day, GameState game, RandomSource random,
+        IReadOnlyList<RelegationGroup>? groups = null)
     {
         var clubs = game.Clubs;
         var round = dateIndex / DatesPerRound;
         Prepare(round);
-        var played = new List<KnockoutMatch>();
         if (round >= _rounds.Count)
-            return played;
+            return [];
         DatesPlayed = dateIndex + 1;
-        // [ORIGINAL] Pokalzeile 2 – je Minute alle offenen Serien des Termins in Platzfolge
-        // (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jedes Spiel wird eingetragen, sobald es gerechnet ist.
+        // [ORIGINAL] Je Minute alle Paarungen des Termins (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate); jedes Spiel der Serien
+        // wird eingetragen, sobald es gerechnet ist.
         var open = _rounds[round].Where(s => !s.IsDecided).ToList();
         var matches = new KnockoutMatch[open.Count];
-        MatchEngine.PlayDate(game, [.. open.Select(s => new LiveFixture(clubs[s.NextPairing.Home], clubs[s.NextPairing.Away],
-            MatchCompetition.Playoff, true, random))], (i, report) =>
+        var groupMatches = (groups ?? []).Select(g => (Group: g, Matches: g.MatchesOn(dateIndex))).Where(g => g.Matches.Count > 0).ToList();
+        if (groupMatches.Count > 0)
+            game.Cups.KeepGroupDate([.. groupMatches.SelectMany(g => g.Matches)], RoundSlots[round]);
+        var fixtures = open.Select(s => new LiveFixture(clubs[s.NextPairing.Home], clubs[s.NextPairing.Away], MatchCompetition.Playoff, true, random))
+            .Concat(groupMatches.SelectMany(g => g.Matches).Select(m =>
+                new LiveFixture(clubs[m.Home], clubs[m.Away], MatchCompetition.Relegation, false, random)))
+            .ToList();
+        var reports = MatchEngine.PlayDate(game, fixtures, (i, report) =>
         {
+            if (i >= open.Count)
+                return;
             var (home, away) = open[i].NextPairing;
             var (match, marks) = KnockoutMatch.FromReport(day, clubs[home], clubs[away], report);
+            // [ORIGINAL] Zusatzwurf des schnellen Wegs für die erste offene Paarung: eine Marke (Datei 0x37761).
+            if (marks == 0 && report is { FastCupPath: true, Forfeit: false } && MatchEngine.FirstPlayoffPairingOfDate(game, clubs[home], clubs[away]))
+                marks = 1;
             open[i].Add(match, marks);
             matches[i] = match;
         });
-        played.AddRange(matches);
-        return played;
+        var next = open.Count;
+        foreach (var (group, pairings) in groupMatches)
+        {
+            group.RecordDate([.. reports.Skip(next).Take(pairings.Count)]);
+            next += pairings.Count;
+        }
+        return matches;
     }
 }
 
@@ -257,16 +282,12 @@ public sealed partial class RelegationGroup
     /// 0x3068B: n = [DGROUP 0x4DD8 + 2 · Wettbewerb] + 1 = 4, Spieltag 1 … 6, Schleife Datei 0x3071D–0x3074C; ab Spieltag 4
     /// dieselben Zeilen mit getauschtem Heimrecht), Buchstabe = Platz in <see cref="Clubs"/> (DGROUP 0xCFF4 + 8 + 4 · Gruppe, Datei 0x30511). Video
     /// <c>folge07_03307</c>: Berliner SC – EA Kempten, ECD Sauerland – SC Riessersee (6.2.), SC Riessersee – Berliner SC,
-    /// EA Kempten – ECD Sauerland (10.2.), Berliner SC – ECD Sauerland (20.2.).
-    /// [APPROX] Der Zufallszug des früheren Kreisverfahrens bleibt, damit die übrigen Spielverläufe unverändert bleiben;
-    /// das Original würfelt hier nichts.
+    /// EA Kempten – ECD Sauerland (10.2.), Berliner SC – ECD Sauerland (20.2.). Die Auslosung zieht keinen Zufall (0x30427; Verlauf FILE94 TAG54).
     /// </summary>
-    internal RelegationGroup(League upper, IReadOnlyList<int> clubs, RandomSource random)
+    internal RelegationGroup(League upper, IReadOnlyList<int> clubs)
     {
         Upper = upper;
         Clubs = clubs;
-        for (var i = clubs.Count - 1; i > 0; i--)
-            random.Next(i + 1);
         var group = new CupGroup(0, clubs);
         Rounds = Enumerable.Range(0, group.RoundCount).Select(r => new MatchDay(r + 1, group.Pairings(r).ToList())).ToList();
     }
@@ -300,22 +321,16 @@ public sealed partial class RelegationGroup
         return null;
     }
 
-    internal IReadOnlyList<MatchResult> PlayDate(int dateIndex, GameState game, RandomSource random)
+    /// <summary>Paarungen am Play-off-Termin <paramref name="dateIndex"/>; leer ohne Gruppenspieltag.</summary>
+    internal IReadOnlyList<(int Home, int Away)> MatchesOn(int dateIndex) =>
+        RoundOn(dateIndex) is >= 0 and var round && round == PlayedRounds ? Rounds[round].Matches : [];
+
+    /// <summary>Trägt den nächsten Gruppenspieltag ein (Berichte in der Folge von <see cref="MatchesOn"/>, <see cref="Playoffs.PlayDate"/>).</summary>
+    internal void RecordDate(IReadOnlyList<MatchReport> reports)
     {
-        var clubs = game.Clubs;
-        var round = RoundOn(dateIndex);
-        if (round < 0 || round != PlayedRounds)
-            return [];
-        // [ORIGINAL] je Minute alle Paarungen des Gruppenspieltags (0x37A62 Pokalzeile 3,
-        // MatchEngine.PlayDate). [APPROX] Das Original rechnet sie mit den Play-off-Paarungen des Termins in einer Schleife (Maske 0xC).
-        var matches = Rounds[round].Matches;
-        var reports = MatchEngine.PlayDate(game, [.. matches.Select(m =>
-            new LiveFixture(clubs[m.Home], clubs[m.Away], MatchCompetition.Relegation, false, random))]);
-        var played = matches.Select((m, i) =>
-            new MatchResult(Upper, round + 1, m.Home, m.Away, reports[i].HomeGoals, reports[i].AwayGoals)).ToList();
-        WritableResults.AddRange(played);
+        WritableResults.AddRange(Rounds[PlayedRounds].Matches.Select((m, i) =>
+            new MatchResult(Upper, PlayedRounds + 1, m.Home, m.Away, reports[i].HomeGoals, reports[i].AwayGoals)));
         PlayedRounds++;
-        return played;
     }
 
     /// <summary>

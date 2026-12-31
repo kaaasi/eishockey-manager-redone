@@ -196,14 +196,16 @@ public sealed partial class TransferMarket
             // Das Hauptmenü setzt 0xA70D = 0xA70E (Datei 0x44EB1 `mov al,[0xa70e]` / `mov [0xa70d],al`), das erklärt 0xA70D = 0xA70E
             // an allen 72 Originalständen (gesichert wird aus dem Hauptmenü). Belegt ist die Gleichheit damit für den Managerzug nach
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
-            p.SetMonthlySalary(Math.Max(Contracts.MinSalary,
-                game.Squads.PlayerValueOf(p, game.Clubs[slot.Club], PlayerValueKind.Salary, random, ActorLevel(game)) / 3));
+            // Beide Werte liest 0x49D36 am neuen Platz: Zähler aus dem Pool, Spiele beim Verein und Strafen 0.
+            var inputs = PlayerValue.NewSlotInputs(p, new SlotStart(p.Strain, p.TrendScore, p.TrendControl), game.Clubs[slot.Club], ActorLevel(game))
+                with { ClubClass = game.National.ValueClass(game.Clubs[slot.Club]) };
+            p.SetMonthlySalary(Math.Max(Contracts.MinSalary, PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw) / 3));
             slot.Owner = PoolOwner.Market;
             InsertListing(new TransferListing
             {
                 Player = p,
                 From = game.Clubs[slot.Club],
-                Price = Price(p),
+                Price = PlayerValue.Compute(inputs, PlayerValueKind.Price, PlayerValue.NoDraw) / 3,
                 ListedDay = game.Cups.PlayedMatchDays,
                 FromPool = true,
                 SlotGoals = MarketSlotGoals(p),

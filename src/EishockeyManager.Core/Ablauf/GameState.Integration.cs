@@ -77,7 +77,6 @@ public sealed partial class GameState
     /// </summary>
     internal void OnDayManager(int day)
     {
-        National.OnReopenedMarkerDayManager(day); // nach dem Laden am Markierungstag: Ernennung und Würfe nach den Menüs (OriginalImport.National.cs)
         // A009: Länderwerte aus der Aufstellung des Bundestrainers (0x952C mit Manager 5,
         // Tageslauf Datei 0x54F9C–0x54FBF und nach dem Menü an WM-Tagen Datei 0x555D6) – vor der Ernennung des Tages wie im
         // Original (Ernennung erst nach dem Tag, Datei 0x553A2): Die Berechnung folgt nach den Menüs, also nach dem Takt des Tages
@@ -92,13 +91,6 @@ public sealed partial class GameState
             // [ORIGINAL] 0x952C(5, 1) nach den Zügen, Datei 0x54F9C–0x54FBF; die Neuaufstellung von Satz 5 an Tagen mit
             // Ereignis liegt vor den Menüs (A009, Datei 0x54D41–0x54DAA; MainPathEventDayLineups).
             National.OnDayNationalTeam();
-
-        // Am 13. April (Markierung 255 nach dem Hauptweg) im Modus 4 den Bundestrainer ernennen, dann die Werte Deutschlands ohne
-        // Bundestrainer neu auswürfeln. [ORIGINAL] Nur dieser Markierungstag führt über Datei 0x553BB nach 0x553FF/0x554CF; die
-        // Markierung 255 am Ende der WM-Schleife (29. April) springt bei Datei 0x55743 in den Saisonwechsel (Mitschnitt FILE84
-        // Tag 1: Würfe an 0x554FD/0x5552A/0x55557 nur am 15./16. April, keine am 29. April).
-        if (day == SeasonCalendar.ClubSeasonEnd)
-            National.OnNationalMarkerDay();
     }
 
     /// <summary>Tag der WM-Schleife (<see cref="NationalModule.InWorldCupLoop"/>)?</summary>

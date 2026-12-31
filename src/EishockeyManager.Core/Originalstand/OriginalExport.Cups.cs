@@ -277,6 +277,7 @@ public sealed partial class Playoffs
         if (_rounds.Count == 0)
             return;
         var slots = w.Block("5CFB");
+        slots.AsSpan(0x40, 32).Fill(OriginalImport.CupSlotEnd); // [ORIGINAL] Setzung, Datei 0x3197A
         var goals = w.Block("CCB2");
         var wins = w.Block("CCA4");
         int[][] pairSlots = [[0, 2, 4, 6], [8, 10], [12]];
@@ -301,16 +302,20 @@ public sealed partial class Playoffs
                 var (a, b) = swapped ? (p + 1, p) : (p, p + 1);
                 slots[0x40 + a] = (byte)slotOf[s.HomeClub];
                 slots[0x40 + b] = (byte)slotOf[s.AwayClub];
-                if (r == round)
-                {
-                    wins[a] = (byte)s.Wins(s.HomeClub);
-                    wins[b] = awayWinsFinal ? OriginalImport.PlayoffAwayWinsMark : (byte)s.Wins(s.AwayClub);
-                }
+                // [ORIGINAL] Auch die Siege fertiger Runden bleiben stehen, beim Seriensieg des Gastes mit 0x14: Der Rundenwechsel nimmt nur den
+                // Tausch zurück (Datei 0x31C24–0x31C46; Verlauf FILE94 TAG57: 03 00 03 00 03 02 00 14 | 03 00 03 00).
+                wins[a] = (byte)s.Wins(s.HomeClub);
+                wins[b] = awayWinsFinal || r < round && s.Wins(s.AwayClub) >= PlayoffSeries.WinsNeeded
+                    ? OriginalImport.PlayoffAwayWinsMark : (byte)s.Wins(s.AwayClub);
+                if (open && s.IsDecided)
+                    w.Block("5C4B")[0x40 + p] = OriginalImport.CupNotPlayed; // [ORIGINAL] Datei 0x3182D
                 for (var g = 0; g < DatesPerRound; g++)
                 {
                     if (g >= s.Games.Count)
                     {
-                        if (s.IsDecided || !open)
+                        // [ORIGINAL] Jeder Termin setzt nach der Entscheidung nur das nächste Spiel auf 100 (Datei 0x317E8–0x31822; Verlauf
+                        // FILE94 TAG58: Endspiel nach drei Spielen, viertes 100, fünftes noch 0).
+                        if (s.IsDecided && g <= game || !open)
                             goals[OriginalImport.PlayoffSlotCount * g + a] = goals[OriginalImport.PlayoffSlotCount * g + b] = OriginalImport.CupNotPlayed;
                         continue;
                     }
@@ -334,9 +339,16 @@ public sealed partial class Playoffs
                 }
             }
         }
+        // [ORIGINAL] Platz 23: Der Rundenwechsel schreibt die ungeraden Plätze der Runde dorthin (Tabelle DGROUP 0x144, Datei 0x31BED–0x31C07),
+        // stehen bleibt der letzte (bei Seriensieg des Gastes nach dem Rücktausch, Datei 0x31C46).
+        if (round > 0)
+            slots[0x40 + 23] = (byte)slotOf[_rounds[round - 1][^1].AwayClub];
         w.Block("07A9")[7] = (byte)round;
         w.Block("CCA3")[0] = (byte)game;
-        w.Block("CFF8")[2] = (byte)new[] { 0, 8, 12 }[round];
+        // [ORIGINAL] DGROUP 0xD0E5: 0 nach der Setzung (Datei 0x3194D) und nach einem Termin, der alle Serien der Runde entscheidet; 1, solange eine
+        // offen ist, und nach dem fünften Termin (0x317E8, 0x31833). Verlauf FILE94 TAG54, TAG58.
+        w.Block("D0E4")[1] = (byte)(DatesPlayed > 0 && (DatesPlayed % DatesPerRound == 0 || !current.All(s => s.IsDecided)) ? 1 : 0);
+        w.Block("CFF8")[2] = (byte)RoundSlots[round];
     }
 }
 

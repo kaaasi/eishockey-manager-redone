@@ -72,12 +72,17 @@ public sealed partial class NationalModule
     }
 
     /// <summary>
-    /// Markierungstag des Hauptwegs (13. April; die Markierung 255 am Ende der WM-Schleife führt bei Datei 0x55743 in den
-    /// Saisonwechsel): erst Ernennung im Modus 4, dann – ohne Bundestrainer – die Werte Deutschlands neu auswürfeln
-    /// (<see cref="RerollNationalRatings"/>).
+    /// Markierungstag des Hauptwegs (13. April), nach den Menüs der Vereinsmanager, die im Remake zum 14. April gehören
+    /// (<see cref="IsWorldCupEntryDay"/>): erst Ernennung im Modus 4, dann – ohne Bundestrainer – die Werte Deutschlands neu auswürfeln
+    /// (<see cref="RerollNationalRatings"/>), danach das erste Menü des Bundestrainers (<see cref="PassNationalTurn"/>).
     /// </summary>
     /// <remarks>
-    /// [ORIGINAL] Datei 0x553A2–0x554D9: Nach dem Tag ruft das Original 0xE8:0x93(0x7F) (Datei 0x34769): Die ersten fünf
+    /// [ORIGINAL] Der Tageswechsel nach dem 13. April (Datei 0x55204–0x552D3) und die Menüs aller Manager (Datei 0x55332–0x553A0) liegen davor; erst
+    /// Datei 0x553A2 zählt den Index weiter und geht über die Ernennung zu den Würfen, dann beginnt die WM-Schleife 0x55570. Belege:
+    /// Verlauf FILE94 TAG59 (im Menü gesichert, Deutschland noch mit den alten Werten), Mitschnitt FILE84 Tag 1 (nach dem Laden dieses
+    /// Menüs derselbe Weg: Nr 750 Faktor des Menüs von Manager 1, Nr 751–756 an 0x554FD/0x5552A/0x55557, dann die WM-Spiele). Die Markierung
+    /// 255 am Ende der WM-Schleife (29. April) springt bei Datei 0x55743 in den Saisonwechsel, ohne Würfe.
+    /// [ORIGINAL] Datei 0x553A2–0x554D9: Nach den Menüs ruft das Original 0xE8:0x93(0x7F) (Datei 0x34769): Die ersten fünf
     /// Plätze der 1. Liga (DGROUP 0x5CCB, Liga · 12 + Platz) werden von oben durchsucht; der erste Verein mit Manager
     /// (Vereinsfeld 0x16 = Manager + 1) setzt DGROUP 0xD0BA[Manager] = 1. Die Ernennungsschleife 0x55436 ernennt dann jeden
     /// Manager mit gesetztem Wert – außer im Modus 2 – samt Etat (siehe <see cref="AppointNationalCoach"/>). Die Suche
@@ -113,6 +118,9 @@ public sealed partial class NationalModule
     /// </summary>
     internal bool PassNationalTurn()
     {
+        // Letzter Vereinsmanager am Tag nach dem 13. April bestätigt: Ernennung und Würfe Deutschlands (OnNationalMarkerDay).
+        if (!_nationalTurn && IsWorldCupEntryDay(_game.CurrentDay))
+            OnNationalMarkerDay();
         if (_nationalTurn)
         {
             EndNationalCoachTurn(); // A009: Datei 0x555BF–0x555CA

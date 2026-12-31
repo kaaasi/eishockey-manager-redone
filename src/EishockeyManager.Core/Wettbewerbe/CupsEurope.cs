@@ -174,6 +174,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         var date = DateIndex(day);
         if (date < 0 || Winner is not null)
             return;
+        game.Cups.KeepGroupDate([.. GroupsOn(date).SelectMany(g => g.Pairings(date % GroupDates))]);
         var played = GroupsOn(date).SelectMany(g => g.Play(date % GroupDates, day, game, game.OriginalRandom)).ToList();
         game.Cups.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); //
 
@@ -185,6 +186,7 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         {
             var tables = _groups.Select(g => g.Table(game.Clubs)).ToList();
             FinalRound = new CupGroup(0, [tables[0][0].Club.Index, tables[0][1].Club.Index, tables[1][0].Club.Index, tables[1][1].Club.Index]);
+            game.Cups.KeepGroupDraw(competition: 3, groups: 1);
         }
         else if (date == 2 * GroupDates - 1 && FinalRound is { } final)
         {

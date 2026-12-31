@@ -68,6 +68,51 @@ public sealed partial class CompetitionModule
         });
     }
 
+    /// <summary>
+    /// Auslosung der Endrunde des Europapokals (Wettbewerb 3) oder der Aufstiegsrunden (1). [ORIGINAL] 0x30427 leert zuerst die Plätze 0x5D5B
+    /// (0xFF, Datei 0x3043E). Den Plan einer Vierergruppe bildet es in 0x5D7B + 0–3 und überträgt je Termin sechs Byte in die Paarungen (Datei
+    /// 0x306D4–0x30717): Das dritte Paar ist das dritte der Bundesliga-Zeile, die dort noch steht. Die Platzliste beginnt mit 0 … 5 (Datei
+    /// 0x30831). Beleg Verlauf FILE94 TAG24, TAG54.
+    /// </summary>
+    internal void KeepGroupDraw(int competition, int groups)
+    {
+        if (Schedules.GetValueOrDefault(League.Bundesliga) is not { Count: > 0 } plan)
+            return;
+        // 0x4E7C7 schreibt die Zeile beim Aufbau des Hauptmenüs (nächster Spieltag) und am Spieltag selbst (Datei 0x36CD3).
+        var row = PlayedMatchDays > SeasonModule.MatchDaysAtMenu ? PlayedMatchDays - 1 : PlayedMatchDays;
+        var matches = plan[Math.Clamp(row, 0, plan.Count - 1)].Matches;
+        KeepInGroupResidue((w, slotOf) =>
+        {
+            w.Block("5CFB").AsSpan(0x60, 32).Fill(OriginalImport.CupSlotEnd);
+            for (var g = 0; g < groups; g++)
+            {
+                for (var d = 0; d < 6 && matches.Count > 2; d++)
+                {
+                    var at = 0x48 * competition + 0x24 * g + 6 * d;
+                    w.Block("CED8")[at + 4] = (byte)slotOf[matches[2].Home];
+                    w.Block("CED8")[at + 5] = (byte)slotOf[matches[2].Away];
+                }
+                for (var place = 4; place < 6; place++)
+                    w.Block("CD88")[12 * competition + 6 * g + place] = (byte)place;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Paarungen eines Gruppentermins in den Plätzen 0x5D5B ab <paramref name="at"/>. [ORIGINAL] Europapokal ab 0 (Datei 0x3144F),
+    /// Aufstiegsrunden ab dem Anfang der Play-off-Runde DGROUP 0xCFFA = 0, 8, 12 (Datei 0x31A61–0x31AA1); die der früheren Termine
+    /// bleiben stehen (Verlauf FILE94 TAG21–TAG26, TAG55–TAG58).
+    /// </summary>
+    internal void KeepGroupDate(IReadOnlyList<(int Home, int Away)> pairings, int at = 0) => KeepInGroupResidue((w, slotOf) =>
+    {
+        var slots = w.Block("5CFB").AsSpan(0x60 + at);
+        for (var i = 0; i < pairings.Count; i++)
+        {
+            slots[2 * i] = (byte)slotOf[pairings[i].Home];
+            slots[2 * i + 1] = (byte)slotOf[pairings[i].Away];
+        }
+    });
+
     private void KeepInGroupResidue(Action<OriginalSaveWriter, int[]> export)
     {
         if (_groupResidue is null)

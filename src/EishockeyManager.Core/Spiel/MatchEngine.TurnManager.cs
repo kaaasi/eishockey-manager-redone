@@ -13,11 +13,11 @@ public static partial class MatchEngine
 
     private static readonly ConditionalWeakTable<GameState, TurnManagerDay> TurnManagerDays = new();
 
-    /// <summary>Merker [0xA70E] des laufenden Spieltagsablaufs (neu mit 0 an einem anderen Tag oder in einem anderen Wettbewerb).</summary>
+    /// <summary>Merker [0xA70E] des laufenden Spieltagsablaufs (neu mit 0 an einem anderen Tag oder in einem anderen Spieltagsablauf, <see cref="LiveScoreboard.SameRun"/>).</summary>
     internal static TurnManagerRegister TurnManagerOf(GameState game, MatchCompetition competition, bool liveDisplay)
     {
         var day = TurnManagerDays.GetValue(game, _ => new TurnManagerDay { Day = -1 });
-        if (day.Day != game.CurrentDay || day.Competition != competition)
+        if (day.Day != game.CurrentDay || !LiveScoreboard.SameRun(day.Competition, competition))
         {
             day.Day = game.CurrentDay;
             day.Competition = competition;

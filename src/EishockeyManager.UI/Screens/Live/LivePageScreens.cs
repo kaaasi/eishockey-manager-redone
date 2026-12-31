@@ -32,8 +32,8 @@ public static class LivePageScreens
     /// Seiten nach <paramref name="minute"/> des Termins <paramref name="day"/>.
     /// [ORIGINAL] Play-offs und beide Aufstiegsgruppen laufen in einer Minutenschleife, ebenso beide Europapokalgruppen; der Seitenwähler
     /// zeigt „Play-Off Spiele“, dann Gruppe 0 (0x3A88A(2, 1, Minute)) und Gruppe 1 (0x3A88A(2, 2, Minute), Datei 0x38699–0x386C5) mit
-    /// Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5). [APPROX] Das Remake rechnet diese Teile
-    /// nacheinander: Der Teil mit Anzeigereihe zeigt alle Seiten (laufender Stand nur für seine Paarungen); hat kein Teil eine Reihe,
+    /// Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5). Play-offs und Aufstiegsgruppen stehen ebenso in einem
+    /// Termin (<see cref="Playoffs.PlayDate"/>). [APPROX] Die Europapokalgruppen rechnet das Remake nacheinander: Der Teil mit Anzeigereihe zeigt alle Seiten (laufender Stand nur für seine Paarungen); hat kein Teil eine Reihe,
     /// zeigt jeder nur seine eigene.
     /// </summary>
     /// <param name="permanentRink">Läuft das Dauer-Eisfeld (DGROUP 0x5A55)? Ohne Angabe Darstellung 2 mit Anzeige; nach einem angezeigten
@@ -59,9 +59,6 @@ public static class LivePageScreens
             return pages;
         return first.Competition switch
         {
-            MatchCompetition.Playoff => [.. pages.Where(p => p.Kind == LivePageKind.PlayoffGames)],
-            MatchCompetition.Relegation => [.. pages.Where(p => p.Kind == LivePageKind.PromotionRound
-                && (p.League == League.Oberliga) == game.Seasons.RelegationGroups.Any(g => g.Upper == League.ZweiteLiga && g.Clubs.Contains(first.Home.Index)))],
             // Gezeigt wird in den Gruppenterminen Gruppe 1, danach die Endrunde (Datei 0x31490–0x314A1).
             MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game) =>
                 game.Cups.EuropeanCup is { Groups: [{ } shown, ..] } && shown.Contains(first.Home.Index) ? pages : [],
