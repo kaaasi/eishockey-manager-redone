@@ -25,9 +25,11 @@ public readonly record struct ScoreboardPenaltyReason(int Minute, int Side, int 
 ///   0x35C1C–0x35C73); der Reporter 0x52520 arbeitet nur mit Live-Anzeige am Spieltag (DGROUP 0x5A56) und Geschwindigkeit
 ///   unter 70 (Datei 0x5252A–0x5253B) und zieht bei der 2-Minuten-Strafe random(0, 12) (Datei 0x52A9A–0x52AA8); die
 ///   5-Minuten-Strafe nimmt Index 5 ohne Zug (Datei 0x52A94).</item>
-/// <item>[APPROX] Die Wiederholung einer Szene mit Taste „r“/„w“ (bis dreimal, Datei 0x54033–0x54069) zieht im Original neu;
-///   sie ist Sache des Bildschirms. Die Rückkehr der Torszene bei einem Managerverein mit zu wenigen fitten Spielern
-///   (<c>120h:66h</c>, Datei 0x53D73–0x53D89) ist nicht nachgebaut.</item>
+/// <item>[ABWEICHUNG] Die Wiederholung einer Szene mit Taste „r“/„w“ (bis dreimal, Datei 0x54033–0x54069) wählt im Original eine neue Szene und
+///   zieht dabei aus dem Spielzufall; hier läuft dieselbe Szene noch einmal, ohne Zug: Wer wiederholt, will diese Szene sehen, und der
+///   Tastendruck soll das Spiel nicht verändern.</item>
+/// <item>[ORIGINAL] Ohne einen einzigen Eingesetzten des Managervereins (<c>120h:66h</c>, Datei 0x53D73–0x53D89) kehrt die Torszene vor der Wahl
+///   zurück (<c>OriginalMinutes.GoalScene</c>).</item>
 /// </list>
 /// </summary>
 public static class GoalSceneSelection

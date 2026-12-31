@@ -87,10 +87,8 @@ public sealed partial class Sponsoring
 /// 0x4F1D5); alle übrigen Aufrufe (Spielstart 0x2A073, Tag mit Ereignis 0x54DAA, Verlassen der Aufstellung 0x4151A, Laden 0x55317 …)
 /// rufen mit 0 und lassen das Byte stehen. Spielstart: 0 (FILE01, FILE02). Werte: FILE03 17, FILE14 100 (zu wenige Spieler),
 /// FILE38 13, FILE44 10. Gelesen wird es von den Verletzungen im Spiel 0x38B8F und den Strafen 0x35890; das Remake rechnet den Wert
-/// dort aus demselben Stand (<c>MatchEngine.Live.cs</c>), hier steht nur, was der Spielstand trägt.
-/// [APPROX] Den Aufruf aus den Ligapaarungen im Spielablauf (Datei 0x4F1C1–0x4F1E4, nach dem Fenster der Seite 7) bildet das
-/// Remake nicht nach: ein Bildschirm ändert keinen Spielstand (AGENTS.md §4), und zwischen Tageslauf und Spiel ändert sich die
-/// Aufstellung nur durch Verletzungen im Spiel.
+/// zu Spielbeginn aus demselben Stand (<c>MatchEngine.Live.cs</c>), hier steht, was der Spielstand trägt. Den Aufruf der Ligapaarungen im
+/// Spielablauf macht der Spielkern am Drittelende (<see cref="MatchEngine.OnLeaguePairingsShown"/>).
 /// </remarks>
 public sealed partial class Manager
 {
@@ -99,7 +97,7 @@ public sealed partial class Manager
 
     private int _storedManagerValue;
 
-    /// <summary>Managerwert, den der letzte Tageslauf nach den Zügen gespeichert hat (0 vor dem ersten).</summary>
+    /// <summary>Managerwert des letzten Tageslaufs nach den Zügen bzw. der letzten im Spiel gezeigten Ligapaarungen (0 vor dem ersten).</summary>
     internal int StoredManagerValue => _storedManagerValue;
 
     internal void SetStoredManagerValue(int value) => _storedManagerValue = value & 0xFF;

@@ -53,6 +53,42 @@ public class OpponentWindowWorldCupTests
         Assert.Same(screen, host.Current);
     }
 
+    /// <summary>
+    /// WM-Seiten im Spielablauf: [ORIGINAL] Linksklick öffnet nur das Gegner-Fenster eines Landes, die Seite schließt die rechte Taste (Datei
+    /// 0x30247–0x30334, 0x33B05–0x33B38; <c>r36_funde_live.py</c>, Abschnitt 6). Vorher schloss jeder Klick.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LivePages_LeftClickOpensWindow_RightClickCloses(bool groups)
+    {
+        var game = Synthetic();
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
+        var back = new Dummy(host);
+        var (home, away) = (NationalTeams.First, NationalTeams.First + 1);
+        Screen screen = groups
+            ? new CupPairingsScreen(host, back, 0, 0, [new CupPairingRow(home, away, 1, 0)], liveMinute: 20)
+            : new WorldCupKnockoutScreen(host, back, [new WorldCupKnockoutSection("VIERTELFINALE", [new WorldCupKnockoutRow(home, away, 1, 0, 0)])], liveMinute: 60);
+        int? Window() => screen is CupPairingsScreen g ? g.Info.Club : ((WorldCupKnockoutScreen)screen).InfoWindows.Nation.Club;
+        // Zeile der Begegnung: Kasten 0 der Gruppenseite bzw. Grundlinie der ersten Zeile (Oberkante + 46 + 7).
+        var y = groups ? 60 : WorldCupKnockoutScreen.FrameFor(1, 1, live: true).Y + 46 + 7;
+        host.Show(screen);
+        screen.Update(Click(310, 5), host.Actions);
+        Assert.Same(screen, host.Current);
+        Assert.Null(Window());
+        foreach (var (x, club) in new[] { (60, home), (150, away) })
+        {
+            screen.Update(Click(x, y), host.Actions);
+            Assert.Same(screen, host.Current);
+            Assert.Equal(club, Window());
+            screen.Update(new InputState { RightClick = true }, host.Actions);
+            Assert.Null(Window());
+            Assert.Same(screen, host.Current);
+        }
+        screen.Update(new InputState { RightClick = true }, host.Actions);
+        Assert.Same(back, host.Current);
+    }
+
     /// <summary>[ORIGINAL] Trefferflächen: WM-Tabelle 0x2FA37, Paarungen 0x30251, WM-Statistik 0x3B437.</summary>
     [Fact]
     public void HitAreas_FollowTheOriginal()

@@ -89,6 +89,8 @@ public sealed class LiveReporter
     private LRandom _wink;
     private int _detachedDraws;
     private readonly List<ReporterLine> _lines = [];
+    private int? _givenMask;
+    private int _givenUsed;
 
     public LiveReporter(GameOptions options, LRandom wink)
     {
@@ -121,6 +123,8 @@ public sealed class LiveReporter
     /// <summary>[ORIGINAL] <c>lrandom(0, 1)</c> = 0 (0x52430, Datei 0x52567–0x526DB).</summary>
     private bool DrawWink()
     {
+        if (_givenMask is { } mask)
+            return (mask & (1 << _givenUsed++)) != 0; // ReporterWinks.Mask
         if (!ReferenceEquals(_wink, _shared))
             _detachedDraws++;
         return _wink.Next(0, 1) == 0;
@@ -237,15 +241,19 @@ public sealed class LiveReporter
     /// <item>[ORIGINAL] Kopftext und Vereinsname nur mit Darstellung 0 (Datei 0x5255D–0x52564), ebenso der blinkende Ereignistext (Datei
     ///   0x527E5–0x527EC); beide Blinktexte ziehen vorher einmal lrandom(0, 1) (Datei 0x525CD, 0x5280B). Züge je Ereignis: Nachbildung
     ///   <c>r35_verletzung.py</c>.</item>
-    /// <item>[ABWEICHUNG] Mit Darstellung 1 schreibt das Original bei einer Verletzung statt „Verletzt:“ den nicht gefüllten Puffer [bp−0x38] in
-    ///   die erste Zeile (Sprungtabelle Datei 0x52B75, Eintrag 4). Zufälliger Speicherinhalt, hier steht „Verletzt:“.</item>
+    /// <item>[ORIGINAL] Eine Verletzung hat keinen Ereignistext (Datei 0x52799): Mit Darstellung 0 steht der Vereinsname noch im Puffer [bp−0x38]
+    ///   und damit in der ersten Zeile der Zusammenfassung (Datei 0x529BC–0x529DA; Nachbildung <c>r36_funde_live.py</c>, Abschnitt 3).</item>
+    /// <item>[ABWEICHUNG] Mit Darstellung 1 ist dieser Puffer nicht gefüllt (Sprungtabelle Datei 0x52B75, Eintrag 4). Zufälliger Speicherinhalt,
+    ///   hier steht „Verletzt:“.</item>
     /// </list>
     /// </summary>
-    public IEnumerable<bool> Message(string club, ReporterEvent e, string? player, string? second, string? text)
+    /// <param name="winks">Züge, die der Spielkern schon gezogen hat (Penaltyschießen); ohne Angabe zieht die Meldung selbst.</param>
+    public IEnumerable<bool> Message(string club, ReporterEvent e, string? player, string? second, string? text, ReporterWinks? winks = null)
     {
         if (Speed >= LiveClock.FastSpeed)
             yield break;
         Busy = true;
+        (_givenMask, _givenUsed) = (winks?.Mask, 0);
         _lines.Clear();
         var g = Speed;
         if (_options.LiveMode == 0)
@@ -279,7 +287,7 @@ public sealed class LiveReporter
                 foreach (var f in Pause(25))
                     yield return f;
         }
-        var lastText = HeaderText(e);
+        var lastText = _options.LiveMode == 0 ? club : HeaderText(e);
         if (e != ReporterEvent.Injury)
         {
             lastText = EventText(e);
@@ -326,6 +334,7 @@ public sealed class LiveReporter
         Mouth = -1;
         EyesClosed = false;
         Busy = false;
+        _givenMask = null;
         yield return true;
     }
 }

@@ -584,8 +584,9 @@ Geprüft an `em.exe` (`ndisasm -b 16`), Tests `ManagerPairingPenaltyTests`.
   schon gesetzt. Remake: kein `MatchEvent(Penalty)` mehr, Vereinsminuten und Strafbank bleiben.
 - **R8W3I-05, Managerwert.** 0x35897 liest das Byte DGROUP 0x974B + 0x1AF · (Vereinsfeld 0x16), geschrieben nur von 0x952C
   mit Schalter ≠ 0 (0x9672): clamp(d/5 + 20, 0, 40) bzw. **100 bei weniger als neun** aufgestellten und eingesetzten
-  Spielern (Zählung 0x388F6 über Stub 0x149D:0x89, 0x9698–0x96A8). Schalter 1 nur im Tageslauf 0x54C9F, Schleife über die
-  Manager 0 … [0x386] − 1 und den Bundestrainer (5) bis Tag 0x3F (0x54F9C–0x54FBF), also vor den Spielen des Tages; die
+  Spielern (Zählung 0x388F6 über Stub 0x149D:0x89, 0x9698–0x96A8). Schalter 1 im Tageslauf 0x54C9F, Schleife über die
+  Manager 0 … [0x386] − 1 und den Bundestrainer (5) bis Tag 0x3F (0x54F9C–0x54FBF), also vor den Spielen des Tages, und im Spiel
+  nach gezeigten Ligapaarungen am Drittelende (0x4F1D5, Verletzungen Punkt 4); die
   Aufrufe 0x54DAA und 0x555D6 haben Schalter 0 (nur Teamwerte). `[APPROX]` Das Remake rechnet den Wert beim Spiel aus
   demselben Stand (`LiveTeamOf`, „weniger als neun“ = `FinanceModule.IsShortHanded`); der Zweig 100 war vorher toter Code.
 - **R8W3I-06, Nationalteam des Bundestrainers.** 0x35AB8–0x35B2C ruft 0x378C5 für jeden Verein mit Vereinsfeld 0x16 ≠ 0;
@@ -626,7 +627,9 @@ Torchancen, wenn einer der beiden Vereine Vereinsfeld 0x16 ≠ 0 hat; Argumente 
    Spielern der Aufstellung (0x120:0x66(m, 1) = 0x4BE17 Modus 1: +0x0A ≠ 0 und +0x15 ≠ 0). `[APPROX]` Manager am Zug =
    der jeweilige Manager.
 4. v = clamp(60 − M, 0, 40) mit M = 0x974B + 0x1AF · m (clamp 0x4BD35); ohne Schalter DGROUP 0x4E80 weiter nur bei
-   random(0, 20 · v + 200 · [0xED8] + 200) = 0 (0xED8 = 5 − Level).
+   random(0, 20 · v + 200 · [0xED8] + 200) = 0 (0xED8 = 5 − Level). M stammt aus dem Tageslauf vor den Spielen; zeigt der Seitenwähler nach einem
+   Drittel Ligapaarungen (0x4E8A3, Modus 2), rechnet 0x952C(m, 1) ihn für jeden Manager neu (0x4F1C1–0x4F1E9), ohne Verletzte und Bestrafte, ebenso
+   die Vereinsfelder 0x18–0x1D (`MatchEngine.OnLeaguePairingsShown`; Nachbildung `r36_funde_live.py`, Abschnitt 1).
 5. Spieler 0x378C5(m) (Reihe auf dem Eis, §13); keiner (100) → nächster Manager.
 6. Szene 0x130:0x7F (= 0x53C57) mit Ereignis 4 → 0x5411E: Verletzung **0x05B1A**(Kaderplatz, Text, 1), Anzeige nur mit
    Live-Anzeige ([0x5A56]). Mit Live-Anzeige danach die Aufstellung des verletzten Managers (Datei 0x5416D–0x54192 → 0x5434C) und nach
@@ -728,6 +731,10 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Sho
   0x376F0 (§3, random(0, 2) je Seite).
 - **Schützen:** im Zweig mit Bit 7 wählt 0x541D9 je Schuss eines Managervereins Schütze und Vorlage aus dem Spielzufall. Bei einem
   Treffer zählt nur die Vorlage (0x54248–0x5427A), das Tor nicht (0x542AC–0x542B5), §24.
+- **Reporter:** mit Darstellung 0 und Geschwindigkeit unter 70 meldet 0x52520 jeden Schuss (Ereignis 5/6, 0x54101–0x54118) und zieht lrandom(0, 1):
+  4-mal bei der Mannschaft eines Managers (mit Schützenname), sonst 3-mal; ohne einen einzigen Eingesetzten entfällt die Meldung (0x53D85). Mit
+  Darstellung 1/2 ist [0x5A56] = 0 (0x39384), der Reporter schweigt. `OriginalMinutes.ReportShot`; Nachbildung `r36_funde_live.py`, Abschnitt 2 (Schüsse
+  und Endstand beider Ströme gleich, `ShootoutReporterDrawsTests`).
 - Der Spielbericht hält den Gleichstand und die Penaltytore getrennt (Spielerzähler); den Endstand bilden `CupMatch.FromReport` und für die
   Play-offs `KnockoutMatch.FromReport`.
 - **Zeilen 0x5C4B (A077, Runde 17):** 0x32AA3 läuft nur mit dem K.-o.-Merker von 0x36B5D (Argument 3, Datei 0x371F0); Maske 1 =

@@ -203,6 +203,8 @@ public sealed class LiveMatchDay
         this.matches = matches;
     }
 
+    private GameOptions Options => game.Options;
+
     /// <summary>
     /// Läuft die Live-Anzeige (Argument [bp+0x10] der Minutenschleife 0x37A62, DGROUP 0x5A56)? [ORIGINAL] In den drei Dritteln, sobald
     /// eine Paarung eine Reihe hat (Datei 0x54C63); vor der Verlängerung löscht 0x32AA3 den Merker und setzt ihn nur wieder, wenn eine
@@ -314,7 +316,7 @@ public sealed class LiveMatchDay
             match.Setup.DayActive = LiveDisplay;
             foreach (var register in new[] { match.Setup.HomeTeam.TurnManager, match.Setup.AwayTeam.TurnManager })
                 if (register is not null)
-                    register.LiveDisplay = LiveDisplay && !OriginalMinutes.PermanentRink(game.Options);
+                    register.LiveDisplay = LiveDisplay && !OriginalMinutes.PermanentRink(Options);
             if (!LiveDisplay)
                 match.Notice = null; // [ORIGINAL] Tormeldung nur mit 0x5A56 (Datei 0xABB4)
         }
@@ -338,9 +340,10 @@ public sealed class LiveMatchDay
         {
             if (!match.Running)
                 continue; // A766: [ORIGINAL] entschiedene Paarung rechnet in der Verlängerung nicht (Datei 0x3825F–0x3826C)
-            if (match.Play(Minute, game.Options, injury))
+            if (match.Play(Minute, Options, injury))
                 completed.Add(match);
         }
+        ShowLeaguePairings();
         // [ORIGINAL] 0x36B5D: Ende der Schleife erst nach der Minute aller Paarungen (0x32AA3 nach Minute 60 Datei 0x37211, mit
         // Penaltyschießen 0x3901B nach Minute 70 Datei 0x3728B) – in Paarungsreihenfolge.
         foreach (var match in completed)
@@ -366,15 +369,31 @@ public sealed class LiveMatchDay
         var completed = new List<LiveMatch>();
         foreach (var match in matches)
         {
-            if (match.Running && match.Play(Minute, game.Options, skip: true))
+            if (match.Running && match.Play(Minute, Options, skip: true))
                 completed.Add(match);
         }
+        ShowLeaguePairings();
         foreach (var match in completed)
             match.Complete();
         StartOvertime();
         return true;
     }
 
+    /// <summary>
+    /// Ligapaarungen am Drittelende: <see cref="MatchEngine.OnLeaguePairingsShown"/>, wenn der Seitenwähler 0x3A88A eine Ligaseite zeigt
+    /// (<see cref="LivePages.After"/>). Der Spielkern entscheidet das selbst unter der Bedingung des Originals, der Bildschirm zeichnet nur
+    /// (AGENTS.md §4). Zeitpunkt wie im Original: am Ende der Minutenschleife (Datei 0x3858C–0x386CD), vor dem nächsten Drittel; mehrere Ligaseiten
+    /// rechnen im Original je Seite dasselbe noch einmal. [APPROX] Klickt der Spieler zwischen dieser Rechnung und der Seite in das Eingriffsmenü
+    /// (während der Meldungen der Minute), zählt der Eingriff erst danach.
+    /// </summary>
+    private void ShowLeaguePairings()
+    {
+        if (matches[0].Competition != MatchCompetition.League || !LivePages.IsPeriodEnd(Minute))
+            return;
+        var rink = LiveDisplay && OriginalMinutes.PermanentRink(Options);
+        if (LivePages.After(Options, Minute, MatchCompetition.League, matches.Select(m => m.Home.League).OfType<League>(), permanentRink: rink).Count > 0)
+            MatchEngine.OnLeaguePairingsShown(game.Managers, matches.SelectMany(m => new[] { m.HomeTeam, m.AwayTeam }).OfType<LiveTeam>());
+    }
 
     /// <summary>
     /// [ORIGINAL] Die Drittelpause 0x84D7(1) am Anfang jedes Aufrufs von 0x37A62 mit Anfang ≠ 1 (Datei 0x37A7D–0x37A86) gilt für

@@ -35,7 +35,8 @@ public sealed record CupPairingRow(int Home, int Away, int HomeGoals, int AwayGo
 ///   Spieltag = WM-Stufe auf. Die Endrunde (Seite 10, Datei 0x32E23) kehrt mit „Gruppe“ zur vorigen Seite zurück
 ///   (Datei 0x3AC75–0x3AC81).</item>
 /// <item>[ORIGINAL] Klick auf eine Flagge ruft das Gegner-Fenster 0x128:0x2A mit Seite 2 (Datei 0x302AA,
-///   <see cref="FlagAt"/>, <see cref="TeamInfoWindow"/>).</item>
+///   <see cref="FlagAt"/>, <see cref="TeamInfoWindow"/>), auch in der Anzeige im Spielablauf; diese schließt nur die rechte Taste (Datei
+///   0x30247–0x30334, Nachbildung <c>r36_funde_live.py</c>, Abschnitt 6). [REMAKE] Eine Taste schließt sie ebenfalls.</item>
 /// <item>[ORIGINAL] Die zuletzt gewählte Seite (DGROUP 0x5127, Datei 0x458A2–0x458BB) merkt <see cref="WorldCupPairingsPages"/>
 ///   (A293; B10 prüft A268).</item>
 /// <item>[APPROX] Rechtsklick und Esc kehren ins Menü zurück; gedrückte Pfeile (Quelle y + 10) werden nicht gezeigt.</item>
@@ -124,20 +125,16 @@ public sealed class CupPairingsScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (_info.Update(input, actions))
+            return;
+        if (input.Pressed(Key.Escape) || input.RightClick || (_liveMinute is not null && input.Keys.Count > 0))
         {
             Host.Show(_back);
             return;
         }
         if (_liveMinute is not null)
-        {
-            if (input.LeftClick || input.Keys.Count > 0)
-                Host.Show(_back);
-            return;
-        }
-        if (_info.Update(input, actions))
-            return;
-        if (input.Clicked(Buttons[0]))
+            ShowTeam(input);
+        else if (input.Clicked(Buttons[0]))
             Day = Day == 0 ? Days - 1 : Day - 1;
         else if (input.Clicked(Buttons[3]))
             Day = Day == Days - 1 ? 0 : Day + 1;
@@ -145,7 +142,13 @@ public sealed class CupPairingsScreen : Screen
             Host.Show(WorldCupPairingsPages.Open(Host, _back, WorldCupPairingsPages.Knockout, Group)); // gemerkte Seite (A293)
         else if (input.Clicked(Buttons[2]))
             Host.Show(WorldCupPairingsPages.Open(Host, _back, WorldCupPairingsPages.GroupPage(1 - Group)));
-        else if (input.LeftClick && FlagAt(input.MouseX, input.MouseY) is var (k, away) && Rows.ElementAtOrDefault(k) is { } row)
+        else
+            ShowTeam(input);
+    }
+
+    private void ShowTeam(InputState input)
+    {
+        if (input.LeftClick && FlagAt(input.MouseX, input.MouseY) is var (k, away) && Rows.ElementAtOrDefault(k) is { } row)
             _info.Show(away ? row.Away : row.Home);
     }
 

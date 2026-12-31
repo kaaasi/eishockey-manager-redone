@@ -74,7 +74,10 @@ public sealed class LiveClock
     public LRandom WinkRandom { get; }
 
     /// <summary>Schnelldurchlauf: Geschwindigkeit ≥ 70 (keine Pause, keine Reporter-Meldung, kein Klick am Ende).</summary>
-    public bool Fast => options.MatchSpeed >= FastSpeed;
+    public bool Fast => IsFast(options);
+
+    /// <summary>Schnelldurchlauf nach den Optionen; ohne Optionen (Aufbauten ohne Spielstand) ebenso, der Reporter schweigt dann.</summary>
+    internal static bool IsFast(GameOptions? options) => options is not { MatchSpeed: < FastSpeed };
 
     /// <summary>[ORIGINAL] Datei 0x36B65–0x36B77: Lampe aus, Geschwindigkeit und Darstellung sichern.</summary>
     public void BeginMatchDay()

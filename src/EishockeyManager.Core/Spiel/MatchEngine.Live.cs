@@ -402,14 +402,16 @@ public static partial class MatchEngine
         {
             squad = LiveSquad.Create(club, TrainingRules.LevelValue(manager.Level), tactics, MinuteCountersOf(manager)); // A549
             // Eigener Managerwert und Managersatz für die Verletzungen 0x38B8F ([ORIGINAL] aus demselben Stand wie
-            // der Wert der Strafen; 0x974B nur von 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF).
+            // der Wert der Strafen; 0x974B schreibt 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF, und nach gezeigten Ligapaarungen,
+            // Datei 0x4F1D5: OnLeaguePairingsShown).
             ownValue = ClubManagerValue(club, nineOrMore: !game.Finances.IsShortHanded(club));
             injuryManager = index;
             // [ORIGINAL] Strafen lesen den Managerwert über Vereinsfeld 0x16 = Manager + 1 (Datei 0x35890), also den Satz
             // des nächsten Managers (übernommen). [ORIGINAL] A082: Ohne nächsten Manager 0 – der nicht belegte Satz behält
             // DGROUP 0x974B + 0x1AF · m = 0 über alle Spieltage (FILE03/05/31/32/36/41, Manager 1–5; re-runde-14.md).
             // [ORIGINAL] Gelesen wird der gespeicherte Wert DGROUP 0x974B, den nur 0x952C schreibt – mit Schalter 1
-            // im Tageslauf 0x54C9F für jeden Manager vor den Spielen des Tages (0x54F9C–0x54FBF), bei weniger als neun
+            // im Tageslauf 0x54C9F für jeden Manager vor den Spielen des Tages (0x54F9C–0x54FBF) und im Spiel nach gezeigten
+            // Ligapaarungen am Drittelende (0x4F1D5, OnLeaguePairingsShown), bei weniger als neun
             // aufgestellten und eingesetzten Spielern 100 (0x9698–0x96A8). [ORIGINAL] Das Remake rechnet ihn hier aus
             // demselben Stand: zwischen Tageslauf und Spiel ändert sich die Aufstellung nicht (wie bei
             // FinanceModule.MarkShortHandedClubs); weniger als neun = FinanceModule.IsShortHanded.

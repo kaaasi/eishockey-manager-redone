@@ -25,8 +25,9 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <item>[ORIGINAL] Datei 0x54033–0x5406A: <c>DGROUP 0xCC35</c> + 1, Pause 20 = 6 Takte, eine Taste lesen (<c>48h:2E1Eh</c>);
 ///   bei „r“ oder „w“ (0x72/0x77, nur klein) und weniger als drei Szenen zurück nach Datei 0x53E02 – ohne Pause 30, mit
 ///   neuem Spielstand und neuer Zuschauerzeile, also höchstens drei Abläufe je Chance.</item>
-/// <item>[APPROX] Die Wiederholung zeigt dieselbe Szene noch einmal ohne neuen Zug. Das
-///   Original zieht im Abspieler neu (0x575C3, Datei 0x56BBC); originalgetreu erst mit dem bitgenauen Zufallsmodus.</item>
+/// <item>[ABWEICHUNG] Die Wiederholung zeigt dieselbe Szene noch einmal ohne neuen Zug. Das Original wählt im Abspieler eine neue Szene und zieht
+///   dabei aus dem Spielzufall (0x575C3, Datei 0x56BBC); hier soll der Spieler die Szene sehen, die er wiederholt, und der Tastendruck das
+///   Spiel nicht verändern.</item>
 /// <item>[APPROX] Taste: <c>48h:2E1Eh</c> liest ein Zeichen aus dem Tastaturpuffer; das Remake nimmt das erste Zeichen, das
 ///   während der Szene oder der Pause 20 getippt wurde.</item>
 /// <item>[ORIGINAL] Dauer-Eisfeld (A472): Bei Darstellung 2 zeigt der Spieltag durchgehend das Eis
