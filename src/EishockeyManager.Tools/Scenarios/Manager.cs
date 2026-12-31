@@ -136,6 +136,10 @@ internal static class ManagerScenarios
         }
         d.Click(UI.Screens.MainMenuScreen.ManagerHead.X + 5, UI.Screens.MainMenuScreen.ManagerHead.Y + 5);
         d.Move(1, 1); d.Save("01_leiste_erste");
+        var up = NewsBar.ScrollUp;
+        d.Frame(i => { i.MouseX = up.X + 5; i.MouseY = up.Y + 5; i.LeftClick = i.LeftDown = true; });
+        d.Save("01b_pfeil_gehalten");
+        NewsBar.Open(game);
         for (var i = 1; i < Core.FinanceModule.MessageCapacity; i++)
             d.Click(NewsBar.ScrollUp.X + 5, NewsBar.ScrollUp.Y + 5);
         d.Move(1, 1); d.Save("02_leiste_letzte");

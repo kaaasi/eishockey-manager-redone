@@ -71,7 +71,7 @@ public class ScenarioSmokeTests
         ["pixel-verein"] = 7,
         ["pixel-wm"] = 2,
         ["posteingang"] = 4,
-        ["posteingang-voll"] = 4,
+        ["posteingang-voll"] = 5,
         ["saison"] = 8,
         ["saison_aufstieg"] = 5,
         ["setup"] = 10,
