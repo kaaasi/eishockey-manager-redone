@@ -13,7 +13,8 @@ public readonly record struct SeasonCodes(byte League, byte Deb, byte Europe)
     /// <summary>
     /// Kennzahlen aus dem Saisonverlauf des Remakes. [ORIGINAL] Aufbau beim Saisonwechsel Datei 0x55B36–0x55DBD.
     /// Europapokal: 8 + Stufe des Managers (<see cref="EuropeanCup.StageOf"/>: 2 Gruppe, 4 Endrunde; Datei 0x55D31–0x55D6D).
-    /// [APPROX] Die Play-Off-Stufe des Meisters (0x35) ist aus dem Code erschlossen.
+    /// Play-offs: 0x35, bis Platz 11 und bis Platz 7 der Platzliste DGROUP 0x5D3B je 1 weniger; der Meister steht auf Platz 12 oder 13 und
+    /// bekommt dazu 0x80 (Datei 0x55B91–0x55BFA).
     /// </summary>
     public static SeasonCodes Of(ManagerSeasonHistory h)
     {
@@ -96,7 +97,7 @@ public sealed class HighscoreInputs
 ///   Bildschirms nichts verändert (A061); beim Saisonwechsel ziehen sie wie im Original aus dem gemeinsamen Strom
 ///   (<see cref="AddSeasonChangeEntries"/>).</item>
 /// <item>Das dritte Pokalbyte 0x9743 ist nicht abgebildet (kein Schreiber außer der Vorbelegung 30, zählt nie; das vierte, 0x9744 = 1
-///   bei einem Manager im Spieljahr 1994, schon: <see cref="Manager.OneSeasonFlag"/>, A847); Meister-Kennzahl 0x80 | 0x35 statt der Play-Off-Stufe des Brackets.</item>
+///   bei einem Manager im Spieljahr 1994, schon: <see cref="Manager.OneSeasonFlag"/>, A847).</item>
 /// </list>
 /// Die Formel enthält Eigenheiten, die wie im Original übernommen sind: Der Meister erhält durch die Kennzahl 0x80 + … einen
 /// <i>negativen</i> Ligaterm (36 − 181) · 7, und die Europapokal-Wertung entfällt für ausgeschiedene DEB-Teilnehmer.

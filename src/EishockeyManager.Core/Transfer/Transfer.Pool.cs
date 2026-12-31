@@ -98,9 +98,11 @@ public sealed partial class TransferMarket
     /// Spielstart nach der Managerschleife: Nationalspieler des Pools benennen. [ORIGINAL] Datei 0x2A0B5 → 0x5ACA0 mit Art 0, nach
     /// Platzwahl und Startwerten aller Manager (Datei 0x29B57–0x2A0A3); aus dem gemeinsamen Strom.
     /// </summary>
-    internal void RenameStartNationals(GameState game, HashSet<string> held)
+    /// <param name="countryDraws">Ländermischung des Programmstarts (<see cref="OriginalStartMix.CountryDraws"/>); die Weltmeisterschaft
+    /// entsteht erst danach.</param>
+    internal void RenameStartNationals(GameState game, HashSet<string> held, IReadOnlyList<int> countryDraws)
     {
-        NameNationalSlots(game, game.OriginalRandom, held);
+        NameNationalSlots(game, game.OriginalRandom, held, NationalModule.StartNationRecords(countryDraws));
         AssignPoolIds(game);
         var nationals = PoolLayout.NationalNaming.Start;
         RemovePoolNamesFromSquads(game, s => s.Index >= nationals);
@@ -215,7 +217,7 @@ public sealed partial class TransferMarket
         foreach (var slot in _pool)
             slot.Player.SetRoleValue(TransferPoolRules.RollRoleValue(layout, slot.Index, random));
         if (!start)
-            NameNationalSlots(game, random, held);
+            NameNationalSlots(game, random, held, game.National.NationRecords(game.Cups.WorldCup));
         AssignPoolIds(game);
     }
 
@@ -418,20 +420,22 @@ public sealed partial class TransferMarket
     /// <summary>
     /// Spielstart: neue Namen und Vereine der Nationalspieler. [ORIGINAL] Datei 0x5ACA0 (0x140:0x48) mit Art 0, gerufen in der
     /// Spielvorbereitung (0x2A0B5): Indizes 179 … 199, Vereine 52 … 63, Wechsel der Kaderart bei 184 und 191 (bei anderer Poolgröße nach
-    /// <see cref="TransferPoolLayout"/>). Nur Plätze mit Besitzer 6. Je Platz: Verein c = random(lo, hi), Kaderplatz s =
-    /// random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (ein Torhütername); leerer oder vergebener
-    /// Name → neuer Versuch; dann Name und +0x1D = c. Der Saisonwechsel ruft dieselbe Funktion für beide Arten
-    /// (<see cref="RenameFreeSlots"/>, Transfer.PoolNames.cs).
-    /// [APPROX] Verein nach Index statt nach Ländersatz und ohne die Sonderprüfung gegen DGROUP 0x6AC (Land Deutschland ohne
-    /// Manager wird neu gezogen); für den Spielstart gibt es keinen Mitschnitt, FILE05 zeigt einen Poolspieler Deutschlands.
+    /// <see cref="TransferPoolLayout"/>). Nur Plätze mit Besitzer 6. Je Platz: Ländersatz c = random(lo, hi), der Satz Deutschlands
+    /// (DGROUP 0x6AC) wird sofort neu gezogen (Datei 0x5ADA5–0x5ADC0: Vereinsfeld +0x16 = 0, beim Spielstart gibt es keinen
+    /// Bundestrainer); Kaderplatz s = random(Anfang, Ende − 1) der Art, mit random(0, 15) = 0 stattdessen random(0, 1) (ein
+    /// Torhütername); leerer oder vergebener Name → neuer Versuch; dann Name und +0x1D = c. Der Saisonwechsel ruft dieselbe Funktion für beide Arten
+    /// (<see cref="RenameFreeSlots"/>, Transfer.PoolNames.cs). Beleg: 0x5ACA0 aus den Bytes
+    /// (<c>tools/reverse-engineering/abgleich/r36_regeln.py</c>); in 92 Ständen des Originals ist keiner der 1.711 freien
+    /// Nationalspieler Deutscher.
     /// </summary>
-    private void NameNationalSlots(GameState game, RandomSource random, HashSet<string> held)
+    /// <param name="nations">Länder in der Folge ihrer Sätze 52 … 63.</param>
+    private void NameNationalSlots(GameState game, RandomSource random, HashSet<string> held, IReadOnlyList<int> nations)
     {
         var naming = PoolLayout.NationalNaming;
         var (lo, hi) = (NationalTeams.First, NationalTeams.Last);
         var names = NameMap();
         var poolNames = _pool.Select(o => o.Player.Name).ToHashSet(StringComparer.Ordinal);
-        var candidates = names.Where(kv => kv.Key.Club >= lo && kv.Key.Club <= hi && !held.Contains(kv.Value))
+        var candidates = names.Where(kv => kv.Key.Club >= lo && kv.Key.Club <= hi && kv.Key.Club != NationalTeams.Germany && !held.Contains(kv.Value))
             .Select(kv => kv.Value).ToHashSet(StringComparer.Ordinal);
         var role = 0;
         for (var i = naming.Start; i < PoolLayout.Size; i++)
@@ -446,7 +450,10 @@ public sealed partial class TransferMarket
                 continue;
             for (var attempt = 0; attempt < 100_000; attempt++)
             {
-                var c = TransferRules.Random16(random, lo, hi);
+                int c;
+                do
+                    c = nations[TransferRules.Random16(random, lo, hi) - lo];
+                while (c == NationalTeams.Germany);
                 var s = DrawNameSlot(role, random);
                 var name = NameAt(names, held, c, s);
                 if (name is null || poolNames.Contains(name))

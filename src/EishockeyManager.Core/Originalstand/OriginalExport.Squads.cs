@@ -158,7 +158,7 @@ public sealed partial class SquadModule
     /// <item>[ORIGINAL] +0x2D, +0x27–0x2B und +0x35–0x3A: Anzeige „AUTOM.“ (Spielvorbereitung 0x8365; Taktikbildschirm Datei
     ///   0x48003/0x48650), auch in den Sätzen der Länder (FILE19).</item>
     /// <item>[ORIGINAL] +0x26 Einsatz und +0x2C Bits 4–6 Angriff des letzten Spiels der Vereine mit Kader (<see cref="Tactics.MatchEffort"/>);
-    ///   [APPROX] +0x2D = +0x26. +0x2C Bits 0–3 und 7, +0x2F, +0x31–0x33 vom Spielende (<see cref="Tactics.MatchSkaters"/>).</item>
+    ///   +0x2C Bits 0–3 und 7, +0x2F, +0x31–0x33 vom Spielende (<see cref="Tactics.MatchSkaters"/>).</item>
     /// <item>[ORIGINAL] +0x34 Logo (<see cref="DatabaseClub.LogoNumber"/>, beim Managerverein + 0x80; FILE01: KÖLNER EC 0x8C) und
     ///   +0x3B/+0x3C Farbcode (<c>kb\23</c> 0x0000, niederes Byte zuerst), an FILE01–FILE41 gegen die Datenbank geprüft; Name, Logo
     /// und Farbcode aus dem Satz der Kennung (<see cref="ClubIdentity"/>, nach einem Platztausch der eingetauschte Verein).

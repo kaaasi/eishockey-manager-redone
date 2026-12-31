@@ -1,7 +1,7 @@
 # Zweigabdeckung von em.exe
 
 Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Zahlen und
-Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); die Zeile „übrige“ und die Summe nach den Spuren `zweige-1` bis `zweige-3`. Auf `fehlt` stehen 205 Zweige: Z-57 (5) und die Funde in `zweigabdeckung-36-*.md` (200). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); die Zeile „übrige“ und die Summe nach den Spuren `zweige-1` bis `zweige-3`. Auf `fehlt` stehen 203 Zweige: Z-57 (5) und die Funde in `zweigabdeckung-36-*.md` (198; Z1-04 ist umgesetzt). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -16,8 +16,8 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
 | Bildschirme mit Regeln | 5 | 680 | 680 | 629 | 27 | 19 | 5 | 0 |
-| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 1943 | 350 | 64 | 200 | 0 |
-| **Summe** | 320 | 5935 | 5935 | 4935 | 648 | 147 | 205 | 0 |
+| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 1945 | 350 | 64 | 198 | 0 |
+| **Summe** | 320 | 5935 | 5935 | 4937 | 648 | 147 | 203 | 0 |
 
 Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 

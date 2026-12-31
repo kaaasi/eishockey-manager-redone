@@ -150,8 +150,9 @@ Eingetragen wird nur aus der Ergebniseintragung em.exe 0x50283, und zwar für je
 - Nur die Begegnungstabelle: Tabellenfelder, Serien und Tagesform schreibt 0x50283 weiter nur bei Code 7/8 (Datei 0x5030D).
   Pokal-, Play-off- und Aufstiegsrundenspiele (Code 6 bzw. 1, Datei 0x35E7C, 0x31AB7) ändern die Serien also nicht; das
   Remake ruft `CountSeries` entsprechend nur aus Liga und WM-Gruppe (R11A-01, Runde 12, `SeriesSkaterRecountTests`).
-- `[APPROX]` Play-offs im Remake bei Gleichstand mit getrenntem Sieger (`Playoffs.cs`, Spur saisonwechsel): eingetragen wird
-  dann der Gleichstand; im Original der Endstand nach Penaltyschießen.
+- Play-offs nach Penaltyschießen: Endstand mit den Treffern (0x39770–0x397B3, kopiert nach DGROUP 0xCCB2 an Datei 0x31B0E–0x31B4D), so auch
+  auf „Play-Off Spiele“ und in der Begegnungstabelle (0x315E9 → 0x50283). Stände aus 0.91 enthalten noch den Gleichstand mit Sieger; die
+  Treffer sind dort nicht gespeichert, alte Ergebnisse bleiben deshalb, wie sie sind (kein Umstellungsschritt).
 
 ## Stärken (`Core/Statistik/StatisticsStrength.cs`, `UI/Screens/Statistics/StrengthScreen.cs`)
 

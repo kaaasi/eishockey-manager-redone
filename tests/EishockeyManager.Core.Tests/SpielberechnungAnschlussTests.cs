@@ -104,24 +104,25 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     {
         var game = Game();
         var random = OriginalRandom.FromSeed(7);
-        int ties = 0, overtimeGoals = 0;
+        int shootouts = 0, decided = 0, goals = 0;
         for (var i = 0; i < 400; i++)
         {
             var m = KnockoutMatch.Play(game, 1, game.Clubs[home], game.Clubs[away], MatchCompetition.DebCup, random);
             Assert.True(m.Winner == home || m.Winner == away);
-            if (m.HomeGoals == m.AwayGoals)
+            // [ORIGINAL] 0x39770–0x397B3: Der Endstand enthält die Treffer des Penaltyschießens, ein Gleichstand bleibt nur im schnellen Weg.
+            if (m.PenaltyWinner is { } winner)
             {
-                ties++;
-                Assert.NotNull(m.PenaltyWinner);
+                shootouts++;
+                decided += m.HomeGoals != m.AwayGoals ? 1 : 0;
+                Assert.Equal(winner, m.Winner);
             }
             else
-            {
-                Assert.Null(m.PenaltyWinner);
-            }
-            overtimeGoals += m.HomeGoals + m.AwayGoals;
+                Assert.NotEqual(m.HomeGoals, m.AwayGoals);
+            goals += m.HomeGoals + m.AwayGoals;
         }
-        Assert.True(ties > 0, "Kein Penaltyschießen – Test prüft nichts");
-        Assert.True(overtimeGoals > 0);
+        Assert.True(shootouts > 0, "Kein Penaltyschießen – Test prüft nichts");
+        Assert.True(home == 2 ? decided == shootouts : decided > 0, $"{decided} von {shootouts} Penaltyschießen mit Endstand");
+        Assert.True(goals > 0);
     }
 
     /// <summary>Zähler gelten je Saison: der Saisonwechsel setzt sie zurück (Länderspiele bleiben).</summary>
@@ -344,10 +345,12 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8); anderer Zufallsverlauf ab der ersten
     //   Verletzung.
     // - Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf.
+    // - Nationalspieler des Pools beim Spielstart nach der gemischten Länderfolge, der Satz Deutschlands wird neu gezogen (Datei
+    //   0x5AD9B–0x5ADC0); anderer Zufallsverlauf ab dem Spielstart.
     // Die Probe hängt an der Saat (Saat 1): Unter 1–10 erfüllen 1 und 4 die Plausibilitätsprüfung (Vorlagen nicht über den
     // Spielertoren) passiv und aktiv.
-    [InlineData(false, "D9F1432C929C19B7")]
-    [InlineData(true, "DA3108DDFB02E1E5")]
+    [InlineData(false, "0CB0A5509336D1A5")]
+    [InlineData(true, "D66E6E9BFF444E0C")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();

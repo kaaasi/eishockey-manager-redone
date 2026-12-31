@@ -213,6 +213,28 @@ public class SetupNurWeltkugelTests
         Assert.Equal("Trainer", Assert.Single(game.Setup.Managers).Name);
     }
 
+    /// <summary>
+    /// [ORIGINAL] Datei 0x28ACF (<c>r36_regeln.py</c>): Der Rechtsklick auf den Kopf einer tieferen Zeile leert bei „nur Weltkugel“ die erste, auch
+    /// wenn dort nur ein Verein steht; der Manager der angeklickten Zeile bleibt. Zu sehen ist das erst mit der Fahne.
+    /// </summary>
+    [GameDataFact]
+    public void NurWeltkugel_RechtsklickAufTiefereZeile_LeertDieErste()
+    {
+        var (d, screen) = Open();
+        d.ChooseClub(5);
+        Add(d, 2, 4, "Trainer");
+        d.ChooseClub(2, 2);
+        Click(d, SetupScreen.ModeFlagHit);
+        Assert.Equal(GameMode.WorldOnly, screen.Setup.Mode);
+        var before = NameAndLogo(d, 0);
+
+        var head = SetupScreen.HeadArea(2);
+        d.RightClick(head.X + 5, head.Y + 5);
+
+        Assert.Equal(("Trainer", 4, 2), (Assert.Single(screen.Setup.Managers).Name, screen.Setup.Managers[0].Head, screen.Setup.Managers[0].ClubIndex));
+        Assert.Equal(before, NameAndLogo(d, 0));
+    }
+
     /// <summary>Zwei Manager und eine Zeile nur mit Verein: Die Meldung zu den zwei Managern bleibt, keine Zeile geht verloren.</summary>
     [GameDataFact]
     public void NurWeltkugel_ZweiManagerUndZeileNurMitVerein_StartetNicht()

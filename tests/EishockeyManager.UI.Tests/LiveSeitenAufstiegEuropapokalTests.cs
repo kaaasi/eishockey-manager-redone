@@ -160,6 +160,34 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     }
 
     /// <summary>
+    /// Knopf „Liga“ der Aufstiegsseite im Spielablauf: [ORIGINAL] Der Seitenwähler ruft Seite 7 mit derselben Minute (Datei 0x3ACBB–0x3ACC1;
+    /// <c>r36_regeln.py</c>: 0x4E8A3(Liga, 2, Minute, 1)) – Kopfzeile mit Minute, keine Knöpfe. Danach geht das Spiel weiter; die gemerkte
+    /// Seite der Kacheln (DGROUP 0x5125) schreibt nur das Hauptmenü.
+    /// </summary>
+    [Theory]
+    [InlineData(League.ZweiteLiga, 20)]
+    [InlineData(League.Oberliga, 60)]
+    public void LivePromotionPage_LeagueButton_OpensPairingsWithMinute(League league, int minute)
+    {
+        var game = Synthetic(2);
+        PassTo(game, PromotionRoundScreen.DayOf(0));
+        var (host, menu) = Host(game);
+        LeaguePairingsPages.Open(host, menu, league, LeaguePairingsPages.Final); // Kachel merkt „Aufstieg“
+        host.Show(new PromotionRoundScreen(host, menu, league, new GroupLive(minute, game.CurrentDay, (_, _) => null)));
+
+        host.Update(new InputState { MouseX = EuropeanCupScreen.LeftButton.X + 5, MouseY = EuropeanCupScreen.LeftButton.Y + 5, LeftClick = true });
+
+        var pairings = Assert.IsType<LeaguePairingsScreen>(host.Current);
+        Assert.Equal((league, minute), (pairings.League, pairings.LiveMinute));
+        Assert.Equal(LeaguePairingsScreen.LiveHeader(league, 1, true, minute), pairings.Page!.Header); // Hauptrunde vorbei: Spieltag 1
+        Assert.All(pairings.Page.Rows, r => Assert.NotNull(r.Result));
+        Assert.Equal(LeaguePairingsPages.Final, LeaguePairingsPages.Current(game));
+
+        host.Update(new InputState { RightClick = true });
+        Assert.Same(menu, host.Current);
+    }
+
+    /// <summary>
     /// Erster Tag der Play-offs und Aufstiegsgruppen ohne markierten Verein, alle Seiten nach 20 eingeschaltet. Teile: beide
     /// Aufstiegsgruppen, dann die Play-offs, jeder als eigener Termin nach Minute 20.
     /// </summary>

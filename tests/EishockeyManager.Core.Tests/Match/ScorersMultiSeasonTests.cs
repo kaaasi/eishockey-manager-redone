@@ -10,16 +10,16 @@ namespace EishockeyManager.Core.Tests;
 public class ScorersMultiSeasonTests
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void FourSeasonChanges_LeagueGoalsMinutesAndInsuranceAddUp(bool active)
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(true, 9)] // Torhüter steht vor dem letzten Spieltag schon bei 255
+    [InlineData(true, 42)] // Torhüter erreicht 255 im letzten Spiel
+    public void FourSeasonChanges_LeagueGoalsMinutesAndInsuranceAddUp(bool active, int seed)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "A", Head = 0, ClubIndex = 2 });
         setup.Managers.Add(new ManagerSetup { Name = "B", Head = 1, ClubIndex = 16, StartLeague = League.ZweiteLiga });
-        // Saat 1 – Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf. Kommt der Torhüter am Spieltag
-        // auf den Markt, fehlen seine Gegentore in der Summe; das trifft unter 1–10 im aktiven Lauf 6, 7 und 9. Die Probe hängt an der Saat.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 1);
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, seed);
         for (var change = 0; change < 4; change++)
         {
             int goals = 0, against = 0;
@@ -59,7 +59,10 @@ public class ScorersMultiSeasonTests
                     Assert.Equal(scored, squads[m].Sum(p => p.SeasonGoals(CompetitionSlot.League)) - before[m].Goals);
                     var minutes = squads[m].Sum(p => p.GoalieMinutes) - before[m].Minutes;
                     Assert.InRange(minutes, 0, 60 * own.Count);
-                    Assert.InRange(squads[m].Sum(p => p.GoalsAgainst) - before[m].Against, minutes == 60 * own.Count ? conceded : 0, conceded);
+                    // [ORIGINAL] 0x0A46E: Der Zähler ist ein Byte und bleibt bei 255 stehen; weitere Gegentore des Torhüters zählen nicht mehr.
+                    var full = minutes == 60 * own.Count && squads[m].All(p => p.GoalsAgainst < byte.MaxValue);
+                    Assert.All(squads[m], p => Assert.InRange(p.GoalsAgainst, 0, byte.MaxValue));
+                    Assert.InRange(squads[m].Sum(p => p.GoalsAgainst) - before[m].Against, full ? conceded : 0, conceded);
                     goals += scored;
                     against += conceded;
                 }

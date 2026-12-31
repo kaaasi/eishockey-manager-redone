@@ -10,6 +10,24 @@ public sealed partial class NationalModule
     /// <summary>Bundestrainer dieser Saison oder null (Modus 1 ab dem Sprung zur WM, Modus 4 ab dem 13. April, Modus 2 nie).</summary>
     public NationalCoach? NationalCoach { get; internal set; }
 
+    /// <summary>
+    /// Länder in der Folge ihrer Sätze 52 … 63 (DGROUP 0x6AD … + 11): die gemischte Folge der WM <paramref name="worldCup"/>, ohne WM die des
+    /// Imports, sonst die Indexfolge.
+    /// </summary>
+    internal IReadOnlyList<int> NationRecords(WorldCup? worldCup) =>
+        worldCup?.NextOrder ?? worldCup?.Order ?? NationSlotOrder ?? [.. Enumerable.Range(NationalTeams.First, WorldCup.Teams)];
+
+    /// <summary>
+    /// Länder in der Folge ihrer Sätze in der Spielvorbereitung, bevor die WM entsteht: Indexfolge nach der Mischung des Programmstarts
+    /// ([ORIGINAL] Datei 0x43A17 → 0x35EDD; <paramref name="countryDraws"/> aus <see cref="OriginalStartMix.CountryDraws"/>).
+    /// </summary>
+    internal static IReadOnlyList<int> StartNationRecords(IReadOnlyList<int> countryDraws)
+    {
+        var records = Enumerable.Range(NationalTeams.First, WorldCup.Teams).ToList();
+        Core.WorldCup.Mix(records, countryDraws);
+        return records;
+    }
+
     /// <summary>Kaderplätze des Satzes 5 (leer ohne Bundestrainer).</summary>
     internal IEnumerable<Player> CoachSlots => NationalCoach?.Squad.Select(m => m.Player) ?? [];
 

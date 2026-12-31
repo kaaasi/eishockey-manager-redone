@@ -728,8 +728,8 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Sho
   0x376F0 (§3, random(0, 2) je Seite).
 - **Schützen:** im Zweig mit Bit 7 wählt 0x541D9 je Schuss eines Managervereins Schütze und Vorlage aus dem Spielzufall. Bei einem
   Treffer zählt nur die Vorlage (0x54248–0x5427A), das Tor nicht (0x542AC–0x542B5), §24.
-- `[APPROX]` Keine Live-Anzeige (Zweig mit Bit 7 nicht umgesetzt); der Spielstand bleibt der Gleichstand, die Penaltytore
-  stehen getrennt im Bericht.
+- Der Spielbericht hält den Gleichstand und die Penaltytore getrennt (Spielerzähler); den Endstand bilden `CupMatch.FromReport` und für die
+  Play-offs `KnockoutMatch.FromReport`.
 - **Zeilen 0x5C4B (A077, Runde 17):** 0x32AA3 läuft nur mit dem K.-o.-Merker von 0x36B5D (Argument 3, Datei 0x371F0); Maske 1 =
   Zeile 0 DEB-Pokal (Datei 0x5504A), Maske 4/0xC = Zeile 2 Play-offs (0x31A28/0x31A3C; Zeile 3 der Aufstiegsrunde in Maske 0xC
   übersprungen, 0x32D13), Maske 8 = Zeile 3 WM-Endrunde (0x3101C). Europapokal, WM-Gruppe und Freundschaftsspiel rufen ohne
@@ -737,7 +737,7 @@ Geprüft an `em.exe` (`ndisasm -b 16`), umgesetzt in `Core/Spiel/MatchEngine.Sho
 - **Endstand und Marken (Runde 11, Spur wettbewerbe-spiel Teil 1):** 0x39088 nimmt die Marke ab (Heimbyte − 30), 0x39789
   setzt sie wieder – Endstand Gleichstand + Treffer mit **einer** Marke. Ein Tor in der Verlängerung schreibt 0x38402 Heim + 30
   auf den Stand; im Video stehen danach **zwei** Punkte (`eisbaeren_f44_01330` „4: 3..“ neben „4: 3.“). Die Anzeige 0x32E23 zieht
-  je 30 ab und setzt einen Punkt (0x338AB–0x338E3, Pixel über 0x50:0x3B0 bei x + 22 + 2 · i, 0x339BD). DEB-Pokal und WM-Endrunde
+  je 30 ab und setzt einen Punkt (0x338AB–0x338E3, Pixel über 0x50:0x3B0 bei x + 22 + 2 · i, 0x339BD). DEB-Pokal, Play-offs und WM-Endrunde
   übernehmen das über `CupMatch` (Marken 0/1/2). `[APPROX]` Herkunft des Stands vor 0x38402 (Tabelle DGROUP 0xA0BF, 0x37E2D)
   nicht verfolgt; ob ein Tor in der Verlängerung das Spiel sofort beendet (0x38418 → 0x38524), ist nicht geprüft – das Remake
   spielt beide Abschnitte (§9).

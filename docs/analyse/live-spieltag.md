@@ -266,8 +266,8 @@ Bildschirmfotos: Ablauf `live-aufstieg-europapokal` (`Tools/Scenarios/LiveSeiten
 5 bzw. 0 Pixel über 60).
 
 **[APPROX]/offen:** (1) Das Remake rechnet die zwei Gruppen eines Termins (Aufstiegsrunde, Europapokal) je Gruppe nacheinander
-(Teil 2b); die Gruppe ohne Live-Spiel zeigt daher den Endstand des Tages bzw. noch nichts statt des laufenden Stands. (2) Die Knöpfe
-„Liga“ der Aufstiegsseite öffnen die Ligapaarungen ohne Minute (Original: Seite 7 mit Minute). (3) Der Bildschirmfoto-Ablauf
+(Teil 2b); die Gruppe ohne Live-Spiel zeigt daher den Endstand des Tages bzw. noch nichts statt des laufenden Stands. (2) Erledigt: Die Knöpfe
+„Liga“ der Aufstiegsseite öffnen die Ligapaarungen mit derselben Minute (Seite 7, `abgleich/r36_regeln.py`). (3) Der Bildschirmfoto-Ablauf
 `pixel-europapokal` (`WettbewerbeVideo.cs`, außerhalb der Dateigrenzen) zeichnet `eisbaeren_f51_03346` und `eisbaeren_f58_01323`
 weiter als Hauptmenü und zeigt nun Termine; der Vergleich steht im neuen Ablauf.
 
