@@ -198,7 +198,7 @@ public sealed partial class TransferMarket
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
             // Beide Werte liest 0x49D36 am neuen Platz: Zähler aus dem Pool, Spiele beim Verein und Strafen 0.
             var club = game.Clubs[slot.Club];
-            var (salary, price) = PlayerValue.NewSlotValues(p, club, game.National.ValueClass(club), ActorLevel(game));
+            var (salary, price) = PlayerValue.NewSlotValues(game, p, club, game.National.ValueClass(club), ActorLevel(game));
             p.SetMonthlySalary(Math.Max(Contracts.MinSalary, salary / 3));
             slot.Owner = PoolOwner.Market;
             InsertListing(new TransferListing

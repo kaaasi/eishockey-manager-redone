@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 
 namespace EishockeyManager.UI.Screens.SaveLoad;
 
@@ -63,6 +64,13 @@ public sealed class SaveContext
     /// [REMAKE] Wurzel zu einem Laufwerksbuchstaben oder <c>null</c>, wenn die Plattform keine Laufwerke kennt. Austauschbar für Tests.
     /// </summary>
     public Func<char, string?> DriveRoot { get; set; } = letter => OperatingSystem.IsWindows() ? letter + ":\\" : null;
+
+    /// <summary>
+    /// [REMAKE] Import eines Original-Spielstands (Datei, Datenbank, Saat). Austauschbar für den Verlaufsvergleich (Szenario <c>verlauf-tag</c>),
+    /// der den Torhüterwert des Originals rechnet; das Spiel lässt die Vorgabe stehen.
+    /// </summary>
+    public Func<byte[], ClubDatabase, int, OriginalImportResult> Importer { get; set; } =
+        (data, database, seed) => OriginalImport.TryImport(data, database, seed);
 
     /// <summary>
     /// Dateiname (mit Endung, in der Schreibweise der Platte), mit dem der Dialog zuletzt geladen oder gesichert hat; leer nach einem Abbruch. Der nächste

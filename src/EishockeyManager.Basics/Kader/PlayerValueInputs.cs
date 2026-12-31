@@ -23,7 +23,10 @@ public readonly record struct PlayerValueInputs
     /// <summary>2-Minuten-Strafen, Kaderplatz +0x01 (Byte).</summary>
     public int Penalties2 { get; init; }
 
-    /// <summary>Tore im ersten Wettbewerb (Liga), Kaderplatz +0x03 (Byte), Gewicht 30.</summary>
+    /// <summary>
+    /// Tore im ersten Wettbewerb (Liga), Kaderplatz +0x03 (Byte), Gewicht 30. Beim Torhüter führt das Original dort die Gegentore; im Spiel
+    /// steht hier 0 (<c>PlayerValueRule</c>).
+    /// </summary>
     public int Goals0 { get; init; }
 
     /// <summary>Tore im zweiten Wettbewerb, Kaderplatz +0x04 (Byte), Gewicht 30.</summary>

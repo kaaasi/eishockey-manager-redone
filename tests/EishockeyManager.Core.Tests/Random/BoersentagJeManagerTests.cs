@@ -119,7 +119,7 @@ public sealed class BoersentagJeManagerTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG01.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            Seed);
+            Seed, originalValue: true);
         Assert.Equal(2, game.Managers.Count);
         Assert.Equal(new OriginalRandomState(0xB7F391E9, 3_204_375), game.OriginalRandom.Capture());
         var date = game.DateText;

@@ -26,7 +26,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            Seed);
+            Seed, originalValue: true);
         Assert.Null(game.National.NationalCoach);
         game.OriginalRandom.Restore(new OriginalRandomState(0x8B8C5DB3, 3_204_375));
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April.
@@ -90,7 +90,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         Assert.True(own < 12, $"Manager 0 nicht in der 1. Liga (Satz {own})");
         if (own != first)
             bytes = OriginalSavePatcher.Patch(bytes, [new("tausch", $"{own}:{first}")], 0);
-        var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+        var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, originalValue: true);
         Assert.True(game.InMarkerDayMenu);
         Assert.Null(game.National.NationalCoach);
         var before = game.National.NationalRatings(NationalTeams.Germany);

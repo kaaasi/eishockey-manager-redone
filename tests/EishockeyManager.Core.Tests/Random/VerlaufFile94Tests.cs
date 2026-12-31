@@ -20,7 +20,7 @@ public sealed class VerlaufFile94Tests
     /// <summary>
     /// [ORIGINAL] Zustand beider Ströme und Blöcke nach dem Tag. Ursachen der früheren Abweichungen: Preis und Gehalt neuer Markt-Plätze
     /// (TAG05, TAG07; <see cref="PlayerValue.NewSlotInputs"/>), Gegentore im Wert des Torhüters (TAG29, TAG39, TAG44, TAG54;
-    /// <see cref="PlayerValue.Inputs"/>), Plätze und Füllpaare der Gruppenwettbewerbe (TAG21, TAG24), Play-offs und Aufstiegsrunden in einer
+    /// <see cref="OriginalPlayerValueRule"/>), Plätze und Füllpaare der Gruppenwettbewerbe (TAG21, TAG24), Play-offs und Aufstiegsrunden in einer
     /// Minutenschleife (TAG55, TAG57; <see cref="Playoffs.PlayDate"/>), Anzeigereihe des Penaltyschießens (TAG56), Marken und Siege der
     /// Play-offs (TAG57, TAG58), Würfe Deutschlands nach den Menüs des Markierungstags (TAG59; <see cref="NationalModule.OnNationalMarkerDay"/>).
     /// </summary>
@@ -36,7 +36,7 @@ public sealed class VerlaufFile94Tests
     [InlineData(29)]
     [InlineData(39)]
     [InlineData(44)]
-    [InlineData(48, "far:8253", "5DC3")] // Tore auf freie Plätze in der überschriebenen Paarung
+    [InlineData(48, "far:8253", "5DC3")] // Tore der überschriebenen Paarung schreibt der Vergleichsschalter gut, das Original nicht
     [InlineData(54)]
     [InlineData(55)]
     [InlineData(56)]
@@ -131,7 +131,7 @@ public sealed class VerlaufFile94Tests
         OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));
 
     private static GameState Import(string save) => GameState.ImportOriginal(Read(save),
-        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true);
 
     /// <summary>Zustand nach dem Tag aus <c>zustand.txt</c> (Tag, Datum, geladen rand, lrandom, nach dem Tag rand, lrandom).</summary>
     private static (string Rand, int LRandom) StateAfter(int day)

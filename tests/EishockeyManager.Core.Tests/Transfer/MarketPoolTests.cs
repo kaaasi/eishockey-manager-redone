@@ -331,7 +331,7 @@ public class MarketPoolTests
     {
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
-            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 5);
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 5, originalValue: true);
         game.OriginalRandom.Restore(new OriginalRandomState((uint)(7919 * k), 1));
         using var log = Draws.Record();
         var market = game.Transfers.TransferMarket;

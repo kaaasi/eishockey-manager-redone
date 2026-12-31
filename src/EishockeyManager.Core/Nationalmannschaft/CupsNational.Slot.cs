@@ -18,7 +18,7 @@ public sealed partial class NationalModule
         slot.RollTrend(random);
         var start = new SlotStart(slot.Strain, slot.TrendScore, slot.TrendControl);
         var level = NationalCoach is { } coach ? _game.Managers[coach.Manager].Level : _game.Managers[0].Level;
-        var value = PlayerValue.NewSlotValues(source, _game.Clubs[club], ValueClass(_game.Clubs[club]), level, start,
+        var value = PlayerValue.NewSlotValues(_game, source, _game.Clubs[club], ValueClass(_game.Clubs[club]), level, start,
             _game.Managers.Any(m => m.ClubIndex == club)).Salary;
         slot.SetMonthlySalaryThirds(value * TransferRules.Random16(random, Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent) / 100);
         return slot;

@@ -67,7 +67,7 @@ public sealed class InjuryLiveDisplayTests
         using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
         var game = GameState.ImportOriginal(Read("verlauf/file84/TAG02.HOK"), ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            OriginalClock.Seed(clock));
+            OriginalClock.Seed(clock), originalValue: true);
         var date = game.DateText;
         for (var steps = 0; game.DateText == date; steps++)
         {

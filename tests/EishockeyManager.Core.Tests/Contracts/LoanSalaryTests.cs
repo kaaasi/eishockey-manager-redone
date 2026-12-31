@@ -1,5 +1,6 @@
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 
 namespace EishockeyManager.Core.Tests;
 
@@ -35,20 +36,39 @@ public class LoanSalaryTests
         var (game, manager, club, listing) = Market(seed);
         var p = listing.Player;
         var fee = listing.LoanFee * 2;
-        long thirds = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
+        // Kein Verkäufer-Manager: Vor dem Platz zieht nur die Annahme (TransferRules.Accepts) aus demselben Strom.
+        var twin = OriginalRandom.FromState(game.OriginalRandom.Capture());
+        Assert.True(TransferRules.Accepts(TransferRules.Thirds(listing.Price), TransferRules.Thirds(fee), true, twin));
+        long thirds = NewSlotSalary(game, p, SquadSlotRules.Roll(twin), club, manager);
         Assert.True(thirds > 0);
 
         Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Bid(game, manager, listing, fee, loan: true, out _));
 
-        // Geprüft werden Spanne und Formel; den einen Wurf und seine Stelle im Strom prüfen die beiden folgenden Tests.
         Assert.True(p.OnLoan);
-        var low = (int)Math.Max(Contracts.MinSalary, thirds * Contracts.LoanSalaryMinPercent / 100 / 3);
-        var high = (int)Math.Max(Contracts.MinSalary, thirds * Contracts.LoanSalaryMaxPercent / 100 / 3);
-        Assert.InRange(p.MonthlySalary, low, high);
-        var factors = Enumerable.Range(Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent - Contracts.LoanSalaryMinPercent + 1)
-            .Select(r => (int)Math.Max(Contracts.MinSalary, thirds * r / 100 / 3));
-        Assert.Contains(p.MonthlySalary, factors);
+        var factor = TransferRules.Random16(twin, Contracts.LoanSalaryMinPercent, Contracts.LoanSalaryMaxPercent);
+        Assert.Equal((int)Math.Max(Contracts.MinSalary, thirds * factor / 100 / 3), p.MonthlySalary);
     }
+
+    /// <summary>
+    /// [ORIGINAL] 0x42CB1 rechnet das Leihgehalt am neuen Kaderplatz, bevor 0x47907 den Markt-Platz darüber kopiert: Spiele beim Verein (+0x1C) und
+    /// Strafen (+0x00/+0x01) des Markt-Platzes gehen nicht ein, die Kopie bringt sie danach zurück.
+    /// </summary>
+    [Fact]
+    public void Loan_SalaryIgnoresMarketSlotCounters()
+    {
+        int Salary(int games, int penalties2, int penalties5)
+        {
+            var (game, manager, _, listing) = Market(1);
+            listing.Player.With(games: games, penalties2: penalties2, penalties5: penalties5);
+            Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _));
+            Assert.Equal((penalties2, penalties5), (listing.Player.Penalties2, listing.Player.Penalties5));
+            return listing.Player.MonthlySalary;
+        }
+        Assert.Equal(Salary(0, 0, 0), Salary(40, 3, 4));
+    }
+
+    private static int NewSlotSalary(GameState game, Player p, SlotStart start, Club club, Manager manager) =>
+        PlayerValue.Compute(PlayerValue.NewSlotInputs(game, p, start, club, manager.Level), PlayerValueKind.Salary, PlayerValue.NoDraw);
 
     /// <summary>
     /// A118, Formel einzeln: <see cref="Contracts.LoanSalary"/> zieht genau einen Wurf random(90, 115) wie
@@ -61,14 +81,15 @@ public class LoanSalaryTests
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         var p = club.Players.First(x => x.Role == PlayerRole.Defender);
-        long thirds = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
+        var start = new SlotStart(100, 62, 0);
+        long thirds = NewSlotSalary(game, p, start, club, manager);
         for (var seed = 1; seed <= 40; seed++)
         {
             var random = OriginalRandom.FromSeed(seed);
             var probe = OriginalRandom.FromSeed(seed);
             var factor = TransferRules.Random16(probe, 90, 115);
 
-            var salary = Contracts.LoanSalary(game, manager, p, random);
+            var salary = Contracts.LoanSalary(game, manager, p, start, random);
 
             Assert.Equal((int)Math.Max(Contracts.MinSalary, thirds * factor / 100 / 3), salary);
             Assert.Equal(probe.Capture(), random.Capture());
@@ -87,8 +108,8 @@ public class LoanSalaryTests
         var withSalary = OriginalRandom.FromState(game.OriginalRandom.Capture());
         _ = SquadSlotRules.Roll(plain);
         SquadSlotRules.ConsumeLoanSalary(plain);
-        _ = SquadSlotRules.Roll(withSalary);
-        _ = Contracts.LoanSalary(game, manager, listing.Player, withSalary);
+        var start = SquadSlotRules.Roll(withSalary);
+        _ = Contracts.LoanSalary(game, manager, listing.Player, start, withSalary);
         Assert.Equal(plain.Capture(), withSalary.Capture());
     }
 
@@ -115,7 +136,7 @@ public class LoanSalaryTests
 
     /// <summary>
     /// Mehrsaisonprobe (4 Saisonwechsel, passiv und aktiv): aktiv leiht der Manager je Saison einen Spieler vom Computermarkt; sein
-    /// Gehalt liegt in der Spanne Wert(Gehalt) · 90…115 % zum Zeitpunkt der Leihe, der Spielstand bleibt im Rundlauf gleich und alle
+    /// Gehalt liegt in der Spanne Wert(Gehalt) des neuen Platzes · 90…115 % zum Zeitpunkt der Leihe, der Spielstand bleibt im Rundlauf gleich und alle
     /// Manager behalten denselben Level.
     /// </summary>
     [Theory]
@@ -141,14 +162,15 @@ public class LoanSalaryTests
                     && market.Listings.FirstOrDefault(l => !l.IsFreeAgent && l.Seller is null && l.From.Index != manager.ClubIndex) is { } listing)
                 {
                     var p = listing.Player;
-                    long thirds = game.Squads.PlayerValueOf(p, club, PlayerValueKind.Salary, OriginalRandom.FromSeed(1), manager.Level);
+                    // Tendenz des neuen Platzes liegt zwischen 30 und 68; das Gehalt steigt mit ihr.
+                    long least = NewSlotSalary(game, p, new SlotStart(100, 30, 0), club, manager), most = NewSlotSalary(game, p, new SlotStart(100, 68, 0), club, manager);
                     if (market.Bid(game, manager, listing, listing.LoanFee * 2, loan: true, out _) == TransferResult.Accepted)
                     {
                         loans++;
                         loanedThisSeason = true;
                         loanedPlayers.Add(p);
-                        Assert.InRange(p.MonthlySalary, (int)Math.Max(Contracts.MinSalary, thirds * 90 / 100 / 3),
-                            (int)Math.Max(Contracts.MinSalary, thirds * 115 / 100 / 3));
+                        Assert.InRange(p.MonthlySalary, (int)Math.Max(Contracts.MinSalary, least * 90 / 100 / 3),
+                            (int)Math.Max(Contracts.MinSalary, most * 115 / 100 / 3));
                     }
                 }
                 game.Continue();

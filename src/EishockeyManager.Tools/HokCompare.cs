@@ -30,7 +30,8 @@ public sealed record HokCompareReport(string Pair, string? PlayError, IReadOnlyL
 /// <c>MainMenuScreen</c>), dann „Tag weiter“; am Saisonende <see cref="SeasonModule.StartNextSeason"/> (ausgelaufene Verträge enden wie
 /// „Abbruch“), der erste aktive Manager ist wieder am Zug, im Modus „nur Weltkugel“ ein weiterer Tag (wie
 /// <c>SeasonEndSummaryScreen</c>). Fragen und Angebote bleiben unbeantwortet. Der Import von b ist der geladene Stand (mit
-/// Ladeeigenheit am Markierungstag), nicht der gesicherte.
+/// Ladeeigenheit am Markierungstag), nicht der gesicherte. Der Wert der Torhüter zählt die Gegentore wie im Original
+/// (<see cref="OriginalPlayerValueRule"/>).
 /// </remarks>
 public static class HokCompare
 {
@@ -95,7 +96,7 @@ public static class HokCompare
 
     public static GameState Import(string path, ClubDatabase database, int seed)
     {
-        var result = OriginalImport.TryImport(File.ReadAllBytes(path), database, seed);
+        var result = OriginalImport.TryImport(File.ReadAllBytes(path), database, seed, originalValue: true);
         if (result.Game is { } game)
             return game;
         throw new InvalidDataException(result.ChecksumError

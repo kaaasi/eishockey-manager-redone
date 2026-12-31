@@ -62,7 +62,8 @@ public class PlayoffShootoutScoreTests
     public void PlayedPlayoffs_TieOnlyWithAwayWinner_MeetingTableHasFinalScore()
     {
         int shootouts = 0, meetings = 0;
-        for (var seed = 1; seed <= 6; seed++)
+        // Unter 1–20 haben nur die Saaten 18 und 19 ein Penaltyschießen mit Manager; die Probe hängt an der Saat.
+        for (var seed = 15; seed <= 20; seed++)
         {
             var game = TestGames.Create(seed);
             TestSeason.PlayRegularSeason(game);

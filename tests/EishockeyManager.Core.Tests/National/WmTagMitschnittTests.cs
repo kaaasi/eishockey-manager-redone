@@ -21,7 +21,7 @@ public sealed class WmTagMitschnittTests
     private static byte[] Bytes(string file) => File.ReadAllBytes(TransferOriginalTests.OriginalSave(Folder + file));
 
     private static GameSession Load(string file) => new(GameState.ImportOriginal(OriginalSaveGame.Read(Bytes(file)),
-        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed));
+        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true));
 
     /// <summary>„Tag weiter“ wie in der Oberfläche: Menüaufbau, Tag, Menüaufbau.</summary>
     private static void PlayDay(GameSession session)

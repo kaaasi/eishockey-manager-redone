@@ -200,9 +200,9 @@ public class JugendTeamsTests
     // Meisterplatz (Datei 0x29CCC), an Schütze und Vorlage je Penaltyschuss (0x541D9, Datei 0x5406C–0x54083) und an der Neuzählung der
     // Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8).
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf.
-    // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C), Torhüterwert mit Gegentoren (0x49DA9).
+    // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule).
     private const string ExpectedActive =
-        "0:Schueler:2/11/64;0:Jugend:2/11/66;0:Junioren:2/11/63;1:Schueler:1/11/72;1:Jugend:2/6/76;1:Junioren:1/11/76;2:Schueler:1/6/80;2:Jugend:1/11/82;2:Junioren:1/6/84;3:Schueler:1/6/83;3:Jugend:1/6/83;3:Junioren:1/6/84";
+        "0:Schueler:2/11/67;0:Jugend:2/11/67;0:Junioren:2/11/65;1:Schueler:1/11/73;1:Jugend:1/11/78;1:Junioren:1/11/77;2:Schueler:1/6/80;2:Jugend:1/6/82;2:Junioren:1/6/84;3:Schueler:1/6/85;3:Jugend:1/6/85;3:Junioren:1/6/85";
     private const string ExpectedPassive =
-        "0:Schueler:2/2/67;0:Jugend:2/2/67;0:Junioren:2/2/71;1:Schueler:2/6/59;1:Jugend:3/2/57;1:Junioren:2/6/58;2:Schueler:3/2/48;2:Jugend:3/6/46;2:Junioren:3/2/46;3:Schueler:3/6/43;3:Jugend:3/6/42;3:Junioren:3/6/41";
+        "0:Schueler:2/2/68;0:Jugend:2/2/68;0:Junioren:2/2/72;1:Schueler:3/2/57;1:Jugend:2/6/59;1:Junioren:3/2/57;2:Schueler:3/6/49;2:Jugend:3/2/49;2:Junioren:3/6/48;3:Schueler:3/6/43;3:Jugend:3/6/43;3:Junioren:3/6/43";
 }

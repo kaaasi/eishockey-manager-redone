@@ -59,7 +59,7 @@ public sealed class VerlaufFile84Tag6Tests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG05.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            BoersentagJeManagerTests.Seed);
+            BoersentagJeManagerTests.Seed, originalValue: true);
         game.Options.ManagerDayMinuteLoop = managerDay;
         var date = game.DateText;
         using var log = Draws.Record();

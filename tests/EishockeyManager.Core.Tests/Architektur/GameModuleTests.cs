@@ -98,7 +98,8 @@ public class GameModuleTests
         var inventory = File.ReadLines(Path.Combine(root, "docs", "analyse", "p5-module.csv")).Skip(1).Select(l => l.Split(';'))
             .Where(c => c[2] == "GameState" && c[4] == "Zustandsfeld")
             .ToLookup(c => c[^1].Length > 0 ? c[^1] : c[0], c => c[3]);
-        Assert.Equal(Extracted.Values.Order(StringComparer.Ordinal), ModuleFields.Select(f => f.FieldType.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(Extracted.Values.Append(nameof(PlayerValueRule)).Order(StringComparer.Ordinal),
+            ModuleFields.Select(f => f.FieldType.Name).Order(StringComparer.Ordinal));
         foreach (var (folder, module) in Extracted)
         {
             Assert.DoesNotContain(CoreAssemblies.ModuleFiles(folder),
@@ -110,6 +111,14 @@ public class GameModuleTests
             Assert.Empty(own.Intersect(Replaced));
         }
     }
+
+    /// <summary>
+    /// <see cref="PlayerValueRule"/> hängt wie ein Modul am Rahmen, ist aber nur eine Regel: Mit einem Feld stünde sie im Spielstand, oder das Feld einer
+    /// abgeleiteten Klasse ginge beim Speichern still verloren.
+    /// </summary>
+    [Fact]
+    public void PlayerValueRule_HasNoState() =>
+        Assert.All(CoreAssemblies.Types.Where(typeof(PlayerValueRule).IsAssignableFrom), t => Assert.Empty(t.GetFields(Declared)));
 
     /// <summary>
     /// Der Rahmen hält außer den Modulen nur die acht Felder von Einrichtung, Kalender, Zug und Zufall und zwei des Originalstands, die zu

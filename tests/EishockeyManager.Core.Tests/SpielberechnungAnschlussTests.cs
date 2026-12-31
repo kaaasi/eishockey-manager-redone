@@ -350,11 +350,11 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Namen des Poolaufbaus: Ein Name vom Kaderplatz eines Managers gilt als doppelt, leere Datenbankplätze bleiben leer (Datei
     //   0x5AB77–0x5ABA9); anderer Zufallsverlauf ab dem Spielstart.
     // - Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
-    //   (0x30427), Torhüterwert mit Gegentoren (0x49DA9), Ernennung
+    //   (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung
     //   und Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab der ersten Saison.
-    // Die Probe hängt an der Saat (Saat 2): Unter 1–12 erfüllen 2, 8 und 10 die Plausibilitätsprüfung (Vorlagen nicht über den
+    // Die Probe hängt an der Saat (Saat 2): Unter 1–12 erfüllen 2, 3, 5, 9 und 11 die Plausibilitätsprüfung (Vorlagen nicht über den
     // Spielertoren) passiv und aktiv.
-    [InlineData(false, "44BC8A7C016BC972")]
+    [InlineData(false, "7F7EB745DBD518C4")]
     [InlineData(true, "387B14E2F071B69B")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {

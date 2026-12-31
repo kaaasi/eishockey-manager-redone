@@ -154,7 +154,7 @@ public class OriginalStartpfadTests
     {
         var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("A706.HOK")));
         Assert.Equal(1, OriginalImport.MarkerDayLoadOffset(save));
-        var game = GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 0x6C4C);
+        var game = GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), 0x6C4C, originalValue: true);
         Assert.Equal(3_204_375, game.OriginalRandom.LRandom.State);
         Assert.NotEqual(0x38787F0Bu, game.OriginalRandom.Rand.State);
         // Sollwert aus dem Remake (Tageswechsel des Markierungstags mit Werbebewertung und Börsentag in der Zugfolge des

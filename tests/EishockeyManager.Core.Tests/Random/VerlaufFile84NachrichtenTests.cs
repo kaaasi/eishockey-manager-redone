@@ -56,7 +56,7 @@ public sealed class VerlaufFile84NachrichtenTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/" + file))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            BoersentagJeManagerTests.Seed);
+            BoersentagJeManagerTests.Seed, originalValue: true);
         var date = game.DateText;
         for (var steps = 0; game.DateText == date; steps++)
         {

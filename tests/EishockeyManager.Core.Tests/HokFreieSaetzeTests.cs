@@ -19,7 +19,7 @@ public sealed class HokFreieSaetzeTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
-        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG02.HOK"), ClubDatabase.Parse(raw), seed);
+        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG02.HOK"), ClubDatabase.Parse(raw), seed, originalValue: true);
         game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var tag03 = Read("verlauf/file52/TAG03.HOK");
@@ -42,7 +42,7 @@ public sealed class HokFreieSaetzeTests
         var tag01 = Read("verlauf/file52/TAG01.HOK");
         var tag02 = Read("verlauf/file52/TAG02.HOK");
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
-        var game = GameState.ImportOriginal(tag01, ClubDatabase.Parse(raw), seed);
+        var game = GameState.ImportOriginal(tag01, ClubDatabase.Parse(raw), seed, originalValue: true);
         var slotOf = OriginalExport.Slots(game);
         var zero = game.Clubs.Single(c => slotOf[c.Index] == 0);
         var managed = game.Managers.Select(m => m.ClubIndex).ToHashSet();
@@ -70,7 +70,7 @@ public sealed class HokFreieSaetzeTests
     public void VacantRecord_OnlyRecordZeroWithoutManager()
     {
         var raw = OriginalExportTests.RawDatabase();
-        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG02.HOK"), ClubDatabase.Parse(raw), 4711);
+        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG02.HOK"), ClubDatabase.Parse(raw), 4711, originalValue: true);
         var slotOf = OriginalExport.Slots(game);
         var zero = game.Clubs.Single(c => slotOf[c.Index] == 0);
         var other = game.Clubs.First(c => slotOf[c.Index] == 1);
