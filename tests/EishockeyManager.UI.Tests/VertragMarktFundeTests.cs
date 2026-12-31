@@ -1,6 +1,8 @@
+using System.Reflection;
 using EishockeyManager.Core;
 using EishockeyManager.Formats;
 using EishockeyManager.Tests.Support;
+using EishockeyManager.UI.Screens;
 using EishockeyManager.UI.Screens.Team;
 using EishockeyManager.UI.Testing;
 
@@ -198,6 +200,29 @@ public class VertragMarktFundeTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Abschnitt 3, Datei 0x42281–0x422C3: STATUS ist „RESERVE“ (eingesetzt ohne Reihe), „IM TEAM“ (in einer Reihe) oder leer (gesund und
+    /// nicht eingesetzt, +0x0A = 0).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("in einer Reihe", "IM TEAM")]
+    [InlineData("ohne Reihe", "RESERVE")]
+    [InlineData("nicht eingesetzt", "")]
+    public void Vertraege_Status(string state, string text)
+    {
+        var (d, club) = Start();
+        var p = club.Players.First(q => state == "in einer Reihe" ? club.Lineup.Contains(q) : club.IsDressed(q) && !club.Lineup.Contains(q));
+        if (state == "nicht eingesetzt")
+            Assert.Equal(LineupResult.Undressed, club.Undress(p));
+        Open<ContractsScreen>(d, "Verträge");
+        var y = 29 + 6 * Row(club, p);
+        var expected = new Surface();
+        expected.Text(d.Host.Assets.Mini, 123, y, text, 1);
+        for (var yy = y; yy < y + 5; yy++)
+            for (var x = 120; x < 160; x++)
+                Assert.Equal(expected.Pixels[yy * Surface.Width + x] != 0, d.Surface.Pixels[yy * Surface.Width + x] != 4);
+    }
+
+    /// <summary>
     /// [ORIGINAL] Abschnitt 6, Datei 0x46064–0x4610B: Buchstabe der Art in 0x10 (Satz eines Landes) oder 0x16 (Spieler eines Managers); Name, Stärken
     /// und Alter des eigenen Spielers mit offenem Gebot in 0.
     /// </summary>
@@ -206,11 +231,10 @@ public class VertragMarktFundeTests
     [InlineData(true)]
     public void Transferliste_MarktFarben(bool bid)
     {
-        var (d, club) = Start();
+        var (d, _) = Start();
         var game = d.Host.View.Game;
         var market = game.Transfers.TransferMarket;
-        var own = club.Players.Last(q => q.Role == PlayerRole.Forward && TransferMarket.CanLeave(club, q));
-        Assert.Equal(TransferResult.Accepted, market.Offer(game, game.ActiveManager, own));
+        var own = OfferForward(game, game.ActiveManager);
         for (var day = 0; bid && market.Bids.Count == 0; day++)
         {
             Assert.True(day < 500, "kein Gebot");
@@ -218,24 +242,85 @@ public class VertragMarktFundeTests
         }
         if (!bid)
             Assert.Empty(market.Bids);
-        // Ein Listenplatz mit einem Nationalspieler, auch vom Poolplatz 179 (Satz eines Landes, Index noch in der Liga).
-        Open<TransferScreen>(d, "Transfer");
-        var seen = 0;
+        AssertMarketColours(d, blackPlayer: bid ? own : null);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Abschnitt 6, „anderer Manager mit Gebot“ (Zweig Datei 0x4608D): Farbe 0 gilt nur dem eigenen Spieler. Der eines anderen Managers
+    /// behält auch mit offenem Gebot die Farbe der Art, nur der Buchstabe steht in 0x16.
+    /// </summary>
+    [GameDataFact]
+    public void Transferliste_MarktFarben_GebotFuerAnderenManager()
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup { DebCup = false };
+        setup.Managers.Add(new ManagerSetup { Name = "EINS", Head = 0, ClubIndex = 2 });
+        setup.Managers.Add(new ManagerSetup { Name = "ZWEI", Head = 1, ClubIndex = 5 });
+        var game = NewGame.Create(d.Host.Assets.Database, setup, 5);
+        d.Host.Start(game);
+        var market = game.Transfers.TransferMarket;
+        var (first, second) = (game.Managers[0], game.Managers[1]);
+        var foreign = OfferForward(game, second);
+        for (var turn = 0; game.ActiveManager != first || market.Bids.All(b => b.Listing.Player != foreign); turn++)
+        {
+            Assert.True(turn < 1000, "kein Gebot");
+            game.Continue();
+        }
+        d.Host.Show(new TransferScreen(d.Host, new MainMenuScreen(d.Host)));
+        AssertMarketColours(d, blackPlayer: null);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Abschnitt 6, „Nationalspieler“ (Datei 0x460C5–0x460E6): Der Buchstabe hängt am Satz des Landes. Poolplatz 179 trägt ihn, obwohl
+    /// sein Index noch zur Liga zählt.
+    /// </summary>
+    [GameDataFact]
+    public void Transferliste_MarktFarben_Poolplatz179()
+    {
+        var (d, _) = Start();
+        var game = d.Host.View.Game;
+        var market = game.Transfers.TransferMarket;
+        var slot = market.Pool.Single(s => s.Index == 179);
+        market.SetPoolClub(slot.Player, game.Clubs[NationalTeams.First]);
+        var listing = new TransferListing { Player = slot.Player, From = game.Clubs[NationalTeams.First], Price = 30_000, FromPool = true };
+        var listings = (List<TransferListing>)typeof(TransferMarket).GetField("_listings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(market)!;
+        listings.RemoveAll(l => l.Player == slot.Player);
+        listings[^1] = listing;
+        Assert.True(market.HasNationRecord(listing));
+        Assert.False(market.IsNationalPlayer(listing));
+        AssertMarketColours(d, blackPlayer: null);
+        Assert.Equal([(byte)0x10], Inks(d, 181, 186, 40 + 16 * (listings.Count - 1)));
+    }
+
+    private static Player OfferForward(GameState game, Manager manager)
+    {
+        var club = game.Clubs[manager.ClubIndex];
+        var p = club.Players.Last(q => q.Role == PlayerRole.Forward && TransferMarket.CanLeave(club, q));
+        Assert.Equal(TransferResult.Accepted, game.Transfers.TransferMarket.Offer(game, manager, p));
+        return p;
+    }
+
+    /// <summary>
+    /// Öffnet die Transferliste und prüft die Farben aller Einträge; nur <paramref name="blackPlayer"/> (eigener Spieler mit Gebot) steht in 0.
+    /// </summary>
+    private static void AssertMarketColours(ScreenDriver d, Player? blackPlayer)
+    {
+        if (d.Host.Current is not TransferScreen)
+            Open<TransferScreen>(d, "Transfer");
+        d.Move(300, 5);
+        var market = d.Host.View.Game.Transfers.TransferMarket;
         for (var i = 0; i < market.Listings.Count; i++)
         {
             var l = market.Listings[i];
             var y = 40 + 16 * i;
             var c = TeamUi.RoleColor(l.Player.Role);
-            var mine = l.Seller == game.ActiveManager;
             var nation = market.Pool.Any(s => ReferenceEquals(s.Player, l.Player) && s.Club is >= NationalTeams.First and <= NationalTeams.Last);
-            seen += mine ? 1 : 0;
-            Assert.Equal([mine ? (byte)0x16 : nation ? (byte)0x10 : c], Inks(d, 181, 186, y));
-            var expected = mine && bid ? (byte)0 : c;
+            Assert.Equal([l.Seller is not null ? (byte)0x16 : nation ? (byte)0x10 : c], Inks(d, 181, 186, y));
             foreach (var (x1, x2) in new[] { (189, 246), (252, 286), (296, 313) })
-                Assert.Equal([expected], Inks(d, x1, x2, y));
+                Assert.Equal([l.Player == blackPlayer ? (byte)0 : c], Inks(d, x1, x2, y));
             Assert.Equal([TeamUi.DimColor], Inks(d, 181, 230, y + 6));
         }
-        Assert.Equal(1, seen);
+        Assert.Equal(blackPlayer is null ? 0 : 1, market.Listings.Count(l => l.Player == blackPlayer));
     }
 
     /// <summary>

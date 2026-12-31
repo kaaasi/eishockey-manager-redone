@@ -6,7 +6,8 @@ fonts and the mouse are replaced by recorders. Only numbers, colours and invente
 1. Number input 0x0BAFB with the arguments of the salary field (0x4A9FA) and nine typed digits.
 2. Player data window 0x041AC for a goalkeeper and a forward: texts of the rows "GTore"/"Tore" and "Spiele", pointer of the four bars.
 3. Rows of the list 0x41DCD with the masks of "Verträge" (0x3D146) and the transfer list (0x90C6): colours of all texts and lines
-   for +0x18 (announced retirement 0x80, lock 1-99, offer 100 + n), injury, unsolicited offer (+0x09 bit 6) and loan (+0x0C).
+   for +0x18 (announced retirement 0x80, lock 1-99, offer 100 + n), injury, unsolicited offer (+0x09 bit 6) and loan (+0x0C); column
+   STATUS for a dressed player with and without a line (+0x0A, +0x15) and for one who is not dressed.
 4. Marking lines of the hint line 0x41683 for the three lists.
 5. Screen "Verträge" 0x3FFE0: which click opens the player data 0x041AC, the negotiation 0x4A1DB or leaves the screen.
 6. Transfer list, market page 0x46000: colours of letter, name and values.
@@ -90,7 +91,8 @@ def part3():
     cases = (("nichts", {}), ("hört auf", {0x18: 0x80}), ("Sperre 1", {0x18: 1}), ("Sperre 99", {0x18: 99}), ("Angebot 100", {0x18: 100}),
              ("Angebot 102", {0x18: 102}), ("verletzt", {0x09: 2}), ("verletzt, Sperre", {0x09: 2, 0x18: 5}), ("fremdes Gebot", {0x09: 0x40}),
              ("fremdes Gebot, hört auf", {0x09: 0x40, 0x18: 0x80}), ("fremdes Gebot, verletzt", {0x09: 0x42}),
-             ("geliehen", {0x0C: 0x81}), ("geliehen, Sperre", {0x0C: 0x81, 0x18: 5}), ("Belastung 140", {0x13: 140}))
+             ("geliehen", {0x0C: 0x81}), ("geliehen, Sperre", {0x0C: 0x81, 0x18: 5}), ("Belastung 140", {0x13: 140}),
+             ("ohne Reihe", {0x0A: 1, 0x15: 0}), ("nicht eingesetzt", {0x0A: 0, 0x15: 0}), ("nicht eingesetzt, verletzt", {0x0A: 0, 0x15: 0, 0x09: 2}))
     for title, args in (("Verträge", CONTRACTS), ("Transfer", TRANSFER)):
         for name, fields in cases:
             c = cpu()
@@ -104,7 +106,7 @@ def part3():
             row[2] = row[3] = 12
             c.call(0x41DCD, *row)
             shown = sorted({l for l in lines if l[4] != 7})
-            print(f"  {title} {name:<24}" + " ".join(f"{t or '-'}:{colour:#04x}" for _, _, t, colour in texts) + (f"  Linie {shown}" if shown else ""))
+            print(f"  {title} {name:<26}" + " ".join(f"{t or '-'}:{colour:#04x}" for _, _, t, colour in texts) + (f"  Linie {shown}" if shown else ""))
 
 
 def part4():

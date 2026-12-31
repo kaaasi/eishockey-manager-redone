@@ -357,7 +357,10 @@ public sealed class ContractsScreen : Screen
                 s.TextRight(mini, 117, y, "-", c);
             else
                 s.TextRight(mini, 118, y, p.Goals.ToString(), c);
-            s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), TeamUi.StatusColor(club.StatusOf(p), c));
+            // [ORIGINAL] STATUS bleibt bei einem gesunden, nicht eingesetzten Spieler leer (+0x0A = 0, Datei 0x422A4–0x422C3); „RESERVE“ ist, wer
+            // ohne Reihe eingesetzt ist (Datei 0x42281–0x4229B).
+            if (club.IsDressed(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
+                s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), TeamUi.StatusColor(club.StatusOf(p), c));
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
             s.TextRight(mini, 170, y, TrainingRules.ExhaustionDisplay(p).ToString(),

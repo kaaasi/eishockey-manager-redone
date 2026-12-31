@@ -3518,9 +3518,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,43,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
 0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
-0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
+0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,TeamUi.cs:StatusColor,
-0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
+0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x4233D,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,Squad.Training.cs:ExhaustionWarning,Belastung über 130 in Farbe 0x10.
 0x423AA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:ContractText,„kein V.“ bei Laufzeit 0.

@@ -94,6 +94,8 @@ sind Eigenheiten und werden wie im Original umgesetzt. Z3-02 wirkt im Spiel bis 
 ## Beifang ohne eigenen Zweig
 
 - Verträge und Aufstellung: Der Zeilenklick (`RowAt`) rundet um ein Pixel anders. y 34 trifft im Original Zeile 0, im Remake Zeile 1; die Hinweiszeile rechnet richtig. In den Verträgen umgesetzt (#1591).
+- Verträge, Spalte STATUS (0x422AC): Bei einem gesunden, nicht eingesetzten Spieler bleibt sie im Original leer; das Remake zeigte „RESERVE“. Umgesetzt (#1591),
+  nachgebildet und am Bild `file40_11` verglichen (FILE41, Liste ohne abweichende Pixel).
 - „n.Spieltag“ über der Tabellenkurve steht im Original mittig zwischen x 6 und 110 (Mitte 58), im Remake bei 55.
 - Überholte Kommentare: `StatisticsStrength.cs` (`[APPROX]`: 0x952C läuft beim Öffnen), `TacticsScreen.cs` (`[APPROX]` Pfeilrichtung: oben ist der vorige Modus),
   `Squad.Tactics.cs` (A180 und `[APPROX]` zu „SEMI“, siehe Z3-01), `RankCurve.cs` (`[APPROX]`, siehe Z3-10), `LeaguePairingsScreen.cs` (die Seite hängt an x > 140, nicht an y),
