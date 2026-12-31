@@ -122,8 +122,10 @@ public sealed class AdvertisingScreen : RollingScreen
 
     /// <summary>[ORIGINAL] Trennlinie 0x2B28B: 0x30:0x995 (90|213)–(310|213), Farbe 0x1C.</summary>
     private const byte LineColor = 28;
-    private const byte InfoTitle = 254;
-    private const byte InfoText = 208;
+    /// <summary>[ORIGINAL] Firmen-Info: Titel Farbe 7, die vier Zeilen Farbe 1, alle mit Schatten 5 (Datei 0x2BD8F–0x2BDA4: 7 − 6 · (Zeile ≠ 0)).</summary>
+    private const byte InfoTitle = 7;
+    private const byte InfoText = 1;
+    private const byte InfoShadow = 5;
     private const byte ButtonText = 32;
 
     // ---- Zustand ---------------------------------------------------------------------------
@@ -435,6 +437,7 @@ public sealed class AdvertisingScreen : RollingScreen
         var background = Assets.Image(Background);
         s.Palette = background.Palette ?? Assets.Palette;
         s.Blit(background, 0, 0);
+        DrawStadiumParts(s, game.Finance(game.ActiveManager).Stadium);
         DrawContracts(s, game);
         DrawSelection(s);
         DrawOfferPanel(s, game);
@@ -473,6 +476,26 @@ public sealed class AdvertisingScreen : RollingScreen
 
     /// <summary>Absage, deren Meldung noch offen ist.</summary>
     private DeclinedAd? OpenDecline => _message.Visible ? _declined : null;
+
+    /// <summary>[ORIGINAL] kb\24 (Datei 0x2B138): Videowürfel und Schriftzug der Höchststufen.</summary>
+    public const int StadiumParts = 24;
+
+    /// <summary>[ORIGINAL] Videowürfel bei Überdachung Stufe 2 (HALLE): (0 | 0) 24 × 30 nach (152 | 87) (Datei 0x2B14C–0x2B17B).</summary>
+    public static readonly StadiumScreen.PartEntry VideoCube = new(new Rect(0, 0, 24, 30), 152, 87);
+
+    /// <summary>[ORIGINAL] Schriftzug auf dem Eis bei Kühlanlage Stufe 2 (MEGAFROST): (24 | 0) 56 × 10 nach (136 | 145) (Datei 0x2B186–0x2B1BC).</summary>
+    public static readonly StadiumScreen.PartEntry IceLettering = new(new Rect(24, 0, 56, 10), 136, 145);
+
+    /// <summary>[ORIGINAL] Beide Teile liegen unter allen Logos und Rahmen; Maske 0xC0 wie im Stadionbild.</summary>
+    private void DrawStadiumParts(Surface s, Stadium stadium)
+    {
+        if (stadium.Level(StadiumFeature.Ueberdachung) == 2)
+            Part(VideoCube);
+        if (stadium.Level(StadiumFeature.Kuehlanlage) == 2)
+            Part(IceLettering);
+
+        void Part(StadiumScreen.PartEntry e) => s.Blit(Assets.Image(StadiumParts), e.Source, e.DestX, e.DestY, transparent: StadiumScreen.PartMask);
+    }
 
     private void DrawContracts(Surface s, GameState game)
     {
@@ -686,9 +709,10 @@ public sealed class AdvertisingScreen : RollingScreen
     {
         var mini = Assets.Mini;
         s.Fill(InfoWindow, Colors.Black);
-        s.TextCentered(mini, 160, InfoWindow.Y + 5, "Firmen-Info: " + company.InfoTitle, InfoTitle);
+        // [ORIGINAL] Datei 0x2BD67–0x2BDE0: zentriert in x 30–290, Grundlinie 100, die Zeilen k = 1 … 4 auf 105 + 8 · k.
+        CompetitionWidgets.Centered(s, mini, 30, 290, 100, "Firmen-Info: " + company.InfoTitle, InfoTitle, InfoShadow);
         for (var i = 0; i < company.Info.Count; i++)
-            s.TextCentered(mini, 160, InfoWindow.Y + 18 + 8 * i, company.Info[i], InfoText);
+            CompetitionWidgets.Centered(s, mini, 30, 290, 113 + 8 * i, company.Info[i], InfoText, InfoShadow);
     }
 }
 
