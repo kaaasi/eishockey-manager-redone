@@ -8,7 +8,8 @@ namespace EishockeyManager.UI.Tests;
 /// <summary>
 /// B11 (= A): „Jede Taste schließt“ wie im Original, Escape und rechte Maustaste bleiben als
 /// Komfort. Fair-Play-Tabelle (Datei 0x2A5DD) und Bestenliste (Datei 0x5DBD8) warten in 0x38:0x118 (Datei 0xB908) nur auf ein
-/// Mausereignis (DGROUP 0x5A16 = 1 oder 3), nicht auf Tasten; die Vereinsstatistik schließt wie die Fair-Play-Tabelle.
+/// Mausereignis (DGROUP 0x5A16 = 1 oder 3), nicht auf Tasten; die Vereinsstatistik wartet nur auf die rechte Maustaste (Datei
+/// 0x2E29B–0x2E2AF).
 /// Vorher rot: jede Taste schloss.
 /// </summary>
 public class BedienungTastenTests
@@ -26,7 +27,8 @@ public class BedienungTastenTests
     [MemberData(nameof(Screens))]
     public void OtherKeys_DoNotClose_EscapeAndMouseDo(string name)
     {
-        foreach (var close in new Action<ScreenDriver>[] { d => d.Press(Key.Escape), d => d.Click(160, 120), d => d.RightClick(160, 120) })
+        foreach (var close in new Action<ScreenDriver>[] { d => d.Press(Key.Escape), d => d.Click(160, 120), d => d.RightClick(160, 120) }
+                     .Where((_, i) => i != 1 || name != "Vereinsstatistik"))
         {
             var d = FlowTests.CreateDriver();
             d.StartNewGame();
@@ -41,6 +43,11 @@ public class BedienungTastenTests
             }
             d.Type("x");
             Assert.Same(screen, d.Host.Current);
+            if (name == "Vereinsstatistik")
+            {
+                d.Click(160, 120);
+                Assert.Same(screen, d.Host.Current);
+            }
             close(d);
             Assert.Same(menu, d.Host.Current);
         }
