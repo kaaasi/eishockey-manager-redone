@@ -51,7 +51,7 @@ public sealed class SeasonEndGameOverScreen : Screen
         if (_dismissedManager is not null || _highscoreShown || HighscoreRules.Key(Host.View.Game.Setup) is null)
             return;
         _highscoreShown = true;
-        Host.Show(new Statistics.HighscoreScreen(Host, this, atGameEnd: true));
+        Host.Show(new Statistics.HighscoreScreen(Host, this));
     }
 
     public override void Update(InputState input, GameActions actions)
