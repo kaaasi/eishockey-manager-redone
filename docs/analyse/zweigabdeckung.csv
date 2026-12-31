@@ -3515,7 +3515,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4201B,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,LineupScreen.cs,12,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x42022,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x4202F,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,Nummer nur bei Eingesetzten.
-0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
+0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,Spalte ART bei Ausgeliehenen in Farbe 0x13.
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
 0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.

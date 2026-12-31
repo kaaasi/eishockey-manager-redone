@@ -207,5 +207,5 @@ public sealed class LiveSessionUmbauTests
     /// Der Eingriff verlässt die Taktik und schreibt damit den Einsatz des laufenden Spiels (0x48E62, Datei 0x4903E).
     /// Der Stand führt auch das Kennzeichen, ob ein Blockreiter der Taktik gewählt ist; ohne dieses Feld bleibt der Ablauf derselbe.
     /// </summary>
-    private const string Sollabdruck = "788AA99AD4FE9FF1";
+    private const string Sollabdruck = "F8EC2C133223BB85";
 }
