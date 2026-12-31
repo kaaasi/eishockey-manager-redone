@@ -81,6 +81,8 @@ Eindeutige Fehler des DOS-Spiels werden nicht nachgebaut; dazu einige bewusste A
 - Noch nicht vollständig mit dem Original verglichen sind vor allem reine Anzeigebildschirme; weitere Unterschiede sind möglich.
 - Bekannte offene Punkte (nach einem Eingriff im Live-Spiel): Eine Taktikänderung eines Vereins ohne Reihe und neu berechnete
   Vereinswerte wirken womöglich nicht wie im Original; ein ersetzter Verletzter im Nationalteam behält womöglich nicht seine Reihe.
+- Bekannter Fehler beim Vollbild (F11): Beim Zurückschalten ins Fenster bleibt Windows manchmal auf der niedrigen Auflösung
+  1024 × 768. Nochmals F11 oder das Beenden des Spiels stellt die gewohnte Auflösung wieder her.
 
 ## [0.9]
 
