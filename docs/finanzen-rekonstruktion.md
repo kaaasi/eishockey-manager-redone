@@ -740,3 +740,8 @@ Vorlage: `original/spielstaende/bilder/file15_2_stadion.png` und `file15_3_finan
   der Hinweistext „… ausbauen“ beginnt bei x = 213, y = 201 (Randzeile, nicht geändert, solange die Auswahl-Zeilen ohne Bild bleiben).
 - **G8 Finanzübersicht:** rechte Übersicht stimmt zustandsgleich ohne Verschiebung (dx = dy = 0; Zeilen 130, 154, 166, 214 praktisch
   pixelgleich). Die 1–2 px tieferen Zeilen im Video waren Videoversatz. **Keine Änderung nötig**, G8 erledigt.
+- **Nachtrag (Runde 36, Spur `funde-verein`):** Stadion (`pixel_stadion`, `file43_*`, `file44_1`, `file44_2`) ist pixelgleich, in den Finanzen (`pixel_finanzen`, `file08_2`,
+  `file15_3`, `file41_2` bis `_8`) bleiben nur der Knopf „Buch“ und einzelne Pixel der Kurslinien. Die Beträge der Übersicht stehen linksbündig ab x 246 und werden auf neun Stellen
+  aufgefüllt (DGROUP 0x374), sie sind nicht rechtsbündig. Ablauf: `emtool screens gamedata <ziel> pixel-vereinskasse`.
+  In der Tabelle „Bau“ des Stadions haben die Restwochen die Mindestbreite 2. Die Tabelle wird nur bis x 188 gelöscht, deshalb bleibt nach dem Zurückschalten die Klammer
+  von „SITZE MIT KISSEN (Noch 8 Wochen)“ bei x 189–190 stehen (`file43_7`).

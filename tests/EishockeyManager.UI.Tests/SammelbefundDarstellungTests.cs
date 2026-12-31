@@ -104,16 +104,16 @@ public class SammelbefundDarstellungTests
         var d = Open("Stadion");
         var s = d.Surface;
         var mini = new Assets(TestGameData.Load()).Mini;
-        var y = Screens.ManagerArea.StadiumScreen.FeatureRow(0).Y + 1;
+        var y = Screens.ManagerArea.StadiumScreen.FeatureRow(0).Y;
         var color = Enumerable.Range(0, 8).Select(x => s.Pixels[(y + 1) * Surface.Width + x])
             .First(c => c != s.Pixels[(y + 1) * Surface.Width + 200]);
         AssertDrawn(s, e =>
         {
             for (var i = 0; i < Core.Stadium.FeatureCount; i++)
             {
-                var row = Screens.ManagerArea.StadiumScreen.FeatureRow(i).Y + 1;
+                var row = Screens.ManagerArea.StadiumScreen.FeatureRow(i).Y;
                 e.Text(mini, 1, row, Core.Stadium.Features[i].Label, color);
-                e.Text(mini, 55, row, ":", color);
+                e.Text(mini, 55, row, ":", 31); // Teil des Werts „: …“ (Datei 0x3D4E4, 0x3D5FB)
             }
         }, "Liste");
     }

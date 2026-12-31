@@ -489,8 +489,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x09061,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,38,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09067,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,44,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09072,0x08EF2,Basis 0x62c,Spiel,Bedingung,DebCupGamesScreen.cs,55,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
-0x090C9,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.PowerPlay.cs,83,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
-0x090CF,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.PowerPlay.cs,77,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
+0x090C9,0x08EF2,Basis 0x62c,Spiel,Bedingung,TransferScreen.cs,3,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
+0x090CF,0x08EF2,Basis 0x62c,Spiel,Bedingung,TransferScreen.cs,9,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09147,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,7,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
 0x09181,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,0,bewusst anders,MatchEngine.LineChanges.cs:ChangeLines,"[ABWEICHUNG] „≥“ statt „=“: Der Ring beginnt auch dann bei Reihe 1, wenn die vierte Reihe wegfällt, während sie spielt."
 0x0918F,0x08EF2,Basis 0x62c,Spiel,Bedingung,MatchEngine.LineChanges.cs,14,umgesetzt,MatchEngine.LineChanges.cs:ChangeLines,
@@ -804,11 +804,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0B8F1,0x0B8C2,Basis 0x99f,übrige,Schleife,,,ohne Wirkung,,"Speicher mit einem Byte füllen, Schleifenzähler 32 Bit."
 0x0B8F3,0x0B8C2,Basis 0x99f,übrige,Bedingung,,,ohne Wirkung,,"Speicher mit einem Byte füllen, Schleifenzähler 32 Bit."
 0x0B8F8,0x0B8C2,Basis 0x99f,übrige,Schleife,,,ohne Wirkung,,"Speicher mit einem Byte füllen, Schleifenzähler 32 Bit."
-0x0B924,0x0B908,Basis 0x99f,übrige,Bedingung,CreditsScreen.cs,28,ohne Wirkung,,DGROUP 0x5A26 wird bei jeder Abfrage auf 0 gesetzt (Datei 0x0C068).
-0x0B92B,0x0B908,Basis 0x99f,übrige,Bedingung,CreditsScreen.cs,35,ohne Wirkung,,"DGROUP 0x5A24 ist genau dann 1, wenn ein Mausereignis vorliegt; das prüfen die nächsten beiden Sprünge."
-0x0B932,0x0B908,Basis 0x99f,übrige,Bedingung,CreditsScreen.cs,42,umgesetzt,CreditsScreen.cs:Update;HighscoreScreen.cs:Update,
-0x0B939,0x0B908,Basis 0x99f,übrige,Bedingung,CreditsScreen.cs,49,umgesetzt,CreditsScreen.cs:Update;HighscoreScreen.cs:Update,
-0x0B950,0x0B908,Basis 0x99f,übrige,Schleife,CreditsScreen.cs,72,bewusst anders,MainMenuScreen.cs:Update,[ABWEICHUNG] im Hauptmenü: Der versteckte Dauerlauf (DGROUP 0x1DB) entfällt; nur darin wartet das Original nicht auf einen Klick.
+0x0B924,0x0B908,Basis 0x99f,übrige,Bedingung,SeasonEndTrophyScreen.cs,9,ohne Wirkung,,DGROUP 0x5A26 wird bei jeder Abfrage auf 0 gesetzt (Datei 0x0C068).
+0x0B92B,0x0B908,Basis 0x99f,übrige,Bedingung,SeasonEndTrophyScreen.cs,2,ohne Wirkung,,"DGROUP 0x5A24 ist genau dann 1, wenn ein Mausereignis vorliegt; das prüfen die nächsten beiden Sprünge."
+0x0B932,0x0B908,Basis 0x99f,übrige,Bedingung,SeasonEndTrophyScreen.cs,2,umgesetzt,CreditsScreen.cs:Update;HighscoreScreen.cs:Update,
+0x0B939,0x0B908,Basis 0x99f,übrige,Bedingung,SeasonEndTrophyScreen.cs,5,umgesetzt,CreditsScreen.cs:Update;HighscoreScreen.cs:Update,
+0x0B950,0x0B908,Basis 0x99f,übrige,Schleife,SeasonEndTrophyScreen.cs,28,bewusst anders,MainMenuScreen.cs:Update,[ABWEICHUNG] im Hauptmenü: Der versteckte Dauerlauf (DGROUP 0x1DB) entfällt; nur darin wartet das Original nicht auf einen Klick.
 0x0B965,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,17,umgesetzt,ClubStatisticsScreen.cs:Number,
 0x0B96A,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,22,umgesetzt,ClubStatisticsScreen.cs:Number,
 0x0B970,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,28,umgesetzt,ClubStatisticsScreen.cs:Number,
@@ -818,13 +818,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0B9A5,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,81,umgesetzt,ClubStatisticsScreen.cs:Number,
 0x0B9AC,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,88,ohne Wirkung,,Komma statt Punkt nur bei Umrechnungsteiler 4 (andere Währung); DGROUP 0x79D ist fest 3.
 0x0B9B3,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,95,ohne Wirkung,,Komma statt Punkt nur bei Umrechnungsteiler 4 (andere Währung); DGROUP 0x79D ist fest 3.
-0x0BA10,0x0B954,Basis 0x99f,übrige,Schleife,ClubStatisticsScreen.cs,188,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BA17,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,195,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BA3C,0x0B954,Basis 0x99f,übrige,Schleife,ClubStatisticsScreen.cs,232,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BA4C,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,248,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BA53,0x0B954,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,255,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BA74,0x0B954,Basis 0x99f,übrige,Schleife,ClubStatisticsScreen.cs,288,umgesetzt,ClubStatisticsScreen.cs:Number,
-0x0BAA0,0x0B954,Basis 0x99f,übrige,Schleife,ClubStatisticsScreen.cs,332,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA10,0x0B954,Basis 0x99f,übrige,Schleife,FinanceScreen.cs,5,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA17,0x0B954,Basis 0x99f,übrige,Bedingung,FinanceScreen.cs,2,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA3C,0x0B954,Basis 0x99f,übrige,Schleife,FinanceScreen.cs,39,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA4C,0x0B954,Basis 0x99f,übrige,Bedingung,FinanceScreen.cs,55,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA53,0x0B954,Basis 0x99f,übrige,Bedingung,FinanceScreen.cs,62,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BA74,0x0B954,Basis 0x99f,übrige,Schleife,FinanceScreen.cs,95,umgesetzt,ClubStatisticsScreen.cs:Number,
+0x0BAA0,0x0B954,Basis 0x99f,übrige,Schleife,FinanceScreen.cs,139,umgesetzt,ClubStatisticsScreen.cs:Number,
 0x0BB1D,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,14,ohne Wirkung,,Farbe 0 wird zu 255; beide sind schwarz.
 0x0BB31,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,34,umgesetzt,TransferDialog.cs:UpdateAmount;SetupScreen.cs:IsAllowed,
 0x0BB71,0x0BAFB,Basis 0x99f,übrige,Bedingung,GameState.SlotNumbers.cs,98,ohne Wirkung,,Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
@@ -1366,8 +1366,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2AD95,0x2A9AD,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,128,umgesetzt,AdvertisingScreen.cs:PanelTextsOf,„Angebot“ oder „Prämie“.
 0x2AE59,0x2A9AD,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:StepPauseFrames,Nach dem Rollen keine Pause.
 0x2AE76,0x2A9AD,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:StepPauseFrames,"Pause ohne „Scrolling“; beim bloßen Zeigen (0,16 s) nicht nachgebaut, dort ohne Folge."
-0x2B150,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,280,fehlt,,Z2-01: Videowürfel im Bild bei Überdachung HALLE (kb\24) fehlt.
-0x2B18B,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,221,fehlt,,Z2-01: Schriftzug auf dem Eis bei Kühlanlage MEGAFROST (kb\24) fehlt.
+0x2B150,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:DrawStadiumParts,
+0x2B18B,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:DrawStadiumParts,
 0x2B357,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:Enter,Klick aus der Angebotsschleife gilt der neuen Fläche.
 0x2B376,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:BoardHit,Trefferfläche der Banden.
 0x2B37B,0x2B0C0,Ov 0xe0 (3810),übrige,Bedingung,AdvertisingScreen.cs,0,umgesetzt,AdvertisingScreen.cs:BoardHit,Trefferfläche der Banden.
@@ -2759,8 +2759,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3A197,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,92,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Abstieg nur für Platz 12 und nur, wenn darunter noch eine Liga ist."
 0x3A1A7,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Bedingung,FinanceTalent.cs,108,umgesetzt,FinanceYouth.cs:YouthSeasonChange,"Nachrücken der Stärke nur für Jugend und Junioren, nicht für die Schüler."
 0x3A242,0x3A13B,Ov 0xf8 (4711),Tagesablauf,Schleife,FinanceTalent.cs,263,umgesetzt,FinanceYouth.cs:YouthSeasonChange,Schleife vom ältesten zum jüngsten Team.
-0x3A33B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,119,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A373,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,63,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
+0x3A33B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:Draw,
+0x3A373,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:Draw,
 0x3A439,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,4,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
 0x3A43B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,6,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
 0x3A441,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,12,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
@@ -2769,20 +2769,20 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3A44F,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,26,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
 0x3A455,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,32,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
 0x3A457,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,34,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A45D,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,40,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A463,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,37,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A465,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,35,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A46B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,29,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A471,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,23,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A473,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,21,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A479,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,15,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
-0x3A558,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,208,umgesetzt,YouthScreen.cs:Draw,Drei Fahnen.
-0x3A565,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,221,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A56B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,227,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A5CE,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,177,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A629,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,86,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A62B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,84,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
-0x3A631,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,78,fehlt,,"Z2-09: Linien der Ligatafel weichen ab: heller Strich unter statt über der Linie und nur bei dreien, Achsen dreifarbig mit Teilstrichen."
+0x3A45D,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,38,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A463,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,32,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A465,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,30,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A46B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,24,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A471,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,18,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A473,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,16,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A479,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,10,umgesetzt,YouthScreen.cs:LabelBaseline,Beschriftung über oder unter der Fahne.
+0x3A558,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,9,umgesetzt,YouthScreen.cs:Draw,Drei Fahnen.
+0x3A565,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
+0x3A56B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
+0x3A5CE,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
+0x3A629,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
+0x3A62B,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
+0x3A631,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,0,umgesetzt,YouthScreen.cs:DrawAxes,
 0x3A65A,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,37,umgesetzt,YouthScreen.cs:Update,Linke Taste.
 0x3A685,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,6,umgesetzt,YouthScreen.cs:Update,Zeile der Mannschaft über die ganze Breite.
 0x3A68A,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,11,umgesetzt,YouthScreen.cs:Update,Zeile der Mannschaft über die ganze Breite.
@@ -2806,10 +2806,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3A78D,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,11,umgesetzt,YouthTeam.cs:BarFunding,"Klick in den Balken, abgerundet auf den Schritt."
 0x3A78F,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,9,umgesetzt,YouthTeam.cs:BarFunding,"Klick in den Balken, abgerundet auf den Schritt."
 0x3A796,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,2,umgesetzt,YouthTeam.cs:BarFunding,"Klick in den Balken, abgerundet auf den Schritt."
-0x3A7FC,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,100,umgesetzt,YouthScreen.cs:Update,Neu gezeichnet nur nach einer Änderung.
-0x3A857,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,FinanceYouth.cs,191,umgesetzt,YouthScreen.cs:Update,Zeile der Mannschaft über die ganze Breite.
-0x3A861,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,FinanceYouth.cs,201,fehlt,,"Z2-04: Nur die rechte Taste schließt, im Remake auch ein Linksklick neben das Förderfenster."
-0x3A87C,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,FinanceYouth.cs,228,ohne Wirkung,,Der Rückgabewert wird vom Hauptmenü nicht gelesen.
+0x3A7FC,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,96,umgesetzt,YouthScreen.cs:Update,Neu gezeichnet nur nach einer Änderung.
+0x3A857,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,5,umgesetzt,YouthScreen.cs:Update,Zeile der Mannschaft über die ganze Breite.
+0x3A861,0x3A24B,Ov 0xf8 (4711),übrige,Schleife,YouthScreen.cs,5,umgesetzt,YouthScreen.cs:Update,
+0x3A87C,0x3A24B,Ov 0xf8 (4711),übrige,Bedingung,YouthScreen.cs,32,ohne Wirkung,,Der Rückgabewert wird vom Hauptmenü nicht gelesen.
 0x3A89C,0x3A88A,Ov 0xf8 (4711),Wettbewerbe,Bedingung,EuropeanCupScreen.cs,7,umgesetzt,MatchEngine.LivePages.cs:After,Freundschaftsspiel zeigt keine Seite.
 0x3A8A7,0x3A88A,Ov 0xf8 (4711),Wettbewerbe,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,MatchEngine.LivePages.cs:After,Drittelpause nach Minute 20 und 40.
 0x3A8AD,0x3A88A,Ov 0xf8 (4711),Wettbewerbe,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,MatchEngine.LivePages.cs:After,Drittelpause nach Minute 20 und 40.
@@ -2981,7 +2981,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3C222,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,NationalTeamResidue.cs,38,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
 0x3C22B,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,NationalTeamResidue.cs,29,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
 0x3C243,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,NationalTeamResidue.cs,5,umgesetzt,CupsNational.cs:ApplyBonus,"Drei Werte je Spieler, einer mit einem Punkt weniger, höchstens 99."
-0x3C2D4,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,15,umgesetzt,FriendliesScreen.cs:Update,"Erster Klick wählt, zweiter vereinbart."
+0x3C2D4,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,7,umgesetzt,FriendliesScreen.cs:Update,"Erster Klick wählt, zweiter vereinbart."
 0x3C2DA,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,10,umgesetzt,FriendliesScreen.cs:NationAt,Trefferliste der Länder und des Infofelds.
 0x3C2E8,0x3B8F7,Ov 0xf8 (4711),übrige,Bedingung,FriendliesScreen.cs,4,umgesetzt,FriendliesScreen.cs:Hovered,Neue Anzeige nur bei anderem Land.
 0x3C34B,0x3B8F7,Ov 0xf8 (4711),übrige,Schleife,CupsNational.GameState.cs,2,umgesetzt,FriendliesScreen.cs:Update,Rechte Taste schließt.
@@ -3056,7 +3056,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3D690,0x3D45F,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:PlacesValue,Plätze oder Baustelle mit Restwochen.
 0x3D6A5,0x3D45F,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:PlacesValue,Plätze oder Baustelle mit Restwochen.
 0x3D6E8,0x3D45F,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:PlacesValue,Plätze oder Baustelle mit Restwochen.
-0x3D774,0x3D45F,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,10,umgesetzt,StadiumScreen.cs:Draw,"Neun Bereiche, zwei Platzarten."
+0x3D774,0x3D45F,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Draw,"Neun Bereiche, zwei Platzarten."
 0x3D925,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:DrawBuildings,Fünf Teile ab Stufe 1.
 0x3D9E9,0x3D7F8,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:DrawBuildings,Fünf Teile ab Stufe 1.
 0x3DB29,0x3D7F8,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Arrows,Pfeilpaar des Eintritts.
@@ -3067,18 +3067,18 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3DC02,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Hotspots,"Bereich im Bild, erster Treffer."
 0x3DC3C,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Hotspots,"Bereich im Bild, erster Treffer."
 0x3DC54,0x3D7F8,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,5,umgesetzt,StadiumScreen.cs:Hotspots,"Bereich im Bild, erster Treffer."
-0x3DC5D,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,4,umgesetzt,StadiumScreen.cs:HitTest,Ohne Treffer im Bild zählt die Liste; zu den zusätzlichen Flächen des Remakes siehe Z2-12.
-0x3DC63,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,10,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
-0x3DC69,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,16,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
-0x3DC70,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,23,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
-0x3DC77,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,30,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
-0x3DC80,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,39,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
-0x3DC89,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,48,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
-0x3DC92,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,57,umgesetzt,StadiumScreen.cs:HitTest,Bild vor Liste.
-0x3DC99,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,64,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
-0x3DC9F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,70,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
-0x3DCC0,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,103,umgesetzt,StadiumScreen.cs:DrawRight,"Hinweis „… ausbauen“, außerhalb leer."
-0x3DD49,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,64,umgesetzt,StadiumScreen.cs:DrawRight,"Hinweis „… ausbauen“, außerhalb leer."
+0x3DC5D,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,2,umgesetzt,StadiumScreen.cs:HitTest,Ohne Treffer im Bild zählt die Liste; zu den zusätzlichen Flächen des Remakes siehe Z2-12.
+0x3DC63,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
+0x3DC69,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
+0x3DC70,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:FeatureRow,"Zeile der Liste; Lage ein Pixel, Breite fünf Pixel anders (Z2-12)."
+0x3DC77,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
+0x3DC80,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
+0x3DC89,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
+0x3DC92,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:HitTest,Bild vor Liste.
+0x3DC99,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
+0x3DC9F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:SeatsRow,Zeilen der Sitz- und Stehplätze.
+0x3DCC0,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,6,umgesetzt,StadiumScreen.cs:DrawRight,"Hinweis „… ausbauen“, außerhalb leer."
+0x3DD49,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,41,umgesetzt,StadiumScreen.cs:DrawRight,"Hinweis „… ausbauen“, außerhalb leer."
 0x3DD98,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,5,umgesetzt,StadiumScreen.cs:Update,Linke Taste.
 0x3DD9F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,12,umgesetzt,StadiumScreen.cs:Update,Eintritt 10 bis 30 DM.
 0x3DDBC,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,umgesetzt,StadiumScreen.cs:Update,Eintritt 10 bis 30 DM.
@@ -3099,32 +3099,32 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3DF7F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,umgesetzt,FinanceStadium.cs:CanSelect,Nichts mehr auszubauen.
 0x3DFF4,0x3D7F8,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Arrows,Pfeilpaar der Stufenwahl.
 0x3DFFA,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,6,umgesetzt,FinanceStadium.cs:FirstTarget,"Jetzige Stufe, bei Plätzen 0."
-0x3E080,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,60,fehlt,,Z2-13: Rechte Taste bricht nur die Stufenwahl ab; im Remake verlässt sie den Bildschirm oder schaltet die Tabelle um.
-0x3E08A,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,50,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
-0x3E091,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,43,fehlt,,"Z2-16: Klick zählt bei 212 < x < 316, im Remake bei x 212 bis 314."
-0x3E098,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,36,fehlt,,"Z2-16: Klick zählt bei 212 < x < 316, im Remake bei x 212 bis 314."
-0x3E09E,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,30,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
-0x3E0A4,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,ArrowPair.cs,24,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
-0x3E0C8,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,5,umgesetzt,StadiumScreen.cs:Update,Pfeile nur beim Drücken.
-0x3E0D2,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,5,umgesetzt,StadiumScreen.cs:Update,Pfeile nur beim Drücken.
-0x3E0E0,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,9,umgesetzt,FinanceStadium.cs:Cost,Ziel über der jetzigen und höchstens der größten Stufe.
-0x3E11F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,fehlt,,Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
-0x3E124,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,fehlt,,Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
-0x3E12A,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,fehlt,,Z2-10: Vergleich ohne Vorzeichen: Mit negativem Konto gilt jede Stufe als bezahlbar; das Remake sperrt (Zweifelsfall).
+0x3E080,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:UpdateSelection,
+0x3E08A,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
+0x3E091,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:LevelBox;StadiumScreen.cs:UpdateSelection,
+0x3E098,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:LevelBox;StadiumScreen.cs:UpdateSelection,
+0x3E09E,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
+0x3E0A4,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:LevelBox,Klick auf das Feld der Stufe.
+0x3E0C8,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Update,Pfeile nur beim Drücken.
+0x3E0D2,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:Update,Pfeile nur beim Drücken.
+0x3E0E0,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,FinanceStadium.cs:Cost,Ziel über der jetzigen und höchstens der größten Stufe.
+0x3E11F,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,StadiumScreen.cs:Step,[ABWEICHUNG] Vergleich ohne Vorzeichen: Im Original gilt mit negativem Konto jede Stufe als bezahlbar; das Remake sperrt sie (Fehler des Originals).
+0x3E124,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,StadiumScreen.cs:Step,[ABWEICHUNG] Vergleich ohne Vorzeichen: Im Original gilt mit negativem Konto jede Stufe als bezahlbar; das Remake sperrt sie (Fehler des Originals).
+0x3E12A,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,StadiumScreen.cs:Step,[ABWEICHUNG] Vergleich ohne Vorzeichen: Im Original gilt mit negativem Konto jede Stufe als bezahlbar; das Remake sperrt sie (Fehler des Originals).
 0x3E135,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,umgesetzt,FinanceStadium.cs:Cost,Ziel über der jetzigen und höchstens der größten Stufe.
 0x3E203,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,5,umgesetzt,StadiumScreen.cs:Update,Nur die linke Taste fragt nach.
 0x3E20E,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,16,umgesetzt,FinanceStadium.cs:FirstTarget,Ziel gleich der jetzigen Stufe: keine Frage.
-0x3E229,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,15,fehlt,,Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
-0x3E22E,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,10,fehlt,,Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
-0x3E233,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,5,fehlt,,Z2-10: Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen (Zweifelsfall).
+0x3E229,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,FinanceStadium.cs:QuoteConstruction,"[ABWEICHUNG] Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen, das Remake nicht (Fehler des Originals)."
+0x3E22E,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,FinanceStadium.cs:QuoteConstruction,"[ABWEICHUNG] Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen, das Remake nicht (Fehler des Originals)."
+0x3E233,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,bewusst anders,FinanceStadium.cs:QuoteConstruction,"[ABWEICHUNG] Dieselbe Prüfung vor der Frage: Mit negativem Konto lässt das Original bauen, das Remake nicht (Fehler des Originals)."
 0x3E314,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,FinanceStadium.cs:DrawOffer,Rabatt in einem Drittel der Fälle 0.
 0x3E384,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,5,umgesetzt,FinanceStadium.cs:AnswerConstruction,"Ja baut, Nein lässt die Baufirma beleidigt."
 0x3E426,0x3D7F8,Ov 0x100 (4A4C),übrige,Bedingung,FinanceStadium.cs,0,umgesetzt,FinanceStadium.cs:Begin,Zielstufe oder Zielplätze.
 0x3E4D9,0x3D7F8,Ov 0x100 (4A4C),übrige,Schleife,StadiumScreen.cs,5,umgesetzt,StadiumScreen.cs:Update,Rechte Taste schließt.
-0x3E5B0,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,fehlt,,Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
-0x3E5B2,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,fehlt,,Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
-0x3E5B7,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,fehlt,,Z2-10: Farbe der Kosten nach demselben Vergleich: bei negativem Konto „bezahlbar“ (Zweifelsfall).
-0x3E5ED,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,38,umgesetzt,StadiumScreen.cs:TargetText,Stufenname oder Platzzahl.
+0x3E5B0,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,bewusst anders,StadiumScreen.cs:DrawRight,"[ABWEICHUNG] Farbe der Kosten nach demselben Vergleich: Mit negativem Konto zeigt das Original „bezahlbar“, das Remake nicht (Fehler des Originals)."
+0x3E5B2,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,bewusst anders,StadiumScreen.cs:DrawRight,"[ABWEICHUNG] Farbe der Kosten nach demselben Vergleich: Mit negativem Konto zeigt das Original „bezahlbar“, das Remake nicht (Fehler des Originals)."
+0x3E5B7,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,bewusst anders,StadiumScreen.cs:DrawRight,"[ABWEICHUNG] Farbe der Kosten nach demselben Vergleich: Mit negativem Konto zeigt das Original „bezahlbar“, das Remake nicht (Fehler des Originals)."
+0x3E5ED,0x3E52B,Ov 0x100 (4A4C),übrige,Bedingung,StadiumScreen.cs,0,umgesetzt,StadiumScreen.cs:TargetText,Stufenname oder Platzzahl.
 0x3E6CF,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,61,umgesetzt,FinanceMonthly.cs:TeamValueSum,Summe der vier Teamwerte
 0x3E734,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:MonthlyIncomeThirds,Summe über alle elf Werbeflächen; Banden je Feld
 0x3E741,0x3E657,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceMonthly.cs,6,umgesetzt,FinanceMonthly.cs:MonthlyReceivableInterestThirds,"Eigener Satz zählt nicht als Schuldner, die Bank (Satz 4) immer"
@@ -3285,16 +3285,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3FD62,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Bedingung,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:Duration,Option nur bei Wurf 0 von 0 bis 7
 0x3FDCA,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
 0x3FDD3,0x3FB47,Ov 0x100 (4A4C),Tagesablauf,Schleife,FinanceSponsors.cs,0,umgesetzt,FinanceSponsors.cs:RefreshSponsorOffers,"Zehn Partner je Art, fünf Arten"
-0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,2,umgesetzt,ContractsScreen.cs:LeaveBelowY,
+0x400B2,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:LeaveBelowY,
 0x400B8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:LeaveBelowY,
-0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
-0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
-0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
-0x4011F,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,18,umgesetzt,ContractsScreen.cs:Update,Rechtsklick sonst verlässt den Bildschirm.
-0x40129,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,28,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
-0x40132,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,LineupScreen.cs,37,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x400EE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F3,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400F8,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:IsNameColumn,
+0x400FE,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
+0x40107,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:RowAt,
+0x4011F,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Rechtsklick sonst verlässt den Bildschirm.
+0x40129,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x40132,0x3FFE0,Ov 0x108 (4D30),übrige,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x40162,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x4019D,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:Update,Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
 0x401DA,0x3FFE0,Ov 0x108 (4D30),übrige,Bedingung,ContractDialog.cs,4,umgesetzt,ContractsScreen.cs:DialogRect,Lage der Verhandlung nach Zeile < 12.
@@ -3498,29 +3498,29 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x41E57,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,ContractsScreen.cs,138,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x41F0E,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,76,ohne Wirkung,,Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
 0x41F41,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,25,ohne Wirkung,,Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
-0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,7,umgesetzt,TransferScreen.cs:Draw,
-0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,14,umgesetzt,TransferScreen.cs:Draw,
-0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,31,umgesetzt,TransferScreen.cs:Draw,
-0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,82,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
-0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,92,umgesetzt,TeamUi.cs:ContractRowColor;TeamUi.cs:TransferRowColor,
-0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,101,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,94,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,84,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,77,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,70,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,56,umgesetzt,TeamUi.cs:ContractRowColor,
-0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,46,umgesetzt,TeamUi.cs:TransferRowColor,
-0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,39,umgesetzt,TeamUi.cs:TransferRowColor,
-0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,29,umgesetzt,TeamUi.cs:TransferRowColor,
+0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,5,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
+0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor;TeamUi.cs:TransferRowColor,
+0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FDA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FE1,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FEF,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:ContractRowColor,
+0x41FF9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,8,umgesetzt,TeamUi.cs:TransferRowColor,
+0x42000,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,2,umgesetzt,TeamUi.cs:TransferRowColor,
+0x4200A,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:TransferRowColor,
 0x4201B,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,LineupScreen.cs,12,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x42022,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x4202F,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,Nummer nur bei Eingesetzten.
-0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,43,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
+0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,fehlt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,"Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13; in „Verträge“ und Transferliste umgesetzt, in den Aufstellungen offen (Spur funde-mannschaft)."
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
-0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
-0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
+0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
+0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x422A2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,TeamUi.cs:StatusColor,
-0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
+0x422AC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x422EB,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:Draw,"„IM TEAM“, leer oder Strafminuten."
 0x4233D,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,Squad.Training.cs:ExhaustionWarning,Belastung über 130 in Farbe 0x10.
 0x423AA,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:ContractText,„kein V.“ bei Laufzeit 0.
@@ -3880,10 +3880,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x45D3E,0x45CD0,Ov 0x110 (502F),übrige,Schleife,GameState.AddManager.Swap.cs,110,ohne Wirkung,,Der einzige Aufrufer übergibt immer Zeile 1.
 0x45D51,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,11,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
 0x45D74,0x45D46,Ov 0x110 (502F),übrige,Bedingung,ContractsScreen.cs,46,ohne Wirkung,,Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
-0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,536,umgesetzt,TransferScreen.cs:Draw,
-0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,510,umgesetzt,TransferScreen.cs:Draw,
-0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,421,umgesetzt,TransferScreen.cs:Draw;Transfer.cs:HasNationRecord,
-0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,390,umgesetzt,TransferScreen.cs:Draw,
+0x46073,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x4608D,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
+0x460E6,0x46000,Ov 0x118 (52F7),übrige,Bedingung,Transfer.cs,0,umgesetzt,TransferScreen.cs:Draw;Transfer.cs:HasNationRecord,
+0x46105,0x46000,Ov 0x118 (52F7),übrige,Bedingung,TransferScreen.cs,0,umgesetzt,TransferScreen.cs:Draw,
 0x461E3,0x46000,Ov 0x118 (52F7),übrige,Schleife,Transfer.cs,168,umgesetzt,TransferScreen.cs:Draw,
 0x463BE,0x46000,Ov 0x118 (52F7),übrige,Schleife,TransferScreen.cs,19,umgesetzt,TransferScreen.cs:Draw,
 0x46426,0x463CC,Ov 0x118 (52F7),übrige,Tabellengrenze,Transfer.Purchase.cs,62,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Zeile ist höchstens 3.
@@ -5378,8 +5378,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x57E4F,0x57CFB,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:SummaryValueColor,
 0x57E51,0x57CFB,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:SummaryValueColor,
 0x57E57,0x57CFB,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:SummaryValueColor,
-0x57EB5,0x57CFB,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,77,umgesetzt,FinanceScreen.cs:DrawPartners,
-0x57EC1,0x57CFB,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,89,umgesetzt,FinanceScreen.cs:DrawPartners,
+0x57EB5,0x57CFB,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,32,umgesetzt,FinanceScreen.cs:DrawPartners,
+0x57EC1,0x57CFB,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,44,umgesetzt,FinanceScreen.cs:DrawPartners,
 0x57F21,0x57ECF,Ov 0x138 (63A2),übrige,Tabellengrenze,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawSummary,
 0x57F28,0x57ECF,Ov 0x138 (63A2),übrige,Tabelle 14 Fälle,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawSummary,
 0x57F4D,0x57ECF,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceBank.cs:FinanceOverviewLoans,
@@ -5400,15 +5400,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x58144,0x57ECF,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:SummaryValueColor,
 0x5814A,0x57ECF,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:SummaryValueColor,
 0x58197,0x57ECF,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,10,umgesetzt,FinanceScreen.cs:DrawSummary,
-0x581E9,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,5,umgesetzt,FinanceScreen.cs:DrawStock,
+0x581E9,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawStock,
 0x58200,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawStock,
 0x58223,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawStock,
 0x58255,0x581C2,Ov 0x138 (63A2),übrige,Tabellengrenze,FinanceScreen.cs,22,ohne Wirkung,,Zeilennummer über 3 kommt nicht vor: Die Schleife zählt 0 bis 3.
 0x5825C,0x581C2,Ov 0x138 (63A2),übrige,Tabelle 4 Fälle,FinanceScreen.cs,29,umgesetzt,FinanceScreen.cs:DrawStock,
-0x5834B,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,71,umgesetzt,FinanceScreen.cs:DrawStock,
-0x5837A,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,118,umgesetzt,FinanceScreen.cs:DrawStock,
-0x583DE,0x581C2,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,218,umgesetzt,FinanceScreen.cs:DrawStock,
-0x583F2,0x581C2,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,238,umgesetzt,FinanceScreen.cs:DrawStock,
+0x5834B,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawStock,
+0x5837A,0x581C2,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:DrawStock,
+0x583DE,0x581C2,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,8,umgesetzt,FinanceScreen.cs:DrawStock,
+0x583F2,0x581C2,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,28,umgesetzt,FinanceScreen.cs:DrawStock,
 0x58435,0x58409,Ov 0x138 (63A2),übrige,Bedingung,FinanceAmountBar.cs,12,ohne Wirkung,,Schrittwert 0 kommt nicht vor: Er ist Höchstwert / 154 + 1.
 0x58444,0x58409,Ov 0x138 (63A2),übrige,Bedingung,FinanceAmountBar.cs,0,umgesetzt,FinanceAmountBar.cs:Pixels,
 0x58467,0x58409,Ov 0x138 (63A2),übrige,Bedingung,FinanceAmountBar.cs,0,umgesetzt,FinanceAmountBar.cs:FromPixels,
@@ -5473,7 +5473,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x589D6,0x588CA,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,72,umgesetzt,FinanceScreen.cs:DrawChart,
 0x589DB,0x588CA,Ov 0x138 (63A2),übrige,Bedingung,FinanceScreen.cs,77,umgesetzt,FinanceScreen.cs:DrawChart,
 0x589E1,0x588CA,Ov 0x138 (63A2),übrige,Schleife,FinanceScreen.cs,83,umgesetzt,FinanceScreen.cs:DrawChart,
-0x58B82,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Bedingung,BoerseStart.cs,82,umgesetzt,FinanceScreen.cs:PartnersOf,Mitmanager ohne den eigenen.
+0x58B82,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Bedingung,FinanceScreen.cs,5,umgesetzt,FinanceScreen.cs:PartnersOf,Mitmanager ohne den eigenen.
 0x58BD2,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Schleife,BoerseStart.cs,2,umgesetzt,FinanceScreen.cs:PartnersOf,Mitmanager ohne den eigenen.
 0x58C04,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Bedingung,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:HighestHistory,
 0x58C21,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Schleife,FinanceScreen.cs,0,umgesetzt,FinanceScreen.cs:HighestHistory,
@@ -5704,16 +5704,16 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5AA7D,0x5AA34,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,73,ohne Wirkung,,Ende der Suche nach 64 Vereinen; jeder Satz steht in der Datenbank.
 0x5AADB,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,59,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AAE7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,71,ohne Wirkung,,Vergleicht den gerade gesetzten Wert mit sich selbst; immer wahr.
-0x5AB0D,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,109,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB20,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,128,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB2E,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,142,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB34,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,148,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,219,umgesetzt,Transfer.Pool.cs:DrawLeagueName;Transfer.Pool.cs:CaptureDatabaseNames,
-0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,263,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABB8,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,280,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABC4,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,292,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABD1,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Squad.Setup.cs,305,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
-0x5ABDA,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Squad.Setup.cs,314,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB0D,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,106,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB20,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,87,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB2E,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,73,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB34,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,67,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5AB7B,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,4,umgesetzt,Transfer.Pool.cs:DrawLeagueName;Transfer.Pool.cs:CaptureDatabaseNames,
+0x5ABA7,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,0,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABB8,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,15,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABC4,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,27,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABD1,0x5AAA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,40,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
+0x5ABDA,0x5AAA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,49,umgesetzt,Transfer.Pool.cs:DrawLeagueName,
 0x5AC1D,0x5AC03,Ov 0x140 (66C3),übrige,Bedingung,,,ohne Wirkung,,Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
 0x5AC44,0x5AC03,Ov 0x140 (66C3),übrige,Bedingung,,,ohne Wirkung,,Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
 0x5ACF8,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,42,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,

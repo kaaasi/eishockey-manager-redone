@@ -5,7 +5,7 @@ namespace EishockeyManager.UI.Screens;
 
 /// <summary>
 /// Meisterfoto kb\16 mit Titel oben („Deutscher Meister“, „DEB Pokalsieger“, „Europacupsieger“, „Weltmeister“) und dem Sieger
-/// unten (Video 10:45, 17:35, 23:26). Klick, Taste oder Zeitablauf → zurück.
+/// unten (Video 10:45, 17:35, 23:26). Es bleibt stehen, bis eine Maustaste gedrückt wird.
 /// </summary>
 /// <remarks>
 /// [ORIGINAL] Meisterfoto 0x350B6 (Aufrufer 0x30E7B, 0x3139F, 0x31934, 0x34B76; Abweichung B25, A343): kb\16 laden, je Titel ein
@@ -17,7 +17,6 @@ namespace EishockeyManager.UI.Screens;
 public sealed class SeasonEndTrophyScreen : Screen
 {
     public const int Photo = 16;
-    public const int Frames = 150;
 
     /// <summary>[ORIGINAL] Füllung (201 | 0)–(292 | 60) Farbe 0 nach der Kopie (Datei 0x3516F–0x3518E): Bereich der Einzelteile.</summary>
     public static readonly Rect SpriteArea = new(201, 0, 92, 61);
@@ -75,7 +74,6 @@ public sealed class SeasonEndTrophyScreen : Screen
 
     private readonly TrophyStep _trophy;
     private readonly Screen _back;
-    private int _frame;
 
     public SeasonEndTrophyScreen(ScreenHost host, TrophyStep trophy, Screen back) : base(host)
     {
@@ -83,9 +81,13 @@ public sealed class SeasonEndTrophyScreen : Screen
         _back = back;
     }
 
+    /// <summary>
+    /// [ORIGINAL] Warten auf eine Maustaste: Aufruf 0x0B908 (Datei 0x35280), Ende bei Ereignis 1 (links) oder 3 (rechts) (Datei 0x0B92D, 0x0B934),
+    /// kein Zeitablauf. [REMAKE] Eine Taste der Tastatur schließt ebenfalls.
+    /// </summary>
     public override void Update(InputState input, GameActions actions)
     {
-        if (input.LeftClick || input.RightClick || input.Keys.Count > 0 || ++_frame >= Frames)
+        if (input.LeftClick || input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
     }
 

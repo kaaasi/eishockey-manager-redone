@@ -39,7 +39,9 @@ public class StadiumScreenTests
         Click(d, StadiumScreen.LevelDown);
         Assert.Equal(2, screen.Target);
 
-        // Zeile der Liste wählt ebenfalls
+        // Zeile der Liste wählt ebenfalls, aber erst nach dem Abbruch der Stufenwahl (em.exe Datei 0x3E080)
+        d.RightClick(50, 65);
+        Assert.Null(screen.Selected);
         Click(d, StadiumScreen.FeatureRow((int)StadiumFeature.Kuehlanlage));
         Assert.Equal(StadiumFeature.Kuehlanlage, screen.Selected?.Feature);
         Assert.Equal(640_000, screen.CurrentCost());
