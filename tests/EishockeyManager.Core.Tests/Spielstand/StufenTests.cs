@@ -306,4 +306,87 @@ public class StufenTests
         Assert.False(result.Success);
         Assert.StartsWith("Der Spielstand ist beschädigt: ", result.Error);
     }
+
+    // ---------- 81 → 82: gewählter Blockreiter ----------
+
+    /// <summary>
+    /// Stand der Stufe 81 (Saisonmitte) mit „SEMI“, Block 1 = 80 + 10 bei „Unentschieden“ und angesehenem Reiter 2, für beide Manager und den
+    /// Bundestrainer. <paramref name="second"/> ist der Grundwert des Einsatzes von Block 2, <paramref name="tab"/> der angesehene Reiter (ab 0).
+    /// </summary>
+    private static byte[] StandMitReiter2(int second, int tab = 1)
+    {
+        var root = JsonNode.Parse(EingefroreneStaende.LiesStand(81, EingefroreneStaende.Saisonmitte))!.AsObject();
+        var taktiken = root["manager"]!.AsArray().Select(m => root["vereine"]![m!["ClubIndex"]!.GetValue<int>()]!["Tactics"]!)
+            .Append(root["spiel"]!["NationalCoach"]!["Tactics"]!);
+        foreach (var taktik in taktiken)
+        {
+            taktik["EffortMode"] = nameof(TacticMode.Semi);
+            var einsatz = taktik["_effort"]!["items"]!;
+            einsatz[(int)ScoreSituation.Base] = 80;
+            einsatz[(int)ScoreSituation.Tied] = 10;
+            einsatz[Tactics.Situations] = second;
+            taktik["_matchEffort"] = 90; // Taktik verlassen
+        }
+        foreach (var zug in new[] { 0, 1, GameState.NationalCoachTurn })
+            root["spiel"]!["_tacticsBlock"]!["items"]![zug] = tab;
+        return SaveText.Sealed(root);
+    }
+
+    private static GameState Geladen(byte[] stand)
+    {
+        var loaded = SaveGame.Load(stand);
+        Assert.True(loaded.Success, loaded.Error);
+        return loaded.Game!;
+    }
+
+    /// <summary>
+    /// In Stufe 81 zählte im Spiel immer Block 1. Ist der angesehene Reiter leer, wählt die Umstellung Reiter 1; ein Block mit eigenem Einsatz
+    /// bleibt gewählt. Ein Stand der aktuellen Stufe behält auch einen leeren Reiter.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(50, 1)]
+    public void Stufe81_LeererReiter_WirdReiter1(int second, int soll)
+    {
+        var game = Geladen(StandMitReiter2(second));
+        int[] zuege = [0, 1, GameState.NationalCoachTurn];
+        Assert.All(zuege, zug => Assert.Equal(soll, game.Squads.TacticsBlockOfTurn(zug)));
+
+        foreach (var zug in zuege)
+            game.Squads.SetTacticsBlockOfTurn(zug, 1);
+        var neu = Geladen(SaveGame.Save(game));
+        Assert.All(zuege, zug => Assert.Equal(1, neu.Squads.TacticsBlockOfTurn(zug)));
+    }
+
+    /// <summary>
+    /// Der umgestellte Stand spielt wie der gleiche Stand mit Reiter 1: Einsatz 90 bei „Unentschieden“, sonst 80, weniger nur bei müden Reihen.
+    /// Vorher fiel er nach dem ersten Halt auf 0.
+    /// </summary>
+    [Fact]
+    public void Stufe81_LeererReiter_SpieltMitEinsatzVonBlock1()
+    {
+        var einsatz = Einsatz(StandMitReiter2(0));
+        Assert.Equal(Einsatz(StandMitReiter2(0, tab: 0)), einsatz);
+        Assert.Equal(90, einsatz[0]);
+        Assert.All(einsatz, e => Assert.InRange(e, 50, 90));
+
+        static List<int> Einsatz(byte[] stand)
+        {
+            var session = new GameSession(Geladen(stand));
+            var halte = new List<int>();
+            while (halte.Count < 6)
+            {
+                var run = session.StartLive();
+                while (!run.Completed)
+                {
+                    foreach (var match in run.Day!.Matches)
+                        foreach (var team in new[] { match.HomeTeam, match.AwayTeam })
+                            if (match.Stepped && team is { Managed: true })
+                                halte.Add(team.Effort);
+                    run.Release();
+                }
+            }
+            return halte;
+        }
+    }
 }

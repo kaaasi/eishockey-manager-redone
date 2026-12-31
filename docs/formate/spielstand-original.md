@@ -1324,7 +1324,8 @@ liegt bei den genannten Spuren.
 - Schema 80 (Runde 35, Spur `funde-ablauf`): `Playoffs.DatesPlayed` (0x5D3B/0xCCA3, gespielte Endspieltermine) und Ereignis
   `SeasonEvent.CareerEnded` (Symbol 11). Keine Migration.
 - Schema 81 (Runde 35, Spur `spielstand-stufen`): Prüfsumme der Datei, kein Feld geändert. Erste Stufe, die spätere Versionen laden.
-- Schema 82 (Runde 36, Spur `funde-mannschaft`): `Tactics._tabLoaded` (Blockreiter seit der letzten Automatik). Umstellung 81 → 82: falsch.
+- Schema 82 (Runde 36, Spur `funde-mannschaft`): `Tactics._tabLoaded` (Blockreiter seit der letzten Automatik). Umstellung 81 → 82: falsch;
+  `GameState._tacticsBlock` (0xCAE3 + Zug) wird 0, wenn der gewählte Block keinen Einsatz hat.
 
 ### Zugang (Teil 3)
 

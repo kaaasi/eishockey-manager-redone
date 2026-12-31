@@ -187,7 +187,7 @@ nicht sein Typ, muss die Spur selbst daran denken.
 | Stufe | Version | Änderung |
 |---|---|---|
 | 81 | 0.91 | erste Stufe; gegenüber Schema 80 nur die Prüfsumme neu |
-| 82 | 0.92 (geplant) | `Tactics._tabLoaded`: Blockreiter seit der letzten Automatik geklickt, Anfangswert falsch |
+| 82 | 0.92 (geplant) | `Tactics._tabLoaded`: Blockreiter seit der letzten Automatik geklickt, Anfangswert falsch; `GameState._tacticsBlock`: gewählter Reiter ohne eigenen Einsatz wird Reiter 1 (bisher zählte immer Block 1) |
 
 ## Dialog und automatisches Speichern (Teil `-dialog`)
 

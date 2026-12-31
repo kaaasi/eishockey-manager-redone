@@ -54,7 +54,9 @@ public static partial class SaveGame
     /// Anleitung: <c>docs/formate/spielstand.md</c>, „Format ändern“.
     /// </summary>
     internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription,
-        new SaveStage(81, new AddField("Tactics", "_tabLoaded", false)));
+        new SaveStage(81,
+            new AddField("Tactics", "_tabLoaded", false),
+            new ConvertField("GameState", "_tacticsBlock", "Int32[]", FirstTabIfEmpty)));
 
     /// <summary>
     /// Aufzählungen, deren Zahlenwert im Spielstand steckt (als Index eines Feldes oder in einer Zahl), die aber in keinem Feldtyp
