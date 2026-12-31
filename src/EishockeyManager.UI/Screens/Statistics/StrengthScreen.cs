@@ -73,7 +73,7 @@ public sealed class StrengthScreen : Screen
             ? game.Seasons.LeagueSlots(league).Select(i => game.Clubs[i])
             : (game.Cups.WorldCup?.Order is { Count: WorldCup.Teams } order ? order : Enumerable.Range(NationalTeams.First, WorldCup.Teams))
                 .Where(i => i < game.Clubs.Count).Select(i => game.Clubs[i]);
-        return StrengthTable.Compute(game, clubs, View, exchangeSort: true);
+        return StrengthTable.Compute(game, clubs, View, exchangeSort: true, currentCoachLineup: true);
     }
 
     /// <summary>
@@ -113,8 +113,7 @@ public sealed class StrengthScreen : Screen
                 View = (StrengthView)i;
                 return;
             }
-        if (input.LeftClick && !Window.Contains(input.MouseX, input.MouseY))
-            Host.Show(_back);
+        // [ORIGINAL] Nur der Rechtsklick verlässt den Bildschirm (Datei 0x51A69). [REMAKE] Escape als Komfort.
     }
 
     public override void Draw(Surface s, GameView view)
