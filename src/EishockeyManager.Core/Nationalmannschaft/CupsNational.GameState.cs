@@ -104,7 +104,7 @@ public sealed partial class NationalModule
     {
         if (NationalCoach is not { Nation: NationalTeams.Germany, Squad.Count: > 0 } coach)
             return;
-        var (defense, attack, _) = MatchEngine.LineupTeamValues(coach.TeamValueFormation());
+        var (defense, attack) = MatchEngine.NationLineupValues(coach.TeamValueFormation(), NationFieldTactics(coach.Nation));
         StoreNationalTeamValues(defense, attack);
     }
 

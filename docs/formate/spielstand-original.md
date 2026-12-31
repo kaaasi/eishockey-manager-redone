@@ -596,7 +596,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._pairsResidueAt` | A | `03BD`, `03B7`, `07A9` | Saison, Tag und gespielte Spieltage des Imports zu `_pairsResidue` |
 | `GameState._autoLineupResidue` | B | `0375` | Sätze mit 0x375 ≠ 0x376 (im gesicherten Zug umgeschaltet; FILE06, FILE24, FILE32, FILE33, FILE47): aktueller und gesicherter Wert; gilt am Tag des Imports, das Laden am Ereignistag verwirft ihn (`SquadResidue.cs`, Schema 72) |
 | `GameState._autoLineupResidueAt` | A | `03BD`, `03B7` | Saison und Tag des Imports zu `_autoLineupResidue` |
-| `GameState._lineResidue` | B | `5DC3+0x15` | Reihenbyte der Markt-Plätze und des Nationalkaders mit Poolindex (FILE26 Markt-Platz 7: 0x82, FILE19 Nationalkader Platz 25: 0x83; `SquadResidue.cs`, Schema 72) |
+| `GameState._lineResidue` | B | `5DC3+0x15` | Reihenbyte der Markt-Plätze mit Poolindex (FILE26 Markt-Platz 7: 0x82; `SquadResidue.cs`, Schema 72); den Nationalkader führt `Player.LastLine` (FILE19 Platz 25: 0x83), Stände bis 0.91 tragen ihn hier noch |
 | `GameState._nationalPriceResidue` | B | `5DC3+0x2C` Satz 5 | Preis eines Platzes im Nationalkader aus dem importierten Stand, solange derselbe Poolindex dort steht (FILE77/78, A706*: freier Platz 7 = 0x124F80; `SquadResidue.cs`, Schema 72) |
 | `GameState._historyEmptyManagers` | B | `965B+0x18` | Manager, deren freie Verlaufseinträge das Ligabyte 0xFF tragen: über „Neuer“ hinzugekommen (Datei 0x29913–0x29938; FILE65, FILE84B, FILE85; `ManagerResidue.cs`, Schema 72) |
 | `GameState._tableBackupCurrentSeason` | B | `8257` | Saison, in der die Sicherung der Tabellenfelder nach dem letzten Spieltag den aktuellen Stand hält (Manager über „Neuer“ hinzugekommen; FILE84A → FILE84B, Sätze 0–23; `MatchDayTables.cs`, Schema 72) |
@@ -829,7 +829,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Tactics._matchEffort` | U | `far:9657+0x26` | Einsatz nach dem letzten Spiel (#772); Ort belegt, Import liest ihn noch nicht (Stelle für `pool`), Vorgabe 0 |
 | `Tactics._matchAttackLine` | B | `far:9657+0x30` | Sturmreihe auf dem Eis nach dem letzten Spiel (#872, Schema 51); 0x84D7 setzt sie nicht zurück |
 | `Tactics._matchDefenseLine` | B | `far:9657+0x2E` | Abwehrreihe auf dem Eis nach dem letzten Spiel (#872, Schema 51) |
-| `Tactics._goaliePulledAtEnd` | B | `far:9657+0x2C` Bit 3 | Torhüter draußen am Ende des letzten Spiels (A838, Spur `wettbewerbe-regeln`, Schema 62; 0x84D7(0) setzt danach Abwehrreihe 2, Datei 0x857D); Import und Export seit Schema 71 (Spur `hok-felder-2`) |
+| `Tactics._goaliePulledAtEnd` | B | `far:9657+0x2C` Bit 3 | Torhüter draußen am Ende des letzten Spiels (A838, Spur `wettbewerbe-regeln`, Schema 62; 0x84D7(0) setzt danach Abwehrreihe 2, Datei 0x857D; bei Managervereinen löscht es vorher die Neuzählung in 0x952C); Import und Export seit Schema 71 (Spur `hok-felder-2`) |
 | `Tactics._matchLineMode` | B | `far:9657+0x2C` Bits 0–2 | Linienwechsel-Modus am Spielende (0x80CB Datei 0x8272/0x8305, 0x8EF2 Datei 0x8F7F; 0x84D7(0) löscht ihn bei Computervereinen, Datei 0x8521; Schema 71) |
 | `Tactics._matchFavorite` | B | `far:9657+0x2C` Bit 7 | Favorit der letzten Vorbereitung 0x8365 (Datei 0x83D6–0x83EC; Schema 71) |
 | `Tactics._matchDefenseLineMinutes` | B | `far:9657+0x2F` | Minuten der Abwehrreihe auf dem Eis am Spielende (0x87F7 Datei 0x8924/0x8C3C, 0 bei 0x84D7(0) Datei 0x853F; Schema 71) |
@@ -866,7 +866,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Player.PoolForm` | B | `far:8253+0x17` | nur wenn ≠ Kader `+0x12` (Verletzung senkt nur den Pool, em.exe Datei 0x05B34–0x05B7C; neuer Kaderplatz übernimmt ihn, Datei 0x42EFF; A066, Schema 50) |
 | `Player.PoolCondition` | B | `far:8253+0x15` | nur wenn ≠ Kader `+0x10` (Drift 0x054D9 auch bei Spielern mit Kaderplatz, A714; neuer Kaderplatz übernimmt ihn, Datei 0x42EC9; Spur `kaderplatz-werte`, Schema 55) |
 | `Player.PoolTechnique` | B | `far:8253+0x16` | nur wenn ≠ Kader `+0x11` (wie `PoolCondition`; Datei 0x42EE4) |
-| `Player.LastLine` | B | `5DC3+0x15` | +0x15 außerhalb der Aufstellung (nicht Ausgewählte der Neuaufstellung, Verletzte; A939, Datei 0x42744–0x42777; Spur `aufstellung`, Schema 64); Aufgestellte 0 |
+| `Player.LastLine` | B | `5DC3+0x15` | +0x15 außerhalb der Aufstellung (nicht Ausgewählte der Neuaufstellung, Verletzte; A939, Datei 0x42744–0x42777; Spur `aufstellung`, Schema 64), auch im Nationalkader (Satz 5); Aufgestellte 0 |
 | `Player._matchEnergy` | B | `5DC3+0x1B` | Energie vom letzten Spieltag (0x84D7(0) Datei 0x86B2–0x86EE, im Spiel 0x87F7; Schema 71); 0 = neuer Kaderplatz ohne Spieltag |
 | `Player._playedLastMatch` | B | `5DC3+0x1A` Bit 7 | „hat gespielt“ im letzten Spiel (0x544C0 Datei 0x54910–0x54929, 0x41533; Schema 71); im Marktplatz trägt `+0x1A` die Sperre |
 | `Player.PlayedLine` | B | `5DC3+0x02` | eingespielte Reihe (A093; Spur `kaderplatz-werte` Teil 2, Schema 55); Satz 5 (Nationalkader) nicht geführt |

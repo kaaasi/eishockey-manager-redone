@@ -119,8 +119,7 @@ public sealed partial class Club
         if (!Lineup.HasInjured)
             return;
         TakeOverDressed();
-        foreach (var (injured, line) in Lineup.TakeInjuredOut())
-            injured.SetLastLine(line);
+        Lineup.TakeInjuredOut();
     }
 
     /// <summary>
@@ -179,15 +178,16 @@ public sealed partial class Lineup
     internal bool HasInjured => Players.Any(p => p.InjuredGames > 0);
 
     /// <summary>
-    /// Leert die Plätze der Verletzten; das Gitter zeigt sie schon leer (<see cref="LineupGrid.PlayerAt"/>). Liefert sie mit ihrer Reihe
-    /// +0x15.
+    /// Leert die Plätze der Verletzten; das Gitter zeigt sie schon leer (<see cref="LineupGrid.PlayerAt"/>). Sie behalten ihre Reihe +0x15
+    /// (<see cref="Player.LastLine"/>).
     /// </summary>
-    internal IReadOnlyList<(Player Player, int Line)> TakeInjuredOut()
+    internal void TakeInjuredOut()
     {
-        var injured = Players.Where(p => p.InjuredGames > 0).Select(p => (Player: p, Line: PositionOf(p))).ToList();
-        foreach (var (player, _) in injured)
+        foreach (var (player, line) in Positions().Where(x => x.Key.InjuredGames > 0).ToList())
+        {
             Remove(player);
-        return injured;
+            player.SetLastLine(line);
+        }
     }
 
     internal RightClickPlacement PlaceInMatchRight(int line, Player player, LineupGrid? grid)

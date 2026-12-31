@@ -53,7 +53,7 @@ public sealed class LiveRun : ILiveMatchDriver
     private bool _stepResult;
     private bool _haltAtInjuries;
     private Exception? _error;
-    private (LiveTeam Team, Club Club, int Manager, NationalCoach? Coach)? _intervention;
+    private (LiveTeam Team, Club Club, int Manager)? _intervention;
 
     internal LiveRun(GameSession session, Action<LiveMatchDay>? onHalt, Func<LiveMatchDay, bool>? stopsAt)
     {
@@ -85,6 +85,9 @@ public sealed class LiveRun : ILiveMatchDriver
 
     /// <summary>Läuft ein Eingriff (<see cref="BeginIntervention"/> ohne <see cref="EndIntervention"/>)?</summary>
     public bool Intervening => _intervention is not null;
+
+    /// <summary>Mannschaft und Verein des laufenden Eingriffs, sonst null (<see cref="MatchActions.LeaveScreen"/>).</summary>
+    public (LiveTeam Team, Club Club)? Intervention => _intervention is { } open ? (open.Team, open.Club) : null;
 
     /// <summary>
     /// Verletzung, an der die laufende Minute hält (<see cref="Step"/> mit haltAtInjuries), sonst null. [ORIGINAL] Datei 0x5416D–0x54192:
@@ -193,7 +196,7 @@ public sealed class LiveRun : ILiveMatchDriver
         {
             if (game.National.NationalCoach is { } coach && coach.Nation == club.Index && coach.Manager < game.Managers.Count)
             {
-                _intervention = (team, club, game.CurrentManager, coach);
+                _intervention = (team, club, game.CurrentManager);
                 game.CurrentManager = coach.Manager;
                 return true;
             }
@@ -201,7 +204,7 @@ public sealed class LiveRun : ILiveMatchDriver
             var manager = managers.FindIndex(m => game.Seasons.ActiveManagers.Contains(m) && m.ClubIndex == club.Index);
             if (manager < 0)
                 return null;
-            _intervention = (team, club, game.CurrentManager, null);
+            _intervention = (team, club, game.CurrentManager);
             game.CurrentManager = manager;
             return false;
         });
@@ -210,7 +213,7 @@ public sealed class LiveRun : ILiveMatchDriver
     /// <summary>
     /// Ende des Eingriffs. [ORIGINAL] Datei 0x5438D–0x54419 nach Aufstellung/Taktik: Feldspieler des Managervereins neu zählen
     /// (0x38A36), Live-Bildschirm neu aufbauen 0x5353C(Pokal, 1), DGROUP 0xA70E zurück. Die Aufstellung übernimmt
-    /// <see cref="LiveLineup.Apply"/> bzw. beim Nationalteam <see cref="MatchEngine.ApplyNationalLineup"/> in den Spielkader (das
+    /// <see cref="MatchIntervention.TakeOverLineup"/> in den Spielkader (das
     /// Original schreibt dieselben Kaderplätze). Liefert false, wenn kein Eingriff lief.
     /// </summary>
     public bool EndIntervention()
@@ -220,10 +223,7 @@ public sealed class LiveRun : ILiveMatchDriver
         _intervention = null;
         _session.Do(game =>
         {
-            if (open.Coach is { } coach)
-                MatchEngine.ApplyNationalLineup(open.Team, coach);
-            else
-                LiveLineup.Apply(open.Team, open.Club);
+            MatchIntervention.TakeOverLineup(game, open.Team, open.Club);
             game.CurrentManager = open.Manager;
         });
         return true;

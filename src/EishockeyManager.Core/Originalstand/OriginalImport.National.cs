@@ -114,9 +114,14 @@ public sealed partial class NationalModule
             if (slot is { } target && coach.PlaceFromSave(target, player) == LineupResult.Assigned)
                 used[half] = n + 1;
         }
-        foreach (var (player, _, _, dressed) in lines)
-            if (dressed && !coach.Formation.Contains(player))
+        foreach (var (player, line, forward, dressed) in lines)
+        {
+            if (coach.Formation.Contains(player))
+                continue;
+            if (dressed)
                 coach.Dress(player);
+            player.SetLastLine(line | (forward ? 0x80 : 0)); // Verletzter oder nicht Ausgewählter mit alter Reihe, Eingesetzter ohne Zelle
+        }
         SquadModule.ApplyTacticValues(save, coach.Tactics, OriginalImport.NationalRecord);
         coach.TakeOverAutoLineup(_nationalAutoLineupSaved); // nach dem Aufstellen: Assign/Dress dürfen den Wert nicht verändern
         // A097: [ORIGINAL] Über-/Unterzahl-Zähler des Satzes 5 (965B + 5 · 0x1AF + 0x177, sechs Wörter wie bei

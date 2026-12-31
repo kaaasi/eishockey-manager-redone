@@ -27,8 +27,7 @@ public sealed partial class Club
     public int SlotLine(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
-        var position = Lineup.PositionOf(player);
-        return position != 0 ? position : player.LastLine;
+        return Lineup.SlotLine(player);
     }
 
     /// <summary>
@@ -65,27 +64,6 @@ public sealed partial class Club
         return LineupResult.TakenOut;
     }
 
-    /// <summary>Plätze der Aufgestellten vor einer Neuaufstellung oder Bereinigung (für <see cref="KeepLastLines"/>).</summary>
-    private Dictionary<Player, int> LineupPositions() =>
-        Lineup.Players.Distinct().ToDictionary(p => p, Lineup.PositionOf);
-
-    /// <summary>
-    /// Nach Neuaufstellung oder Bereinigung: wer seinen Platz verloren hat, behält die alte Reihe ([ORIGINAL] Datei 0x426BC schreibt
-    /// nur Ausgewählte, die Verletzung Datei 0x5C50 nur +0x0A); Eingesetzte ohne Platz sind Ersatz der Neuaufstellung (+0x15 = 0,
-    /// Datei 0x427FD–0x42816), wenn <paramref name="reservesZero"/>.
-    /// </summary>
-    private void KeepLastLines(Dictionary<Player, int> before, bool reservesZero)
-    {
-        foreach (var (player, position) in before)
-            if (Players.Contains(player) && !Lineup.Contains(player))
-                player.SetLastLine(position);
-        if (!reservesZero)
-            return;
-        foreach (var player in Dressed)
-            if (!Lineup.Contains(player))
-                player.SetLastLine(0);
-    }
-
     /// <summary>
     /// Eingriff von Hand in die Aufstellung (vor jeder Änderung, <see cref="TakeOverDressed"/>): Aufgestellte führen ihre Reihe im Platz;
     /// wer jetzt von Hand herausgenommen wird, hat danach +0x15 = 0 ([ORIGINAL] Datei 0x40B69–0x40C98).
@@ -102,8 +80,64 @@ public sealed partial class Club
     /// </summary>
     internal void RemoveUnavailableFromLineup()
     {
-        var before = LineupPositions();
-        Lineup.RemoveUnavailable(Players);
-        KeepLastLines(before, reservesZero: false);
+        var before = Lineup.Positions();
+        var squad = Players;
+        Lineup.RemoveUnavailable(squad);
+        foreach (var (player, position) in before)
+            if (squad.Contains(player) && !Lineup.Contains(player))
+                player.SetLastLine(position);
+        MoveFieldedIntoFreeCells();
+    }
+
+    /// <summary>
+    /// Eingesetzte mit Reihe, aber ohne Zelle (<see cref="IsFielded"/>, z. B. der dritte Verteidiger der Reihe 3), rücken in eine frei gewordene
+    /// Zelle ihrer Reihe; die Hälfte steht danach in Kaderfolge. [ORIGINAL] Jeder Aufbau des Gitters ordnet alle Kaderplätze nach +0x15 in die erste
+    /// freie Zelle ihrer Hälfte (Datei 0x40478–0x404D7), einen Torhüter nur in die Torzelle (Datei 0x4048A); +0x15 und +0x0A bleiben. Bis zum
+    /// Verlassen bleibt die geleerte Zelle leer. Das Remake zieht mit 0x952C (Verlassen der Aufstellung, Tageslauf) und beim Bereinigen nach, nicht
+    /// beim Öffnen (AGENTS.md §4); dabei ändert sich nur die Zelle, nicht die Reihe. Nachbildung <c>r36_aufstellung_reste.py</c>, Abschnitt 5.
+    /// </summary>
+    internal void MoveFieldedIntoFreeCells()
+    {
+        var squad = Players;
+        foreach (var player in squad)
+            if (player.LastLine != 0 && !Lineup.Contains(player) && IsFielded(player) && Lineup.TryPlaceByLine(player, player.LastLine, squad))
+                player.SetLastLine(0);
+    }
+}
+
+public sealed partial class Lineup
+{
+    /// <summary>Kaderplatz +0x15: Platz dieser Aufstellung, sonst die zuletzt gehaltene Reihe (<see cref="Player.LastLine"/>).</summary>
+    internal int SlotLine(Player player) => PositionOf(player) is not 0 and var position ? position : player.LastLine;
+
+    /// <summary>Kaderplatz +0x15 der Aufgestellten.</summary>
+    internal Dictionary<Player, int> Positions() => Players.Distinct().ToDictionary(p => p, PositionOf);
+
+    /// <summary>
+    /// Stellt einen Spieler mit Kaderplatz +0x15 = <paramref name="position"/> in die erste freie Zelle seiner Hälfte und ordnet sie nach
+    /// Kaderplätzen (<see cref="Club.MoveFieldedIntoFreeCells"/>); false, wenn keine frei ist.
+    /// </summary>
+    internal bool TryPlaceByLine(Player player, int position, IReadOnlyList<Player> squad)
+    {
+        if (player.Role == Formats.PlayerRole.Goalkeeper)
+        {
+            if (position != 1 || _goalkeeper is not null)
+                return false;
+            _goalkeeper = player;
+            return true;
+        }
+        var line = (position & 0x7F) - 1;
+        if (line is < 0 or >= Blocks)
+            return false;
+        var cells = SlotsOfLine(line, (position & 0x80) != 0 ? Formats.PlayerRole.Forward : Formats.PlayerRole.Defender).ToList();
+        if (position == 1)
+            cells.Add(LineupSlot.SixthSkater);
+        if (cells.All(c => this[c] is not null))
+            return false;
+        var order = squad.Select((p, i) => (p, i)).ToDictionary(x => x.p, x => x.i);
+        var players = cells.Select(c => this[c]).OfType<Player>().Append(player).OrderBy(p => order.GetValueOrDefault(p, int.MaxValue)).ToList();
+        for (var i = 0; i < cells.Count; i++)
+            this[cells[i]] = i < players.Count ? players[i] : null;
+        return true;
     }
 }

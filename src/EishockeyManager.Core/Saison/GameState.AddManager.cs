@@ -189,8 +189,7 @@ public sealed partial class SeasonModule
     {
         if (club.TeamValues is null || club.Index >= NationalTeams.First)
             return;
-        var (defense, attack, _) = MatchEngine.ClubLineupTeamValues(club);
-        MatchEngine.StoreTeamValues(club, defense, attack);
+        MatchEngine.WriteClubLineupValues(club);
     }
 
     /// <summary>

@@ -70,6 +70,27 @@ public sealed partial class Tactics
     }
 
     /// <summary>
+    /// Hält das Ergebnis der Neuzählung 0x38A36 außerhalb des Spiels fest (<see cref="MatchEngine.WriteClubLineupValues"/>): Abwehrreihe 0x2E,
+    /// Feldspieler 0x32 und Torhüter draußen 0x2C Bit 3; die übrigen Felder vom letzten Spiel bleiben.
+    /// </summary>
+    internal void RecordRecount(int defenseLine, int skaters, bool goaliePulled)
+    {
+        RecordMatchLines(defenseLine, MatchAttackLine);
+        RecordPenaltyBox(skaters, _matchPenaltyBox, goaliePulled);
+    }
+
+    /// <summary>Hält nur Feldspieler 0x32, Strafbank 0x33 und Torhüter draußen 0x2C Bit 3 fest.</summary>
+    internal void RecordPenaltyBox(int skaters, int penaltyBox, bool goaliePulled)
+    {
+        RecordGoaliePulled(goaliePulled);
+        _matchSkaters = Math.Clamp(skaters, 0, byte.MaxValue);
+        _matchPenaltyBox = penaltyBox & 0xFF;
+    }
+
+    /// <summary>Was die Neuzählung 0x38A36 aus dem Vereinssatz liest: Reihen auf dem Eis 0x2E/0x30 und Strafbank 0x33.</summary>
+    internal (int DefenseLine, int AttackLine, int PenaltyBox) RecountFields => (_matchDefenseLine, _matchAttackLine, _matchPenaltyBox);
+
+    /// <summary>
     /// [ORIGINAL] 0x84D7(0) für einen Vereinssatz (Datei 0x84F7–0x857D): Linienwechsel-Modus 0 ohne Manager (+0x16 = 0), Minuten der
     /// Reihen 0; mit herausgenommenem Torhüter (Bit 3) Abwehrreihe 2 – an jedem Spieltag, bis die Vorbereitung 0x8365 des nächsten
     /// Spiels das Bit löscht (<see cref="StartMatchAfterPulledGoalie"/>).
@@ -157,7 +178,8 @@ public sealed partial class Tactics
     // vor den Vorbereitungen (Datei 0x36C4F vor 0x36D12) 0x84D7(0) für alle Vereine: mit gesetztem Bit 3 Abwehrreihe 0x2E = 2
     // (Datei 0x855D–0x857D), für jeden Verein, nicht nur Computervereine (Abfrage nicht an 0x16 gebunden). Ein Verein, dessen
     // letztes Spiel mit herausgenommenem Torhüter endete, beginnt sein nächstes Spiel also mit Abwehrreihe 2; danach löscht 0x8365
-    // das Bit. HOK-Import und -Export übernehmen das Bit (OriginalImport.National.cs, OriginalExport.Squads.cs).
+    // das Bit. Einen Managerverein erreicht das nicht: Vor den Spielen zählt 0x952C die Feldspieler neu (Datei 0x54FBF → 0x9567 → 0x38A36) und
+    // löscht das Bit, außer die Aufstellung hat selbst sechs Feldspieler ohne Torhüter (MatchEngine.OutsideRecount.cs). HOK-Import und -Export übernehmen das Bit (OriginalImport.National.cs, OriginalExport.Squads.cs).
 
     /// <summary>Vereinsfeld 0x2C Bit 3 am Ende des letzten Spiels.</summary>
     private bool _goaliePulledAtEnd;

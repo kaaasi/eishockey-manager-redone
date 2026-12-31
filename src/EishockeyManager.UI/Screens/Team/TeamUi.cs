@@ -211,6 +211,13 @@ public static class TeamUi
     /// <summary>[ORIGINAL] Farbe von <see cref="PenaltyText"/> (Datei 0x422E3).</summary>
     public const byte PenaltyColor = 0x10;
 
+    /// <summary>
+    /// Farbe des Status in den Aufstellungen. [ORIGINAL] „VERL.“ und „GESP.“ (Status +0x09 &amp; 3 ≠ 0) in 0x10 (Datei 0x422E3), „IM TEAM“ und
+    /// „RESERVE“ in der Farbe der Zeile; die Spalte E dahinter behält ihre eigene Farbe (Datei 0x41F5A setzt sie je Spalte neu).
+    /// </summary>
+    public static byte StatusColor(PlayerStatus status, byte rowColor) =>
+        status is PlayerStatus.Injured or PlayerStatus.Suspended ? PenaltyColor : rowColor;
+
     /// <summary>Verein des aktiven Managers.</summary>
     public static Club OwnClub(GameView view) => view.Game.Clubs[view.Game.ActiveManager.ClubIndex];
 

@@ -103,4 +103,36 @@ public sealed class KatalogSpielTests
     [Fact, CatalogAction(typeof(MatchActions), nameof(MatchActions.SetLine))]
     public void SetLine() => SameAtHalt(h => MatchIntervention.SetLine(h.Team, 1, 2), (matches, h) => matches.SetLine(h.Team, 1, 2),
         h => h.Team.AttackLine = 0);
+
+    private static Club ClubOf(Halt h) => h.Run.Day!.Matches
+        .SelectMany(m => new[] { (Team: m.HomeTeam, Club: m.Home), (Team: m.AwayTeam, Club: m.Away) }).Single(x => ReferenceEquals(x.Team, h.Team)).Club;
+
+    /// <summary>
+    /// Taktik: Der Einsatz des laufenden Spiels ändert sich. Aufstellung: Ohne Torhüter stellt die Neuzählung die Abwehrreihe 1 aufs Eis.
+    /// </summary>
+    [Theory, CatalogAction(typeof(MatchActions), nameof(MatchActions.LeaveScreen))]
+    [InlineData(InterventionMode.Tactics)]
+    [InlineData(InterventionMode.Lineup)]
+    public void LeaveScreen(InterventionMode screen) => SameAtHalt(h =>
+        {
+            if (screen == InterventionMode.Tactics)
+                MatchIntervention.OnTacticsLeft(h.Team, h.Team.Squad!.Tactics!);
+            else
+            {
+                LiveLineup.Apply(h.Team, ClubOf(h));
+                MatchEngine.OnLineupLeftInMatch(h.Team);
+            }
+            return h.Run.EndIntervention();
+        }, (matches, h) =>
+        {
+            matches.LeaveScreen(h.Team, ClubOf(h), screen);
+            return h.Run.EndIntervention();
+        }, h =>
+        {
+            var club = ClubOf(h);
+            Assert.False(h.Run.BeginIntervention(h.Team, club));
+            h.Team.Effort = 3;
+            club.ClearLineupSlotInMatch(LineupSlot.Goalkeeper);
+            h.Team.DefenseLine = 1;
+        });
 }

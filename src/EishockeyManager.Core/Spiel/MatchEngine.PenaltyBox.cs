@@ -77,8 +77,6 @@ public static partial class MatchEngine
         {
         }
         team.Box.Record?.EndDay();
-        var tactics = FieldTactics(game, club);
-        tactics.RecordMatchEnd(tactics.MatchLineMode, tactics.MatchFavorite, tactics.MatchLineMinutes(0), tactics.MatchLineMinutes(1),
-            team.Box.Skaters, team.Box.State, team.GoaliePulled);
+        FieldTactics(game, club).RecordPenaltyBox(team.Box.Skaters, team.Box.State, team.GoaliePulled);
     }
 }

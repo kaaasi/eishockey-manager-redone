@@ -198,9 +198,7 @@ public sealed partial class Club
     internal void RefillLineup()
     {
         var removed = Lineup.Players.Where(p => !p.Available || !Players.Contains(p)).ToList();
-        var before = LineupPositions();
-        Lineup.RemoveUnavailable(Players);
-        KeepLastLines(before, reservesZero: false); // A939: der Verletzte behält +0x15 (Datei 0x5C50 löscht nur +0x0A)
+        RemoveUnavailableFromLineup(); // A939: der Verletzte behält +0x15 (Datei 0x5C50 löscht nur +0x0A)
         if (ApplyAutoLineup())
             return;
         DropInjuredFromDressed(); // auch der verletzte Reservist

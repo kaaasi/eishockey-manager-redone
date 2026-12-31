@@ -71,7 +71,7 @@ public sealed partial class NationalCoach
                 case RightClickPlacement.NoRoom:
                     return LineupResult.NoRoom;
             }
-            _dressed.Add(player);
+            DressSlot(player);
             CountPlaced(nationClub, player); // S07 A874
             return LineupResult.Assigned;
         }
@@ -83,14 +83,14 @@ public sealed partial class NationalCoach
             // Reihe wie beim Linksklick (Datei 0x414D3, A683/A490).
             if (!(slot.Role == player.Role ? Formation.Assign(slot, player) : Formation.PlaceSkater(slot, player)))
                 return LineupResult.WrongRole;
-            _dressed.Add(player);
+            DressSlot(player);
             CountPlaced(nationClub, player); // S07 A874: [ORIGINAL] Datei 0x415B7–0x41622, sofort
             return LineupResult.Assigned;
         }
         // [ORIGINAL] A875: sechster Feldspielerplatz (Datei 0x413C9–0x414B4), Kennwert an 0x41533 (Datei 0x413E8): eingesetzt.
         if (Formation.TryOpenSixthSkater(l, player))
         {
-            _dressed.Add(player);
+            DressSlot(player);
             CountPlaced(nationClub, player); // S07 A874
             return LineupResult.Assigned;
         }
@@ -99,7 +99,8 @@ public sealed partial class NationalCoach
 
     /// <summary>
     /// Vor dem Aufstellen: Der Platz eines Verletzten ist frei. [ORIGINAL] Der Aufbau überspringt Status 2 mit jedem Kennwert, im Spiel wie
-    /// außerhalb (Datei 0x403FA–0x4041F, <see cref="LineupGrid.PlayerAt"/>); der Ersatz bekommt den Platz ohne Meldung.
+    /// außerhalb (Datei 0x403FA–0x4041F, <see cref="LineupGrid.PlayerAt"/>); der Ersatz bekommt den Platz ohne Meldung, der Verletzte behält
+    /// seine Reihe +0x15 (<see cref="SlotLine"/>).
     /// </summary>
     private void TakeInjuredOut()
     {
@@ -125,6 +126,6 @@ public sealed partial class NationalCoach
             return;
         DisableAutoLineup();
         Formation.Clear(slot);
-        _dressed.Add(player);
+        DressSlot(player);
     }
 }

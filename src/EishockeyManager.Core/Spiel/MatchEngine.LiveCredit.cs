@@ -39,7 +39,7 @@ public static partial class MatchEngine
     private static void CountAtKickOff(GameState game, Club club, LiveTeam? team, MatchCompetition competition)
     {
         LiveCredits.Remove(club);
-        var national = game.National.NationalCoach is { } trainer && club.Index == trainer.Nation ? trainer : null;
+        var national = CoachOf(game, club);
         // [ORIGINAL] Dieselbe Kaderplatzschleife begrenzt die Belastung aller Plätze auf 50 … 150 (Datei 0x549A2–0x549BB; A184), also vor
         // den Minuten; der Zuwachs dieses Spiels bleibt bis zur nächsten Begrenzung stehen. Die Energie des Spiels ist da schon gesetzt
         // (0x84D7 am Anfang von 0x36B5D, Datei 0x36C4F).
@@ -162,7 +162,7 @@ public static partial class MatchEngine
         // Das Nationalteam des Bundestrainers (RatedNation ohne Kader) zählt über die
         // Aufstellung des Bundestrainers wie ein Managerverein ([ORIGINAL] Ereignisse im Spiel 0x541D9/0x35818; die
         // Statistik nach dem Spieltag 0x52CF überspringt Index ≥ 0x40 und Managervereine).
-        if (game.National.NationalCoach is { } coach && club.Index == coach.Nation)
+        if (CoachOf(game, club) is { } coach)
         {
             if (report.Forfeit)
                 return;

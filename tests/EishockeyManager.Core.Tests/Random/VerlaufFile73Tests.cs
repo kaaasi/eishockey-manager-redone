@@ -28,7 +28,7 @@ public sealed class VerlaufFile73Tests
     [InlineData(3)]
     [InlineData(4)]
     [InlineData(5)]
-    [InlineData(6, "far:9657", "AB7B")] // Neuzählung außerhalb des Spiels, 0:0 einer entschiedenen Pokalpaarung
+    [InlineData(6, "AB7B")] // 0:0 einer entschiedenen Pokalpaarung
     [InlineData(7)]
     [InlineData(8)]
     [InlineData(9)]

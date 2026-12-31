@@ -48,6 +48,9 @@ public static class LiveIntervention
     private static Screen Tactics(ScreenHost host, Screen back) =>
         new TacticsScreen(host, back, () => Lineup(host, back)) { InMatch = true };
 
+    /// <summary>Laufender Eingriff hinter einem Bildschirm mit dem Rückweg <paramref name="back"/>; null außerhalb des Live-Bildschirms.</summary>
+    internal static (LiveTeam Team, Club Club)? Running(Screen back) => (back as LiveMatchScreen)?.Session.Run.Intervention;
+
     /// <summary>Aktueller Bildschirm ohne den Rahmen eines Eingriffs (<see cref="LiveInterventionFrame"/>; für Tests).</summary>
     public static Screen? Current(ScreenHost host) => host.Current is LiveInterventionFrame frame ? frame.Inner : host.Current;
 

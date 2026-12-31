@@ -179,7 +179,9 @@ public sealed class NationalLineupScreen : Screen
     /// </summary>
     private void Leave(Screen next, GameActions actions)
     {
-        if (actions.HasGame)
+        if (Live.LiveIntervention.Running(_back) is { } open)
+            actions.Matches.LeaveScreen(open.Team, open.Club, InterventionMode.Lineup);
+        else if (actions.HasGame)
             actions.National.LeaveLineup();
         Host.Show(next);
     }
@@ -290,7 +292,7 @@ public sealed class NationalLineupScreen : Screen
             if (penalty > 0)
                 s.Text(mini, 185, y, TeamUi.PenaltyText(penalty), TeamUi.PenaltyColor);
             else if (coach.StatusOf(p) is { } status)
-                s.Text(mini, 185, y, TeamUi.StatusText(status), c);
+                s.Text(mini, 185, y, TeamUi.StatusText(status), TeamUi.StatusColor(status, c));
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 (Datei 0x42335–0x4236D; A184).
             s.TextRight(mini, 231, y, TrainingRules.ExhaustionDisplay(p).ToString(), TrainingRules.ExhaustionWarning(p) ? ExhaustionColor : c);
         }

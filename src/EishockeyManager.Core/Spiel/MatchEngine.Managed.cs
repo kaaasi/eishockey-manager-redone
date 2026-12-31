@@ -214,7 +214,7 @@ public static partial class MatchEngine
     /// <c>AbgleichFixLineupTests</c>).
     /// </summary>
     public static (PartValues Defense, PartValues Attack, int ManagerValue) ClubLineupTeamValues(Club club) =>
-        ManagedTeamValues(LiveSquad.Create(club, 0, null));
+        ManagedTeamValues(ClubLineupSquad(club));
 
     /// <summary>
     /// Teamwerte aus einer Aufstellung (z. B. Nationalteam des Bundestrainers): wie <see cref="ManagedTeamValues"/>
@@ -222,7 +222,11 @@ public static partial class MatchEngine
     /// Vereinsfelder 0x18–0x1D des Nationalteams; Aufruf nach Freundschaftsspielen (0x555D6) – den Aufruf enthält
     /// <c>Core/CupsNational*.cs</c>.
     /// </summary>
-    public static (PartValues Defense, PartValues Attack, int ManagerValue) LineupTeamValues(Lineup lineup)
+    public static (PartValues Defense, PartValues Attack, int ManagerValue) LineupTeamValues(Lineup lineup) =>
+        ManagedTeamValues(LineupSquad(lineup));
+
+    /// <summary>Kader aus den Spielern einer Aufstellung (<see cref="LineupTeamValues"/>).</summary>
+    private static LiveSquad LineupSquad(Lineup lineup)
     {
         var squad = new LiveSquad();
         var slots = LineupSlot.All.Where(s => lineup[s] is not null)
@@ -235,6 +239,6 @@ public static partial class MatchEngine
                 Player = p, Position = LiveSquad.PositionOf(s), Dressed = p.Available, Energy = PreparedPlayerEnergy(p),
             });
         }
-        return ManagedTeamValues(squad);
+        return squad;
     }
 }

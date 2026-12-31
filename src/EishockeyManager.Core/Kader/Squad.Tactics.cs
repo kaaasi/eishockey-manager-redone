@@ -298,6 +298,12 @@ public sealed partial class Tactics
         : _shownAutoEffort is { } shown ? shown[(int)situation]
         : AutoEffort(0, 0, situation);
 
+    /// <summary>
+    /// Einsatz, den das Verlassen des Taktikbildschirms nach Vereinsfeld 0x26 schreibt, in jedem Modus: Grundwert + Zuschlag „Unentschieden“
+    /// ([ORIGINAL] 0x48E62, Datei 0x4902B–0x4903E: 0x26 = 0x2D + 0x29).
+    /// </summary>
+    internal int EffortAfterScreen => ShownEffort(0, ScoreSituation.Base) + ShownEffort(0, ScoreSituation.Tied);
+
     /// <summary>Angezeigter Angriff: wie <see cref="ShownEffort"/>.</summary>
     public int ShownAttack(int block, ScoreSituation situation) =>
         AttackMode != TacticMode.Auto ? Attack(block, situation)
@@ -384,9 +390,7 @@ public sealed partial class SquadModule
         ArgumentNullException.ThrowIfNull(club);
         if (club.Index >= NationalTeams.First || !_game.Seasons.IsClubActivelyManaged(club.Index))
             return;
-        var tactics = club.Tactics;
-        tactics.RecordMatchFields(
-            tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
+        club.Tactics.RecordMatchFields(club.Tactics.EffortAfterScreen, club.Tactics.MatchAttack);
     }
 
     /// <summary>
@@ -401,8 +405,7 @@ public sealed partial class SquadModule
         if (_game.National.NationalCoach is not { Nation: NationalTeams.Germany })
             return;
         var tactics = _game.National.NationalTactics;
-        tactics.RecordMatchFields(
-            tactics.ShownEffort(0, ScoreSituation.Base) + tactics.ShownEffort(0, ScoreSituation.Tied), tactics.MatchAttack);
+        tactics.RecordMatchFields(tactics.EffortAfterScreen, tactics.MatchAttack);
     }
 
     /// <summary>DGROUP 0xCAE3 + Zug: gewählter Block im Taktikbildschirm (<see cref="GameState.TacticsBlock"/>).</summary>

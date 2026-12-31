@@ -339,8 +339,7 @@ public static partial class MatchEngine
 
     /// <summary>Hat der Verein einen (nicht entlassenen) Manager oder ist er das Team des Bundestrainers?</summary>
     public static bool IsManaged(GameState game, Club club) =>
-        game.Seasons.IsClubActivelyManaged(club.Index)
-        || (club.Index is >= NationalTeams.First and <= NationalTeams.Last && game.National.NationalCoach?.Nation == club.Index);
+        game.Seasons.IsClubActivelyManaged(club.Index) || CoachOf(game, club) is not null;
 
     /// <summary>
     /// Mannschaft eines Vereins für die Minutenrechnung.
@@ -377,11 +376,12 @@ public static partial class MatchEngine
                 IsNation(opponent) ? game.National.NationalMatchStrength(opponent.Index) : TeamValue(game, opponent), managerMatch);
             // A912: [ORIGINAL] Vereinsfeld 0x16 des Bundestrainer-Landes = 6 (A084); Strafe (Datei 0x35ABC–0x35AC6) und
             // Energieschritt (Datei 0x08834/0x08A3E) setzen [0xA70E] = 0x16 − 1 = 5 (a912_verletzungsmerker.py, Abschnitt 1).
-            if (game.National.NationalCoach is { } coach && coach.Nation == club.Index)
+            if (CoachOf(game, club) is not null)
                 nation.ManagerSlot = NationalCoach.ManagerRecord;
             nation.Scorers = game.Matches.ScorerRegister;
             return nation;
         }
+        var tactics = club.Tactics;
         var value = TeamValue(game, club);
         var opponentValue = TeamValue(game, opponent);
         var loaded = TeamValuesOf(club);
@@ -400,10 +400,10 @@ public static partial class MatchEngine
         int? injuryManager = null;
         if (managed && manager is not null && club.Players.Count > 0)
         {
-            squad = LiveSquad.Create(club, TrainingRules.LevelValue(manager.Level), club.Tactics, MinuteCountersOf(manager)); // A549
+            squad = LiveSquad.Create(club, TrainingRules.LevelValue(manager.Level), tactics, MinuteCountersOf(manager)); // A549
             // Eigener Managerwert und Managersatz für die Verletzungen 0x38B8F ([ORIGINAL] aus demselben Stand wie
             // der Wert der Strafen; 0x974B nur von 0x952C im Tageslauf, Datei 0x54F9C–0x54FBF).
-            ownValue = ManagedTeamValues(squad, nineOrMore: !game.Finances.IsShortHanded(club)).ManagerValue;
+            ownValue = ClubManagerValue(club, nineOrMore: !game.Finances.IsShortHanded(club));
             injuryManager = index;
             // [ORIGINAL] Strafen lesen den Managerwert über Vereinsfeld 0x16 = Manager + 1 (Datei 0x35890), also den Satz
             // des nächsten Managers (übernommen). [ORIGINAL] A082: Ohne nächsten Manager 0 – der nicht belegte Satz behält
@@ -415,7 +415,7 @@ public static partial class MatchEngine
             // FinanceModule.MarkShortHandedClubs); weniger als neun = FinanceModule.IsShortHanded.
             var next = index + 1 < game.Managers.Count ? game.Managers[index + 1] : null;
             penaltyValue = next is not null && game.Clubs.FirstOrDefault(c => c.Index == next.ClubIndex) is { Players.Count: > 0 } nextClub
-                ? ManagedTeamValues(LiveSquad.Create(nextClub, 0, null), nineOrMore: !game.Finances.IsShortHanded(nextClub)).ManagerValue
+                ? ClubManagerValue(nextClub, nineOrMore: !game.Finances.IsShortHanded(nextClub))
                 : 0;
         }
         var team = new LiveTeam
@@ -425,17 +425,17 @@ public static partial class MatchEngine
             ClubForm = loaded.DayForm,
             // A553: [ORIGINAL] Vereine beginnen mit den Feldern 0x26/0x2C aus dem Vorspiel bzw. vom Verlassen des Taktikbildschirms
             // (SquadModule.OnTacticsLeft); 0x8365 überschreibt 0x26 nur ohne Manager oder bei „AUTOM.“, 0x2C nie (PrepareMatch).
-            Effort = IsNation(club) ? club.Tactics.EffectiveEffort(0, 0, value, opponentValue) : club.Tactics.MatchEffort,
-            AttackLevel = IsNation(club) ? club.Tactics.EffectiveAttack(0, 0, value, opponentValue) : club.Tactics.MatchAttack,
+            Effort = IsNation(club) ? tactics.EffectiveEffort(0, 0, value, opponentValue) : tactics.MatchEffort,
+            AttackLevel = IsNation(club) ? tactics.EffectiveAttack(0, 0, value, opponentValue) : tactics.MatchAttack,
             Energy = PreparedEnergy,
             // [ORIGINAL] Die Spielvorbereitung 0x84D7 lässt die Reihen 0x2E/0x30 aus dem Vorspiel stehen (Datei 0x84EB–0x857D,
             // nur die Minuten 0x2F/0x31 auf 0); Squad.Tactics.MatchCarryOver.cs. A838: 0x2C Bit 3 (Torhüter draußen am Ende des
             // Vorspiels) setzt vorher Abwehrreihe 2 (BeginMatch, ebenda).
-            DefenseLine = club.Tactics.MatchDefenseLine,
-            AttackLine = club.Tactics.MatchAttackLine,
-            Tactics = managerMatch ? club.Tactics : null,
+            DefenseLine = tactics.MatchDefenseLine,
+            AttackLine = tactics.MatchAttackLine,
+            Tactics = managerMatch ? tactics : null,
             Managed = managed,
-            LineChange = managed ? club.Tactics.LineChange : null,
+            LineChange = managed ? tactics.LineChange : null,
             Squad = managerMatch ? squad : null,
             PenaltySquad = managerMatch ? null : squad, // A837: [ORIGINAL] 0x378C5 für Vereinsfeld 0x16 ≠ 0 auch ohne Reihe
             PenaltyManagerValue = penaltyValue,

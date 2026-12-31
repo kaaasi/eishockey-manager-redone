@@ -68,6 +68,45 @@ public static class MatchIntervention
     /// <summary>[ORIGINAL] Datei 0x38FCF–0x38FED: linke Taste (Maustaste 1) Aufstellung, rechte (3) Taktik.</summary>
     public static InterventionMode ModeFor(bool rightButton) => rightButton ? InterventionMode.Tactics : InterventionMode.Lineup;
 
+    /// <summary>Aufstellung des Vereins bzw. des Bundestrainers in den Spielkader übernehmen und die Feldspieler neu zählen.</summary>
+    internal static void TakeOverLineup(GameState game, LiveTeam team, Club club)
+    {
+        if (MatchEngine.CoachOf(game, club) is { } coach)
+            MatchEngine.ApplyNationalLineup(team, coach);
+        else
+            LiveLineup.Apply(team, club);
+    }
+
+    /// <summary>
+    /// Bildschirm eines Eingriffs verlassen. Aufstellung: [ORIGINAL] Datei 0x41513–0x4151A ruft 0x952C; die Neuzählung und die Vereinsfelder
+    /// 0x18–0x1D kommen aus den Kaderplätzen des laufenden Spiels, Bestrafte und Verletzte (+0x0A = 0) also ohne
+    /// (<see cref="MatchEngine.OnLineupLeftInMatch"/>). Taktik: <see cref="OnTacticsLeft"/>.
+    /// </summary>
+    internal static void OnScreenLeft(GameState game, LiveTeam team, Club club, InterventionMode screen)
+    {
+        if (screen == InterventionMode.Tactics)
+        {
+            OnTacticsLeft(team, MatchEngine.CoachOf(game, club)?.Tactics ?? club.Tactics);
+            return;
+        }
+        club.MoveFieldedIntoFreeCells();
+        TakeOverLineup(game, team, club);
+        MatchEngine.OnLineupLeftInMatch(team);
+    }
+
+    /// <summary>
+    /// Taktikbildschirm im Spiel verlassen. [ORIGINAL] 0x48E62 schreibt Vereinsfeld 0x26 = Grundwert + Zuschlag „Unentschieden“ ohne Bedingung, auch
+    /// ohne Änderung und bei jedem Spielstand (Datei 0x4902B–0x4903E); dasselbe Feld liest die Minutenrechnung sofort. Mit Reihe überschreibt es das
+    /// Nachführen 0x939A in der nächsten geraden Minute (außer „MANUELL“), ohne Reihe gilt es bis zum Spielende. Die Angriffsbits 0x2C schreibt der
+    /// Bildschirm nicht: Ein geänderter Angriff wirkt erst mit 0x939A, ohne Reihe also nicht in diesem Spiel. Nachbildung
+    /// <c>r36_aufstellung_reste.py</c>, Abschnitt 1.
+    /// </summary>
+    internal static void OnTacticsLeft(LiveTeam team, Tactics tactics)
+    {
+        if (team.Managed)
+            team.Effort = Math.Clamp(tactics.EffortAfterScreen, 0, MaxEffort);
+    }
+
     /// <summary>
     /// Nach Aufstellung/Taktik im Spiel (Datei 0x5438D–0x54419): Feldspieler des Managervereins neu zählen (0x38A36). Die
     /// geänderte Aufstellung selbst übernimmt der Aufrufer in <see cref="LiveTeam.Squad"/>.
