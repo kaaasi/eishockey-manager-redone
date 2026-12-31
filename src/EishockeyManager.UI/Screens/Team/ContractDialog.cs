@@ -83,8 +83,9 @@ public sealed class ContractDialog
         PressedButton = PressedAt(input, AcceptButton, CancelButton);
         if (_edit != Field.None)
         {
+            // [ORIGINAL] Zahleneingabe 0x0BAFB mit höchstens 1 (Laufzeit) bzw. 6 Ziffern (Gehalt, Datei 0x4AA0F).
             foreach (var ch in input.Text)
-                if (char.IsAsciiDigit(ch) && _editText.Length < (_edit == Field.Years ? 1 : 7))
+                if (char.IsAsciiDigit(ch) && _editText.Length < (_edit == Field.Years ? 1 : 6))
                     _editText += ch;
             if (input.Pressed(Key.Backspace) && _editText.Length > 0)
                 _editText = _editText[..^1];

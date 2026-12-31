@@ -20,8 +20,8 @@ public static class TeamUi
     /// <summary>Linien unter der Kopfzeile und über der Statuszeile.</summary>
     public const byte LineColor = Colors.White;
 
-    /// <summary>Markierung der Zeile unter der Maus (Video: dunkelrote Linien über und unter der Zeile).</summary>
-    public const byte HoverColor = 17;
+    /// <summary>[ORIGINAL] Markierungslinien der Zeile unter der Maus (Datei 0x41C85, 0x41CBC).</summary>
+    public const byte HoverColor = 0x10;
 
     /// <summary>Gedämpfte Beschriftung („1.“ an den Blöcken, „TW“).</summary>
     public const byte DimColor = 1;
@@ -52,12 +52,45 @@ public static class TeamUi
             s.TextCentered(a.Mini, centerX, y, text, DimColor); // Video: hellgraublau (Index 1)
     }
 
-    /// <summary>Zeilenmarkierung wie im Original: Linien über und unter der Zeile.</summary>
-    public static void HoverRow(Surface s, int x, int y, int width, int pitch)
+    /// <summary>
+    /// Markierung der Zeile unter der Maus. [ORIGINAL] Hinweiszeile 0x41683 (Datei 0x41C85–0x41CEB): Linien von der ersten Spalte bis zum
+    /// rechten Rand + 3, eine Zeile über der Schrift und eine darunter; x 7 bis 236 (Aufstellung), 258 (Verträge), 158 (Transferliste).
+    /// </summary>
+    public static void HoverRow(Surface s, PlayerListLayout layout, int row)
     {
-        s.HLine(x, y - 1, width, HoverColor);
-        s.HLine(x, y + pitch - 1, width, HoverColor);
+        var y = layout.OriginY + 6 * row;
+        var width = layout.RightEdge + 3 - layout.OriginX + 1;
+        s.HLine(layout.OriginX, y - 1, width, HoverColor);
+        s.HLine(layout.OriginX, y + 5, width, HoverColor);
     }
+
+    /// <summary>[ORIGINAL] Farbe einer Zeile, deren Spieler am Vertragsende aufhört (Kaderplatz +0x18 Bit 0x80, Datei 0x41FB8).</summary>
+    public const byte RetiringColor = 0x10;
+
+    /// <summary>[ORIGINAL] Farbe der Spalte ART bei einem ausgeliehenen Spieler (+0x0C ≠ 0, Datei 0x42057–0x4205E).</summary>
+    public const byte LoanedColor = 0x13;
+
+    /// <summary>
+    /// Farbe einer Zeile in „Verträge“. [ORIGINAL] Spielerliste 0x41DCD mit der Spaltenmaske 0x3D146 nach Kaderplatz +0x18 (Datei
+    /// 0x41FB1–0x41FF1): hört auf 0x10, Verhandlungssperre (1–99) 0x11, Angebot des Spielers zu verlängern (ab 100) 7, sonst die Farbe der Art.
+    /// </summary>
+    public static byte ContractRowColor(Player p) =>
+        p.Notice == ContractNotice.Retiring ? RetiringColor
+        : p.Notice == ContractNotice.Offered ? (byte)7
+        : p.NegotiationLock > 0 ? (byte)0x11
+        : RoleColor(p.Role);
+
+    /// <summary>
+    /// Farbe einer Zeile des Kaders neben der Transferliste. [ORIGINAL] Spielerliste 0x41DCD mit der Spaltenmaske 0x90C6: unaufgefordertes
+    /// Angebot (+0x09 Bit 0x40) 0x16 (Datei 0x42002–0x4200C), hört auf 0x10, sonst die Farbe der Art.
+    /// </summary>
+    public static byte TransferRowColor(Player p) =>
+        p.UnsolicitedOffer is not null ? (byte)0x16
+        : p.Notice == ContractNotice.Retiring ? RetiringColor
+        : RoleColor(p.Role);
+
+    /// <summary>Farbe der Spalte ART: <see cref="LoanedColor"/> oder die der Zeile.</summary>
+    public static byte KindColor(Player p, byte rowColor) => p.OnLoan ? LoanedColor : rowColor;
 
     /// <summary>Füllfarbe der Dialoge (Vertragsverhandlung).</summary>
     public const byte DialogFill = 4;
@@ -212,7 +245,7 @@ public static class TeamUi
     public const byte PenaltyColor = 0x10;
 
     /// <summary>
-    /// Farbe des Status in den Aufstellungen. [ORIGINAL] „VERL.“ und „GESP.“ (Status +0x09 &amp; 3 ≠ 0) in 0x10 (Datei 0x422E3), „IM TEAM“ und
+    /// Farbe des Status in den Spielerlisten. [ORIGINAL] „VERL.“ und „GESP.“ (Status +0x09 &amp; 3 ≠ 0) in 0x10 (Datei 0x422E3), „IM TEAM“ und
     /// „RESERVE“ in der Farbe der Zeile; die Spalte E dahinter behält ihre eigene Farbe (Datei 0x41F5A setzt sie je Spalte neu).
     /// </summary>
     public static byte StatusColor(PlayerStatus status, byte rowColor) =>

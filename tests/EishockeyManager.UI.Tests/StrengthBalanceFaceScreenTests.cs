@@ -104,7 +104,7 @@ public class StrengthBalanceFaceScreenTests
     {
         var s = new Surface();
         var r = PlayerInfoPopup.Bar(0);
-        PlayerInfoPopup.DrawBar(s, r, 0);
+        PlayerInfoPopup.DrawBarPixels(s, r, 0);
         byte At(int x, int y) => s.Pixels[y * Surface.Width + x];
         Assert.Equal(1, At(r.X + 1, r.Y));
         Assert.Equal(1, At(r.X + 99, r.Y + 10));

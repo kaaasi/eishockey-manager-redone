@@ -89,29 +89,17 @@ public sealed class PlayerInfoPopup
     /// </summary>
     public static int HiddenSkillBarPixels(int skill) => PlayerDataWindow.BarPixels(skill * 94 / 15);
 
-    /// <summary>Zeigerlängen der vier Balken in Pixeln (1–94).</summary>
-    public static int[] BarPixelLengths(Player p)
-    {
-        var values = BarValues(p);
-        return
-        [
-            HiddenSkillBarPixels(p.HiddenSkill1),
-            HiddenSkillBarPixels(p.HiddenSkill2),
-            PlayerDataWindow.BarPixelsFromPercent(values[2]),
-            ExhaustionBarPixels(p),
-        ];
-    }
+    /// <summary>
+    /// Zeigerlänge der Tendenz in Pixeln. [ORIGINAL] Datei 0x04B85–0x04BB0: (+0x0E − 30) · 100 / 38 geht ohne Umrechnung in den Balken und
+    /// wird dort auf 1 … 94 begrenzt. [APPROX] Ohne Wert (Spieler ohne Kaderplatz) steht der Zeiger nach der Stufe der Tendenz.
+    /// </summary>
+    public static int TrendBarPixels(Player p) => PlayerDataWindow.BarPixels(p.TrendScore != 0
+        ? (p.TrendScore - 30) * 100 / 38
+        : p.Trend switch { PlayerTrend.Rising => 79, PlayerTrend.Falling => 14, _ => 47 });
 
-    /// <summary>Werte der Balken Unterzahl, Überzahl und Tendenz (0–99) auf der Skala des Remakes.</summary>
-    public static int[] BarValues(Player p) =>
-    [
-        p.HiddenSkill1 * 99 / 15, // [ORIGINAL] A371: Halbbyte +0x19 (siehe HiddenSkillBarPixels)
-        p.HiddenSkill2 * 99 / 15,
-        // [ORIGINAL] Balken (+0x0E − 30) · 100 / 38 (0x041AC); [APPROX] ohne Wert die Stufe
-        p.TrendScore != 0
-            ? Math.Clamp((p.TrendScore - 30) * 100 / 38, 0, 99)
-            : p.Trend switch { PlayerTrend.Rising => 84, PlayerTrend.Falling => 15, _ => 50 },
-    ];
+    /// <summary>Zeigerlängen der vier Balken in Pixeln (1–94).</summary>
+    public static int[] BarPixelLengths(Player p) =>
+        [HiddenSkillBarPixels(p.HiddenSkill1), HiddenSkillBarPixels(p.HiddenSkill2), TrendBarPixels(p), ExhaustionBarPixels(p)];
 
     public void Draw(Surface s, Assets a)
     {
@@ -135,19 +123,16 @@ public sealed class PlayerInfoPopup
         s.Outline(face, 10);
         s.Blit(a.Image(10), Face(p), face.X + 3, face.Y + 4); // [ORIGINAL] 0x041AC 0x368–0x3C3: Ziel (Ursprung + 0xA7 | + 0x0F)
 
-        // Tore / Spiele: Torhüter nur Liga, Beschriftung „GTore:“ (0x041AC 0x45D–0x570)
+        // Tore / Spiele: Gegentore des Torhüters nur Liga, Beschriftung „GTore:“ (0x041AC 0x45D–0x570)
         const byte head = Colors.White, headShadow = 5, label = TeamUi.DimColor, value = TeamUi.DimColor;
-        var columnCount = PlayerDataWindow.CompetitionColumns(p);
         int[] centers = [X(58), X(117), X(177)];
         for (var i = 0; i < 3; i++)
             TeamUi.LabelCentered(s, a, centers[i], Y(52), PlayerDataWindow.CompetitionHeads[i], head, headShadow);
         s.Text(mini, X(7), Y(60), PlayerDataWindow.GoalsLabel(p), label);
         s.Text(mini, X(7), Y(67), "Spiele:", label);
-        for (var i = 0; i < columnCount; i++)
-        {
-            s.TextRight(mini, centers[i] + 24, Y(60), PlayerDataWindow.CompetitionCell(p, i, goals: true), value);
-            s.TextRight(mini, centers[i] + 24, Y(67), PlayerDataWindow.CompetitionCell(p, i, goals: false), value);
-        }
+        foreach (var goals in new[] { true, false })
+            for (var i = 0; i < PlayerDataWindow.CompetitionColumns(p, goals); i++)
+                s.TextRight(mini, centers[i] + 24, Y(goals ? 60 : 67), PlayerDataWindow.CompetitionCell(p, i, goals), value);
 
         // Daten
         s.Text(mini, X(7), Y(79), "Daten:", label);
@@ -179,9 +164,6 @@ public sealed class PlayerInfoPopup
     /// (<see cref="BarColors"/>), Zeiger als Linie (x + 1 + Länge | y + 4)–(x + 1 + Länge | y + 12) in der Farbe seines Abschnitts
     /// (Länge 1–94, Datei 0x04D66–0x04DA8). Vorher am Video geschätzt: Rand 2/3/197, Farbband 6 Zeilen.
     /// </summary>
-    public static void DrawBar(Surface s, Rect r, int value) => DrawBarPixels(s, r, PlayerDataWindow.BarPixelsFromPercent(value));
-
-    /// <summary>Balken wie <see cref="DrawBar"/> mit der Zeigerlänge in Pixeln (auf 1–94 begrenzt, 0xBBA–0xBC7).</summary>
     public static void DrawBarPixels(Surface s, Rect r, int pixels)
     {
         s.Fill(new Rect(r.X + 1, r.Y, 99, 11), BarFrameColor);

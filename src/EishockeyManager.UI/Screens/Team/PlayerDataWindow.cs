@@ -67,10 +67,10 @@ public static class PlayerDataWindow
     public static int PenaltyMinutes(Player p) => p.Penalties5 * 5 + p.Penalties2 * 2;
 
     /// <summary>
-    /// Anzahl der Wettbewerbsspalten bei Tore/Spiele: Torhüter nur „Liga“, sonst drei. [ORIGINAL] 0x041AC, Adressen
-    /// 0x551–0x570 (Schleifengrenze 3 − 2 · [Rollenwert = 0]).
+    /// Anzahl der Wettbewerbsspalten einer Zeile. [ORIGINAL] 0x041AC: „GTore“ des Torhüters nur „Liga“ (Adressen 0x551–0x570,
+    /// Schleifengrenze 3 − 2 · [Rollenwert = 0]), „Tore“ und „Spiele“ immer drei (Datei 0x047F2–0x047FB).
     /// </summary>
-    public static int CompetitionColumns(Player p) => p.Role == Formats.PlayerRole.Goalkeeper ? 1 : 3;
+    public static int CompetitionColumns(Player p, bool goals) => goals && p.Role == Formats.PlayerRole.Goalkeeper ? 1 : 3;
 
     /// <summary>Beschriftung der Torzeile: bei Torhütern „GTore:“ (Gegentore), sonst „Tore:“. [ORIGINAL] 0x041AC, 0x45D–0x47B.</summary>
     public static string GoalsLabel(Player p) => p.Role == Formats.PlayerRole.Goalkeeper ? "GTore:" : "Tore:";
@@ -123,7 +123,4 @@ public static class PlayerDataWindow
     /// Länge des Balkens in Pixeln (1–94). [ORIGINAL] 0x041AC, Adressen 0xBBA–0xBCA: Wert unter 1 wird 1, über 94 wird 94.
     /// </summary>
     public static int BarPixels(int value094) => Math.Clamp(value094, 1, 94);
-
-    /// <summary>Wert 0–99 der Balken-Skala des Remakes in Pixel (0–94) umgerechnet.</summary>
-    public static int BarPixelsFromPercent(int value) => BarPixels(Math.Clamp(value, 0, 99) * 94 / 99);
 }
