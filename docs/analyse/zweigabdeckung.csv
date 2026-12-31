@@ -1201,8 +1201,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x28AD9,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
 0x28B19,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateNormal,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
 0x28B49,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateNormal,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
-0x28B9E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
-0x28BA7,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
+0x28B9E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,"Z-57: Klick auf dasselbe Feld einer anderen Zeile wechselt bei offenem Auswahlfenster nur die Zeile, ohne neu zu zeichnen; das Remake wertet die Managerzeilen dann nicht aus."
+0x28BA7,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Z-57: Beim direkten Wechsel zwischen Kopf- und Vereinswahl entfällt die Blende vor dem Öffnen; das Remake kennt diesen Wechsel nicht.
 0x28BFA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
 0x28CE3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
 0x28D63,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateClubPicker,Seiten blättern mit Umlauf.
