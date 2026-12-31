@@ -16,21 +16,24 @@ public sealed class StadiumScreen : Screen
 
     // ---- Vermessung ------------------------------------------------------------------------
 
-    /// <summary>Zeile i der Liste links (Überdachung … Bowlingbahn), Abstand 7 Pixel.</summary>
-    public static Rect FeatureRow(int i) => new(0, 172 + 7 * i, 190, 7);
-    // [ORIGINAL] Bezeichnung ab x 1, „:“ bei x 55 (deckt den Punkt von „Verkehrsanb.“), vermessen an DOSBox `pixel_stadion`.
+    /// <summary>
+    /// Trefferfläche der Zeile i der Liste links (Überdachung … Bowlingbahn). [ORIGINAL] Datei 0x3DC5F–0x3DC74 und 0x3DCAC: 172 &lt; y &lt; 234,
+    /// x &lt; 185, Zeile (y − 173) / 7; die letzte Zeile endet deshalb schon bei y 233.
+    /// </summary>
+    public static Rect FeatureRow(int i) => new(0, 173 + 7 * i, 185, i == Stadium.FeatureCount - 1 ? 5 : 7);
+
+    /// <summary>[ORIGINAL] Grundlinie der Zeile i beider Tabellen (Datei 0x3D4B3: 0xB1 + 7 · i).</summary>
+    private static int RowBaseline(int i) => 0xB1 + 7 * i;
+
+    /// <summary>[ORIGINAL] Bezeichnung ab x 1, Wert samt „: “ ab x 55 (Datei 0x3D4C5, 0x3D618); er deckt den Punkt von „Verkehrsanb.“.</summary>
     private const int ListLabelX = 1;
-    private const int ListColonX = 55;
-    private const int ListValueX = 59;
+    private const int ListValueX = 0x37;
 
     /// <summary>[ORIGINAL] Maus-y, oberhalb derer die rechte Taste nicht umschaltet (Datei 0x3DB62: <c>cmp si, 0xA7</c>, „größer“).</summary>
     public const int BuildSwitchY = 167;
 
-    /// <summary>
-    /// Hinweiszeile „… ausbauen“, Oberkante. [ORIGINAL] gemessen am DOSBox-Bild <c>file01_3_stadion</c> (Gastronomie, Referenz-Repo
-    /// <c>original/spielstaende/bilder</c>): x = 213, y = 201 (vorher 200).
-    /// </summary>
-    public const int HintY = 201;
+    /// <summary>[ORIGINAL] Grundlinie der Hinweiszeile „… ausbauen“ ab x 213 (Datei 0x3DD20); Oberkante 201 wie im DOSBox-Bild <c>file01_3_stadion</c>.</summary>
+    private const int HintBaseline = 0xCD;
 
     /// <summary>Anzeige „Bau“ statt „Ist“ (nur lesen).</summary>
     public bool ShowsBuildTable => _showBuild;
@@ -63,8 +66,9 @@ public sealed class StadiumScreen : Screen
         return target == 0 ? "(kein Bau...)" : Number(target) + " (" + stadium.WeeksLeft(project, StadiumFeature.Ueberdachung) + ")";
     }
 
-    public static readonly Rect SeatsRow = new(212, 172, 104, 7);
-    public static readonly Rect StandingRow = new(212, 179, 104, 7);
+    /// <summary>[ORIGINAL] Trefferflächen der Platzzeilen: x &gt; 212, 171 &lt; y &lt; 186, Stehplätze ab y 179 (Datei 0x3DC72–0x3DCA8).</summary>
+    public static readonly Rect SeatsRow = new(213, 172, 107, 7);
+    public static readonly Rect StandingRow = new(213, 179, 107, 7);
 
     /// <summary>
     /// [ORIGINAL] Pfeilpaare über <see cref="UI.ArrowPair"/> (0x120:0x3E, Halten 0): Eintritt Datei 0x3DD89 (192 | 189, 202 | 189),
@@ -78,14 +82,17 @@ public sealed class StadiumScreen : Screen
     public static readonly Rect LevelDown = new(202, 210, ArrowPair.HitWidth, ArrowPair.HitHeight);
     private readonly ArrowPair _ticketArrows = new(TicketUp.X, TicketUp.Y, TicketDown.X, TicketDown.Y);
     private readonly ArrowPair _levelArrows = new(LevelUp.X, LevelUp.Y, LevelDown.X, LevelDown.Y);
-    public static readonly Rect LevelBox = new(212, 208, 103, 11);
-    // [ORIGINAL] gemessen am DOSBox-Bild file15_2_stadion (Referenz-Repo, FILE15.HOK; Pixelprobe G7):
-    // Beschriftung ab x = 213, Doppelpunkt x = 267, Werte ab x = 271, Konto-Betrag rechtsbündig bei 312, Eintritt-Zeile y = 190.
-    private const int RightLabelX = 213;
-    private const int RightColonX = 267;
-    private const int RightValueX = 271;
-    private const int AccountRight = 312;
-    private const int TicketRowY = 190;
+    /// <summary>[ORIGINAL] Feld der Stufe: Rahmen (213 | 208)–(315 | 218) (Datei 0x3DF84), Klick bei 212 &lt; x &lt; 316, 207 &lt; y &lt; 219 (Datei 0x3E08C–0x3E0A4).</summary>
+    public static readonly Rect LevelBox = new(213, 208, 103, 11);
+
+    // [ORIGINAL] Datei 0x3D641–0x3D7D0, 0x3DA46–0x3DAC3: Beschriftung ab x 213, Werte samt „: “ ab x 267, Eintritt auf Grundlinie 194;
+    // Konto auf Grundlinie 236, „:“ ab x 238, Betrag rechtsbündig bis x 312 (Datei 0x2A5F5).
+    private const int RightLabelX = 0xD5;
+    private const int RightValueX = 0x10B;
+    private const int TicketBaseline = 0xC2;
+    private const int AccountBaseline = 0xEC;
+    private const int AccountColonX = 0xEE;
+    private const int AccountRight = 0x138;
 
     /// <summary>
     /// [ORIGINAL] Teile des Stadionbilds aus kb\8: Das Original zeichnet sie aus einer Tabelle (em.exe Datei 0x3D904–0x3D9EB, DGROUP:
@@ -118,9 +125,8 @@ public sealed class StadiumScreen : Screen
     /// Folge <see cref="PartOrder"/> (DGROUP 0x4F97 = 5, 6, 8, 0, 7); es zählt immer der Eintrag der Stufe 1 (<c>[bp−9] = 0</c>,
     /// unabhängig vom gebauten Stand) mit Ziel x/y (DGROUP 0x4F3D) und Größe (0x4F5B): Ziel x ≤ Maus-x ≤ Ziel x + Breite und
     /// Ziel y ≤ Maus-y ≤ Ziel y + Höhe, also Grenzen einschließlich (hier Breite + 1, Höhe + 1 für <see cref="Rect.Contains"/>);
-    /// der erste Treffer gewinnt. Erst danach folgen im Original die Sonderflächen der rechten Tafel (0x3DC59 ff.).
-    /// [APPROX] Anzeigetafel und Sitzkomfort sind im Original an dieser Stelle nicht zu finden; sie bleiben an den Tribünen
-    /// angenommen und werden erst nach den Teilen geprüft.
+    /// der erste Treffer gewinnt. Erst danach folgen im Original die Zeilen der Tabellen (0x3DC59 ff.). Die übrigen Bereiche
+    /// (Anzeigetafel, Kühlanlage, Sitzkomfort, Zustand) haben im Bild keine Fläche.
     /// </summary>
     public static readonly (StadiumFeature Feature, Rect Area)[] Hotspots =
     [
@@ -129,24 +135,32 @@ public sealed class StadiumScreen : Screen
             var e = PartTable[f][0];
             return (f, new Rect(e.DestX, e.DestY, e.Source.W + 1, e.Source.H + 1));
         }),
-        (StadiumFeature.Anzeigetafel, new Rect(112, 56, 82, 7)),
-        (StadiumFeature.Sitzkomfort, new Rect(100, 102, 106, 12)),
     ];
 
     // ---- Farben (Palette von kb\14) --------------------------------------------------------
 
+    /// <summary>[ORIGINAL] Fläche Farbe 4 (Datei 0x3D46A, 0x3DA13), Linie y 168 Farbe 0 (Datei 0x3D8A2).</summary>
     private const byte PanelColor = 4;
-    private const byte PanelLine = 57;
-    private const byte LabelColor = 252;
+    private const byte PanelLine = 0;
+
+    /// <summary>[ORIGINAL] Beschriftungen Farbe 30 (Datei 0x3D4B3, 0x3D641, 0x3DA46), Werte 31.</summary>
+    private const byte LabelColor = 30;
     private const byte ValueColor = 31;
+
+    /// <summary>[ORIGINAL] „Konto“ samt Betrag Farbe 11 (Datei 0x3D79C, 0x3D7C5).</summary>
+    private const byte AccountColor = 11;
 
     /// <summary>[ORIGINAL] Wertfarbe der Tabelle 0x3D45F: 31 − 30 · Modus (Datei 0x3D5FB–0x3D607, 0x3D737–0x3D743), im Bau-Modus 1.</summary>
     private const byte BuildValueColor = 1;
     private const byte LevelColor = 24;
-    /// <summary>[ORIGINAL] Kostenzeile Datei 0x3E59A–0x3E5C7: Farbe 8, wenn das Konto reicht, sonst 17.</summary>
+    /// <summary>
+    /// [ORIGINAL] Kostenzeile Datei 0x3E59A–0x3E5C7: Farbe 8, wenn das Konto reicht, sonst 17. [ABWEICHUNG] Mit negativem Konto 17: Das
+    /// Original vergleicht ohne Vorzeichen (Datei 0x3E5B0–0x3E5B7) und zeigt Schulden als ausreichendes Konto, ein Fehler des Originals.
+    /// </summary>
     private const byte CostColor = 17;
     private const byte AffordableColor = 8;
-    private const byte BoxColor = 240;
+    /// <summary>[ORIGINAL] Rahmen der Stufe Farbe 2 (Datei 0x3DF84).</summary>
+    private const byte BoxColor = 2;
 
     // ---- Zustand ---------------------------------------------------------------------------
 
@@ -160,7 +174,14 @@ public sealed class StadiumScreen : Screen
     /// (Datei 0x3E4D4). Aufbau des Bildschirms: Modus 0.
     /// </summary>
     private bool _showBuild;
+    /// <summary>Bereich unter der Maus ([bp−0x0D]); während der Stufenwahl unverändert.</summary>
     private Choice? _hover;
+
+    /// <summary>
+    /// Gezeigte Hinweiszeile. [ORIGINAL] Sie wechselt nur mit dem Bereich unter der Maus (Datei 0x3DCBA, [bp−0x0E]) und wird mit dem Ende
+    /// der Stufenwahl gelöscht (Datei 0x3E490).
+    /// </summary>
+    private Choice? _hint;
     private Choice? _selected;
     private int _target;
     private StadiumQuote? _quote;
@@ -218,8 +239,18 @@ public sealed class StadiumScreen : Screen
                 actions.Finances.AnswerConstruction(quote, answer == 1);
                 _quote = null;
                 _dialog = null;
-                _selected = null;
+                EndSelection();
             }
+            return;
+        }
+        if (input.Pressed(Key.Escape)) // [REMAKE] Escape verlässt den Bildschirm auch aus der Stufenwahl
+        {
+            Host.Show(_back);
+            return;
+        }
+        if (_selected is { } selected)
+        {
+            UpdateSelection(input, actions, selected);
             return;
         }
         if (input.RightClick && input.MouseY > BuildSwitchY)
@@ -227,30 +258,55 @@ public sealed class StadiumScreen : Screen
             _showBuild = !_showBuild;
             return;
         }
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (input.RightClick)
         {
             Host.Show(_back);
             return;
         }
 
-        _hover = HitTest(input.MouseX, input.MouseY);
+        var hover = HitTest(input.MouseX, input.MouseY);
+        if (hover != _hover)
+            _hover = _hint = hover;
         var ticket = _ticketArrows.Update(input);
-        var level = LevelArrowsShown ? _levelArrows.Update(input) : 0;
         if (!input.LeftClick)
             return;
-
         if (ticket != 0)
             actions.Finances.SetTicketPrice(Math.Clamp(Stadium.TicketPrice - ticket, Stadium.MinTicketPrice, Stadium.MaxTicketPrice));
-        else if (level != 0) Step(-level);
-        else if (_selected is { } sel && input.Clicked(LevelBox))
+        else if (hover is { } choice)
+            Select(choice);
+    }
+
+    /// <summary>
+    /// Stufenwahl. [ORIGINAL] Eigene Schleife (Datei 0x3E05B–0x3E1FB): Nur die Pfeile und das Feld der Stufe wirken. Die rechte Taste beendet
+    /// allein die Auswahl (Datei 0x3E080 → 0x3E1FE → 0x3E490, das Ereignis ist danach gelöscht); auch ein Klick auf das Feld beendet sie,
+    /// wenn das Konto nicht reicht (Datei 0x3E229 → 0x3E490).
+    /// </summary>
+    private void UpdateSelection(InputState input, GameActions actions, Choice selected)
+    {
+        if (input.RightClick)
         {
-            _quote = actions.Finances.QuoteConstruction(sel.Project, sel.Feature, _target);
+            EndSelection();
+            return;
+        }
+        if (input.Clicked(LevelBox))
+        {
+            _quote = actions.Finances.QuoteConstruction(selected.Project, selected.Feature, _target);
             if (_quote is { } q)
                 _dialog = new OriginalDialog(OriginalDialogKind.Question, Me.Name, "Möchten Sie Ihr Stadion ausbauen ?",
                     ConstructionDiscountLine(q.Discount), ConstructionWeeksLine(q.Weeks), "Ja.", "Nein.");
+            else
+                EndSelection();
+            return;
         }
-        else if (_hover is { } hover)
-            Select(hover);
+        var level = _levelArrows.Update(input);
+        if (input.LeftClick && level != 0)
+            Step(-level);
+    }
+
+    private void EndSelection()
+    {
+        _selected = null;
+        _hint = null;
     }
 
     /// <summary>
@@ -276,10 +332,8 @@ public sealed class StadiumScreen : Screen
     {
         if (x < 0)
             return null;
-        if (y < ImageHeight)
-        {
-            return HotspotAt(x, y) is { } f ? new Choice(StadiumProject.Feature, f) : null;
-        }
+        if (HotspotAt(x, y) is { } f)
+            return new Choice(StadiumProject.Feature, f);
         for (var i = 0; i < Stadium.FeatureCount; i++)
             if (FeatureRow(i).Contains(x, y))
                 return new Choice(StadiumProject.Feature, (StadiumFeature)i);
@@ -311,7 +365,8 @@ public sealed class StadiumScreen : Screen
 
     /// <summary>
     /// ▲▼: höchstens bis zum Höchstziel; ein höheres Ziel nur, wenn das Konto die Kosten deckt.
-    /// [ORIGINAL] Datei 0x3E107–0x3E137.
+    /// [ORIGINAL] Datei 0x3E107–0x3E137. [ABWEICHUNG] Mit negativem Konto keine höhere Stufe: Das Original vergleicht ohne Vorzeichen
+    /// (Datei 0x3E11F–0x3E12A) und gibt sie frei, ein Fehler des Originals (<see cref="FinanceModule.QuoteConstruction"/>).
     /// </summary>
     private void Step(int delta)
     {
@@ -382,46 +437,43 @@ public sealed class StadiumScreen : Screen
         var mini = Assets.Mini;
         for (var i = 0; i < Stadium.FeatureCount; i++)
         {
-            var y = FeatureRow(i).Y + 1;
-            s.Text(mini, ListLabelX, y, Stadium.Features[i].Label, LabelColor);
-            s.Text(mini, ListColonX, y, ":", LabelColor);
-            s.Text(mini, ListValueX, y, FeatureValue(stadium, (StadiumFeature)i, _showBuild), _showBuild ? BuildValueColor : ValueColor);
+            CompetitionWidgets.Left(s, mini, ListLabelX, RowBaseline(i), Stadium.Features[i].Label, LabelColor);
+            CompetitionWidgets.Left(s, mini, ListValueX, RowBaseline(i), ": " + FeatureValue(stadium, (StadiumFeature)i, _showBuild),
+                _showBuild ? BuildValueColor : ValueColor);
         }
     }
 
     private void DrawRight(Surface s, Stadium stadium, Core.Manager me)
     {
         var mini = Assets.Mini;
-        void Row(int y, string label, string value, byte color = ValueColor)
+        void Row(int baseline, string label, string value, byte color = ValueColor)
         {
-            s.Text(mini, RightLabelX, y, label, LabelColor);
-            s.Text(mini, RightColonX, y, ":", LabelColor);
-            s.Text(mini, RightValueX, y, value, color);
+            CompetitionWidgets.Left(s, mini, RightLabelX, baseline, label, LabelColor);
+            CompetitionWidgets.Left(s, mini, RightValueX, baseline, ": " + value, color);
         }
         var placesColor = _showBuild ? BuildValueColor : ValueColor;
-        Row(SeatsRow.Y + 1, "Sitzplätze", PlacesValue(stadium, StadiumProject.Sitzplaetze, _showBuild), placesColor);
-        Row(StandingRow.Y + 1, "Stehplätze", PlacesValue(stadium, StadiumProject.Stehplaetze, _showBuild), placesColor);
+        Row(RowBaseline(0), "Sitzplätze", PlacesValue(stadium, StadiumProject.Sitzplaetze, _showBuild), placesColor);
+        Row(RowBaseline(1), "Stehplätze", PlacesValue(stadium, StadiumProject.Stehplaetze, _showBuild), placesColor);
         Arrows(s, _ticketArrows);
-        Row(TicketRowY, "Eintritt", $"{stadium.TicketPrice} DM");
+        Row(TicketBaseline, "Eintritt", $"{stadium.TicketPrice} DM");
 
-        var shown = _hover ?? _selected;
-        if (shown is { } choice)
+        // [ORIGINAL] Bereich im Bau: wie sonst „<Bereich> ausbauen“, kein „(Noch n Wochen)“, keine Stufenwahl, keine Kostenzeile
+        // (Maus über Gastronomie bei KNEIPEN im Bau, file44_6; Sitzung 3).
+        if (_hint is { } hint)
+            CompetitionWidgets.Left(s, mini, RightLabelX, HintBaseline, Label(hint) + " ausbauen", ValueColor);
+        if (_selected is { } choice && CurrentCost(stadium) is { } cost)
         {
-            // [ORIGINAL] Bereich im Bau: wie sonst „<Bereich> ausbauen“, kein „(Noch n Wochen)“, keine Stufenwahl, keine Kostenzeile
-            // (Maus über Gastronomie bei KNEIPEN im Bau, file44_6; Sitzung 3).
-            s.Text(mini, RightLabelX, HintY, Label(choice) + " ausbauen", ValueColor);
-            if (_selected == choice && CurrentCost(stadium) is { } cost)
-            {
-                Arrows(s, _levelArrows);
-                s.Outline(LevelBox, BoxColor);
-                s.TextCentered(mini, LevelBox.X + LevelBox.W / 2, LevelBox.Y + 3, TargetText(stadium, choice), LevelColor);
-                s.Text(mini, RightLabelX + 2, 221, "Kosten: " + GameState.FormatMoney(cost),
-                    me.Money >= cost ? AffordableColor : CostColor);
-            }
+            Arrows(s, _levelArrows);
+            s.Outline(LevelBox, BoxColor);
+            // [ORIGINAL] Datei 0x3E5CC–0x3E64B: Kosten (DGROUP 0xDE4 „ Kosten: “) ab x 213 auf Grundlinie 225, Stufe zentriert in x 213–315 auf 215.
+            CompetitionWidgets.Centered(s, mini, 0xD5, 0x13B, 0xD7, TargetText(stadium, choice), LevelColor, null);
+            CompetitionWidgets.Left(s, mini, RightLabelX, 0xE1, " Kosten: " + GameState.FormatMoney(cost), me.Money >= cost ? AffordableColor : CostColor);
         }
 
-        s.Text(mini, RightLabelX, 232, "Konto:", LabelColor);
-        s.TextRight(mini, AccountRight, 232, GameState.FormatMoney(me.Money), LabelColor);
+        CompetitionWidgets.Left(s, mini, RightLabelX, AccountBaseline, "Konto", AccountColor);
+        CompetitionWidgets.Left(s, mini, AccountColonX, AccountBaseline, ":", AccountColor);
+        var account = GameState.FormatMoney(me.Money);
+        CompetitionWidgets.Left(s, mini, AccountRight - mini.Measure(account), AccountBaseline, account, AccountColor);
     }
 
     /// <summary>
@@ -439,10 +491,6 @@ public sealed class StadiumScreen : Screen
         pair.DrawReleased(s, image, +1);
         pair.Draw(s, image);
     }
-
-    /// <summary>Stufenwahl sichtbar (Pfeile 0x3E0BC werden nur dann abgefragt).</summary>
-    private bool LevelArrowsShown => _selected is { } c && !(Stadium.IsUnderConstruction(c.Project, c.Feature) && Stadium.WeeksLeft(c.Project, c.Feature) > 0)
-        && CurrentCost() is not null;
 
     private void DrawConfirm(Surface s) => _dialog!.Draw(s, Assets);
 }

@@ -450,6 +450,9 @@ public sealed partial class FinanceModule
     /// r = random(0, 10), danach mit random(0, 2) = 0 dagegen 0 – Reihenfolge der Ziehungen so.
     /// A510: Angebot (Datei 0x3E1FE ff.) und Restwochen der Antwort „Ja“ (Datei 0x3E389 ff.) ziehen
     /// aus dem gemeinsamen Strom <see cref="GameState.OriginalRandom"/>. Beides sind Klicks im Bildschirm, kein bloßes Öffnen.
+    /// [ABWEICHUNG] Mit negativem Konto gibt es kein Angebot. Das Original vergleicht Konto und Kosten ohne Vorzeichen (Datei
+    /// 0x3E229–0x3E233): Schulden zählen dort als riesiges Guthaben, wer im Minus ist, baut unbegrenzt auf Kredit; mit 0 bis Kosten − 1 DM
+    /// lehnt es ab. Das ist ein Fehler des Originals.
     /// </summary>
     internal StadiumQuote? QuoteConstruction(Manager manager, StadiumProject project, StadiumFeature feature, int target)
     {
