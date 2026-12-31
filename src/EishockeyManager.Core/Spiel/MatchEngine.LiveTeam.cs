@@ -261,7 +261,7 @@ public sealed class LiveTeam
     /// <summary>
     /// Managerwert, der auf den Einsatz bei Strafen wirkt (DGROUP 0x974B + 0x1AF · Vereinsfeld 0x16, Wert − 20). Computer: 20.
     /// </summary>
-    public int PenaltyManagerValue { get; init; } = 20;
+    public int PenaltyManagerValue { get; internal set; } = 20;
 
     /// <summary>Torhüter draußen (Vereinsfeld 0x2C, Bit 3).</summary>
     public bool GoaliePulled { get; internal set; }
@@ -293,8 +293,11 @@ public sealed class LiveTeam
     /// </summary>
     public int? InjuryManager { get; init; }
 
-    /// <summary>Managerwert des eigenen Managers (DGROUP 0x974B + 0x1AF · Manager, 0x952C) für die Verletzungen.</summary>
-    public int ManagerValue { get; init; } = 20;
+    /// <summary>
+    /// Managerwert des eigenen Managers (DGROUP 0x974B + 0x1AF · Manager, 0x952C) für die Verletzungen: Stand des Tageslaufs vor den Spielen,
+    /// nach gezeigten Ligapaarungen neu (<see cref="MatchEngine.OnLeaguePairingsShown"/>).
+    /// </summary>
+    public int ManagerValue { get; internal set; } = 20;
 
     /// <summary>
     /// Leistung der Versicherung für einen im Spiel verletzten Spieler (0x07089, <see cref="TransferModule.PayInsurance"/>); null ohne

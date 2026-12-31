@@ -43,11 +43,17 @@ public sealed class TurnManagerRegister
     /// </summary>
     public bool LiveDisplay { get; internal set; }
 
-    /// <summary>Managerwert DGROUP 0x974B + 0x1AF · Manager (vor den Spielen des Tages gerechnet, im Spiel unverändert).</summary>
+    /// <summary>
+    /// Managerwert DGROUP 0x974B + 0x1AF · Manager: vor den Spielen des Tages gerechnet, im Spiel nur nach gezeigten Ligapaarungen neu
+    /// (<see cref="SetManagerValue"/>).
+    /// </summary>
     internal int ManagerValue(int manager)
     {
         if (!_values.TryGetValue(manager, out var value))
             _values[manager] = value = _managerValue(manager);
         return value;
     }
+
+    /// <summary>[ORIGINAL] 0x952C mit Schalter 1 am Ende der gezeigten Ligapaarungen (Datei 0x4F1C1–0x4F1E9).</summary>
+    internal void SetManagerValue(int manager, int value) => _values[manager] = value;
 }

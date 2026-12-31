@@ -194,17 +194,50 @@ public static partial class MatchEngine
     /// 0x097DC–0x0984F): Fehlt nach der Verletzung der Torhüter, ist sein Tor offen, auch wenn die Aufstellung unverändert bleibt. Mit Reihe
     /// rechnet jede Minute aus den Spielern (0x98F8).
     /// </summary>
-    internal static void OnLineupLeftInMatch(LiveTeam team)
+    internal static void OnLineupLeftInMatch(LiveTeam team) => RecalculateInMatch(team);
+
+    /// <summary>
+    /// 0x952C im laufenden Spiel aus den Kaderplätzen des Spiels (<see cref="OnLineupLeftInMatch"/>). Liefert den Managerwert, den der Aufruf mit
+    /// Schalter 1 schreibt (Datei 0x09672–0x096E2: 100 bei weniger als neun Aufgestellten und Eingesetzten); null ohne Kader.
+    /// </summary>
+    private static int? RecalculateInMatch(LiveTeam team)
     {
         RecountSkaters(team);
         if (!team.Managed || team.PenaltyPlayers is not { } squad)
-            return;
-        var (defense, attack, _) = ManagedTeamValues(squad);
+            return null;
+        var (defense, attack, value) = ManagedTeamValues(squad,
+            nineOrMore: OriginalMinutes.LineupPlayers(squad) >= FinanceModule.MinimumPlayers);
         team.StoreTeamValues?.Invoke(defense, attack);
-        if (team.Squad is not null)
-            return;
-        (team.Defense, team.Attack) = (defense, attack);
-        team.OpenNet = !squad.HasGoalie;
+        if (team.Squad is null)
+        {
+            (team.Defense, team.Attack) = (defense, attack);
+            team.OpenNet = !squad.HasGoalie;
+        }
+        return value;
+    }
+
+    /// <summary>
+    /// Ligapaarungen nach einem Drittel gezeigt. [ORIGINAL] Die Seite 0x4E8A3 ruft im Spielablauf (Modus 2) am Ende 0x952C mit Schalter 1 für jeden
+    /// Manager m &lt; [0x386] (Datei 0x4F1C1–0x4F1E9); in der Paarungsansicht (Modus 0) nicht. Aus der Aufstellung dieses Augenblicks, ohne Verletzte
+    /// und Bestrafte, entstehen der Managerwert DGROUP 0x974B und die Vereinsfelder 0x18–0x1D neu. Den Managerwert lesen danach die Verletzungen
+    /// (Datei 0x38C27, 0x38C50) und mit dem Satz des nächsten Managers die Strafen (Datei 0x35897); die Zufallsfolge läuft ab hier anders. Ein Verein ohne
+    /// Reihe spielt mit den neuen Vereinsfeldern weiter. Nachbildung <c>r36_funde_live.py</c>, Abschnitt 1.
+    /// </summary>
+    /// <param name="teams">Mannschaften des Spieltags. Ein Manager ohne Spiel behält seinen Wert: Seine Aufstellung ändert sich im Spieltag nicht.</param>
+    internal static void OnLeaguePairingsShown(GameState game, IEnumerable<LiveTeam> teams)
+    {
+        var managed = teams.Where(t => t.ManagerSlot is >= 0 and < OriginalImport.MarketRecord).OrderBy(t => t.ManagerSlot).ToList();
+        foreach (var team in managed)
+        {
+            var record = team.ManagerSlot!.Value;
+            if (record >= game.Managers.Count || RecalculateInMatch(team) is not { } value)
+                continue;
+            game.Managers[record].SetStoredManagerValue(value);
+            team.TurnManager?.SetManagerValue(record, value);
+            team.ManagerValue = value;
+            foreach (var previous in managed.Where(t => t.ManagerSlot == record - 1))
+                previous.PenaltyManagerValue = value;
+        }
     }
 
     /// <summary>

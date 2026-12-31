@@ -341,6 +341,7 @@ public sealed class LiveMatchDay
             if (match.Play(Minute, game.Options, injury))
                 completed.Add(match);
         }
+        ShowLeaguePairings();
         // [ORIGINAL] 0x36B5D: Ende der Schleife erst nach der Minute aller Paarungen (0x32AA3 nach Minute 60 Datei 0x37211, mit
         // Penaltyschießen 0x3901B nach Minute 70 Datei 0x3728B) – in Paarungsreihenfolge.
         foreach (var match in completed)
@@ -369,12 +370,29 @@ public sealed class LiveMatchDay
             if (match.Running && match.Play(Minute, game.Options, skip: true))
                 completed.Add(match);
         }
+        ShowLeaguePairings();
         foreach (var match in completed)
             match.Complete();
         StartOvertime();
         return true;
     }
 
+    /// <summary>
+    /// Ligapaarungen am Drittelende: <see cref="MatchEngine.OnLeaguePairingsShown"/>, wenn der Seitenwähler 0x3A88A eine Ligaseite zeigt
+    /// (<see cref="LivePages.After"/>). Der Spielkern entscheidet das selbst unter der Bedingung des Originals, der Bildschirm zeichnet nur
+    /// (AGENTS.md §4). Zeitpunkt wie im Original: am Ende der Minutenschleife (Datei 0x3858C–0x386CD), vor dem nächsten Drittel; mehrere Ligaseiten
+    /// rechnen im Original je Seite dasselbe noch einmal. [APPROX] Klickt der Spieler zwischen dieser Rechnung und der Seite in das Eingriffsmenü
+    /// (während der Meldungen der Minute), zählt der Eingriff erst danach.
+    /// </summary>
+    private void ShowLeaguePairings()
+    {
+        var leagues = matches.Where(m => m.Competition == MatchCompetition.League && m.Home.League is not null).Select(m => m.Home.League!.Value);
+        if (matches.Count == 0 || matches[0].Competition != MatchCompetition.League
+            || LivePages.After(game.Options, Minute, MatchCompetition.League, leagues,
+                permanentRink: LiveDisplay && OriginalMinutes.PermanentRink(game.Options)).Count == 0)
+            return;
+        MatchEngine.OnLeaguePairingsShown(game, matches.SelectMany(m => new[] { m.HomeTeam, m.AwayTeam }).OfType<LiveTeam>());
+    }
 
     /// <summary>
     /// [ORIGINAL] Die Drittelpause 0x84D7(1) am Anfang jedes Aufrufs von 0x37A62 mit Anfang ≠ 1 (Datei 0x37A7D–0x37A86) gilt für
