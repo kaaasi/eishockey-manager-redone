@@ -200,8 +200,7 @@ public class JugendTeamsTests
     // Meisterplatz (Datei 0x29CCC), an Schütze und Vorlage je Penaltyschuss (0x541D9, Datei 0x5406C–0x54083) und an der Neuzählung der
     // Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8).
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf.
-    // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C), Torhüterwert mit Gegentoren (0x49DA9), Preis und Gehalt am
-    // neuen Markt-Platz (Datei 0x4975C, 0x497A1).
+    // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C), Torhüterwert mit Gegentoren (0x49DA9).
     private const string ExpectedActive =
         "0:Schueler:2/11/64;0:Jugend:2/11/66;0:Junioren:2/11/63;1:Schueler:1/11/72;1:Jugend:2/6/76;1:Junioren:1/11/76;2:Schueler:1/6/80;2:Jugend:1/11/82;2:Junioren:1/6/84;3:Schueler:1/6/83;3:Jugend:1/6/83;3:Junioren:1/6/84";
     private const string ExpectedPassive =

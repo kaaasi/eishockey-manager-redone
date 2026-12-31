@@ -78,8 +78,8 @@ public class RngTwinProbeTests
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf
     // ab dem ersten Angebot.
     // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
-    // (0x30427), Torhüterwert mit Gegentoren (0x49DA9), Preis und Gehalt am neuen Markt-Platz (Datei 0x4975C, 0x497A1), Ernennung und
-    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab dem ersten Listenwechsel.
+    // (0x30427), Torhüterwert mit Gegentoren (0x49DA9), Ernennung und
+    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab der ersten Saison.
     [InlineData(false, 3, "40AB7A0C8BD9FE7B")]
     // Aktiv: Neuzählung in 0x952C (Datei 0x9567) löscht „Torhüter draußen“ vor dem nächsten Spiel; anderer Zufallsverlauf ab dem ersten Spiel danach.
     [InlineData(true, 3, "A584D0179DE5094E")]
