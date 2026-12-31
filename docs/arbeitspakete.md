@@ -200,6 +200,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   Halt. `funde-vertrag-markt`: 200 Spielstarts mit derselben Zufallsfolge wie die Nachbildung von 0x5AF50 (Z1-02, Z1-03). `funde-live`: Züge im Penaltyschießen gleich der Nachbildung (Tempo unter und ab 70). `funde-knoepfe`: Test zählt alle Bildschirme mit Knöpfen
   (Soll = Ist); sehr kurze Klicks aus #1572 wirken weiter genau einmal.
 - **Berührungen:** Braucht ein Fund eine Datei einer anderen Spur, nur minimal und im PR begründet. `verlauf-saison` startet, sobald `dosbox-saison` gemergt ist, und stimmt Überschneidungen im Kern mit der Leitstelle ab.
+- **Status `funde-live`:** in Arbeit (Claude Code, 31.12.2026).
 - **Status:** offen.
 
 ### Spur `verlauf-saison` – Abweichungen der neuen Tage klären
