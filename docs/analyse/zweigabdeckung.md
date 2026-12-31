@@ -1,7 +1,7 @@
 # Zweigabdeckung von em.exe
 
 Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Zahlen und
-Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); die Zeile „übrige“ und die Summe nach den Spuren `zweige-1` bis `zweige-3`. Auf `fehlt` stehen 139 Zweige: Z-57 (5) und die Funde in `zweigabdeckung-36-*.md` (134; Z1-04 und die Funde der Spuren `funde-live`, `funde-vertrag-markt` und `funde-verein` sind erledigt). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); die Zeile „übrige“ und die Summe nach den Spuren `zweige-1` bis `zweige-3`. Auf `fehlt` stehen 107 Zweige, alle aus den Funden in `zweigabdeckung-36-*.md` (Z1-04 und die Funde der Spuren `funde-live`, `funde-vertrag-markt`, `funde-verein` und `funde-bedienung` sind erledigt). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -15,9 +15,9 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Tagesablauf | 44 | 850 | 850 | 763 | 59 | 28 | 0 | 0 |
 | Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
-| Bildschirme mit Regeln | 5 | 680 | 680 | 629 | 27 | 19 | 5 | 0 |
-| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 1998 | 350 | 75 | 134 | 0 |
-| **Summe** | 320 | 5935 | 5935 | 4990 | 648 | 158 | 139 | 0 |
+| Bildschirme mit Regeln | 5 | 680 | 680 | 633 | 27 | 20 | 0 | 0 |
+| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 2019 | 350 | 81 | 107 | 0 |
+| **Summe** | 320 | 5935 | 5935 | 5015 | 648 | 165 | 107 | 0 |
 
 Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 
@@ -31,7 +31,7 @@ Saisonwechsel und zählt ganz beim Tagesablauf.
 | 0x4A1DB | Vertragsverhandlung | 72 | 62 | 8 | 2 | 0 | Z-07, Z-44, Z-45, Z-49, Z-50 |
 | 0x465F1 | Transferliste | 94 | 84 | 10 | 0 | 0 | Z-46, Z-48, Z-51 |
 | 0x40364 | Aufstellung (Verein und Land, auch im Spiel) | 153 | 150 | 0 | 3 | 0 | Z-47, Z-52, Z-53 |
-| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 169 | 6 | 14 | 5 | Z-43, Z-54, Z-55, Z-56, Z-57 |
+| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 173 | 6 | 15 | 0 | Z-43, Z-54, Z-55, Z-56, Z-57 |
 | 0x58A57 | Finanzen | 167 | 164 | 3 | 0 | 0 | – |
 
 **Wie sicher ist das?** Beide Seiten wurden gelesen; em.exe wurde nur bei den Funden mit „nachgebildet“ ausgeführt. In den ersten vier Themen gilt: Eine zweite, blinde Zuordnung von 40 zufälligen Zweigen (10 je
@@ -123,7 +123,7 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-54 | 0x285F2 0x285FB 0x28605 0x28672 0x2869D | Spielvorbereitung, versteckt: Rechtsklick genau auf (318, 239) startet sofort ein Spiel mit festem Managernamen (DGROUP 0x4B4B), Kopf 0 und dem Verein auf Platz 0. Fehlt ohne Marke. |
 | Z-55 | 0x284CA 0x289D4 0x289DA 0x289E1 0x289E7 0x28A05 | Spielvorbereitung: Der Notizblock unten links hängt nur, wenn die Einstellungen für die Bestenliste zählen, sonst bleibt ein leerer Haken (kb\1, zwei Bilder übereinander). Das Remake zeichnet immer den Block. |
 | Z-56 | 0x28B19 0x28B49 0x2926A 0x29273 0x29279 0x293EF 0x29438 0x29453 | Spielvorbereitung: Ein vergebener Kopf ist gesperrt, im Remake können zwei Manager denselben haben. Ein Name braucht mindestens zwei Zeichen. Eine geleerte Zeile bleibt leer stehen, im Remake rücken die übrigen auf. |
-| Z-57 | 0x28B9E 0x28BA7 0x28F6E 0x28F74 0x28F7B | Spielvorbereitung bei offener Kopf- oder Vereinswahl: Ein Linksklick bei x 46 bis 135 und y ab 45 schließt das Fenster, unabhängig von der Zeile, also auch zwischen und unter den Namensfeldern (nachgebildet: `docs/reviews/2026-12-31-zweige-liste.md`). Die Kopf- und Wappenfelder aller Zeilen bleiben bedienbar (0x28A6D–0x28ADD): Linksklick wechselt direkt zu diesem Feld, Rechtsklick leert die Zeile. Beim Wechsel in dieselbe Auswahl einer anderen Zeile bleibt das Fenster ohne Neuzeichnen stehen (0x28B9E); beim Wechsel zwischen Kopf- und Vereinswahl wird es neu gezeichnet, ohne Blende (0x28BA7). Im Remake wirken dort nur Auswahl, Rechtsklick (schließt) und Esc (`SetupScreen.Update` ruft je Modus nur die Auswahl auf); am Original gelesen, am Remake nachgestellt. **Offen.** |
+| Z-57 | 0x28B9E 0x28BA7 0x28F6E 0x28F74 0x28F7B | Spielvorbereitung bei offener Kopf- oder Vereinswahl: Ein Linksklick bei x 46 bis 135 und y ab 45 schließt das Fenster, unabhängig von der Zeile, also auch zwischen und unter den Namensfeldern (nachgebildet: `docs/reviews/2026-12-31-zweige-liste.md`). Die Kopf- und Wappenfelder aller Zeilen bleiben bedienbar (0x28A6D–0x28ADD): Linksklick wechselt direkt zu diesem Feld, Rechtsklick leert die Zeile. Beim Wechsel in dieselbe Auswahl einer anderen Zeile bleibt das Fenster ohne Neuzeichnen stehen (0x28B9E); beim Wechsel zwischen Kopf- und Vereinswahl wird es neu gezeichnet, ohne Blende (0x28BA7). Im Remake wirken dort nur Auswahl, Rechtsklick (schließt) und Esc (`SetupScreen.Update` ruft je Modus nur die Auswahl auf); am Original gelesen, am Remake nachgestellt. Umgesetzt in Runde 36. |
 
 ## Entscheidungen für den Nutzer (am Rundenende)
 
@@ -136,7 +136,7 @@ Alle drei Fragen sind entschieden (R35-E3, R35-E4, `docs/archiv/runde-35.md`); E
 
 ## Umsetzung
 
-Die Listen oben beschreiben den Stand vor der Umsetzung in Runde 35 (außer Z-57); der Stand je Zweig steht in
+Die Listen oben beschreiben den Stand vor der Umsetzung in Runde 35 (Z-57: Runde 36); der Stand je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv). Nachbildung am Original: `tools/reverse-engineering/abweichungen/r35_ablauf.py`, Tests: `AblaufSaisonFundeTests`,
 `HokNachrichtenfolgeTests`, `SeasonEndCareerEndSymbolTests`. Z-25 und Z-40: Spur `export-reste`, Tests `StrafbankGegentorTests`,
 `SpieltagRestfelderTests`, `HokEinnahmenTests`.
@@ -193,7 +193,7 @@ Umgesetzt in den Spuren `funde-spiel`, `funde-vertrag`, `funde-anzeige`, `saison
 | Z-52 | umgesetzt | `LineupScreen.LeaveBelowY` |
 | Z-53 | bewusst anders: Reihe und Art gelten auch für Genesene | `Club.ClickPlayer` |
 | Z-55, Z-56 | umgesetzt | `SetupScreen.DrawSettings`, `.UpdateHeadPicker`, `.UpdateNameEntry` |
-| Z-57 | **offen** | `SetupScreen.UpdateHeadPicker`, `.UpdateClubPicker` |
+| Z-57 | umgesetzt; bewusst anders: Rechtsklick bei „nur Weltkugel“ leert die angeklickte Zeile (0x28AD3) | `SetupScreen.UpdateBesidePicker`, `.ClearRow` |
 
 Die 121 Zweige, die nach Runde 35 noch auf `fehlt` standen: 94 umgesetzt, 1 ohne Wirkung, 26 bewusst anders, 0 fehlen.
 
