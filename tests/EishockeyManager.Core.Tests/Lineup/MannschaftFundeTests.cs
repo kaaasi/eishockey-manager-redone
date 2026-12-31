@@ -111,7 +111,6 @@ public sealed class MannschaftFundeTests
         t.RecordAutoLine(50, 50);
         t.SwitchEffortMode(TacticMode.Semi, 1);
         t.SetEffort(1, ScoreSituation.Base, 45);
-        t.StoreShownLine(1);
         t.SwitchEffortMode(TacticMode.Auto, 1);
         Assert.Equal([45, 0, 25, 20, 30, 0], Shown(t, 1));
         t.SwitchEffortMode(TacticMode.Semi, 1);
