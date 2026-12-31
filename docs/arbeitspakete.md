@@ -8,7 +8,7 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 36 – gezielte Fehlersuche und Testversion 0.92 (Plan 31.12.2026, Entscheidungen offen)
+## Aktuelle Runde: Runde 36 – gezielte Fehlersuche und Testversion 0.92 (Plan, Entscheidungen und Go 31.12.2026)
 
 Runde 35 abgeschlossen am 31.12.2026: [archiv/runde-35.md](archiv/runde-35.md), Testversion 0.91 veröffentlicht.
 
@@ -47,22 +47,25 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
   - C) **Beides:** A für 0.92, B als einzelner Versuch daneben. + Ergebnis sicher, Zukunft geklärt; − mehr Aufwand.
   - D) **Keins von beiden,** nur Zweigliste und bekannte Punkte. + schnell; − Rechenfehler und falsche Reihenfolgen bleiben unentdeckt.
   - **Empfehlung A.** Der Versuch B lohnt erst, wenn A noch viele Abweichungen zeigt.
+  - **Entscheidung Nutzer 31.12.2026: A.** Kein Emulatorversuch in dieser Runde.
 - **R36-D2 – Wie viele der 2.557 offenen Zweige prüfen wir?**
   - A) **Alle,** in drei Spuren. + Zweigabdeckung vollständig, klares Ende der Suche; − viel Lesearbeit, ein Teil betrifft nur das Zeichnen.
   - B) **Nur Funktionen mit Klicks, Regeln oder Geld,** reine Zeichenfunktionen gesammelt als „nur Anzeige“. + spart Lesearbeit (Umfang nicht gemessen); − Anzeigefehler bleiben liegen.
   - C) **Keine,** nur Tagesvergleich und bekannte Punkte. + am billigsten; − bei 5 bis 8 % Fehlerquote bleiben vermutlich über hundert Zweige unentdeckt.
   - **Empfehlung A.**
+  - **Entscheidung Nutzer 31.12.2026: A.**
 - **R36-D3 – Was geschieht mit neuen Funden?**
   - A) **Eindeutiges ohne Rückfrage wie im Original umsetzen,** eindeutige Fehler des Originals beheben (`AGENTS.md` 2.9); nur Zweifelsfälle, neue Bedienelemente und
     Änderungen an früheren Entscheidungen kommen einmal gesammelt zum Nutzer. + wenig Fragen, kein Warten; − der Nutzer sieht die Liste erst im PR und Changelog.
   - B) **Ganze Liste einmal vorlegen,** dann umsetzen. + volle Kontrolle; − Pause bis zur Antwort.
   - C) **Nur Funde mit Wirkung im Spiel umsetzen,** reine Anzeige nach v1.0. + kürzer; − bekannte Unterschiede bleiben.
   - **Empfehlung A.**
-- **R36-D4 – Go** für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Erstreviews, Fixläufe, Nachprüfungen, Umsetzungsspuren der Welle 2), Modelle wie in der Tabelle.
+  - **Entscheidung Nutzer 31.12.2026: A.**
+- **R36-D4 – Go Nutzer 31.12.2026** für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Erstreviews, Fixläufe, Nachprüfungen, Umsetzungsspuren der Welle 2), Modelle wie in der Tabelle.
 
 **Festlegungen der Leitstelle:**
 
-- **Ende der Suche:** alle nach D2 vorgesehenen Zweige zugeordnet, `zweige.py pruefen` ohne Fehler, kein `fehlt` ohne Entscheidung; jeder verglichene Tag ohne
+- **Ende der Suche:** alle 5.935 Zweige zugeordnet, `zweige.py pruefen` ohne Fehler, kein `fehlt` ohne Entscheidung; jeder verglichene Tag ohne
   unerklärte Abweichung. Eine zweite, blinde Zuordnung nur als Stichprobe im Erstreview (40 Zweige je Spur); mehr als zwei übersehene Unterschiede: Spur nacharbeiten.
 - **Veröffentlichung wie 0.91** (R35-D3 = A): Entwurf, Probe des Nutzers unter Windows (mit #1565), dann öffentlich. Gesamtreview eng durch ChatGPT GPT-6.2 Sol:
   Regeländerungen der Runde, Laden von Ständen aus 0.91, Tages- und Saisonwechsel. Plan-Review Sonnet 5.6 (reiner Doku-PR).
@@ -84,8 +87,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 | `zweige-1` | 1 | 662 Zweige, Liste auf den Stand des Codes bringen | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `zweige-2` | 1 | 914 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `zweige-3` | 1 | 981 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
-| `dosbox-saison` | 1 | eine Saison und zehn Tage „nur Fahne“ im Original (lokal; nur bei D1 = A oder C) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
-| `duell-versuch` | 1 | Machbarkeit Emulator (nur bei D1 = B oder C) | Opus 5.6, Erstreview Opus 5.6 | Disassembly, DOS-Dienste |
+| `dosbox-saison` | 1 | eine Saison und zehn Tage „nur Fahne“ im Original (lokal) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-saison` | 2 | Abweichungen der neuen Tage klären und beheben | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge, Disassembly |
 | `funde-<bereich>` | 2 | Funde aus `zweige-1` bis `zweige-3` | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
 | `version-092` | 3 | Generatorläufe, Klassen, Version, Changelog | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch; das Review prüft die Klassen |
@@ -146,7 +148,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 - **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein Zweig offen, `zweige.py pruefen` ohne Meldung zu eigenen Zeilen (`zweige-1`: ohne jede Meldung zu zugeordneten Zeilen); jeder neue Zweig `fehlt` steht im Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
 - **Status:** offen.
 
-### Spur `dosbox-saison` – eine ganze Saison im Original (lokal, D1 = A oder C)
+### Spur `dosbox-saison` – eine ganze Saison im Original (lokal)
 
 - **Teile:** 1. **Rechner wählen:** auf Optiplex und NUC (JK-NUC6CAY) je einen Tag ohne Debugger und zwei Minuten Mitschnitt messen (Sekunden je Tag, Halte je Sekunde). Den schnelleren nehmen; ist der Optiplex nicht eingerichtet
   (beide Klone, DOSBox Staging 0.83.1), nennt die Session dem Nutzer die Schritte. `docs/vorlagen/spur-start.md` nachziehen. 2. **Probe:** FILE73 Tag 1 bytegleich mit dem abgelegten `TAG01.HOK`, sonst nicht weiter. 3. **Saison:**
@@ -154,14 +156,6 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   5. **Nachklicken** (`ablauf.ps1`, `seiten`, #1414): bei stehendem Bild nie doppelt klicken. 6. Je Tag Zufallszustand nach dem Laden prüfen; abweichende Startsekunde: Tag wiederholen.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file73-saison/`, `file10-fahne/`). Kein `src/**`.
 - **Abnahme:** `verlauf.txt` mit Prüfsumme und Startuhr je Tag, Zahl der Tage je Verlauf, Tage mit Play-off, Pokal, Europapokal, WM und Monatsende einzeln gezählt; Stichprobe von fünf Tagen zweimal gespielt, bytegleich bis auf bekannte Speicherreste.
-- **Status:** offen.
-
-### Spur `duell-versuch` – läuft ein ganzer Tag im Emulator? (nur bei D1 = B oder C)
-
-- **Frage:** Lässt sich em.exe aus einem HOK-Stand mit festem Zufall in der Cloud einen Tag spielen, mit demselben Ergebnis wie in DOSBox?
-- **Teile:** 1. Tagesfunktion 0x54C9F mit geladenem Stand in Unicorn, Grafik und Eingabe als Platzhalter, Overlays fest geladen. 2. Vergleich FILE52 Tag 1 gegen `TAG01.HOK` (Felder, Zugfolge). 3. Bericht: Ergebnis, Aufwand für Ausbau, Grenzen.
-- **Dateien:** `tools/reverse-engineering/duell/**` (neu), `docs/analyse/duell-versuch.md` (neu). Unicorn (GPLv2) nur als Entwicklungswerkzeug, nie im Paket. Kein `src/**`.
-- **Abnahme:** ein Lauf, höchstens eine Fortsetzung, danach Bericht in jedem Fall; Ausbau nur nach Entscheidung des Nutzers.
 - **Status:** offen.
 
 ### Spur `verlauf-saison` – Abweichungen der neuen Tage klären
