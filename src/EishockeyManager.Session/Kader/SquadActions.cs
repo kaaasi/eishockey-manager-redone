@@ -67,12 +67,12 @@ public readonly struct SquadActions
             OwnClub(game).CloseTactics(was);
     });
 
-    /// <summary>Block im Taktikbildschirm wählen (<see cref="GameState.SetTacticsBlock"/>, <see cref="Tactics.StoreShownLine"/>).</summary>
+    /// <summary>Block im Taktikbildschirm wählen (<see cref="GameState.SetTacticsBlock"/>, <see cref="Tactics.SelectTab"/>).</summary>
     public void SetTacticsBlock(bool national, int block) => _session.Do(game =>
     {
         game.SetTacticsBlock(national, block);
         if (!national || game.National.NationalCoach is not null)
-            TacticsOf(game, national).StoreShownLine(block);
+            TacticsOf(game, national).SelectTab(block);
     });
 
     /// <summary>
@@ -89,7 +89,11 @@ public readonly struct SquadActions
     public void SetAttackMode(bool national, TacticMode mode) =>
         _session.Do(game => TacticsOf(game, national).SwitchAttackMode(mode, game.TacticsBlock(national)));
 
-    /// <summary>Minuten einer Reihe um <paramref name="step"/> ändern, nur mit Minuten-Vorgabe (<see cref="Tactics.SetMinutes"/>).</summary>
+    /// <summary>
+    /// Minuten einer Reihe um <paramref name="step"/> ändern, nur mit Minuten-Vorgabe (<see cref="Tactics.SetMinutes"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepMinutes(bool national, int line, bool forwards, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);
@@ -97,7 +101,11 @@ public readonly struct SquadActions
             tactics.SetMinutes(line, forwards, tactics.Minutes(line, forwards) + step);
     });
 
-    /// <summary>Einsatz eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetEffort"/>).</summary>
+    /// <summary>
+    /// Einsatz eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetEffort"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepEffort(bool national, int block, ScoreSituation situation, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);
@@ -108,7 +116,11 @@ public readonly struct SquadActions
         }
     });
 
-    /// <summary>Angriff eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetAttack"/>).</summary>
+    /// <summary>
+    /// Angriff eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetAttack"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepAttack(bool national, int block, ScoreSituation situation, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);

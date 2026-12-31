@@ -96,6 +96,13 @@ public sealed partial class Tactics
     private readonly int[]? _shownAutoAttack;
 
     /// <summary>
+    /// Wurde seit der letzten Automatik ein Blockreiter geklickt? [ORIGINAL] Dann stehen in den Vereinsfeldern die eigenen Werte des gezeigten Blocks (Datei
+    /// 0x485DD–0x4864A), und „SEMI“ kopiert sie auf sich selbst: Eigene Werte gehen nicht verloren (<see cref="SwitchMode"/>). Die Spielvorbereitung
+    /// schreibt die Felder neu (<see cref="RecordAutoLine"/>).
+    /// </summary>
+    private bool _tabLoaded;
+
+    /// <summary>
     /// [ORIGINAL] Taktik eines Vereins (A180, siehe Klasse): eigene Werte und Anzeige unter „AUTOM.“ stehen auf 0, bis die
     /// Automatik vor dem ersten Spiel schreibt – wie <see cref="National"/>.
     /// </summary>
@@ -156,6 +163,8 @@ public sealed partial class Tactics
     {
         if (_shownAutoEffort is null || _shownAutoAttack is null)
             return;
+        if (unmanaged || EffortMode == TacticMode.Auto || AttackMode == TacticMode.Auto)
+            _tabLoaded = false;
         for (var i = 0; i < Situations; i++)
         {
             if (unmanaged || EffortMode == TacticMode.Auto)
@@ -315,7 +324,12 @@ public sealed partial class Tactics
     {
         if (mode == before)
             return;
-        var shown = Enum.GetValues<ScoreSituation>().Select(s => (Effort: ShownEffort(block, s), Attack: ShownAttack(block, s))).ToArray();
+        // [ABWEICHUNG] Ein leerer Block bekommt auch nach einem Reiterklick die gezeigte Zeile; im Original begänne „SEMI“ dort mit Einsatz 0.
+        var situations = Enum.GetValues<ScoreSituation>();
+        var keepEffort = _tabLoaded && situations.Any(s => Effort(block, s) != 0);
+        var keepAttack = _tabLoaded && situations.Any(s => Attack(block, s) != 0);
+        var shown = situations.Select(s => (Effort: mode == TacticMode.Semi && keepEffort ? Effort(block, s) : ShownEffort(block, s),
+            Attack: mode == TacticMode.Semi && keepAttack ? Attack(block, s) : ShownAttack(block, s))).ToArray();
         set();
         for (var i = 0; i < Situations; i++)
         {
@@ -324,6 +338,13 @@ public sealed partial class Tactics
             if (_shownAutoEffort is not null && _shownAutoAttack is not null)
                 (_shownAutoEffort[i], _shownAutoAttack[i]) = shown[i];
         }
+    }
+
+    /// <summary>Klick auf den Reiter von <paramref name="block"/>: hält die gezeigten Werte fest (<see cref="StoreShownLine"/>, <see cref="_tabLoaded"/>).</summary>
+    internal void SelectTab(int block)
+    {
+        StoreShownLine(block);
+        _tabLoaded = true;
     }
 
     /// <summary>

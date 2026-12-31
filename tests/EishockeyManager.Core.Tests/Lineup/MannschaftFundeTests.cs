@@ -161,6 +161,111 @@ public sealed class MannschaftFundeTests
             Assert.Equal([60, 0, 25, 20, 30, 0], Shown(OwnClub(actions.View.Game).Tactics, block));
     }
 
+    /// <summary>
+    /// [ORIGINAL] Der Reiter lädt auch bei „AUTOM.“ die eigenen Werte seines Blocks (Datei 0x485DD–0x4864A), „SEMI“ kopiert sie danach auf sich selbst:
+    /// Kein Block verliert Eingaben, auch nach Verlassen, Sichern und Laden. Vorher bekam der neu gewählte Block die gezeigte Zeile.
+    /// </summary>
+    [Theory]
+    [InlineData(TacticMode.Semi, false, false, false)]
+    [InlineData(TacticMode.Auto, false, false, false)]
+    [InlineData(TacticMode.Auto, true, false, false)]
+    [InlineData(TacticMode.Auto, false, true, false)]
+    [InlineData(TacticMode.Auto, false, false, true)]
+    public void Blockreiter_DannSemi_BehaeltEigeneWerte(TacticMode start, bool back, bool saved, bool attackMode)
+    {
+        int[] first = [70, 1, 2, 3, 9, 20], second = [50, 5, 5, 5, 5, 5], attack = [1, 1, 2, 3, 0, 0];
+        var game = NewGame(3);
+        TestSeason.PlayMatchDay(game);
+        var t = OwnClub(game).Tactics;
+        t.EffortMode = start;
+        SetOwn(t, 0, first);
+        SetOwn(t, 1, second);
+        for (var b = 0; b < 2; b++)
+            for (var i = 0; i < attack.Length; i++)
+                t.SetAttack(b, (ScoreSituation)i, attack[i]);
+        var actions = new GameSession(game).Actions;
+        actions.Squads.SetEffortMode(false, TacticMode.Auto);
+        actions.Squads.SetTacticsBlock(false, 1);
+        if (back)
+            actions.Squads.SetTacticsBlock(false, 0);
+        if (saved)
+        {
+            actions.Squads.LeaveTactics(null);
+            var loaded = SaveGame.Load(SaveGame.Save(actions.View.Game));
+            Assert.True(loaded.Success, loaded.Error);
+            actions = new GameSession(loaded.Game!).Actions;
+        }
+        if (attackMode)
+            actions.Squads.SetAttackMode(false, TacticMode.Semi);
+        else
+            actions.Squads.SetEffortMode(false, TacticMode.Semi);
+
+        t = OwnClub(actions.View.Game).Tactics;
+        Assert.Equal(first, Own(t, 0));
+        Assert.Equal(second, Own(t, 1));
+        Assert.All(new[] { 0, 1 }, b => Assert.Equal(attack, Own(t, b, attack: true)));
+    }
+
+    /// <summary>
+    /// [ABWEICHUNG] Ein leerer Block bekommt nach dem Reiterklick mit „SEMI“ die gezeigte Zeile, sonst spielte die Mannschaft ohne Einsatz. Nach dem
+    /// nächsten Spiel gilt wieder die Automatik (0x8365), auch für einen Block mit eigenen Werten.
+    /// </summary>
+    [Fact]
+    public void Blockreiter_LeererBlockUndNaechstesSpiel()
+    {
+        var t = new Tactics();
+        t.RecordAutoLine(50, 50);
+        t.SelectTab(1);
+        t.SwitchEffortMode(TacticMode.Semi, 1);
+        Assert.Equal([60, 0, 25, 20, 30, 0], Own(t, 1));
+
+        t.SetEffort(1, ScoreSituation.Base, 45);
+        t.SwitchEffortMode(TacticMode.Auto, 1);
+        t.SelectTab(1);
+        t.RecordAutoLine(50, 50);
+        t.SwitchEffortMode(TacticMode.Semi, 1);
+        Assert.Equal([60, 0, 25, 20, 30, 0], Own(t, 1));
+    }
+
+    /// <summary>[ORIGINAL] Das Spiel rechnet mit dem gewählten Block, ein Reiter im Halt gilt ab dem Verlassen.</summary>
+    [GameDataFact]
+    public void GewaehlterBlock_ErreichtDasLaufendeSpiel()
+    {
+        var (run, session, team, club) = File73Halt();
+        Assert.Equal(session.Game.Squads.TacticsBlockOf(club), team.TacticsBlock);
+        club.Tactics.EffortMode = TacticMode.Semi;
+        SetOwn(club.Tactics, 0, [90, 0, 0, 0, 0, 0]);
+        SetOwn(club.Tactics, 1, [60, 0, 0, 0, 0, 0]);
+        Assert.False(run.BeginIntervention(team, club));
+        session.Actions.Squads.SetTacticsBlock(false, 1);
+        session.Actions.Matches.LeaveScreen(team, club, InterventionMode.Tactics);
+        Assert.Equal((1, 60), (team.TacticsBlock, team.Effort));
+        Assert.True(run.EndIntervention());
+        Assert.True(run.Step());
+        Assert.InRange(team.Effort, 1, 60);
+        while (!run.Completed)
+            run.Release();
+
+        var next = MatchEngine.LiveTeamOf(session.Game, club, session.Game.Clubs.First(c => c != club), managed: true, managerMatch: true);
+        Assert.Equal(1, next.TacticsBlock);
+    }
+
+    /// <summary>[ORIGINAL] Der Bundestrainer spielt mit dem Block seines Zugs 5 (DGROUP 0xCAE3 + 5), Einsatz und Angriff.</summary>
+    [Fact]
+    public void Nationalteam_SpieltMitDemGewaehltenBlock()
+    {
+        var coach = Coach(out var game);
+        coach.Tactics.EffortMode = coach.Tactics.AttackMode = TacticMode.Semi;
+        SetOwn(coach.Tactics, 0, [90, 0, 0, 0, 0, 0]);
+        SetOwn(coach.Tactics, 1, [40, 0, 0, 0, 0, 0]);
+        coach.Tactics.SetAttack(1, ScoreSituation.Base, 6);
+        game.SetTacticsBlock(national: true, 1);
+        var team = MatchEngine.NationalLiveTeam(game, coach.Nation, 50, 50, managerMatch: true);
+        Assert.Equal((40, 6, 1), (team.Effort, team.AttackLevel, team.TacticsBlock));
+        OriginalMinutes.FollowTactics(team, 0);
+        Assert.Equal(6, team.AttackLevel);
+    }
+
     /// <summary>[ORIGINAL] Auch das Nachführen im Spiel (0x939A) liest die Werte des gewählten Blocks.</summary>
     [Fact]
     public void Blockreiter_GiltImSpiel()

@@ -212,7 +212,7 @@ public static class HokCompareClasses
             "Tactics.AttackMode", "Tactics.EffortMode", "Tactics.LineChange", "Tactics._attack", "Tactics._effort",
             "Tactics._minutes");
         // Anzeige „AUTOM.“: Zeile der Automatik gegen den letzten Gegner (Stärken aus den zufallsabhängigen Teamwerten).
-        Set(Random, "Tactics._shownAutoAttack", "Tactics._shownAutoEffort");
+        Set(Random, "Tactics._shownAutoAttack", "Tactics._shownAutoEffort", "Tactics._tabLoaded");
         // Vereinsfelder 0x26 und 0x2C Bits 4–6 nach dem letzten Spiel; der Import liest sie nicht.
         Set(Random, "Tactics._matchAttack", "Tactics._matchEffort");
         // Reihen auf dem Eis 0x2E/0x30 nach dem letzten Spiel (Reihenwechsel je Minute, Zufall).

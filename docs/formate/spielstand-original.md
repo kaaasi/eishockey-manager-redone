@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 81) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 82) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind Stände ab Schema 81 ([spielstand.md](spielstand.md), „Alte Spielstände laden“). Die Vermerke bleiben als Herkunft der Felder.
 
@@ -838,6 +838,7 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `Tactics._matchPenaltyBox` | B | `far:9657+0x33` | Strafbank am Spielende (`PenaltyBox.State`; 0x8365 setzt 0, Datei 0x84CC; Schema 71) |
 | `Tactics._shownAutoAttack` | A | `far:9657+0x35` | Vereinssatz +0x35–0x3A (Vereine und Länder) |
 | `Tactics._shownAutoEffort` | A | `far:9657+0x26` | Vereinssatz +0x2D (Grundwert) und +0x27–0x2B (Vereine und Länder) |
+| `Tactics._tabLoaded` | N | – | Blockreiter seit der letzten Automatik geklickt (Schema 82); im Original stehen dann die eigenen Werte des Blocks in +0x26–0x2B und +0x35–0x3A |
 | `Lineup._defenders` | A | `5DC3+0x15` | Reihe 1–3 ohne Sturm-Bit, Nationalteam Satz 5 |
 | `Lineup._forwards` | A | `5DC3+0x15` | Reihe 1–3 mit Bit 0x80 |
 | `Lineup._sixthSkater` | A | `5DC3+0x15` | Sechster Feldspielerplatz: dritter Spieler der Abwehrhälfte in Reihe 1 (+0x15 = 1), auch der Feldspieler im Tor (A672, Datei 0x42718–0x42777); Gitter Datei 0x40478–0x404D7, Spur `feldspieler-sechs` (#939, Schema 63, vorher `_goalieStandIn` U) |
@@ -1323,6 +1324,7 @@ liegt bei den genannten Spuren.
 - Schema 80 (Runde 35, Spur `funde-ablauf`): `Playoffs.DatesPlayed` (0x5D3B/0xCCA3, gespielte Endspieltermine) und Ereignis
   `SeasonEvent.CareerEnded` (Symbol 11). Keine Migration.
 - Schema 81 (Runde 35, Spur `spielstand-stufen`): Prüfsumme der Datei, kein Feld geändert. Erste Stufe, die spätere Versionen laden.
+- Schema 82 (Runde 36, Spur `funde-mannschaft`): `Tactics._tabLoaded` (Blockreiter seit der letzten Automatik). Umstellung 81 → 82: falsch.
 
 ### Zugang (Teil 3)
 

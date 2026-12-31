@@ -110,7 +110,12 @@ public sealed class KatalogKaderTests
     public void SetTacticsBlock()
     {
         foreach (var national in new[] { false, true })
-            SameAsKernel(() => Game(), game => game.SetTacticsBlock(national, 2), actions => actions.Squads.SetTacticsBlock(national, 2));
+            SameAsKernel(() => Game(), game =>
+            {
+                game.SetTacticsBlock(national, 2);
+                if (!national)
+                    OwnClub(game).Tactics.SelectTab(2);
+            }, actions => actions.Squads.SetTacticsBlock(national, 2));
     }
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SetLineChange))]
