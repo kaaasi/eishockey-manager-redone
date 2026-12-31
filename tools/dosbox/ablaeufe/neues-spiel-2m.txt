@@ -1,0 +1,35 @@
+# Neues Spiel mit zwei Managern anlegen und im ersten Hauptmenü sichern (ablauf.ps1 -OhneLaden -SaveGame <Platzhalter.HOK>):
+# Vorgaben des Originals (Fahne und Weltkugel, Level 3, endlos, Bundesliga, Mittelfeld), Manager anna (1. Wappen) und otto (2. Wappen).
+klick 25 60        # Kopf Zeile 1
+pause 800
+klick 213 59
+pause 800
+taste 1E           # a n n a, Enter
+taste 31
+taste 31
+taste 1E
+taste 1C
+pause 800
+klick 156 60       # Wappen Zeile 1
+pause 1200
+klick 209 60
+pause 1200
+klick 25 111       # Kopf Zeile 2
+pause 800
+klick 254 59
+pause 800
+taste 18           # o t t o, Enter
+taste 14
+taste 14
+taste 18
+taste 1C
+pause 800
+klick 156 111      # Wappen Zeile 2
+pause 1200
+klick 249 60
+pause 1200
+foto vorbereitung
+klick 286 213      # Los jetzt!
+pause 3000
+seiten start 10
+sichern neu

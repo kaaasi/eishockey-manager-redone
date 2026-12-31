@@ -1,0 +1,11 @@
+# Ein Tag bei zwei Managern im Hot-Seat mit Zufallszustand (tage-sichern.ps1 -Ablauf tag-saison-2m -Soll …): wie tag-sichern-2m,
+# dazu der Zustand nach dem Laden und nach dem Tag (zustand.txt, nur lesen) und Platz für die lange Seitenfolge am Saisonwechsel.
+zustand geladen
+weiter             # Manager 0: Tag weiter (Hauptmenü von Manager 1)
+weiter             # Manager 1: Tag weiter → Tagesablauf (schließt vorher ggf. seine Meldung)
+film tagesablauf 300
+seiten tag 200
+warte Hauptmenue
+pause 1000
+zustand tag
+sichern tag

@@ -14,8 +14,9 @@ Mitschnitt (`ablauf.ps1 -Ablauf tag-mitschnitt-2m -Mitschnitt`), Halte der letzt
 | Rechner | Prozessor | Sekunden je Tag | Halte je Sekunde (120 / 60 / 30 s) |
 |---|---|---:|---:|
 | JK-OPTIPLEX | Core i5-10500T | 102,1 | 42,4 / 42,5 / 42,2 |
-| JK-NUC6CAY | – | offen | offen |
+| JK-NUC6CAY | Celeron J3455 | 117,5 | 24,6 / 24,6 / – |
 
+Sekunden je Tag = Gesamtzeit von `tage-sichern.ps1`; Tag 1 ist auf beiden Rechnern bytegleich mit dem abgelegten Stand. **Gewählt: JK-OPTIPLEX.**
 Der Mitschnitt lief auf dem Optiplex 420 s statt der geplanten Dauer (Abbruch von Hand, Tag nicht zu Ende gespielt); er dient nur der Messung.
 Zustand nach dem Laden: rand `0xB7F391E9`, lrandom 3.204.375, wie an allen Tagen des Verlaufs FILE73.
 
