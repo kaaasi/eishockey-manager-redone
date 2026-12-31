@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 
 namespace EishockeyManager.UI.Screens.ManagerArea;
 
@@ -37,15 +38,25 @@ public sealed class FinanceScreen : Screen
     /// <summary>
     /// Knopf „Buch“ zum Finanzbuch. [REMAKE] Remake-Erweiterung ohne Vorbild: freie Fläche links
     /// unter dem Bankkasten, außerhalb von Bank-Klickfeld (y &lt; 54) und Streifen (y 73–100), Baustein <see cref="SmallButton"/>.
+    /// So schmal, dass der Betrag der Bank daneben frei bleibt („-2.000.000 DM“ beginnt bei x 27).
     /// </summary>
-    public static readonly Rect BookButton = new(4, 58, 30, Widgets.ButtonHeight);
+    public static readonly Rect BookButton = new(1, 58, 24, Widgets.ButtonHeight);
 
-    /// <summary>Schwarze Fläche für den Managerkopf (37 × 38).</summary>
-    public static Rect HeadArea(int i) => new(128 + (i - 1) * 71, 10, 37, 38);
+    /// <summary>[ORIGINAL] Managerkopf 38 × 38 (Datei 0x58B87–0x58BB7).</summary>
+    public static Rect HeadArea(int i) => new(128 + (i - 1) * 71, 10, 38, 38);
 
-    private static int CaptionCenter(int i) => 75 + i * 71;
-    private const int CaptionY1 = 57;
-    private const int CaptionY2 = 65;
+    /// <summary>[ORIGINAL] Linke und rechte Grenze der Beträge unter Kasten i (DGROUP 0x5520, gelesen in Datei 0x57E88/0x57E95).</summary>
+    public static readonly (int X1, int X2)[] CaptionBounds = [(0, 112), (112, 181), (181, 253), (253, 315)];
+
+    /// <summary>[ORIGINAL] Grundlinien von Betrag und Monatszins (Datei 0x57E7B: 0x3E + 8 · Zeile).</summary>
+    private const int CaptionLine1 = 62;
+    private const int CaptionLine2 = 70;
+
+    /// <summary>
+    /// [ORIGINAL] Betrag der Kästen und der Übersicht: Zahlenausgabe 0x0B954 mit Mindestbreite 9 (DGROUP 0x374, Datei 0x57D35 und
+    /// 0x57EDA); negative Beträge bleiben ohne Auffüllung (Datei 0x0BA15).
+    /// </summary>
+    public static string PaddedMoney(long amount) => EishockeyManager.UI.Screens.Statistics.ClubStatisticsScreen.Number(amount, 9, true) + " DM";
 
     /// <summary>
     /// [ORIGINAL] Klickfelder der Knöpfe (em.exe Datei 0x59050–0x590A1: Mauszeile 74–87, Spalte 4–34 links bzw. 284–314
@@ -80,12 +91,13 @@ public sealed class FinanceScreen : Screen
     /// <summary>[ORIGINAL] Linke Kante der Beschriftung: 36 links, 167 rechts (Datei 0x596A9–0x596B5: Seite · 131 + 36).</summary>
     public static int SideX(bool right) => right ? 167 : 36;
 
-    /// <summary>[ORIGINAL] Texte zentriert zwischen x und x + 115 (Datei 0x0B6A5: x + 57 − Breite / 2).</summary>
-    private static int SideCenter(bool right) => SideX(right) + 115 / 2;
+    /// <summary>[ORIGINAL] Text im Streifen, zentriert zwischen x und x + 115 (Datei 0x5858F–0x585A6, 0x59A8E ff.).</summary>
+    private static void SideText(Surface s, BitmapFont font, bool right, int baseline, string text) =>
+        CompetitionWidgets.Centered(s, font, SideX(right), SideX(right) + 115, baseline, text, BarTextColor, null);
 
-    private const int HintY1 = 75;  // [ORIGINAL] Grundlinie 80 (Datei 0x59A94), Oberkante 75
-    private const int HintY2 = 81;  // [ORIGINAL] Grundlinie 86 (Datei 0x59ABA)
-    private const int AmountY = 90; // [ORIGINAL] Grundlinie 95 (Datei 0x58589)
+    private const int HintLine1 = 80;  // [ORIGINAL] Datei 0x59A94
+    private const int HintLine2 = 86;  // [ORIGINAL] Datei 0x59ABA
+    private const int AmountLine = 95; // [ORIGINAL] Datei 0x58589
 
     /// <summary>
     /// [ORIGINAL] Klickfeld der Bank (em.exe 0x59BB8–0x59BCB: x &lt; 106, y &lt; 54); sonst ohne Wirkung.
@@ -107,9 +119,11 @@ public sealed class FinanceScreen : Screen
 
     /// <summary>Zeile einer Aktie: Logo (35 × 25) und Infofeld (83 × 30).</summary>
     public static Rect StockRow(int i) => new(4, 103 + i * 69 / 2, 125, 30);
-    private static int StockTextY(int i) => 105 + i * 35;
-    private const int StockTextX = 47;
-    private const int StockLinePitch = 7;
+    /// <summary>[ORIGINAL] Grundlinie der Zeile k der Aktie i: 110 + 34 · i + 7 · k, bei der dritten Aktie 1, bei der vierten 2 mehr (Datei 0x581C9, 0x581E5–0x581EB, 0x582FD ff.).</summary>
+    public static int StockBaseline(int i, int line) => 0x6E + 34 * i + Math.Max(0, i - 1) + 7 * line;
+
+    /// <summary>[ORIGINAL] Bezeichnung ab x 48 (Datei 0x58320), Wert ab x 70 (Datei 0x583BE).</summary>
+    public const int StockLabelX = 0x30, StockValueX = 0x46;
 
     /// <summary>Schwarzes Feld des Kursverlaufs im Hintergrund kb\152 (110 × 133).</summary>
     public static readonly Rect Chart = new(132, 104, 110, 133);
@@ -129,8 +143,9 @@ public sealed class FinanceScreen : Screen
     /// </summary>
     public const int ChartScale = 2;
 
-    private const int LabelX = 249;
-    private const int ValueRight = 304;
+    /// <summary>[ORIGINAL] Beschriftung ab x 249 (Datei 0x580C1), Betrag ab x 246 (Datei 0x5816F), beide linksbündig.</summary>
+    private const int LabelX = 0xF9;
+    private const int ValueX = 0xF6;
 
     // ---- Farben (Standardpalette) ----------------------------------------------------------
 
@@ -650,9 +665,14 @@ public sealed class FinanceScreen : Screen
         var bank = game.Finance(game.ActiveManager).Bank;
         // [ORIGINAL] H-C1, em.exe 0x57CFB (Datei 0x57E1A–0x57E68): Betrag und Monatszins je Kasten in der Farbe nach Vorzeichen
         // wie die Übersicht (SummaryValueColor), ohne Schatten; DOSBox-Beleg FILE08 (Bankschuld rot).
-        s.TextCentered(mini, CaptionCenter(0), CaptionY1, ManagerText.Money(bank.Balance), SummaryValueColor(bank.Balance));
-        s.TextCentered(mini, CaptionCenter(0), CaptionY2, ManagerText.Money(bank.MonthlyInterest) + "/M.",
-            SummaryValueColor(bank.MonthlyInterest));
+        void Captions(int box, long balance, long interest)
+        {
+            var (x1, x2) = CaptionBounds[box];
+            CompetitionWidgets.Centered(s, mini, x1, x2, CaptionLine1, PaddedMoney(balance), SummaryValueColor(balance), null);
+            CompetitionWidgets.Centered(s, mini, x1, x2, CaptionLine2, PaddedMoney(interest) + "/M.", SummaryValueColor(interest), null);
+        }
+
+        Captions(0, bank.Balance, bank.MonthlyInterest);
 
         var partners = PartnersOf(game);
         for (var i = 0; i < partners.Count; i++)
@@ -662,10 +682,7 @@ public sealed class FinanceScreen : Screen
             var src = Widgets.HeadSource(other.Head);
             s.Blit(Assets.Image(0), new Rect(src.X + 1, src.Y + 1, head.W, head.H), head.X, head.Y);
             var self = game.CurrentManager;
-            var balance = game.Finances.ManagerLoanNet(self, partners[i]);
-            var interest = game.Finances.ManagerLoanInterest(self, partners[i]);
-            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY1, ManagerText.Money(balance), SummaryValueColor(balance));
-            s.TextCentered(mini, CaptionCenter(i + 1), CaptionY2, ManagerText.Money(interest) + "/M.", SummaryValueColor(interest));
+            Captions(i + 1, game.Finances.ManagerLoanNet(self, partners[i]), game.Finances.ManagerLoanInterest(self, partners[i]));
         }
     }
 
@@ -676,8 +693,8 @@ public sealed class FinanceScreen : Screen
         {
             var (left, rightHint) = Hints(game);
             var lines = right ? rightHint : left;
-            s.TextCentered(mini, SideCenter(right), HintY1, lines[0], BarTextColor);
-            s.TextCentered(mini, SideCenter(right), HintY2, lines[1], BarTextColor);
+            SideText(s, mini, right, HintLine1, lines[0]);
+            SideText(s, mini, right, HintLine2, lines[1]);
 
             // [ORIGINAL] Balken (Datei 0x58515–0x585A6): Fläche x 4–313 Farbe 0, dann rechts 160 … 159 + s bzw. links
             // 158 − s … 158 in Farbe 9, darüber der Betrag „v DM“ bzw. „v St.“.
@@ -687,7 +704,7 @@ public sealed class FinanceScreen : Screen
                 // Links ist die Fläche einschließlich x = 158 ein Pixel breiter als rechts (Ecken eingeschlossen).
                 s.Fill(right ? new Rect(160, 89, bar.Pixels, 8) : new Rect(158 - bar.Pixels, 89, bar.Pixels + 1, 8), BarColor);
                 var text = IsStock ? ManagerText.Pieces(bar.Amount) : ManagerText.Money(bar.Amount);
-                s.TextCentered(mini, SideCenter(right), AmountY, text, BarTextColor);
+                SideText(s, mini, right, AmountLine, text);
             }
         }
 
@@ -704,16 +721,22 @@ public sealed class FinanceScreen : Screen
         var stock = game.Finances.Stocks.Stocks[i];
         var holding = game.Finance(game.ActiveManager).Holdings[i];
         var color = StockColors[i];
-        var y = StockTextY(i);
         // [ORIGINAL] Datei 0x581EE–0x5823F: Feld je Aktie mit 0x30:0x800 gefüllt, Farbe 8, (47 | 104 + 34 i + (i > 1)) bis
         // (127 | 132 + 34 i + (i = 3)).
         var top = 0x68 + 34 * i + (i > 1 ? 1 : 0);
         var bottom = 0x84 + 34 * i + (i == 3 ? 1 : 0);
         s.Fill(new Rect(0x2F, top, 0x7F - 0x2F + 1, bottom - top + 1), 8);
-        s.Text(mini, StockTextX, y, $"Kurs: {ManagerText.Money(stock.Price)}", color);
-        s.Text(mini, StockTextX, y + StockLinePitch, $"Zahl: {ManagerText.Pieces(holding.Count)}", color);
-        s.Text(mini, StockTextX, y + 2 * StockLinePitch, $"Kauf:{ManagerText.Money(holding.PurchaseCost)}", color);
-        s.Text(mini, StockTextX, y + 3 * StockLinePitch, $"Wert:{ManagerText.Money((long)holding.Count * stock.Price)}", color);
+        // [ORIGINAL] Datei 0x582FD–0x583D6: Bezeichnung (DGROUP 0xE2C) und Wert sind zwei getrennte Texte.
+        void Line(int k, string label, string value)
+        {
+            CompetitionWidgets.Left(s, mini, StockLabelX, StockBaseline(i, k), label, color);
+            CompetitionWidgets.Left(s, mini, StockValueX, StockBaseline(i, k), value, color);
+        }
+
+        Line(0, "Kurs:", ManagerText.Money(stock.Price));
+        Line(1, "Zahl:", ManagerText.Pieces(holding.Count));
+        Line(2, "Kauf:", ManagerText.Money(holding.PurchaseCost));
+        Line(3, "Wert:", ManagerText.Money((long)holding.Count * stock.Price));
     }
 
     /// <summary>
@@ -833,11 +856,10 @@ public sealed class FinanceScreen : Screen
         void Label(int baseline, string text) => CompetitionWidgets.Centered(s, mini, LabelX, LabelX, baseline, text,
             SummaryLabelColor, SummaryLabelShadow, left: true);
         void Value(int baseline, long amount) =>
-            s.TextRight(mini, ValueRight, CompetitionWidgets.Top(mini, baseline), ManagerText.Money(amount), SummaryValueColor(amount));
+            CompetitionWidgets.Left(s, mini, ValueX, baseline, PaddedMoney(amount), SummaryValueColor(amount));
 
         Label(109, "Kontostand:");
-        // [APPROX] Lage des Kontostands zentriert wie im Video (5:40–6:20); das Original füllt die Zahl auf (DGROUP 0x374 = 9).
-        s.TextCentered(mini, 278, CompetitionWidgets.Top(mini, 117), ManagerText.Money(me.Money), SummaryValueColor(me.Money));
+        Value(117, me.Money);
         Label(127, "Untereinander:");
         // [ORIGINAL] Datei 0x57F96 / 0x57C64: Zeile 3 = Σ Darlehen mit den anderen Managern, Zeile 4 = Σ ihrer Monatszinsen,
         // Zeile 6 = Darlehen Bank (Saldo), Zeile 7 = Monatszins Bank. Vorher Forderungen/Schulden bzw. Sparbuch/Kredit.
