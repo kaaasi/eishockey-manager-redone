@@ -167,4 +167,40 @@ public sealed class LiveTastenUiTests
         }
         Assert.True(mixed > 0, "keine Minute mit Verletzung und weiterer Meldung");
     }
+
+    /// <summary>
+    /// Managerverein ohne einen einzigen Eingesetzten: [ORIGINAL] Die Torszene 0x53C57 kehrt vor dem Reporter zurück (Datei 0x53D73–0x53D89;
+    /// <c>r36_funde_live.py</c>, Abschnitt 4). Die Chance steht in der Reihe, der Reporter meldet sie nicht; die Chancen des Gegners meldet er.
+    /// </summary>
+    [GameDataFact]
+    public void NobodyDressed_ReporterSilentOnOwnChances()
+    {
+        var (d, live) = FirstLeagueDay(speed: 60);
+        var match = Assert.Single(live.Session.Shown);
+        var day = live.Session.Day!;
+        var own = match.HomeTeam!.Managed ? 0 : 1;
+        var (team, opponent) = own == 0 ? (match.HomeTeam!, match.AwayTeam!) : (match.AwayTeam!, match.HomeTeam!);
+        var squad = team.PenaltyPlayers!;
+        var first = day.Minute + 1;
+        for (var i = 0; i < 400_000 && live.DisplayMinute < 40; i++)
+        {
+            foreach (var p in squad.Players)
+                p.Dressed = false; // Aufbau: niemand eingesetzt, auch nach einer Rückkehr von der Strafbank
+            opponent.GoaliePulled = true; // sonst hat ein Verein ohne Stärke keine Chance (Datei 0xA2BF–0xA354)
+            if (d.Host.Current == live)
+                d.Frame();
+            else
+                d.RightClick(5, 5); // Seiten am Drittelende
+        }
+        Assert.True(live.DisplayMinute >= 40);
+        var chances = match.Row!.ChanceList.Where(c => c.Minute >= first && c.Minute < 40).ToList();
+        Assert.All(chances, c => Assert.Equal(c.Side == own, c.Silent));
+        Assert.Contains(chances, c => c.Side == own); // sonst prüft der Vergleich nichts
+        Assert.Contains(chances, c => c.Side != own);
+        var expected = chances.Where(c => c.Side != own).Select(c => (c.Minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed));
+        Assert.Equal(expected, live.MessagesShown
+            .Where(m => m.HomeClub == match.Home.Index && m.Minute >= first && m.Minute < 40
+                && m.Event is ReporterEvent.Goal or ReporterEvent.ChanceMissed)
+            .Select(m => (m.Minute, m.Event)));
+    }
 }
