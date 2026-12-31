@@ -22,6 +22,8 @@ Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z1-1
 
 ## Funde
 
+Umgesetzt durch `funde-mannschaft`: Z1-01, Z1-12, Z1-13. Die Spalte „Remake“ beschreibt den Stand davor.
+
 | Nr. | Rang | Zweige | Original | Remake | Wann | Beleg |
 |---|---|---|---|---|---|---|
 | Z1-01 | **P1** | 0x06B53 0x06BDE | Der freie Plan bei Level 5 und der Standardplan gelten nur beim Spielstart: 0x06B33 hat einen einzigen Aufrufer (0x29B66, Managerschleife). Danach gehört der Plan dem Spieler. | `GameState.DailyRun.cs:ManagerSquadRun` ruft vor jedem Training `PrepareTraining` → `TrainingPlan.Prepare`. **Bei Level 5 wird der Plan des Spielers an jedem Trainingstag wieder auf „frei“ gesetzt; Training ist dort unmöglich.** Bei den übrigen Leveln ersetzt es einen Plan aus 28-mal „Special“ durch den Standardplan (Kosten und Wirkung ändern sich). | jedes Spiel mit Level 5, dem höchsten; „nur Special“ selten | nachgebildet und nachgestellt, siehe unten |

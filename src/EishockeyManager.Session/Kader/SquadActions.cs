@@ -67,19 +67,33 @@ public readonly struct SquadActions
             OwnClub(game).CloseTactics(was);
     });
 
-    /// <summary>Block im Taktikbildschirm wählen (<see cref="GameState.SetTacticsBlock"/>).</summary>
-    public void SetTacticsBlock(bool national, int block) => _session.Do(game => game.SetTacticsBlock(national, block));
+    /// <summary>Block im Taktikbildschirm wählen (<see cref="GameState.SetTacticsBlock"/>, <see cref="Tactics.SelectTab"/>).</summary>
+    public void SetTacticsBlock(bool national, int block) => _session.Do(game =>
+    {
+        game.SetTacticsBlock(national, block);
+        if (!national || game.National.NationalCoach is not null)
+            TacticsOf(game, national).SelectTab(block);
+    });
 
-    /// <summary>Linienwechsel (<see cref="Tactics.LineChange"/>).</summary>
+    /// <summary>
+    /// Linienwechsel (<see cref="Tactics.LineChange"/>). [ABWEICHUNG] Im Original überschreibt „Spiel nur mit 2 Reihen“ die eigenen Werte für Einsatz
+    /// und Angriff mit den gezeigten (Datei 0x48CA2 fragt nur nach dem Wert 1), hier nicht: Der Manager verlöre Eingaben.
+    /// </summary>
     public void SetLineChange(bool national, LineChangeMode mode) => _session.Do(game => TacticsOf(game, national).LineChange = mode);
 
-    /// <summary>Modus des Einsatzes (<see cref="Tactics.EffortMode"/>).</summary>
-    public void SetEffortMode(bool national, TacticMode mode) => _session.Do(game => TacticsOf(game, national).EffortMode = mode);
+    /// <summary>Modus des Einsatzes (<see cref="Tactics.SwitchEffortMode"/>).</summary>
+    public void SetEffortMode(bool national, TacticMode mode) =>
+        _session.Do(game => TacticsOf(game, national).SwitchEffortMode(mode, game.TacticsBlock(national)));
 
-    /// <summary>Modus des Angriffs (<see cref="Tactics.AttackMode"/>).</summary>
-    public void SetAttackMode(bool national, TacticMode mode) => _session.Do(game => TacticsOf(game, national).AttackMode = mode);
+    /// <summary>Modus des Angriffs (<see cref="Tactics.SwitchAttackMode"/>).</summary>
+    public void SetAttackMode(bool national, TacticMode mode) =>
+        _session.Do(game => TacticsOf(game, national).SwitchAttackMode(mode, game.TacticsBlock(national)));
 
-    /// <summary>Minuten einer Reihe um <paramref name="step"/> ändern, nur mit Minuten-Vorgabe (<see cref="Tactics.SetMinutes"/>).</summary>
+    /// <summary>
+    /// Minuten einer Reihe um <paramref name="step"/> ändern, nur mit Minuten-Vorgabe (<see cref="Tactics.SetMinutes"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepMinutes(bool national, int line, bool forwards, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);
@@ -87,20 +101,34 @@ public readonly struct SquadActions
             tactics.SetMinutes(line, forwards, tactics.Minutes(line, forwards) + step);
     });
 
-    /// <summary>Einsatz eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetEffort"/>).</summary>
+    /// <summary>
+    /// Einsatz eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetEffort"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepEffort(bool national, int block, ScoreSituation situation, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);
         if (Tactics.Editable(tactics.EffortMode))
+        {
             tactics.SetEffort(block, situation, tactics.Effort(block, situation) + step);
+            tactics.StoreShownLine(block);
+        }
     });
 
-    /// <summary>Angriff eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetAttack"/>).</summary>
+    /// <summary>
+    /// Angriff eines Blocks um <paramref name="step"/> ändern, wenn der Modus es erlaubt (<see cref="Tactics.SetAttack"/>).
+    /// [ABWEICHUNG] Im Original kopiert jede Eingabe beide gezeigten Zeilen (Einsatz und Angriff) in die eigenen Werte des Blocks, auch bei „AUTOM.“
+    /// (Datei 0x48A9E–0x48B06); hier ändert sich nur das Feld, der Manager verlöre sonst Eingaben.
+    /// </summary>
     public void StepAttack(bool national, int block, ScoreSituation situation, int step) => _session.Do(game =>
     {
         var tactics = TacticsOf(game, national);
         if (Tactics.Editable(tactics.AttackMode))
+        {
             tactics.SetAttack(block, situation, tactics.Attack(block, situation) + step);
+            tactics.StoreShownLine(block);
+        }
     });
 
     /// <summary>Einheit des Trainingsplans setzen (<see cref="Manager.Training"/>).</summary>

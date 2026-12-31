@@ -118,7 +118,7 @@ public class AutoLineupSelectionTests
         club.ClearLineupSlot(slot); // Datei 0x40ADE: Einstellung 0
         Assert.False(club.AutoLineupEnabled);
         game.Continue();
-        Assert.Null(club.Lineup[slot]);
+        Assert.Null(club.Lineup[LineupSlot.Forward(0, 2)]); // die Lücke steht nach dem Tageslauf am Ende der Hälfte (Datei 0x40478–0x404D7)
 
         club.AutoLineup(); // „A“: ein und neu aufstellen
         Assert.True(club.AutoLineupEnabled);

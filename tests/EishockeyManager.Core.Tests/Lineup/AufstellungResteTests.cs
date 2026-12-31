@@ -76,8 +76,12 @@ public sealed class AufstellungResteTests
         var actions = session.Actions;
         actions.Squads.SetEffortMode(false, TacticMode.Semi);
         actions.Squads.SetAttackMode(false, TacticMode.Semi);
-        actions.Squads.StepEffort(false, 0, ScoreSituation.Base, 33);
-        actions.Squads.StepEffort(false, 0, ScoreSituation.Tied, 9);
+        // „SEMI“ beginnt mit den Werten der Automatik (Datei 0x48CA2–0x48D15).
+        Assert.NotEqual(0, club.Tactics.Effort(0, ScoreSituation.Base));
+        actions.Squads.StepEffort(false, 0, ScoreSituation.Base, 33 - club.Tactics.Effort(0, ScoreSituation.Base));
+        actions.Squads.StepEffort(false, 0, ScoreSituation.Tied, 9 - club.Tactics.Effort(0, ScoreSituation.Tied));
+        foreach (var situation in Enum.GetValues<ScoreSituation>())
+            actions.Squads.StepAttack(false, 0, situation, -club.Tactics.Attack(0, situation));
         actions.Squads.StepAttack(false, 0, ScoreSituation.Base, attack == 7 ? 6 : 7);
         actions.Squads.SetEffortMode(false, mode);
         actions.Squads.SetAttackMode(false, mode);

@@ -9,11 +9,13 @@ namespace EishockeyManager.UI.Screens.Team;
 /// (Trompete) je Block und Spielstand.
 /// </summary>
 /// <remarks>
-/// Bedienung: Pfeil oben = nächster Wert bzw. Modus, unten = voriger; Reiter 1–4 wählen den Block.
+/// Bedienung: Zahlenpfeil oben = plus, unten = minus; Moduspfeil oben = voriger, unten = nächster Modus (<see cref="Next{T}"/>); Reiter 1–4 wählen
+/// den Block.
 /// Felder sind nur aktiv, wenn der zugehörige Modus es erlaubt (Minuten nur bei „Minuten-Vorgabe“).
 /// [ORIGINAL] Einsatz und Angriff sind nur bei „SEMI“ hell und änderbar (Datei 0x47D9B, 0x488F6); bei „AUTOM.“ stehen
 /// gedimmt die Werte der Automatik, bei „MANUELL“ gedimmt die eigenen Werte (Grenzen siehe <see cref="Tactics"/>).
-/// [APPROX] Richtung der Pfeile bei den Modi.
+/// [ORIGINAL] Klicks in dieser Reihenfolge (Datei 0x484AF–0x48DDC): Linksklick bei y &lt; 14 und jeder Rechtsklick verlassen, Knopf „Aufstellung“
+/// (<see cref="LineupHit"/>), Reiter (<see cref="BlockTabHit"/>), Pfeile (<see cref="Step"/>); Nachbildung <c>r36_funde_mannschaft.py</c>, Abschnitt 5.
 /// [ORIGINAL] Die vier Modusfelder rollen beim Verstellen (<see cref="ValueRoll"/>, Datei 0x48C02–0x48C88), wenn die Option „Scrolling“ an ist
 /// (<see cref="Manager.Scrolling"/>, 0x48C30); aus steht der neue Wert sofort. Zahlenfelder und Reiter rollen nicht, der Aufbau auch nicht
 /// (0x482E9 mit Richtung 0). [ABWEICHUNG] Beim Nationalteam gilt die Option des Managers am Zug: Wer das Rollen abschaltet, will es auch
@@ -49,6 +51,15 @@ public sealed class TacticsScreen : RollingScreen
 
     /// <summary>Reiter der Blöcke 1–4.</summary>
     public static Rect BlockTab(int block) => new(182 + 25 * block, 36, 21, 12);
+
+    /// <summary>[ORIGINAL] Klickfläche eines Reiters: 24 × 15 ab (182 + 25 · Block | 35) (Datei 0x484EB–0x4853C, DGROUP 0x52FA).</summary>
+    public static Rect BlockTabHit(int block) => new(182 + 25 * block, 35, 24, 15);
+
+    /// <summary>[ORIGINAL] Klickfläche des Knopfs „Aufstellung“: x ab 246, y ab 225 bis zum Bildrand (Datei 0x484CF–0x484DA).</summary>
+    public static readonly Rect LineupHit = new(246, 225, Surface.Width - 246, Surface.Height - 225);
+
+    /// <summary>[ORIGINAL] Linksklicks mit kleinerem y verlassen den Bildschirm (Datei 0x484AF–0x484B9).</summary>
+    public const int LeaveBelowY = 14;
 
     /// <summary>Minutenfeld einer Reihe (0–3), Abwehr links, Sturm rechts.</summary>
     public static Rect MinutesField(int line, bool forwards) => new(forwards ? 88 : 12, 146 + RowPitch * line, FieldWidth, FieldHeight);
@@ -160,18 +171,22 @@ public sealed class TacticsScreen : RollingScreen
 
     protected override void Handle(InputState input, GameActions actions)
     {
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (input.Pressed(Key.Escape) || input.RightClick || input.LeftClick && input.MouseY < LeaveBelowY)
         {
             Close(actions, () => _back);
             return;
         }
         if (!input.LeftClick)
+        {
+            Hold(input, actions);
             return;
+        }
+        _held = null;
 
         var x = input.MouseX;
         var y = input.MouseY;
 
-        if (TeamUi.SwitchButton.Contains(x, y))
+        if (LineupHit.Contains(x, y))
         {
             Close(actions, () => _lineup is not null ? _lineup()
                 : MenuEntries.TryCreate("Aufstellung", Host, _back, out var lineup) ? lineup : null);
@@ -179,7 +194,7 @@ public sealed class TacticsScreen : RollingScreen
         }
 
         for (var b = 0; b < Tactics.Blocks; b++)
-            if (BlockTab(b).Contains(x, y))
+            if (b != _block && BlockTabHit(b).Contains(x, y))
             {
                 _block = b;
                 if (actions.HasGame)
@@ -215,6 +230,55 @@ public sealed class TacticsScreen : RollingScreen
             }
     }
 
+    /// <summary>Gehaltener Zahlenpfeil: Pfeilpaar, Richtung, Schritt, Bilder bis zum nächsten Schritt und Pause danach.</summary>
+    private sealed class HeldArrow(Rect arrows, int direction, Action<GameActions> step)
+    {
+        public Rect Arrows { get; } = arrows;
+        public int Direction { get; } = direction;
+        public Action<GameActions> Step { get; } = step;
+        public int Pause { get; set; } = FirstPause;
+        public int Frames { get; set; } = ShortMessage.FramesFor(FirstPause);
+    }
+
+    /// <summary>[ORIGINAL] Pausen eines gehaltenen Zahlenpfeils: 15, dann je Schritt 3 weniger, mindestens 3 (Datei 0x48712, 0x48B0E–0x48B27; 0x130EE).</summary>
+    private const int FirstPause = 15, PauseStep = 3;
+
+    private HeldArrow? _held;
+
+    /// <summary>
+    /// Gehaltener Zahlenpfeil. [ORIGINAL] Nach jeder Pause zählt das Feld weiter, solange die Taste unten ist und die Maus auf derselben Hälfte steht
+    /// (7 Zeilen, Datei 0x48B2A–0x48D55); daneben endet es bis zum nächsten Klick. Nachbildung <c>r36_funde_mannschaft.py</c>, Abschnitt 3.
+    /// [REMAKE] Das Original wartet die Pause auch nach dem Loslassen ab; hier zählt ein neuer Klick sofort.
+    /// </summary>
+    private void Hold(InputState input, GameActions actions)
+    {
+        if (_held is not { } held)
+            return;
+        if (!input.LeftDown)
+        {
+            _held = null;
+            return;
+        }
+        if (--held.Frames > 0)
+            return;
+        var top = held.Arrows.Y + 1 + (held.Direction > 0 ? 0 : CompactHalf);
+        if (!new Rect(held.Arrows.X, top, held.Arrows.W, CompactHalf).Contains(input.MouseX, input.MouseY))
+        {
+            _held = null;
+            return;
+        }
+        held.Step(actions);
+        held.Pause = Math.Max(PauseStep, held.Pause - PauseStep);
+        held.Frames = ShortMessage.FramesFor(held.Pause);
+    }
+
+    /// <summary>Zahlenpfeil geklickt: ein Schritt sofort, weitere beim Halten (<see cref="Hold"/>).</summary>
+    private void StepAndHold(GameActions actions, Rect arrows, int direction, Action<GameActions> step)
+    {
+        step(actions);
+        _held = new HeldArrow(arrows, direction, step);
+    }
+
     /// <summary>
     /// Klick auf die Pfeile der Taktikfelder (ohne Torwartwechsel und Blockreiter): Höchstens ein Pfeilpaar liegt unter der Maus, ein
     /// Treffer ist genau eine Aktion.
@@ -234,22 +298,37 @@ public sealed class TacticsScreen : RollingScreen
             {
                 foreach (var forwards in new[] { false, true })
                     if (Step(MinutesArrows(line, forwards), x, y) is { } d)
-                        actions.Squads.StepMinutes(_national, line, forwards, d);
+                    {
+                        var row = line;
+                        StepAndHold(actions, MinutesArrows(line, forwards), d, a => a.Squads.StepMinutes(_national, row, forwards, d));
+                    }
             }
         }
 
         foreach (var situation in Enum.GetValues<ScoreSituation>())
         {
-            if (Step(SituationArrows(situation, false), x, y) is { } de)
-                actions.Squads.StepEffort(_national, _block, situation, de);
-            if (Step(SituationArrows(situation, true), x, y) is { } da)
-                actions.Squads.StepAttack(_national, _block, situation, da);
+            if (Tactics.Editable(t.EffortMode) && Step(SituationArrows(situation, false), x, y) is { } de)
+                StepAndHold(actions, SituationArrows(situation, false), de, a => a.Squads.StepEffort(_national, _block, situation, de));
+            if (Tactics.Editable(t.AttackMode) && Step(SituationArrows(situation, true), x, y) is { } da)
+                StepAndHold(actions, SituationArrows(situation, true), da, a => a.Squads.StepAttack(_national, _block, situation, da));
         }
     }
 
-    /// <summary>+1 für die obere, −1 für die untere Hälfte eines Pfeilpaars, sonst null.</summary>
-    private static int? Step(Rect arrows, int x, int y) =>
-        arrows.Contains(x, y) ? (y < arrows.Y + arrows.H / 2 ? 1 : -1) : null;
+    /// <summary>Höhe einer Hälfte des kompakten Pfeilpaars (Datei 0x487CA).</summary>
+    private const int CompactHalf = 7;
+
+    /// <summary>
+    /// +1 für die obere, −1 für die untere Hälfte eines Pfeilpaars, sonst null. [ORIGINAL] Datei 0x48716–0x487B8: Moduspfeile 18 Zeilen, untere
+    /// Hälfte ab der zehnten; Zahlenpfeile 16 Zeilen ab der zweiten gezeichneten, untere Hälfte ab der achten davon.
+    /// </summary>
+    public static int? Step(Rect arrows, int x, int y)
+    {
+        var compact = arrows.H == TeamUi.CompactArrowHeight;
+        var row = y - arrows.Y - (compact ? 1 : 0);
+        if (x < arrows.X || x >= arrows.Right || row < 0 || row >= (compact ? 16 : 18))
+            return null;
+        return row < (compact ? CompactHalf : 9) ? 1 : -1;
+    }
 
     /// <summary>
     /// Modusknöpfe: <paramref name="delta"/> = −1 für die obere Hälfte (voriger Wert), +1 für die untere (nächster Wert); an den
@@ -321,6 +400,12 @@ public sealed class TacticsScreen : RollingScreen
             var a = SituationArrows(situation, true);
             TeamUi.CompactArrows(s, Assets, e.X, e.Y);
             TeamUi.CompactArrows(s, Assets, a.X, a.Y);
+        }
+
+        if (_held is { } held) // [ORIGINAL] gedrückter Pfeil kb\4 (20 | 19 + 9 · unten), 10 × 6 (Datei 0x487D3–0x4883C)
+        {
+            var lower = held.Direction > 0 ? 0 : 1;
+            s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, 19 + 9 * lower, TeamUi.ArrowWidth, 6), held.Arrows.X, held.Arrows.Y + 1 + CompactHalf * lower);
         }
 
         TeamUi.DrawSwitch(s, Assets, toTactics: false);

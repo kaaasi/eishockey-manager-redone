@@ -109,6 +109,15 @@ public sealed partial class NationalCoach
     }
 
     /// <summary>
+    /// Verletzung im Spiel: nicht mehr eingesetzt, die übrigen seiner Hälfte stehen lückenlos (wie <see cref="Club.OnInjuredInMatch"/>).
+    /// </summary>
+    internal void OnInjuredInMatch()
+    {
+        DropInjuredFromDressed();
+        OrderFormation();
+    }
+
+    /// <summary>
     /// Verletzte verlieren „eingesetzt“ dauerhaft, ihr Platz +0x15 bleibt (Datei 0x5C50; wie <see cref="Club.DropInjuredFromDressed"/>).
     /// </summary>
     internal void DropInjuredFromDressed() => _dressed.RemoveWhere(p => !IsDressed(p));

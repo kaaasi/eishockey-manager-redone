@@ -47,13 +47,16 @@ public static partial class SaveGame
     /// <summary>
     /// Aktuelle Schemaversion (Stufe). Ändern sich die Zustandsfelder, steigt sie, und <see cref="Stages"/> bekommt die Schritte dorthin.
     /// </summary>
-    public const int SchemaVersion = 81;
+    public const int SchemaVersion = 82;
 
     /// <summary>
     /// Stufenfolge ab der ältesten ladbaren Stufe 81. Schritte einer veröffentlichten Stufe werden nie mehr geändert.
     /// Anleitung: <c>docs/formate/spielstand.md</c>, „Format ändern“.
     /// </summary>
-    internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription);
+    internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription,
+        new SaveStage(81,
+            new AddField("Tactics", "_tabLoaded", false),
+            new ConvertField("GameState", "_tacticsBlock", "Int32[]", FirstTabIfEmpty)));
 
     /// <summary>
     /// Aufzählungen, deren Zahlenwert im Spielstand steckt (als Index eines Feldes oder in einer Zahl), die aber in keinem Feldtyp

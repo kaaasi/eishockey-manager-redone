@@ -28,6 +28,12 @@ public sealed class TrainingScreen : Screen
 
     public const byte UnderlineColor = 24;
 
+    /// <summary>
+    /// Farbe über der alten Unterstreichung. [ORIGINAL] Beim Wechsel der Art übermalt das Original die alte Linie in Farbe 2 (Datei 0x5A388–0x5A3A0); sie
+    /// bleibt bis zum Verlassen sichtbar. Beim Öffnen gilt die zweite Art als die vorige (Datei 0x59DD0), deshalb steht der Strich dort schon.
+    /// </summary>
+    public const byte OldUnderlineColor = 2;
+
     private static readonly int[] UnitY = [103, 125, 168, 190];
 
     /// <summary>Lage einer Einheit (Bildchen 29 × 20). [ORIGINAL] x = 14 + 44·Tag.</summary>
@@ -36,8 +42,12 @@ public sealed class TrainingScreen : Screen
     /// <summary>Klickfläche einer Einheit (24 × 19). [ORIGINAL]</summary>
     public static Rect UnitHit(int day, int unit) => new(14 + 44 * day, UnitY[unit], 24, 19);
 
-    /// <summary>Balken: linke Spalte je Wert und Gruppe, Unterkante y = 93, höchstens 36 px. [ORIGINAL]</summary>
-    public static int BarX(int value, int group) => 148 + 9 * value + 2 * group;
+    /// <summary>
+    /// Balken eines Werts: x der ersten Spalte, Unterkante y = 93, höchstens 36 px. [ORIGINAL] Die Balken der drei Gruppen folgen aufeinander; eine
+    /// Gruppe ohne Balken (leer oder Höhe 0) lässt keine Lücke, die übrigen stehen dann 2 Pixel weiter links (Datei 0x59F95–0x5A06A,
+    /// 0x5A06F–0x5A121, 0x5A124–0x5A1D6).
+    /// </summary>
+    public static int BarX(int value) => 148 + 9 * value;
 
     public const int BarBottom = 93;
 
@@ -52,6 +62,9 @@ public sealed class TrainingScreen : Screen
 
     private readonly Screen _back;
     private bool _pressed;
+
+    /// <summary>Arten mit übermaltem Strich (<see cref="OldUnderlineColor"/>).</summary>
+    private readonly HashSet<TrainingKind> _oldUnderlines = [(TrainingKind)1];
 
     public TrainingScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
@@ -87,7 +100,10 @@ public sealed class TrainingScreen : Screen
         var y = input.MouseY;
         if (KindBar.Contains(x, y))
         {
-            Selected = (TrainingKind)Math.Min((x - 26) / 30, TrainingPlan.Kinds - 1);
+            var chosen = (TrainingKind)Math.Min((x - 26) / 30, TrainingPlan.Kinds - 1);
+            if (chosen != Selected)
+                _oldUnderlines.Add(Selected);
+            Selected = chosen;
             return;
         }
         var plan = PlanOf(actions.View);
@@ -113,6 +129,7 @@ public sealed class TrainingScreen : Screen
         Widgets.ShadowText(s, Assets.Mini, CostCenterX, CostY, "Kosten pro Woche:" + plan.WeeklyCost + " DM", Colors.White, 6);
 
         var players = TeamUi.OwnClub(view).Players;
+        int[] left = [BarX(0), BarX(1), BarX(2)];
         for (var group = 0; group < 3; group++)
         {
             var (e, k, t) = TrainingRules.Bars(players, group);
@@ -123,7 +140,7 @@ public sealed class TrainingScreen : Screen
                 if (h <= 0)
                     continue;
                 for (var column = 0; column < 2; column++)
-                    s.VLine(BarX(value, group) + column, BarBottom + 1 - h, h, BarColors[value][column]);
+                    s.VLine(left[value]++, BarBottom + 1 - h, h, BarColors[value][column]);
             }
         }
 
@@ -136,6 +153,8 @@ public sealed class TrainingScreen : Screen
             }
         }
 
+        foreach (var kind in _oldUnderlines.Where(k => k != Selected))
+            s.HLine(KindIcon(kind).X, UnderlineY, KindIcon(kind).W, OldUnderlineColor);
         var selected = KindIcon(Selected);
         s.HLine(selected.X, UnderlineY, selected.W, UnderlineColor);
     }

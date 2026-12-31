@@ -179,11 +179,11 @@ public sealed partial class Lineup
 
     /// <summary>
     /// Leert die Plätze der Verletzten; das Gitter zeigt sie schon leer (<see cref="LineupGrid.PlayerAt"/>). Sie behalten ihre Reihe +0x15
-    /// (<see cref="Player.LastLine"/>).
+    /// (<see cref="Player.LastLine"/>). Mit <paramref name="only"/> nur die Plätze der Reihen +0x15, für die es wahr ist.
     /// </summary>
-    internal void TakeInjuredOut()
+    internal void TakeInjuredOut(Func<int, bool>? only = null)
     {
-        foreach (var (player, line) in Positions().Where(x => x.Key.InjuredGames > 0).ToList())
+        foreach (var (player, line) in Positions().Where(x => x.Key.InjuredGames > 0 && only?.Invoke(x.Value) != false).ToList())
         {
             Remove(player);
             player.SetLastLine(line);

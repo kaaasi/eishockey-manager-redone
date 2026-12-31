@@ -150,7 +150,7 @@ Alle Zugriffe auf DGROUP 0x120–0x123 (`disasm.py --xref`): Optionsbildschirm (
   Erholung 0x48E5. Wochenbonus in %: Alter, Wiederholungen (−3), Training am Spieltag (−6/−20), fehlende Arten (−5),
   Art 0 (+7). Ergebnis je Wert ±1 mit Wahrscheinlichkeit Abweichung/101 (Rundung 46E:000A). Spielerfeld 0x13 =
   Belastung 50–150, Feld 0x19 = zwei versteckte Werte (Halbbytes).
-* Standardplan (46E:0653): Arten 2–8 reihum, frei an Mi/So nachmittags und Sa nachmittags; bei Level 5 immer frei.
+* Standardplan (46E:0653): Arten 2–8 reihum, frei an Mi/So nachmittags und Sa nachmittags; bei Level 5 frei. Nur beim Spielstart (einziger Aufrufer Datei 0x29B66); danach gehört der Plan dem Spieler.
 
 ## Noch nicht rekonstruiert (`[APPROX]` im Code)
  

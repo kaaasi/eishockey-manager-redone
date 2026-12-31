@@ -18,7 +18,10 @@ internal static class EingefroreneStaende
     /// Was die Schritte von dieser Stufe zur nächsten an den Werten ändern, je Feld einzeln (<see cref="WertAbdruck.NeuesFeld"/> usw.). Alles
     /// andere muss nach dem Laden so dastehen wie beim Einfrieren.
     /// </summary>
-    public static readonly Dictionary<int, Action<List<Wert>>[]> Abweichungen = [];
+    public static readonly Dictionary<int, Action<List<Wert>>[]> Abweichungen = new()
+    {
+        [81] = [WertAbdruck.NeuesFeld("Tactics._tabLoaded", "False")],
+    };
 
     public static string Ordner { get; } = Path.Combine(AppContext.BaseDirectory, "Spielstand", "Stufen");
 
@@ -123,7 +126,7 @@ internal static class EingefroreneStaende
         }
     }
 
-    /// <summary>Modus „nur Weltkugel“ in der zweiten Saison am ersten WM-Tag, mit nominiertem Kader und Freundschaftsspielen.</summary>
+    /// <summary>Modus „nur Weltkugel“ in der zweiten Saison am ersten WM-Tag, mit nominiertem Kader, Freundschaftsspielen und einer Nachricht zu einem Spieler.</summary>
     internal static GameState SpieleWeltkugel()
     {
         var game = GameModeTests.Create(7, flag: false, globe: true, 5);
@@ -134,6 +137,7 @@ internal static class EingefroreneStaende
         game.National.AutoNominate();
         game.National.PlayFriendly(NationalTeams.First + 3, home: true);
         game.National.PlayFriendly(NationalTeams.First + 5, home: false);
+        Assert.NotNull(game.Finances.NotifyAbout(game.Managers[0], game.Clubs[game.Managers[0].ClubIndex].Players[0], "NACHRICHT ZU EINEM SPIELER"));
         return game;
     }
 }

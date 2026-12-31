@@ -34,18 +34,20 @@ public static partial class MatchEngine
         var coach = CoachOf(game, nation);
         var managed = coach is not null;
         var tactics = managed ? coach!.Tactics : new Tactics();
+        var block = game.Squads.TacticsBlockOf(game.Clubs[nation]);
         var squad = managed ? NationalSquad(game, coach!) : null;
         var team = new LiveTeam
         {
             Defense = defense,
             Attack = attack,
             ClubForm = dayForm,
-            Effort = tactics.EffectiveEffort(0, 0, ownStrength, opponentStrength),
-            AttackLevel = tactics.EffectiveAttack(0, 0, ownStrength, opponentStrength),
+            Effort = tactics.EffectiveEffort(block, 0, ownStrength, opponentStrength),
+            AttackLevel = tactics.EffectiveAttack(block, 0, ownStrength, opponentStrength),
             Energy = PreparedEnergy,
             DefenseLine = game.National.NationFieldTactics(nation).MatchDefenseLine, // 0x2E/0x30 vom letzten Länderspiel
             AttackLine = game.National.NationFieldTactics(nation).MatchAttackLine,
             Tactics = managerMatch ? tactics : null,
+            TacticsBlock = block,
             Managed = managed,
             LineChange = managed ? tactics.LineChange : null,
             Squad = managerMatch ? squad : null,
@@ -58,7 +60,7 @@ public static partial class MatchEngine
             // 0x38A5E), nicht die Reihe.
             ManagerValue = squad is null ? 20 : NationalManagerValue,
             InjuryManager = squad is null ? null : NationalCoach.ManagerRecord,
-            DropInjuredFromDressed = coach is null ? null : coach.DropInjuredFromDressed,
+            DropInjuredFromDressed = coach is null ? null : coach.OnInjuredInMatch,
             OpenNet = squad is not null && !managerMatch && !squad.GoalieInLineup,
             PowerPlayCounts = managed ? coach!.PowerPlayCounts : null,
         };

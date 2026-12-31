@@ -83,11 +83,9 @@ Daraus folgt:
   „Werbung“ geöffnet wurde (Probe: nach ca. 40 Tagen 2.920 DM Unterschied). Bis zur Behebung ist „Werbung“ aus den
   Abnahmetests ausgenommen; der strenge Test `OpeningEveryTile_IncludingAdvertising_FromFirstDay_ChangesNoGameState`
   ist sichtbar übersprungen und wird mit dem Fix eingeschaltet.
-- Faule Anlage ohne Zufall/Geld: Der Trainingsbildschirm legt den Standardplan an (`PrepareTraining`), „Finanzen“
-  legt am ersten Tag den Aktienmarkt an (`Stocks`). Beides passiert sonst am ersten Trainings- bzw. Finanztag mit
+- Faule Anlage ohne Zufall/Geld: „Finanzen“ legt am ersten Tag den Aktienmarkt an (`Stocks`). Das passiert sonst am ersten Finanztag mit
   demselben Ergebnis; es verschiebt keine Zufallsfolge. Sauberer wäre die Anlage beim Spielstart.
 - `LineupScreen.Enter()` entfernt nicht verfügbare Spieler aus der Aufstellung (`Lineup.RemoveUnavailable`) –
   Bereinigung beim Öffnen; gehört eigentlich in den Tagesablauf (Paket `mannschaft`).
-- Beobachtung (Paket `mannschaft`): Ein Plan, der **nur** aus „Special“ besteht, gilt als leer (`TrainingKind.Special = 0`,
-  `TrainingPlan.IsEmpty`) und wird am nächsten Trainingstag durch den Standardplan ersetzt. Das entspricht vermutlich
-  dem Original (Funktion 46E:0653 prüft auf 0) – bitte gegen die EXE bestätigen.
+- Trainingsplan: Freier Plan (Level 5) und Standardplan gelten nur beim Spielstart (em.exe 0x6B33, einziger Aufrufer Datei 0x29B66). Der Tageslauf ändert
+  den Plan nicht, auch keinen aus 28-mal „Special“.

@@ -148,7 +148,7 @@ public sealed class InjuryLineupUiTests
         Assert.Equal(Lineup.GoalkeeperLine, screen.SelectedLine);
         var row = TeamUi.Rows(club).ToList().FindIndex(p => p.Role == PlayerRole.Goalkeeper && p.Available && club.IsDressed(p));
         var substitute = TeamUi.Rows(club)[row];
-        d.Click(60, Enumerable.Range(0, 240).First(y => LineupScreen.RowAt(y) == row) + 3);
+        d.Click(60, LineupScreen.FirstRowY + row * LineupScreen.RowPitch + 2);
         Assert.Empty(screen.MessageLines);
         Assert.Same(substitute, club.Lineup.Goalkeeper);
         d.RightClick(5, 5);

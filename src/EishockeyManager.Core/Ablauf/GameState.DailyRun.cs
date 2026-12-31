@@ -146,7 +146,7 @@ public sealed partial class GameState
     {
         var club = Clubs[manager.ClubIndex];
         var healing = PlayerInjuries.IsHealingDay(Counter(day));
-        var plan = Squads.PrepareTraining(manager);
+        var plan = manager.Training; // [ORIGINAL] 0x0659C liest den Plan nur; 0x6B33 (freier bzw. Standardplan) läuft allein beim Spielstart (Datei 0x29B66)
         BookThirds(manager, FinanceCategory.Training, -plan.RawCostPerTrainingDay); // [ORIGINAL] Feld 0x97EE in Drittel-DM
         var healed = false;
         foreach (var p in club.Players)

@@ -70,7 +70,7 @@ nennt `[StateName]` den Namen in der Datei.
 - **Prüfung vor dem Lesen:** zuerst `kennung`, dann `schema`, dann `pruefsumme`. Fremde Datei → „Die Datei ist kein Spielstand
   dieses Spiels.“; höhere Version → „Der Spielstand stammt aus einer neueren Version …“; Schema vor der ersten Stufe (unter 81) →
   „Spielstände mit Schema … können nicht mehr geladen werden.“; Prüfsumme falsch oder fehlend → „beschädigt“. Aktuell ist
-  Schema 81 (`SaveGame.SchemaVersion`).
+  Schema 82 (`SaveGame.SchemaVersion`).
 - **Prüfsumme:** SHA-256 über alle Bytes der Datei außer ihren eigenen 64 Ziffern. Jede Änderung fällt auf, auch eine an Leerraum oder
   Zeilenenden. Sie schützt vor beschädigten Dateien, nicht vor absichtlicher Änderung. Wer in einem Test den Inhalt ändert, trägt sie
   mit `SaveGame.Seal` neu ein (`SaveText.Sealed`).
@@ -186,7 +186,8 @@ nicht sein Typ, muss die Spur selbst daran denken.
 
 | Stufe | Version | Änderung |
 |---|---|---|
-| 81 | 0.91 (geplant) | erste Stufe; gegenüber Schema 80 nur die Prüfsumme neu |
+| 81 | 0.91 | erste Stufe; gegenüber Schema 80 nur die Prüfsumme neu |
+| 82 | 0.92 (geplant) | `Tactics._tabLoaded`: Blockreiter seit der letzten Automatik geklickt, Anfangswert falsch; `GameState._tacticsBlock`: gewählter Reiter ohne eigenen Einsatz wird Reiter 1 (bisher zählte immer Block 1) |
 
 ## Dialog und automatisches Speichern (Teil `-dialog`)
 
