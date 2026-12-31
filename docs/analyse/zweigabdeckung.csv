@@ -1770,22 +1770,22 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x30217,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
 0x30237,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
 0x3023D,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
-0x3024C,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,5,fehlt,,"Z2-08: Im Spielablauf wirkt der Linksklick nur auf Flaggen, im Remake schließt er die Seite."
+0x3024C,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:ShowTeam,
 0x3025D,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
 0x30268,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
 0x30299,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
 0x302C4,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
-0x302CB,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,5,umgesetzt,CupPairingsScreen.cs:Update,Knöpfe nur aus dem Menü.
-0x302D4,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,14,umgesetzt,CupPairingsScreen.cs:Update,Knöpfe nur aus dem Menü.
-0x302F2,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,17,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
-0x302FB,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,8,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
-0x30301,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,2,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
+0x302CB,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Knöpfe nur aus dem Menü.
+0x302D4,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Knöpfe nur aus dem Menü.
+0x302F2,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
+0x302FB,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
+0x30301,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
 0x30307,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
 0x30313,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
-0x30321,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,7,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
-0x30327,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,13,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
-0x30334,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,26,fehlt,,"Z2-08: WM-Gruppenseite im Spielablauf schließt nur die rechte Taste, im Remake jeder Klick."
-0x3033D,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,35,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
+0x30321,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
+0x30327,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,„Endrunde“ und andere Gruppe.
+0x30334,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,
+0x3033D,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,9,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
 0x303FC,0x303D9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsGroup.cs,35,umgesetzt,Season.cs:AddResult;Season.cs:PointsPlus,"Sieg 2, Unentschieden 1 Punkt"
 0x3040D,0x303D9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsGroup.cs,52,umgesetzt,Season.cs:AddResult;Season.cs:PointsPlus,"Sieg 2, Unentschieden 1 Punkt"
 0x30456,0x30427,Ov 0xe8 (3D11),Wettbewerbe,Schleife,NationalTeamResidue.cs,0,ohne Wirkung,,Leert Paarungs- und Ergebniszeile des Termins; das Remake hält Ergebnisse je Gruppe
@@ -1839,8 +1839,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x30FE7,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,SeasonRecord.cs,7,umgesetzt,CupsWorld.cs:PlayDay,Nach dem fünften Termin vier Viertelfinals
 0x30FF7,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,SeasonRecord.cs,0,umgesetzt,CupsWorld.cs:GroupTables;MatchDayScreen.cs:Enqueue,Mit Schalter „WM-Spiele“ beide Tabellen nach jedem Gruppentermin.
 0x3100D,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,SeasonRecord.cs,0,umgesetzt,CupsWorld.cs:GroupTables;MatchDayScreen.cs:Enqueue,Mit Schalter „WM-Spiele“ beide Tabellen nach jedem Gruppentermin.
-0x31061,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Cups.cs,0,umgesetzt,Cups.Tiebreak.cs:FromReport,"Marken des Heimstands abziehen, Endstand eintragen"
-0x310A1,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,5,umgesetzt,Playoffs.cs:Winner,Mehr Gasttore: Gast kommt nach vorn
+0x31061,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,Cups.Tiebreak.cs,0,umgesetzt,Cups.Tiebreak.cs:FromReport,"Marken des Heimstands abziehen, Endstand eintragen"
+0x310A1,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Cups.Tiebreak.cs,0,umgesetzt,Playoffs.cs:Winner,Mehr Gasttore: Gast kommt nach vorn
 0x31137,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalExport.Cups.cs,0,ohne Wirkung,,Hängt die Marken nach dem Platztausch wieder an den Heimstand; das Remake führt Marken getrennt vom Ergebnis
 0x3114D,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsNational.GameState.cs,5,umgesetzt,CupsWorld.cs:PlayDay,Vier Spiele je K.-o.-Termin
 0x31157,0x30E7B,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsNational.GameState.cs,5,umgesetzt,CupsWorld.cs:PlayDay;CupsWorld.cs:Advance,Vor dem Finale Sieger und Verlierer weiterverteilen
@@ -2118,15 +2118,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x33A8A,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,PlayoffGamesScreen.cs:Update,Knopf nur aus dem Menü.
 0x33A91,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,PlayoffGamesScreen.cs:Update,Knopf nur aus dem Menü.
 0x33A9D,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,LeaguePairingsPages.cs,0,umgesetzt,LeaguePairingsPages.cs:Open,Ziel des Knopfs je Wettbewerb.
-0x33AC4,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33ACB,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33ADD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33AF2,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33AFD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33B03,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33B0A,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33B0F,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt,Verein unter der Maus; für die WM-Endrunde im Spielablauf siehe Z2-08.
-0x33B38,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:Update,Rechte Taste schließt; für die WM-Endrunde im Spielablauf siehe Z2-08.
+0x33AC4,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33ACB,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33ADD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33AF2,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33AFD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33B03,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33B0A,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33B0F,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33B38,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:Update;WorldCupKnockoutScreen.cs:Update,Rechte Taste schließt.
 0x33B41,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,PlayoffGamesScreen.cs,0,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
 0x33BB0,0x33B83,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.Reveal.cs,0,umgesetzt,CupsDeb.Reveal.cs:DebCupDrawShown,Keine Anzeige im Modus nur Weltkugel oder bei ausgeschaltetem DEB-Pokal.
 0x33BB8,0x33B83,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CupsDeb.Reveal.cs,0,umgesetzt,CupsDeb.Reveal.cs:DebCupDrawShown,Keine Anzeige im Modus nur Weltkugel oder bei ausgeschaltetem DEB-Pokal.
@@ -2669,7 +2669,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x38C17,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,TurnManagerRegister.cs,5,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Nur Manager, deren Verein in dieser Paarung spielt, nach Satznummer."
 0x38C2C,0x38B8F,Ov 0xf0 (42E9),Spiel,Schleife,TurnManagerRegister.cs,0,umgesetzt,TurnManagerRegister.cs:ManagerValue,Managerwert 100 des Merkers „am Zug“ beendet die ganze Prüfung.
 0x38C41,0x38B8F,Ov 0xf0 (42E9),Spiel,Schleife,MatchEngine.Injuries.cs,2,umgesetzt,MatchEngine.Injuries.cs:MinimumLineupForInjuries,Unter vier Eingesetzten Ende der ganzen Prüfung.
-0x38C7A,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,51,ohne Wirkung,,"Schalter 0x4E80 ist immer 0: Startwert 0, keine Schreibstelle."
+0x38C7A,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.Managed.cs,42,ohne Wirkung,,"Schalter 0x4E80 ist immer 0: Startwert 0, keine Schreibstelle."
 0x38CB6,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,9,umgesetzt,MatchEngine.Injuries.cs:Injuries,"Verletzung nur, wenn der Zug 0 ergibt; gleiche Obergrenze."
 0x38CCA,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,29,umgesetzt,MatchEngine.LineChanges.cs:PenalizedPlayer;MatchEngine.Injuries.cs:Injuries,Kein Spieler gefunden: nächster Manager.
 0x38CE7,0x38B8F,Ov 0xf0 (42E9),Spiel,Bedingung,MatchEngine.National.cs,58,umgesetzt,MatchEngine.Injuries.cs:Injuries,Seite des verletzten Vereins.
@@ -3496,13 +3496,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x41E45,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,120,ohne Wirkung,,"Kopfzeile entfällt nur, wenn eine einzelne Zeile neu gezeichnet wird; das Remake zeichnet jedes Bild ganz."
 0x41E50,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,ContractsScreen.cs,131,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x41E57,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,ContractsScreen.cs,138,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
-0x41F0E,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,281,ohne Wirkung,,Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
-0x41F41,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,230,ohne Wirkung,,Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
-0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,198,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
-0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,191,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
-0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,174,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
-0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,123,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
-0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,113,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
+0x41F0E,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,76,ohne Wirkung,,Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
+0x41F41,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,25,ohne Wirkung,,Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
+0x41F61,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,7,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41F68,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,14,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41F79,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,31,fehlt,TransferScreen.cs:Draw,Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41FAC,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,82,umgesetzt,LineupScreen.cs:Draw,Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
+0x41FB6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,92,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
 0x41FC2,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,101,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
 0x41FC9,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,94,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
 0x41FD3,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,84,fehlt,ContractsScreen.cs:Draw,"Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste."
@@ -4099,7 +4099,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x48FE5,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x49013,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x4901D,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
-0x49026,0x48E62,Ov 0x118 (52F7),übrige,Schleife,MatchEngine.Preparation.cs,5,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
+0x49026,0x48E62,Ov 0x118 (52F7),übrige,Schleife,MatchEngine.Intervention.cs,5,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x49060,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:LeaveTactics,"Neuaufstellung nur, wenn die Einstellung hier eingeschaltet wurde."
 0x4906F,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:LeaveTactics,"Neuaufstellung nur, wenn die Einstellung hier eingeschaltet wurde."
 0x490EA,0x490DE,Ov 0x118 (52F7),übrige,Bedingung,TransferDialog.cs,12,umgesetzt,TransferDialog.cs:DrawOffer,Titel „Manager“ und Name.
@@ -4577,9 +4577,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4E8B6,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsPages.cs,19,umgesetzt,StatisticsStrength.cs:TeamValues,Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
 0x4E8D8,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,LeaguePairingsScreen.cs,50,umgesetzt,StatisticsStrength.cs:TeamValues,Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
 0x4E90A,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:MiddleLabel,Knöpfe nur außerhalb des Spiels.
-0x4E9AA,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,160,umgesetzt,LeaguePairingsScreen.cs:MiddleLabel,Knöpfe nur außerhalb des Spiels.
-0x4EA64,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,59,umgesetzt,LeaguePairingsScreen.cs:Day,Nach dem letzten Spieltag wieder der erste.
-0x4EA6E,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,49,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
+0x4E9AA,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,PromotionRoundScreen.cs,158,umgesetzt,LeaguePairingsScreen.cs:MiddleLabel,Knöpfe nur außerhalb des Spiels.
+0x4EA64,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:Day,Nach dem letzten Spieltag wieder der erste.
+0x4EA6E,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,PromotionRoundScreen.cs,8,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
 0x4EA9A,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,5,ohne Wirkung,,Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
 0x4EB18,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:LiveHeader,
 0x4EB3A,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,ohne Wirkung,,"Ersatzdatum, wenn der Spieltag nicht im Kalender steht; kommt nicht vor."
@@ -4613,8 +4613,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4F16B,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,7,umgesetzt,LeaguePairingsScreen.cs:Update,
 0x4F174,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,LeaguePairingsScreen.cs,16,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x4F17D,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,25,ohne Wirkung,,Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
-0x4F1C5,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ManagerResidue.cs,0,fehlt,,Z3-24: Am Ende der gezeigten Ligapaarungen schreibt das Original den Managerwert jedes Managers neu (0x952C mit Schalter 1).
-0x4F1E7,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,ManagerResidue.cs,3,fehlt,,Z3-24: Am Ende der gezeigten Ligapaarungen schreibt das Original den Managerwert jedes Managers neu (0x952C mit Schalter 1).
+0x4F1C5,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.LiveStep.cs:ShowLeaguePairings,
+0x4F1E7,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.Managed.cs,0,umgesetzt,MatchEngine.Managed.cs:OnLeaguePairingsShown,
 0x4F251,0x4F1F1,Ov 0x128 (59E3),übrige,Schleife,ClubScheduleWindow.cs,0,umgesetzt,LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText,
 0x4F2B8,0x4F1F1,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,umgesetzt,LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText,
 0x4F307,0x4F1F1,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,umgesetzt,LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText,
@@ -4825,9 +4825,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x526F9,0x52520,Ov 0x130 (5E73),übrige,Schleife,LiveReporter.cs,5,umgesetzt,LiveReporter.cs:Message,
 0x5276F,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,umgesetzt,LiveReporter.cs:Message,
 0x52776,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,umgesetzt,LiveReporter.cs:Message,
-0x5279D,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,12,fehlt,LiveReporter.cs:Message,"Z3-11: bei einer Verletzung mit Darstellung 0 steht in der Zusammenfassung oben der Vereinsname, im Remake „Verletzt:“."
-0x527AC,0x52520,Ov 0x130 (5E73),übrige,Tabellengrenze,LiveReporter.cs,27,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle.
-0x527B0,0x52520,Ov 0x130 (5E73),übrige,Tabelle 7 Fälle,LiveReporter.cs,31,umgesetzt,LiveReporter.cs:EventText,
+0x5279D,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,4,umgesetzt,LiveReporter.cs:Message,
+0x527AC,0x52520,Ov 0x130 (5E73),übrige,Tabellengrenze,LiveReporter.cs,19,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle.
+0x527B0,0x52520,Ov 0x130 (5E73),übrige,Tabelle 7 Fälle,LiveReporter.cs,23,umgesetzt,LiveReporter.cs:EventText,
 0x527EA,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,0,umgesetzt,LiveReporter.cs:Message,
 0x52815,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,10,umgesetzt,LiveReporter.cs:Message,
 0x5284E,0x52520,Ov 0x130 (5E73),übrige,Bedingung,LiveReporter.cs,35,umgesetzt,LiveReporter.cs:Message,
@@ -4901,12 +4901,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x535BD,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,7,ohne Wirkung,,"Aufbau und Überblenden nur, wenn das Bild nicht schon steht; das Remake zeichnet jedes Bild ganz."
 0x536DD,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,51,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x53743,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,6,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x53796,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,77,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x53798,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,79,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x5379D,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,74,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x537A9,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,62,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x537B1,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,54,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x537B7,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,48,fehlt,LiveMatchScreen.cs:DrawBuild,"Z3-16: Gegner im Europapokal zeigen das Bild kb\143, im Remake bleibt die Stelle leer."
+0x53796,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,29,umgesetzt,LiveMatchScreen.cs:DrawBuild,
+0x53798,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,27,umgesetzt,LiveMatchScreen.cs:DrawBuild,
+0x5379D,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,22,umgesetzt,LiveMatchScreen.cs:DrawBuild,
+0x537A9,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,10,umgesetzt,LiveMatchScreen.cs:DrawBuild,
+0x537B1,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,2,umgesetzt,LiveMatchScreen.cs:DrawBuild,
+0x537B7,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x53884,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,MatchDayTables.cs,84,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x538EE,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,6,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x53941,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,23,umgesetzt,LiveMatchScreen.cs:DrawBuild,
@@ -4914,7 +4914,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x53948,0x5353C,Ov 0x130 (5E73),übrige,Schleife,LiveMatchScreen.cs,16,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x53954,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,4,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x5395C,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:DrawBuild,
-0x53962,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,fehlt,LiveMatchScreen.cs:DrawBuild,"Z3-16: Gegner im Europapokal zeigen das Bild kb\143, im Remake bleibt die Stelle leer."
+0x53962,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:DrawBuild,
 0x53A34,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:SpectatorLine,
 0x53A4F,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:SpectatorLine,
 0x53A73,0x5353C,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,ohne Wirkung,,"Nimmt die Marke 200.000 der Zuschauer eines Gastmanagers heraus; sie entsteht nur bei DGROUP 0xD0C0 = 2, das kein Code setzt (0x54BA4)."
@@ -4937,20 +4937,20 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x53CD1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,3,umgesetzt,MatchEngine.Scoreboard.cs:Count,
 0x53CD7,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,9,umgesetzt,MatchEngine.Scoreboard.cs:Count,
 0x53CFE,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,8,umgesetzt,MatchEngine.Scoreboard.cs:Count,
-0x53D2A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,52,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D2F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,57,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D41,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,50,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D4A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,41,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D5C,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,23,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D62,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,17,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D6B,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneSelection.cs,8,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D71,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,2,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
-0x53D85,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,fehlt,MatchEngine.GoalScene.cs:GoalScene,Z3-18: ohne einen einzigen Eingesetzten endet die Szene vor Szenenwahl und Reporter; das Remake zieht die Szene trotzdem.
+0x53D2A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D2F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D41,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D4A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D5C,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D62,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D6B,0x53C57,Ov 0x130 (5E73),übrige,Schleife,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D71,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,ohne Wirkung,,Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D85,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,0,umgesetzt,MatchEngine.GoalScene.cs:NobodyDressed;MatchEngine.Injuries.cs:ScoringPlayers,
 0x53D96,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneSelection.cs,13,umgesetzt,MatchEngine.GoalScene.cs:GoalScene,
 0x53DB8,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,18,umgesetzt,LiveMatchScreen.cs:Messages,
 0x53DBD,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,13,umgesetzt,LiveMatchScreen.cs:Messages,
 0x53DC2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,8,umgesetzt,LiveMatchScreen.cs:Messages,
-0x53DD6,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,fehlt,LiveMatchScreen.cs:LiveShootoutShots,Z3-06: im Penaltyschießen mit Darstellung 0 meldet der Reporter jeden Schuss („Penalty:“) und zieht dabei Zufall.
+0x53DD6,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,MatchEngine.Shootout.cs:ReportShot;LiveMatchScreen.cs:LiveShootoutShots,
 0x53DE1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,LiveMatchScreen.cs:GoalScene,
 0x53DED,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x53E07,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,LiveMatchScreen.cs:GoalScene,
@@ -4967,12 +4967,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x53F81,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,LiveMatchScreen.cs:GoalScene,
 0x5403E,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x5405A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,GoalSceneCall.cs:MaxPlays,
-0x5405F,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,fehlt,LiveMatchScreen.cs:GoalScene,"Z3-17: die Wiederholung mit „r“ oder „w“ zieht eine neue Szene aus dem Spielzufall, im Remake läuft dieselbe ohne Zug."
-0x54067,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,fehlt,LiveMatchScreen.cs:GoalScene,"Z3-17: die Wiederholung mit „r“ oder „w“ zieht eine neue Szene aus dem Spielzufall, im Remake läuft dieselbe ohne Zug."
+0x5405F,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
+0x54067,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
 0x5409A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,4,umgesetzt,LiveMatchScreen.cs:Report,
 0x540A1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,11,umgesetzt,LiveMatchScreen.cs:Report,
-0x540F2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,44,umgesetzt,LiveMatchScreen.cs:Report,
-0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,34,umgesetzt,LiveMatchScreen.cs:Report,
+0x540F2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
+0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
 0x54139,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x5413F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x54172,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GameSession.Live.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryLineup,
@@ -5721,8 +5721,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5AD27,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
 0x5AD41,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,CupsNational.GameState.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
 0x5AD6C,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,CupsNational.GameState.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
-0x5ADA9,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
-0x5ADC0,0x5ACA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
+0x5ADA9,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
+0x5ADC0,0x5ACA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.Pool.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
 0x5ADF7,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,0,umgesetzt,Transfer.Pool.cs:DrawNameSlot,
 0x5AE4D,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,67,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
 0x5AE8E,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,2,bewusst anders,Transfer.PoolNames.cs:RenameFreeSlots,"[ABWEICHUNG]: Das Remake weist Namen ab, die danach doppelt im Pool stünden; das Original vergleicht nur innerhalb der Art und übergeht freie Plätze."
