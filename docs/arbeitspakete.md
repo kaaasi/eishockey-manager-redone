@@ -8,30 +8,182 @@ Abgeschlossene Runden stehen in [archiv/](archiv/) und müssen beim Einstieg nic
 **Koordination:** Die Leitstelle verteilt Pakete, prüft und mergt Pull Requests und pflegt Fahrplan und Doku
 (Rollen: [prozess/zusammenarbeit.md](prozess/zusammenarbeit.md)).
 
-## Aktuelle Runde: Runde 36 – gezielte Fehlersuche und Testversion 0.92 (noch zu planen)
+## Aktuelle Runde: Runde 36 – gezielte Fehlersuche und Testversion 0.92 (Plan 31.12.2026, Entscheidungen offen)
 
-Runde 35 abgeschlossen am 31.12.2026: [archiv/runde-35.md](archiv/runde-35.md), Testversion 0.91 veröffentlicht. Auftrag und Wege für
-Runde 36 stehen unten unter „Vormerkungen“; der Plan mit Spuren, Entscheidungen und Go entsteht in einem neuen Chat der Leitstelle.
+Runde 35 abgeschlossen am 31.12.2026: [archiv/runde-35.md](archiv/runde-35.md), Testversion 0.91 veröffentlicht.
 
-**Liste für Runde 36** (aus #1511, Stand 31.12.2026; Punkte „gelesen“ zuerst am em.exe bestätigen):
+**Inhalt (Auftrag Nutzer 29.12.2026):** Unterschiede zum Original suchen und beheben, Ergebnis ist die Testversion 0.92. Keine neuen Funktionen,
+kein Umbau. v1.0 folgt danach.
 
-- **Befund des Nutzers aus 0.91:** F11 lässt Windows manchmal auf 1024 × 768 (#1565, Behebung in Runde 36 entschieden).
-- **Aufstellung und Verletzung:** die vier Punkte „Funde aus dem Fixlauf von `verlauf-reste`“ unter „Vormerkungen“; 0x952C zählt die Feldspieler +0x32 auch außerhalb
-  des Spiels neu (0x9567 → 0x38A36), das Remake nur im Spiel, sichtbar nur im Export; nimmt man einen der beiden gezeichneten Verteidiger der Reihe 3
-  heraus, rückt der dritte im Original in die freie Zelle (0x40478–0x404D7), im Remake nicht (gelesen).
-- **Statistik und Wettbewerbe:** Kommt ein Torhüter am Spieltag auf den Markt, fehlen seine Gegentore (`ScorersMultiSeasonTests`, Saat 8 und 10, Ursache
-  vermutet); Play-off mit Penaltyschießen: `KnockoutMatch.FromReport` speichert den Gleichstand, das Original den Endstand mit Zusatztor
-  (0x39770–0x397B3, gelesen); Aufstiegsseite, Knopf „Liga“ ohne Minute (`live-spieltag.md` §11 (2), Stand nicht geprüft).
-- **Spielstart:** Ohne Bundestrainer zieht 0x5ACA0 Deutschland neu, `NameNationalSlots` nicht (A1189, A1218; `docs/transfer.md` Z. 240 spricht dagegen); bei „nur Weltkugel“
-  leert ein Rechtsklick auf den Kopf in einer tieferen Zeile die unsichtbare Zeile 1 (0x28ACF).
-- **Bedienung:** Laden/Sichern behält nach „Der kleine Mogelguru“ die Position der Markierung, auch wenn sich der Ordner geändert hat (gelesen); sehr kurze
-  Klicks und Tastendrücke gehen teils verloren (Windows-Probe); Ordnerdialog beim ersten Start links oben statt über dem Spiel; F12 ohne Strg+V, „Absenden“
-  trotz nur lokaler Ablage.
-- **Doku im Code:** veraltete Kommentare in `Highscore.cs` (A1123), `OriginalExport.Squads.cs` (A1134), `TransferScreen.cs` zu 0x46DEF (A1357/A816).
-- **Sammlungen:** #1414 und #1361 auf Erledigtes prüfen.
-- **Lokale DOSBox-Sessions:** künftig auf dem Optiplex statt auf dem NUC, wenn das Zeit spart (Nutzer 29.12.2026); vor der ersten Session Halte je Sekunde
-  auf beiden Rechnern messen (NUC: rund 30; Verdacht: feste Wartezeit im Debugger). Bei Erfolg `docs/vorlagen/spur-start.md` nachziehen.
-- **Offen beim Nutzer (0.91 unter Windows):** Sichern auf vollen USB-Stick (etwa ab 07.01.2027), Ton mit F8 hörbar aus/an, rechte Maustaste.
+**Ausgangslage (Base `main` `3330476`):**
+
+- Offene Issues außer „nach v1.0“: #1565 (Befund des Nutzers), #1276 (Zweigabdeckung) und die Sammlungen #1414 und #1361. Deren Punkteliste (#1494) lässt nur
+  noch das Nachklicken in `tools/dosbox/ablauf.ps1` offen (nur lokal prüfbar).
+- Zweigliste: 2.557 von 5.935 Zweigen offen (165 Funktionen, vor allem Bildschirme). In den geprüften Themen fehlten im Remake 5 %, in den Bildschirmen mit
+  Regeln 8 % der Zweige. Die Liste ist hinter dem Code zurück: 121 Zweige stehen auf `fehlt`, obwohl die Funde Z-01 bis Z-56 in Runde 35
+  umgesetzt oder entschieden sind, und `zweige.py pruefen` meldet 103 veraltete Fundstellen.
+- Verlaufsvergleich mit dem Original: bisher 39 Tage (FILE52 8, FILE73 15, FILE84 6, `file80-weltkugel` 10). Eine Saison am Stück und der Modus „nur
+  Fahne“ wurden nie verglichen. Ein Tag dauert im Original ohne Debugger rund 1,5 Minuten, mit Mitschnitt aller Zufallszüge 13 bis 30 Minuten.
+- Emulator: `emu16.py` führt einzelne Funktionen aus, nicht den ganzen Tag. Die schnelle Bibliothek Unicorn lässt sich in der Cloud installieren (Probe der
+  Leitstelle: rund 700 Millionen einfache Befehle je Sekunde); Rechenzeit ist also kein Hindernis. Ungeklärt sind DOS-, Grafik- und Eingabedienste.
+- Spielstand: Schema 81 ist die erste zugesagte Stufe. Jede Formatänderung braucht einen Umstellungsschritt.
+
+**Regeln der Runde:** Base = aktueller `main` beim Start, ein Branch `paket/<spur>`, ein PR, Teile als Commits, höchstens drei Fortsetzungen
+(Prüfpunkt der Leitstelle nach der zweiten), keine geplanten Aufgaben aus Läufen, R15-E2 = C, R21-D2 = A, Belege nach `prozess/zusammenarbeit.md` §5
+Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten oder Bilder im Code-Repo. Zusätzlich:
+
+- **Gelesene Punkte zuerst bestätigen** (Nachbildung am em.exe); widerlegte Punkte mit Beleg im PR nennen, Code unverändert.
+- **Verlauf:** FILE52, FILE73, FILE84 und `file80-weltkugel` haben je Tag nicht mehr abweichende Felder als auf der Base; Zugfolgen gleich.
+- **Stufen:** Ändern zwei Spuren das Format, werden sie nacheinander gemergt; die zweite nimmt beim Rebase die nächste freie Stufe.
+- **Generatoren:** `markerliste.py --write` und `funktionskarte.py --write` nur in `version-092`, `zweige.py liste --write` nur in `zweige-1` und `version-092`.
+
+**Entscheidungen** (Problem, Möglichkeiten, Empfehlung):
+
+- **R36-D1 – Wie vergleichen wir ganze Spieltage mit dem Original?** Der Vergleich Tag für Tag fand bisher die meisten versteckten Fehler, deckt aber nur 39 Tage ab.
+  - A) **DOSBox über Nacht** auf dem Rechner des Nutzers: eine ganze Saison am Stück und zehn Tage „nur Fahne“, höchstens rund 105 Tage, etwa drei Stunden.
+    Nur abweichende Tage werden danach mit Mitschnitt wiederholt. + erprobt, echtes Original; − der Rechner ist so lange belegt, nur Tage ohne Eingriffe des Spielers.
+  - B) **Emulator in der Cloud:** zuerst ein begrenzter Machbarkeitsversuch, Ausbau nach neuer Entscheidung. + später Hunderte Tage ohne den Rechner des
+    Nutzers; − kann scheitern, Nachbau von DOS, Grafik und Eingabe nötig, für 0.92 vielleicht zu spät.
+  - C) **Beides:** A für 0.92, B als einzelner Versuch daneben. + Ergebnis sicher, Zukunft geklärt; − mehr Aufwand.
+  - D) **Keins von beiden,** nur Zweigliste und bekannte Punkte. + schnell; − Rechenfehler und falsche Reihenfolgen bleiben unentdeckt.
+  - **Empfehlung A.** Der Versuch B lohnt erst, wenn A noch viele Abweichungen zeigt.
+- **R36-D2 – Wie viele der 2.557 offenen Zweige prüfen wir?**
+  - A) **Alle,** in drei Spuren. + Zweigabdeckung vollständig, klares Ende der Suche; − viel Lesearbeit, ein Teil betrifft nur das Zeichnen.
+  - B) **Nur Funktionen mit Klicks, Regeln oder Geld,** reine Zeichenfunktionen gesammelt als „nur Anzeige“. + spart Lesearbeit (Umfang nicht gemessen); − Anzeigefehler bleiben liegen.
+  - C) **Keine,** nur Tagesvergleich und bekannte Punkte. + am billigsten; − bei 5 bis 8 % Fehlerquote bleiben vermutlich über hundert Zweige unentdeckt.
+  - **Empfehlung A.**
+- **R36-D3 – Was geschieht mit neuen Funden?**
+  - A) **Eindeutiges ohne Rückfrage wie im Original umsetzen,** eindeutige Fehler des Originals beheben (`AGENTS.md` 2.9); nur Zweifelsfälle, neue Bedienelemente und
+    Änderungen an früheren Entscheidungen kommen einmal gesammelt zum Nutzer. + wenig Fragen, kein Warten; − der Nutzer sieht die Liste erst im PR und Changelog.
+  - B) **Ganze Liste einmal vorlegen,** dann umsetzen. + volle Kontrolle; − Pause bis zur Antwort.
+  - C) **Nur Funde mit Wirkung im Spiel umsetzen,** reine Anzeige nach v1.0. + kürzer; − bekannte Unterschiede bleiben.
+  - **Empfehlung A.**
+- **R36-D4 – Go** für Plan, alle Läufe und Folgeläufe (Fortsetzungen, Erstreviews, Fixläufe, Nachprüfungen, Umsetzungsspuren der Welle 2), Modelle wie in der Tabelle.
+
+**Festlegungen der Leitstelle:**
+
+- **Ende der Suche:** alle nach D2 vorgesehenen Zweige zugeordnet, `zweige.py pruefen` ohne Fehler, kein `fehlt` ohne Entscheidung; jeder verglichene Tag ohne
+  unerklärte Abweichung. Eine zweite, blinde Zuordnung nur als Stichprobe im Erstreview (40 Zweige je Spur); mehr als zwei übersehene Unterschiede: Spur nacharbeiten.
+- **Veröffentlichung wie 0.91** (R35-D3 = A): Entwurf, Probe des Nutzers unter Windows (mit #1565), dann öffentlich. Gesamtreview eng durch ChatGPT GPT-6.2 Sol:
+  Regeländerungen der Runde, Laden von Ständen aus 0.91, Tages- und Saisonwechsel. Plan-Review Sonnet 5.6 (reiner Doku-PR).
+- **Neue Befunde des Nutzers aus 0.91** (`nutzer-befund`): bis zum Start von `version-092` nehmen die Umsetzungsspuren der Welle 2 sie auf, später nach 0.92.
+
+**Folge:**
+
+- **Welle 1** parallel: `fenster-bedienung`, `aufstellung-reste`, `regel-reste`, `zweige-1` bis `zweige-3`, `dosbox-saison`. Merge nach Fertigstellung, `zweige-1` vor
+  `zweige-2` und `zweige-3`.
+- **Welle 2:** `verlauf-saison` nach dem Merge von `dosbox-saison`, `aufstellung-reste` und `regel-reste`; Umsetzungsspuren `funde-<bereich>` nach dem Merge aller drei `zweige`-Spuren. Die Leitstelle
+  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35).
+- **Welle 3:** `version-092`, dann Gesamtreview, dann Release.
+
+| Spur | Welle | Inhalt | Modell | Grund |
+|---|---|---|---|---|
+| `fenster-bedienung` | 1 | #1565, verlorene Klicks, Ordnerdialog, F12-Fenster | Opus 5.6, Erstreview Opus 5.6 | Fensterverhalten unter Windows, Eingabe aller Bildschirme |
+| `aufstellung-reste` | 1 | Aufstellung, Verletzung, Taktik im Halt | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Spielrechnung |
+| `regel-reste` | 1 | Statistik, Wettbewerbe, Spielstart, Laden/Sichern | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Regeln, Spielstand |
+| `zweige-1` | 1 | 662 Zweige, Liste auf den Stand des Codes bringen | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
+| `zweige-2` | 1 | 914 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
+| `zweige-3` | 1 | 981 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
+| `dosbox-saison` | 1 | eine Saison und zehn Tage „nur Fahne“ im Original (lokal; nur bei D1 = A oder C) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
+| `duell-versuch` | 1 | Machbarkeit Emulator (nur bei D1 = B oder C) | Opus 5.6, Erstreview Opus 5.6 | Disassembly, DOS-Dienste |
+| `verlauf-saison` | 2 | Abweichungen der neuen Tage klären und beheben | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge, Disassembly |
+| `funde-<bereich>` | 2 | Funde aus `zweige-1` bis `zweige-3` | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
+| `version-092` | 3 | Generatorläufe, Klassen, Version, Changelog | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch; das Review prüft die Klassen |
+
+### Spur `fenster-bedienung` – Vollbild und Eingabe unter Windows
+
+- **Teile:** 1. **#1565:** randloses Vollbild in der Auflösung des Desktops (`HardwareModeSwitch = false`); Start im Vollbild, mehrfaches F11, Umschalten in den Einstellungen,
+  Mausposition und Größe des Fensters nach der Rückkehr. 2. **Sehr kurze Klicks und Tastendrücke** gehen teils verloren: Ursache in der Abfrage je Bild belegen, dann Drücken und Loslassen
+  zwischen zwei Bildern erfassen, ohne Doppelauslösung. 3. **Ordnerdialog** beim ersten Start über dem Spielfenster statt links oben. 4. **F12-Fenster:** Einfügen mit Strg+V;
+  die Beschriftung sagt, dass der Bericht nur auf dem Rechner abgelegt wird, statt „Absenden“.
+- **Dateien:** `src/EishockeyManager.Desktop/**`, `src/EishockeyManager.UI/BugReport/**`, `GameFolderNotice.cs`, `ScreenHost` und Eingabetypen der Oberfläche nur für Teil 2; Tests, `README.md` nur bei geänderter Bedienung.
+- **Abnahme:** Teile 1 bis 4 mit Test, soweit ohne Fenster prüfbar (Logik der Eingabe und Umschaltung herauslösen), rot → grün; CI baut `win-x64`. Was nur unter Windows prüfbar ist, steht als
+  Prüfliste in der Übergabe für die Probe (F11 zwölfmal, Auflösung danach jedes Mal unverändert). Bis zur Probe bleibt #1565 offen.
+- **Status:** offen.
+
+### Spur `aufstellung-reste` – Aufstellung, Verletzung und Taktik
+
+Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbox-verlauf.md`).
+
+- **Teile:** 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Nach einem Eingriff per Klick auf Kopf oder Logo
+  die Vereinsfelder 0x18–0x1D neu berechnen (0x952C bei jedem Verlassen der Aufstellung, 0x41513–0x4151A). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export.
+  4. „VERL.“ in Farbe 0x10 (0x422E3). 5. Nimmt man einen der beiden gezeichneten Verteidiger der Reihe 3 heraus, rückt der dritte beim erneuten Öffnen in die freie Zelle (0x40478–0x404D7).
+  6. 0x952C zählt die Feldspieler +0x32 auch außerhalb des Spiels neu (0x9567 → 0x38A36), sichtbar nur im Export.
+- **Dateien:** `src/EishockeyManager.Core/Kader/**` (ohne Torhüterzähler beim Platzwechsel), `Spiel/**`, `Nationalmannschaft/**` ohne `CupsNational.GameState.cs`, `Originalstand/**` nur für die genannten Felder,
+  `LineupScreen.cs`, `TacticsScreen.cs`, Live-Bildschirme; Tests, betroffene Doku.
+- **Abnahme:** je Teil Nachbildung am em.exe und Test rot → grün oder widerlegt mit Beleg (Soll 6); Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche nicht schlechter;
+  FILE73 Tag 6 ohne das Feld Verein 3 +0x32; Mehrsaisonprobe passiv und aktiv.
+- **Status:** offen.
+
+### Spur `regel-reste` – Statistik, Wettbewerbe, Spielstart, Laden/Sichern
+
+- **Teile:** 1. **Gegentore des Torhüters,** der am Spieltag auf den Markt kommt (`ScorersMultiSeasonTests`, Saat 8 und 10; Ursache vermutet): Ursache belegen, danach 50 Saaten grün. 2. **Play-off mit
+  Penaltyschießen:** Endstand mit Zusatztor statt Gleichstand speichern und auf „Play-Off Spiele“ zeigen (0x39770–0x397B3; `KnockoutMatch.FromReport`). Stände aus 0.91 enthalten den Gleichstand: Laden und Anzeige alter Ergebnisse
+  prüfen, wenn nötig Umstellungsschritt. 3. **Aufstiegsseite,** Knopf „Liga“ ohne Minute (`docs/analyse/live-spieltag.md` §11 (2)): Stand prüfen, angleichen. 4. **Start ohne Bundestrainer:** 0x5ACA0 zieht Deutschland neu,
+  `NameNationalSlots` nicht (A1189, A1218); `docs/transfer.md` Z. 240 berichtigen oder bestätigen. 5. **„nur Weltkugel“:** Rechtsklick auf den Kopf in einer tieferen Zeile leert die unsichtbare Zeile 1 (0x28ACF); am em.exe bestätigen, was mit
+  R35-E15 (kein Verein in diesem Modus) davon sichtbar bleibt. 6. **Laden/Sichern** nach „Der kleine Mogelguru“: Markierung folgt der gewählten Datei, auch wenn sich der Ordner geändert hat; ein Klick führt nie eine andere Datei aus.
+  7. Veraltete Kommentare in `Highscore.cs` (A1123), `OriginalExport.Squads.cs` (A1134), `TransferScreen.cs` zu 0x46DEF (A1357/A816).
+- **Dateien:** `src/EishockeyManager.Core/Statistik/**`, `Wettbewerbe/**`, `Transfer/**`, `Nationalmannschaft/CupsNational.GameState.cs`, `Kader/**` nur Torhüterzähler beim Platzwechsel, `Originalstand/OriginalExport.Squads.cs` nur Kommentar,
+  Session `Spielstand/**` nur für einen Umstellungsschritt; `PlayoffGamesScreen.cs`, `PromotionRoundScreen.cs`, `SetupScreen.cs`, `SaveLoad/**`, `TransferScreen.cs` nur Kommentar; Tests, betroffene Doku.
+- **Abnahme:** je Teil 1 bis 6 Beleg am em.exe (Teil 6: Ablauf im Remake) und Test rot → grün oder widerlegt mit Beleg (Soll 6); eingefrorene Stände der Stufe 81 laden; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen.
+
+### Spuren `zweige-1`, `zweige-2`, `zweige-3` – Zweigabdeckung schließen (#1276, nur Liste und Doku)
+
+- **Aufteilung** nach Anfang der Funktion (Soll 2.557 Zweige in 165 Funktionen):
+
+| Spur | Funktionen ab | Zweige | Funktionen |
+|---|---|---:|---:|
+| `zweige-1` | 0x00000–0x29FFF, 0x57800–0x5FFFF | 662 | 69 |
+| `zweige-2` | 0x2A000–0x3EFFF | 914 | 35 |
+| `zweige-3` | 0x3F000–0x577FF | 981 | 61 |
+
+- **Teile:** 1. Nur `zweige-1`, zuerst: die 121 Zweige `fehlt` und die 103 Meldungen von `zweige.py pruefen` auf den Stand des Codes bringen (umgesetzt, bewusst anders oder wirklich noch fehlend), Zahlen im Bericht nachziehen.
+  2. Je Spur ihre Zweige zuordnen wie in Runde 35. Bei Zeichenfunktionen zählt, ob dasselbe Bild unter derselben Bedingung entsteht. 3. Funde als Liste mit Wirkung im Spiel,
+  Fundstelle auf beiden Seiten und Beleg; P0/P1 und jeder Fund, der Geld, Regeln oder Zufall berührt, am em.exe nachgebildet. Zweifelsfälle („Eigenheit oder Fehler?“) getrennt auflisten.
+- **Dateien:** `docs/analyse/zweigabdeckung.csv` nur eigene Zeilen (erzeugte Spalten nur `zweige-1`), Bericht `docs/analyse/zweigabdeckung-36-<1|2|3>.md` (neu), `docs/analyse/zweigabdeckung.md` nur `zweige-1`,
+  `tools/reverse-engineering/zweige/**` nur `zweige-1`. Kein `src/**`.
+- **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein Zweig offen, `zweige.py pruefen` ohne Meldung zu eigenen Zeilen (`zweige-1`: ohne jede Meldung zu zugeordneten Zeilen); jeder neue Zweig `fehlt` steht im Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
+- **Status:** offen.
+
+### Spur `dosbox-saison` – eine ganze Saison im Original (lokal, D1 = A oder C)
+
+- **Teile:** 1. **Rechner wählen:** auf Optiplex und NUC (JK-NUC6CAY) je einen Tag ohne Debugger und zwei Minuten Mitschnitt messen (Sekunden je Tag, Halte je Sekunde). Den schnelleren nehmen; ist der Optiplex nicht eingerichtet
+  (beide Klone, DOSBox Staging 0.83.1), nennt die Session dem Nutzer die Schritte. `docs/vorlagen/spur-start.md` nachziehen. 2. **Probe:** FILE73 Tag 1 bytegleich mit dem abgelegten `TAG01.HOK`, sonst nicht weiter. 3. **Saison:**
+  `tage-sichern.ps1` ab `verlauf/file73/TAG15.HOK` bis zum ersten Spieltag nach dem Saisonwechsel, höchstens 95 Tage; Fragen des Spiels (Pokalauslosung, WM) mit festen, im Bericht genannten Antworten. 4. **„nur Fahne“:** zehn Tage ab FILE10, der Rest bleibt gleich.
+  5. **Nachklicken** (`ablauf.ps1`, `seiten`, #1414): bei stehendem Bild nie doppelt klicken. 6. Je Tag Zufallszustand nach dem Laden prüfen; abweichende Startsekunde: Tag wiederholen.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file73-saison/`, `file10-fahne/`). Kein `src/**`.
+- **Abnahme:** `verlauf.txt` mit Prüfsumme und Startuhr je Tag, Zahl der Tage je Verlauf, Tage mit Play-off, Pokal, Europapokal, WM und Monatsende einzeln gezählt; Stichprobe von fünf Tagen zweimal gespielt, bytegleich bis auf bekannte Speicherreste.
+- **Status:** offen.
+
+### Spur `duell-versuch` – läuft ein ganzer Tag im Emulator? (nur bei D1 = B oder C)
+
+- **Frage:** Lässt sich em.exe aus einem HOK-Stand mit festem Zufall in der Cloud einen Tag spielen, mit demselben Ergebnis wie in DOSBox?
+- **Teile:** 1. Tagesfunktion 0x54C9F mit geladenem Stand in Unicorn, Grafik und Eingabe als Platzhalter, Overlays fest geladen. 2. Vergleich FILE52 Tag 1 gegen `TAG01.HOK` (Felder, Zugfolge). 3. Bericht: Ergebnis, Aufwand für Ausbau, Grenzen.
+- **Dateien:** `tools/reverse-engineering/duell/**` (neu), `docs/analyse/duell-versuch.md` (neu). Unicorn (GPLv2) nur als Entwicklungswerkzeug, nie im Paket. Kein `src/**`.
+- **Abnahme:** ein Lauf, höchstens eine Fortsetzung, danach Bericht in jedem Fall; Ausbau nur nach Entscheidung des Nutzers.
+- **Status:** offen.
+
+### Spur `verlauf-saison` – Abweichungen der neuen Tage klären
+
+- **Teile:** 1. Vergleich aller neuen Tage (`verlauf-tag`, je Tag aus dem Stand des Originals vom Vortag), Felderzahl je Tag. 2. Abweichungen nach Ursache gruppieren, am em.exe belegen, nach R36-D3 beheben (erst roter Test). 3. Braucht eine Ursache die Zugfolge,
+  die Tage nennen; die Leitstelle legt dafür eine lokale Session an (Mitschnitt, höchstens zehn Tage).
+- **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden `funde`-Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
+- **Abnahme:** Tabelle Soll = alle Tage aus `dosbox-saison`, je Tag Felder vorher und nachher, jeder Rest begründet; ältere Verläufe nicht schlechter; Mehrsaisonprobe; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen.
+
+### Spur `version-092` – Generatorlauf und Testversion
+
+- **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.
+  3. Sind Stufen dazugekommen: eingefrorene Stände der letzten Stufe vorhanden (Soll 2 je Stufe).
+- **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/analyse/zweigabdeckung.*`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
+- **Abnahme:** alle drei Werkzeuge ohne Meldung; `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh`.
+- **Status:** offen.
+
+### Release 0.92 (Leitstelle, nach dem Gesamtreview)
+
+`release.yml` auf `main` mit `entwurf`, Probe unter Windows (Prüfliste aus `fenster-bedienung`, neues Spiel, Stand aus 0.91 laden, Spieltag live, Sichern), danach `veroeffentlichen`.
+**Offen beim Nutzer aus 0.91:** Sichern auf vollen USB-Stick (etwa ab 07.01.2027), Ton mit F8 hörbar aus/an, rechte Maustaste.
 
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
@@ -44,12 +196,6 @@ Runde 36 stehen unten unter „Vormerkungen“; der Plan mit Spuren, Entscheidun
 - **Vor v1.0 (R20-D3-Zusatz):** Abweichungsliste vorgelegt und entschieden (24.11.2026, Runde 24).
 - **Letzter Schritt vor v1.0 (Nutzer 17.11.2026, #936):** Aufräumen (Runde 27), Abschlussprüfung (Runde 28) und deren Fixes
   (Runde 29) erledigt; Testversion 0.9 veröffentlicht. Nach R30-D5 = A: Testversion 0.91 in Runde 35, Testversion 0.92 in Runde 36, v1.0 danach.
-- **Runde 36 – gezielte Fehlersuche und Testversion 0.92 (Nutzer 29.12.2026):** Die Runde dient nur der Suche nach Unterschieden zum Original und ihrer Behebung; Ergebnis ist die Testversion 0.92. Befunde des Nutzers aus 0.91 (`nutzer-befund`) legt
-  der Rundenplan zur Entscheidung vor. Dazu kommen die Funde aus Runde 35 (Liste oben unter „Aktuelle Runde“). Vorgemerkte Wege: (1) **Zweigabdeckung schließen:** die 2.557 noch nicht zugeordneten Zweige von em.exe (165 Funktionen, vor allem Bildschirme, `docs/analyse/zweigabdeckung.md`). (2) **Duell im Emulator:** em.exe Tag für Tag aus
-  einem HOK-Stand mit festem Zufall gegen das Remake laufen lassen und jede Abweichung melden. Zuerst ein Machbarkeitsversuch, denn `emu16.py` führt bisher nur einzelne Funktionen aus; Ausbau erst nach Entscheidung. (3) Nur bei Bedarf: zweite, blinde Zuordnung (Stichprobe von 40: ein
-  übersehener Unterschied) und gezielte DOSBox-Aufnahmen. Vorschlag für das Ende der Suche: alle Zweige zugeordnet, und das Duell läuft über eine im Plan festgelegte Zahl von Tagen ohne unerklärte Abweichung. Formatänderungen brauchen ab 0.91 einen Umstellungsschritt (P7).
-- **Regel für Funde (Nutzer 29.12.2026, R35-E18):** Was Spuren der Runde 35 neu finden, wird in der Übergabe gemeldet und erst in Runde 36 behoben, ausgenommen Befunde eines Reviews am eigenen PR.
-- **Für Runde 36, Funde aus dem Fixlauf von `verlauf-reste` (#1535)** (bisher nur gelesen, je Teil zuerst am em.exe bestätigen): 1. Ändert der Spieler im Halt eines Vereins ohne Reihe die Taktik, gelten Einsatz und Angriff sofort (0x26/0x2C, 0x48E62). 2. Nach einem Eingriff per Klick auf Kopf oder Logo die Vereinsfelder 0x18–0x1D neu berechnen (0x952C bei jedem Verlassen der Aufstellung, Datei 0x41513–0x4151A; N-P3-1 der Nachprüfung). 3. Ein ersetzter Verletzter im Nationalteam behält seine alte Reihe (+0x15), auch im Export. 4. „VERL.“ in Farbe 0x10 (0x422E3). Abnahme: je Teil Test rot → grün; Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche und FILE84 Tag 1 nicht schlechter.
 - **Testlücke Gesamtreview #848:** Speichern/Laden mitten in einer angehaltenen Live-Paarung (über die Oberfläche nicht
   erreichbar; prüfen, sobald ein Speicherweg im Live-Spiel dazukommt).
 - **Nach v1.0 (Nutzer 02.12.2026):** Unabhängigkeit von den Originaldateien (#1169: Import beim ersten Start, dann eigene
