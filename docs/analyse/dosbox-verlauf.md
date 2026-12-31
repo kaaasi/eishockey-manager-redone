@@ -6,8 +6,9 @@ je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main
 
 ## Verlauf ab FILE94 und FILE10 geklärt (Runde 36, Spur `verlauf-saison`)
 
-Stand 31.12.2026. **Ergebnis: Der Zustand beider Ströme (rand, lrandom) nach dem Tag ist an allen 71 Tagen gleich dem Original.** Mitschnitte sind nicht
-nötig. Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff` (ohne `--alle`), Zustand gegen `zustand.txt`;
+Stand 31.12.2026. **Ergebnis: Der Zustand beider Ströme (rand, lrandom) nach dem Tag ist an allen 71 Tagen gleich dem Original.** Die Mitschnitte der
+Tage 39, 44, 54, 55, 57, 58 und 59 (Referenz-Repo, `file94-saison/mitschnitt/`) bestätigen es Zug für Zug: 143.002 Züge, Strom, Reihenfolge und Ergebnis alle gleich.
+Nur an je sechs Zügen der Tage 39 und 54 übergibt das Original die Grenzen als random(1, 0), das Remake als random(0, 1); das Ergebnis ist gleich. Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff` (ohne `--alle`), Zustand gegen `zustand.txt`;
 „nachher“ mit `EM_VERLAUF_MEISTERREST=1` (ohne den Schalter hat Tag 60 21 Felder mehr und Tag 61 eines: Werbebewertung von Manager 1 nach dem
 Saisonwechsel, bekannte `[ABWEICHUNG]`). Test: `VerlaufFile94Tests`.
 

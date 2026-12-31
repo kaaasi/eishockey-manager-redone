@@ -214,7 +214,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   die Tage nennen; die Leitstelle legt dafür eine lokale Session an (Mitschnitt, höchstens zehn Tage).
 - **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`, `docs/analyse/zweigabdeckung.csv` und `zweigabdeckung*.md` nur für neu zugeordnete Zweige; Überschneidung mit laufenden `funde`-Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
 - **Abnahme:** Tabelle Soll = alle Tage aus `dosbox-saison`, je Tag Felder vorher und nachher, jeder Rest begründet; ältere Verläufe nicht schlechter; Mehrsaisonprobe; geänderte Abdrücke je Testdatei begründet.
-- **Status:** fertig (#1596), wartet auf Review. Zufallszustand an allen 71 Tagen gleich dem Original, Reste begründet; kein Mitschnitt nötig (Teil 3 leer).
+- **Status:** fertig (#1596), wartet auf Review. Zufallszustand an allen 71 Tagen gleich dem Original, Reste begründet; sieben Mitschnitte Zug für Zug gleich, keine weiteren nötig (Teil 3 leer).
 
 ### Spur `version-092` – Generatorlauf und Testversion
 

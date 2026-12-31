@@ -5,7 +5,7 @@ namespace EishockeyManager.Core.Tests.Random;
 
 /// <summary>
 /// Verlauf ab FILE94 (13.09.1993 → 13.09.1994, zwei Manager, Modus 4, 61 Tage) gegen die Stände des Originals (Referenz-Repo
-/// <c>original/spielstaende/verlauf/file94-saison/</c>), jeder Tag aus dem Stand des Originals vom Vortag. Einen Mitschnitt gibt es nicht;
+/// <c>original/spielstaende/verlauf/file94-saison/</c>), jeder Tag aus dem Stand des Originals vom Vortag.
 /// <c>zustand.txt</c> nennt den Zustand beider Ströme nach dem Tag. Er ist nur gleich, wenn der Tag gleich viele Züge macht.
 /// </summary>
 public sealed class VerlaufFile94Tests
