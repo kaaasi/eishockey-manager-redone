@@ -280,6 +280,9 @@ function Initialize-EmMouse([IntPtr]$Window, [int]$Dx = 200, [int]$Dy = 150) {
     Write-Host ("Maus geeicht: {0:N3} x {1:N3} Zähler je Pixel, Zeiger bei ({2}|{3})" -f $script:Scale[0], $script:Scale[1], $p[0], $p[1])
 }
 
+# Zähler je Pixel der letzten Eichung (x, y).
+function Get-EmMouseScale { @($script:Scale) }
+
 function Move-EmPointer([int]$X, [int]$Y) {
     if ($null -eq $script:Scale) { throw "Maus nicht geeicht" }
     Reset-EmMouse

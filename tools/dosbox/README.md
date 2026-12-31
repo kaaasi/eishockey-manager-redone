@@ -16,7 +16,8 @@ Klicken von Hand. Bericht mit Laufzeiten und Grenzen: [docs/analyse/dosbox-probe
   und Tasten per `SendInput` ein, das DOSBox-Fenster muss vorn bleiben (verliert es den Fokus, bricht der Lauf mit Meldung ab).
 - **Aus einem eigenen PowerShell-Fenster starten**, das der Nutzer selbst geöffnet hat. Aus einem Agenten (z. B. Claude Code,
   auch über dessen Terminal-Bereich) greift die Vordergrundsperre von Windows: DOSBox kommt nicht nach vorn, der Lauf bricht
-  mit „Fokus verloren“ ab. Agenten geben den fertigen Befehl aus, der Nutzer startet ihn.
+  mit „Fokus verloren“ ab. Agenten geben den fertigen Befehl aus, der Nutzer startet ihn. Auf JK-OPTIPLEX (Runde 36) kam DOSBox auch aus
+  Claude Code in der Desktop-App nach vorn: dort zuerst mit einem Tag ausprobieren.
 - `Start-EmGame` startet `dosbox.exe` mit `--noconsole` (ohne Log-Konsole; sie läge sonst vorn oder würde als Spielfenster
   genommen) und nimmt als Spielfenster das sichtbare Fenster des Prozesses außer der Konsole, sobald es eine Client-Fläche hat
   und 0,5 s besteht. Der Debugger-Build (`-Mitschnitt`) behält die Konsole, dort läuft der Debugger.
@@ -84,8 +85,8 @@ Schritte (eine Zeile je Schritt, `#` leitet einen Kommentar ein, Koordinaten in 
 | `pause MS` | feste Wartezeit |
 | `taste HEX` | Taste per Scancode (z. B. `1C` = Eingabe) |
 | `foto NAME` | DOSBox-Bildschirmfoto als `NAME.png` (Zeiger vorher aus dem Bild) |
-| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger; eine Vertragsverhandlung des Saisonwechsels (blaues Fenster mit Titelzeile, `Find-EmNegotiation`) nimmt sie mit „Mach ich!“ an (Klick wiederholt, solange das Bild 20 s gleich bleibt); bleibt eine andere Seite nach dem Klick 30 s gleich, klickt sie bis zu zweimal länger nach; schreibt DOSBox kein Bildschirmfoto (Debugger-Build), nimmt sie das Fensterbild |
-| `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
+| `seiten NAME MAX [links\|rechts] [X Y]` | Seitenfolge: ruhiges Bild fotografieren (`NAME_01.png` …), Klick (Standard rechts in die Mitte), bis das Hauptmenü erscheint oder `MAX` Seiten erreicht sind; eine Frage mit zwei Fragezeichen-Feldern (z. B. „DEB-Pokal-Auslosung live verfolgen?“) beantwortet sie mit dem rechten Knopf, der Verneinung („Kein Gedanke“, „Nein!“); bleibt die Frage 30 s stehen (mit `-Schreiber` verpasst das Spiel einen kurzen Klick), drückt sie bis zu zweimal länger; eine Vertragsverhandlung des Saisonwechsels (blaues Fenster mit Titelzeile, `Find-EmNegotiation`) nimmt sie mit „Mach ich!“ an (Klick wiederholt, solange das Bild 20 s gleich bleibt); nachgeklickt (bis zu zweimal, länger gedrückt) wird überall nur, wenn der Klick nachweislich verloren ging: Bild auf den Punkt gleich, Zufallszustand unverändert und Mauszeiger zu sehen; sonst wartet sie bis zu 120 s weiter (#1414); schreibt DOSBox kein Bildschirmfoto (Debugger-Build), nimmt sie das Fensterbild |
+| `film NAME S` | Zwischenbildschirme ohne Eingabe (Tagesablauf, Spiele): Fensterbild bei jeder deutlichen Änderung, bis das Bild 4 s ruhig ist und der Mauszeiger zu sehen ist (ohne Zeiger rechnet das Spiel noch, z. B. am Beginn der Play-offs) oder `S` Sekunden vergangen sind; eicht danach die Maus neu |
 | `zustand NAME` | Sitzungskennung DGROUP 0x2C4, rand 0x5984 und lrandom 0xE017 aus dem Speicher von DOSBox lesen (nur lesen, wie `srand-probe.ps1`), Zeile `NAME` in `zustand.txt` |
 | `felder NAME ADR …` | Doppelwörter ab den DGROUP-Adressen `ADR` (hex, ohne `0x`) nur lesen wie `zustand`, Zeile `NAME` in `felder.txt` (je Adresse 4 Bytes in Speicherreihenfolge); ungültige, doppelte oder über FFFC liegende Adressen bricht das Skript vor dem Start ab |
 | `sichern NAME` | im Hauptmenü „Laden/Sichern“ → Platz D → „Ach bitte!“, gesicherten Stand als `NAME.HOK` in den Ausgabeordner kopieren |
@@ -103,6 +104,8 @@ Vorhandene Abläufe:
 | `saisonwechsel-sichern` | Stand am Saisonende (Hot-Seat, Manager 0 am Zug): Saisonwechsel, Pokalfrage „Kein Gedanke“, `sichern nach_wechsel`; nur für Stände ohne Vertragsverhandlungen (Laufzeiten ≥ 2) |
 | `pixel-manager`, `pixel-mannschaft`, `pixel-statistiken`, `pixel-tabellen`, `pixel-paarungen`, `pixel-staerken`, `pixel-gemischtes` | Pixelabgleich (FILE85): je große Kachel alle kleinen Kacheln, jede Seite ein Foto, zurück per Rechtsklick (Bildmitte; „Mannschaft“ unter der Liste bei 120 \| 232, „Neuer“ über „Los jetzt!“); `pixel-manager` fotografiert zuerst das Hauptmenü, `pixel-gemischtes` zuletzt die Frage von „und tschüß…“. Gegenstück im Remake: Szenario `pixel-file85`, Vergleich `tools/pixelvergleich.py`, Bericht `docs/analyse/dosbox-pixel.md` |
 | `tag-sichern` | „Tag weiter“, Tagesablauf, Seiten, `sichern tag`: ein Tag von `tage-sichern.ps1` (Stände mit einem Manager) |
+| `tag-saison`, `tag-saison-2m` | wie `tag-sichern`, `tag-sichern-2m`, dazu `zustand geladen` und `zustand tag`; für lange Verläufe mit `tage-sichern.ps1 -Soll` |
+| `neues-spiel-2m` | mit `-OhneLaden -SaveGame <Platzhalter>.HOK`: neues Spiel mit zwei Managern anlegen und als `neu.HOK` sichern (Startstand `FILE94.HOK`) |
 | `tag-zustand` | wie `tag-sichern`, aber statt zu sichern `zustand geladen` vor und `zustand tag` nach dem Tag (Gegenstück zum Zustand des Remakes in `verlauf-remake.ps1`) |
 | `tag-sichern-2m`, `tag-zustand-2m`, `tag-mitschnitt-2m` | wie `tag-sichern`, `tag-zustand`, `tag-mitschnitt` für Hot-Seat mit zwei Managern (Manager 0 am Zug, z. B. FILE84): zweimal `weiter`, Vertragsverhandlungen des Saisonwechsels mit „Mach ich!“ |
 | `weltkugel-felder`, `weltkugel-mitschnitt`, `weltkugel-auto` | Modus 1 ab der zweiten Saison (`file80-weltkugel/TAG07`): Felder nach dem Laden und nach zwei „Tag weiter“; Mitschnitt eines Tags mit Speicher-Haltepunkten `ablaeufe/weltkugel-schreiber.txt` (`-Mitschnitt -Schreiber … -SchreiberMitHalt`); WM-Kader „auto“, dann „Tag weiter“. Bericht `docs/analyse/dosbox-verlauf.md`, Abschnitt „Modus 1 ab der zweiten Saison“ |
@@ -141,6 +144,18 @@ Ergebnis: `TAG01.HOK` … `TAGnn.HOK`, `verlauf.txt` (Ausgangsstand, DOS-Uhr, je
 Protokoll und Bildern des Tages. `-Vergleich` (Ordner oder `verlauf.txt` eines früheren Laufs) prüft am Ende die Stände auf
 Bytegleichheit (Rückgabe 1 bei Abweichung). Weitere Parameter wie `ablauf.ps1`; `-Ablauf` ersetzt den Tagesablauf (z. B. für
 Hot-Seat-Stände, er muss mit `sichern tag` enden). Ein Tag dauert rund 1,5 min. Bericht: `docs/analyse/dosbox-verlauf.md`.
+
+Für lange Verläufe:
+
+| Parameter | Bedeutung |
+|---|---|
+| `-Soll RAND/LRANDOM` | erwarteter Zufallszustand nach dem Laden (`0xB7F391E9/3204375` bei der Standarduhr); weicht er ab, wird der Tag wiederholt, bis der Sollwert oder zweimal derselbe Wert kommt (Markierungstage laden mit eigenem Zustand). Braucht einen Ablauf mit `zustand geladen` |
+| `-Versuche N` | Höchstzahl der Versuche je Tag (Standard 4), auch nach einem gescheiterten Lauf; Wiederholungen liegen in `tagNN_vK` |
+| `-ErsterTag N` | Verlauf im selben Ausgabeordner ab Tag N fortsetzen, `-SaveGame` ist der Stand des Vortags |
+| `-EmTool PFAD` | `emtool.exe`: Datum je Tag in `zustand.txt` |
+| `-TageNachWechsel N` | N Tage nach dem Saisonwechsel aufhören (braucht `-EmTool`) |
+
+`zustand.txt` nennt je Tag Datum und Zufallszustand nach dem Laden und nach dem Tag.
 
 ## Strafbank beobachten (`-Strafbank`)
 

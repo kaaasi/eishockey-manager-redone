@@ -103,11 +103,28 @@ function Test-ClickLost($Game, [int[]]$Shown, [string]$Before) {
     return $Before -and (Get-RandState $Game) -eq $Before
 }
 
+# Eicht die Maus, wenn der Zeiger zu sehen ist. $false: kein Zeiger, das Spiel rechnet noch und wartet nicht auf einen Klick
+# (Beginn der Play-offs: leerer Hintergrund, mehrere Sekunden ohne Zeiger). Zweimal eichen: Wechselt das Bild dazwischen, ist die
+# gefundene Lage falsch, und die beiden Werte weichen ab.
+function Test-PointerReady($Game) {
+    try {
+        Initialize-EmMouse $Game.Window | Out-Null; $one = Get-EmMouseScale
+        Initialize-EmMouse $Game.Window | Out-Null; $two = Get-EmMouseScale
+    } catch {
+        if ($_.Exception.Message -notmatch 'Zeiger nicht gefunden') { throw }
+        return $false
+    }
+    return [Math]::Abs($one[0] / $two[0] - 1) -lt 0.05 -and [Math]::Abs($one[1] / $two[1] - 1) -lt 0.05
+}
+
 # Klickt (Skriptblock, bekommt die Nummer des Versuchs) und wartet auf ein anderes, ruhiges Bild; gibt es zurück.
 function Invoke-ClickUntilNew($Game, [int[]]$Shown, [scriptblock]$Click, [int]$WaitSec, [string]$What) {
     for ($attemptNo = 1; ; $attemptNo++) {
         # Spiele zwischen zwei Seiten verstellen die Mausempfindlichkeit des Originals: vor einer Wiederholung neu eichen.
-        if ($attemptNo -gt 1) { Initialize-EmMouse $Game.Window | Out-Null }
+        if ($attemptNo -gt 1 -and -not (Test-PointerReady $Game)) {
+            Write-Step "${What}: kein Mauszeiger, das Spiel rechnet, warte weiter"
+            return , (Wait-EmStable $Game.Window 120 -Unlike $Shown -MinDiff 0)
+        }
         $before = Get-RandState $Game
         & $Click $attemptNo
         Move-EmPointer 319 239
@@ -213,11 +230,16 @@ function Invoke-Film($Game, [string]$Name, [int]$MaxSec, [int]$QuietSec = 4) {
             $s = Get-EmScreen $cur
             Write-Step ("Bild {0}_{1:D2}{2}" -f $Name, $k, $(if ($s) { " ($s)" } else { '' }))
         }
-        if ($quiet.Elapsed.TotalSeconds -ge $QuietSec) { break }
+        if ($quiet.Elapsed.TotalSeconds -ge $QuietSec) {
+            # Live-Spiel und Tagesablauf verstellen die Mausempfindlichkeit des Originals: neu eichen.
+            if (Test-PointerReady $Game) { return }
+            Write-Step 'Ruhiges Bild ohne Mauszeiger: das Spiel rechnet, warte weiter'
+            $quiet.Restart(); $prev = $null
+            continue
+        }
         $prev = $cur
         Start-Sleep -Milliseconds 300
     }
-    # Live-Spiel und Tagesablauf verstellen die Mausempfindlichkeit des Originals: neu eichen.
     Initialize-EmMouse $Game.Window | Out-Null
 }
 

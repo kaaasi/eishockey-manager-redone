@@ -4,7 +4,7 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
-## Ganze Saison ab FILE73 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
+## Ganze Saison ab FILE94 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
 
 Stand 31.12.2026, lokale Claude-Code-Session auf JK-OPTIPLEX (Windows 11 Pro, DOSBox Staging 0.83.1).
 
@@ -20,7 +20,52 @@ Sekunden je Tag = Gesamtzeit von `tage-sichern.ps1`; Tag 1 ist auf beiden Rechne
 Der Mitschnitt lief auf dem Optiplex 420 s statt der geplanten Dauer (Abbruch von Hand, Tag nicht zu Ende gespielt); er dient nur der Messung.
 Zustand nach dem Laden: rand `0xB7F391E9`, lrandom 3.204.375, wie an allen Tagen des Verlaufs FILE73.
 
-**Teil 2, Probe (JK-OPTIPLEX):** FILE73 Tag 1 bytegleich mit dem abgelegten `verlauf/file73/TAG01.HOK` (SHA-256 `be5249ad…07fb`).
+**Teil 2, Probe (JK-OPTIPLEX):** FILE73 Tag 1 bytegleich mit dem abgelegten `verlauf/file73/TAG01.HOK` (SHA-256 `be5249ad…07fb`), vor und nach
+den Änderungen am Werkzeug; mit dem geänderten Werkzeug auch FILE84 Tag 1 (Saisonwechsel mit Vertragsverhandlungen).
+
+**Startstand FILE94 statt FILE73:** FILE73 hat Dauer 0 und Spielende 1994, also nur eine Saison; einen Saisonwechsel hätte der Verlauf nicht erreicht
+(aus dem Spielstand gelesen, im Original nicht ausprobiert). Deshalb ein neues Spiel per Skript (`neues-spiel-2m`): zwei Manager, „anna“ EHC Freiburg und
+„otto“ Eisbären Berlin, Modus 4, Level 3, endlos, Bundesliga, Mittelfeld, 10.09.1993 vor dem 1. Spieltag.
+
+**Ergebnis:** Daten im Referenz-Repo `original/spielstaende/verlauf/file94-saison/` und `file10-fahne/` (kaaasi/eishockey-manager-referenz#72),
+je Tag Prüfsumme und Startuhr in `verlauf.txt`, Datum und Zufallszustand in `zustand.txt`. Startuhr an allen 71 Tagen 09/10/1993 08:00:10.
+
+| Verlauf | Tage | von – bis | Play-off | DEB-Pokal | Europacup | WM | Monatswechsel |
+|---|---:|---|---:|---:|---:|---:|---:|
+| FILE94 Saison | 61 | 13.09.1993 – 13.09.1994 | 5 | 14 | 6 | 1 | 8 |
+| FILE10 „nur Fahne“ | 10 | 13.09.1993 – 08.10.1993 | 0 | 2 | 0 | 0 | 1 |
+
+| Wettbewerb | Tage der Saison | gezählt an |
+|---|---|---|
+| Play-off | 55–59 | Blöcke CCB2 und CCA4 ändern sich; 55 und 56 mit Managerspiel, danach sind beide im Viertelfinale ausgeschieden |
+| DEB-Pokal | 5, 6, 8, 16, 17, 18, 32, 35, 38, 44, 45, 47, 58, 59 | Block D075 ändert sich |
+| Europacup | 21–26 | Pokalplätze 5CFB ab +0x60 und Gruppentore; Titel „Europacup“ an 21–25 fotografiert, Sieger an 26 |
+| WM | 60 | Titel „Weltmeisterschaft“; derselbe Tag bringt den Saisonwechsel |
+| Monatswechsel | 8, 19, 26, 39, 52, 57, 59, 60 | Monat des Datums anders als am Vortag; Tag 60 überspringt mehrere Monate |
+
+Die Fahne-Tage: Pokal 5 und 6, Monatswechsel 7. Tag 57 springt vom 10.02. auf den 27.03.1994: Ohne Manager in den Play-offs rechnet das Original sie durch.
+Ende an Tag 61, dem ersten Spieltag nach dem Wechsel (höchstens 95 Tage waren vorgesehen).
+
+**Antworten auf Fragen:** Pokalauslosung live verfolgen: „Kein Gedanke“ (Saison Tag 8, 18, 38, 60; Fahne Tag 7). Aufstellung nach einer Verletzung im Spiel: per
+Rechtsklick geschlossen, ohne Änderung (Saison Tag 14, 15, 26 zweimal, 29, 40, 41, 54, 56, 61; Fahne Tag 3, 7). Eine WM-Frage kam nicht, Vertragsverhandlungen auch nicht.
+
+**Zufallszustand nach dem Laden:** an 60 von 61 Tagen und allen zehn Fahne-Tagen rand `0xB7F391E9`, lrandom 3.204.375. Tag 60 lädt den Markierungstag 14.04.1994 mit
+rand `0xEE68B8C3`, in zwei Läufen gleich; der Tag gilt nach der Regel „Sollwert oder zweimal derselbe Wert“. Eine abweichende Startsekunde kam nicht vor.
+
+**Wiederholbarkeit** (`emtool hok diff --alle`): elf Tage der Saison zweimal gespielt, gefordert waren fünf.
+
+| Tage | Ergebnis |
+|---|---|
+| 5, 17, 31, 45, 56, 59, 60, 61 | bytegleich |
+| 26, 55, 57 | nur Speicherreste hinter dem Text im Nachrichtenblock D294 anders (18, 9, 26 Byte), dadurch die Prüfsumme |
+
+**Werkzeug:** Der erste Lauf brach an Tag 57 in allen vier Versuchen ab: Zu Beginn der Play-offs steht mehrere Sekunden ein leeres Bild ohne Mauszeiger, die Eichung der Maus fand
+keinen Zeiger. `film` wartet jetzt weiter, bis der Zeiger da ist; ab Tag 57 lief der Verlauf damit durch. Die Tage 1–56 entstanden mit dem Stand davor (Tag 26 und 56
+danach wiederholt, siehe Tabelle). Nachgeklickt wird nur noch, wenn das Bild auf den Punkt gleich ist, der Zufallszustand unverändert und der Zeiger zu sehen ist
+(#1414); in beiden Verläufen kam das einmal vor (Fahne Tag 7, Pokalfrage).
+
+**Bekannte Schwäche:** Bei offener Aufstellung findet die Eichung statt des Zeigers eine Änderung in der Liste (28,6 × 4,4 statt 2,0 × 2,0 Zähler je Pixel). Der Rechtsklick landet dadurch in
+der Ecke unten rechts und schließt das Fenster; mit richtiger Eichung träfe er eine Spielerzeile. Wer die Eichung ändert, muss die Aufstellung eigens schließen.
 
 ## Verlauf ab FILE73 geklärt (Runde 35, Spur `verlauf-file73`)
 

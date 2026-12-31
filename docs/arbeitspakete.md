@@ -166,7 +166,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   5. **Nachklicken** (`ablauf.ps1`, `seiten`, #1414): bei stehendem Bild nie doppelt klicken. 6. Je Tag Zufallszustand nach dem Laden prüfen; abweichende Startsekunde: Tag wiederholen.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file73-saison/`, `file10-fahne/`). Kein `src/**`.
 - **Abnahme:** `verlauf.txt` mit Prüfsumme und Startuhr je Tag, Zahl der Tage je Verlauf, Tage mit Play-off, Pokal, Europapokal, WM und Monatsende einzeln gezählt; Stichprobe von fünf Tagen zweimal gespielt, bytegleich bis auf bekannte Speicherreste.
-- **Status:** offen.
+- **Status:** fertig, wartet auf Review (PR #1578): 61 Tage ab `FILE94.HOK` statt FILE73 (FILE73 endet nach einer Saison) in `verlauf/file94-saison/`, zehn Tage in `verlauf/file10-fahne/`.
 
 ### Welle 2 – Nachtrag 31.12.2026: Funde der Zweigabdeckung
 
