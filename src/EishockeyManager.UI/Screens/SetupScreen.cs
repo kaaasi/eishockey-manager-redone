@@ -254,7 +254,9 @@ public sealed class SetupScreen : Screen
             {
                 // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
                 // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
-                // dieselben wie beim Linksklick auf Kopf und Wappen.
+                // dieselben wie beim Linksklick auf Kopf und Wappen. Bei „nur Weltkugel“ leert der Klick in jeder Zeile die erste (Datei 0x28ACF,
+                // Nachbildung tools/reverse-engineering/abgleich/r36_regeln.py). Steht dort nur ein Verein, sieht man das erst mit der Fahne:
+                // Das Original zeigt sein Wappen auch in diesem Modus, das Remake nicht (WithoutClub).
                 if (input.RightClicked(HeadArea(row)) || (!WithoutClub && input.RightClicked(LogoArea(row))))
                 {
                     _setup.Managers.Remove(manager);
