@@ -4519,8 +4519,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4DFB4,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
 0x4DFBD,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
 0x4DFFB,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
-0x4E003,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
-0x4E028,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Größerer Rekord aus Heim und Auswärts.
+0x4E003,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Zusatz „ (H)“ nur bei Vereinen.
+0x4E028,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,TeamInfoWindow.cs:RecordValue,Zusatz „ (A)“ nur bei Vereinen.
 0x4E06C,0x4D385,Ov 0x128 (59E3),übrige,Schleife,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:Lines,
 0x4E081,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,CompetitionCode.cs:IsMainMenu,Frühere Ergebnisse nur aus dem Hauptmenü.
 0x4E08D,0x4D385,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot,

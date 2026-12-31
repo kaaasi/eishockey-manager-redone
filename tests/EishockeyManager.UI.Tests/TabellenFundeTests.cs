@@ -328,6 +328,12 @@ public class TabellenFundeTests
         Left(host, x, 50);
         var row = screen.Page!.Rows[0];
         Assert.Equal((away ? row.Away : row.Home, page), (screen.InfoWindows.Club.Club, screen.InfoWindows.Club.Page));
+
+        // Dieselbe Seite im Spielablauf nach dem Drittel.
+        var live = new LeaguePairingsScreen(host, menu, League.Bundesliga, screen.Page!, liveMinute: 20);
+        host.Show(live);
+        Left(host, x, 50);
+        Assert.Equal((away ? row.Away : row.Home, page), (live.InfoWindows.Club.Club, live.InfoWindows.Club.Page));
     }
 
     /// <summary>[ORIGINAL] DEB-Pokal und Play-offs: links Heim, rechts Auswärts (Datei 0x33ACB–0x33AD4).</summary>
@@ -395,6 +401,129 @@ public class TabellenFundeTests
         Assert.Contains(pages[TableView.Heim].Concat(pages[TableView.Auswaerts]), l => l.Contains(" Spiele in Folge "));
         Assert.Equal(pages[TableView.Gesamt].Take(6), pages[TableView.Heim].Take(6)); // Bilanzen und letzte Spiele
         Assert.Equal(pages[TableView.Gesamt][^1], pages[TableView.Auswaerts][^1]);
+    }
+
+    private static void SetRecords(GameState game, int club, params int[] words)
+    {
+        int[] Field(string name) => (int[])typeof(NationalModule)
+            .GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(game.National)!;
+        for (var kind = 0; kind < words.Length; kind++)
+        {
+            Field("_teamRecords")[TeamRecords.Index(club, (TeamRecordKind)kind)] = words[kind];
+            Field("_teamRecordOpponents")[TeamRecords.Index(club, (TeamRecordKind)kind)] = 20 + kind;
+        }
+    }
+
+    private static List<string> RecordLines(GameState game, int club, TableView page)
+    {
+        var lines = ClubInfoWindow.Lines(game, club, page).Select(l => l.Text).ToList();
+        var first = lines.FindIndex(l => l.StartsWith("Höchster ", StringComparison.Ordinal));
+        return [.. Enumerable.Range(0, 4).Select(r => Plain(lines[first + 2 * r + 1]))];
+    }
+
+    private static string Plain(string text) => text.Replace(CompetitionWidgets.FigureSpace, ' ');
+
+    /// <summary>
+    /// [ORIGINAL] Seite „Gesamt“ eines Vereins: „ (H)“ oder „ (A)“ hinter dem größeren Rekord (Datei 0x4DFF8–0x4E03C), bei Gleichstand „ (A)“;
+    /// nicht bei Ländern, bei zwei leeren Rekorden und auf den Seiten Heim und Auswärts. Rekordwörter und Texte wie in der Nachbildung (<c>part6</c>).
+    /// </summary>
+    [Fact]
+    public void ClubWindow_TotalRecords_NameHomeOrAway()
+    {
+        var (game, _, _) = Start();
+        const int club = 3, nation = NationalTeams.Germany + 1;
+        int[] words = [0x0701, 0x0206, 0x0900, 0x0800, 0x0105, 0x0903, 0x0006, 0x0009];
+        SetRecords(game, club, words);
+        string Name(int index) => " (" + game.Clubs[index].Name + ")";
+        Assert.Equal([" 5: 1" + Name(24) + " (A)", " 2: 6" + Name(21) + " (H)", " 6" + Name(26) + " (A)", " 9" + Name(27) + " (A)"],
+            RecordLines(game, club, TableView.Gesamt));
+        foreach (var page in new[] { TableView.Heim, TableView.Auswaerts })
+            Assert.All(RecordLines(game, club, page), l => Assert.DoesNotMatch(@" \([HA]\)$", l));
+
+        SetRecords(game, club, 0x0201, 0, 0x0007, 0, 0x0201, 0, 0x0006, 0); // Gleichstand, leer, Heim größer, leer
+        Assert.Equal([" 1: 2" + Name(24) + " (A)", TeamInfoWindow.NoEntry, " 7" + Name(22) + " (H)", TeamInfoWindow.NoEntry],
+            RecordLines(game, club, TableView.Gesamt));
+
+        SetRecords(game, nation, words);
+        Assert.Equal([" 5: 1" + Name(24), " 2: 6" + Name(21), " 6" + Name(26), " 9" + Name(27)],
+            Enumerable.Range(0, 4).Select(r => Plain(TeamInfoWindow.RecordValue(game, nation, r))));
+    }
+
+    /// <summary>Das gezeichnete Vereinsfenster zeigt die Zeilen seiner Seite: Nochmals darüber gezeichnet ändern sie kein Pixel.</summary>
+    [GameDataTheory]
+    [InlineData(TableView.Heim)]
+    [InlineData(TableView.Auswaerts)]
+    [InlineData(TableView.Gesamt)]
+    public void ClubWindow_DrawsTheLinesOfItsPage(TableView page)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var window = new ClubInfoWindow();
+        window.Show(3, page);
+        window.Draw(d.Surface, d.Host.Assets, d.Game);
+        byte[] With(TableView other)
+        {
+            var copy = new Surface();
+            d.Surface.Pixels.CopyTo(copy.Pixels, 0);
+            foreach (var line in ClubInfoWindow.Lines(d.Game, 3, other))
+                CompetitionWidgets.Left(copy, d.Host.Assets.Mini, line.X, line.Baseline, line.Text, line.Color);
+            return copy.Pixels;
+        }
+        foreach (var other in new[] { TableView.Heim, TableView.Auswaerts, TableView.Gesamt })
+            Assert.Equal(other == page, With(other).SequenceEqual(d.Surface.Pixels));
+    }
+
+    /// <summary>Ein Klick auf einen Verein zeigt das Fenster im Bild, der Rechtsklick zeigt wieder den Bildschirm.</summary>
+    [GameDataTheory]
+    [InlineData("Tabelle", 200, 69)]
+    [InlineData("Europapokal", 60, 54)]
+    public void ClickOnClub_WindowIsDrawn(string name, int x, int y)
+    {
+        var d = FlowTests.CreateDriver();
+        d.StartNewGame();
+        var menu = new MainMenuScreen(d.Host);
+        d.Host.Show(name == "Tabelle" ? new TableScreen(d.Host, League.Bundesliga, menu) : new EuropeanCupScreen(d.Host, menu));
+        d.Move(5, 235);
+        var screen = d.Host.Current;
+        var closed = d.Surface.Pixels.ToArray();
+        d.Click(x, y);
+        d.Move(5, 235);
+        var windows = screen is TableScreen table ? table.InfoWindows : Assert.IsType<EuropeanCupScreen>(screen).InfoWindows;
+        Assert.True(windows.Visible);
+        var open = d.Surface.Pixels.ToArray();
+        Assert.NotEqual(closed, open);
+        windows.Draw(d.Surface, d.Host.Assets, d.Game);
+        Assert.Equal(d.Surface.Pixels, open);
+        d.RightClick(5, 235);
+        d.Move(5, 235);
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(closed, d.Surface.Pixels);
+    }
+
+    /// <summary>[ORIGINAL] Der Bildschirm „Stärken“ zeigt den Bundestrainer mit der aktuellen Aufstellung (Datei 0x5122A–0x51236), ohne zu speichern.</summary>
+    [Fact]
+    public void StrengthScreen_ShowsCurrentCoachLineup()
+    {
+        var game = Synthetic();
+        game.National.AppointNationalCoach(game.Managers[0]);
+        game.National.AutoNominate();
+        var coach = game.National.NationalCoach!;
+        coach.Assign(LineupSlot.Goalkeeper, coach.Rows.First(p => p.Role == PlayerRole.Goalkeeper && p.Available));
+        for (var i = 0; i < 3; i++)
+            coach.Assign(LineupSlot.Forward(0, i), coach.Rows.First(p => p.Role == PlayerRole.Forward && p.Available && !coach.Formation.Players.Contains(p)));
+        game.National.OnNationalLineupLeft();
+        foreach (var p in coach.Formation.Players)
+            p.SetForm(p.Form + 9);
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
+        var before = StateFingerprint.Of(game);
+        var screen = new StrengthScreen(host, new Dummy(host), null, StrengthView.Sturm);
+        StrengthRow Germany() => screen.Rows.Single(r => r.Club.Index == NationalTeams.Germany);
+        var shown = Germany();
+        var stored = StrengthTable.Compute(game, [game.Clubs[NationalTeams.Germany]], StrengthView.Sturm, exchangeSort: true).Single();
+        Assert.True(shown.Form > stored.Form);
+        Assert.Equal(before, StateFingerprint.Of(game));
+        game.National.OnNationalLineupLeft();
+        Assert.Equal(shown.Form, StrengthTable.Compute(game, [game.Clubs[NationalTeams.Germany]], StrengthView.Sturm, exchangeSort: true).Single().Form);
     }
 
     /// <summary>[ORIGINAL] Datei 0x447EF–0x4488F, Werte der Nachbildung (Grundwert y = −2).</summary>
