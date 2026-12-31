@@ -158,6 +158,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 - **Dateien:** eigene TSV (nur bis Teil 3), Handspalten der eigenen Zeilen in `docs/analyse/zweigabdeckung.csv`, Bericht `docs/analyse/zweigabdeckung-36-<1|2|3>.md` (neu). Kein `src/**`, kein Werkzeug.
 - **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein eigener Zweig offen, `pruefen` ohne Meldung zu eigenen Zeilen; jeder Zweig `fehlt` steht im eigenen Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
 - **Status:** offen.
+  - `zweige-2`: fertig (#1576): 914 von 914 zugeordnet und in der CSV, 61 `fehlt`, Funde Z2-01 bis Z2-15 in `docs/analyse/zweigabdeckung-36-2.md`.
 
 ### Spur `dosbox-saison` – eine ganze Saison im Original (lokal)
 
