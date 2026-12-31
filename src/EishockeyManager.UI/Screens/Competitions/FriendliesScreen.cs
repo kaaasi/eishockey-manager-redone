@@ -122,12 +122,12 @@ public sealed class FriendliesScreen : Screen
                 CompetitionCode.FriendlyPlayed(actions.View.Game); // [ORIGINAL] Code 0xD (Datei 0x30390) bis zum nächsten Hauptmenü (B15/B16, A286)
                 break;
             case FriendlyResult.TooMany:
-                // [ORIGINAL] Datei 0x3C2C5: Kurzmeldung 0x0C0B8 (ohne Knopf, schließt von selbst).
-                // [APPROX] „Sie haben nicht / genug Geld !“ darunter hat keinen eigenen Aufruf 0x0C0B8; es bleibt ein Meldungsfenster.
+                // [ORIGINAL] Datei 0x3C2B5–0x3C2C5: Kurzmeldung 0x0C0B8 (ohne Knopf, schließt von selbst).
                 _message.ShowShort("Nicht mehr als", "8 Freundschaftsspiele");
                 break;
             case FriendlyResult.NotEnoughMoney:
-                _message.Show("Sie haben nicht", "genug Geld !");
+                // [ORIGINAL] Datei 0x3C2A3 legt nur die Texte bereit und springt zum selben Aufruf 0x3C2C5: ebenfalls eine Kurzmeldung.
+                _message.ShowShort("Sie haben nicht", "genug Geld !");
                 break;
         }
         Selected = null;
