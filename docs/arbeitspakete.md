@@ -35,7 +35,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 - **Gelesene Punkte zuerst bestätigen** (Nachbildung am em.exe); widerlegte Punkte mit Beleg im PR nennen, Code unverändert.
 - **Verlauf:** FILE52, FILE73, FILE84 und `file80-weltkugel` haben je Tag nicht mehr abweichende Felder als auf der Base; Zugfolgen gleich.
 - **Stufen:** Ändern zwei Spuren das Format, werden sie nacheinander gemergt; die zweite nimmt beim Rebase die nächste freie Stufe.
-- **Generatoren:** `markerliste.py --write` und `funktionskarte.py --write` nur in `version-092`, `zweige.py liste --write` nur in `zweige-1` und `version-092`.
+- **Generatoren:** `markerliste.py --write` und `funktionskarte.py --write` nur in `version-092`, `zweige.py liste --write` nur in `zweige-liste` und `version-092`.
 
 **Entscheidungen** (Problem, Möglichkeiten, Empfehlung):
 
@@ -73,10 +73,11 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 
 **Folge:**
 
-- **Welle 1** parallel: `fenster-bedienung`, `aufstellung-reste`, `regel-reste`, `zweige-1` bis `zweige-3`, `dosbox-saison`. Merge nach Fertigstellung, `zweige-1` vor
-  `zweige-2` und `zweige-3`.
+- **Welle 1** parallel: `fenster-bedienung`, `aufstellung-reste`, `regel-reste`, `zweige-liste`, `zweige-1` bis `zweige-3`, `dosbox-saison`. Merge nach Fertigstellung,
+  `zweige-liste` vor `zweige-1` bis `zweige-3`; diese lesen und sammeln schon vorher (Teil 1 dort).
 - **Welle 2:** `verlauf-saison` nach dem Merge von `dosbox-saison`, `aufstellung-reste` und `regel-reste`; Umsetzungsspuren `funde-<bereich>` nach dem Merge aller drei `zweige`-Spuren. Die Leitstelle
-  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35).
+  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35). Jede Spur, die einen Zweig `fehlt` umsetzt oder entscheidet (auch `verlauf-saison`), ordnet ihn
+  im selben PR mit `zweige.py zuordnen` neu zu und trägt das Ergebnis im Bericht ein.
 - **Welle 3:** `version-092`, dann Gesamtreview, dann Release.
 
 | Spur | Welle | Inhalt | Modell | Grund |
@@ -84,12 +85,13 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 | `fenster-bedienung` | 1 | #1565, verlorene Klicks, Ordnerdialog, F12-Fenster | Opus 5.6, Erstreview Opus 5.6 | Fensterverhalten unter Windows, Eingabe aller Bildschirme |
 | `aufstellung-reste` | 1 | Aufstellung, Verletzung, Taktik im Halt | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Spielrechnung |
 | `regel-reste` | 1 | Statistik, Wettbewerbe, Spielstart, Laden/Sichern | Opus 5.6, Erstreview Opus 5.6 | Disassembly, Regeln, Spielstand |
-| `zweige-1` | 1 | 662 Zweige, Liste auf den Stand des Codes bringen | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
+| `zweige-liste` | 1 | Liste und Werkzeug auf den Stand des Codes bringen (121 `fehlt`, 103 Meldungen) | Opus 5.6, Erstreview Opus 5.6 | je Zweig em.exe und Code vergleichen |
+| `zweige-1` | 1 | 662 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `zweige-2` | 1 | 914 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `zweige-3` | 1 | 981 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `dosbox-saison` | 1 | eine Saison und zehn Tage „nur Fahne“ im Original (lokal) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-saison` | 2 | Abweichungen der neuen Tage klären und beheben | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge, Disassembly |
-| `funde-<bereich>` | 2 | Funde aus `zweige-1` bis `zweige-3` | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
+| `funde-<bereich>` | 2 | Funde aus `zweige-liste` und `zweige-1` bis `zweige-3` | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
 | `version-092` | 3 | Generatorläufe, Klassen, Version, Changelog | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch; das Review prüft die Klassen |
 
 ### Spur `fenster-bedienung` – Vollbild und Eingabe unter Windows
@@ -112,7 +114,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   4. „VERL.“ in Farbe 0x10 (0x422E3). 5. Nimmt man einen der beiden gezeichneten Verteidiger der Reihe 3 heraus, rückt der dritte beim erneuten Öffnen in die freie Zelle (0x40478–0x404D7).
   6. 0x952C zählt die Feldspieler +0x32 auch außerhalb des Spiels neu (0x9567 → 0x38A36), sichtbar nur im Export.
 - **Dateien:** `src/EishockeyManager.Core/Kader/**` (ohne Torhüterzähler beim Platzwechsel), `Spiel/**`, `Nationalmannschaft/**` ohne `CupsNational.GameState.cs`, `Originalstand/**` nur für die genannten Felder,
-  `LineupScreen.cs`, `TacticsScreen.cs`, Live-Bildschirme; Tests, betroffene Doku.
+  `LineupScreen.cs`, `NationalLineupScreen.cs`, `TacticsScreen.cs`, `TeamUi.cs`, Live-Bildschirme; Tests, betroffene Doku. In `OriginalExport.Squads.cs` nur das Feld +0x32 (der Kommentar zu A1134 gehört `regel-reste`).
 - **Abnahme:** je Teil Nachbildung am em.exe und Test rot → grün oder widerlegt mit Beleg (Soll 6); Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche nicht schlechter;
   FILE73 Tag 6 ohne das Feld Verein 3 +0x32; Mehrsaisonprobe passiv und aktiv.
 - **Status:** offen.
@@ -125,9 +127,17 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   `NameNationalSlots` nicht (A1189, A1218); `docs/transfer.md` Z. 240 berichtigen oder bestätigen. 5. **„nur Weltkugel“:** Rechtsklick auf den Kopf in einer tieferen Zeile leert die unsichtbare Zeile 1 (0x28ACF); am em.exe bestätigen, was mit
   R35-E15 (kein Verein in diesem Modus) davon sichtbar bleibt. 6. **Laden/Sichern** nach „Der kleine Mogelguru“: Markierung folgt der gewählten Datei, auch wenn sich der Ordner geändert hat; ein Klick führt nie eine andere Datei aus.
   7. Veraltete Kommentare in `Highscore.cs` (A1123), `OriginalExport.Squads.cs` (A1134), `TransferScreen.cs` zu 0x46DEF (A1357/A816).
-- **Dateien:** `src/EishockeyManager.Core/Statistik/**`, `Wettbewerbe/**`, `Transfer/**`, `Nationalmannschaft/CupsNational.GameState.cs`, `Kader/**` nur Torhüterzähler beim Platzwechsel, `Originalstand/OriginalExport.Squads.cs` nur Kommentar,
+- **Dateien:** `src/EishockeyManager.Core/Statistik/**`, `Wettbewerbe/**`, `Transfer/**`, `Nationalmannschaft/CupsNational.GameState.cs`, `Kader/**` nur Torhüterzähler beim Platzwechsel, `Originalstand/Highscore.cs` nur Kommentar, `Originalstand/OriginalExport.Squads.cs` nur der Kommentar zu A1134 (das Feld +0x32 gehört `aufstellung-reste`),
   Session `Spielstand/**` nur für einen Umstellungsschritt; `PlayoffGamesScreen.cs`, `PromotionRoundScreen.cs`, `SetupScreen.cs`, `SaveLoad/**`, `TransferScreen.cs` nur Kommentar; Tests, betroffene Doku.
 - **Abnahme:** je Teil 1 bis 6 Beleg am em.exe (Teil 6: Ablauf im Remake) und Test rot → grün oder widerlegt mit Beleg (Soll 6); eingefrorene Stände der Stufe 81 laden; Mehrsaisonprobe passiv und aktiv; geänderte Abdrücke je Testdatei begründet.
+- **Status:** offen.
+
+### Spur `zweige-liste` – Zweigliste und Werkzeug auf den Stand des Codes (#1276, kein Spielcode)
+
+- **Teile:** 1. **Werkzeug zuerst:** `zuordnen` schreibt nur die drei Handspalten der genannten Zeilen; `pruefen` sucht Zweige `fehlt` auch in `zweigabdeckung-36-*.md` und zeigt alle Meldungen (heute nur die ersten 50). Dann einmal
+  `liste --write`. 2. Die 103 Meldungen von `pruefen` beheben. 3. Die 121 Zweige `fehlt` gegen Code und Entscheidungen aus Runde 35 prüfen: umgesetzt, bewusst anders oder wirklich noch fehlend; was noch fehlt, als Fund im Bericht. Zahlen im Bericht nachziehen.
+- **Dateien:** `tools/reverse-engineering/zweige/**`, `docs/analyse/zweigabdeckung.csv` (erzeugte Spalten aller Zeilen, Handspalten nur der schon zugeordneten Zeilen), `docs/analyse/zweigabdeckung.md`. Kein `src/**`.
+- **Abnahme:** `pruefen` mit Rückgabe 0; eine Zuordnung mit `zuordnen` ändert genau eine Zeile der CSV (Probe im PR); Aufteilung der 121 Zweige im PR (Soll = umgesetzt + bewusst anders + fehlt); 2.557 Zweige weiter offen.
 - **Status:** offen.
 
 ### Spuren `zweige-1`, `zweige-2`, `zweige-3` – Zweigabdeckung schließen (#1276, nur Liste und Doku)
@@ -140,12 +150,11 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 | `zweige-2` | 0x2A000–0x3EFFF | 914 | 35 |
 | `zweige-3` | 0x3F000–0x577FF | 981 | 61 |
 
-- **Teile:** 1. Nur `zweige-1`, zuerst: die 121 Zweige `fehlt` und die 103 Meldungen von `zweige.py pruefen` auf den Stand des Codes bringen (umgesetzt, bewusst anders oder wirklich noch fehlend), Zahlen im Bericht nachziehen.
-  2. Je Spur ihre Zweige zuordnen wie in Runde 35. Bei Zeichenfunktionen zählt, ob dasselbe Bild unter derselben Bedingung entsteht. 3. Funde als Liste mit Wirkung im Spiel,
-  Fundstelle auf beiden Seiten und Beleg; P0/P1 und jeder Fund, der Geld, Regeln oder Zufall berührt, am em.exe nachgebildet. Zweifelsfälle („Eigenheit oder Fehler?“) getrennt auflisten.
-- **Dateien:** `docs/analyse/zweigabdeckung.csv` nur eigene Zeilen (erzeugte Spalten nur `zweige-1`), Bericht `docs/analyse/zweigabdeckung-36-<1|2|3>.md` (neu), `docs/analyse/zweigabdeckung.md` nur `zweige-1`,
-  `tools/reverse-engineering/zweige/**` nur `zweige-1`. Kein `src/**`.
-- **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein Zweig offen, `zweige.py pruefen` ohne Meldung zu eigenen Zeilen (`zweige-1`: ohne jede Meldung zu zugeordneten Zeilen); jeder neue Zweig `fehlt` steht im Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
+- **Teile:** 1. Je Spur ihre Zweige zuordnen wie in Runde 35 und in `tools/reverse-engineering/zweige/zuordnung-36-<1|2|3>.tsv` sammeln (Format von `zuordnen`), ohne die CSV zu ändern. Bei Zeichenfunktionen zählt, ob dasselbe Bild unter derselben Bedingung entsteht.
+  2. Funde als Liste mit Wirkung im Spiel, Fundstelle auf beiden Seiten und Beleg; P0/P1 und jeder Fund, der Geld, Regeln oder Zufall berührt, am em.exe nachgebildet. Zweifelsfälle („Eigenheit oder Fehler?“) getrennt auflisten.
+  3. Nach dem Merge von `zweige-liste`: rebasen, die TSV mit `zuordnen` in die CSV übernehmen, TSV löschen, `pruefen`. Ist `zweige-liste` dann noch offen: Übergabe mit `spur-wartet`, die Leitstelle legt Teil 3 später an.
+- **Dateien:** eigene TSV (nur bis Teil 3), Handspalten der eigenen Zeilen in `docs/analyse/zweigabdeckung.csv`, Bericht `docs/analyse/zweigabdeckung-36-<1|2|3>.md` (neu). Kein `src/**`, kein Werkzeug.
+- **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein eigener Zweig offen, `pruefen` ohne Meldung zu eigenen Zeilen; jeder Zweig `fehlt` steht im eigenen Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
 - **Status:** offen.
 
 ### Spur `dosbox-saison` – eine ganze Saison im Original (lokal)
@@ -171,7 +180,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.
   3. Sind Stufen dazugekommen: eingefrorene Stände der letzten Stufe vorhanden (Soll 2 je Stufe).
 - **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/analyse/zweigabdeckung.*`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
-- **Abnahme:** alle drei Werkzeuge ohne Meldung; `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh`.
+- **Abnahme:** `markerliste.py` und `zweige.py pruefen` mit Rückgabe 0, kein Zweig offen, jeder Zweig `fehlt` mit Entscheidung im Bericht (sonst zurück an die Leitstelle); `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh`.
 - **Status:** offen.
 
 ### Release 0.92 (Leitstelle, nach dem Gesamtreview)
