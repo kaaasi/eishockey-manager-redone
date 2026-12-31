@@ -165,7 +165,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   (beide Klone, DOSBox Staging 0.83.1), nennt die Session dem Nutzer die Schritte. `docs/vorlagen/spur-start.md` nachziehen. 2. **Probe:** FILE73 Tag 1 bytegleich mit dem abgelegten `TAG01.HOK`, sonst nicht weiter. 3. **Saison:**
   `tage-sichern.ps1` ab `verlauf/file73/TAG15.HOK` bis zum ersten Spieltag nach dem Saisonwechsel, höchstens 95 Tage; Fragen des Spiels (Pokalauslosung, WM) mit festen, im Bericht genannten Antworten. 4. **„nur Fahne“:** zehn Tage ab FILE10, der Rest bleibt gleich.
   5. **Nachklicken** (`ablauf.ps1`, `seiten`, #1414): bei stehendem Bild nie doppelt klicken. 6. Je Tag Zufallszustand nach dem Laden prüfen; abweichende Startsekunde: Tag wiederholen.
-- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file73-saison/`, `file10-fahne/`). Kein `src/**`.
+- **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file94-saison/`, `file10-fahne/`). Kein `src/**`.
 - **Abnahme:** `verlauf.txt` mit Prüfsumme und Startuhr je Tag, Zahl der Tage je Verlauf, Tage mit Play-off, Pokal, Europapokal, WM und Monatsende einzeln gezählt; Stichprobe von fünf Tagen zweimal gespielt, bytegleich bis auf bekannte Speicherreste.
 - **Status:** fertig, wartet auf Review (PR #1578): 61 Tage ab `FILE94.HOK` statt FILE73 (FILE73 endet nach einer Saison) in `verlauf/file94-saison/`, zehn Tage in `verlauf/file10-fahne/`.
 

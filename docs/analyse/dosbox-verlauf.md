@@ -33,17 +33,18 @@ je Tag Prüfsumme und Startuhr in `verlauf.txt`, Datum und Zufallszustand in `zu
 | Verlauf | Tage | von – bis | Play-off | DEB-Pokal | Europacup | WM | Monatswechsel |
 |---|---:|---|---:|---:|---:|---:|---:|
 | FILE94 Saison | 61 | 13.09.1993 – 13.09.1994 | 5 | 14 | 6 | 1 | 8 |
-| FILE10 „nur Fahne“ | 10 | 13.09.1993 – 08.10.1993 | 0 | 2 | 0 | 0 | 1 |
+| FILE10 „nur Fahne“ | 10 | 13.09.1993 – 08.10.1993 | 0 | 3 | 0 | 0 | 1 |
 
 | Wettbewerb | Tage der Saison | gezählt an |
 |---|---|---|
-| Play-off | 55–59 | Blöcke CCB2 und CCA4 ändern sich; 55 und 56 mit Managerspiel, danach sind beide im Viertelfinale ausgeschieden |
+| Play-off | 55–59 | Blöcke CCB2 und CCA4 ändern sich; 55, 56 und 57 mit Managerspiel, mit dem dritten Spiel an Tag 57 scheiden beide im Viertelfinale aus |
 | DEB-Pokal | 5, 6, 8, 16, 17, 18, 32, 35, 38, 44, 45, 47, 58, 59 | Block D075 ändert sich |
 | Europacup | 21–26 | Pokalplätze 5CFB ab +0x60 und Gruppentore; Titel „Europacup“ an 21–25 fotografiert, Sieger an 26 |
 | WM | 60 | Titel „Weltmeisterschaft“; derselbe Tag bringt den Saisonwechsel |
 | Monatswechsel | 8, 19, 26, 39, 52, 57, 59, 60 | Monat des Datums anders als am Vortag; Tag 60 überspringt mehrere Monate |
 
-Die Fahne-Tage: Pokal 5 und 6, Monatswechsel 7. Tag 57 springt vom 10.02. auf den 27.03.1994: Ohne Manager in den Play-offs rechnet das Original sie durch.
+Die Fahne-Tage: Pokal 5, 6 und 7 (Tag 7: Rundenende mit Auslosung, wie Tag 18 und 47 der Saison), Monatswechsel 7. Tag 57 springt vom 10.02. auf den 27.03.1994:
+Nach dem dritten Spiel ist kein Manager mehr in den Play-offs, das Original rechnet sie durch.
 Ende an Tag 61, dem ersten Spieltag nach dem Wechsel (höchstens 95 Tage waren vorgesehen).
 
 **Antworten auf Fragen:** Pokalauslosung live verfolgen: „Kein Gedanke“ (Saison Tag 8, 18, 38, 60; Fahne Tag 7). Aufstellung nach einer Verletzung im Spiel: per
