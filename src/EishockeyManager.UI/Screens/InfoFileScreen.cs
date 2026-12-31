@@ -72,6 +72,7 @@ public sealed class InfoFileScreen : Screen
         if (_pages is null)
         {
             _back.Draw(s, view);
+            s.Buttons.Cover();
             Widgets.ShadowText(s, a.Mini, 160, 100 - TextTop, MissingText, Colors.White, Colors.Black);
             return;
         }

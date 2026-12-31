@@ -29,6 +29,7 @@ public sealed class KnoepfeLoslassenTests
     {
         public List<(int X, int Y)> Clicks { get; } = [];
         public int RightClicks { get; private set; }
+        public int Others { get; private set; }
         public int Cancelled { get; private set; }
         public Rect? Pressed { get; private set; }
 
@@ -38,6 +39,7 @@ public sealed class KnoepfeLoslassenTests
                 Clicks.Add((input.MouseX, input.MouseY));
             if (input.RightClick)
                 RightClicks++;
+            Others += input.Keys.Count + Math.Abs(input.Wheel);
             if (input.LeftButtonLeft)
                 Cancelled++;
         }
@@ -133,12 +135,12 @@ public sealed class KnoepfeLoslassenTests
 
     /// <summary>[ORIGINAL] Die Warteschleife kennt nur das Loslassen links (0x4BF6E), das rechte Drücken geht verloren.</summary>
     [Fact]
-    public void RechtsklickBeimHalten_GehtVerloren()
+    public void RechtsklickUndTastenBeimHalten_GehenVerloren()
     {
         var (d, screen) = Probe(Button);
         Press(d, 25, 35);
-        d.Frame(i => { i.MouseX = 25; i.MouseY = 35; i.LeftDown = i.RightClick = i.RightDown = true; });
-        Assert.Equal(0, screen.RightClicks);
+        d.Frame(i => { i.MouseX = 25; i.MouseY = 35; i.LeftDown = i.RightClick = i.RightDown = true; i.Wheel = 1; i.Keys.Add(Key.Escape); });
+        Assert.Equal((0, 0), (screen.RightClicks, screen.Others));
         d.Move(25, 35);
         Assert.Single(screen.Clicks);
     }
@@ -470,6 +472,45 @@ public sealed class KnoepfeLoslassenTests
         Assert.Empty(d.Surface.Buttons.Drawn);
         Press(d, WorldCupScreen.GroupButton.X + 5, WorldCupScreen.GroupButton.Y + 5);
         Assert.Equal(1, Assert.IsType<WorldCupScreen>(d.Host.Current).View);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Drücken auf „Annehmen“, während das Logo rollt: Der Knopf wartet auch dann auf das Loslassen (0x2BA93–0x2BAA6).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Werbung_DrueckenWaehrendDesRollens_WartetAufDasLoslassen(bool onButton)
+    {
+        var d = Cases["AdvertisingScreen"].Open();
+        var ads = d.Game.Finances.Ads(d.Game.ActiveManager);
+        ads.Offers[AdSlotKind.Bande][1] = new SponsorOffer(AdSlotKind.Bande, 1, 1, 1, 9_000);
+        d.Click(AdvertisingScreen.ArrowDown.X + 3, AdvertisingScreen.ArrowDown.Y + 3);
+        Assert.True(((RollingScreen)d.Host.Current!).IsRolling);
+        d.Frame();
+        var before = ads.Contracts.Count;
+        var r = AdvertisingScreen.AcceptButton;
+        Press(d, r.X + 5, r.Y + 5);
+        for (var i = 0; i < 40; i++)
+            Hold(d, r.X + 5, r.Y + 5);
+        Assert.False(((RollingScreen)d.Host.Current!).IsRolling);
+        Assert.Equal(before, ads.Contracts.Count);
+        d.Move(r.X + 5, onButton ? r.Y + 5 : r.Y - 3);
+        Assert.Equal(before + (onButton ? 1 : 0), ads.Contracts.Count);
+    }
+
+    /// <summary>Das Finanzbuch schließt beim Drücken, auch über dem noch sichtbaren Knopf „Buch“ darunter.</summary>
+    [GameDataFact]
+    public void Finanzbuch_VerdecktDenKnopfDarunter()
+    {
+        var d = Cases["FinanceScreen"].Open();
+        var r = FinanceScreen.BookButton;
+        d.Click(r.X + 5, r.Y + 5);
+        Assert.IsType<FinanceBookScreen>(d.Host.Current);
+        d.Frame();
+        Assert.Empty(d.Surface.Buttons.Drawn);
+        Press(d, r.X + 5, r.Y + 5);
+        Assert.IsType<FinanceScreen>(d.Host.Current);
     }
 
     /// <summary>Das Vereinsfenster über der Tabelle nimmt deren Knöpfe aus dem Spiel.</summary>

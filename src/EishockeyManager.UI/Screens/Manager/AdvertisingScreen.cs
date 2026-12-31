@@ -637,6 +637,12 @@ public sealed class AdvertisingScreen : RollingScreen
         {
             // [ORIGINAL] 0x2A9BD–0x2A9E6 löscht Texte und Knöpfe, bevor das Logo rollt; sie erscheinen erst danach.
             DrawRollingLogo(s, roll, rolling.Kind);
+            // [ORIGINAL] Ein Drücken während der Bewegung wertet 0x4BEBD erst danach aus und wartet dann auf das Loslassen (0x2BA93–0x2BAA6).
+            // Die Knöpfe sind deshalb schon angemeldet, obwohl sie noch nicht zu sehen sind.
+            if (CurrentOffer(game) is not null)
+                s.Buttons.Add(AcceptButton);
+            if (CanShowInfo())
+                s.Buttons.Add(InfoButton);
             DrawArrows(s);
             return;
         }

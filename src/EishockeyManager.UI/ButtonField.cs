@@ -12,7 +12,8 @@ namespace EishockeyManager.UI;
 ///   Taste losgelassen wird (Ereignis 2, 0x4BF6E) oder die Maus ihn verlässt (0x4BF75–0x4BF95). Danach zählt die Lage der Maus: auf dem
 ///   Knopf liefert die Funktion seine Nummer, daneben 0 (0x4BFB8–0x4BFDA). Das Ereignis steht in beiden Fällen wieder auf 1 (0x4BFB2).</item>
 /// <item>[ORIGINAL] Wer hinauszieht, hat abgebrochen; zurück auf dem Knopf wirkt erst ein neues Drücken (die Schleife ist zu Ende).
-///   Das rechte Drücken geht in der Schleife verloren (Ereignis 3, 0x4BF6E prüft nur 2).</item>
+///   Das rechte Drücken geht in der Schleife verloren (Ereignis 3, 0x4BF6E prüft nur 2). [REMAKE] Ebenso Tasten, Text und Mausrad: Sonst könnte
+///   unter dem gehaltenen Knopf etwas anderes stehen, wenn er wirkt.</item>
 /// <item>[REMAKE] Das Original wartet in der Schleife, hier läuft der Bildschirm weiter. Fenster über einem Bildschirm nehmen dessen Knöpfe
 ///   aus dem Spiel (<see cref="Cover"/>), im Original bleiben sie angemeldet.</item>
 /// <item>[REMAKE] Ein Klick ohne gehaltene Taste (<see cref="InputState.LeftDown"/> aus, etwa aus <c>ScreenDriver.Click</c>) ist Drücken und
@@ -22,6 +23,7 @@ namespace EishockeyManager.UI;
 public sealed class ButtonField
 {
     private readonly List<Rect> _drawn = [];
+    private bool _taken; // die gehaltene linke Taste wurde auf einem Knopf gedrückt
 
     /// <summary>Knöpfe des zuletzt gezeichneten Bilds, die ein Klick erreicht.</summary>
     public IReadOnlyList<Rect> Drawn => _drawn;
@@ -52,32 +54,45 @@ public sealed class ButtonField
         Held = null;
     }
 
-    /// <summary>Hält das Drücken auf einem Knopf zurück und meldet es beim Loslassen auf ihm als Klick.</summary>
+    /// <summary>
+    /// Hält das Drücken auf einem Knopf zurück und meldet es beim Loslassen auf ihm als Klick. Die Taste gehört bis zum Loslassen dem Knopf:
+    /// Der Bildschirm sieht sie nicht als gehalten, auch nicht nach dem Hinausziehen (sonst liefe etwa ein Pfeilpaar weiter).
+    /// </summary>
     public void Filter(InputState input)
     {
+        var down = input.LeftDown;
         if (Held is { } held && !input.LeftClick && _drawn.Contains(held))
         {
             input.RightClick = false;
+            input.Wheel = 0;
+            input.Keys.Clear();
+            input.Text = "";
+            input.LeftDown = false;
             if (!held.Contains(input.MouseX, input.MouseY))
             {
                 Held = null;
                 input.LeftButtonLeft = true;
             }
-            else if (!input.LeftDown)
+            else if (!down)
             {
                 Held = null;
                 input.LeftClick = true;
             }
+            _taken = down;
             return;
         }
         Held = null;
-        if (!input.LeftClick || !input.LeftDown)
+        _taken &= down && !input.LeftClick;
+        if (_taken)
+            input.LeftDown = false;
+        if (!input.LeftClick || !down)
             return;
         // Der zuletzt gezeichnete liegt oben.
         var hit = _drawn.FindLastIndex(r => r.Contains(input.MouseX, input.MouseY));
         if (hit < 0)
             return;
         Held = _drawn[hit];
-        input.LeftClick = false;
+        _taken = true;
+        input.LeftClick = input.LeftDown = false;
     }
 }

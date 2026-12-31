@@ -34,6 +34,7 @@ public sealed class FinanceBookScreen : Screen
     {
         // Der Bildschirm darunter mit derselben Lesesicht.
         _back.Draw(s, view);
+        s.Buttons.Cover();
         var game = view.Game;
         var book = game.Finance(game.ActiveManager).Book;
         var mini = Assets.Mini;
