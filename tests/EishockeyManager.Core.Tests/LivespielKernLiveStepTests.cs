@@ -159,6 +159,10 @@ public sealed class LivespielKernLiveStepTests
             // [ORIGINAL] Merker [0xE2A7] des Torschützen gilt über alle Paarungen (MatchEngine.Statistics.cs); welche Wahl zuletzt kam,
             // hängt am verschränkten Ablauf der Minuten, nicht an der Paarung. Der Paarung-für-Paarung-Weg endet deshalb mit einem anderen Platz.
             a.Matches.ScorerRegister.Slot = b.Matches.ScorerRegister.Slot;
+            // [ORIGINAL] Das angezeigte Penaltyschießen leert DGROUP 0xA88D und trägt nur seine Paarung ein (0x3901B); Paarung für Paarung folgen darauf
+            // die Reihen der nächsten Paarungen.
+            for (var row = 0; row < LiveScoreboard.MaxRows; row++)
+                a.Cups.SetShownRowHome(row, b.Cups.ShownRowHome(row));
             Assert.Equal(SaveGame.Save(a), SaveGame.Save(b));
             Assert.Equal(a.Matches.LiveScoreboard!.Rows.Select(RowFingerprint), b.Matches.LiveScoreboard!.Rows.Select(RowFingerprint));
             foreach (var row in b.Matches.LiveScoreboard!.Rows)

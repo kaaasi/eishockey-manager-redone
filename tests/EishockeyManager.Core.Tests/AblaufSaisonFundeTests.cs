@@ -516,7 +516,7 @@ public sealed class AblaufSaisonFundeTests
         var game = GameModeTests.Create(3, true, true, 8, 2);
         ManagedSquads.PlayAtTopStrength(game, 1);
         PlayUntil(game, g => g.Seasons.Phase == SeasonPhase.ClubSeasonOver);
-        Assert.NotNull(game.National.NationalCoach);
+        Assert.Null(game.National.NationalCoach); // Ernennung erst nach den Menüs der Vereinsmanager
         var turns = new List<(int Day, bool National)>();
         PlayUntil(game, SeasonOver, g => turns.Add((g.CurrentDay, g.National.NationalTurn)));
         var days = SeasonCalendar.DaysOf(DayEvents.WorldCup);

@@ -226,7 +226,7 @@ public sealed class WeltkugelZweiteSaisonTests
         Assert.Equal(saved.National.NationalAccount, GameState.ImportOriginal(save, database, Seed).National.NationalAccount);
     }
 
-    /// <summary>Modus 4 im Menü des Markierungstags (14. April), Manager 1 ist nach dem 13. April zum Bundestrainer ernannt.</summary>
+    /// <summary>Modus 4 im ersten Zug des Bundestrainers (14. April), Manager 1 ist nach den Menüs der Vereinsmanager ernannt.</summary>
     private static GameState MarkerDayWithCoach()
     {
         var setup = new GameSetup();
@@ -234,7 +234,7 @@ public sealed class WeltkugelZweiteSaisonTests
         setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Parse(OriginalExportTests.RawDatabase()), setup, 3);
         ManagedSquads.PlayAtTopStrength(game, 1);
-        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        NationalCoachMode4Tests.PlayToCoachTurn(game);
         Assert.NotNull(game.National.NationalCoach); // Vorbedingung: ein Managerverein unter den ersten fünf
         Assert.Equal(1, Budgets(game));
         return game;

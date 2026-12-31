@@ -250,14 +250,14 @@ public sealed class SeitenOhneAnzeigeUiTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Ein Banner je Spieltagsablauf (0x35D5D vor 0x36B5D): Play-offs und Aufstiegsgruppen eines Tages halten ohne Reihe je Teil,
-    /// „Play-Off / Aufstiegsrunden“ erscheint trotzdem nur einmal je Tag.
+    /// [ORIGINAL] Ein Banner je Spieltagsablauf (0x35D5D vor 0x36B5D): Play-offs und Aufstiegsgruppen eines Tages laufen in einem Termin
+    /// (Maske 0xC, Datei 0x31A3C); er hält ohne Reihe, „Play-Off / Aufstiegsrunden“ erscheint einmal je Tag.
     /// </summary>
     [GameDataFact]
     public void PostseasonDay_NotWatched_OneBannerPerDay()
     {
         var d = FlowTests.CreateDriver();
-        // Saat 1: Die Probe braucht einen Tag, an dem Play-offs und Aufstiegsgruppen halten; das gilt unter den Saaten 1–12 überall
+        // Saat 1: Die Probe braucht zwei Tage, an denen der Termin hält; das gilt unter den Saaten 1–12 überall
         // außer bei 5 (Werbebewertung und Platzwahl ohne Meisterplatz beim Spielstart, Datei 0x54CC2, 0x29CCC).
         var game = Core.NewGame.Create(d.Host.Assets.Database, Setup(), 1);
         game.Clubs[2].SetWatchMode(GameState.WatchOff);
@@ -292,7 +292,7 @@ public sealed class SeitenOhneAnzeigeUiTests
             banners += now && !shown ? 1 : 0;
             shown = now;
         }
-        Assert.True(days.Count >= 2 && halts.Count > days.Count, $"{halts.Count} Teile an {days.Count} Tagen");
+        Assert.True(days.Count >= 2 && halts.Count == days.Count, $"{halts.Count} Termine an {days.Count} Tagen");
         Assert.Equal(days.Count, banners);
     }
 }

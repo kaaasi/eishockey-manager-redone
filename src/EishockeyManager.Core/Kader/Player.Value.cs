@@ -146,6 +146,18 @@ public static class PlayerValue
     };
 
     /// <summary>
+    /// Gehalt und Preis (ungedrittelt) am neu angelegten Platz (<see cref="NewSlotInputs"/>); <paramref name="clubClass"/> ist die
+    /// Spielklasse nach der Satznummer. Ohne <paramref name="start"/> gelten Anstrengung und Tendenz des Spielers.
+    /// </summary>
+    internal static (int Salary, int Price) NewSlotValues(Player player, Club club, int clubClass, int level, SlotStart? start = null,
+        bool fromManager = false)
+    {
+        var inputs = NewSlotInputs(player, start ?? new SlotStart(player.Strain, player.TrendScore, player.TrendControl), club, level, fromManager)
+            with { ClubClass = clubClass };
+        return (Compute(inputs, PlayerValueKind.Salary, NoDraw), Compute(inputs, PlayerValueKind.Price, NoDraw));
+    }
+
+    /// <summary>
     /// Eingänge eines Spielers auf einem neu angelegten Kaderplatz (Kauf, Datei 0x477E7 → 0x42CB1), bevor der Platz angelegt ist:
     /// Startgehalt und Verhandlung des Kaufs rechnen damit (A951). [ORIGINAL] 0x4786A ruft den Dialog 0x4A1DB mit
     /// dem neuen Kaderplatz; Wert 0x4A0A7 liest dessen Felder: Tendenz +0x0E aus <paramref name="start"/>, Spiele beim Verein

@@ -258,8 +258,11 @@ public class GameModeTests
     // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8) samt den Vereinsfeldern 0x18–0x1D, die das Verlassen
     // der Aufstellung neu schreibt (Datei 0x4151A), am Bieter beim unaufgeforderten Angebot (Datei 0x07A81) und an der Neuzählung in 0x952C (Datei 0x9567): Nach einem Spiel mit
     // herausgenommenem Torhüter beginnt ein Managerverein nicht mehr mit Abwehrreihe 3.
+    // Dazu: Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
+    // (0x30427), Torhüterwert mit Gegentoren (0x49DA9), Preis und Gehalt am neuen Markt-Platz (Datei 0x4975C, 0x497A1), Ernennung und
+    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2).
     internal const string Mode4Reference =
-        "WorldChampion=63,CupWinner=15,GermanChampion=1,EuropeanCupWinner=2|1000000,400000|WorldChampion=54,CupWinner=10,GermanChampion=8,EuropeanCupWinner=1|2804113,400000|WorldChampion=52,CupWinner=8,GermanChampion=1,EuropeanCupWinner=8|3173766,500000|WorldChampion=52,CupWinner=8,GermanChampion=10,EuropeanCupWinner=1|3517811,500000|WorldChampion=52,CupWinner=8,GermanChampion=10,EuropeanCupWinner=1|3991472,400000|R24973";
+        "WorldChampion=52,CupWinner=13,GermanChampion=4,EuropeanCupWinner=2|1000000,400000|WorldChampion=52,CupWinner=6,GermanChampion=6,EuropeanCupWinner=2|2440859,400000|WorldChampion=63,CupWinner=4,GermanChampion=4,EuropeanCupWinner=6|3610213,500000|WorldChampion=52,CupWinner=10,GermanChampion=16,EuropeanCupWinner=4|3943231,500000|WorldChampion=52,CupWinner=13,GermanChampion=10,EuropeanCupWinner=16|4326215,400000|R4498";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

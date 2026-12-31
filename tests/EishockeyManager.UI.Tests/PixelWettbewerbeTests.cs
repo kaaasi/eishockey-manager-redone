@@ -154,12 +154,12 @@ public class PixelWettbewerbeTests
     [GameDataFact]
     public void WorldCupKnockout_IsEndrundenspieleScreen()
     {
-        // Saat 1995: Die Vorbedingung verlangt, dass im ersten Viertelfinale das Ergebnis als „Heim:Gast“ ohne Marke dasteht, so
-        // wie die Probe unten es nachzeichnet; unter 1990–2001 erfüllen 1991, 1995, 1997, 1998 und 2001 sie. Den Verlauf
+        // Saat 1991: Die Vorbedingung verlangt, dass im ersten Viertelfinale das Ergebnis als „Heim:Gast“ ohne Marke dasteht, so
+        // wie die Probe unten es nachzeichnet; unter 1990–2001 erfüllen 1990–1993, 1996, 1998 und 2001 sie. Den Verlauf
         // bestimmen u. a. die Werte der Poolspieler nach dem Spieltag (0x5028/0x4DB6), die Poolverteilung des Spielstarts (Datei
         // 0x07EF1) und die Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8). Die Probe hängt an
         // der Saat.
-        var d = FlowTests.CreateDriver(1995);
+        var d = FlowTests.CreateDriver(1991);
         d.StartNewGame();
         var game = d.Host.View.Game;
         for (var guard = 0; game.Cups.WorldCup!.KnockoutPairings(0).Count == 0; guard++)

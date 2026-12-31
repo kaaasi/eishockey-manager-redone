@@ -205,14 +205,14 @@ public class NationalValuesDayOrderTests
 
     /// <summary>
     /// Modus 4 mit echter Ernennung: Verein 2 spielt mit Höchstwerten (Vorbedingung Tabellenplatz wie
-    /// <c>NationalCoachMode4Tests</c>) bis nach dem 13. April; dann Kader und Aufstellung automatisch.
+    /// <c>NationalCoachMode4Tests</c>) bis zum ersten Zug des Bundestrainers am 14. April; dann Kader und Aufstellung automatisch.
     /// </summary>
     private static (GameState Game, NationalCoach Coach) AppointedAfterClubSeason(int seed)
     {
         var game = GameModeTests.Create(seed, true, true, 2);
         Assert.Equal(GameMode.Full, game.National.Mode);
         ManagedSquads.PlayAtTopStrength(game, 0);
-        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        NationalCoachMode4Tests.PlayToCoachTurn(game);
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach); // echte Ernennung am 13. April (Datei 0x553A2 ff.)
         Assert.Equal(0, coach.Manager);
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
@@ -384,7 +384,6 @@ public class NationalValuesDayOrderTests
     {
         var (game, coach) = AppointedAfterClubSeason(seed);
         var germany = game.Clubs[NationalTeams.Germany];
-        game.Continue(); // Vereinsmanager fertig → Zug des Bundestrainers am Tag 216 (Menü stellt automatisch auf)
         Assert.True(game.National.NationalTurn);
         var day = game.CurrentDay;
         Assert.True(SeasonCalendar.Events(day).HasFlag(DayEvents.WorldCup));
@@ -413,7 +412,6 @@ public class NationalValuesDayOrderTests
     {
         var (game, coach) = AppointedAfterClubSeason(seed);
         var germany = game.Clubs[NationalTeams.Germany];
-        game.Continue(); // erster Zug des Bundestrainers (Tag 216, Eintrittstag der Schleife)
         Assert.True(game.National.NationalTurn);
         var first = game.CurrentDay;
         game.Continue();

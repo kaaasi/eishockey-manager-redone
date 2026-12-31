@@ -88,6 +88,41 @@ public sealed class VerlaufFile94Tests
         Assert.NotEqual(ratings, game.National.NationalRatings(NationalTeams.Germany));
     }
 
+    /// <summary>
+    /// Vier Saisonwechsel, passiver und aktiver Manager: Play-offs und Aufstiegsrunden enden in jeder Saison vollständig (gemeinsamer Termin,
+    /// <see cref="Playoffs.PlayDate"/>), und DGROUP 0x38B behält am Wechsel die Satznummer.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VierSaisonwechsel_AufstiegsrundenVollstaendig_SatznummerBleibt(bool active)
+    {
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
+        byte? runnerUp = null;
+        var changes = 0;
+        RngTwinProbeTests.Run(game, active, beforeChange: g =>
+        {
+            Assert.NotNull(g.Seasons.Playoffs!.Champion);
+            Assert.Equal(2, g.Seasons.RelegationGroups.Count);
+            Assert.All(g.Seasons.RelegationGroups, group =>
+            {
+                Assert.Equal(12, group.Results.Count);
+                Assert.Equal(Enumerable.Range(1, 6).SelectMany(r => new[] { r, r }), group.Results.Select(r => r.MatchDay));
+            });
+            runnerUp = Export(g).Block("038B")[0];
+        }, afterStep: g =>
+        {
+            if (runnerUp is not { } slot || g.Seasons.Phase != SeasonPhase.Running)
+                return;
+            Assert.Equal(slot, Export(g).Block("038B")[0]);
+            runnerUp = null;
+            changes++;
+        });
+        Assert.Equal(4, changes);
+    }
+
     private static string Save(int day) => day == 0 ? "FILE94.HOK" : $"verlauf/file94-saison/TAG{day:D2}.HOK";
 
     private static OriginalSaveGame Read(string save) => OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(save)));

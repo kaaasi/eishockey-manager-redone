@@ -197,15 +197,15 @@ public sealed partial class TransferMarket
             // an allen 72 Originalständen (gesichert wird aus dem Hauptmenü). Belegt ist die Gleichheit damit für den Managerzug nach
             // dem Hauptmenü und beim Spielstart (0x5B0CF); Aufrufe aus anderen Abläufen sind nicht geprüft.
             // Beide Werte liest 0x49D36 am neuen Platz: Zähler aus dem Pool, Spiele beim Verein und Strafen 0.
-            var inputs = PlayerValue.NewSlotInputs(p, new SlotStart(p.Strain, p.TrendScore, p.TrendControl), game.Clubs[slot.Club], ActorLevel(game))
-                with { ClubClass = game.National.ValueClass(game.Clubs[slot.Club]) };
-            p.SetMonthlySalary(Math.Max(Contracts.MinSalary, PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw) / 3));
+            var club = game.Clubs[slot.Club];
+            var (salary, price) = PlayerValue.NewSlotValues(p, club, game.National.ValueClass(club), ActorLevel(game));
+            p.SetMonthlySalary(Math.Max(Contracts.MinSalary, salary / 3));
             slot.Owner = PoolOwner.Market;
             InsertListing(new TransferListing
             {
                 Player = p,
-                From = game.Clubs[slot.Club],
-                Price = PlayerValue.Compute(inputs, PlayerValueKind.Price, PlayerValue.NoDraw) / 3,
+                From = club,
+                Price = price / 3,
                 ListedDay = game.Cups.PlayedMatchDays,
                 FromPool = true,
                 SlotGoals = MarketSlotGoals(p),

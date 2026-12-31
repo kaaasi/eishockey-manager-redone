@@ -221,7 +221,7 @@ public class WorldCupLoopAllModesTests
     {
         var game = GameModeTests.Create(seed, true, true, 2);
         ManagedSquads.PlayAtTopStrength(game, 0);
-        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        NationalCoachMode4Tests.PlayToCoachTurn(game);
         Assert.Equal(0, game.National.NationalCoach?.Manager);
         var before = Window.Take(game);
         var skipped = new HashSet<int>();
@@ -275,8 +275,7 @@ public class WorldCupLoopAllModesTests
                 }
                 game.Continue();
             }
-            Assert.NotEqual(1, game.National.NationalCoach?.Manager);
-            coachSeasons += game.National.NationalCoach is null ? 0 : 1;
+            Assert.Null(game.National.NationalCoach); // Ernennung erst nach den Menüs der Vereinsmanager
             var before = Window.Take(game);
             ClearLeagueForms(game);
             var skipped = new HashSet<int>();
@@ -290,8 +289,10 @@ public class WorldCupLoopAllModesTests
                 if (active && g.National.NationalTurn && g.National.NationalCoach!.Squad.Count == 0)
                     g.National.AutoNominate();
             };
-            var hasCoach = game.National.NationalCoach is not null;
             var afterEntry = PlayEntryDay(game, nominate, out var entryView);
+            var hasCoach = game.National.NationalCoach is not null;
+            Assert.NotEqual(1, game.National.NationalCoach?.Manager);
+            coachSeasons += hasCoach ? 1 : 0;
             var end = PlayToSeasonOver(game, nominate, game.Seasons.Phase == SeasonPhase.SeasonOver ? entryView : null);
             if (game.National.WorldCupLastPenaltyCoachDay is > 0 and var last && MatchEngine.IsDriftDay(game.Counter(last)))
                 skipped.Add(last); // A498: letzter WM-Tag, sein Schritt (c) liegt im Tageswechsel zum 29. April
@@ -406,7 +407,7 @@ public class WorldCupLoopAllModesTests
         {
             game = GameModeTests.Create(3, true, true, 2);
             ManagedSquads.PlayAtTopStrength(game, 0);
-            NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+            NationalCoachMode4Tests.PlayToCoachTurn(game);
             Assert.Equal(0, game.National.NationalCoach?.Manager);
         }
         Assert.Equal(NationalModule.FirstWorldCupDay, game.CurrentDay);
@@ -543,7 +544,10 @@ public class WorldCupLoopAllModesTests
         if (coach)
             ManagedSquads.PlayAtTopStrength(game, 0);
         TopUp(game);
-        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        if (coach)
+            NationalCoachMode4Tests.PlayToCoachTurn(game);
+        else
+            NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
         Assert.Equal(coach, game.National.NationalCoach is not null);
         foreach (var m in game.Managers)
             game.Finance(m).TalentSearch = new TalentSearch { TicksLeft = 3 };
