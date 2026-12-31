@@ -1,0 +1,981 @@
+0x400B2	fehlt	ContractsScreen.cs:Update	Z3-14: nur ein Linksklick oberhalb von y 14 verlässt den Bildschirm, im Remake auch rechts und unter der Liste.
+0x400B8	fehlt	ContractsScreen.cs:Update	Z3-14: nur ein Linksklick oberhalb von y 14 verlässt den Bildschirm, im Remake auch rechts und unter der Liste.
+0x400EE	fehlt	ContractsScreen.cs:Update	Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x400F3	fehlt	ContractsScreen.cs:Update	Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x400F8	fehlt	ContractsScreen.cs:Update	Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x400FE	fehlt	ContractsScreen.cs:Update	Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x40107	fehlt	ContractsScreen.cs:Update	Z3-07: Rechtsklick auf den Namen öffnet die Spielerdaten.
+0x4011F	umgesetzt	ContractsScreen.cs:Update	Rechtsklick sonst verlässt den Bildschirm.
+0x40129	umgesetzt	ContractsScreen.cs:Update	Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x40132	umgesetzt	ContractsScreen.cs:Update	Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x40162	umgesetzt	ContractsScreen.cs:Update	Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x4019D	umgesetzt	ContractsScreen.cs:Update	Klick wählt die Zeile und öffnet Meldung oder Verhandlung.
+0x401DA	umgesetzt	ContractsScreen.cs:DialogRect	Lage der Verhandlung nach Zeile < 12.
+0x41690	ohne Wirkung		Löschaufruf mit Spalte -1 setzt nur die gemerkte Zeile und Spalte zurück; das Remake zeichnet jedes Bild neu.
+0x416F5	umgesetzt	PlayerHintLine.cs:Column	Spalte aus Maske und Breiten.
+0x41705	umgesetzt	PlayerHintLine.cs:Column	Spalte aus Maske und Breiten.
+0x4170E	umgesetzt	PlayerHintLine.cs:Column	Spalte aus Maske und Breiten.
+0x41715	umgesetzt	PlayerHintLine.cs:Column	Grenzen links und rechts.
+0x4171F	umgesetzt	PlayerHintLine.cs:Column	Grenzen links und rechts.
+0x41727	umgesetzt	PlayerHintLine.cs:Row	Erste und letzte Zeile.
+0x4172F	umgesetzt	PlayerHintLine.cs:Row	Erste und letzte Zeile.
+0x41740	umgesetzt	PlayerHintLine.cs:Row	Linke oder rechte Taste liefert die Zeile unter der Maus.
+0x41747	umgesetzt	PlayerHintLine.cs:Row	Linke oder rechte Taste liefert die Zeile unter der Maus.
+0x4174F	umgesetzt	PlayerHintLine.cs:Row	Linke oder rechte Taste liefert die Zeile unter der Maus.
+0x417D2	ohne Wirkung		Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
+0x417D8	ohne Wirkung		Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
+0x41807	umgesetzt	PlayerHintLine.cs:Text	Ohne Zeile oder Spalte bleibt die Hinweiszeile leer.
+0x4180F	umgesetzt	PlayerHintLine.cs:Text	Ohne Zeile oder Spalte bleibt die Hinweiszeile leer.
+0x41843	umgesetzt	PlayerHintLine.cs:Text	
+0x4184A	umgesetzt	PlayerHintLine.cs:Text	
+0x41872	umgesetzt	PlayerHintLine.cs:Text	
+0x418F2	umgesetzt	PlayerHintLine.cs:Text	
+0x419A8	umgesetzt	PlayerHintLine.cs:Text	
+0x419B3	umgesetzt	PlayerHintLine.cs:Text	
+0x419D3	umgesetzt	PlayerHintLine.cs:Text	
+0x419E1	umgesetzt	PlayerHintLine.cs:Text	
+0x41A52	umgesetzt	PlayerHintLine.cs:Text	
+0x41AB0	umgesetzt	PlayerHintLine.cs:Text	
+0x41B0F	umgesetzt	PlayerHintLine.cs:Text	
+0x41B78	umgesetzt	PlayerHintLine.cs:Text	
+0x41C02	ohne Wirkung		Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
+0x41C0C	fehlt	TeamUi.cs:HoverRow	Z3-23: Markierungslinien in Farbe 0x10 von x 7 bis zum rechten Rand + 3, im Remake Farbe 17 mit anderer Länge.
+0x41C83	fehlt	TeamUi.cs:HoverRow	Z3-23: Markierungslinien in Farbe 0x10 von x 7 bis zum rechten Rand + 3, im Remake Farbe 17 mit anderer Länge.
+0x41DC1	umgesetzt	Player.Attributes.cs:Strength	Mittel aus drei Werten.
+0x41DDA	umgesetzt	LineupScreen.cs:Draw	„Eingesetzt: n“ nur in der Aufstellung.
+0x41E32	umgesetzt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Spalten der Liste nach Maske.
+0x41E3A	ohne Wirkung		Kopfzeile entfällt nur, wenn eine einzelne Zeile neu gezeichnet wird; das Remake zeichnet jedes Bild ganz.
+0x41E45	ohne Wirkung		Kopfzeile entfällt nur, wenn eine einzelne Zeile neu gezeichnet wird; das Remake zeichnet jedes Bild ganz.
+0x41E50	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
+0x41E57	umgesetzt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Spalten der Liste nach Maske.
+0x41F0E	ohne Wirkung		Überspringt Zeilen vor der ersten; außer beim Neuzeichnen einer Zeile beginnt die Liste bei 0.
+0x41F41	ohne Wirkung		Leere Kaderplätze; das Remake führt Listen ohne leere Plätze.
+0x41F61	fehlt	TransferScreen.cs:Draw	Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41F68	fehlt	TransferScreen.cs:Draw	Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41F79	fehlt	TransferScreen.cs:Draw	Z3-09: Strich in Farbe 0x10 links neben verletzten Spielern der Transferliste.
+0x41FAC	umgesetzt	LineupScreen.cs:Draw	Die Aufstellung färbt die Zeile nicht nach dem Vertrag.
+0x41FB6	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FC2	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FC9	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FD3	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FDA	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FE1	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FEF	fehlt	ContractsScreen.cs:Draw	Z3-08: Zeile in Farbe 0x10 (hört auf), 0x11 (Sperre) oder 7 (Verlängerungsangebot); 0x10 auch in der Transferliste.
+0x41FF9	fehlt	TransferScreen.cs:Draw	Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
+0x42000	fehlt	TransferScreen.cs:Draw	Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
+0x4200A	fehlt	TransferScreen.cs:Draw	Z3-09: Spieler mit unaufgefordertem Angebot in Farbe 0x16.
+0x4201B	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
+0x42022	umgesetzt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Spalten der Liste nach Maske.
+0x4202F	umgesetzt	LineupScreen.cs:Draw	Nummer nur bei Eingesetzten.
+0x4205C	fehlt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Z3-09: Spalte ART bei Ausgeliehenen in Farbe 0x13.
+0x421E6	umgesetzt	LineupScreen.cs:Draw	„-“ beim Torhüter.
+0x42286	umgesetzt	LineupScreen.cs:Draw	„RESERVE“: eingesetzt ohne Reihe.
+0x42291	umgesetzt	LineupScreen.cs:Draw	„RESERVE“: eingesetzt ohne Reihe.
+0x422A2	fehlt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw	Z3-21: „VERL.“ steht in Farbe 0x10 (für die Aufstellung schon Teil 4 von aufstellung-reste).
+0x422AC	umgesetzt	LineupScreen.cs:Draw	„IM TEAM“, leer oder Strafminuten.
+0x422EB	umgesetzt	LineupScreen.cs:Draw	„IM TEAM“, leer oder Strafminuten.
+0x4233D	umgesetzt	Squad.Training.cs:ExhaustionWarning	Belastung über 130 in Farbe 0x10.
+0x423AA	umgesetzt	ContractsScreen.cs:ContractText	„kein V.“ bei Laufzeit 0.
+0x423F1	umgesetzt	Player.Contract.cs:ContractText	Einzahl und „(v)“ bei Versicherung.
+0x4241B	umgesetzt	Player.Contract.cs:ContractText	Einzahl und „(v)“ bei Versicherung.
+0x4244A	ohne Wirkung		Währung DGROUP 0x6B0 ist immer 0 (DM), kein Code schreibt sie.
+0x424C8	umgesetzt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Spalten der Liste nach Maske.
+0x424D5	ohne Wirkung		Kopfzeile entfällt nur, wenn eine einzelne Zeile neu gezeichnet wird; das Remake zeichnet jedes Bild ganz.
+0x424DD	ohne Wirkung		Kopfzeile entfällt nur, wenn eine einzelne Zeile neu gezeichnet wird; das Remake zeichnet jedes Bild ganz.
+0x4255E	umgesetzt	LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw	Spalten der Liste nach Maske.
+0x4317D	ohne Wirkung		Fehlermeldungen beim Laden des Mauszeigers (Datei fehlt, Speicher voll).
+0x4319F	ohne Wirkung		Fehlermeldungen beim Laden des Mauszeigers (Datei fehlt, Speicher voll).
+0x431D9	ohne Wirkung		Laden der Titelmusik für die Soundkarte; das Remake spielt sie über die eigene Tonausgabe.
+0x431E5	ohne Wirkung		Laden der Titelmusik für die Soundkarte; das Remake spielt sie über die eigene Tonausgabe.
+0x431FE	ohne Wirkung		Laden der Titelmusik für die Soundkarte; das Remake spielt sie über die eigene Tonausgabe.
+0x4321F	ohne Wirkung		Laden der Titelmusik für die Soundkarte; das Remake spielt sie über die eigene Tonausgabe.
+0x4328E	ohne Wirkung		Laden der Titelmusik für die Soundkarte; das Remake spielt sie über die eigene Tonausgabe.
+0x432CD	ohne Wirkung		Gibt den Speicher der Musik frei.
+0x43308	ohne Wirkung		Prüft den freien Speicher.
+0x4330A	ohne Wirkung		Prüft den freien Speicher.
+0x43312	ohne Wirkung		Prüft den freien Speicher.
+0x43335	umgesetzt	InfoFileScreen.cs:Draw	„KEIN INFOFILE VORHANDEN !“.
+0x433B9	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x433C2	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x4347D	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43483	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x4348C	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43497	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x4349D	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x434B5	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43509	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43514	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x4352E	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43533	umgesetzt	InfoFileScreen.cs:Layout	Seitenaufbau.
+0x43537	fehlt	InfoFileScreen.cs:Layout	Z3-22: endet die Datei genau mit einem Seitenende, folgt keine leere Seite; im Remake schon.
+0x435AE	umgesetzt	InfoFileScreen.cs:Translate	
+0x435C9	umgesetzt	InfoFileScreen.cs:Translate	
+0x435E2	ohne Wirkung		Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte).
+0x43616	ohne Wirkung		Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte).
+0x43644	ohne Wirkung		Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte).
+0x4369C	ohne Wirkung		Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte).
+0x436D5	ohne Wirkung		Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte).
+0x43C47	umgesetzt	RaisedBox.cs:Draw	
+0x43E32	ohne Wirkung		Bildspeicher laden und freigeben.
+0x43E87	ohne Wirkung		Hintergrund der Titelleiste; das Remake zeichnet jedes Bild ganz.
+0x44037	umgesetzt	InfoBarTexts.cs:NoMatchText	„Saisonende“ und „Spielfrei“.
+0x44042	umgesetzt	InfoBarTexts.cs:NoMatchText	„Saisonende“ und „Spielfrei“.
+0x4405C	umgesetzt	InfoBarTexts.cs:NoMatchText	„Saisonende“ und „Spielfrei“.
+0x4407A	umgesetzt	InfoBarTexts.cs:NoMatchText	„Saisonende“ und „Spielfrei“.
+0x440AC	umgesetzt	MainMenuScreen.cs:DrawInfoBar	
+0x440BA	umgesetzt	MainMenuScreen.cs:DrawInfoBar	
+0x44163	umgesetzt	InfoBarTexts.cs:MeetingsText	Nur mit Gegner.
+0x4416C	umgesetzt	InfoBarTexts.cs:MeetingsText	Nur mit Gegner.
+0x44181	umgesetzt	MeetingHistory.cs:MeetingEntries	Bundestrainer: Tabelle von Manager 0.
+0x441D5	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x441DE	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x441FE	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x44204	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x442DF	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x442E5	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x442F1	umgesetzt	MeetingHistory.cs:Entries	Je Seite höchstens zwei Begegnungen.
+0x44305	umgesetzt	InfoBarTexts.cs:MeetingsText	„ Noch keine“, Kürzen auf 85 Punkte.
+0x44343	umgesetzt	InfoBarTexts.cs:MeetingsText	„ Noch keine“, Kürzen auf 85 Punkte.
+0x4435C	umgesetzt	InfoBarTexts.cs:MeetingsText	„ Noch keine“, Kürzen auf 85 Punkte.
+0x4440C	umgesetzt	MainMenuScreen.cs:DrawInfoBar	
+0x44471	umgesetzt	MainMenuScreen.cs:DrawInfoBar	
+0x4457A	umgesetzt	SeasonFlow.cs:UpcomingLeagueMatchDay	Spieltag nur vor einem Ligaspiel.
+0x445B0	ohne Wirkung		Bildspeicher laden und freigeben.
+0x445F7	umgesetzt	MainMenuScreen.cs:DrawInfoBar;TeamInfoWindow.cs:Draw	Keine Kurve bei Ländern.
+0x44608	umgesetzt	MainMenuScreen.cs:DrawInfoBar;TeamInfoWindow.cs:Draw	Keine Kurve bei Ländern.
+0x44671	umgesetzt	MainMenuScreen.cs:DrawInfoBar	„Vor dem ersten Spieltag.“ nur in der Infoleiste des Hauptmenüs.
+0x4468B	umgesetzt	RankCurve.cs:Step	
+0x446B3	umgesetzt	RankCurve.cs:Points	
+0x446CC	umgesetzt	RankCurve.cs:Points	
+0x4472C	umgesetzt	RankCurve.cs:Points	
+0x44745	umgesetzt	RankCurve.cs:Draw	
+0x44751	umgesetzt	RankCurve.cs:Draw	
+0x44774	umgesetzt	RankCurve.cs:Points	
+0x4478D	umgesetzt	RankCurve.cs:Points	
+0x447ED	umgesetzt	RankCurve.cs:Points	
+0x44818	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x4481A	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x4481F	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x44825	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x44833	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x44848	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x44850	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x44856	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x4485E	fehlt	RankCurve.cs:Draw	Z3-10: verschoben wird je nach Platz die eigene oder die fremde Zahl, im Remake immer die fremde.
+0x44888	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x4488A	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x4488F	umgesetzt	RankCurve.cs:Draw	Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
+0x448A8	umgesetzt	RankCurve.cs:Draw	
+0x44903	fehlt	RankCurve.cs:DrawOne	Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
+0x4491B	fehlt	RankCurve.cs:DrawOne	Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
+0x44944	fehlt	RankCurve.cs:DrawOne	Z3-10: Platz ab 10 nach dem letzten Spieltag ein Pixel weiter links und höher; sonst steht die Zahl ein Pixel weiter rechts als im Remake.
+0x44979	umgesetzt	RankCurve.cs:Draw	
+0x44982	umgesetzt	SeasonFlow.cs:UpcomingLeagueMatchDay	„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
+0x44992	umgesetzt	SeasonFlow.cs:UpcomingLeagueMatchDay	„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
+0x449B2	umgesetzt	SeasonFlow.cs:UpcomingLeagueMatchDay	„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
+0x44A0D	umgesetzt	MainMenuScreen.cs:DrawInfoBar	„Vor dem ersten Spieltag.“ nur in der Infoleiste des Hauptmenüs.
+0x44A14	umgesetzt	MainMenuScreen.cs:DrawInfoBar	„Vor dem ersten Spieltag.“ nur in der Infoleiste des Hauptmenüs.
+0x45AC5	ohne Wirkung		Rahmen nur beim ersten Zeichnen; das Remake zeichnet jedes Bild ganz.
+0x45B39	umgesetzt	MenuTiles.cs:Small	Leere Kacheln.
+0x45B67	umgesetzt	NationalMenu.cs:IsLocked	
+0x45B99	umgesetzt	MenuTiles.cs:Small	Bildfolge der Reihen „Tabellen“ und „Paarungen“.
+0x45B9F	umgesetzt	MenuTiles.cs:Small	Bildfolge der Reihen „Tabellen“ und „Paarungen“.
+0x45BA4	umgesetzt	MenuTiles.cs:Small	Bildfolge der Reihen „Tabellen“ und „Paarungen“.
+0x45C2B	umgesetzt	MainMenuScreen.cs:Draw	
+0x45C6F	umgesetzt	QuitQuestion.cs:Evaluate	
+0x45C99	ohne Wirkung		Gibt Bildspeicher vor dem Programmende frei.
+0x45CFC	ohne Wirkung		Der einzige Aufrufer übergibt immer Zeile 1.
+0x45D1D	umgesetzt	GameState.AddManager.Swap.cs:InCupLine	
+0x45D35	umgesetzt	GameState.AddManager.Swap.cs:InCupLine	
+0x45D3E	ohne Wirkung		Der einzige Aufrufer übergibt immer Zeile 1.
+0x45D51	ohne Wirkung		Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
+0x45D74	ohne Wirkung		Hintergrundbild laden oder aus dem Zwischenspeicher nehmen.
+0x46073	fehlt	TransferScreen.cs:Draw	Z3-09: eigener Spieler mit offenem Gebot in Farbe 0 (schwarz).
+0x4608D	fehlt	TransferScreen.cs:Draw	Z3-09: eigener Spieler mit offenem Gebot in Farbe 0 (schwarz).
+0x460E6	fehlt	TransferScreen.cs:Draw	Z3-09: Buchstabe der Art in Farbe 0x10 (Nationalspieler) oder 0x16 (Spieler eines Managers).
+0x46105	fehlt	TransferScreen.cs:Draw	Z3-09: Buchstabe der Art in Farbe 0x10 (Nationalspieler) oder 0x16 (Spieler eines Managers).
+0x461E3	umgesetzt	TransferScreen.cs:Draw	
+0x463BE	umgesetzt	TransferScreen.cs:Draw	
+0x46426	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle; die Zeile ist höchstens 3.
+0x4642D	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x464A8	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x464B2	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x464CE	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x464D0	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x464D7	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x46500	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x46525	umgesetzt	Transfer.Purchase.cs:TransferAccount	
+0x46544	umgesetzt	TransferScreen.cs:DrawAccountBar	
+0x465D9	umgesetzt	TransferScreen.cs:DrawAccountBar	
+0x47C31	ohne Wirkung		Schriftgröße: der Taktikbildschirm übergibt immer die kleine Schrift.
+0x47C92	umgesetzt	TacticsScreen.cs:ModeField	Streifen der Modusfelder.
+0x47CA9	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle.
+0x47CAD	umgesetzt	TacticsScreen.cs:ModeValues	
+0x47D01	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47D1D	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47D3F	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47D45	ohne Wirkung		Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47D73	umgesetzt	TacticsScreen.cs:ValueField	Hell nur bei Minuten-Vorgabe bzw. „SEMI“.
+0x47D7B	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47D81	ohne Wirkung		Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47DA0	umgesetzt	TacticsScreen.cs:ValueField	Hell nur bei Minuten-Vorgabe bzw. „SEMI“.
+0x47DA8	ohne Wirkung		Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47DC6	umgesetzt	TacticsScreen.cs:ValueField	Hell nur bei Minuten-Vorgabe bzw. „SEMI“.
+0x47DD0	ohne Wirkung		Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47DED	ohne Wirkung		Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47F0C	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47F17	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47F20	umgesetzt	TacticsScreen.cs:Draw	Zahlenfelder.
+0x47F62	umgesetzt	TacticsScreen.cs:Draw	
+0x47F68	umgesetzt	TacticsScreen.cs:Draw	
+0x47FD8	umgesetzt	TacticsScreen.cs:Draw	
+0x480D0	umgesetzt	TacticsScreen.cs:Draw	
+0x480E0	umgesetzt	TacticsScreen.cs:Draw	
+0x48164	umgesetzt	TacticsScreen.cs:Draw	Lage der Modusfelder.
+0x48176	umgesetzt	TacticsScreen.cs:Draw	Lage der Modusfelder.
+0x482F8	umgesetzt	TacticsScreen.cs:Draw	
+0x483A6	umgesetzt	TacticsScreen.cs:Draw	Gewählter Reiter heller.
+0x483EC	umgesetzt	TacticsScreen.cs:Draw	
+0x4847D	umgesetzt	TacticsScreen.cs:Draw	
+0x484B2	fehlt	TacticsScreen.cs:Handle	Z3-14: Linksklick oberhalb von y 14 verlässt den Bildschirm.
+0x484B9	fehlt	TacticsScreen.cs:Handle	Z3-14: Linksklick oberhalb von y 14 verlässt den Bildschirm.
+0x484C3	umgesetzt	TacticsScreen.cs:Handle	
+0x484CD	umgesetzt	TacticsScreen.cs:Handle	
+0x484D4	umgesetzt	TacticsScreen.cs:Handle	
+0x484DA	umgesetzt	TacticsScreen.cs:Handle	
+0x484FC	fehlt	TacticsScreen.cs:BlockTab	Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
+0x48515	fehlt	TacticsScreen.cs:BlockTab	Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
+0x48528	fehlt	TacticsScreen.cs:BlockTab	Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
+0x4853C	fehlt	TacticsScreen.cs:BlockTab	Z3-14: Klickfläche der Reiter 24 × 15 statt 21 × 12.
+0x48549	umgesetzt	TacticsScreen.cs:Handle	
+0x4855B	fehlt	TacticsScreen.cs:Handle	Z3-02: der Reiter lädt die eigenen Werte seines Blocks in die Vereinsfelder, auch bei „AUTOM.“; beim Verlassen zählt der gezeigte Block.
+0x4858B	umgesetzt	TacticsScreen.cs:Draw	Gewählter Reiter heller.
+0x485DB	umgesetzt	TacticsScreen.cs:Draw	Gewählter Reiter heller.
+0x486B8	ohne Wirkung		Löscht die alten Zahlen vor dem Neuzeichnen.
+0x486EC	umgesetzt	TacticsScreen.cs:Handle	
+0x48700	umgesetzt	TacticsScreen.cs:Step	Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x48727	umgesetzt	TacticsScreen.cs:Step	Pfeil unter der Maus.
+0x48740	umgesetzt	TacticsScreen.cs:Step	Pfeil unter der Maus.
+0x48753	umgesetzt	TacticsScreen.cs:Step	Pfeil unter der Maus.
+0x48767	umgesetzt	TacticsScreen.cs:Step	Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x4877A	fehlt	TacticsScreen.cs:Step	Z3-14: unterste Zeile der Pfeile und bei den Modusfeldern die Grenze zwischen oben und unten je ein Pixel tiefer.
+0x48787	umgesetzt	TacticsScreen.cs:Step	Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x487AF	fehlt	TacticsScreen.cs:Step	Z3-14: unterste Zeile der Pfeile und bei den Modusfeldern die Grenze zwischen oben und unten je ein Pixel tiefer.
+0x487BF	umgesetzt	TacticsScreen.cs:Step	Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x48823	umgesetzt	TacticsScreen.cs:Step	Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x48848	umgesetzt	TacticsScreen.cs:ClickField	
+0x48851	umgesetzt	TacticsScreen.cs:ClickField	
+0x48861	umgesetzt	Squad.Tactics.cs:MinutesActive	
+0x488A8	umgesetzt	Squad.Tactics.cs:MinutesLimit	
+0x488D2	umgesetzt	Squad.Tactics.cs:MinutesLimit	
+0x488E7	umgesetzt	Squad.Tactics.cs:Editable	Nur bei „SEMI“ änderbar.
+0x488FB	umgesetzt	Squad.Tactics.cs:Editable	Nur bei „SEMI“ änderbar.
+0x48935	umgesetzt	Squad.Tactics.cs:Editable	Nur bei „SEMI“ änderbar.
+0x4896A	umgesetzt	Squad.Tactics.cs:Limit	
+0x48987	umgesetzt	Squad.Tactics.cs:Limit	
+0x48998	umgesetzt	Squad.Tactics.cs:Limit	
+0x489AF	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x489B8	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x489BE	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x489CC	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x48A26	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x48A3E	umgesetzt	SquadActions.cs:StepEffort	Schritt 1 in den Grenzen.
+0x48B20	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48B55	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48B6E	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48B8A	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48BA9	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48BBC	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48BD6	umgesetzt	TacticsScreen.cs:Next	Kein Umlauf.
+0x48BDF	umgesetzt	TacticsScreen.cs:Next	Kein Umlauf.
+0x48BE5	umgesetzt	TacticsScreen.cs:Next	Kein Umlauf.
+0x48BFD	umgesetzt	TacticsScreen.cs:Next	Kein Umlauf.
+0x48C0B	umgesetzt	TacticsScreen.cs:Next	Richtung.
+0x48C19	umgesetzt	TacticsScreen.cs:Next	Richtung.
+0x48C35	umgesetzt	TacticsScreen.cs:StartRoll	Rollen nur mit der Option „Scrolling“.
+0x48C9D	umgesetzt	TacticsScreen.cs:SetAutoSetting	
+0x48CA6	fehlt	TacticsScreen.cs:ClickField	Z3-01: steht ein Modus danach auf 1 („SEMI“, „Spiel nur mit 2 Reihen“), werden die gezeigten Werte die eigenen Werte des Blocks.
+0x48D4D	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48D53	fehlt	TacticsScreen.cs:Handle	Z3-03: der gehaltene Zahlenpfeil zählt weiter, erst langsam, dann schneller.
+0x48D5C	umgesetzt	TacticsScreen.cs:ModeField	Pfeil gedrückt und wieder los.
+0x48DAC	umgesetzt	TacticsScreen.cs:ModeField	Pfeil gedrückt und wieder los.
+0x48DD7	umgesetzt	TacticsScreen.cs:ClickField	
+0x48E6E	ohne Wirkung		Gibt die Bilder der Modusfelder frei.
+0x48E96	ohne Wirkung		Gibt die Bilder der Modusfelder frei.
+0x48EC1	fehlt	Squad.Tactics.cs:OnTacticsLeft	Z3-20: Zuschläge der Vereinsfelder werden auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“.
+0x48EDC	fehlt	Squad.Tactics.cs:OnTacticsLeft	Z3-20: Zuschläge der Vereinsfelder werden auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“.
+0x48F35	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x48FA2	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x48FAB	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x48FD9	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x48FDF	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x48FE5	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x49013	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x4901D	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x49026	umgesetzt	Squad.Tactics.cs:MinuteQuotas	
+0x49060	umgesetzt	SquadActions.cs:LeaveTactics	Neuaufstellung nur, wenn die Einstellung hier eingeschaltet wurde.
+0x4906F	umgesetzt	SquadActions.cs:LeaveTactics	Neuaufstellung nur, wenn die Einstellung hier eingeschaltet wurde.
+0x490EA	umgesetzt	TransferDialog.cs:DrawOffer	Titel „Manager“ und Name.
+0x49296	ohne Wirkung		Währung DGROUP 0x6B0 ist immer 0 (DM), kein Code schreibt sie.
+0x49363	umgesetzt	TransferDialog.cs:DrawOffer	„keine“ oder der Rest der Ablöse.
+0x4937E	ohne Wirkung		Währung DGROUP 0x6B0 ist immer 0 (DM), kein Code schreibt sie.
+0x49466	umgesetzt	TransferDialog.cs:Update	
+0x49470	umgesetzt	TransferDialog.cs:Update	
+0x49475	umgesetzt	TransferDialog.cs:Update	
+0x4947F	umgesetzt	TransferDialog.cs:Update	
+0x49484	umgesetzt	TransferDialog.cs:Update	
+0x49498	umgesetzt	TransferDialog.cs:Update	
+0x4949D	umgesetzt	TransferDialog.cs:Update	
+0x494E3	ohne Wirkung		Gibt die Knopfplätze frei.
+0x4992A	umgesetzt	Transfer.Original.cs:Accepts	
+0x49962	umgesetzt	Transfer.Original.cs:Accepts	
+0x499AC	umgesetzt	Transfer.Original.cs:Accepts	
+0x499AE	umgesetzt	Transfer.Original.cs:Accepts	
+0x499B6	umgesetzt	Transfer.Original.cs:Accepts	
+0x499E8	umgesetzt	Transfer.Original.cs:Accepts	
+0x499EA	umgesetzt	Transfer.Original.cs:Accepts	
+0x499EF	umgesetzt	Transfer.Original.cs:Accepts	
+0x49A2C	umgesetzt	Transfer.Original.cs:Accepts	
+0x49A2E	umgesetzt	Transfer.Original.cs:Accepts	
+0x49A33	umgesetzt	Transfer.Original.cs:Accepts	
+0x49A61	umgesetzt	Transfer.Contract.cs:Accepts	0 heißt unverändert.
+0x49A94	umgesetzt	Transfer.Contract.cs:Accepts	0 heißt unverändert.
+0x49AB5	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49ABA	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AC7	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AC9	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49ACE	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AE4	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AE9	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AF6	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49AF8	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B00	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B13	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B15	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B1A	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B42	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B44	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B49	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B59	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B5B	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B60	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B88	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B8A	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49B92	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49CB8	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49CBA	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49CC2	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D0D	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D0F	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D16	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D21	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D23	umgesetzt	Transfer.Contract.cs:Accepts	
+0x49D2B	umgesetzt	Transfer.Contract.cs:Accepts	
+0x4B690	umgesetzt	NewsBar.cs:Open	Beginn beim ersten Satz.
+0x4B6F9	umgesetzt	NewsBar.cs:Draw	
+0x4B71C	umgesetzt	NewsBar.cs:Draw	
+0x4B72B	fehlt	NewsBar.cs:Draw	Z3-12: das Datum steht in Farbe 0x11 (rot), wenn weiter unten noch eine Nachricht folgt.
+0x4B764	umgesetzt	NewsBar.cs:Draw	
+0x4B79C	umgesetzt	NewsBar.cs:Draw	
+0x4B7B1	umgesetzt	NewsBar.cs:Draw	
+0x4B815	umgesetzt	NewsBar.cs:Closes	
+0x4B81E	umgesetzt	NewsBar.cs:Closes	
+0x4B82B	fehlt	NewsBar.cs:ScrollStep	Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229.
+0x4B834	fehlt	NewsBar.cs:ScrollStep	Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229.
+0x4B83D	fehlt	NewsBar.cs:ScrollStep	Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229.
+0x4B846	fehlt	NewsBar.cs:ScrollStep	Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229.
+0x4B8A9	umgesetzt	NewsBar.cs:Scroll	Ohne weitere Nachricht bleibt die gezeigte.
+0x4B8D0	fehlt	NewsBar.cs:Draw	Z3-12: gedrückter Pfeil, solange die Taste gehalten wird.
+0x4B8D6	fehlt	NewsBar.cs:Draw	Z3-12: gedrückter Pfeil, solange die Taste gehalten wird.
+0x4B8E5	fehlt	NewsBar.cs:Draw	Z3-12: gedrückter Pfeil, solange die Taste gehalten wird.
+0x4B8F4	fehlt	NewsBar.cs:Draw	Z3-12: gedrückter Pfeil, solange die Taste gehalten wird.
+0x4B93B	umgesetzt	NewsBar.cs:Closes	
+0x4B94E	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x4B954	umgesetzt	NewsBar.cs:Closes	
+0x4B971	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x4B977	umgesetzt	NewsBar.cs:Closes	
+0x4B9D7	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4B9EE	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA0B	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA16	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA2F	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA4C	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA52	umgesetzt	NewsBar.cs:ScrollStep	Nächster Satz desselben Managers nach oben oder unten.
+0x4BA7B	umgesetzt	ArrowPair.cs:Update	
+0x4BA7F	umgesetzt	ArrowPair.cs:Update	
+0x4BA88	umgesetzt	ArrowPair.cs:Update	
+0x4BA8C	umgesetzt	ArrowPair.cs:Update	
+0x4BA95	umgesetzt	ArrowPair.cs:Update	
+0x4BA9F	umgesetzt	ArrowPair.cs:Update	
+0x4BAA9	umgesetzt	ArrowPair.cs:Update	
+0x4BAAE	umgesetzt	ArrowPair.cs:Update	
+0x4BAB8	umgesetzt	ArrowPair.cs:Update	
+0x4BAC4	umgesetzt	ArrowPair.cs:Update	
+0x4BACE	umgesetzt	ArrowPair.cs:Update	
+0x4BAE3	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BAF4	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BB0A	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BB1B	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BB3B	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BB6E	umgesetzt	ArrowPair.cs:Update	
+0x4BB78	umgesetzt	ArrowPair.cs:Update	
+0x4BB8C	umgesetzt	ArrowPair.cs:Draw	
+0x4BB9C	umgesetzt	ArrowPair.cs:Draw	
+0x4BBB1	umgesetzt	ArrowPair.cs:Draw	
+0x4BBC1	umgesetzt	ArrowPair.cs:Draw	
+0x4BBE0	umgesetzt	ArrowPair.cs:Draw	
+0x4BC0A	umgesetzt	ArrowPair.cs:Update	
+0x4BC25	umgesetzt	ArrowPair.cs:Update	
+0x4BC36	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BC46	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BC5B	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BC6B	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BC88	umgesetzt	ArrowPair.cs:DrawReleased	
+0x4BCBF	umgesetzt	ArrowPair.cs:Update	
+0x4BEE1	ohne Wirkung		Freie Plätze der Knopfliste; das Remake prüft die Knöpfe einzeln.
+0x4BEFC	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4BF09	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4BF14	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4BF22	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4BF2C	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4BF73	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BF78	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BF82	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BF8A	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BF95	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BFBB	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BFC5	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BFCD	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BFD8	fehlt	Screen.cs:Clicked	Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
+0x4BFE5	umgesetzt	Screen.cs:Clicked	Knopf unter der Maus.
+0x4C053	umgesetzt	Widgets.cs:Button	
+0x4C05C	umgesetzt	Widgets.cs:Button	
+0x4C0F6	umgesetzt	Widgets.cs:Button	
+0x4C0FF	umgesetzt	Widgets.cs:Button	
+0x4C108	umgesetzt	TeamInfoWindow.cs:DrawWatchButton	Zeichen 1 bis 3 steht für ein Symbol.
+0x4C10E	umgesetzt	TeamInfoWindow.cs:DrawWatchButton	Zeichen 1 bis 3 steht für ein Symbol.
+0x4C1A7	ohne Wirkung		Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1AC	ohne Wirkung		Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1B1	ohne Wirkung		Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1D3	ohne Wirkung		Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1DA	ohne Wirkung		Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C269	umgesetzt	QuitQuestion.cs:QuitQuestion	Überschrift ist der Name des Managers.
+0x4C26F	umgesetzt	QuitQuestion.cs:QuitQuestion	Überschrift ist der Name des Managers.
+0x4C27B	umgesetzt	QuitQuestion.cs:QuitQuestion	Überschrift ist der Name des Managers.
+0x4C29C	umgesetzt	QuitQuestion.cs:QuitQuestion	Überschrift ist der Name des Managers.
+0x4C2BE	umgesetzt	OriginalDialog.cs:OriginalDialog	„An Alle:“ ohne Namen.
+0x4C2C7	umgesetzt	OriginalDialog.cs:OriginalDialog	„An Alle:“ ohne Namen.
+0x4C2E7	umgesetzt	OriginalDialog.cs:Duration	Kurzmeldung mit Pause.
+0x4C2ED	umgesetzt	OriginalDialog.cs:Duration	Kurzmeldung mit Pause.
+0x4C349	umgesetzt	OriginalDialog.cs:Symbol	
+0x4C3E5	umgesetzt	OriginalDialog.cs:Symbol	
+0x4C429	umgesetzt	OriginalDialog.cs:Symbol	
+0x4C46E	umgesetzt	OriginalDialog.cs:Baselines	
+0x4C495	umgesetzt	OriginalDialog.cs:Baselines	
+0x4C49E	umgesetzt	OriginalDialog.cs:Baselines	
+0x4C4F3	umgesetzt	OriginalDialog.cs:Baselines	
+0x4C5BA	umgesetzt	OriginalDialog.cs:HasButtons	
+0x4C5C3	umgesetzt	OriginalDialog.cs:HasButtons	
+0x4C5C9	umgesetzt	OriginalDialog.cs:HasButtons	
+0x4C606	umgesetzt	OriginalDialog.cs:Duration	Kurzmeldung mit Pause.
+0x4C62D	umgesetzt	OriginalDialog.cs:Update	
+0x4C636	umgesetzt	OriginalDialog.cs:Update	
+0x4C644	umgesetzt	OriginalDialog.cs:Update	
+0x4C64D	umgesetzt	OriginalDialog.cs:Update	
+0x4C664	umgesetzt	OriginalDialog.cs:Update	
+0x4C66D	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x4C6A8	ohne Wirkung		Gibt die Knopfplätze frei.
+0x4CF28	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4CF3F	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4CF4E	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4CF54	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4CF59	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D020	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D061	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D072	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D079	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D081	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D119	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D121	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D126	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D175	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D17F	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D18A	bewusst anders	CupsDeb.cs:PlayDay	Handbuchfrage (Kopierschutz) entfällt.
+0x4D3A9	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4D3C4	umgesetzt	StatisticsStrength.cs:TeamValues	Teamwerte des Managervereins aus der aktuellen Aufstellung (0x952C beim Öffnen).
+0x4D3E1	umgesetzt	InfoBarWindows.cs:Show	Länder haben ein eigenes Fenster.
+0x4D421	umgesetzt	ClubInfoWindow.cs:Draw	Logo kb\0x8F für Gegner im Europapokal.
+0x4D4B8	ohne Wirkung		Bild konnte nicht geladen werden.
+0x4D56B	umgesetzt	ClubInfoWindow.cs:Draw	Kurve und Bilanz nur für Vereine der Ligen.
+0x4D596	ohne Wirkung		Bild konnte nicht geladen werden.
+0x4D59C	umgesetzt	ClubInfoWindow.cs:Draw	Kurve und Bilanz nur für Vereine der Ligen.
+0x4D6C7	umgesetzt	ClubInfoWindow.cs:Draw	„Informationen verfügbar...“ bei Gegnern im Europapokal.
+0x4D759	umgesetzt	ClubInfoWindow.cs:HasSchedule	
+0x4D762	umgesetzt	ClubInfoWindow.cs:HasSchedule	
+0x4D7B1	umgesetzt	CompetitionCode.cs:IsMainMenu	Dritter Knopf nur aus dem Hauptmenü.
+0x4D7E4	umgesetzt	InfoBarWindows.cs:Show	Länder haben ein eigenes Fenster.
+0x4D7ED	umgesetzt	ClubInfoWindow.cs:HeadLine	
+0x4D8E7	umgesetzt	ClubInfoWindow.cs:Draw	„Informationen verfügbar...“ bei Gegnern im Europapokal.
+0x4D8F6	umgesetzt	InfoBarWindows.cs:Show	Länder haben ein eigenes Fenster.
+0x4D943	umgesetzt	TeamInfoWindow.cs:Lines	Land: Heim und Auswärts zusammen.
+0x4D99C	umgesetzt	TeamInfoWindow.cs:Lines	Land: Heim und Auswärts zusammen.
+0x4D9F5	umgesetzt	TeamInfoWindow.cs:Lines	Land: Heim und Auswärts zusammen.
+0x4DA5C	umgesetzt	ClubInfoWindow.cs:Lines	Auswärtsbilanz nur bei Vereinen.
+0x4DC99	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DCA0	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DD53	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DD5B	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DD82	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DDDD	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DDE4	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DDEB	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DDF2	ohne Wirkung		Umrechnung und Wortfolge für andere Währungen und Sprachen; die deutsche Fassung hat immer 1 / 3.
+0x4DE8E	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DE9A	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DEA7	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4DEE4	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DEEA	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DEF0	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DEF9	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DF02	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DF5F	fehlt	ClubInfoWindow.cs:Show	Z3-05: Seite Heim oder Auswärts des Fensters (Tore je Spiel, Serien, Rekorde), im Remake immer Gesamt.
+0x4DFAE	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4DFB4	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4DFBD	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4DFFB	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4E003	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4E028	umgesetzt	TeamInfoWindow.cs:RecordValue	Größerer Rekord aus Heim und Auswärts.
+0x4E06C	umgesetzt	ClubInfoWindow.cs:Lines	
+0x4E081	umgesetzt	CompetitionCode.cs:IsMainMenu	Frühere Ergebnisse nur aus dem Hauptmenü.
+0x4E08D	umgesetzt	ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot	
+0x4E0A4	umgesetzt	ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot	
+0x4E0AE	umgesetzt	ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot	
+0x4E0BB	umgesetzt	ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot	
+0x4E0C5	umgesetzt	ClubInfoWindow.cs:HeadToHeadSlot;TeamInfoWindow.cs:HeadToHeadSlot	
+0x4E0EF	umgesetzt	TeamInfoWindow.cs:Lines	Land: Ergebnisse gegen Deutschland.
+0x4E154	umgesetzt	TeamInfoWindow.cs:Lines	Land: Ergebnisse gegen Deutschland.
+0x4E1A7	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E1AE	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E1B4	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E1BA	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E1C0	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E285	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E291	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E2A2	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E2AA	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E2C7	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E2D0	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E2EE	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E30B	umgesetzt	ClubInfoWindow.cs:HeadToHeadText;TeamInfoWindow.cs:HeadToHeadText	
+0x4E34E	umgesetzt	ClubInfoWindow.cs:Lines	Ewige Tabelle nur bei Vereinen.
+0x4E377	umgesetzt	ClubInfoWindow.cs:Lines	Ewige Tabelle nur bei Vereinen.
+0x4E402	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E40B	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E416	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E421	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E42F	umgesetzt	GameState.Watch.cs:ToggleWatch	
+0x4E43B	umgesetzt	GameState.Watch.cs:ToggleWatch	
+0x4E447	umgesetzt	GameState.Watch.cs:ToggleWatch	
+0x4E48A	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4E49D	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4E500	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4E50A	umgesetzt	ClubInfoWindow.cs:Update	„Spielplan“.
+0x4E513	umgesetzt	ClubInfoWindow.cs:Update	„Spielplan“.
+0x4E520	umgesetzt	ClubInfoWindow.cs:Update	„Spielplan“.
+0x4E539	umgesetzt	ClubInfoWindow.cs:Update	„Spielplan“.
+0x4E56B	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4E575	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E57C	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E588	umgesetzt	ClubInfoWindow.cs:Update	Schließen.
+0x4E5C3	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x4E5F3	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E60F	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E615	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E61B	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E621	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E62F	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E711	umgesetzt	TeamInfoWindow.cs:RecordText	
+0x4E8B6	umgesetzt	StatisticsStrength.cs:TeamValues	Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
+0x4E8D8	umgesetzt	StatisticsStrength.cs:TeamValues	Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
+0x4E90A	umgesetzt	LeaguePairingsScreen.cs:MiddleLabel	Knöpfe nur außerhalb des Spiels.
+0x4E9AA	umgesetzt	LeaguePairingsScreen.cs:MiddleLabel	Knöpfe nur außerhalb des Spiels.
+0x4EA64	umgesetzt	LeaguePairingsScreen.cs:Day	Nach dem letzten Spieltag wieder der erste.
+0x4EA6E	ohne Wirkung		Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
+0x4EA9A	ohne Wirkung		Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
+0x4EB18	umgesetzt	LeaguePairingsScreen.cs:LiveHeader	
+0x4EB3A	ohne Wirkung		Ersatzdatum, wenn der Spieltag nicht im Kalender steht; kommt nicht vor.
+0x4EBC5	umgesetzt	LeaguePairingsScreen.cs:LiveHeader	
+0x4EC60	ohne Wirkung		Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
+0x4ED1A	umgesetzt	LeaguePairingsScreen.cs:Draw	
+0x4EDA6	umgesetzt	LeaguePairingsScreen.cs:Draw	
+0x4EE8D	umgesetzt	LeaguePairingsScreen.cs:IsPlayed	Im Spiel zählt der laufende Tag mit.
+0x4EE9F	umgesetzt	LeaguePairingsScreen.cs:IsPlayed	Im Spiel zählt der laufende Tag mit.
+0x4EF77	umgesetzt	LeaguePairingsScreen.cs:Draw	
+0x4EFBB	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4EFC4	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4EFCB	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4EFE7	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4EFFE	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F009	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F024	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F03C	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F04F	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F05E	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F064	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F074	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F07D	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4F085	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4F09D	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4F0B0	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4F0C4	umgesetzt	LeaguePairingsScreen.cs:ClubAt	
+0x4F0CD	ohne Wirkung		Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
+0x4F0D3	ohne Wirkung		Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
+0x4F119	fehlt	LeaguePairingsScreen.cs:Update	Z3-05: links von x 141 öffnet das Vereinsfenster die Seite Heim, rechts die Seite Auswärts.
+0x4F16B	umgesetzt	LeaguePairingsScreen.cs:Update	
+0x4F174	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x4F17D	ohne Wirkung		Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
+0x4F1C5	umgesetzt	StatisticsStrength.cs:TeamValues	Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
+0x4F1E7	umgesetzt	StatisticsStrength.cs:TeamValues	Im Spiel zeigt die Seite die Teamwerte der Aufstellung (0x952C vorher und nachher).
+0x4F251	umgesetzt	LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText	
+0x4F2B8	umgesetzt	LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText	
+0x4F307	umgesetzt	LeaguePairingsScreen.cs:Draw;ClubScheduleWindow.cs:PlaceText	
+0x4F869	ohne Wirkung		Farbe der Knöpfe; die Funktion 0x4C196 liest das Argument nicht.
+0x4F8B3	umgesetzt	TableScreen.cs:Draw	
+0x4F8B9	ohne Wirkung		Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
+0x4F98A	umgesetzt	TableScreen.cs:Title	
+0x4F998	umgesetzt	TableScreen.cs:Title	
+0x4FA58	umgesetzt	Season.cs:ComputeRanks	Letzter Spieltag beim Sortieren.
+0x4FA97	umgesetzt	Season.cs:ComputeRanks	Letzter Spieltag beim Sortieren.
+0x4FAD1	umgesetzt	TableScreen.cs:Draw	Farbe der Aufstiegsplätze.
+0x4FB51	umgesetzt	TableScreen.cs:Draw	Farbe der Aufstiegsplätze.
+0x4FBD0	umgesetzt	TableScreen.cs:Draw	Vereine der Manager gelb.
+0x4FBDF	umgesetzt	TableScreen.cs:Draw	Vereine der Manager gelb.
+0x4FCD3	umgesetzt	Season.cs:Compute	Tendenz erst ab dem zweiten Spieltag.
+0x4FCE4	umgesetzt	Season.cs:Compute	Tendenz erst ab dem zweiten Spieltag.
+0x4FCF6	umgesetzt	Season.cs:Compute	Tendenz erst ab dem zweiten Spieltag.
+0x4FD18	fehlt	Season.cs:Compute	Z3-15: das Gesicht vergleicht mit dem Platz der Gesamttabelle vom Vortag, auch in den Ansichten Heim und Auswärts.
+0x4FD20	fehlt	Season.cs:Compute	Z3-15: das Gesicht vergleicht mit dem Platz der Gesamttabelle vom Vortag, auch in den Ansichten Heim und Auswärts.
+0x4FD4C	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FD64	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FD7E	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FD96	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FDDF	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FDF7	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FE6D	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FE85	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FE9E	ohne Wirkung		Andere Zählung bei drei Punkten je Sieg; DGROUP 0x7C5 ist immer 2.
+0x4FED2	ohne Wirkung		Andere Zählung bei drei Punkten je Sieg; DGROUP 0x7C5 ist immer 2.
+0x4FEEC	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FF04	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FF25	ohne Wirkung		Andere Zählung bei drei Punkten je Sieg; DGROUP 0x7C5 ist immer 2.
+0x4FF5E	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FF76	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FFC2	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x4FFDA	umgesetzt	Season.cs:ComputeRanks	Heim, Auswärts oder beides.
+0x50024	umgesetzt	TableScreen.cs:Numbers	Vorzeichen der Tordifferenz.
+0x5002E	umgesetzt	TableScreen.cs:Numbers	Vorzeichen der Tordifferenz.
+0x50038	umgesetzt	TableScreen.cs:Numbers	Vorzeichen der Tordifferenz.
+0x500AD	umgesetzt	TableScreen.cs:Draw	
+0x500DD	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x500EB	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x5010E	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x50112	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x50127	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x50130	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x50145	umgesetzt	TableScreen.cs:Update	Knöpfe der Ansicht.
+0x5014B	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x50152	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x50158	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x5016D	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x50179	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x5018A	fehlt	TableScreen.cs:Update	Z3-04: Klick auf eine Zeile öffnet das Vereinsfenster mit der Seite der Ansicht.
+0x501BB	fehlt	TableScreen.cs:Update	Z3-14: nur der Rechtsklick verlässt den Bildschirm, im Remake auch ein Linksklick neben das Fenster.
+0x501C4	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x50208	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x50224	umgesetzt	Season.cs:ComputeRanks	Letzter Spieltag beim Sortieren.
+0x50260	umgesetzt	Season.cs:ComputeRanks	Letzter Spieltag beim Sortieren.
+0x51224	umgesetzt	StatisticsStrength.cs:TeamValues	Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
+0x5122A	fehlt	StatisticsStrength.cs:TeamValues	Z3-19: auch die Werte des Bundestrainers werden beim Öffnen neu gerechnet; das Remake zeigt die gespeicherten.
+0x51241	umgesetzt	StatisticsStrength.cs:TeamValues	Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
+0x512C8	umgesetzt	StrengthScreen.cs:Draw	
+0x51312	ohne Wirkung		Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
+0x5144C	umgesetzt	StatisticsStrength.cs:Compute	
+0x51461	umgesetzt	StatisticsStrength.cs:Compute	
+0x51501	umgesetzt	StatisticsStrength.cs:Compute	
+0x51518	umgesetzt	StatisticsStrength.cs:Compute	
+0x51554	umgesetzt	StatisticsStrength.cs:Compute	
+0x5158C	umgesetzt	StatisticsStrength.cs:Compute	
+0x515A1	umgesetzt	StatisticsStrength.cs:Compute	
+0x515DF	umgesetzt	StrengthScreen.cs:Draw	
+0x515E5	umgesetzt	StrengthScreen.cs:Draw	
+0x515F9	umgesetzt	StrengthScreen.cs:Draw	
+0x51607	umgesetzt	StrengthScreen.cs:Draw	
+0x51688	umgesetzt	StatisticsStrength.cs:Compute	
+0x516C0	umgesetzt	StatisticsStrength.cs:Compute	
+0x51747	umgesetzt	StatisticsStrength.cs:Compute	
+0x517CE	umgesetzt	StatisticsStrength.cs:Compute	
+0x51912	umgesetzt	StrengthScreen.cs:Draw	
+0x5191D	umgesetzt	StrengthScreen.cs:Draw	
+0x5196B	umgesetzt	StrengthScreen.cs:Draw	
+0x5197F	umgesetzt	StrengthScreen.cs:Draw	
+0x519C1	umgesetzt	StrengthScreen.cs:Update	
+0x519C7	umgesetzt	StrengthScreen.cs:Update	
+0x519DD	umgesetzt	StrengthScreen.cs:Update	
+0x519E6	umgesetzt	StrengthScreen.cs:Update	
+0x519FB	umgesetzt	StrengthScreen.cs:Update	
+0x51A02	umgesetzt	StrengthScreen.cs:RowAt	
+0x51A08	umgesetzt	StrengthScreen.cs:RowAt	
+0x51A0D	umgesetzt	StrengthScreen.cs:RowAt	
+0x51A26	umgesetzt	StrengthScreen.cs:RowAt	
+0x51A37	umgesetzt	StrengthScreen.cs:RowAt	
+0x51A69	fehlt	StrengthScreen.cs:Update	Z3-14: nur der Rechtsklick verlässt den Bildschirm, im Remake auch ein Linksklick neben das Fenster.
+0x51A9A	ohne Wirkung		Verwaltet nur die Liste der Knopfplätze.
+0x51AC3	umgesetzt	TableScreen.cs:Draw	Fester Wert statt der Bilanz in der Tabelle.
+0x51AE1	umgesetzt	ClubInfoWindow.cs:Form	
+0x51AE7	umgesetzt	ClubInfoWindow.cs:Form	
+0x51AF7	umgesetzt	ClubInfoWindow.cs:Form	
+0x51AFD	umgesetzt	ClubInfoWindow.cs:Form	
+0x51B08	umgesetzt	ClubInfoWindow.cs:Form	
+0x51B0E	umgesetzt	ClubInfoWindow.cs:Form	
+0x51B1B	umgesetzt	ClubInfoWindow.cs:Form	
+0x51B75	umgesetzt	ClubInfoWindow.cs:Form	
+0x51ED2	umgesetzt	LiveWidgets.cs:Clock	
+0x51EE7	umgesetzt	LiveWidgets.cs:Clock	
+0x51FE6	ohne Wirkung		Endlosschleife hinter dem Schlussbild; der einzige Aufrufer übergibt 0.
+0x51FF5	umgesetzt	MatchEngine.Scoreboard.cs:MaxRows	Höchstens vier Reihen.
+0x52000	umgesetzt	LiveMatchScreen.cs:DrawBoard	Spielstand.
+0x52010	umgesetzt	LiveMatchScreen.cs:DrawBoard	Spielstand.
+0x520AA	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x520B5	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x520CF	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x520E6	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x520EF	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x52126	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x5215A	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung, 0x5A während der Minuten); das Remake liest den Stand aus dem Bericht.
+0x52163	umgesetzt	LiveMatchScreen.cs:DrawBoard	Spielstand.
+0x5226E	umgesetzt	LiveReporter.cs:MouthSequence	
+0x52273	umgesetzt	LiveReporter.cs:MouthSequence	
+0x52284	umgesetzt	LiveReporter.cs:MouthSequence	
+0x5228A	umgesetzt	LiveReporter.cs:MouthSequence	
+0x522A3	umgesetzt	LiveReporter.cs:MouthSequence	
+0x522BE	umgesetzt	LiveReporter.cs:MouthSequence	
+0x522D5	umgesetzt	LiveReporter.cs:MouthSequence	
+0x522F5	umgesetzt	LiveReporter.cs:Wink	
+0x52391	umgesetzt	LiveReporter.cs:MoveMouth	
+0x523ED	umgesetzt	LiveReporter.cs:MoveMouth	
+0x524D3	umgesetzt	LiveReporter.cs:Speak	
+0x524DE	umgesetzt	LiveReporter.cs:Speak	
+0x524F3	umgesetzt	LiveReporter.cs:Speak	
+0x5251A	umgesetzt	LiveReporter.cs:Speak	
+0x5252F	umgesetzt	LiveReporter.cs:Message	
+0x52539	umgesetzt	LiveReporter.cs:Message	
+0x52562	umgesetzt	LiveReporter.cs:Message	
+0x52584	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle.
+0x52588	umgesetzt	LiveReporter.cs:HeaderText	
+0x525D7	umgesetzt	LiveReporter.cs:Message	
+0x525F1	umgesetzt	LiveReporter.cs:Message	
+0x5263F	umgesetzt	LiveReporter.cs:Message	
+0x526C2	umgesetzt	LiveReporter.cs:Message	
+0x526E6	umgesetzt	LiveReporter.cs:Message	
+0x526F9	umgesetzt	LiveReporter.cs:Message	
+0x5276F	umgesetzt	LiveReporter.cs:Message	
+0x52776	umgesetzt	LiveReporter.cs:Message	
+0x5279D	fehlt	LiveReporter.cs:Message	Z3-11: bei einer Verletzung mit Darstellung 0 steht in der Zusammenfassung oben der Vereinsname, im Remake „Verletzt:“.
+0x527AC	ohne Wirkung		Grenzprüfung des Übersetzers vor der Sprungtabelle.
+0x527B0	umgesetzt	LiveReporter.cs:EventText	
+0x527EA	umgesetzt	LiveReporter.cs:Message	
+0x52815	umgesetzt	LiveReporter.cs:Message	
+0x5284E	umgesetzt	LiveReporter.cs:Message	
+0x5289C	umgesetzt	LiveReporter.cs:Message	
+0x52906	umgesetzt	LiveReporter.cs:Message	
+0x5292A	umgesetzt	LiveReporter.cs:Message	
+0x5294E	umgesetzt	LiveReporter.cs:Message	
+0x52964	umgesetzt	LiveReporter.cs:Message	
+0x529EE	umgesetzt	LiveReporter.cs:Message	
+0x52A16	umgesetzt	LiveReporter.cs:Message	
+0x52A1C	umgesetzt	LiveReporter.cs:Message	
+0x52A22	umgesetzt	LiveReporter.cs:Message	
+0x52A3A	umgesetzt	LiveReporter.cs:Message	
+0x52A71	umgesetzt	LiveReporter.cs:Message	
+0x52A77	umgesetzt	LiveReporter.cs:Message	
+0x52A92	umgesetzt	GoalSceneSelection.cs:PenaltyReason	
+0x52ACF	umgesetzt	LiveReporter.cs:Message	
+0x52AFB	umgesetzt	LiveReporter.cs:Message	
+0x52B28	umgesetzt	LiveReporter.cs:Message	
+0x52BE9	umgesetzt	LiveMatchScreen.cs:RinkScript	Ohne Live-Bildschirm keine Tafel.
+0x52BF1	umgesetzt	LiveMatchScreen.cs:RinkScript	Ohne Live-Bildschirm keine Tafel.
+0x52C14	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x52C27	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x52C35	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x52C3B	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x52C41	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x52CAC	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52CF2	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52D29	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52D3D	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52D67	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52E95	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52ECE	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52F58	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52FA1	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x52FF3	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x5303E	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x531A9	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x53211	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x5321D	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x53229	umgesetzt	LiveMatchScreen.cs:Draw	Tafel je Reihe.
+0x53243	umgesetzt	LiveWidgets.cs:Digit	
+0x53317	umgesetzt	LiveWidgets.cs:VerticalBar	
+0x53323	umgesetzt	LiveWidgets.cs:VerticalBar	
+0x53379	umgesetzt	LiveWidgets.cs:VerticalBar	
+0x53381	umgesetzt	LiveWidgets.cs:VerticalBar	
+0x533C9	umgesetzt	LiveWidgets.cs:VerticalBar	
+0x533E3	umgesetzt	LiveWidgets.cs:HorizontalBar	
+0x533E9	umgesetzt	LiveWidgets.cs:HorizontalBar	
+0x5340E	umgesetzt	LiveWidgets.cs:HorizontalBar	
+0x5344B	umgesetzt	LiveWidgets.cs:HorizontalBar	
+0x53460	umgesetzt	LiveWidgets.cs:Lamp	
+0x5354C	umgesetzt	LiveMatchScreen.cs:Draw	
+0x5356C	ohne Wirkung		Aufbau und Überblenden nur, wenn das Bild nicht schon steht; das Remake zeichnet jedes Bild ganz.
+0x53575	ohne Wirkung		Aufbau und Überblenden nur, wenn das Bild nicht schon steht; das Remake zeichnet jedes Bild ganz.
+0x535AC	ohne Wirkung		Leert die Liste der Anzeigereihen; das Remake beginnt mit einer neuen Liste.
+0x535AE	ohne Wirkung		Leert die Liste der Anzeigereihen; das Remake beginnt mit einer neuen Liste.
+0x535B4	ohne Wirkung		Leert die Liste der Anzeigereihen; das Remake beginnt mit einer neuen Liste.
+0x535BD	ohne Wirkung		Aufbau und Überblenden nur, wenn das Bild nicht schon steht; das Remake zeichnet jedes Bild ganz.
+0x536DD	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53743	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53796	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53798	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x5379D	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x537A9	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x537B1	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x537B7	fehlt	LiveMatchScreen.cs:DrawBuild	Z3-16: Gegner im Europapokal zeigen das Bild kb\143, im Remake bleibt die Stelle leer.
+0x53884	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x538EE	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53941	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53943	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53948	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53954	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x5395C	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53962	fehlt	LiveMatchScreen.cs:DrawBuild	Z3-16: Gegner im Europapokal zeigen das Bild kb\143, im Remake bleibt die Stelle leer.
+0x53A34	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53A4F	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53A73	ohne Wirkung		Nimmt die Marke 200.000 der Zuschauer eines Gastmanagers heraus; sie entsteht nur bei DGROUP 0xD0C0 = 2, das kein Code setzt (0x54BA4).
+0x53A75	ohne Wirkung		Nimmt die Marke 200.000 der Zuschauer eines Gastmanagers heraus; sie entsteht nur bei DGROUP 0xD0C0 = 2, das kein Code setzt (0x54BA4).
+0x53A7C	ohne Wirkung		Nimmt die Marke 200.000 der Zuschauer eines Gastmanagers heraus; sie entsteht nur bei DGROUP 0xD0C0 = 2, das kein Code setzt (0x54BA4).
+0x53A91	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53A9A	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53AEE	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53AF3	umgesetzt	LiveMatchScreen.cs:SpectatorLine	
+0x53B3F	ohne Wirkung		Merkt Paarungen zweier Manager in einem Feld, das niemand liest.
+0x53B59	umgesetzt	LiveMatchScreen.cs:DrawBuild	
+0x53BDE	ohne Wirkung		Aufbau und Überblenden nur, wenn das Bild nicht schon steht; das Remake zeichnet jedes Bild ganz.
+0x53C3C	umgesetzt	GoalScenePlayer.cs:SeparateColors	
+0x53C41	umgesetzt	GoalScenePlayer.cs:SeparateColors	
+0x53C70	ohne Wirkung		Bestimmt nur den Zeiger auf den Kaderplatz bei Verletzungen.
+0x53C9A	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	
+0x53CB1	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53CBA	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53CCC	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53CD1	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53CD7	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53CFE	umgesetzt	MatchEngine.Scoreboard.cs:Count	
+0x53D2A	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D2F	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D41	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D4A	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D5C	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D62	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D6B	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D71	ohne Wirkung		Sucht nur den Manager der Seite für die Prüfung 0x53D85.
+0x53D85	fehlt	MatchEngine.GoalScene.cs:GoalScene	Z3-18: ohne einen einzigen Eingesetzten endet die Szene vor Szenenwahl und Reporter; das Remake zieht die Szene trotzdem.
+0x53D96	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	
+0x53DB8	umgesetzt	LiveMatchScreen.cs:Messages	
+0x53DBD	umgesetzt	LiveMatchScreen.cs:Messages	
+0x53DC2	umgesetzt	LiveMatchScreen.cs:Messages	
+0x53DD6	fehlt	LiveMatchScreen.cs:LiveShootoutShots	Z3-06: im Penaltyschießen mit Darstellung 0 meldet der Reporter jeden Schuss („Penalty:“) und zieht dabei Zufall.
+0x53DE1	umgesetzt	LiveMatchScreen.cs:GoalScene	
+0x53DED	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x53E07	umgesetzt	LiveMatchScreen.cs:GoalScene	
+0x53E13	umgesetzt	LiveMatchScreen.cs:ScenesOfMinute	Spielstand vor der Chance.
+0x53E99	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung); das Remake liest den Stand aus dem Bericht.
+0x53EC3	ohne Wirkung		Marken im Ergebnisbyte (30 je Verlängerung); das Remake liest den Stand aus dem Bericht.
+0x53EC9	umgesetzt	LiveMatchScreen.cs:ScenesOfMinute	Spielstand vor der Chance.
+0x53ECF	umgesetzt	LiveMatchScreen.cs:ScenesOfMinute	Spielstand vor der Chance.
+0x53ED8	umgesetzt	LiveMatchScreen.cs:ScenesOfMinute	Spielstand vor der Chance.
+0x53EE1	umgesetzt	LiveMatchScreen.cs:ScenesOfMinute	Spielstand vor der Chance.
+0x53EED	umgesetzt	GoalSceneCall.cs:Spectators	
+0x53F07	umgesetzt	GoalSceneCall.cs:Spectators	
+0x53F7A	umgesetzt	LiveMatchScreen.cs:GoalScene	
+0x53F81	umgesetzt	LiveMatchScreen.cs:GoalScene	
+0x5403E	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x5405A	umgesetzt	GoalSceneCall.cs:MaxPlays	
+0x5405F	fehlt	LiveMatchScreen.cs:GoalScene	Z3-17: die Wiederholung mit „r“ oder „w“ zieht eine neue Szene aus dem Spielzufall, im Remake läuft dieselbe ohne Zug.
+0x54067	fehlt	LiveMatchScreen.cs:GoalScene	Z3-17: die Wiederholung mit „r“ oder „w“ zieht eine neue Szene aus dem Spielzufall, im Remake läuft dieselbe ohne Zug.
+0x5409A	umgesetzt	LiveMatchScreen.cs:Report	
+0x540A1	umgesetzt	LiveMatchScreen.cs:Report	
+0x540F2	umgesetzt	LiveMatchScreen.cs:Report	
+0x540FC	umgesetzt	LiveMatchScreen.cs:Report	
+0x54139	umgesetzt	LiveMatchScreen.cs:InjuryMessages	
+0x5413F	umgesetzt	LiveMatchScreen.cs:InjuryMessages	
+0x54172	umgesetzt	LiveMatchScreen.cs:InjuryLineup	
+0x5417B	bewusst anders	MainMenuScreen.cs:Update	Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x541A7	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x541C0	umgesetzt	LiveMatchScreen.cs:DrawBoard	
+0x56808	umgesetzt	GoalSceneRinkView.cs:Build	Betriebsarten des Abspielers.
+0x56811	umgesetzt	GoalSceneRinkView.cs:Build	Betriebsarten des Abspielers.
+0x56829	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x5682B	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56832	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56883	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56885	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x5688C	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56893	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x568AE	umgesetzt	GoalSceneRinkView.cs:BuildHallLevel	
+0x568B4	umgesetzt	GoalSceneRinkView.cs:BuildHallLevel	
+0x568CB	umgesetzt	GoalSceneRink.cs:MapGraphic	
+0x568D1	umgesetzt	GoalSceneRink.cs:MapGraphic	
+0x568D7	umgesetzt	GoalSceneRink.cs:MapGraphic	
+0x568E5	umgesetzt	GoalScenePlayer.cs:GoalSceneGraphics	Nummern der beiden letzten Bilder.
+0x568EF	umgesetzt	GoalScenePlayer.cs:GoalSceneGraphics	Nummern der beiden letzten Bilder.
+0x568FF	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x5693A	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x5694B	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x569A6	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x569B5	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x569F8	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56A33	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56A5B	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56A80	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56A9A	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56AC0	umgesetzt	GoalSceneRinkView.cs:Build	Betriebsarten des Abspielers.
+0x56B58	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	Szene für sechs Feldspieler.
+0x56B7A	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	Szene für sechs Feldspieler.
+0x56B84	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	Szene für sechs Feldspieler.
+0x56BA6	umgesetzt	MatchEngine.GoalScene.cs:GoalScene	Szene für sechs Feldspieler.
+0x56BCB	ohne Wirkung		Szenendatei fehlt; mit den Dateien des Spiels kommt das nicht vor.
+0x56BEA	umgesetzt	LiveMatchScreen.cs:GoalScene	Einzelszene oder Dauer-Eisfeld.
+0x56CB5	umgesetzt	LiveMatchScreen.cs:GoalScene	Einzelszene oder Dauer-Eisfeld.
+0x56CF4	umgesetzt	GoalScene.cs:Parse	Endmarke.
+0x56D15	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D1C	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D34	ohne Wirkung		Warten auf den Bildtakt; das Remake zählt Bilder.
+0x56D49	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D50	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D70	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D77	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56D8F	ohne Wirkung		Warten auf den Bildtakt; das Remake zählt Bilder.
+0x56D9C	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56DA3	umgesetzt	GoalSceneScreen.cs:PlaySound	
+0x56DBB	ohne Wirkung		Warten auf den Bildtakt; das Remake zählt Bilder.
+0x56DC1	umgesetzt	GoalScene.cs:Parse	Endmarke.
+0x56DDD	umgesetzt	GoalSceneScreen.cs:Tick	Tor zählt nach der Szene.
+0x56DE3	umgesetzt	GoalSceneScreen.cs:Tick	Tor zählt nach der Szene.
+0x56E1B	umgesetzt	LiveMatchScreen.cs:GoalScene	Einzelszene oder Dauer-Eisfeld.
+0x56E2F	ohne Wirkung		Rückgabewert, den kein Aufrufer liest.
+0x56E3B	umgesetzt	LiveMatchScreen.cs:GoalScene	Einzelszene oder Dauer-Eisfeld.
+0x56E58	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56E7B	ohne Wirkung		Speicher prüfen, Bilder laden und freigeben.
+0x56EA3	umgesetzt	LiveMatchScreen.cs:GoalScene	Einzelszene oder Dauer-Eisfeld.
+0x56EE8	umgesetzt	GoalScenePlayer.cs:DrawHeader	
+0x56EFD	umgesetzt	GoalScenePlayer.cs:DrawHeader	
