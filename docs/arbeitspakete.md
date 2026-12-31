@@ -201,6 +201,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   (Soll = Ist); sehr kurze Klicks aus #1572 wirken weiter genau einmal.
 - **Berührungen:** Braucht ein Fund eine Datei einer anderen Spur, nur minimal und im PR begründet. `verlauf-saison` startet, sobald `dosbox-saison` gemergt ist, und stimmt Überschneidungen im Kern mit der Leitstelle ab.
 - **Status `funde-live`:** Erstreview „ja“, zwei P3 behoben, wartet auf die Delta-Prüfung der Leitstelle (#1590): alle sieben Funde; elf Zweige der Liste erledigt, Nachbildung `r36_funde_live.py`.
+- **Status `funde-verein`:** fertig, wartet auf Review (Claude Code, 31.12.2026, #1593).
 - **Status:** offen.
   - `funde-vertrag-markt`: umgesetzt (#1591), Erstreview ja, zwei P3 behoben, wartet auf die Delta-Prüfung. Z1-02, Z1-03, Z1-06 (Gehalt), Z1-10, Z3-07, Z3-08, Z3-09 (ohne die Aufstellungen), Z3-14 (Verträge), Z3-21, Z3-23 und der Zeilenklick in „Verträge“.
 
