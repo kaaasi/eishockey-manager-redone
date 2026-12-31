@@ -29,8 +29,10 @@ public sealed record InputFrame<TKey>(
 /// </summary>
 /// <remarks>
 /// Für die Bildschirme sieht es aus wie bei der Abfrage je Bild: Jede Maustaste ändert ihren Zustand höchstens einmal je Bild, es gibt
-/// höchstens einen Klick je Bild, und jede Taste zählt höchstens einmal. Was darüber hinausgeht, wartet in der Reihenfolge der Eingabe auf
-/// das nächste Bild. Jedes Drücken wirkt genau einmal. Nicht für mehrere Threads.
+/// höchstens einen Klick je Bild, und jede Taste zählt höchstens einmal. Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf
+/// das nächste Bild. Der Reihenfolge der Eingabe entspricht sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse,
+/// MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so vor einer Taste wirken, die im selben Bild früher gedrückt wurde.
+/// Jedes Drücken wirkt genau einmal. Nicht für mehrere Threads.
 /// </remarks>
 /// <typeparam name="TKey">Tastentyp der Plattform.</typeparam>
 public sealed class InputQueue<TKey> where TKey : notnull
@@ -129,8 +131,8 @@ public sealed class InputQueue<TKey> where TKey : notnull
     }
 
     /// <summary>
-    /// Verwirft Klicks und Tasten, die schon wieder losgelassen sind. Für das erste Bild nach langem Rechnen aufrufen: Sie galten dem Bild
-    /// davor und träfen sonst einen Bildschirm, den der Spieler noch nicht gesehen hat. Gehaltene Tasten und getippter Text bleiben.
+    /// Verwirft Klicks und Tasten, die schon wieder losgelassen sind; wann das nötig ist, entscheidet <see cref="InputExpiry"/>. Gehaltene
+    /// Tasten und getippter Text bleiben.
     /// </summary>
     public void DropCompleted()
     {

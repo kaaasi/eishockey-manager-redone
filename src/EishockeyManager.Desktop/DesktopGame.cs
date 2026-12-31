@@ -28,16 +28,12 @@ public sealed class DesktopGame : Game
         (XnaKeys.PageUp, UiKey.PageUp), (XnaKeys.PageDown, UiKey.PageDown),
     ];
 
-    /// <summary>
-    /// So lange darf ein Bild dauern, ehe inzwischen beendete Klicks und Tasten verfallen (<see cref="InputQueue{TKey}.DropCompleted"/>).
-    /// </summary>
-    private static readonly TimeSpan StallLimit = TimeSpan.FromMilliseconds(250);
-
     private readonly GraphicsDeviceManager _graphics;
     private readonly WindowMode _windowMode = new(Surface.Width * DefaultScale, Surface.Height * DefaultScale);
     private readonly InputQueue<XnaKeys> _queue = new();
     private SdlEvents? _events;
-    private long _lastUpdate = Stopwatch.GetTimestamp();
+    private readonly InputExpiry _expiry = new();
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
     private volatile StrongBox<Rect>? _windowArea; // für den Thread der Ordnerwahl
     private ScreenHost? _host;
     private GameFolderNotice? _notice;
@@ -130,9 +126,8 @@ public sealed class DesktopGame : Game
         var mouse = Mouse.GetState();
         if (_events is null)
             QueueMouseChanges(mouse);
-        if (Stopwatch.GetElapsedTime(_lastUpdate) > StallLimit)
+        if (_expiry.Update(_clock.Elapsed, (object?)_bugReport.Window ?? (object?)_notice ?? _host?.Current))
             _queue.DropCompleted();
-        _lastUpdate = Stopwatch.GetTimestamp();
         var frame = _queue.Next(IsActive, mouse.LeftButton == ButtonState.Pressed, mouse.RightButton == ButtonState.Pressed);
 
         ReadInput(frame, mouse); // vor dem Umschalten: Die Mausstelle gilt für die Darstellung, die der Spieler gesehen hat
@@ -258,6 +253,7 @@ public sealed class DesktopGame : Game
         _batch.End();
         _bugReport.AfterDraw(_surface);
         base.Draw(gameTime);
+        _expiry.Drawn();
     }
 
     /// <summary>Größte ganzzahlige Vergrößerung, die ins Fenster passt, mittig.</summary>

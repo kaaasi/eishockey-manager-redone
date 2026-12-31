@@ -91,6 +91,20 @@ public sealed class FensterBedienungTests
         Assert.Equal([(1, 1), (2, 2)], clicks.Select(f => f.ClickAt!.Value));
     }
 
+    /// <summary>Verschränkt gedrückt trennt kein Loslassen die Klicks: Trotzdem höchstens einer je Bild, jeder einmal und an seiner Stelle.</summary>
+    [Fact]
+    public void LinksUndRechtsVerschraenkt_HoechstensEinKlickJeBild()
+    {
+        _queue.ButtonDown(MouseButton.Left, 1, 1);
+        _queue.ButtonDown(MouseButton.Right, 2, 2);
+        _queue.ButtonUp(MouseButton.Right);
+        _queue.ButtonUp(MouseButton.Left);
+        var frames = Enumerable.Range(0, 5).Select(_ => Next()).ToList();
+        Assert.Equal([(true, false), (false, true), (false, false), (false, false), (false, false)], frames.Select(f => (f.LeftClick, f.RightClick)));
+        Assert.Equal([(1, 1), (2, 2), null, null, null], frames.Select(f => f.ClickAt));
+        Assert.True(Quiet(frames[4]));
+    }
+
     [Fact]
     public void Tastenwiederholung_ZaehltNicht()
     {
@@ -184,6 +198,169 @@ public sealed class FensterBedienungTests
         Click(MouseButton.Left, 2, 2);
         _queue.DropCompleted();
         Assert.True(Quiet(Next()));
+    }
+
+    // ---- Verfall nach langem Rechnen und Bildschirmwechsel -----------------------------------------
+
+    /// <summary>
+    /// Bildschleife wie in MonoGame: Eingaben einmal je Durchlauf abholen, dann so viele <c>Update</c>, wie Zeit aufgelaufen ist, dann zeichnen.
+    /// Was während <c>Update</c> und Zeichnen eintrifft, kommt erst beim nächsten Abholen an.
+    /// </summary>
+    private sealed class FakeLoop(InputQueue<char> queue)
+    {
+        private const double Step = 1000.0 / 60;
+
+        private readonly InputExpiry _expiry = new();
+        private readonly List<Action> _arriving = [];
+        private double _now, _behind = Step;
+
+        public object View { get; private set; } = "Bildschirm 0";
+
+        /// <summary>Bildschirm, auf dem jeder Klick und jede Taste gewirkt hat.</summary>
+        public List<object> Hits { get; } = [];
+
+        /// <summary>Ein Durchlauf; <paramref name="work"/> bekommt die Nummer des <c>Update</c> darin.</summary>
+        public int Pass(double draw = 1, Action<int>? work = null)
+        {
+            _arriving.ForEach(a => a());
+            _arriving.Clear();
+            var start = _now;
+            var updates = 0;
+            for (; _behind >= Step; _behind -= Step, updates++)
+            {
+                if (_expiry.Update(TimeSpan.FromMilliseconds(_now), View))
+                    queue.DropCompleted();
+                var frame = queue.Next(true, false, false);
+                if (frame.LeftClick || frame.Keys.Count > 0)
+                    Hits.Add(View);
+                work?.Invoke(updates);
+            }
+            _now += draw;
+            _expiry.Drawn();
+            _behind += _now - start;
+            if (_behind < Step) // MonoGame wartet auf den nächsten Schritt
+                (_now, _behind) = (_now + Step - _behind, Step);
+            return updates;
+        }
+
+        public void Compute(double milliseconds, Action? input = null)
+        {
+            _now += milliseconds;
+            if (input is not null)
+                _arriving.Add(input);
+        }
+
+        public void Switch() => View = new object();
+    }
+
+    private void ClickAndPress()
+    {
+        Click(MouseButton.Left, 1, 1);
+        Press(Enter);
+    }
+
+    /// <summary>
+    /// Wegen des langsamen Zeichnens holt jeder Durchlauf mehrere <c>Update</c> nach, und nicht das letzte rechnet lange: Das nächste sieht
+    /// die lange Pause, aber noch nicht die Eingaben daraus.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(40)]
+    public void LangesBild_EingabenDarausVerfallen(double draw)
+    {
+        var loop = new FakeLoop(_queue);
+        loop.Pass(draw);
+        var updates = loop.Pass(draw, i =>
+        {
+            if (i == 0)
+                loop.Compute(400, ClickAndPress);
+        });
+        Assert.Equal(draw > 20, updates > 1);
+        for (var i = 0; i < 5; i++)
+            loop.Pass(draw);
+        Assert.Empty(loop.Hits);
+        Assert.True(Quiet(Next()));
+    }
+
+    /// <summary>Das zweite lange Bild ist eines von vielen nachgeholten <c>Update</c> nach dem ersten.</summary>
+    [Fact]
+    public void ZweiLangeBilderNacheinander_EingabenDarausVerfallen()
+    {
+        var loop = new FakeLoop(_queue);
+        loop.Pass();
+        loop.Pass(work: _ => loop.Compute(400));
+        var updates = loop.Pass(work: i =>
+        {
+            if (i == 1)
+                loop.Compute(400, ClickAndPress);
+        });
+        Assert.True(updates > 2);
+        for (var i = 0; i < 5; i++)
+            loop.Pass();
+        Assert.Empty(loop.Hits);
+    }
+
+    /// <summary>Auch unter der Grenze: Der Klick galt dem Bildschirm davor. Der erste Klick danach wirkt wieder.</summary>
+    [Theory]
+    [InlineData(5, 1)]
+    [InlineData(200, 1)]
+    [InlineData(200, 40)]
+    public void Bildschirmwechsel_EingabenDarausVerfallen(double milliseconds, double draw)
+    {
+        var loop = new FakeLoop(_queue);
+        loop.Pass(draw);
+        loop.Pass(draw, i =>
+        {
+            if (i != 0)
+                return;
+            loop.Compute(milliseconds, ClickAndPress);
+            loop.Switch();
+        });
+        loop.Pass(draw);
+        loop.Pass(draw);
+        Assert.Empty(loop.Hits);
+        Click(MouseButton.Left, 1, 1);
+        loop.Pass(draw);
+        Assert.Equal([loop.View], loop.Hits);
+    }
+
+    /// <summary>Der zweite Klick eines Doppelklicks wartet schon, wenn der erste den Bildschirm wechselt; er trifft nicht den neuen.</summary>
+    [Fact]
+    public void Bildschirmwechsel_WartenderKlickVerfaelltAuchVorDemZeichnen()
+    {
+        var loop = new FakeLoop(_queue);
+        loop.Pass(60);
+        Click(MouseButton.Left, 1, 1);
+        Click(MouseButton.Left, 1, 1);
+        var before = loop.View;
+        var updates = loop.Pass(60, i =>
+        {
+            if (i == 0)
+                loop.Switch();
+        });
+        Assert.True(updates > 2);
+        loop.Pass();
+        Assert.Equal([before], loop.Hits);
+    }
+
+    /// <summary>Ohne Wechsel geht unter der Grenze nichts verloren, auch nicht beim Nachholen mehrerer <c>Update</c>.</summary>
+    [Theory]
+    [InlineData(5, 1)]
+    [InlineData(200, 1)]
+    [InlineData(200, 40)]
+    public void OhneBildschirmwechsel_KurzeKlicksWirkenAlle(double milliseconds, double draw)
+    {
+        var loop = new FakeLoop(_queue);
+        loop.Pass(draw);
+        for (var i = 0; i < 20; i++)
+            loop.Pass(draw, n =>
+            {
+                if (n == 0)
+                    loop.Compute(milliseconds, () => Click(MouseButton.Left, 1, 1));
+            });
+        for (var i = 0; i < 60; i++)
+            loop.Pass();
+        Assert.Equal(20, loop.Hits.Count);
     }
 
     // ---- Vollbild ----------------------------------------------------------------------------------
