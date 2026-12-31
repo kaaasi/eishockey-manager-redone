@@ -86,16 +86,20 @@ public static class MatchIntervention
     {
         if (screen == InterventionMode.Tactics)
         {
+            team.TacticsBlock = game.Squads.TacticsBlockOf(club);
             OnTacticsLeft(team, MatchEngine.CoachOf(game, club)?.Tactics ?? club.Tactics);
             return;
         }
-        club.MoveFieldedIntoFreeCells();
+        if (MatchEngine.CoachOf(game, club) is { } coach)
+            coach.OrderFormation();
+        else
+            club.OrderLineupCells();
         TakeOverLineup(game, team, club);
         MatchEngine.OnLineupLeftInMatch(team);
     }
 
     /// <summary>
-    /// Taktikbildschirm im Spiel verlassen. [ORIGINAL] 0x48E62 schreibt Vereinsfeld 0x26 = Grundwert + Zuschlag „Unentschieden“ ohne Bedingung, auch
+    /// Taktikbildschirm im Spiel verlassen. [ORIGINAL] 0x48E62 schreibt Vereinsfeld 0x26 = Grundwert + Zuschlag „Unentschieden“ des gezeigten Blocks ohne Bedingung, auch
     /// ohne Änderung und bei jedem Spielstand (Datei 0x4902B–0x4903E); dasselbe Feld liest die Minutenrechnung sofort. Mit Reihe überschreibt es das
     /// Nachführen 0x939A in der nächsten geraden Minute (außer „MANUELL“), ohne Reihe gilt es bis zum Spielende. Die Angriffsbits 0x2C schreibt der
     /// Bildschirm nicht: Ein geänderter Angriff wirkt erst mit 0x939A, ohne Reihe also nicht in diesem Spiel. Nachbildung
@@ -103,8 +107,10 @@ public static class MatchIntervention
     /// </summary>
     internal static void OnTacticsLeft(LiveTeam team, Tactics tactics)
     {
-        if (team.Managed)
-            team.Effort = Math.Clamp(tactics.EffortAfterScreen, 0, MaxEffort);
+        if (!team.Managed)
+            return;
+        tactics.TrimEffort(team.TacticsBlock);
+        team.Effort = Math.Clamp(tactics.EffortAfterScreen(team.TacticsBlock), 0, MaxEffort);
     }
 
     /// <summary>
@@ -155,7 +161,8 @@ public static class LiveLineup
         var boxed = team.Box.Occupants.Where(o => o is not null).ToHashSet();
         foreach (var p in squad.Players)
         {
-            var position = club.MatchPosition(p.Player);
+            // [ORIGINAL] Ein Verletzter behält +0x15: Ihn stellt im Spiel niemand um (Datei 0x40E01–0x40E27).
+            var position = p.Player.InjuredGames > 0 ? p.Position : club.MatchPosition(p.Player);
             var touched = position != p.Position;
             p.Position = position;
             if (!boxed.Contains(p))

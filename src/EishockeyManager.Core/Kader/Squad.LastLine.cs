@@ -93,7 +93,7 @@ public sealed partial class Club
     /// Eingesetzte mit Reihe, aber ohne Zelle (<see cref="IsFielded"/>, z. B. der dritte Verteidiger der Reihe 3), rücken in eine frei gewordene
     /// Zelle ihrer Reihe; die Hälfte steht danach in Kaderfolge. [ORIGINAL] Jeder Aufbau des Gitters ordnet alle Kaderplätze nach +0x15 in die erste
     /// freie Zelle ihrer Hälfte (Datei 0x40478–0x404D7), einen Torhüter nur in die Torzelle (Datei 0x4048A); +0x15 und +0x0A bleiben. Bis zum
-    /// Verlassen bleibt die geleerte Zelle leer. Das Remake zieht mit 0x952C (Verlassen der Aufstellung, Tageslauf) und beim Bereinigen nach, nicht
+    /// Verlassen bleibt die geleerte Zelle leer (<see cref="Lineup.OrderCells"/>). Das Remake zieht mit 0x952C (Verlassen der Aufstellung, Tageslauf) und beim Bereinigen nach, nicht
     /// beim Öffnen (AGENTS.md §4); dabei ändert sich nur die Zelle, nicht die Reihe. Nachbildung <c>r36_aufstellung_reste.py</c>, Abschnitt 5.
     /// </summary>
     internal void MoveFieldedIntoFreeCells()
@@ -103,10 +103,54 @@ public sealed partial class Club
             if (player.LastLine != 0 && !Lineup.Contains(player) && IsFielded(player) && Lineup.TryPlaceByLine(player, player.LastLine, squad))
                 player.SetLastLine(0);
     }
+
+    /// <summary>
+    /// Verletzung im Spiel: Der Verletzte ist nicht mehr eingesetzt (<see cref="DropInjuredFromDressed"/>), seine Reihe +0x15 bleibt. [ORIGINAL] Der
+    /// Aufbau des Gitters überspringt ihn (Datei 0x403FA–0x4041F): Öffnet der Manager im Halt die Aufstellung, stehen die übrigen lückenlos, und wer
+    /// bisher keine Zelle hatte, z. B. der dritte Verteidiger der Reihe 3, steht schon in einer. Das gehört zum Ereignis, nicht zum Öffnen (AGENTS.md
+    /// §4). Der Verletzte steht unsichtbar in der letzten Zelle seiner Hälfte (<see cref="LineupGrid.PlayerAt"/>), solange sie niemand braucht.
+    /// </summary>
+    internal void OnInjuredInMatch()
+    {
+        DropInjuredFromDressed();
+        var waiting = Players.Where(p => !Lineup.Contains(p) && IsFielded(p)).Select(p => p.LastLine).ToHashSet();
+        Lineup.TakeInjuredOut(waiting.Contains);
+        OrderLineupCells();
+    }
+
+    /// <summary>Wie der nächste Aufbau des Gitters: Nachrücken (<see cref="MoveFieldedIntoFreeCells"/>), dann <see cref="Lineup.OrderCells"/>.</summary>
+    internal void OrderLineupCells()
+    {
+        MoveFieldedIntoFreeCells();
+        Lineup.OrderCells(Players);
+    }
 }
 
 public sealed partial class Lineup
 {
+    /// <summary>
+    /// Ordnet jede Hälfte jeder Reihe lückenlos in Kaderfolge. [ORIGINAL] Jeder Aufbau des Gitters verteilt die Kaderplätze nach +0x15 in die erste
+    /// freie Zelle ihrer Hälfte (Datei 0x40478–0x404D7; Nachbildung <c>k07_sechster.py</c>, Abschnitt d): Eine geleerte Zelle bleibt nur bis zum
+    /// Verlassen leer. +0x15 ändert sich nicht. Das Remake ordnet beim Verlassen und mit 0x952C, nicht beim Öffnen (AGENTS.md §4). [APPROX] Ein Torhüter
+    /// in einer Feldreihe steht hinter den Feldspielern; im Original zeigt ihn das Gitter in der Torzelle oder gar nicht (Datei 0x4048A).
+    /// </summary>
+    internal void OrderCells(IReadOnlyList<Player> squad)
+    {
+        var order = squad.Select((p, i) => (p, i)).ToDictionary(x => x.p, x => x.i);
+        for (var line = 0; line < Blocks; line++)
+            foreach (var half in new[] { Formats.PlayerRole.Forward, Formats.PlayerRole.Defender })
+            {
+                var cells = SlotsOfLine(line, half).ToList();
+                if (line == 0 && half == Formats.PlayerRole.Defender)
+                    cells.Add(LineupSlot.SixthSkater);
+                var players = cells.Select(c => this[c]).OfType<Player>()
+                    .OrderBy(p => p.InjuredGames > 0 || p.Role == Formats.PlayerRole.Goalkeeper)
+                    .ThenBy(p => order.GetValueOrDefault(p, int.MaxValue)).ToList();
+                for (var i = 0; i < cells.Count; i++)
+                    this[cells[i]] = i < players.Count ? players[i] : null;
+            }
+    }
+
     /// <summary>Kaderplatz +0x15: Platz dieser Aufstellung, sonst die zuletzt gehaltene Reihe (<see cref="Player.LastLine"/>).</summary>
     internal int SlotLine(Player player) => PositionOf(player) is not 0 and var position ? position : player.LastLine;
 

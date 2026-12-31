@@ -26,8 +26,13 @@ namespace EishockeyManager.Core;
 ///   Anzeige „AUTOM.“ zeigt bis dahin 0, danach die Zeile des letzten Spiels (<see cref="RecordAutoLine"/>, aufgerufen je
 ///   Spiel aus <see cref="MatchEngine.LiveTeamOf"/>); SEMI zeigt die eigenen Werte, anfangs 0 (<c>file33_15</c>).
 ///   <c>docs/archiv/analyse/re-runde-14.md</c>, A180. [REMAKE] ältere Spielstände behalten Startwert und Anzeige der
-///   ausgeglichenen Zeile (<see cref="KeepsLastAutoLine"/> = false, keine Migration). [APPROX] Ob das Umschalten eines
-///   Modus die Vereinsfelder löscht (FILE33 Köln), ist nicht gelesen.</item>
+///   ausgeglichenen Zeile (<see cref="KeepsLastAutoLine"/> = false, keine Migration).</item>
+/// <item>[ORIGINAL] Der Bildschirm zeigt und ändert in jedem Modus die Vereinsfelder. Nach einem Klick auf ein Modusfeld, das danach auf 1 steht
+///   („SEMI“), werden sie zu den eigenen Werten des gezeigten Blocks, Einsatz und Angriff zusammen (Datei 0x48CA2–0x48D15): „SEMI“ beginnt mit
+///   den Werten der Automatik (<see cref="SwitchEffortMode"/>). Zurück auf „AUTOM.“ bleiben sie stehen, bis 0x8365 vor dem nächsten Spiel
+///   schreibt. Der Reiter lädt die eigenen Werte seines Blocks in die Vereinsfelder (Datei 0x485DD–0x4864A); Verlassen und Spiel rechnen also mit dem
+///   gewählten Block. Nachbildung <c>r36_funde_mannschaft.py</c>, Abschnitte 1 und 2. [ABWEICHUNG] Bei „AUTOM.“ lädt der Reiter nichts: Im
+///   Original spielte „AUTOM.“ danach mit den eigenen Werten, meist ohne Einsatz, nur weil der Manager einen Reiter ansieht.</item>
 /// <item>[ORIGINAL] Nationalteam (<see cref="National"/>): kein Startwert. Die Automatik 0x8365 schreibt
 ///   Einsatz (Felder 0x26–0x2B) und Angriff (0x35–0x3A) in den Vereinssatz nur vor einem Spiel, und nur wenn der Verein
 ///   keinen Manager hat oder dessen Modus „AUTOM.“ ist (Datei 0x8421–0x847D Einsatz, 0x8481–0x84BD Angriff); Aufrufe
@@ -299,10 +304,67 @@ public sealed partial class Tactics
         : AutoEffort(0, 0, situation);
 
     /// <summary>
-    /// Einsatz, den das Verlassen des Taktikbildschirms nach Vereinsfeld 0x26 schreibt, in jedem Modus: Grundwert + Zuschlag „Unentschieden“
-    /// ([ORIGINAL] 0x48E62, Datei 0x4902B–0x4903E: 0x26 = 0x2D + 0x29).
+    /// Modus des Einsatzes wechseln, <paramref name="block"/> ist der gezeigte Block. [ORIGINAL] Datei 0x48C90–0x48D15, siehe Klasse.
     /// </summary>
-    internal int EffortAfterScreen => ShownEffort(0, ScoreSituation.Base) + ShownEffort(0, ScoreSituation.Tied);
+    internal void SwitchEffortMode(TacticMode mode, int block) => SwitchMode(mode, EffortMode, () => EffortMode = mode, block);
+
+    /// <summary>Modus des Angriffs wechseln, sonst wie <see cref="SwitchEffortMode"/>.</summary>
+    internal void SwitchAttackMode(TacticMode mode, int block) => SwitchMode(mode, AttackMode, () => AttackMode = mode, block);
+
+    private void SwitchMode(TacticMode mode, TacticMode before, Action set, int block)
+    {
+        if (mode == before)
+            return;
+        var shown = Enum.GetValues<ScoreSituation>().Select(s => (Effort: ShownEffort(block, s), Attack: ShownAttack(block, s))).ToArray();
+        set();
+        for (var i = 0; i < Situations; i++)
+        {
+            if (mode == TacticMode.Semi)
+                (_effort[block, i], _attack[block, i]) = shown[i];
+            if (_shownAutoEffort is not null && _shownAutoAttack is not null)
+                (_shownAutoEffort[i], _shownAutoAttack[i]) = shown[i];
+        }
+    }
+
+    /// <summary>
+    /// Hält die gezeigten Werte des Blocks nach einem Reiter oder einer Eingabe als Vereinsfelder 0x2D, 0x27–0x2B und 0x35–0x3A fest, wo der Modus
+    /// eigene Werte zeigt. [ORIGINAL] Reiter Datei 0x485DD–0x48654, Eingabe Datei 0x48A2F–0x48A4F.
+    /// </summary>
+    internal void StoreShownLine(int block)
+    {
+        if (_shownAutoEffort is null || _shownAutoAttack is null)
+            return;
+        for (var i = 0; i < Situations; i++)
+        {
+            _shownAutoEffort[i] = ShownEffort(block, (ScoreSituation)i);
+            _shownAutoAttack[i] = ShownAttack(block, (ScoreSituation)i);
+        }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x48E98–0x48EDC beim Verlassen: Zuschläge des Einsatzes über 100 − Grundwert werden darauf gekürzt. Das trifft nur
+    /// „hoher Rückstand“, weil die Pfeilgrenze des Grundwerts ihn auslässt (<see cref="Limit"/>). [APPROX] Das Original kürzt nur die Vereinsfelder; hier
+    /// kürzt es auch den eigenen Wert des Blocks, der im Original beim nächsten Klick auf seinen Reiter ungekürzt wiederkäme.
+    /// </summary>
+    internal void TrimEffort(int block)
+    {
+        var room = MaxEffort - ShownEffort(block, ScoreSituation.Base);
+        for (var i = 1; i < Situations; i++)
+        {
+            if (ShownEffort(block, (ScoreSituation)i) <= room)
+                continue;
+            if (EffortMode != TacticMode.Auto)
+                _effort[block, i] = room;
+            if (_shownAutoEffort is not null)
+                _shownAutoEffort[i] = room;
+        }
+    }
+
+    /// <summary>
+    /// Einsatz, den das Verlassen des Taktikbildschirms nach Vereinsfeld 0x26 schreibt, in jedem Modus: Grundwert + Zuschlag „Unentschieden“
+    /// des gezeigten Blocks ([ORIGINAL] 0x48E62, Datei 0x4902B–0x4903E: 0x26 = 0x2D + 0x29).
+    /// </summary>
+    internal int EffortAfterScreen(int block) => ShownEffort(block, ScoreSituation.Base) + ShownEffort(block, ScoreSituation.Tied);
 
     /// <summary>Angezeigter Angriff: wie <see cref="ShownEffort"/>.</summary>
     public int ShownAttack(int block, ScoreSituation situation) =>
@@ -390,8 +452,27 @@ public sealed partial class SquadModule
         ArgumentNullException.ThrowIfNull(club);
         if (club.Index >= NationalTeams.First || !_game.Seasons.IsClubActivelyManaged(club.Index))
             return;
-        club.Tactics.RecordMatchFields(club.Tactics.EffortAfterScreen, club.Tactics.MatchAttack);
+        LeaveTactics(club.Tactics, TacticsBlockOf(club));
     }
+
+    private static void LeaveTactics(Tactics tactics, int block)
+    {
+        tactics.TrimEffort(block);
+        tactics.RecordMatchFields(tactics.EffortAfterScreen(block), tactics.MatchAttack);
+    }
+
+    /// <summary>
+    /// Block, dessen eigene Werte für <paramref name="club"/> gelten: der im Taktikbildschirm gewählte seines Managers, beim Land des Bundestrainers
+    /// der des Zugs 5, sonst 0. [ORIGINAL] Spiel und Vorbereitung lesen die Vereinsfelder, die der Reiter lädt (Datei 0x485DD–0x4864A).
+    /// </summary>
+    internal int TacticsBlockOf(Club club)
+    {
+        var turn = MatchEngine.CoachOf(_game, club) is not null ? GameState.NationalCoachTurn
+            : _game.Managers.ToList().FindIndex(m => !m.Dismissed && m.ClubIndex == club.Index);
+        return turn < 0 ? 0 : ShownBlock(turn);
+    }
+
+    private int ShownBlock(int turn) => Math.Clamp(_tacticsBlock[turn], 0, Tactics.Blocks - 1);
 
     /// <summary>
     /// Verlassen des Taktikbildschirms des Bundestrainers (B31, A893). [ORIGINAL] Derselbe Bildschirm 0x47F2B: der Satz ist der des
@@ -404,8 +485,7 @@ public sealed partial class SquadModule
     {
         if (_game.National.NationalCoach is not { Nation: NationalTeams.Germany })
             return;
-        var tactics = _game.National.NationalTactics;
-        tactics.RecordMatchFields(tactics.EffortAfterScreen, tactics.MatchAttack);
+        LeaveTactics(_game.National.NationalTactics, ShownBlock(GameState.NationalCoachTurn));
     }
 
     /// <summary>DGROUP 0xCAE3 + Zug: gewählter Block im Taktikbildschirm (<see cref="GameState.TacticsBlock"/>).</summary>

@@ -45,11 +45,11 @@ public static partial class MatchEngine
 
     /// <summary>
     /// 0x952C für einen Managerverein: Neuzählung und Teamwerte in den Vereinssatz schreiben. Davor rückt nach, wer in seiner Reihe keine Zelle
-    /// hatte (<see cref="Club.MoveFieldedIntoFreeCells"/>); an der Rechnung ändert das nichts.
+    /// hatte, und die Zellen stehen lückenlos in Kaderfolge (<see cref="Club.OrderLineupCells"/>); an der Rechnung ändert das nichts.
     /// </summary>
     internal static void WriteClubLineupValues(Club club)
     {
-        club.MoveFieldedIntoFreeCells();
+        club.OrderLineupCells();
         var (defense, attack) = WriteRecount(LiveSquad.Create(club, 0, null), club.Tactics);
         StoreTeamValues(club, defense, attack);
     }

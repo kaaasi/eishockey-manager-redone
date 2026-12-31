@@ -436,6 +436,7 @@ public static partial class MatchEngine
             DefenseLine = tactics.MatchDefenseLine,
             AttackLine = tactics.MatchAttackLine,
             Tactics = managerMatch ? tactics : null,
+            TacticsBlock = game.Squads.TacticsBlockOf(club),
             Managed = managed,
             LineChange = managed ? tactics.LineChange : null,
             Squad = managerMatch ? squad : null,
@@ -445,7 +446,7 @@ public static partial class MatchEngine
             TacticsOpponentStrength = opponentValue,
             OpenNet = squad is not null && !managerMatch && !squad.GoalieInLineup,
             PayInsurance = squad is not null ? p => game.Transfers.PayInsurance(manager!, p, careerEnd: false) : null,
-            DropInjuredFromDressed = squad is not null ? club.DropInjuredFromDressed : null,
+            DropInjuredFromDressed = squad is not null ? club.OnInjuredInMatch : null,
             // A840: [ORIGINAL] Verletzungen 0x38B8F für jeden Verein mit Vereinsfeld 0x16 ≠ 0 (Datei 0x37ECF–0x37F06), der Merker
             // [bp-0xF] geht als Argument mit, 0x38B8F liest ihn nicht.
             InjuryManager = squad is not null ? injuryManager : null,

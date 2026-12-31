@@ -189,6 +189,9 @@ public sealed class LiveTeam
     /// </summary>
     public Tactics? Tactics { get; internal set; }
 
+    /// <summary>Block, dessen eigene Werte aus <see cref="Tactics"/> gelten (<see cref="SquadModule.TacticsBlockOf"/>); im Eingriff neu gelesen.</summary>
+    internal int TacticsBlock { get; set; }
+
     /// <summary>
     /// Eigene und gegnerische Stärke für die Automatik der Taktik (Datei 0x8365, doppelte Differenz; 0x939A liest die von
     /// 0x8365 geschriebenen Zeilen). [ORIGINAL] Stärke 0x368B1 mit Gewichtung 1 zu Minute 0 (<see cref="MatchEngine.PrepareMatch"/>).

@@ -253,14 +253,14 @@ public static partial class OriginalMinutes
             return;
         if (tactics.EffortMode != TacticMode.Manual)
         {
-            var effort = tactics.EffectiveEffort(0, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
+            var effort = tactics.EffectiveEffort(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
             var energy = (team.LineEnergy(0, team.DefenseLine) + team.LineEnergy(1, team.AttackLine)) >> 1;
             if (energy < 50)
                 effort += energy - 50;
             team.Effort = Math.Clamp(effort, 0, 100);
         }
         if (tactics.AttackMode != TacticMode.Manual)
-            team.AttackLevel = tactics.EffectiveAttack(0, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
+            team.AttackLevel = tactics.EffectiveAttack(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
     }
 
     /// <summary>

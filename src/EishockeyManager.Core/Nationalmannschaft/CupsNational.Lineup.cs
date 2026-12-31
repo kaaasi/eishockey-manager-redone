@@ -152,7 +152,11 @@ public sealed partial class NationalCoach
         DisableAutoLineup();
         Formation.Clear(slot);
         _dressed.Remove(player);
+        player.SetLastLine(0); // [ORIGINAL] +0x15 = 0 (Datei 0x40B69–0x40C98)
     }
+
+    /// <summary>Zellen lückenlos in Kaderfolge wie der nächste Aufbau des Gitters (<see cref="Core.Lineup.OrderCells"/>).</summary>
+    internal void OrderFormation() => Formation.OrderCells(Rows);
 
     /// <summary>Linksklick in der Kaderliste: eingesetzten, nicht aufgestellten Spieler herausnehmen (Datei 0x40F59).</summary>
     internal LineupResult Undress(Player player)
@@ -269,6 +273,7 @@ public sealed partial class NationalCoach
         if (Formation.FindSlot(player) is not { } slot)
             return null;
         Formation.Clear(slot);
+        player.SetLastLine(0); // [ORIGINAL] +0x15 = 0 (Datei 0x41210)
         if (!keepDressed)
             _dressed.Remove(player);
         return slot.Role == PlayerRole.Goalkeeper ? GoalkeeperLine : slot.Block;
@@ -280,8 +285,7 @@ public sealed partial class NationalCoach
     /// <c>docs/archiv/analyse/re-nachtrag.md</c> §3.4): alle verlieren „eingesetzt“, dann Torhüter, Abwehr und Sturm nach
     /// (Kondition + Technik + Form) / 3, Ersatz reihum bis 22. Kaderplätze in der Reihenfolge der Liste (<see cref="Rows"/>,
     /// nach Art sortiert wie Datei 0x42D46).
-    /// [APPROX] Innerhalb eines Blocks nach Rückennummer des Vereins sortiert (wie beim Verein,
-    /// <see cref="Core.Lineup.SortBlocksByNumber"/>). Wann die Einstellung wirkt, steht in <c>CupsNational.AutoLineup.cs</c> (A009).
+    /// Innerhalb eines Blocks steht die Kaderfolge (<see cref="OrderFormation"/>). Wann die Einstellung wirkt, steht in <c>CupsNational.AutoLineup.cs</c> (A009).
     /// [ORIGINAL] A492: Eine Taste „A“ gibt es in der Nationalaufstellung nicht; die Einstellung schaltet allein der Knopf im
     /// Taktikbildschirm (<see cref="SetAutoLineup"/>, Datei 0x47CA0/0x47CB2 mit DGROUP 0xA70E, Datei 0x40ADE/0x40DE4 schreiben nur 0);
     /// diese Methode ist die Neuaufstellung ohne Oberflächenweg.
@@ -296,6 +300,7 @@ public sealed partial class NationalCoach
     private void ApplyAutoFormation()
     {
         var dressed = AutoLineupRule.ApplyKeepingLines(Formation, Rows);
+        OrderFormation();
         _dressed.Clear();
         foreach (var p in dressed)
             _dressed.Add(p);
@@ -336,6 +341,7 @@ public sealed partial class NationalCoach
     {
         var formation = new Core.Lineup();
         var dressed = AutoLineupRule.Apply(formation, Rows);
+        formation.OrderCells(Rows);
         return (formation, dressed);
     }
 
