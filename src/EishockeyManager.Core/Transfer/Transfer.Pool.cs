@@ -123,17 +123,21 @@ public sealed partial class TransferMarket
             if (slot.Owner != PoolOwner.Free || IsManaged(game, club))
                 continue;
             if (club.Players.FirstOrDefault(p => p.Name == slot.Player.Name) is { } taken)
-            {
-                club.RemovePlayer(taken);
-                club.Lineup.FillGaps(club.Players);
-            }
+                TakeFromSquad(club, taken);
         }
+    }
+
+    /// <summary>Ein Datenbankspieler verlässt den Kader seines Computervereins, die Aufstellung rückt nach.</summary>
+    private static void TakeFromSquad(Club club, Player player)
+    {
+        club.RemovePlayer(player);
+        club.Lineup.FillGaps(club.Players);
     }
 
     /// <summary>
     /// Kaderplätze der Datenbank aus den Kadern beim Spielstart. [ORIGINAL] Ein leerer Platz bleibt leer, auch zwischen zwei Spielern der Art
-    /// (EC HARZ BRAUNLAGE Platz 7; Prüfung beim Ziehen Datei 0x5AB77); den Platz kennt <see cref="SquadSetup.DatabaseSlotOf"/>. [REMAKE] Spieler
-    /// ohne gemerkten Platz (Aufbauten ohne <see cref="NewGame.Create"/>) zählen ab Anfang der Art.
+    /// (EC HARZ BRAUNLAGE Platz 7; Prüfung beim Ziehen Datei 0x5AB77). [REMAKE] Spieler ohne gemerkten Platz (Aufbauten ohne
+    /// <see cref="NewGame.Create"/>) zählen ab Anfang der Art.
     /// </summary>
     private void CaptureDatabaseNames(GameState game)
     {
@@ -252,10 +256,7 @@ public sealed partial class TransferMarket
                     var from = game.Clubs[drawn.Club];
                     var taken = from.Players.FirstOrDefault(p => p.Name == drawn.Name);
                     if (taken is not null)
-                    {
-                        from.RemovePlayer(taken);
-                        from.Lineup.FillGaps(from.Players);
-                    }
+                        TakeFromSquad(from, taken);
                     return Player.Create(drawn.Name, role, taken?.IsForeigner ?? false);
                 },
                 p =>

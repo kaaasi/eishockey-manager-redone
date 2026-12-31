@@ -73,10 +73,12 @@ public static class TeamUi
     /// <summary>
     /// Farbe einer Zeile in „Verträge“. [ORIGINAL] Spielerliste 0x41DCD mit der Spaltenmaske 0x3D146 nach Kaderplatz +0x18 (Datei
     /// 0x41FB1–0x41FF1): hört auf 0x10, Verhandlungssperre (1–99) 0x11, Angebot des Spielers zu verlängern (ab 100) 7, sonst die Farbe der Art.
+    /// Das Angebot „1 Jahr“ der Verhandlung am Saisonende schreibt das Original erst nach dem Zeichnen der Liste (Datei 0x27D15), es färbt nicht.
+    /// [APPROX] Ein Angebot, das am Saisonende noch offen war, kennt das Remake dort nicht mehr; die Zeile hat dann die Farbe der Art.
     /// </summary>
     public static byte ContractRowColor(Player p) =>
         p.Notice == ContractNotice.Retiring ? RetiringColor
-        : p.Notice == ContractNotice.Offered ? (byte)7
+        : p.Notice == ContractNotice.Offered && !TransferModule.IsRenewalPending(p) ? (byte)7
         : p.NegotiationLock > 0 ? (byte)0x11
         : RoleColor(p.Role);
 
