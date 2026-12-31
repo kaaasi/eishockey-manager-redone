@@ -139,8 +139,8 @@ public sealed class TransferScreen : Screen
     /// statt“, 0x47B11 „bereits abgelehnt“ (die sieben Aufrufe im Bereich 0x465F1), 0x47106 auch „nur ausgeliehen“ (Sprung aus 0x470F4) und
     /// 0x42CE3 „Schon 11 Mann auf“.
     /// [APPROX] Alle übrigen Meldungen (angenommen, Kader voll, Vertrag) gehen im Original
-    /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Der Aufruf 0x46DEF („Dieser Spieler hört am Saisonende auf.“) hat im Remake
-    /// keine Entsprechung.
+    /// nicht über 0x0C0B8; sie bleiben Meldungsfenster mit Klick. Die Kurzmeldung „Dieser Spieler hört am Saisonende auf.“ (Datei 0x46DEF)
+    /// hängt nicht am Ergebnis, sie kommt schon beim Klick auf den Spieler (<see cref="ClickSquad"/>).
     /// </summary>
     private static readonly TransferResult[] ShortResults =
     [
