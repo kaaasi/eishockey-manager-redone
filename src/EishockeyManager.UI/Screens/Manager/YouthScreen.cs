@@ -12,11 +12,14 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 /// </remarks>
 /// <remarks>
 /// [ORIGINAL] Keine Talentsuche: Die Texte des „Spions“ nutzt nur die Transferliste (Datei 0x465F1, DGROUP 0x1339; A328).
-/// [APPROX] Ein Klick außerhalb der Förderzeilen kehrt zurück (Abbruchbedingung von 0x3A24B nicht gelesen).
+/// [ORIGINAL] Nur die rechte Taste kehrt zurück (Datei 0x3A85C); ein Linksklick neben den Förderzeilen bleibt ohne Wirkung.
+/// [REMAKE] Escape verlässt den Bildschirm ebenfalls.
 /// </remarks>
 public sealed class YouthScreen : Screen
 {
-    public static readonly Rect ChartWindow = new(31, 21, 240, 115);
+    /// <summary>[ORIGINAL] Fenster aus 10 × 6 Rahmenteilen (24 × 19) ab (31 | 21) (Datei 0x3A277–0x3A28B).</summary>
+    public static readonly Rect ChartWindow = new(31, 21, 240, 114);
+
     /// <summary>Förderfenster. [ORIGINAL] Rahmen bei (104|156), Datei 0x3A293 (UI-Video 8:37: Oberkante 156).</summary>
     public static readonly Rect FundingWindow = new(104, 156, 96, 76);
 
@@ -24,8 +27,10 @@ public sealed class YouthScreen : Screen
     /// <remarks>[ORIGINAL] Umriss (0x78|0xA7 + 24 · Team)–(0xBE|+11) in Farbe 0x1D, innen Farbe 5 (Datei 0x39C51, 0x39C73).</remarks>
     public static Rect Bar(int i) => new(120, 167 + 24 * i, 71, 12);
 
-    private const int ChartLeft = 57;
-    private const int ChartRight = 243;
+    /// <summary>[ORIGINAL] Ligalinien x 56–242 (Datei 0x3A314), helle Linie darunter ab x 58 (Datei 0x3A33D–0x3A35F).</summary>
+    private const int ChartLeft = 56;
+    private const int HighlightLeft = 58;
+    private const int ChartRight = 242;
     private const int FirstLineY = 53;
     private const int LeaguePitch = 24;
     private static int FlagX(int i) => 60 + 69 * i;
@@ -43,9 +48,14 @@ public sealed class YouthScreen : Screen
 
     /// <summary>Unterkante der Fahnenstange (Datei 0x3A3D9, y = 0x7D).</summary>
     private const int PoleBottom = 125;
-    private const byte LineColor = Colors.Red;
-    private const byte AxisColor = 50;
-    private const byte LabelColor = 212;
+    private const byte LineColor = 18;
+
+    /// <summary>[ORIGINAL] Achsen (Datei 0x3A561–0x3A5D0): Farbe 29, die mittlere Linie 5; Teilstriche ebenfalls 29 (Datei 0x3A5DA).</summary>
+    private const byte AxisColor = 29;
+    private const byte AxisCoreColor = 5;
+
+    /// <summary>[ORIGINAL] Beschriftung der Förderung (Datei 0x39C98, 0x39CC5, 0x39D27).</summary>
+    private const byte LabelColor = 1;
     private const byte BarColor = 5;
     private const byte BarOutline = 0x1D;
 
@@ -54,10 +64,7 @@ public sealed class YouthScreen : Screen
 
     /// <summary>Kästchenfarben je Team: hell (oben/links), Mitte, dunkel (unten/rechts). [ORIGINAL] DGROUP 0x4EAE, Funktion Datei 0x39AD6.</summary>
     private static readonly byte[,] BevelColors = { { 18, 17, 16 }, { 15, 13, 12 }, { 23, 22, 8 } };
-    private const byte LineHighlight = 59;
-
-    /// <summary>Zeilen der Mini-Schrift über der Grundlinie (Ziffern und Großbuchstaben, gemessen UI-Video 8:35: y 103–107).</summary>
-    private const int LabelHeight = 5;
+    private const byte LineHighlight = 9;
 
     private readonly Screen _back;
 
@@ -89,8 +96,6 @@ public sealed class YouthScreen : Screen
                 actions.Finances.SetYouthFunding(kind, YouthTeam.BarFunding(kind, x - bar.X));
             return;
         }
-        if (!FundingWindow.Contains(input.MouseX, input.MouseY))
-            Host.Show(_back);
     }
 
     /// <summary>
@@ -120,14 +125,16 @@ public sealed class YouthScreen : Screen
         s.Blit(Assets.Image(MainMenuScreen.Background), 0, 0);
 
         Widgets.Frame(s, Assets, ChartWindow, FrameStyle.Orange, WindowFill);
-        s.TextCentered(Assets.Bold, 151, 26, "Jugendteams", Colors.White);
-        s.Fill(new Rect(ChartLeft - 3, FirstLineY, 3, LeaguePitch * 3 + 3), AxisColor);
+        // [ORIGINAL] Datei 0x3A2C9–0x3A2EB: zentriert in x 31–270, Grundlinie 40, Farbe 7, Schatten 1.
+        CompetitionWidgets.Centered(s, Assets.Bold, 31, 270, 40, "Jugendteams", 7, 1);
+        // [ORIGINAL] Datei 0x3A314–0x3A373: vier rote Linien, unter den ersten drei je eine helle.
         for (var l = 0; l <= 3; l++)
         {
-            s.HLine(ChartLeft, FirstLineY + LeaguePitch * l - 1, ChartRight - ChartLeft, LineHighlight);
-            s.HLine(ChartLeft, FirstLineY + LeaguePitch * l, ChartRight - ChartLeft, LineColor);
+            var y = FirstLineY + LeaguePitch * l;
+            s.HLine(ChartLeft, y, ChartRight - ChartLeft + 1, LineColor);
+            if (l < 3)
+                s.HLine(HighlightLeft, y + 1, ChartRight - HighlightLeft + 1, LineHighlight);
         }
-        s.HLine(ChartLeft - 3, FirstLineY + LeaguePitch * 3 + 1, ChartRight - ChartLeft + 3, AxisColor);
 
         for (var i = 0; i < teams.Count; i++)
         {
@@ -137,27 +144,43 @@ public sealed class YouthScreen : Screen
             var y = FlagY(team);
             s.VLine(x, y, PoleBottom - y + 1, color);
             s.Blit(Assets.Image(FlagImage), new Rect(30 + 16 * i, 0, 16, 10), x, y - 3, FlagTransparent);
-            var top = LabelBaseline(team) - LabelHeight + 1;
-            // [APPROX] Im Original eine Zeichenkette „n.Platz“ + Liga mit Feldbreite 2 (DGROUP 0x374) + „.Liga“ (Datei 0x3A488);
-            // hier rückt die Liga um die Breite der Platzzahl nach, Abstand am UI-Video 8:35 gemessen.
-            var place = $"{team.Rank}.Platz";
-            s.Text(mini, x + 2, top, place, color);
-            s.Text(mini, x + 37 + mini.Measure(place) - mini.Measure("6.Platz"), top, $"{team.League}.Liga", color);
+            // [ORIGINAL] Datei 0x3A483–0x3A541: eine Zeichenkette „n.Platz“ + Liga mit Mindestbreite 2 (DGROUP 0x374) + „.Liga“,
+            // linksbündig, Schatten schwarz (Argument 0).
+            CompetitionWidgets.Centered(s, mini, x + 2, x + 2, LabelBaseline(team),
+                $"{team.Rank}.Platz" + CompetitionWidgets.Number(team.League, 2) + ".Liga", color, Colors.Black, left: true);
         }
+        DrawAxes(s);
 
         Widgets.Frame(s, Assets, FundingWindow, FrameStyle.Orange, WindowFill);
         for (var i = 0; i < teams.Count; i++)
         {
             var bar = Bar(i);
-            s.Text(mini, bar.X, bar.Y - 6, teams[i].Label, LabelColor);
-            s.Text(mini, bar.X + 38, bar.Y - 6, ":", LabelColor);
-            s.TextRight(mini, bar.Right, bar.Y - 6, teams[i].Funding.ToString(), LabelColor);
+            // [ORIGINAL] Datei 0x39C98–0x39D31: Name ab x 120, „:“ ab x 157, Betrag mit Mindestbreite 5 ohne Punkt ab x 165, Grundlinie Balken − 2.
+            CompetitionWidgets.Left(s, mini, bar.X, bar.Y - 2, teams[i].Label, LabelColor);
+            CompetitionWidgets.Left(s, mini, 0x9D, bar.Y - 2, ":", LabelColor);
+            CompetitionWidgets.Left(s, mini, 0xA5, bar.Y - 2, CompetitionWidgets.Number((int)teams[i].Funding, 5), LabelColor);
             s.Fill(bar, BarColor);
             s.Outline(bar, BarOutline);
             if (teams[i].BarFill > 0) // [ORIGINAL] Datei 0x39DAA: Kästchen (121|y+1)–(119+w|y+10)
                 Bevel(s, bar.X + 1, bar.Y + 1, bar.X + teams[i].BarFill, bar.Y + 10, i);
             Bevel(s, 110, bar.Y + 2, 117, bar.Y + 7, i); // [ORIGINAL] Datei 0x39D75
         }
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Achsen nach den Fahnen (Datei 0x3A561–0x3A5D0, DGROUP 0x4EBD/0x4EC9): senkrecht x 53–55, waagrecht y 126–128, die
+    /// mittlere Linie je 1 Pixel länger; danach Teilstriche bei x 56 und 57 in jeder zweiten Zeile von 54 bis 124 (Datei 0x3A5D0–0x3A631).
+    /// </summary>
+    private static void DrawAxes(Surface s)
+    {
+        s.VLine(53, 53, 74, AxisColor);
+        s.VLine(54, 52, 76, AxisCoreColor);
+        s.VLine(55, 53, 74, AxisColor);
+        s.HLine(54, 126, 189, AxisColor);
+        s.HLine(53, 127, 191, AxisCoreColor);
+        s.HLine(54, 128, 189, AxisColor);
+        for (var y = 54; y < 125; y += 2)
+            s.HLine(56, y, 2, AxisColor);
     }
 
     /// <summary>Kästchen mit hellem Rand oben/links und dunklem unten/rechts (Eckpunkte einschließlich). [ORIGINAL] Datei 0x39AD6.</summary>
