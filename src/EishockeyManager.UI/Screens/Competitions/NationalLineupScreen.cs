@@ -118,9 +118,8 @@ public sealed class NationalLineupScreen : Screen
             return;
         }
 
-        var inList = LineupScreen.Window.Contains(input.MouseX, input.MouseY);
-        var row = inList ? LineupScreen.RowAt(input.MouseY) : -1;
-        var player = row >= 0 && row < rows.Count ? rows[row] : null;
+        var row = LineupScreen.RowAt(input.MouseX, input.MouseY, rows.Count);
+        var player = row >= 0 ? rows[row] : null;
         if (!input.LeftClick && !input.RightClick)
             return;
         if (player is null)
@@ -269,7 +268,7 @@ public sealed class NationalLineupScreen : Screen
         s.HLine(6, 210, 227, TeamUi.LineColor);
 
         var rows = coach.Rows;
-        var hoverRow = LineupScreen.Window.Contains(_mouseX, _mouseY) ? LineupScreen.RowAt(_mouseY) : -1;
+        var hoverRow = LineupScreen.RowAt(_mouseX, _mouseY, rows.Count);
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
@@ -280,7 +279,9 @@ public sealed class NationalLineupScreen : Screen
             var penalty = PenaltyMinutes(coach, p); // auf der Strafbank nicht eingesetzt (+0x0A = 0), siehe LineupScreen
             if (penalty == 0 && coach.NumberOf(p) is { } number)
                 s.TextRight(mini, 17, y, number.ToString(), c);
-            s.Text(mini, 18, y, p.RoleShort, c);
+            // [ORIGINAL] ART in 0x13 bei Kaderplatz +0x0C ≠ 0 (Datei 0x42054–0x4205E). Im Satz 5 steht dort der Verein des Spielers (0x80 + Satz), also
+            // jede Zeile in 0x13 (DOSBox `file19_06`, `file19_07`).
+            s.Text(mini, 18, y, p.RoleShort, LineupScreen.LoanColor);
             s.Text(mini, 36, y, p.Name, c);
             s.TextRight(mini, 102, y, p.Games.ToString(), c);
             s.TextRight(mini, 116, y, p.Condition.ToString(), c);

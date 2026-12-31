@@ -65,6 +65,12 @@ public sealed class LineupScreen : Screen
         };
     }
 
+    /// <summary>[ORIGINAL] Spalte ART eines Ausgeliehenen in 0x13 (Kaderplatz +0x0C ≠ 0, Datei 0x42054–0x4205E), sonst die Farbe der Zeile.</summary>
+    public static byte RoleTextColor(Player player, byte rowColor) => player.OnLoan ? LoanColor : rowColor;
+
+    /// <summary>[ORIGINAL] Farbe der Spalte ART bei Kaderplatz +0x0C ≠ 0 (Datei 0x4205E).</summary>
+    public const byte LoanColor = 0x13;
+
     private readonly Screen _back;
     private readonly MessageBox _message;
     private (string Line1, string Line2)? _queued;
@@ -122,8 +128,15 @@ public sealed class LineupScreen : Screen
     /// <summary>Linksklicks mit kleinerem y verlassen die Aufstellung (Datei 0x40951).</summary>
     public const int LeaveBelowY = 14;
 
-    public static int RowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
-
+    /// <summary>
+    /// Zeile der Kaderliste unter der Maus oder −1. [ORIGINAL] Klick, Markierung und Hinweiszeile nehmen dieselbe Rechnung 0x41683 (Aufruf Datei 0x40845):
+    /// (y − 29) / 6 zur Null hin, also zählt y 24 bis 34 zur ersten Zeile, und x bis 0xE9. Nachbildung <c>r36_funde_mannschaft.py</c>, Abschnitt 6.
+    /// </summary>
+    public static int RowAt(int x, int y, int rows)
+    {
+        var layout = PlayerListLayout.Lineup(rows);
+        return x >= 0 && x <= layout.RightEdge ? PlayerHintLine.Row(layout, y) : -1;
+    }
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -197,9 +210,8 @@ public sealed class LineupScreen : Screen
             return;
         }
 
-        var inList = Window.Contains(input.MouseX, input.MouseY);
-        var listRow = inList ? RowAt(input.MouseY) : -1;
-        var player = listRow >= 0 && listRow < rows.Count ? rows[listRow] : null;
+        var listRow = RowAt(input.MouseX, input.MouseY, rows.Count);
+        var player = listRow >= 0 ? rows[listRow] : null;
         if (player is null)
         {
             // [ORIGINAL] Datei 0x40D6B–0x40D78: Rechtsklick außerhalb der Listenzeilen verlässt den Bildschirm.
@@ -349,7 +361,7 @@ public sealed class LineupScreen : Screen
         // [ORIGINAL] Eingesetzt ist +0x0A ≠ 0. Verletzung (Datei 0x5C50) und Strafe (Datei 0x35BFD) löschen es: im Spiel ohne NR und nicht in
         // „Eingesetzt: n“ (Datei 0x4BE99; DOSBox `file36_1`: 22 vor dem Spiel, ein Verletzter, ein Bestrafter → 20).
         var dressed = club.Dressed.Where(p => PenaltyMinutes(club, p) == 0).ToHashSet();
-        var hoverRow = Window.Contains(_mouseX, _mouseY) ? RowAt(_mouseY) : -1;
+        var hoverRow = RowAt(_mouseX, _mouseY, rows.Count);
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
@@ -360,7 +372,7 @@ public sealed class LineupScreen : Screen
             // [ORIGINAL] A364: NR (Kaderplatz + 1) nur bei Eingesetzten (Datei 0x42027–0x42031: +0x0A = 0 → leer; DOSBox file34_3).
             if (dressed.Contains(p))
                 s.TextRight(mini, 17, y, p.Number.ToString(), c);
-            s.Text(mini, 18, y, p.RoleShort, c);
+            s.Text(mini, 18, y, p.RoleShort, RoleTextColor(p, c));
             s.Text(mini, 36, y, p.Name, c);
             // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_aufstellung`; „-“ der Torhüter steht
             // 1 Pixel links der Ziffernkante.
