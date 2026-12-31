@@ -139,7 +139,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   `liste --write`. 2. Die 103 Meldungen von `pruefen` beheben. 3. Die 121 Zweige `fehlt` gegen Code und Entscheidungen aus Runde 35 prüfen: umgesetzt, ohne Wirkung, bewusst anders oder wirklich noch fehlend; was noch fehlt, als Fund im Bericht. Zahlen im Bericht nachziehen.
 - **Dateien:** `tools/reverse-engineering/zweige/**`, `docs/analyse/zweigabdeckung.csv` (erzeugte Spalten aller Zeilen, Handspalten nur der schon zugeordneten Zeilen), `docs/analyse/zweigabdeckung.md`. Kein `src/**`.
 - **Abnahme:** `pruefen` mit Rückgabe 0; eine Zuordnung mit `zuordnen` ändert genau eine Zeile der CSV (Probe im PR); Aufteilung der 121 Zweige im PR (Soll = umgesetzt + ohne Wirkung + bewusst anders + fehlt); 2.557 Zweige weiter offen.
-- **Status:** offen.
+- **Status:** fertig zum Erstreview, PR #1571. 121 = 94 umgesetzt + 1 ohne Wirkung + 26 bewusst anders + 0 fehlt; 23 weitere veraltete Zuordnungen berichtigt, dabei neuer Fund Z-57 (Auswahlfenster der Spielvorbereitung, 3 Zweige `fehlt`).
 
 ### Spuren `zweige-1`, `zweige-2`, `zweige-3` – Zweigabdeckung schließen (#1276, nur Liste und Doku)
 

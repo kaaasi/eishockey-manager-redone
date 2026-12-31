@@ -1,6 +1,7 @@
 # Zweigabdeckung von em.exe
 
-Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Zahlen und
+Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); offen sind noch drei Zweige `fehlt` (Z-57). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -10,13 +11,15 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 
 | Thema | Funktionen | Zweige (Soll) | zugeordnet (Ist) | umgesetzt | ohne Wirkung | bewusst anders | fehlt | offen |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Spiel | 51 | 1042 | 1042 | 859 | 124 | 23 | 36 | 0 |
-| Tagesablauf | 44 | 850 | 850 | 729 | 59 | 21 | 41 | 0 |
-| Saisonwechsel | 21 | 363 | 363 | 271 | 56 | 3 | 33 | 0 |
-| Wettbewerbe | 34 | 443 | 443 | 390 | 32 | 5 | 16 | 0 |
-| Bildschirme mit Regeln | 5 | 680 | 680 | 584 | 26 | 17 | 53 | 0 |
+| Spiel | 51 | 1042 | 1042 | 893 | 124 | 25 | 0 | 0 |
+| Tagesablauf | 44 | 850 | 850 | 763 | 59 | 28 | 0 | 0 |
+| Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
+| Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
+| Bildschirme mit Regeln | 5 | 680 | 680 | 631 | 27 | 19 | 3 | 0 |
 | übrige (vor allem Bildschirme) | 165 | 2557 | 0 | 0 | 0 | 0 | 0 | 2557 |
-| **Summe** | 320 | 5935 | 3378 | 2833 | 297 | 69 | 179 | 2557 |
+| **Summe** | 320 | 5935 | 3378 | 2994 | 298 | 83 | 3 | 2557 |
+
+Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 
 Welche Funktion zu welchem Thema zählt, steht in `tools/reverse-engineering/zweige/themen.tsv`. Die Funktion 0x54C9F enthält Tagesabschluss **und**
 Saisonwechsel und zählt ganz beim Tagesablauf.
@@ -25,11 +28,11 @@ Saisonwechsel und zählt ganz beim Tagesablauf.
 
 | Funktion | Bildschirm | Zweige | umgesetzt | ohne Wirkung | bewusst anders | fehlt | Funde |
 |---|---|---:|---:|---:|---:|---:|---|
-| 0x4A1DB | Vertragsverhandlung | 72 | 50 | 8 | 0 | 14 | Z-07, Z-44, Z-45, Z-49, Z-50 |
-| 0x465F1 | Transferliste | 94 | 71 | 9 | 0 | 14 | Z-46, Z-48, Z-51 |
-| 0x40364 | Aufstellung (Verein und Land, auch im Spiel) | 153 | 147 | 0 | 2 | 4 | Z-47, Z-52, Z-53 |
-| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 155 | 6 | 12 | 21 | Z-43, Z-54, Z-55, Z-56 |
-| 0x58A57 | Finanzen | 167 | 161 | 3 | 3 | 0 | – |
+| 0x4A1DB | Vertragsverhandlung | 72 | 62 | 8 | 2 | 0 | Z-07, Z-44, Z-45, Z-49, Z-50 |
+| 0x465F1 | Transferliste | 94 | 84 | 10 | 0 | 0 | Z-46, Z-48, Z-51 |
+| 0x40364 | Aufstellung (Verein und Land, auch im Spiel) | 153 | 150 | 0 | 3 | 0 | Z-47, Z-52, Z-53 |
+| 0x28165 | Spielvorbereitung und Managerschleife | 194 | 171 | 6 | 14 | 3 | Z-43, Z-54, Z-55, Z-56, Z-57 |
+| 0x58A57 | Finanzen | 167 | 164 | 3 | 0 | 0 | – |
 
 **Wie sicher ist das?** Beide Seiten wurden gelesen; em.exe wurde nur bei den Funden mit „nachgebildet“ ausgeführt. In den ersten vier Themen gilt: Eine zweite, blinde Zuordnung von 40 zufälligen Zweigen (10 je
 Thema, ohne Schleifen) kam 35-mal zur selben Klasse. Von den fünf Abweichungen war eine ein übersehener Unterschied (0x56312, sehr selten, nachgetragen),
@@ -120,8 +123,11 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z-54 | 0x285F2 0x285FB 0x28605 0x28672 0x2869D | Spielvorbereitung, versteckt: Rechtsklick genau auf (318, 239) startet sofort ein Spiel mit festem Managernamen (DGROUP 0x4B4B), Kopf 0 und dem Verein auf Platz 0. Fehlt ohne Marke. |
 | Z-55 | 0x284CA 0x289D4 0x289DA 0x289E1 0x289E7 0x28A05 | Spielvorbereitung: Der Notizblock unten links hängt nur, wenn die Einstellungen für die Bestenliste zählen, sonst bleibt ein leerer Haken (kb\1, zwei Bilder übereinander). Das Remake zeichnet immer den Block. |
 | Z-56 | 0x28B19 0x28B49 0x2926A 0x29273 0x29279 0x293EF 0x29438 0x29453 | Spielvorbereitung: Ein vergebener Kopf ist gesperrt, im Remake können zwei Manager denselben haben. Ein Name braucht mindestens zwei Zeichen. Eine geleerte Zeile bleibt leer stehen, im Remake rücken die übrigen auf. |
+| Z-57 | 0x28F6E 0x28F74 0x28F7B | Spielvorbereitung bei offener Kopf- oder Vereinswahl: Ein Klick ins Namensfeld (x 46 bis 135) schließt das Fenster. Die Kopf- und Wappenfelder aller Zeilen bleiben bedienbar (0x28A6D–0x28ADD): Linksklick wechselt direkt zu diesem Feld, Rechtsklick leert die Zeile. Im Remake wirken dort nur Auswahl, Rechtsklick (schließt) und Esc (`SetupScreen.Update` ruft je Modus nur die Auswahl auf); am Original gelesen, am Remake nachgestellt. **Offen.** |
 
 ## Entscheidungen für den Nutzer (am Rundenende)
+
+Alle drei Fragen sind entschieden (R35-E3, R35-E4, `docs/archiv/runde-35.md`); Ergebnis unter „Umsetzung“.
 
 1. **Eigenheit oder Fehler des Originals?** Z-05 mit Z-43 (DEG verliert Titel und Europapokal, EV Landshut den Pokaltitel; beim Hinzufügen eines Managers macht es
    das Remake schon wie das Original), Z-12 (vierte Reihe), Z-24 (30. Spieler), Z-53 (Genesener).
@@ -130,7 +136,7 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 
 ## Umsetzung
 
-Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Listen oben beschreiben den Stand davor; der Stand je Zweig steht in
+Die Listen oben beschreiben den Stand vor der Umsetzung in Runde 35 (außer Z-57); der Stand je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv). Nachbildung am Original: `tools/reverse-engineering/abweichungen/r35_ablauf.py`, Tests: `AblaufSaisonFundeTests`,
 `HokNachrichtenfolgeTests`, `SeasonEndCareerEndSymbolTests`. Z-25 und Z-40: Spur `export-reste`, Tests `StrafbankGegentorTests`,
 `SpieltagRestfelderTests`, `HokEinnahmenTests`.
@@ -156,6 +162,40 @@ Stand der Funde nach der Spur `funde-ablauf` (Tag, Saison, Wettbewerbe). Die Lis
 | Z-40 | umgesetzt: Einnahmen ohne Zinsertrag, Linienwechsel-Modus, Strafbank der sechs Managersätze; die Energie schon vorher (#1410) | `FinanceModule.KeepLastIncome`, `Tactics.BeginMatchDay`, `SquadModule.InManagerRecord`, `SquadModule.PrepareMatchDayEnergy` |
 | Z-51 | umgesetzt, alle zehn Zweige am Listing und am Code nachgeprüft; Tests `TransferListKlicksTests` | `TransferScreen.Update`, `.EntryBuy`, `.ShowPlayerData`, `.OriginText`, `TransferDialog.UpdateAmount` |
 | Beifang | Saisonzahl der Bestenliste umgesetzt; Handbuchfrage und Stadionwert als `[ABWEICHUNG]` vermerkt | `HighscoreRules`, `CupsDeb.cs`, `SponsorRating` |
+
+### Übrige Funde
+
+Umgesetzt in den Spuren `funde-spiel`, `funde-vertrag`, `funde-anzeige`, `saison-reste` und Welle 1 der Runde 35. Geprüft ist hier jeder Zweig am Listing und am heutigen Code, nicht im Lauf.
+
+| Nr. | Ergebnis | Code |
+|---|---|---|
+| Z-02, Z-42 (0x54217) | umgesetzt | `OriginalMinutes.Score`, `.ScorerIndex`, `.ScoringPlayers` |
+| Z-03 | umgesetzt | `OriginalMinutes.Injuries`, `TransferModule.PayInsurance` |
+| Z-04 | bewusst anders (Fehler des Originals): der Ring beginnt wieder bei Reihe 1 | `OriginalMinutes.ChangeLines` |
+| Z-06 | umgesetzt | `Contracts.ReleaseInsuranceLocks` |
+| Z-07, Z-44 | umgesetzt | `Contracts.CloseWindow`, `.Availability` |
+| Z-08, Z-16, Z-48 | umgesetzt | `TransferMarket.Offer`, `.Move`, `.Close` |
+| Z-09, Z-37, Z-39 | umgesetzt | `LiveMatchDay.StartOvertime`, `LivePageScreens.Any`, `LiveMatchScreen.Update` |
+| Z-11, Z-42 (0x0A473) | umgesetzt | `OriginalMinutes.CountGoalieMinute`, `.CountGoalAgainst` |
+| Z-12 | bewusst anders: alle besetzten Reihen zählen | `OriginalMinutes.LinesByEnergy` |
+| Z-20, Z-23 | umgesetzt | `MatchEngine.NationalLiveTeam`, `LiveTeam.TooFewForPenalty`, `.OpenNet`, `MatchEngine.CountAtKickOff` |
+| Z-24 | bewusst anders: Grenze 29 gilt immer, ein Angebot verfällt auch ohne Meldung | `TransferMarket.IsSquadFull`, `TransferModule.ExpireUnsolicitedOffer` |
+| Z-26, Z-32, Z-35 | umgesetzt | `SeasonModule.UpcomingMatch`, `SeasonInfo.CompetitionIcon`, `GameState.OnMainMenu`, `MenuLamps.Red`, `SaveLoadScreen.ShowLoadedGame` |
+| Z-27, Z-29, Z-31 | umgesetzt | `SeasonEndSummaryScreen.Icons`, `FinanceModule.ShowAtSeasonEnd`, `PlayerStatisticsScreen.OpenPlayerData` |
+| Z-30 | umgesetzt; bewusst anders: ohne WM kein Kopf unter „Weltmeister“ (0x4CB3D) | `SeasonEndScreen.ManagersAt`, `.WinnerWidth`, `MatchDayScreen.Next` |
+| Z-34 | umgesetzt, je Posteingang ohne freie Sätze (`[APPROX]`) | `FinanceModule.SortInbox`, `.SortMessages` |
+| Z-36 | umgesetzt | `MatchDayScreen.Enqueue`, `WorldCup.GroupTables` |
+| Z-38, Z-54 | bewusst anders: versteckte Klicks auf (318, 239) entfallen | `MainMenuScreen.Update`, `SetupScreen.UpdateNormal` |
+| Z-45, Z-49 | umgesetzt | `ContractFields` |
+| Z-46 | umgesetzt; 0x47A98 ist ohne Wirkung | `TransferMarket.CancelPurchase` |
+| Z-47 | umgesetzt | `Club.ClickPlayerInMatch` |
+| Z-50 | umgesetzt; bewusst anders: der versteckte Klick auf (0, 0) entfällt | `ContractsScreen.YearsField`, `ContractDialog.Update` |
+| Z-52 | umgesetzt | `LineupScreen.LeaveBelowY` |
+| Z-53 | bewusst anders: Reihe und Art gelten auch für Genesene | `Club.ClickPlayer` |
+| Z-55, Z-56 | umgesetzt | `SetupScreen.DrawSettings`, `.UpdateHeadPicker`, `.UpdateNameEntry` |
+| Z-57 | **offen** | `SetupScreen.UpdateHeadPicker`, `.UpdateClubPicker` |
+
+Die 121 Zweige, die nach Runde 35 noch auf `fehlt` standen: 94 umgesetzt, 1 ohne Wirkung, 26 bewusst anders, 0 fehlen.
 
 ## Beifang ohne eigenen Zweig
 
