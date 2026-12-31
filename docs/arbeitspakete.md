@@ -159,6 +159,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 - **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein eigener Zweig offen, `pruefen` ohne Meldung zu eigenen Zeilen; jeder Zweig `fehlt` steht im eigenen Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
 - **Status:** offen.
   - `zweige-2`: fertig (#1576): 914 von 914 zugeordnet und in der CSV, 61 `fehlt`, Funde Z2-01 bis Z2-15 in `docs/analyse/zweigabdeckung-36-2.md`.
+  - `zweige-3`: fertig zum Erstreview (#1577): 981 von 981 zugeordnet (712 umgesetzt, 144 ohne Wirkung, 24 bewusst anders, 101 `fehlt`), Funde Z3-01 bis Z3-23 in `docs/analyse/zweigabdeckung-36-3.md`.
 
 ### Spur `dosbox-saison` – eine ganze Saison im Original (lokal)
 

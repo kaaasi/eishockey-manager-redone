@@ -1,8 +1,8 @@
 # Zweigabdeckung 0x3F000–0x577FF
 
 Spur `zweige-3` (#1276), Stand `main` c7fe2fb, 31.12.2026. Alle Adressen sind Dateioffsets in `em.exe`. Verfahren und Klassen wie in
-[zweigabdeckung.md](zweigabdeckung.md). Die Zuordnung je Zweig steht bis zur Übernahme in die CSV in
-`tools/reverse-engineering/zweige/zuordnung-36-3.tsv`. Nur Liste und Doku; am Code ist nichts geändert.
+[zweigabdeckung.md](zweigabdeckung.md). Die Zuordnung je Zweig steht in
+[zweigabdeckung.csv](zweigabdeckung.csv). Nur Liste und Doku; am Code ist nichts geändert.
 
 ## Ergebnis
 
