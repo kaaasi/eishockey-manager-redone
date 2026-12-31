@@ -276,7 +276,7 @@ public sealed class NationalLineupScreen : Screen
             var y = LineupScreen.FirstRowY + i * LineupScreen.RowPitch;
             var c = TeamUi.RoleColor(p.Role);
             if (i == hoverRow)
-                TeamUi.HoverRow(s, LineupScreen.ListLeft + 3, y, LineupScreen.ListWidth - 8, LineupScreen.RowPitch);
+                TeamUi.HoverRow(s, PlayerListLayout.Lineup(rows.Count), i);
             var penalty = PenaltyMinutes(coach, p); // auf der Strafbank nicht eingesetzt (+0x0A = 0), siehe LineupScreen
             if (penalty == 0 && coach.NumberOf(p) is { } number)
                 s.TextRight(mini, 17, y, number.ToString(), c);

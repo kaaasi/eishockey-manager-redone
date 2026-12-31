@@ -8,13 +8,18 @@ namespace EishockeyManager.Core.Tests;
 /// </summary>
 public class TransferMultiSeasonTests
 {
+    /// <summary>Datenbankindex des EC HARZ BRAUNLAGE.</summary>
+    private const int HarzBraunlage = 27;
+
     [GameDataTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void MultiSeason_FourChanges_PoolAndContractsConsistent(bool active)
+    [InlineData(false, 20)]
+    [InlineData(true, 20)]
+    [InlineData(false, HarzBraunlage)] // der einzige Kader mit einer Lücke zwischen zwei Verteidigern
+    [InlineData(true, HarzBraunlage)]
+    public void MultiSeason_FourChanges_PoolAndContractsConsistent(bool active, int clubIndex)
     {
         var setup = new GameSetup();
-        setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 20 });
+        setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = clubIndex });
         var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 5);
         var manager = game.Managers[0];
         var club = game.Clubs[manager.ClubIndex];
@@ -52,6 +57,8 @@ public class TransferMultiSeasonTests
             game.Seasons.StartNextSeason();
 
             Assert.Empty(game.Squads.ValidatePlayerIdentity());
+            // Die Lücke der Datenbank bleibt Quelle ohne Namen: Platz 7 leer, Platz 8 besetzt.
+            Assert.Equal([0, 1, 2, 3, 4, 5, 6, 8], market.DatabaseNames.Where(n => n.Club == HarzBraunlage && n.Slot < 12).Select(n => n.Slot));
             Assert.All(club.Players, p => Assert.False(p.OnLoan)); // alle Leihen beendet
             Assert.DoesNotContain(market.FreeAgents, loans.Contains);
             Assert.DoesNotContain(market.Pool, s => s.Player.Name.StartsWith("POOLSPIELER", StringComparison.Ordinal));

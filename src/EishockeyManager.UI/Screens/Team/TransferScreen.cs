@@ -453,10 +453,13 @@ public sealed class TransferScreen : Screen
         {
             var p = rows[i];
             var y = FirstRowY + i * RowPitch;
-            var c = TeamUi.RoleColor(p.Role);
+            var c = TeamUi.TransferRowColor(p);
             if (i == hover || (_dialog?.Player == p))
-                TeamUi.HoverRow(s, 6, y, 158, RowPitch);
-            s.Text(mini, 7, y, p.RoleShort, c);
+                TeamUi.HoverRow(s, PlayerListLayout.TransferList(rows.Count), i);
+            // [ORIGINAL] Strich links neben einem Verletzten (Datei 0x41F5D–0x41F9E, nur Spaltenmaske 0x90C6).
+            if (p.InjuredGames > 0)
+                s.VLine(5, y, 5, TeamUi.PenaltyColor);
+            s.Text(mini, 7, y, p.RoleShort, TeamUi.KindColor(p, c));
             s.Text(mini, 25, y, p.Name, c); // A380: Spieler auf der Transferliste stehen nicht im Kader (kein „*“)
             // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_transfer`; „-“ der Torhüter steht 1 Pixel
             // links der Ziffernkante.
@@ -496,8 +499,12 @@ public sealed class TransferScreen : Screen
             var l = listings[i];
             var p = l.Player;
             var y = FirstEntryY + EntryPitch * i;
-            var c = TeamUi.RoleColor(p.Role);
-            s.Text(mini, ListLeft, y, p.RoleLetter.ToString(), c);
+            // [ORIGINAL] Datei 0x4606B–0x4610B: Der eigene Spieler mit offenem Gebot steht in Farbe 0; der Buchstabe der Art in 0x16 bei einem
+            // Spieler eines Managers (Pool +0x1A ≠ 4), sonst in 0x10 beim Satz eines Landes.
+            var hasBid = l.Seller == game.ActiveManager && game.Transfers.TransferMarket.Bids.Any(b => b.Listing == l);
+            var c = hasBid ? Colors.Black : TeamUi.RoleColor(p.Role);
+            var letter = l.Seller is not null ? (byte)0x16 : game.Transfers.TransferMarket.HasNationRecord(l) ? (byte)0x10 : c;
+            s.Text(mini, ListLeft, y, p.RoleLetter.ToString(), letter);
             s.Text(mini, 189, y, p.Name, c);
             // Pixelvergleich oberflaeche_1102: rechtsbündige Spalten 3 Pixel weiter rechts
             s.TextRight(mini, 262, y, p.Condition.ToString(), c);

@@ -40,7 +40,7 @@ public class PlayerInfoWindowTests
     {
         var s = new Surface();
         var r = PlayerInfoPopup.Bar(1);
-        PlayerInfoPopup.DrawBar(s, r, 50);
+        PlayerInfoPopup.DrawBarPixels(s, r, 47);
         var px = 50 * 94 / 99;
         var x = r.X + 1 + px;
         var color = PlayerInfoPopup.BarColors[px / 12];
@@ -78,18 +78,19 @@ public class PlayerInfoWindowTests
         Assert.Equal("-", PlayerDataWindow.DataValues(p, 0, PlayerDataContext.Unknown)[3]);
     }
 
-    /// <summary>[ORIGINAL] 0x041AC 0x551–0x570 und 0x45D–0x47B: Torhüter nur Spalte „Liga“, Zeile „GTore:“.</summary>
+    /// <summary>[ORIGINAL] 0x041AC 0x551–0x570, 0x45D–0x47B und Datei 0x047F2–0x047FB: Torhüter mit Zeile „GTore:“ nur in „Liga“, „Spiele:“ in allen Spalten.</summary>
     [Fact]
-    public void Data_Goalkeeper_ShowsOnlyLeagueColumnAndGoalsAgainst()
+    public void Data_Goalkeeper_GoalsAgainstOnlyInLeagueColumn()
     {
         var g = new Player { Name = "G", Role = PlayerRole.Goalkeeper }.With(games: 7, goals: 0, goalsAgainst: 19);
-        Assert.Equal(1, PlayerDataWindow.CompetitionColumns(g));
+        Assert.Equal(1, PlayerDataWindow.CompetitionColumns(g, goals: true));
+        Assert.Equal(3, PlayerDataWindow.CompetitionColumns(g, goals: false));
         Assert.Equal("GTore:", PlayerDataWindow.GoalsLabel(g));
         Assert.Equal("19( -)", PlayerDataWindow.CompetitionCell(g, 0, goals: true));
         var f = Skater();
         f.SetGames(7);
         f.SetGoals(4);
-        Assert.Equal(3, PlayerDataWindow.CompetitionColumns(f));
+        Assert.Equal(3, PlayerDataWindow.CompetitionColumns(f, goals: true));
         Assert.Equal("Tore:", PlayerDataWindow.GoalsLabel(f));
         // einzelpunkte A367: in Klammern der Zähler beim Verein (Datei 0x4651–0x469B), ohne Übertrag = Saisonwert.
         Assert.Equal("4( 4)", PlayerDataWindow.CompetitionCell(f, 0, goals: true));

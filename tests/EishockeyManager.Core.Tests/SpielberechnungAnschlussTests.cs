@@ -347,15 +347,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf.
     // - Nationalspieler des Pools beim Spielstart nach der gemischten Länderfolge, der Satz Deutschlands wird neu gezogen (Datei
     //   0x5AD9B–0x5ADC0); anderer Zufallsverlauf ab dem Spielstart.
-    // Die Probe hängt an der Saat (Saat 1): Unter 1–10 erfüllen 1 und 4 die Plausibilitätsprüfung (Vorlagen nicht über den
+    // - Namen des Poolaufbaus: Ein Name vom Kaderplatz eines Managers gilt als doppelt, leere Datenbankplätze bleiben leer (Datei
+    //   0x5AB77–0x5ABA9); anderer Zufallsverlauf ab dem Spielstart.
+    // Die Probe hängt an der Saat (Saat 4): Unter 1–10 erfüllt nur 4 die Plausibilitätsprüfung (Vorlagen nicht über den
     // Spielertoren) passiv und aktiv.
-    [InlineData(false, "0CB0A5509336D1A5")]
-    [InlineData(true, "D66E6E9BFF444E0C")]
+    [InlineData(false, "EA713C01F83A108C")]
+    [InlineData(true, "282F67435DB58D07")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 1);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).

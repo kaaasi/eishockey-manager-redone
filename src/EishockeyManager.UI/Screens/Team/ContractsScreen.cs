@@ -10,6 +10,8 @@ namespace EishockeyManager.UI.Screens.Team;
 /// [ORIGINAL] Bildschirm em.exe 0x3FFE0 (Ov 0x108), Verhandlung 0x4A1DB (Aufruf 0x40208, Lage nach Zeile &lt; 12): Regeln in
 /// <see cref="SquadActions.NegotiateContract"/>; Prüfung beim Anklicken von Laufzeit und Gehalt (<see cref="Contracts.Availability"/>);
 /// Eingabe der Laufzeit füllt das Gehalt mit der Forderung (<see cref="ContractFields"/>).
+/// Bedienung (Datei 0x40090–0x40134): Linksklick auf eine Zeile verhandelt, oberhalb von y 14 verlässt er; Rechtsklick auf einen Namen zeigt die
+/// Spielerdaten, sonst verlässt er.
 /// </summary>
 public sealed class ContractsScreen : Screen
 {
@@ -41,6 +43,7 @@ public sealed class ContractsScreen : Screen
     private readonly Screen? _back;
     private readonly MessageBox _message;
     private readonly Queue<IReadOnlyList<string>> _messages = new();
+    private readonly PlayerInfoPopup _info = new();
     private ContractDialog? _dialog;
     private int _row;
     private int _mouseX = -1, _mouseY = -1;
@@ -51,8 +54,8 @@ public sealed class ContractsScreen : Screen
     private readonly Func<Screen>? _next;
     private (int Manager, Player Player)? _renewal;
 
-    // A362: Abbild der Liste hinter den Saisonende-Verhandlungen (Spieler, V.DAUER, WERT) und für welchen Manager es gilt.
-    private IReadOnlyList<(Player Player, string Contract, int Salary)>? _picture;
+    // A362: Abbild der Liste hinter den Saisonende-Verhandlungen (Spieler, V.DAUER, WERT, Farbe der Zeile) und für welchen Manager es gilt.
+    private IReadOnlyList<(Player Player, string Contract, int Salary, byte Color)>? _picture;
     private int _pictureManager = -1;
     private bool _departed;
 
@@ -116,8 +119,8 @@ public sealed class ContractsScreen : Screen
     /// <summary>Text der Statuszeile (Hinweiszeile 0x41683) nach dem letzten Bild.</summary>
     public string? Status => _status;
 
-    /// <summary>Abbild der Liste am Saisonende (Spieler, Spalte V.DAUER, Spalte WERT in DM), sonst null (A362).</summary>
-    public IReadOnlyList<(Player Player, string Contract, int Salary)>? SeasonEndRows => _picture;
+    /// <summary>Abbild der Liste am Saisonende (Spieler, Spalte V.DAUER, Spalte WERT in DM, Farbe der Zeile), sonst null (A362).</summary>
+    public IReadOnlyList<(Player Player, string Contract, int Salary, byte Color)>? SeasonEndRows => _picture;
 
     /// <summary>Spieler, mit dem gerade verhandelt wird (oder null).</summary>
     public Player? Negotiating => _dialog?.Player;
@@ -125,7 +128,24 @@ public sealed class ContractsScreen : Screen
     /// <summary>Offenes Verhandlungsfenster (oder null).</summary>
     public ContractDialog? Dialog => _dialog;
 
-    public static int RowAt(int y) => y < FirstRowY - 1 ? -1 : (y - FirstRowY + 1) / RowPitch;
+    /// <summary>Fenster „Spielerdaten“ (Rechtsklick auf den Namen).</summary>
+    public PlayerInfoPopup Info => _info;
+
+    /// <summary>Linksklicks mit kleinerem y verlassen den Bildschirm. [ORIGINAL] Datei 0x400AD–0x400BA.</summary>
+    public const int LeaveBelowY = 14;
+
+    /// <summary>
+    /// Zeile an der Stelle oder −1. [ORIGINAL] Rückgabe der Hinweiszeile 0x41683 (Aufruf Datei 0x400E0): x bis 255, die Teilung läuft zur Null
+    /// hin, y 24 bis 34 ist also Zeile 0.
+    /// </summary>
+    public static int RowAt(int x, int y, int count)
+    {
+        var layout = Layout(count);
+        return PlayerHintLine.Column(layout, x) < 0 ? -1 : PlayerHintLine.Row(layout, y);
+    }
+
+    /// <summary>Spalte, in der ein Rechtsklick die Spielerdaten zeigt. [ORIGINAL] Datei 0x400F0–0x400F8: 34 &lt; x &lt; 96.</summary>
+    private static bool IsNameColumn(int x) => x is > 34 and < 96;
 
     public override void Update(InputState input, GameActions actions)
     {
@@ -134,7 +154,7 @@ public sealed class ContractsScreen : Screen
         // Im Video bleibt der letzte Text stehen, solange die Maus im Dialog nichts Erklärbares trifft
         // („Status: RESERVE“ über „keine“).
         var status = HoverText(TeamUi.Rows(Club));
-        if (status is not null || _dialog is null)
+        if (!_info.Visible && (status is not null || _dialog is null))
             _status = status;
         if (_message.Update(input))
         {
@@ -144,6 +164,8 @@ public sealed class ContractsScreen : Screen
                 NextRenewal(actions);
             return;
         }
+        if (_info.Update(input))
+            return;
         if (_dialog is not null)
         {
             UpdateDialog(input, actions);
@@ -155,22 +177,23 @@ public sealed class ContractsScreen : Screen
             return;
         }
 
+        var rows = TeamUi.Rows(Club);
+        var row = RowAt(input.MouseX, input.MouseY, rows.Count);
         if (input.Pressed(Key.Escape) || input.RightClick)
         {
-            Host.Show(_back!);
+            if (input.Pressed(Key.Escape) || row < 0 || !IsNameColumn(input.MouseX)
+                || !Statistics.PlayerStatisticsScreen.OpenPlayerData(_info, Host.View.Game, rows[row]))
+                Host.Show(_back!);
             return;
         }
         if (!input.LeftClick)
             return;
-        if (!Window.Contains(input.MouseX, input.MouseY))
+        if (input.MouseY < LeaveBelowY)
         {
             Host.Show(_back!);
             return;
         }
-
-        var rows = TeamUi.Rows(Club);
-        var row = RowAt(input.MouseY);
-        if (row < 0 || row >= rows.Count)
+        if (row < 0)
             return;
         // [ORIGINAL] Bildschirm 0x3FFE0 (Datei 0x4015D–0x401D3): nur ausgeliehen (+0x0C) bzw. Ruhestand angekündigt (+0x18 Bit 0x80)
         // → Meldung statt Verhandlung; sonst öffnet 0x4A1DB (Aufruf 0x40208). Die Sperre und die Absage (Refused, nur alte
@@ -227,7 +250,7 @@ public sealed class ContractsScreen : Screen
     private void TakePicture(int manager)
     {
         var game = Host.View.Game;
-        _picture = TeamUi.Rows(Club).Select(p => (p, ContractText(p), game.Transfers.SalaryBeforeRenewal(p))).ToList();
+        _picture = TeamUi.Rows(Club).Select(p => (p, ContractText(p), game.Transfers.SalaryBeforeRenewal(p), TeamUi.ContractRowColor(p))).ToList();
         _pictureManager = manager;
         _departed = false;
     }
@@ -316,15 +339,15 @@ public sealed class ContractsScreen : Screen
         s.HLine(7, 209, 245, TeamUi.LineColor);
 
         var rows = _picture?.Select(r => r.Player).ToList() ?? TeamUi.Rows(club);
-        var hoverRow = _dialog is null && Window.Contains(_mouseX, _mouseY) ? RowAt(_mouseY) : -1;
+        var hoverRow = _dialog is null && !_info.Visible ? RowAt(_mouseX, _mouseY, rows.Count) : -1;
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
             var y = FirstRowY + i * RowPitch;
-            var c = TeamUi.RoleColor(p.Role);
+            var c = _picture?[i].Color ?? TeamUi.ContractRowColor(p);
             if (i == hoverRow)
-                TeamUi.HoverRow(s, 6, y, 254, RowPitch);
-            s.Text(mini, 7, y, p.RoleShort, c);
+                TeamUi.HoverRow(s, Layout(rows.Count), i);
+            s.Text(mini, 7, y, p.RoleShort, TeamUi.KindColor(p, c));
             s.Text(mini, 25, y, p.Name, c);
             // [ORIGINAL] Rechte Kanten der Zahlenspalten vermessen an DOSBox `pixel_vertraege`; „-“ der Torhüter steht 1 Pixel
             // links der Ziffernkante.
@@ -334,7 +357,10 @@ public sealed class ContractsScreen : Screen
                 s.TextRight(mini, 117, y, "-", c);
             else
                 s.TextRight(mini, 118, y, p.Goals.ToString(), c);
-            s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), c);
+            // [ORIGINAL] STATUS bleibt bei einem gesunden, nicht eingesetzten Spieler leer (+0x0A = 0, Datei 0x422A4–0x422C3); „RESERVE“ ist, wer
+            // ohne Reihe eingesetzt ist (Datei 0x42281–0x4229B).
+            if (club.IsDressed(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
+                s.Text(mini, 123, y, TeamUi.StatusText(club.StatusOf(p)), TeamUi.StatusColor(club.StatusOf(p), c));
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
             s.TextRight(mini, 170, y, TrainingRules.ExhaustionDisplay(p).ToString(),
@@ -345,6 +371,7 @@ public sealed class ContractsScreen : Screen
 
         _dialog?.Draw(s, Assets);
         TeamUi.StatusLine(s, Assets, 131, StatusY, _status);
+        _info.Draw(s, Assets);
         _message.Draw(s, Assets);
     }
 
@@ -390,8 +417,6 @@ public sealed class ContractsScreen : Screen
                 return "Monatliches Gehalt des Spielers";
             return null;
         }
-        if (!Window.Contains(_mouseX, _mouseY))
-            return null;
         var layout = Layout(rows.Count);
         var row = PlayerHintLine.Row(layout, _mouseY);
         var column = PlayerHintLine.Column(layout, _mouseX);

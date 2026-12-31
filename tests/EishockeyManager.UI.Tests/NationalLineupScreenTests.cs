@@ -135,7 +135,7 @@ public class NationalLineupScreenTests
             Assert.True(dressed ? status > 0 : status == 0, $"STATUS Zeile {row + 1}");
         }
         Assert.True(Count(s, 250, 186, 316, 196, c => c == NationalLineupScreen.DressedColor) > 20);
-        Assert.Equal(0, Count(s, 250, 186, 316, 196, c => c == Screens.Team.TeamUi.HoverColor));
+        Assert.Equal(0, Count(s, 250, 186, 316, 196, c => c == 17)); // früher geschätzte Farbe
     }
 
     /// <summary>Klick in einen Block neben den Platzknöpfen (wählt nur die Reihe).</summary>

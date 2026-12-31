@@ -356,7 +356,7 @@ public sealed class LineupScreen : Screen
             var y = FirstRowY + i * RowPitch;
             var c = TeamUi.RoleColor(p.Role);
             if (i == hoverRow)
-                TeamUi.HoverRow(s, ListLeft + 3, y, ListWidth - 8, RowPitch);
+                TeamUi.HoverRow(s, PlayerListLayout.Lineup(rows.Count), i);
             // [ORIGINAL] A364: NR (Kaderplatz + 1) nur bei Eingesetzten (Datei 0x42027–0x42031: +0x0A = 0 → leer; DOSBox file34_3).
             if (dressed.Contains(p))
                 s.TextRight(mini, 17, y, p.Number.ToString(), c);

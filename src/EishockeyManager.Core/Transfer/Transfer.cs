@@ -136,6 +136,12 @@ public sealed partial class TransferMarket
     public bool IsNationalPlayer(TransferListing listing) => SlotOf(listing.Player)?.Index >= PoolLayout.FirstNational;
 
     /// <summary>
+    /// Trägt der Poolplatz des Angebots den Satz eines Landes (Pool +0x1D von 52 bis 63)? [ORIGINAL] Datei 0x460C5–0x460E6 → 0x4D2F0. Anders als
+    /// <see cref="IsNationalPlayer"/> gilt das auch für den Poolplatz 179, der beim Benennen einen Nationalspieler bekommt.
+    /// </summary>
+    public bool HasNationRecord(TransferListing listing) => SlotOf(listing.Player)?.Club is >= NationalTeams.First and <= NationalTeams.Last;
+
+    /// <summary>
     /// Kaufpreis in DM: Spielerwert 0x118:0x70 (Art 0, ohne Angebot) in Drittel-DM / 3, also ein Vielfaches von 1.000 DM.
     /// [ORIGINAL] Listenpreis = Kaderplatz +0x2C des Markt-Satzes 4, gesetzt mit dem Wert (Spielstart Datei 0x29EB4), angezeigt
     /// als „… DM (K)“ über 0x99F:0x2D8 (Betrag / 3, Datei 0x4628B); Gegenprobe an den Original-Spielständen und den sechs

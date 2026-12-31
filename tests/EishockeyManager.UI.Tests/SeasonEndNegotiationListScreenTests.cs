@@ -34,6 +34,7 @@ public class SeasonEndNegotiationListScreenTests
         {
             p.SetContractYears(3);
             p.SetNotice(ContractNotice.None);
+            p.SetNegotiationLock(0); // Zeilen in der Farbe der Art (Datei 0x41FCE–0x41FE3 färbt gesperrte Spieler)
         }
         var expiring = club.Players.Where(p => p.Role == PlayerRole.Forward && !p.OnLoan).TakeLast(3).ToArray();
         var old = new[] { 18_800, 17_100, 12_700 };
