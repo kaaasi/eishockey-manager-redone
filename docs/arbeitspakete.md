@@ -431,6 +431,10 @@ Nutzer 29.12.2026: R35-E14 = neue Aufnahme vor 0.91. Grund: Ohne Zustand von ran
 `release.yml` auf `main` mit `entwurf`, Probe des Nutzers nach kurzer Liste (Start mit Spielordner, neues Spiel, Spieltag live,
 Sichern/Laden samt anderem Laufwerk und gesperrtem Ordner, F12), danach `veroeffentlichen`. Befunde aus 0.91 bekommen das Label `nutzer-befund` und gehen in die nächste Runde.
 
+- **Probe (31.12.2026, lokale Session auf JK-NUC6CAY, Entwurf 15 von `73ee2090`):** acht Punkte bestanden, voller USB-Stick, hörbarer Ton und
+  rechte Maustaste offen (Nutzer). Befund: F11 lässt Windows manchmal auf 1024 × 768 (#1565); Nutzer: Behebung in Runde 36, 0.91 mit
+  Hinweis im Changelog veröffentlichen (R35-E19).
+
 ### Zurückgestellt (Entscheidung Nutzer bzw. fehlende Grundlage)
 
 - R8-A01 (Spielstände aus Spurbranches laden nicht): Spurbranches sind keine Ausgabestände.
