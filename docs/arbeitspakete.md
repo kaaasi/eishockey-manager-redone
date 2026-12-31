@@ -76,8 +76,9 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 - **Welle 1** parallel: `fenster-bedienung`, `aufstellung-reste`, `regel-reste`, `zweige-liste`, `zweige-1` bis `zweige-3`, `dosbox-saison`. Merge nach Fertigstellung,
   `zweige-liste` vor `zweige-1` bis `zweige-3`; diese lesen und sammeln schon vorher (Teil 1 dort).
 - **Welle 2:** `verlauf-saison` nach dem Merge von `dosbox-saison`, `aufstellung-reste` und `regel-reste`; Umsetzungsspuren `funde-<bereich>` nach dem Merge aller drei `zweige`-Spuren. Die Leitstelle
-  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35). Jede Spur, die einen Zweig `fehlt` umsetzt oder entscheidet (auch `verlauf-saison`), ordnet ihn
-  im selben PR mit `zweige.py zuordnen` neu zu und trägt das Ergebnis im Bericht ein.
+  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35). Jede Codespur der Runde, die einen Zweig `fehlt` umsetzt oder entscheidet, ordnet ihn
+  im selben PR mit `zweige.py zuordnen` neu zu und trägt das Ergebnis im Bericht ein;
+  dafür darf sie `docs/analyse/zweigabdeckung.csv` und `docs/analyse/zweigabdeckung*.md` ändern, nur zu diesen Zweigen.
 - **Welle 3:** `version-092`, dann Gesamtreview, dann Release.
 
 | Spur | Welle | Inhalt | Modell | Grund |
@@ -135,9 +136,9 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 ### Spur `zweige-liste` – Zweigliste und Werkzeug auf den Stand des Codes (#1276, kein Spielcode)
 
 - **Teile:** 1. **Werkzeug zuerst:** `zuordnen` schreibt nur die drei Handspalten der genannten Zeilen; `pruefen` sucht Zweige `fehlt` auch in `zweigabdeckung-36-*.md` und zeigt alle Meldungen (heute nur die ersten 50). Dann einmal
-  `liste --write`. 2. Die 103 Meldungen von `pruefen` beheben. 3. Die 121 Zweige `fehlt` gegen Code und Entscheidungen aus Runde 35 prüfen: umgesetzt, bewusst anders oder wirklich noch fehlend; was noch fehlt, als Fund im Bericht. Zahlen im Bericht nachziehen.
+  `liste --write`. 2. Die 103 Meldungen von `pruefen` beheben. 3. Die 121 Zweige `fehlt` gegen Code und Entscheidungen aus Runde 35 prüfen: umgesetzt, ohne Wirkung, bewusst anders oder wirklich noch fehlend; was noch fehlt, als Fund im Bericht. Zahlen im Bericht nachziehen.
 - **Dateien:** `tools/reverse-engineering/zweige/**`, `docs/analyse/zweigabdeckung.csv` (erzeugte Spalten aller Zeilen, Handspalten nur der schon zugeordneten Zeilen), `docs/analyse/zweigabdeckung.md`. Kein `src/**`.
-- **Abnahme:** `pruefen` mit Rückgabe 0; eine Zuordnung mit `zuordnen` ändert genau eine Zeile der CSV (Probe im PR); Aufteilung der 121 Zweige im PR (Soll = umgesetzt + bewusst anders + fehlt); 2.557 Zweige weiter offen.
+- **Abnahme:** `pruefen` mit Rückgabe 0; eine Zuordnung mit `zuordnen` ändert genau eine Zeile der CSV (Probe im PR); Aufteilung der 121 Zweige im PR (Soll = umgesetzt + ohne Wirkung + bewusst anders + fehlt); 2.557 Zweige weiter offen.
 - **Status:** offen.
 
 ### Spuren `zweige-1`, `zweige-2`, `zweige-3` – Zweigabdeckung schließen (#1276, nur Liste und Doku)
@@ -171,7 +172,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
 
 - **Teile:** 1. Vergleich aller neuen Tage (`verlauf-tag`, je Tag aus dem Stand des Originals vom Vortag), Felderzahl je Tag. 2. Abweichungen nach Ursache gruppieren, am em.exe belegen, nach R36-D3 beheben (erst roter Test). 3. Braucht eine Ursache die Zugfolge,
   die Tage nennen; die Leitstelle legt dafür eine lokale Session an (Mitschnitt, höchstens zehn Tage).
-- **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`; Überschneidung mit laufenden `funde`-Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
+- **Dateien:** Kern nach Ursache (Module im PR nennen), `src/EishockeyManager.Tools/**`, Tests, `docs/analyse/dosbox-verlauf.md`, `docs/analyse/zweigabdeckung.csv` und `zweigabdeckung*.md` nur für neu zugeordnete Zweige; Überschneidung mit laufenden `funde`-Spuren vor Beginn mit der Leitstelle klären (Kommentar im PR).
 - **Abnahme:** Tabelle Soll = alle Tage aus `dosbox-saison`, je Tag Felder vorher und nachher, jeder Rest begründet; ältere Verläufe nicht schlechter; Mehrsaisonprobe; geänderte Abdrücke je Testdatei begründet.
 - **Status:** offen.
 
