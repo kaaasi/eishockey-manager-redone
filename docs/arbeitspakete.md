@@ -104,7 +104,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 - **Dateien:** `src/EishockeyManager.Desktop/**`, `src/EishockeyManager.UI/BugReport/**`, `GameFolderNotice.cs`, `ScreenHost` und Eingabetypen der Oberfläche nur für Teil 2; Tests, `README.md` nur bei geänderter Bedienung.
 - **Abnahme:** Teile 1 bis 4 mit Test, soweit ohne Fenster prüfbar (Logik der Eingabe und Umschaltung herauslösen), rot → grün; CI baut `win-x64`. Was nur unter Windows prüfbar ist, steht als
   Prüfliste in der Übergabe für die Probe (F11 zwölfmal, Auflösung danach jedes Mal unverändert). Bis zur Probe bleibt #1565 offen.
-- **Status:** fertig, wartet auf Erstreview (PR #1572); Probe unter Windows offen, Prüfliste in der Übergabe.
+- **Status:** Befunde des Erstreviews behoben, wartet auf die Delta-Prüfung der Leitstelle (PR #1572); Probe unter Windows offen, Prüfliste in der Übergabe.
 
 ### Spur `aufstellung-reste` – Aufstellung, Verletzung und Taktik
 
