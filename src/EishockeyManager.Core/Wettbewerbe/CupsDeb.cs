@@ -245,12 +245,19 @@ public sealed partial class CompetitionModule
     /// <summary>
     /// Unterlegener des letzten DEB-Pokal-Endspiels (DGROUP 0x38B, Vereinsindex) oder <see cref="NoDebCupFinal"/>. [ORIGINAL] Die
     /// Pokalrunde 0x34B76 schreibt nach dem Endspiel den Sieger nach DGROUP 0x387 und den anderen Verein der Paarung nach 0x38B
-    /// (Datei 0x34ED9/0x34EDF; Paarung aus 0x5CFB/0x5CFC). Sonst schreibt niemand 0x38B: vor dem ersten Endspiel 0, danach der Verein
+    /// (Datei 0x34ED9/0x34EDF; Paarung aus 0x5CFB/0x5CFC). Sonst schreibt niemand 0x38B: vor dem ersten Endspiel 0, danach die Satznummer
     /// bis zum nächsten Endspiel (FILE44A, FILE44B, FILE46: Satz 1).
     /// </summary>
     internal int DebCupRunnerUp => _debCupRunnerUp;
 
     private int _debCupRunnerUp = NoDebCupFinal;
+
+    /// <summary>Saisonwechsel: Das Byte behält die Satznummer (<see cref="GameState.MoveSlotNumbers"/>).</summary>
+    internal void MoveDebCupRunnerUp(int[] successor)
+    {
+        if (_debCupRunnerUp >= 0)
+            _debCupRunnerUp = successor[_debCupRunnerUp];
+    }
 
     internal void RecordDebCupFinal(CupTie final)
     {

@@ -43,13 +43,14 @@ public sealed partial class SeasonModule
     /// kann nur die Platzzuordnung (nicht die Menge der Verdrängten) vom Original abweichen – das beeinflusst allein, welcher
     /// Verein auf Platz 36–41 (Nachrücker-Kandidaten) liegt. Ein eigenes Schemafeld lohnt dafür nicht.
     /// </remarks>
-    public IReadOnlyList<int> OutsidePlaces()
+    /// <param name="before">Rückblick, dessen Oberliga-Austausch noch nicht zählt (Satzfolge vor diesem Saisonwechsel); sonst zählen alle.</param>
+    public IReadOnlyList<int> OutsidePlaces(SeasonRecord? before = null)
     {
         // [ORIGINAL] Importierter Stand: Plätze 36–47 aus dem Stand (CupsWorld.cs), danach die Saisonwechsel ab dem Import.
         if (_game.National._outsideSlotOrder is { Length: NewGame.SelectableClubs - FirstOutsidePlace } imported)
         {
             var kept = imported.ToArray();
-            foreach (var record in History.Where(r => r.Season >= _game.National._outsideSlotOrderSeason))
+            foreach (var record in History.Where(r => r.Season >= _game.National._outsideSlotOrderSeason && r != before))
                 ApplyOberligaPairs(record, kept);
             return kept;
         }
@@ -62,7 +63,7 @@ public sealed partial class SeasonModule
         for (var k = 0; k < chosen.Count && k < displaced.Count; k++)
             places[chosen[k]] = displaced[k];
 
-        foreach (var record in History)
+        foreach (var record in History.Where(r => r != before))
             ApplyOberligaPairs(record, places);
         return places;
     }

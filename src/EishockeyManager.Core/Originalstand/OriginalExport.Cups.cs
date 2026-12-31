@@ -131,7 +131,9 @@ public sealed partial class DebCup
                 if (g >= tie.Games.Count)
                 {
                     if (tie.IsDecided)
-                        goals[32 * g + first] = goals[32 * g + second] = OriginalImport.CupNotPlayed;
+                        // [ORIGINAL] Nach dem dritten Termin des Endspiels steht dort 0:0: 0x34B3E überschreibt die Marke, und keine neue
+                        // Auslosung leert die Tabelle (Verlauf FILE94 TAG59).
+                        goals[32 * g + first] = goals[32 * g + second] = Winner is null ? OriginalImport.CupNotPlayed : (byte)0;
                     continue;
                 }
                 var match = tie.Games[g];
