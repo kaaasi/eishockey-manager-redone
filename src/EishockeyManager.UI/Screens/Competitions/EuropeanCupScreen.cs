@@ -30,6 +30,8 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   Seitenwähler, Datei 0x3ACBB–0x3ACC1).</item>
 /// <item>[ORIGINAL] Tabelle (Flow): y = 135 + 10 · Platz, „n.“ x = 39 (7), Name x = 57, Punkte und Tore x = 206.</item>
 /// <item>[ORIGINAL] Knöpfe: Rahmen 2 × 2 Teile bei (79 | 196) und (193 | 196), Beschriftung Mini Grundlinie 217.</item>
+/// <item>[ORIGINAL] Bedienung (Datei 0x32944–0x32A73), im Menü wie im Spielablauf: Knopf → andere Ansicht; Klick auf einen Verein →
+///   Vereinsfenster 0x128:0x2A, Seite Gesamt (<see cref="ClubAt(int, int)"/>); nur die rechte Taste schließt. [REMAKE] Auch jede Taste schließt.</item>
 /// <item>[ORIGINAL] Endrunde vor dem siebten Termin: „Die Paarungen stehen noch nicht fest...“ (Flow, Grundlinie 100, Farbe 30).</item>
 /// </list>
 /// </remarks>
@@ -113,17 +115,49 @@ public sealed class EuropeanCupScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        if (input.Pressed(Key.Escape) || input.RightClick)
-        {
-            Host.Show(_back);
+        if (InfoWindows.Nation.Update(input, actions) | InfoWindows.Club.Update(input, actions))
             return;
-        }
-        if (input.Clicked(LeftButton))
+        if (input.RightClick || input.Keys.Count > 0)
+            Host.Show(_back);
+        else if (input.Clicked(LeftButton))
             View = Targets.Left;
         else if (input.Clicked(RightButton))
             View = Targets.Right;
-        else if (input.LeftClick || input.Keys.Count > 0)
-            Host.Show(_back);
+        else if (input.LeftClick && ClubAt(input.MouseX, input.MouseY) is { } club)
+            InfoWindows.Show(club);
+    }
+
+    /// <summary>Vereinsfenster nach Klick auf einen Verein.</summary>
+    public InfoBarWindows InfoWindows { get; } = new();
+
+    /// <summary>Verein der Paarungen oder der Tabelle unter der Maus, sonst null.</summary>
+    public int? ClubAt(int x, int y)
+    {
+        if (Host.View.GameOrNull is not { } game || GroupIn(game) is not { } group)
+            return null;
+        var pairs = Enumerable.Range(0, 3).SelectMany(round => group.Pairings(round)).ToList();
+        return ClubAt(pairs, [.. StandingsIn(game)!.Select(row => row.Club.Index)], x, y);
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x3299F–0x32A62, für Europapokal und Aufstiegsrunde gleich: Paarung mit Grundlinie − 5 &lt; y &lt; Grundlinie + 2, Gast ab
+    /// x = 121; Tabellenzeile mit Grundlinie − 8 &lt; y &lt; Grundlinie + 2 bei jedem x.
+    /// </summary>
+    internal static int? ClubAt(IReadOnlyList<(int Home, int Away)> pairs, IReadOnlyList<int> table, int x, int y)
+    {
+        for (var i = 0; i < pairs.Count; i++)
+        {
+            var line = PairingBaseline + 26 * (i / 2) + 6 * (i % 2);
+            if (line - 5 < y && line + 2 > y)
+                return x > 120 ? pairs[i].Away : pairs[i].Home;
+        }
+        for (var i = 0; i < table.Count; i++)
+        {
+            var line = TableBaseline + 10 * i;
+            if (line - 8 < y && line + 2 > y)
+                return table[i];
+        }
+        return null;
     }
 
     public override void Draw(Surface s, GameView view)
@@ -177,6 +211,7 @@ public sealed class EuropeanCupScreen : Screen
             static string N(int v) => CompetitionWidgets.Number(v, 2);
             CompetitionWidgets.Left(s, flow, 206, y, $"{N(row.PointsPlus)}:{N(row.PointsMinus)}   {N(row.GoalsFor)}:{N(row.GoalsAgainst)}", color);
         }
+        InfoWindows.Draw(s, Assets, game);
     }
 
     /// <summary>
