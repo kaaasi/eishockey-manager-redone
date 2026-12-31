@@ -50,8 +50,7 @@ public sealed class TrainingPlan
     public int PriceIndex { get; internal set; } = 100;
 
     /// <summary>
-    /// Alle Einheiten 0 (leerer Speicher im Original)? Dann füllt <see cref="Prepare"/> den Standardplan – wie im
-    /// Original auch, wenn jemand alle 28 Einheiten mit Art 0 belegt.
+    /// Alle Einheiten 0 (leerer Speicher im Original)? Dann füllt <see cref="Prepare"/> beim Spielstart den Standardplan.
     /// </summary>
     public bool IsEmpty => _units.All(u => u == 0);
 
@@ -61,8 +60,9 @@ public sealed class TrainingPlan
     public int Count(TrainingKind kind) => _units.Count(u => u == kind);
 
     /// <summary>
-    /// Vorbereitung beim Zug eines Managers. [ORIGINAL] Funktion 46E:0653: bei Level 5 (Wert 5 − Level = 0) ist
-    /// immer alles frei; sonst wird ein leerer Plan mit dem Standardplan gefüllt.
+    /// Vorbereitung beim Spielstart. [ORIGINAL] Funktion 46E:0653 (Datei 0x6B33, einziger Aufrufer die Managerschleife des Spielstarts, Datei
+    /// 0x29B66): bei Level 5 (Wert 5 − Level = 0) ist alles frei; sonst wird ein leerer Plan mit dem Standardplan gefüllt. Danach gehört der
+    /// Plan dem Spieler, auch bei Level 5 und auch mit 28-mal „Special“.
     /// </summary>
     internal void Prepare(int level)
     {
@@ -397,7 +397,7 @@ public sealed partial class SquadModule
     /// </summary>
     public static bool IsTrainingDay(int day) => GameState.IsDailyRunDay(day);
 
-    /// <summary>Plan eines Managers vorbereiten (Preisstufe bei Spielbeginn, Standardplan bzw. Level 5).</summary>
+    /// <summary>Plan eines Managers beim Spielstart vorbereiten (Preisstufe, Standardplan bzw. freier Plan bei Level 5, <see cref="TrainingPlan.Prepare"/>).</summary>
     internal TrainingPlan PrepareTraining(Manager manager)
     {
         var plan = manager.Training;
