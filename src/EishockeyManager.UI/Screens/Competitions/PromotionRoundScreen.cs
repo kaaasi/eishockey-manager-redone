@@ -95,8 +95,8 @@ public sealed record PromotionRoundPage(IReadOnlyList<PromotionPairing> Pairings
 /// <item>[ORIGINAL] Im Spielablauf (S04, Seite 2 des Seitenwählers: Gruppe 0 mit Schalter „Drittelpause/Ergebnisse 2.Liga“, Gruppe
 ///   1 mit „… Oberliga“, Datei 0x38699–0x386C5; <see cref="GroupLive"/>): Merker „im Spiel“ [bp+0xA] = 1 – keine Termine, der
 ///   laufende Spieltag mit dem laufenden Stand (Live-Tore 0x3183C, Datei 0x3AAD9–0x3AAF8), die Tabelle ab Minute 60 mit dem
-///   Spieltag; keine Minute in der Kopfzeile. [APPROX] Die Knöpfe „Liga“ öffnen die Ligapaarungen ohne Minute (das Original
-///   ruft Seite 7 mit der Minute, Datei 0x3ACBB–0x3ACC1).</item>
+///   Spieltag; keine Minute in der Kopfzeile. Die Knöpfe „Liga“ rufen Seite 7 ohne Filter mit derselben Minute (Datei
+///   0x3ACBB–0x3ACC1, Nachbildung <c>tools/reverse-engineering/abgleich/r36_regeln.py</c>).</item>
 /// <item>[ORIGINAL] Ohne Aufstiegsrunde (DGROUP 0xCFFA = 0xFF) „Die Paarungen stehen noch nicht fest...“ (Flow, Grundlinie 100,
 ///   Farbe 30, Datei 0x3206C–0x320CE), dann nur Rahmen, Titel und Knöpfe.</item>
 /// <item>[ORIGINAL] Bedienung (Datei 0x32944–0x32A62): Knopf → Ligapaarungen; Klick auf einen Verein der Paarungen
@@ -182,9 +182,21 @@ public sealed class PromotionRoundScreen : Screen
         if (input.RightClick || input.Keys.Count > 0)
             Host.Show(_back);
         else if (input.Clicked(EuropeanCupScreen.LeftButton) || input.Clicked(EuropeanCupScreen.RightButton))
-            Host.Show(LeaguePairingsPages.Open(Host, _back, League, LeaguePairingsPages.Pairings));
+            Host.Show(LiveMinute is { } minute ? LivePairings(minute) : LeaguePairingsPages.Open(Host, _back, League, LeaguePairingsPages.Pairings));
         else if (input.LeftClick && ClubAt(input.MouseX, input.MouseY) is { } club)
             InfoWindows.Show(club);
+    }
+
+    /// <summary>
+    /// Ligapaarungen im Spielablauf. [ORIGINAL] 0x4E8A3(Liga, 2, Minute, 1): Startspieltag wie im Hauptmenü, nach der Hauptrunde also Tag 1
+    /// (Datei 0x4EA48–0x4EA66) mit seinen Ergebnissen; Breite des Spieltags 2 vom Zeichnen der Tabelle (DGROUP 0x374, Datei 0x327B6). Die
+    /// gemerkte Seite DGROUP 0x5125 schreibt nur das Hauptmenü.
+    /// </summary>
+    private LeaguePairingsScreen LivePairings(int minute)
+    {
+        var start = new LeaguePairingsScreen(Host, _back, League);
+        var header = LeaguePairingsScreen.LiveHeader(League, start.Day, previousWasPlayed: true, minute);
+        return new LeaguePairingsScreen(Host, _back, League, new PairingsPage(header, start.Page?.Rows ?? []), minute);
     }
 
     public override void Draw(Surface s, GameView view)
