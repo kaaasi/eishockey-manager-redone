@@ -34,9 +34,9 @@ public sealed partial class NationalModule
         if (NationalCoach is not { } coach)
             return;
         rec[national + 0x14] = (byte)slotOf[coach.Nation];
-        // [ORIGINAL] Satz 5 +0x00: Name des Bundestrainers (FILE11, FILE18–FILE21, FILE47–FILE49A).
+        // [ORIGINAL] Satz 5 +0x00: Name des Bundestrainers, ganz aus dem Managersatz kopiert (Datei 0x5546B–0x5547A; FILE11, FILE18–FILE21, FILE47–FILE49A).
         if (coach.Manager < _game.Managers.Count)
-            OriginalSaveWriter.Name(_game.Managers[coach.Manager].Name).CopyTo(rec, national);
+            OriginalSaveWriter.ManagerName(_game.Managers[coach.Manager].Name).CopyTo(rec, national);
         rec[national + 0xEB] = (byte)coach.Manager;
         w.Block("0375")[2 * OriginalImport.NationalRecord] = (byte)(coach.AutoLineupEnabled ? 1 : 0);
 

@@ -97,23 +97,27 @@ public class InfoFileAndRankCurveTests
     }
 
     /// <summary>
-    /// Endet die Datei nach „#“ oder genau nach der 27. Zeile, ließ <c>Layout</c> die
-    /// leere Schlussseite weg; das Original beginnt nach jedem Seitenende eine neue Seite und zeigt am Dateiende „TASTE!“ (§D Schritt 4).
+    /// Ein Seitenende merkt das Original nur vor; die neue Seite beginnt erst mit dem nächsten Zeichen (0x433B5–0x4346A, 0x43537). Endet die Datei
+    /// mit „#“, folgt daher keine leere Seite; zwischen zwei „#“ steht eine.
     /// </summary>
     [Theory]
-    [InlineData("A#", 2)]
+    [InlineData("A#", 1)]
     [InlineData("A", 1)]
     [InlineData("", 1)]
-    [InlineData("#", 2)]
-    public void Layout_EndsWithEmptyLastPage_WhenFileEndsRightAfterPageEnd(string text, int pages) =>
+    [InlineData("#", 1)]
+    [InlineData("A##", 2)]
+    [InlineData("A##B", 3)]
+    [InlineData("A#\n", 2)]
+    public void Layout_NoEmptyLastPage_WhenFileEndsRightAfterPageEnd(string text, int pages) =>
         Assert.Equal(pages, Layout(text).Count);
 
     [Fact]
-    public void Layout_FileEndingExactlyAfter27thLine_HasEmptySecondPage()
+    public void Layout_FileEndingExactlyAfter27thLine_HasOnePage()
     {
-        var pages = Layout(string.Concat(Enumerable.Range(0, 27).Select(_ => "A\n")));
-        Assert.Equal(2, pages.Count);
-        Assert.Empty(pages[1].Glyphs);
+        var text = string.Concat(Enumerable.Range(0, 27).Select(_ => "A\n"));
+        Assert.Equal(27, Layout(text).Single().Glyphs.Count);
+        Assert.Equal(2, Layout(text + "B").Count);
+        Assert.Single(Layout(new string('A', 27 * 63))); // die 27. Zeile endet durch den Umbruch
     }
 
     [Fact]

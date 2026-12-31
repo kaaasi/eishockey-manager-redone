@@ -834,28 +834,28 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0BC0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,17,umgesetzt,SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BC4F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,82,ohne Wirkung,,Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
 0x0BCB1,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,ohne Wirkung,,Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
-0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SetupScreen.cs:UpdateNameEntry,"Z1-06: Managername höchstens 19 Zeichen (Remake 16). Gehalt 6 Ziffern, Gebot 7 und Laufzeit 1 stimmen (ContractDialog.cs, TransferDialog.cs)."
+0x0BCBA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SetupScreen.cs:Fits;ContractDialog.cs:Update,"Managername 19 Zeichen, Gehalt 6 Ziffern, Gebot 7 (TransferDialog.cs) und Laufzeit 1."
 0x0BCC0,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,ohne Wirkung,,Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
-0x0BCFA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SetupScreen.cs:UpdateNameEntry,Z1-06: Der Managername muss schmaler als 80 Pixel sein; das Remake prüft die Breite nicht (16-mal „W“ sind 96).
+0x0BCFA,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SetupScreen.cs:Fits,
 0x0BD06,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,10,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BD0E,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,18,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BD13,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,23,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BD19,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,29,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update,
 0x0BD1F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,35,umgesetzt,SetupScreen.cs:UpdateNameEntry,
 0x0BD29,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,45,umgesetzt,SetupScreen.cs:UpdateNameEntry,
-0x0BD39,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,61,fehlt,SetupScreen.cs:IsAllowed,"Z1-06: Das Remake nimmt im Managernamen Zeichen an, die das Original abweist."
+0x0BD39,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,61,umgesetzt,SetupScreen.cs:IsAllowed,
 0x0BD3F,0x0BAFB,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,67,umgesetzt,SetupScreen.cs:UpdateNameEntry,
 0x0BDDD,0x0BAFB,Basis 0x99f,übrige,Schleife,TransferDialog.cs,13,umgesetzt,SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit,
 0x0BE28,0x0BAFB,Basis 0x99f,übrige,Bedingung,TransferDialog.cs,88,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit,
 0x0BE5D,0x0BAFB,Basis 0x99f,übrige,Schleife,TransferDialog.cs,141,umgesetzt,TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit,
-0x0BE7E,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,13,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BE84,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,19,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BE8D,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,28,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BE93,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,34,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BE9C,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,43,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BEA2,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,49,umgesetzt,SetupScreen.cs:IsAllowed,
-0x0BEB6,0x0BE71,Basis 0x99f,übrige,Bedingung,SaveLoadScreen.cs,69,fehlt,SetupScreen.cs:IsAllowed,"Z1-06: Sonderzeichen nur aus der Tabelle DGROUP 0x4A45 (Leerzeichen, Umlaute, ß und . , ' : _ \); das Remake nimmt fast alle ASCII-Zeichen an und \ nicht."
-0x0BEC6,0x0BE71,Basis 0x99f,übrige,Schleife,SaveLoadScreen.cs,85,fehlt,SetupScreen.cs:IsAllowed,"Z1-06: Sonderzeichen nur aus der Tabelle DGROUP 0x4A45 (Leerzeichen, Umlaute, ß und . , ' : _ \); das Remake nimmt fast alle ASCII-Zeichen an und \ nicht."
+0x0BE7E,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BE84,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BE8D,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BE93,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BE9C,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BEA2,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BEB6,0x0BE71,Basis 0x99f,übrige,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
+0x0BEC6,0x0BE71,Basis 0x99f,übrige,Schleife,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:IsAllowed,
 0x0BED6,0x0BECD,Basis 0x99f,übrige,Bedingung,ClubScheduleWindow.cs,9,ohne Wirkung,,Schriftnummer über 3 übergibt kein Aufrufer.
 0x0BF7E,0x0BF64,Basis 0x99f,übrige,Bedingung,,,ohne Wirkung,,Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
 0x0BFA9,0x0BF64,Basis 0x99f,übrige,Schleife,,,ohne Wirkung,,Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
@@ -1197,12 +1197,12 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x28AA4,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
 0x28ABA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
 0x28ACA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28AD3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,GameSetup.cs:ManagerRowFor,Nur Weltkugel: immer Zeile 0.
+0x28AD3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,bewusst anders,GameSetup.cs:ManagerRowFor;SetupScreen.cs:ClearRow,"Nur Weltkugel: Der Linksklick wirkt immer auf Zeile 0. [ABWEICHUNG] Der Rechtsklick leert die angeklickte Zeile, nicht die erste."
 0x28AD9,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28B19,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateNormal,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
+0x28B19,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:ClearRow,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
 0x28B49,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateNormal,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
-0x28B9E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,"Z-57: Klick auf dasselbe Feld einer anderen Zeile wechselt bei offenem Auswahlfenster nur die Zeile, ohne neu zu zeichnen; das Remake wertet die Managerzeilen dann nicht aus."
-0x28BA7,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Z-57: Beim direkten Wechsel zwischen Kopf- und Vereinswahl entfällt die Blende vor dem Öffnen; das Remake kennt diesen Wechsel nicht.
+0x28B9E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateBesidePicker,
+0x28BA7,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateBesidePicker,
 0x28BFA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
 0x28CE3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawHeadPicker;SetupScreen.cs:DrawClubPicker,Auswahlfenster öffnen.
 0x28D63,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateClubPicker,Seiten blättern mit Umlauf.
@@ -1221,13 +1221,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x28EC4,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeaderLoadHit,"Laden über die Kopfzeile, nur beim neuen Spiel."
 0x28ECD,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeaderLoadHit,"Laden über die Kopfzeile, nur beim neuen Spiel."
 0x28ED6,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeaderLoadHit,"Laden über die Kopfzeile, nur beim neuen Spiel."
-0x28F0B,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeaderLoadHit,"Laden über die Kopfzeile, nur beim neuen Spiel."
+0x28F0B,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Schleife,SaveLoadScreen.cs,0,umgesetzt,SetupScreen.cs:HeaderLoadHit,"Laden über die Kopfzeile, nur beim neuen Spiel."
 0x28F5C,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Auswahlfenster schließen.
 0x28F63,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Auswahlfenster schließen.
 0x28F69,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Auswahlfenster schließen.
-0x28F6E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Z-57: Bei offenem Auswahlfenster schließt ein Klick ins Namensfeld das Fenster; das Remake wertet die Managerzeilen dann nicht aus.
-0x28F74,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Z-57: Bei offenem Auswahlfenster schließt ein Klick ins Namensfeld das Fenster; das Remake wertet die Managerzeilen dann nicht aus.
-0x28F7B,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,fehlt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Z-57: Bei offenem Auswahlfenster schließt ein Klick ins Namensfeld das Fenster; das Remake wertet die Managerzeilen dann nicht aus.
+0x28F6E,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateBesidePicker,
+0x28F74,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateBesidePicker,
+0x28F7B,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateBesidePicker,
 0x28F81,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:UpdateHeadPicker;SetupScreen.cs:UpdateClubPicker,Auswahlfenster schließen.
 0x28FD6,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadCell;SetupScreen.cs:ClubCell,Zelle unter der Maus.
 0x28FE0,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadCell;SetupScreen.cs:ClubCell,Zelle unter der Maus.
@@ -3631,19 +3631,19 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4330A,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,30,ohne Wirkung,,Prüft den freien Speicher.
 0x43312,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,38,ohne Wirkung,,Prüft den freien Speicher.
 0x43335,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,73,umgesetzt,InfoFileScreen.cs:Draw,„KEIN INFOFILE VORHANDEN !“.
-0x433B9,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,205,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x433C2,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,214,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x4347D,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,401,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43483,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,407,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x4348C,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,416,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43497,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,427,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x4349D,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,433,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x434B5,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,457,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43509,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,541,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43514,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,552,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x4352E,0x432EC,Ov 0x110 (502F),übrige,Schleife,InfoFileScreen.cs,578,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43533,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,583,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
-0x43537,0x432EC,Ov 0x110 (502F),übrige,Schleife,InfoFileScreen.cs,587,fehlt,InfoFileScreen.cs:Layout,"Z3-22: endet die Datei genau mit einem Seitenende, folgt keine leere Seite; im Remake schon."
+0x433B9,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,0,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x433C2,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,0,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x4347D,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,19,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43483,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,25,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x4348C,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,34,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43497,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,32,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x4349D,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,26,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x434B5,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,2,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43509,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,20,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43514,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,9,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x4352E,0x432EC,Ov 0x110 (502F),übrige,Schleife,InfoFileScreen.cs,0,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43533,0x432EC,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,0,umgesetzt,InfoFileScreen.cs:Layout,Seitenaufbau.
+0x43537,0x432EC,Ov 0x110 (502F),übrige,Schleife,InfoFileScreen.cs,0,umgesetzt,InfoFileScreen.cs:Layout,
 0x435AE,0x43596,Ov 0x110 (502F),übrige,Bedingung,InfoFileScreen.cs,24,umgesetzt,InfoFileScreen.cs:Translate,
 0x435C9,0x43596,Ov 0x110 (502F),übrige,Schleife,InfoFileScreen.cs,51,umgesetzt,InfoFileScreen.cs:Translate,
 0x435E2,0x435CD,Ov 0x110 (502F),übrige,Bedingung,,,ohne Wirkung,,"Start des Grafikmodus und Fehlermeldungen (Speicher, Grafikkarte)."
@@ -4293,33 +4293,33 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4B690,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Open,Beginn beim ersten Satz.
 0x4B6F9,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Draw,
 0x4B71C,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Draw,
-0x4B72B,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:Draw,"Z3-12: das Datum steht in Farbe 0x11 (rot), wenn weiter unten noch eine Nachricht folgt."
+0x4B72B,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Draw,
 0x4B764,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Draw,
 0x4B79C,0x4B5F4,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,47,umgesetzt,NewsBar.cs:Draw,
 0x4B7B1,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,68,umgesetzt,NewsBar.cs:Draw,
 0x4B815,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Closes,
 0x4B81E,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Closes,
-0x4B82B,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:ScrollStep,"Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229."
-0x4B834,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:ScrollStep,"Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229."
-0x4B83D,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:ScrollStep,"Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229."
-0x4B846,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:ScrollStep,"Z3-12: Klickflächen der Pfeile x 301–319, y 209–219 und 220–229; im Remake x 300–312, y 206–216 und 219–229."
+0x4B82B,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:ScrollUp;NewsBar.cs:ScrollDown,
+0x4B834,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:ScrollUp;NewsBar.cs:ScrollDown,
+0x4B83D,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:ScrollUp;NewsBar.cs:ScrollDown,
+0x4B846,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:ScrollUp;NewsBar.cs:ScrollDown,
 0x4B8A9,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Scroll,Ohne weitere Nachricht bleibt die gezeigte.
-0x4B8D0,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:Draw,"Z3-12: gedrückter Pfeil, solange die Taste gehalten wird."
-0x4B8D6,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:Draw,"Z3-12: gedrückter Pfeil, solange die Taste gehalten wird."
-0x4B8E5,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,fehlt,NewsBar.cs:Draw,"Z3-12: gedrückter Pfeil, solange die Taste gehalten wird."
-0x4B8F4,0x4B5F4,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,0,fehlt,NewsBar.cs:Draw,"Z3-12: gedrückter Pfeil, solange die Taste gehalten wird."
+0x4B8D0,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:NewsBarArrows,
+0x4B8D6,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:NewsBarArrows,
+0x4B8E5,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:NewsBarArrows,
+0x4B8F4,0x4B5F4,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,0,umgesetzt,NewsBar.cs:NewsBarArrows,
 0x4B93B,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:Closes,
 0x4B94E,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x4B954,0x4B5F4,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,0,umgesetzt,NewsBar.cs:Closes,
 0x4B971,0x4B5F4,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,11,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x4B977,0x4B5F4,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,5,umgesetzt,NewsBar.cs:Closes,
-0x4B9D7,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,FinanceInbox.cs,10,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4B9EE,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,2,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4BA0B,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4BA16,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,11,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4BA2F,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,36,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4BA4C,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,65,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
-0x4BA52,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,71,umgesetzt,NewsBar.cs:ScrollStep,Nächster Satz desselben Managers nach oben oder unten.
+0x4B9D7,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,FinanceInbox.cs,10,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4B9EE,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,2,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4BA0B,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,0,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4BA16,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,11,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4BA2F,0x4B9CD,Ov 0x120 (57D6),übrige,Bedingung,NewsBar.cs,36,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4BA4C,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,65,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
+0x4BA52,0x4B9CD,Ov 0x120 (57D6),übrige,Schleife,NewsBar.cs,71,umgesetzt,NewsBar.cs:NewsBarArrows,Nächster Satz desselben Managers nach oben oder unten.
 0x4BA7B,0x4BA58,Ov 0x120 (57D6),übrige,Bedingung,ArrowPair.cs,0,umgesetzt,ArrowPair.cs:Update,
 0x4BA7F,0x4BA58,Ov 0x120 (57D6),übrige,Bedingung,ArrowPair.cs,0,umgesetzt,ArrowPair.cs:Update,
 0x4BA88,0x4BA58,Ov 0x120 (57D6),übrige,Bedingung,ArrowPair.cs,0,umgesetzt,ArrowPair.cs:Update,
@@ -5768,23 +5768,23 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5B9C3,0x5B661,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:Update,
 0x5B9F3,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,AutoSave.cs,22,umgesetzt,AutoSave.cs:OnMainMenu;SaveLoadScreen.cs:Execute,
 0x5BA79,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,9,umgesetzt,AutoSave.cs:OnMainMenu;SaveLoadScreen.cs:Execute,
-0x5BA8D,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,7,umgesetzt,SaveLoadScreen.cs:Cancel,
+0x5BA8D,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,umgesetzt,SaveLoadScreen.cs:Cancel,
 0x5BAA8,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:Execute,
-0x5BAEA,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:UpdateConfirm,„Bloß nicht !“. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
-0x5BB16,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,42,fehlt,SaveLoadScreen.cs:Save,Datei lässt sich nicht anlegen. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5BAEA,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:UpdateConfirm,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
+0x5BB16,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,42,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Save,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
 0x5BB8C,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,HokCompareFields.cs,59,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Liste der in dieser Sitzung benutzten Spielstände für die Ladesperre; die Sperre gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5C3D3,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,27,bewusst anders,MainMenuScreen.cs:Update,Sperrt nach dem Sichern das Weiterspielen („Sie haben schon gespeichert.“); die Sperre gehört nach Entscheidung des Nutzers nicht ins Remake.
-0x5C46E,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,38,umgesetzt,SaveLoadScreen.cs:Cancel,
-0x5C489,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,65,fehlt,SaveLoadScreen.cs:Import,Datei nicht lesbar bzw. kein Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
-0x5C4D4,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveGame.cs,133,fehlt,SaveLoadScreen.cs:Import,Datei nicht lesbar bzw. kein Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
-0x5C547,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveGame.cs,18,fehlt,SaveLoadScreen.cs:Load,Falsche Version. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5C46E,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,umgesetzt,SaveLoadScreen.cs:Cancel,
+0x5C489,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,25,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
+0x5C4D4,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,100,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
+0x5C547,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveGame.cs,18,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Load,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
 0x5C583,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,17,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5C588,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,22,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5C5A9,0x5C3E3,Ov 0x140 (66C3),übrige,Schleife,OriginalSaveWriter.cs,55,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5C5B0,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,62,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5CBDF,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,Squad.Tactics.cs,414,umgesetzt,SaveLoadScreen.cs:Import,
 0x5CDB6,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,Squad.Tactics.cs,57,umgesetzt,SaveLoadScreen.cs:Import,
-0x5CDC8,0x5C3E3,Ov 0x140 (66C3),übrige,Schleife,Squad.Tactics.cs,75,fehlt,SaveLoadScreen.cs:Import,Lesefehler im Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5CDC8,0x5C3E3,Ov 0x140 (66C3),übrige,Schleife,Squad.Tactics.cs,75,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
 0x5CE52,0x5C3E3,Ov 0x140 (66C3),übrige,Schleife,MogelguruScreen.cs,168,ohne Wirkung,,Legt Wappen und Köpfe der geladenen Manager in den Bildspeicher; das Remake zeichnet sie bei Bedarf.
 0x5CEEB,0x5C3E3,Ov 0x140 (66C3),übrige,Schleife,MogelguruScreen.cs,15,ohne Wirkung,,Legt Wappen und Köpfe der geladenen Manager in den Bildspeicher; das Remake zeichnet sie bei Bedarf.
 0x5CEFE,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,MogelguruScreen.cs,4,umgesetzt,SaveLoadScreen.cs:Import,
@@ -5869,19 +5869,19 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5DFC8,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,106,bewusst anders,SaveFiles.cs:TryList,"[REMAKE] an der Klasse: eigene Dateiliste ohne die feste Tabelle des Originals (199 Dateien, 19 Verzeichnisse)."
 0x5DFCE,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,100,bewusst anders,SaveFiles.cs:TryList,"[REMAKE] an der Klasse: eigene Dateiliste ohne die feste Tabelle des Originals (199 Dateien, 19 Verzeichnisse)."
 0x5E0A5,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,umgesetzt,SaveLoadScreen.cs:DrawPanel,
-0x5E110,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,75,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E11D,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,88,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E127,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,98,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E131,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,108,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E192,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,143,fehlt,SaveLoadScreen.cs:DrawList,"Z1-11: Andere Dateien stehen im Original in Farbe 1, das Remake nimmt die dunkle Farbe 6 der Verzeichnisse; eine weiße Auswahl kennt das Original nicht."
-0x5E1CC,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,85,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E1D9,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,72,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E110,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,47,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E11D,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,52,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E127,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,42,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E131,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,32,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E192,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,umgesetzt,SaveLoadScreen.cs:DrawList,
+0x5E1CC,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,56,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
+0x5E1D9,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,69,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
 0x5E1E8,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,57,umgesetzt,SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList,
-0x5E225,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:EntryRect,"Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler."
-0x5E22F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:EntryRect,"Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler."
-0x5E237,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:EntryRect,"Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler."
-0x5E240,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:EntryRect,"Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler."
-0x5E264,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,fehlt,SaveLoadScreen.cs:EntryRect,"Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler."
+0x5E225,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:EntryRect;SaveLoadScreen.cs:CellAt,
+0x5E22F,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:EntryRect;SaveLoadScreen.cs:CellAt,
+0x5E237,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:EntryRect;SaveLoadScreen.cs:CellAt,
+0x5E240,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:EntryRect;SaveLoadScreen.cs:CellAt,
+0x5E264,0x5DBE5,Ov 0x140 (66C3),übrige,Schleife,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:EntryRect;SaveLoadScreen.cs:CellAt,
 0x5E26C,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,8,umgesetzt,SaveLoadScreen.cs:DrawMarker,
 0x5E274,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,16,umgesetzt,SaveLoadScreen.cs:DrawMarker,
 0x5E27D,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,25,ohne Wirkung,,"Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu."

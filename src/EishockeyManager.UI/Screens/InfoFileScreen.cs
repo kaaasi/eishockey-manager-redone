@@ -117,9 +117,12 @@ public sealed class InfoFileScreen : Screen
         var pages = new List<InfoFilePage>();
         var glyphs = new List<(int, int, byte)>();
         int x = 0, baseline = FirstBaseline;
+        // [ORIGINAL] Datei 0x434B7, 0x433B5–0x4346A: Ein Seitenende setzt nur ein Kennzeichen, die neue Seite beginnt erst vor dem nächsten Zeichen.
+        var ended = false;
 
         void EndPage()
         {
+            ended = true;
             pages.Add(new InfoFilePage(glyphs.ToArray()));
             glyphs.Clear();
             x = 0;
@@ -128,6 +131,7 @@ public sealed class InfoFileScreen : Screen
 
         foreach (var raw in data)
         {
+            ended = false;
             if (raw == '#')
             {
                 EndPage();
@@ -157,9 +161,10 @@ public sealed class InfoFileScreen : Screen
                     EndPage();
             }
         }
-        // [ORIGINAL] Datei 0x432EC (re-meldungen.md §D Schritt 4): Nach jedem Seitenende folgt ein neuer Seitenkopf; am Dateiende steht
-        // „TASTE!“ auf der aktuellen Seite – auch wenn sie leer ist (Datei endet nach „#“ oder genau nach der 27. Zeile).
-        EndPage();
+        // [ORIGINAL] Datei 0x4351D–0x4353C: Am Dateiende steht „TASTE!“ auf der aktuellen Seite. Endet die Datei genau mit einem Seitenende („#“ oder
+        // 27. Zeile), ist das die gerade beendete; eine leere Seite folgt nicht.
+        if (!ended)
+            EndPage();
         return pages;
     }
 }

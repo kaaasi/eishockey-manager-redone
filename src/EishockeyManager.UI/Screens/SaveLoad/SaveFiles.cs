@@ -14,7 +14,7 @@ public enum SaveEntryKind
     /// <summary>Spielstand (<c>*.ems</c>, gelb, wählbar).</summary>
     Save,
 
-    /// <summary>Andere Datei (grau, ohne Wirkung).</summary>
+    /// <summary>Andere Datei (hell, ohne Wirkung).</summary>
     Other,
 
     /// <summary>Original-Spielstand (<c>*.HOK</c>, gelb, wählbar): Laden importiert ihn, Sichern überschreibt ihn nie.</summary>

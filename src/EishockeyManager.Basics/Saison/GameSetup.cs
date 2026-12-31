@@ -28,7 +28,8 @@ public enum GameDuration
 /// <summary>Einstellungen eines Managers in der Spielvorbereitung.</summary>
 public sealed class ManagerSetup
 {
-    public const int MaxNameLength = 16;
+    /// <summary>[ORIGINAL] Höchstens 19 Zeichen (Argument 0x13 der Namenseingabe, Datei 0x293AA); dazu die Breite, siehe <c>SetupScreen</c>.</summary>
+    public const int MaxNameLength = 19;
     public const int HeadCount = 12;
     /// <summary>
     /// Spiel-Level 0–5. [ORIGINAL] Höchstwert DGROUP 0x11C = 5, sechs Level-Figuren in kb\1 (Streifen 0–5).

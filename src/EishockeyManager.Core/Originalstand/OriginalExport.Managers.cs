@@ -48,7 +48,7 @@ public sealed partial class FinanceModule
             var manager = _game.Managers[m];
             var f = _game.Finance(manager);
             int F(int o) => ManagerField(m, o);
-            OriginalSaveWriter.Name(manager.Name).CopyTo(rec, F(0));
+            OriginalSaveWriter.ManagerName(manager.Name).CopyTo(rec, F(0));
             rec[F(0x13)] = (byte)manager.Head; // [ORIGINAL] Kopie des Kopfs 0x178 + m (an allen Ständen gleich)
             w.Block("0178")[m] = (byte)manager.Head; // [ORIGINAL] Kopf, den das Hauptmenü zeigt
             rec[F(0x14)] = (byte)slotOf[manager.ClubIndex];

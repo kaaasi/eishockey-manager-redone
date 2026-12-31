@@ -17,7 +17,7 @@ public enum SaveLoadMode
 /// <para>
 /// <b>Bild [ORIGINAL]:</b> Referenzbilder Video „Oberfläche“ 1:00–1:10 (<c>oberflaeche_0100</c>–<c>_0103</c>): Titelfeld
 /// (Rahmen kb\2 orange, Schrift newbold), Dateiliste in drei Spalten zu je 16 Zeilen mit Trennbalken und Seitenpfeilen,
-/// darunter „VERZEICHNIS:“, „FILENAME :“, Laufwerksknöpfe „A:“–„G:“ und „LÖSCHEN“. Spielstände gelb, alles andere grau.
+/// darunter „VERZEICHNIS:“, „FILENAME :“, Laufwerksknöpfe „A:“–„G:“ und „LÖSCHEN“. Verzeichnisse dunkel, Spielstände gelb, andere Dateien hell.
 /// Texte aus em.exe: „Laden“ (DGROUP 0x3787), „Speichern“ (0x377D), „VERZEICHNIS: “ (0x26EE), „FILENAME      :“ (0x26FC),
 /// „LÖSCHEN“ (0x2714), „Die Datei … kann nicht geladen werden.“ (0x40CD), „Achtung ! Fehler beim
 /// Diskettenzugriff ! Vorgang abgebrochen.“ (0x3EB0), die Rückfragen stehen bei <see cref="AskOverwrite"/> und
@@ -77,12 +77,29 @@ public sealed class SaveLoadScreen : Screen
     private const int FirstBarX = 41;
     private const int BarPitch = 80;
     private const int BarTop = 54;
+    private const int FirstHitX = 43;
+    private const int FirstHitY = 54;
     private const int BarHeight = 113;
     private const int FirstRowY = 56;
     private const int RowPitch = 7;
 
-    /// <summary>Fläche eines Eintrags (Spalte 0–2, Zeile 0–15).</summary>
-    public static Rect EntryRect(int column, int row) => new(FirstBarX + column * BarPitch + 5, FirstRowY + row * RowPitch, 74, RowPitch);
+    /// <summary>
+    /// Fläche eines Eintrags (Spalte 0–2, Zeile 0–15) für Marker, Links- und Rechtsklick. [ORIGINAL] Trefferfeld 42 &lt; x &lt; 266,
+    /// 53 &lt; y &lt; 166, Zeile (y − 54) / 7 (Datei 0x5E221–0x5E250); die Spalte zählt hoch, solange 0x7A + 80 · Spalte &lt; x
+    /// (0x5E252–0x5E264): x = 122 ist noch Spalte 0, x = 202 noch Spalte 1. Der Klick gilt der Zeile des Markers (0x5E5AB–0x5E5C0).
+    /// </summary>
+    public static Rect EntryRect(int column, int row) =>
+        new(FirstHitX + column * BarPitch, FirstHitY + row * RowPitch, column < Columns - 1 ? BarPitch : 63, RowPitch);
+
+    /// <summary>Spalte und Zeile unter der Maus oder <c>null</c> neben der Liste.</summary>
+    private static (int Column, int Row)? CellAt(int x, int y)
+    {
+        for (var column = 0; column < Columns; column++)
+            for (var row = 0; row < RowsPerColumn; row++)
+                if (EntryRect(column, row).Contains(x, y))
+                    return (column, row);
+        return null;
+    }
 
     /// <summary>[ORIGINAL] Pfeilpaar zum Blättern: Aufruf 0x4BA58 mit (150, 169, 174, 169, 1), Datei 0x5E3B5.</summary>
     public static readonly Rect PageUpRect = new(150, 169, ArrowPair.HitWidth, ArrowPair.HitHeight);
@@ -129,7 +146,8 @@ public sealed class SaveLoadScreen : Screen
     // ---- Farben der Standardpalette (aus den Referenzbildern zugeordnet) --------------------------
 
     private const byte Fill = 4;
-    private const byte DirectoryColor = 6;
+    private const byte DirectoryColor = 6; // [ORIGINAL] Datei 0x5E0E1
+    private const byte OtherFileColor = 1; // [ORIGINAL] Datei 0x5E151; Spielstände 0x18 (0x5E194)
     private const byte LabelColor = 1; // [ORIGINAL] Datei 0x5E032–0x5E051, 0x5E07A–0x5E096, 0x5E0A7–0x5E0C5: Farbe 1 ohne Schatten
 
     private enum Pending
@@ -543,21 +561,12 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
-        if (!input.LeftClick)
+        if (!input.LeftClick || CellAt(input.MouseX, input.MouseY) is not var (column, row))
             return;
-        for (var column = 0; column < Columns; column++)
-        {
-            for (var row = 0; row < RowsPerColumn; row++)
-            {
-                if (!input.Clicked(EntryRect(column, row)))
-                    continue;
-                if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
-                    ChangeDirectory(folder);
-                else if (EntryAt(column, row) is { } entry && IsSelectable(entry))
-                    ClickEntry(IndexAt(column, row), entry, view);
-                return;
-            }
-        }
+        if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
+            ChangeDirectory(folder);
+        else if (EntryAt(column, row) is { } entry && IsSelectable(entry))
+            ClickEntry(IndexAt(column, row), entry, view);
     }
 
     /// <summary>
@@ -571,24 +580,17 @@ public sealed class SaveLoadScreen : Screen
     /// </summary>
     private bool TryRightClickEntry(InputState input)
     {
-        for (var column = 0; column < Columns; column++)
+        if (CellAt(input.MouseX, input.MouseY) is not var (column, row))
+            return false;
+        if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
         {
-            for (var row = 0; row < RowsPerColumn; row++)
-            {
-                if (input.MouseX < 0 || !EntryRect(column, row).Contains(input.MouseX, input.MouseY))
-                    continue;
-                if (EntryAt(column, row) is { Kind: SaveEntryKind.Directory } folder)
-                {
-                    ChangeDirectory(folder);
-                    return true;
-                }
-                if (EntryAt(column, row) is not { Kind: SaveEntryKind.Save or SaveEntryKind.Original } entry)
-                    return false;
-                ShowInfo(entry);
-                return true;
-            }
+            ChangeDirectory(folder);
+            return true;
         }
-        return false;
+        if (EntryAt(column, row) is not { Kind: SaveEntryKind.Save or SaveEntryKind.Original } entry)
+            return false;
+        ShowInfo(entry);
+        return true;
     }
 
     /// <summary>
@@ -713,7 +715,9 @@ public sealed class SaveLoadScreen : Screen
     /// <summary>
     /// Gibt es die Datei schon, fragt das Spiel vor dem Überschreiben. [ORIGINAL] Datei 0x5BA94–0x5BAEC: Fragefenster 0x4C246, Modus 1, mit „File
     /// existiert“ (DGROUP 0x12F9), „bereits.“ (0x12FD), „Überschreiben ?“ (0x1301), „Ach bitte !“ (0x1321) und „Bloß nicht !“ (0x1325); bei Nein
-    /// zurück in den Dialog, ohne zu schreiben. [REMAKE] Das Fenster nennt keine Datei; der Spieler liest sie hinter „FILENAME“. Zu einem angeklickten
+    /// wird nichts geschrieben. [ABWEICHUNG] Der Dialog bleibt dann offen, ebenso nach jeder Fehlermeldung beim Laden oder Sichern, damit der Spieler
+    /// gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0 bei Datei 0x5BA8F und
+    /// 0x5C470, Aufrufer 0x458FE, 0x4591C, 0x28F0B). [REMAKE] Das Fenster nennt keine Datei; der Spieler liest sie hinter „FILENAME“. Zu einem angeklickten
     /// <c>NAME.HOK</c> ist das Ziel <c>NAME.ems</c>, deshalb zeigen Namensfeld und Liste ab hier das Ziel. Ein getippter Name bleibt, wie er ist.
     /// </summary>
     private void AskOverwrite(string path)
@@ -800,8 +804,8 @@ public sealed class SaveLoadScreen : Screen
         var result = SaveGame.Load(data);
         if (result.WrongVersion)
         {
-            // [ORIGINAL] Datei 0x5C559: Kennung stimmt, Version nicht → Kurzmeldung (0x0C0B8), Datei schließen, zurück zur
-            // Auswahl (UM-4). [ORIGINAL] Der Grund (Schema) entfällt wie im
+            // [ORIGINAL] Datei 0x5C559: Kennung stimmt, Version nicht → Kurzmeldung (0x0C0B8), Datei schließen; danach bleibt der Dialog
+            // offen ([ABWEICHUNG], siehe AskOverwrite). [ORIGINAL] Der Grund (Schema) entfällt wie im
             // Original; das Remake unterscheidet „fehlt“, „neuer“ und „ohne Migration“ nur in SaveLoadResult.Error.
             var text = ShortMessageTexts.WrongVersion;
             _message.ShowShort(text.Line1, text.Line2);
@@ -977,8 +981,10 @@ public sealed class SaveLoadScreen : Screen
             {
                 if (EntryAt(column, row) is not { } entry)
                     continue;
-                var selected = _selected == IndexAt(column, row);
-                var color = selected ? Colors.White : IsSelectable(entry) ? Colors.Yellow : DirectoryColor;
+                // [REMAKE] Die gewählte Datei ist weiß hervorgehoben; das Original zeigt sie nur hinter „FILENAME“.
+                var color = _selected == IndexAt(column, row) ? Colors.White
+                    : IsSelectable(entry) ? Colors.Yellow
+                    : entry.Kind == SaveEntryKind.Directory ? DirectoryColor : OtherFileColor;
                 s.Text(Assets.Mini, FirstBarX + column * BarPitch + 7, FirstRowY + row * RowPitch, entry.DisplayName, color);
             }
         }
@@ -993,22 +999,14 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Roter Marker links neben dem Eintrag unter der Maus. [ORIGINAL] Trefferfeld 42 &lt; x &lt; 266, 53 &lt; y &lt; 166, Zeile
-    /// (y − 54) / 7 (Datei 0x5E221–0x5E250); Spalte zählt hoch, solange 0x7A + 80 · Spalte &lt; x (0x5E252–0x5E264): x = 122 ist noch
-    /// Spalte 0, x = 202 noch Spalte 1. Gezeichnet wird nur bei einem belegten Eintrag: Spalte · 16 + Zeile +
+    /// Roter Marker links neben dem Eintrag unter der Maus (<see cref="EntryRect"/>). [ORIGINAL] Gezeichnet wird nur bei einem belegten Eintrag: Spalte · 16 + Zeile +
     /// Seitenanfang &lt; Zahl der Einträge (0x5E2C7–0x5E2DD); Fläche (43 + 80 · Spalte | 55 + 7 · Zeile), 3 × 6 (0x5E2E2–0x5E329).
     /// </summary>
     private void DrawMarker(Surface s)
     {
         if (_message.Visible || _pending != Pending.None)
             return;
-        if (_mouseX <= 42 || _mouseX >= 266 || _mouseY <= 53 || _mouseY >= 166)
-            return;
-        var row = (_mouseY - 54) / RowPitch;
-        var column = 0;
-        while (column + 1 < Columns && 0x7A + BarPitch * column < _mouseX)
-            column++;
-        if (row >= RowsPerColumn || EntryAt(column, row) is null)
+        if (CellAt(_mouseX, _mouseY) is not var (column, row) || EntryAt(column, row) is null)
             return;
         var (x, y) = (43 + BarPitch * column, 55 + RowPitch * row);
         s.Fill(new Rect(x, y, 3, 6), MarkerColor);

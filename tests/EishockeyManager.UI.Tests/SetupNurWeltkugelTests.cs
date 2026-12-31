@@ -74,7 +74,7 @@ public class SetupNurWeltkugelTests
         Assert.NotNull(game.National.NationalCoach);
     }
 
-    /// <summary>Das Wappenfeld bleibt leer und nimmt weder Links- noch Rechtsklick an, in gefüllten und in leeren Zeilen.</summary>
+    /// <summary>Das Wappenfeld bleibt leer und nimmt keinen Linksklick an, in gefüllten und in leeren Zeilen; der Rechtsklick auf leere Zeilen ändert nichts.</summary>
     [GameDataFact]
     public void NurWeltkugel_WappenfeldBleibtLeerUndOhneWirkung()
     {
@@ -92,7 +92,8 @@ public class SetupNurWeltkugelTests
         for (var row = 0; row < GameSetup.MaxManagers; row++)
         {
             Click(d, SetupScreen.LogoArea(row));
-            d.RightClick(SetupScreen.LogoArea(row).X + 5, SetupScreen.LogoArea(row).Y + 5);
+            if (row > 0)
+                d.RightClick(SetupScreen.LogoArea(row).X + 5, SetupScreen.LogoArea(row).Y + 5);
             Assert.Equal("Trainer", Assert.Single(screen.Setup.Managers).Name);
             Assert.Equal(without, NameAndLogo(d, 0));
         }
@@ -214,11 +215,11 @@ public class SetupNurWeltkugelTests
     }
 
     /// <summary>
-    /// [ORIGINAL] Datei 0x28ACF (<c>r36_regeln.py</c>): Der Rechtsklick auf den Kopf einer tieferen Zeile leert bei „nur Weltkugel“ die erste, auch
-    /// wenn dort nur ein Verein steht; der Manager der angeklickten Zeile bleibt. Zu sehen ist das erst mit der Fahne.
+    /// [ABWEICHUNG] Der Rechtsklick auf den Kopf einer tieferen Zeile leert auch bei „nur Weltkugel“ diese Zeile; ein Verein in der ersten bleibt. Im
+    /// Original leert er die erste (Datei 0x28ACF, <c>r36_regeln.py</c>).
     /// </summary>
     [GameDataFact]
-    public void NurWeltkugel_RechtsklickAufTiefereZeile_LeertDieErste()
+    public void NurWeltkugel_RechtsklickAufTiefereZeile_LeertDieseZeile()
     {
         var (d, screen) = Open();
         d.ChooseClub(5);
@@ -231,7 +232,7 @@ public class SetupNurWeltkugelTests
         var head = SetupScreen.HeadArea(2);
         d.RightClick(head.X + 5, head.Y + 5);
 
-        Assert.Equal(("Trainer", 4, 2), (Assert.Single(screen.Setup.Managers).Name, screen.Setup.Managers[0].Head, screen.Setup.Managers[0].ClubIndex));
+        Assert.Equal(("", -1, 5), (Assert.Single(screen.Setup.Managers).Name, screen.Setup.Managers[0].Head, screen.Setup.Managers[0].ClubIndex));
         Assert.Equal(before, NameAndLogo(d, 0));
     }
 

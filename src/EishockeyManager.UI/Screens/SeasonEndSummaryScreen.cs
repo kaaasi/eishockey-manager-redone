@@ -34,6 +34,7 @@ public sealed class SeasonEndSummaryScreen : Screen
     /// 0x4B53D), im Remake also hinter allen anderen (Stelle 0 der umgekehrten Folge).
     /// </summary>
     private int _shown;
+    private readonly ManagerArea.NewsBarArrows _arrows = new();
 
     /// <summary>
     /// Steht Symbol 11 (Laufbahnende, Sportinvalide) schon im Fenster? [ORIGINAL] Es kommt erst nach dem Klick auf das Fenster dazu (Warten Datei
@@ -170,10 +171,11 @@ public sealed class SeasonEndSummaryScreen : Screen
 
     public override void Update(InputState input, GameActions actions)
     {
-        if (_messageOpen && ManagerArea.NewsBar.ScrollStep(input) is var step and not 0)
+        if (_messageOpen)
         {
-            _shown = Math.Clamp(_shown + step, 0, Browsable(actions.View.Game).Count - 1);
-            return;
+            _shown = Math.Clamp(_shown + _arrows.Update(input), 0, Browsable(actions.View.Game).Count - 1);
+            if (_arrows.Pressed != 0)
+                return;
         }
         if (!(input.LeftClick || input.RightClick || input.Keys.Count > 0) || (_messageOpen && !ManagerArea.NewsBar.Closes(input)))
             return;
@@ -185,6 +187,7 @@ public sealed class SeasonEndSummaryScreen : Screen
         {
             _messagesShown++;
             _shown = 0;
+            _arrows.Release();
             return;
         }
         if (_careerEndShown && !_lastWait && _index == managers.Count - 1)
@@ -297,6 +300,6 @@ public sealed class SeasonEndSummaryScreen : Screen
         if (_careerEndShown)
             EventSymbols.Draw(s, Assets, Symbol(EventSymbols.CareerEnd), EventSymbols.CareerEndX, EventSymbols.CareerEndY);
         if (OpenMessage is { } message)
-            ManagerArea.NewsBar.Draw(s, Assets, message);
+            ManagerArea.NewsBar.Draw(s, Assets, message, _shown > 0, _arrows.Pressed);
     }
 }
