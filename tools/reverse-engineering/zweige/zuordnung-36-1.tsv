@@ -1,0 +1,663 @@
+# Spur zweige-1: Adresse, Zuordnung, Stelle, Grund
+0x041A4	umgesetzt	Squad.Training.cs:Group
+0x043FF	umgesetzt	PlayerInfoPopup.cs:Draw;PlayerDataWindow.cs:Face
+0x0450E	umgesetzt	PlayerInfoPopup.cs:Draw;PlayerDataWindow.cs:Face
+0x045DF	umgesetzt	PlayerInfoPopup.cs:Draw;PlayerDataWindow.cs:CompetitionHeads
+0x0460F	umgesetzt	PlayerDataWindow.cs:GoalsLabel
+0x04707	umgesetzt	PlayerDataWindow.cs:CompetitionColumns
+0x0471A	umgesetzt	PlayerDataWindow.cs:CompetitionColumns
+0x047F9	fehlt	PlayerInfoPopup.cs:Draw	Z1-10: Die Zeile „Spiele“ hat im Original auch beim Torhüter drei Spalten; das Remake zeigt dort nur die Liga.
+0x0489A	ohne Wirkung		Währungszeichen vor dem Betrag: Feldnummer 7 gibt es nicht (sechs Felder), DGROUP 0x6B0 ist 0.
+0x048A1	ohne Wirkung		Währungszeichen vor dem Betrag: Feldnummer 7 gibt es nicht (sechs Felder), DGROUP 0x6B0 ist 0.
+0x048C2	ohne Wirkung		Feldnummer über 5 kommt nicht vor: Die Schleife zählt 0 bis 5.
+0x048C9	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04964	umgesetzt	PlayerDataWindow.cs:ShowSalary;PlayerDataWindow.cs:ShowMarketValue
+0x049AD	umgesetzt	PlayerDataWindow.cs:ShowSalary;PlayerDataWindow.cs:ShowMarketValue
+0x049B3	umgesetzt	PlayerDataWindow.cs:ShowSalary;PlayerDataWindow.cs:ShowMarketValue
+0x049B9	umgesetzt	PlayerDataWindow.cs:ShowSalary;PlayerDataWindow.cs:ShowMarketValue
+0x049C0	umgesetzt	PlayerDataWindow.cs:ShowSalary;PlayerDataWindow.cs:ShowMarketValue
+0x049D0	umgesetzt	PlayerDataWindow.cs:DataValues
+0x049D6	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A03	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A0B	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A2F	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A35	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A3B	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A60	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A68	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A83	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A85	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04A8B	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04AAA	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04AB0	umgesetzt	PlayerDataWindow.cs:DataValues
+0x04AF7	umgesetzt	PlayerInfoPopup.cs:Draw
+0x04C31	bewusst anders	PlayerInfoPopup.cs:Update	Komforttasten (B11, bleibt): Auch Rechtsklick, Escape und Enter schließen; das Original nur ein Linksklick auf „Aha !“.
+0x04C3A	umgesetzt	PlayerInfoPopup.cs:AhaButton
+0x04D64	umgesetzt	PlayerInfoPopup.cs:DrawBarPixels
+0x04D69	umgesetzt	PlayerDataWindow.cs:BarPixels
+0x04D71	umgesetzt	PlayerDataWindow.cs:BarPixels
+0x05CCB	ohne Wirkung		Nummern der drei Knöpfe anlegen und abmelden; das Remake prüft feste Rechtecke.
+0x05CEC	ohne Wirkung		Spieltagszähler 0 kommt im Spiel nicht vor: Er beginnt beim Start und am Saisonwechsel mit 1 (Datei 0x5613E).
+0x05D18	umgesetzt	ClubScheduleWindow.cs:Show
+0x05DDB	ohne Wirkung		Kopiert einen Text in einen Puffer, der vor jeder Ausgabe überschrieben wird.
+0x05E13	ohne Wirkung		Nummern der drei Knöpfe anlegen und abmelden; das Remake prüft feste Rechtecke.
+0x05E6D	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x05F1E	umgesetzt	ClubScheduleWindow.cs:Rows
+0x05FB0	umgesetzt	ClubScheduleWindow.cs:Rows
+0x05FBA	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x05FC2	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x06003	umgesetzt	ClubScheduleWindow.cs:Rows
+0x0600D	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x06015	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x0604C	umgesetzt	ClubScheduleWindow.cs:Rows
+0x06055	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x0605D	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x060A4	bewusst anders	ClubScheduleWindow.cs:Rows	[APPROX] an der Klasse: „gespielt“ heißt Ergebnis vorhanden statt Vergleich mit dem Spieltagszähler; im Spiel dasselbe.
+0x0615C	umgesetzt	ClubScheduleWindow.cs:Rows
+0x061BE	umgesetzt	ClubScheduleWindow.cs:Rows
+0x06226	umgesetzt	ClubScheduleWindow.cs:Draw;ClubScheduleWindow.cs:Rows
+0x06245	umgesetzt	ClubScheduleWindow.cs:Rows
+0x06280	umgesetzt	ClubScheduleWindow.cs:Rows
+0x0628E	umgesetzt	ClubScheduleWindow.cs:Rows
+0x062C2	umgesetzt	ClubScheduleWindow.cs:Update
+0x062CB	umgesetzt	ClubScheduleWindow.cs:Update
+0x062D4	umgesetzt	ClubScheduleWindow.cs:Update
+0x062DD	umgesetzt	ClubScheduleWindow.cs:Update
+0x062EC	umgesetzt	ClubScheduleWindow.cs:Update
+0x062F4	umgesetzt	ClubScheduleWindow.cs:Update
+0x06306	umgesetzt	ClubScheduleWindow.cs:Update
+0x0630D	umgesetzt	ClubScheduleWindow.cs:Update
+0x06316	umgesetzt	ClubScheduleWindow.cs:Update
+0x0638B	ohne Wirkung		Nummern der drei Knöpfe anlegen und abmelden; das Remake prüft feste Rechtecke.
+0x06397	umgesetzt	ClubScheduleWindow.cs:Update
+0x063AE	umgesetzt	ClubScheduleWindow.cs:Update
+0x063D4	umgesetzt	Transfer.ComputerClub.cs:SponsorSubsidy
+0x06428	ohne Wirkung		DGROUP 0x6B0 (Währungszeichen vor dem Betrag) ist 0 und wird nirgends geschrieben.
+0x064AB	bewusst anders	Transfer.ComputerClub.cs:AcceptSponsorSubsidy	[ABWEICHUNG]: gleicher Betrag bei Ja, aber als Transfereinnahme gebucht; das Original schreibt ihn ohne Buchung aufs Konto.
+0x064DB	umgesetzt	ClubScheduleWindow.cs:Rows
+0x064E2	umgesetzt	ClubScheduleWindow.cs:Rows
+0x06B48	ohne Wirkung		Managernummer über der Managerzahl kommt nicht vor: einziger Aufrufer ist die Managerschleife (Datei 0x29B61).
+0x06B53	fehlt	Squad.Training.cs:Prepare	Z1-01: Der freie Plan bei Level 5 gilt nur beim Spielstart (einziger Aufrufer 0x29B66); das Remake setzt ihn an jedem Trainingstag neu und löscht den Plan des Spielers.
+0x06B86	umgesetzt	Squad.Training.cs:Fill
+0x06B8F	umgesetzt	Squad.Training.cs:Fill
+0x06BC2	umgesetzt	Squad.Training.cs:IsEmpty
+0x06BCF	umgesetzt	Squad.Training.cs:IsEmpty
+0x06BD8	umgesetzt	Squad.Training.cs:IsEmpty
+0x06BDE	fehlt	Squad.Training.cs:Prepare	Z1-01: Der Standardplan gilt nur beim Spielstart; das Remake ersetzt an jedem Trainingstag auch einen Plan aus 28-mal „Special“.
+0x06C16	umgesetzt	Squad.Training.cs:Prepare
+0x06C1C	umgesetzt	Squad.Training.cs:Prepare
+0x06C28	umgesetzt	Squad.Training.cs:Prepare
+0x06C3F	umgesetzt	Squad.Training.cs:DefaultRest
+0x06C4E	umgesetzt	Squad.Training.cs:DefaultRest
+0x06C7E	umgesetzt	Squad.Training.cs:DefaultRest
+0x06C87	umgesetzt	Squad.Training.cs:Prepare
+0x06C93	umgesetzt	Squad.Training.cs:Prepare
+0x06CBB	umgesetzt	EventSymbols.cs:Position
+0x06CC7	umgesetzt	EventSymbols.cs:Position
+0x06D35	umgesetzt	EventSymbols.cs:Source
+0x0ADAE	ohne Wirkung		Funktion ohne Aufrufer (Summen der Aufstellung).
+0x0ADD6	ohne Wirkung		Funktion ohne Aufrufer (Summen der Aufstellung).
+0x0ADDD	ohne Wirkung		Funktion ohne Aufrufer (Summen der Aufstellung).
+0x0AE0D	ohne Wirkung		Funktion ohne Aufrufer (Summen der Aufstellung).
+0x0AE11	ohne Wirkung		Funktion ohne Aufrufer (Summen der Aufstellung).
+0x0AFA5	umgesetzt	SetupScreen.cs:DrawSettings
+0x0B011	umgesetzt	ValueRoll.cs:Advance
+0x0B0FB	ohne Wirkung		Fensternummer außerhalb der Liste (0 bis 49); die Aufrufer übergeben nur offene Fenster.
+0x0B100	ohne Wirkung		Fensternummer außerhalb der Liste (0 bis 49); die Aufrufer übergeben nur offene Fenster.
+0x0B110	umgesetzt	PlayerStatisticsScreen.cs:WindowHit
+0x0B120	umgesetzt	PlayerStatisticsScreen.cs:WindowHit
+0x0B134	umgesetzt	PlayerStatisticsScreen.cs:WindowHit
+0x0B148	umgesetzt	PlayerStatisticsScreen.cs:WindowHit
+0x0B179	ohne Wirkung		Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B182	ohne Wirkung		Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B188	ohne Wirkung		Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B19E	umgesetzt	Widgets.cs:Frame
+0x0B1A4	ohne Wirkung		Stilbit 4 (Größe aus Eckpunkten) übergibt kein Aufrufer (62 Aufrufe: Stil 0 bis 3).
+0x0B20A	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B211	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B216	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B21E	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B224	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B22B	ohne Wirkung		Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B279	ohne Wirkung		Sichert den Hintergrund unter dem Fenster; das Remake zeichnet den Bildschirm neu.
+0x0B2EF	umgesetzt	Widgets.cs:Frame
+0x0B340	umgesetzt	Widgets.cs:Frame
+0x0B38F	ohne Wirkung		Stilbit 8 (Zufallskachel) übergibt kein Aufrufer; das Fenster zieht nie.
+0x0B3E1	umgesetzt	Widgets.cs:Frame
+0x0B3FC	umgesetzt	Widgets.cs:Frame
+0x0B451	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B46A	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B47A	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B490	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B4A5	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B4C5	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B59E	ohne Wirkung		Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
+0x0B659	ohne Wirkung		Farbe 0 wird zu 255; beide sind schwarz (kb\21 belegt nur 0 bis 254).
+0x0B6D7	umgesetzt	CompetitionWidgets.cs:Centered
+0x0B6FA	ohne Wirkung		Fängt Texte ab, die über den Bildrand ragen (dann x = 0); kein Aufruf mit Texten des Spiels erreicht das.
+0x0B6FE	ohne Wirkung		Fängt Texte ab, die über den Bildrand ragen (dann x = 0); kein Aufruf mit Texten des Spiels erreicht das.
+0x0B706	umgesetzt	CompetitionWidgets.cs:Centered
+0x0B70E	ohne Wirkung		Farbe 0 wird zu 255; beide sind schwarz (kb\21 belegt nur 0 bis 254).
+0x0B765	ohne Wirkung		Farbe 0 wird zu 255; beide sind schwarz (kb\21 belegt nur 0 bis 254).
+0x0B803	ohne Wirkung		Spielt den Klang nur mit erkannter Soundkarte (DGROUP 0x4A44); das Remake hat immer eine Tonausgabe.
+0x0B827	ohne Wirkung		Fragt das Klangende nur mit erkannter Soundkarte ab; das Remake hat immer eine Tonausgabe.
+0x0B83C	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B87B	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B87D	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B882	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B8B5	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B8B7	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B8BC	ohne Wirkung		Speicher kopieren (überlappend vor- oder rückwärts), Schleifenzähler 32 Bit.
+0x0B8F1	ohne Wirkung		Speicher mit einem Byte füllen, Schleifenzähler 32 Bit.
+0x0B8F3	ohne Wirkung		Speicher mit einem Byte füllen, Schleifenzähler 32 Bit.
+0x0B8F8	ohne Wirkung		Speicher mit einem Byte füllen, Schleifenzähler 32 Bit.
+0x0B924	ohne Wirkung		DGROUP 0x5A26 wird bei jeder Abfrage auf 0 gesetzt (Datei 0x0C068).
+0x0B92B	ohne Wirkung		DGROUP 0x5A24 ist genau dann 1, wenn ein Mausereignis vorliegt; das prüfen die nächsten beiden Sprünge.
+0x0B932	umgesetzt	CreditsScreen.cs:Update;HighscoreScreen.cs:Update
+0x0B939	umgesetzt	CreditsScreen.cs:Update;HighscoreScreen.cs:Update
+0x0B950	bewusst anders	MainMenuScreen.cs:Update	[ABWEICHUNG] im Hauptmenü: Der versteckte Dauerlauf (DGROUP 0x1DB) entfällt; nur darin wartet das Original nicht auf einen Klick.
+0x0B965	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B96A	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B970	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B993	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B999	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B99F	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B9A5	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0B9AC	ohne Wirkung		Komma statt Punkt nur bei Umrechnungsteiler 4 (andere Währung); DGROUP 0x79D ist fest 3.
+0x0B9B3	ohne Wirkung		Komma statt Punkt nur bei Umrechnungsteiler 4 (andere Währung); DGROUP 0x79D ist fest 3.
+0x0BA10	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BA17	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BA3C	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BA4C	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BA53	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BA74	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BAA0	umgesetzt	ClubStatisticsScreen.cs:Number
+0x0BB1D	ohne Wirkung		Farbe 0 wird zu 255; beide sind schwarz.
+0x0BB31	umgesetzt	TransferDialog.cs:UpdateAmount;SetupScreen.cs:IsAllowed
+0x0BB71	ohne Wirkung		Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
+0x0BBB5	ohne Wirkung		Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
+0x0BBF4	umgesetzt	SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;SaveLoadScreen.cs:UpdateDirectoryInput
+0x0BC05	umgesetzt	SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BC0E	umgesetzt	SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BC4F	ohne Wirkung		Hintergrund der Eingabemarke (0xFF = keiner); das Remake zeichnet das Feld je Bild neu.
+0x0BCB1	ohne Wirkung		Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
+0x0BCBA	fehlt	SetupScreen.cs:UpdateNameEntry;ContractDialog.cs:Update	Z1-06: Managername höchstens 19 Zeichen (Remake 16), Gehalt höchstens 6 Ziffern (Remake 7). Gebot 7 und Laufzeit 1 stimmen.
+0x0BCC0	ohne Wirkung		Ohne Längen- bzw. Breitengrenze bei 0; alle Aufrufer übergeben beide Grenzen.
+0x0BCFA	fehlt	SetupScreen.cs:UpdateNameEntry	Z1-06: Der Managername muss schmaler als 80 Pixel sein; das Remake prüft die Breite nicht (16-mal „W“ sind 96).
+0x0BD06	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BD0E	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BD13	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BD19	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:Update
+0x0BD1F	umgesetzt	SetupScreen.cs:UpdateNameEntry
+0x0BD29	umgesetzt	SetupScreen.cs:UpdateNameEntry
+0x0BD39	fehlt	SetupScreen.cs:IsAllowed	Z1-06: Das Remake nimmt im Managernamen Zeichen an, die das Original abweist.
+0x0BD3F	umgesetzt	SetupScreen.cs:UpdateNameEntry
+0x0BDDD	umgesetzt	SetupScreen.cs:UpdateNameEntry;TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit
+0x0BE28	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit
+0x0BE5D	umgesetzt	TransferDialog.cs:UpdateAmount;ContractDialog.cs:CommitEdit
+0x0BE7E	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BE84	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BE8D	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BE93	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BE9C	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BEA2	umgesetzt	SetupScreen.cs:IsAllowed
+0x0BEB6	fehlt	SetupScreen.cs:IsAllowed	Z1-06: Sonderzeichen nur aus der Tabelle DGROUP 0x4A45 (Leerzeichen, Umlaute, ß und . , ' : _ \); das Remake nimmt fast alle ASCII-Zeichen an und \ nicht.
+0x0BEC6	fehlt	SetupScreen.cs:IsAllowed	Z1-06: Sonderzeichen nur aus der Tabelle DGROUP 0x4A45 (Leerzeichen, Umlaute, ß und . , ' : _ \); das Remake nimmt fast alle ASCII-Zeichen an und \ nicht.
+0x0BED6	ohne Wirkung		Schriftnummer über 3 übergibt kein Aufrufer.
+0x0BF7E	ohne Wirkung		Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
+0x0BFA9	ohne Wirkung		Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
+0x0BFCA	ohne Wirkung		Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
+0x0C084	ohne Wirkung		Merker „Mausereignis liegt vor“ zur Abfrage; das Remake wertet das Ereignis selbst aus.
+0x0C0AD	ohne Wirkung		DGROUP 0x5A26 wird bei jeder Abfrage auf 0 gesetzt (Datei 0x0C068).
+0x0C0B4	ohne Wirkung		Wartet, bis kein altes Mausereignis mehr ansteht; das Remake zählt nur neue Klicks.
+0x0C0C8	ohne Wirkung		Meldung „… einlegen.“ ohne zweite Zeile (Diskettenwechsel): Alle Aufrufer übergeben zwei Zeilen, DGROUP 0x6AE ist fest 1.
+0x0C0DD	ohne Wirkung		Meldung „… einlegen.“ ohne zweite Zeile (Diskettenwechsel): Alle Aufrufer übergeben zwei Zeilen, DGROUP 0x6AE ist fest 1.
+0x0C1AA	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C1C3	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C1DC	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C1EB	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C248	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C24E	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C25D	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C274	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C2CB	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C2EE	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C30F	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C316	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C338	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C35B	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C37D	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C3A9	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C3B4	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C3CF	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C3F1	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C42E	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C463	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C49B	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C4D4	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C4DD	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C4E6	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C517	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C562	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C5A7	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C5AF	ohne Wirkung		Bild laden: Zwischenspeicher, Speicherbedarf, Teilbilder über 200 Zeilen und Palette; das Remake lädt über Assets.Image.
+0x0C5DB	ohne Wirkung		Das Bild ist schon im gewünschten Zustand; ein zweites Umschalten ändert nichts.
+0x0C5ED	umgesetzt	ScreenTransition.cs:Draw
+0x0C5F4	umgesetzt	ScreenTransition.cs:Draw
+0x0C5FB	bewusst anders	ScreenTransition.cs:Draw	[APPROX] an der Klasse: Das Remake zeigt das Zwischenbild mit der Palette von kb\22 bzw. kb\21, nicht mit der des letzten Bilds.
+0x0C63B	bewusst anders	ScreenTransition.cs:Draw	[APPROX] an der Klasse: Das Remake zeigt das Zwischenbild mit der Palette von kb\22 bzw. kb\21, nicht mit der des letzten Bilds.
+0x0C670	ohne Wirkung		Lädt das Zwischenbild kb\22 nur beim ersten Mal in den Bildspeicher.
+0x0C6BB	umgesetzt	ScreenTransition.cs:Draw
+0x0C6C2	bewusst anders	ScreenTransition.cs:Draw	[APPROX] an der Klasse: Das Remake zeigt das Zwischenbild mit der Palette von kb\22 bzw. kb\21, nicht mit der des letzten Bilds.
+0x0C6FC	bewusst anders	ScreenTransition.cs:Draw	[APPROX] an der Klasse: Das Remake zeigt das Zwischenbild mit der Palette von kb\22 bzw. kb\21, nicht mit der des letzten Bilds.
+0x0C748	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x0C74C	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x0C759	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x0C76A	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x0C76E	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x0C77C	ohne Wirkung		Speicher anfordern, notfalls Bilder aus dem Zwischenspeicher werfen; sonst Fehlerende.
+0x255CB	ohne Wirkung		Soundkarte erkennen und abmelden; ohne Gegenstück im Remake (Tonausgabe des Systems).
+0x255D4	ohne Wirkung		Soundkarte erkennen und abmelden; ohne Gegenstück im Remake (Tonausgabe des Systems).
+0x255DD	ohne Wirkung		Soundkarte erkennen und abmelden; ohne Gegenstück im Remake (Tonausgabe des Systems).
+0x255F6	ohne Wirkung		Soundkarte erkennen und abmelden; ohne Gegenstück im Remake (Tonausgabe des Systems).
+0x25608	ohne Wirkung		Funktion ohne Aufrufer (wartet auf das Klangende).
+0x2560F	ohne Wirkung		Funktion ohne Aufrufer (wartet auf das Klangende).
+0x25688	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x256D3	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x256DF	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x256F8	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x2574F	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25755	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x2578D	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x257C7	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x257DB	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25846	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25855	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x2585B	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x2589B	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x258E1	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25924	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25938	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25949	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x259A8	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x259B2	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x259E5	ohne Wirkung		Bilder im EMS-Zwischenspeicher anlegen, vorladen und verwerfen; nur Ladezeit.
+0x25A59	ohne Wirkung		Schriften 1 bis 3 laden bzw. freigeben; das Remake lädt sie in Assets.
+0x25A66	ohne Wirkung		Schriften 1 bis 3 laden bzw. freigeben; das Remake lädt sie in Assets.
+0x25A8E	ohne Wirkung		Schriften 1 bis 3 laden bzw. freigeben; das Remake lädt sie in Assets.
+0x25AAF	ohne Wirkung		Schriften 1 bis 3 laden bzw. freigeben; das Remake lädt sie in Assets.
+0x25B66	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25B75	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25B79	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25CCB	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25CE3	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25CFB	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25D5A	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25D72	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x25D8C	ohne Wirkung		Programmende: Fehlertext je Ursache (Speicher, Datei, Grafik), Notsicherung und Freigeben; kein Teil des Spielablaufs, bei 0x63 das normale Ende.
+0x280CF	umgesetzt	SetupScreen.cs:DrawClubPicker
+0x280E5	umgesetzt	SetupScreen.cs:DrawManagers
+0x280EA	umgesetzt	SetupScreen.cs:DrawManagers
+0x57D45	umgesetzt	FinanceScreen.cs:DrawPartners
+0x57D5F	umgesetzt	FinanceScreen.cs:DrawPartners
+0x57DF6	umgesetzt	FinanceScreen.cs:DrawPartners
+0x57E1F	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57E21	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57E27	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57E4F	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57E51	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57E57	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x57EB5	umgesetzt	FinanceScreen.cs:DrawPartners
+0x57EC1	umgesetzt	FinanceScreen.cs:DrawPartners
+0x57F21	umgesetzt	FinanceScreen.cs:DrawSummary
+0x57F28	umgesetzt	FinanceScreen.cs:DrawSummary
+0x57F4D	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57F66	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57F6C	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57F72	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57F78	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57F7E	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57FBC	umgesetzt	FinanceBank.cs:FinanceOverviewLoans
+0x57FF4	umgesetzt	FinanceStocks.cs:DepotPurchaseCost;FinanceStocks.cs:DepotValue
+0x58048	umgesetzt	FinanceStocks.cs:DepotPurchaseCost;FinanceStocks.cs:DepotValue
+0x58097	umgesetzt	FinanceStocks.cs:DepotPurchaseCost;FinanceStocks.cs:DepotValue
+0x580AC	umgesetzt	FinanceScreen.cs:DrawSummary
+0x58123	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x58125	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x5812B	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x58142	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x58144	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x5814A	umgesetzt	FinanceScreen.cs:SummaryValueColor
+0x58197	umgesetzt	FinanceScreen.cs:DrawSummary
+0x581E9	umgesetzt	FinanceScreen.cs:DrawStock
+0x58200	umgesetzt	FinanceScreen.cs:DrawStock
+0x58223	umgesetzt	FinanceScreen.cs:DrawStock
+0x58255	ohne Wirkung		Zeilennummer über 3 kommt nicht vor: Die Schleife zählt 0 bis 3.
+0x5825C	umgesetzt	FinanceScreen.cs:DrawStock
+0x5834B	umgesetzt	FinanceScreen.cs:DrawStock
+0x5837A	umgesetzt	FinanceScreen.cs:DrawStock
+0x583DE	umgesetzt	FinanceScreen.cs:DrawStock
+0x583F2	umgesetzt	FinanceScreen.cs:DrawStock
+0x58435	ohne Wirkung		Schrittwert 0 kommt nicht vor: Er ist Höchstwert / 154 + 1.
+0x58444	umgesetzt	FinanceAmountBar.cs:Pixels
+0x58467	umgesetzt	FinanceAmountBar.cs:FromPixels
+0x58498	umgesetzt	FinanceAmountBar.cs:FromPixels
+0x5849A	umgesetzt	FinanceAmountBar.cs:FromPixels
+0x5849F	umgesetzt	FinanceAmountBar.cs:FromPixels
+0x584B3	umgesetzt	FinanceScreen.cs:DrawActionBar
+0x584BC	umgesetzt	FinanceScreen.cs:DrawActionBar
+0x58546	umgesetzt	FinanceScreen.cs:DrawActionBar
+0x585DE	umgesetzt	FinanceScreen.cs:ChartSegment
+0x585E0	umgesetzt	FinanceScreen.cs:ChartSegment
+0x585E7	umgesetzt	FinanceScreen.cs:ChartSegment
+0x585ED	umgesetzt	FinanceScreen.cs:ChartSegment
+0x585F2	umgesetzt	FinanceScreen.cs:ChartSegment
+0x585F9	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58602	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58604	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5860A	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58610	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58612	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5861B	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58624	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58626	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5862D	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5867A	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5867C	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58682	umgesetzt	FinanceScreen.cs:ChartSegment
+0x586CE	umgesetzt	FinanceScreen.cs:ChartSegment
+0x586D0	umgesetzt	FinanceScreen.cs:ChartSegment
+0x586D7	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58724	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58726	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5872C	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58778	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5877D	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58783	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5878C	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58791	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58797	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587A0	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587A5	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587AB	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587B4	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587B6	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587C0	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587DD	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587E2	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587E8	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587F1	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587F6	umgesetzt	FinanceScreen.cs:ChartSegment
+0x587FC	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58805	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5880A	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58810	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58819	umgesetzt	FinanceScreen.cs:ChartSegment
+0x5881B	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58825	umgesetzt	FinanceScreen.cs:ChartSegment
+0x58973	umgesetzt	FinanceScreen.cs:DrawChart
+0x589BA	umgesetzt	FinanceScreen.cs:DrawChart
+0x589BF	umgesetzt	FinanceScreen.cs:DrawChart
+0x589C5	umgesetzt	FinanceScreen.cs:DrawChart
+0x589D6	umgesetzt	FinanceScreen.cs:DrawChart
+0x589DB	umgesetzt	FinanceScreen.cs:DrawChart
+0x589E1	umgesetzt	FinanceScreen.cs:DrawChart
+0x59D8C	umgesetzt	TrainingScreen.cs:KindIcon
+0x59E8D	ohne Wirkung		Legt nur örtliche Felder an bzw. leer; das Remake beginnt mit neuen Werten.
+0x59F5D	umgesetzt	Squad.Training.cs:Bars
+0x59F90	umgesetzt	Squad.Training.cs:Bars
+0x59FAE	umgesetzt	Squad.Training.cs:Bars
+0x5A02C	umgesetzt	TrainingScreen.cs:Draw
+0x5A061	umgesetzt	TrainingScreen.cs:Draw
+0x5A06A	umgesetzt	TrainingScreen.cs:Draw
+0x5A088	umgesetzt	Squad.Training.cs:Bars
+0x5A0E1	umgesetzt	TrainingScreen.cs:Draw
+0x5A116	umgesetzt	TrainingScreen.cs:Draw
+0x5A11F	umgesetzt	TrainingScreen.cs:Draw
+0x5A13D	umgesetzt	Squad.Training.cs:Bars
+0x5A196	umgesetzt	TrainingScreen.cs:Draw
+0x5A1CB	umgesetzt	TrainingScreen.cs:Draw
+0x5A1D4	umgesetzt	TrainingScreen.cs:Draw
+0x5A225	umgesetzt	TrainingScreen.cs:Unit
+0x5A24F	umgesetzt	Squad.Training.cs:RawCostPerTrainingDay
+0x5A2E0	umgesetzt	TrainingScreen.cs:Draw
+0x5A2EF	umgesetzt	TrainingScreen.cs:Draw
+0x5A325	ohne Wirkung		Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A32C	umgesetzt	TrainingScreen.cs:Update
+0x5A335	ohne Wirkung		Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A33A	umgesetzt	TrainingScreen.cs:KindBar
+0x5A343	umgesetzt	TrainingScreen.cs:KindBar
+0x5A34C	umgesetzt	TrainingScreen.cs:KindBar
+0x5A355	umgesetzt	TrainingScreen.cs:KindBar
+0x5A361	ohne Wirkung		Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A377	fehlt	TrainingScreen.cs:Draw	Z1-12: Beim Wechsel der Art übermalt das Original die alte Unterstreichung mit Farbe 2; der Strich bleibt sichtbar, beim Öffnen unter der zweiten Art.
+0x5A3E1	ohne Wirkung		Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A402	umgesetzt	Squad.Training.cs:RawCostPerTrainingDay
+0x5A4DC	umgesetzt	TrainingScreen.cs:UnitHit
+0x5A500	umgesetzt	TrainingScreen.cs:UnitHit
+0x5A520	umgesetzt	TrainingScreen.cs:UnitHit
+0x5A545	umgesetzt	TrainingScreen.cs:UnitHit
+0x5A56F	umgesetzt	Squad.Training.cs:RawCostPerTrainingDay
+0x5A5A2	umgesetzt	Squad.Training.cs:RawCostPerTrainingDay
+0x5A63D	umgesetzt	TrainingScreen.cs:Update
+0x5A649	umgesetzt	TrainingScreen.cs:Update
+0x5A653	umgesetzt	TrainingScreen.cs:Update
+0x5A65E	umgesetzt	Squad.Training.cs:RawCostPerTrainingDay
+0x5A84E	bewusst anders	SeasonFlow.SeasonFinish.cs:SeasonModule	[ABWEICHUNG]: Entschlüsselt die Texte der Handbuchfrage 0x4CD46 (Kopierschutz); die Frage entfällt.
+0x5A8A3	ohne Wirkung		Nach einem Schreibfehler wird nichts mehr geschrieben; das Remake schreibt die Datei in einem Stück.
+0x5A8F0	umgesetzt	OriginalSaveGamePatcher.cs:Encode
+0x5A8F2	umgesetzt	OriginalSaveGamePatcher.cs:Encode
+0x5A8F7	umgesetzt	OriginalSaveGamePatcher.cs:Encode
+0x5A95F	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A961	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A967	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A98D	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A98F	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A994	ohne Wirkung		Macht die Verschlüsselung im Speicher rückgängig und stellt den Schlüssel weiter; das Remake verschlüsselt eine Kopie.
+0x5A99F	umgesetzt	SaveLoadScreen.cs:Save
+0x5A9A4	umgesetzt	SaveLoadScreen.cs:Save
+0x5A9BE	ohne Wirkung		Nach einem Lesefehler wird nichts mehr gelesen; das Remake prüft die Länge der Datei vorher.
+0x5A9E7	umgesetzt	OriginalSaveGame.cs:Read
+0x5A9EC	umgesetzt	OriginalSaveGame.cs:Read
+0x5AA24	umgesetzt	OriginalSaveGame.cs:DecryptByte
+0x5AA26	umgesetzt	OriginalSaveGame.cs:DecryptByte
+0x5AA2B	umgesetzt	OriginalSaveGame.cs:DecryptByte
+0x5AA6F	umgesetzt	Transfer.Pool.cs:NameMap
+0x5AA7D	ohne Wirkung		Ende der Suche nach 64 Vereinen; jeder Satz steht in der Datenbank.
+0x5AADB	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AAE7	ohne Wirkung		Vergleicht den gerade gesetzten Wert mit sich selbst; immer wahr.
+0x5AB0D	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AB20	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AB2E	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AB34	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AB7B	fehlt	Transfer.Pool.cs:CaptureDatabaseNames	Z1-03: Leere Datenbankplätze rückt das Remake zusammen ([APPROX]); beim EC Harz Braunlage ist deshalb Platz 7 belegt und Platz 8 leer.
+0x5ABA7	fehlt	Transfer.Pool.cs:DrawLeagueName	Z1-02: Steht der gezogene Name schon in einem Managerkader, zieht das Original weiter aus 36 Vereinen; das Remake hält den Platz für leer und bleibt bei 12.
+0x5ABB8	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5ABC4	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5ABD1	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5ABDA	umgesetzt	Transfer.Pool.cs:DrawLeagueName
+0x5AC1D	ohne Wirkung		Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
+0x5AC44	ohne Wirkung		Datenbank kb\23 aus dem Zwischenspeicher oder von der Platte laden.
+0x5ACF8	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AD0D	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AD27	umgesetzt	Transfer.PoolNames.cs:IsRenamed
+0x5AD41	umgesetzt	Transfer.PoolNames.cs:IsRenamed
+0x5AD6C	umgesetzt	Transfer.PoolNames.cs:IsRenamed
+0x5ADA9	fehlt	Transfer.Pool.cs:NameNationalSlots	Z1-04: Ohne Bundestrainer zieht das Original Deutschland neu, auch beim Spielstart; dort fehlt es ([APPROX] A1189, Spur regel-reste Teil 4). Der Saisonwechsel stimmt.
+0x5ADC0	fehlt	Transfer.Pool.cs:NameNationalSlots	Z1-04: Ohne Bundestrainer zieht das Original Deutschland neu, auch beim Spielstart; dort fehlt es ([APPROX] A1189, Spur regel-reste Teil 4). Der Saisonwechsel stimmt.
+0x5ADF7	umgesetzt	Transfer.Pool.cs:DrawNameSlot
+0x5AE4D	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AE8E	bewusst anders	Transfer.PoolNames.cs:RenameFreeSlots	[ABWEICHUNG]: Das Remake weist Namen ab, die danach doppelt im Pool stünden; das Original vergleicht nur innerhalb der Art und übergeht freie Plätze.
+0x5AEA5	bewusst anders	Transfer.PoolNames.cs:RenameFreeSlots	[ABWEICHUNG]: Das Remake weist Namen ab, die danach doppelt im Pool stünden; das Original vergleicht nur innerhalb der Art und übergeht freie Plätze.
+0x5AEAD	bewusst anders	Transfer.PoolNames.cs:RenameFreeSlots	[ABWEICHUNG]: Das Remake weist Namen ab, die danach doppelt im Pool stünden; das Original vergleicht nur innerhalb der Art und übergeht freie Plätze.
+0x5AEC9	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AED1	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AF2C	umgesetzt	Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots
+0x5AF38	ohne Wirkung		Gibt den Speicher der Datenbank frei.
+0x5AF9F	ohne Wirkung		Leert die Kaderplätze aller sechs Sätze; das Remake beginnt mit leeren Kadern.
+0x5AFA8	ohne Wirkung		Leert die Kaderplätze aller sechs Sätze; das Remake beginnt mit leeren Kadern.
+0x5AFEB	umgesetzt	Transfer.PoolTypes.cs:RollStartValues
+0x5AFFD	umgesetzt	Transfer.PoolTypes.cs:RollStartValues
+0x5B0B6	umgesetzt	Transfer.Pool.cs:BuildPool
+0x5B0C7	umgesetzt	Transfer.Pool.cs:ManagerSquadIndices
+0x5B174	ohne Wirkung		Örtlicher Schalter steht fest auf 0.
+0x5B17D	umgesetzt	Squad.Setup.cs:BuildManagedSquad
+0x5B2A0	umgesetzt	Transfer.Pool.cs:ManagerSquadIndices
+0x5B2AC	umgesetzt	Transfer.Pool.cs:ManagerSquadIndices
+0x5B2BC	umgesetzt	Transfer.Pool.cs:ManagerSquadIndices
+0x5B2DC	umgesetzt	Transfer.Pool.cs:BuildPool
+0x5B318	umgesetzt	Transfer.Pool.cs:BuildPool
+0x5B367	umgesetzt	Transfer.PoolDistribution.cs:DistributePoolAtStart
+0x5B36F	umgesetzt	Transfer.PoolDistribution.cs:DistributePoolAtStart
+0x5B38C	umgesetzt	Transfer.Pool.cs:BuildPool
+0x5B3B2	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B3E6	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B41B	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B43F	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B474	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B4A9	umgesetzt	Transfer.PoolTypes.cs:RollRoleValue
+0x5B4B2	ohne Wirkung		Gibt den Speicher der Datenbank frei.
+0x5B517	umgesetzt	OriginalSaveWriter.cs:Header
+0x5B554	umgesetzt	OriginalExport.cs:ClubBytes
+0x5B5C7	umgesetzt	OriginalSaveWriter.cs:Header
+0x5B644	umgesetzt	OriginalSaveWriter.cs:Header
+0x5B67E	umgesetzt	SaveLoadScreen.cs:ShowInfo
+0x5B6B9	umgesetzt	SaveLoadScreen.cs:ShowInfo
+0x5B8AD	umgesetzt	SaveLoadScreen.cs:DrawInfo
+0x5B947	umgesetzt	SaveInfo.cs:FromOriginal
+0x5B9A3	umgesetzt	SaveLoadScreen.cs:DrawInfo
+0x5B9BC	umgesetzt	SaveLoadScreen.cs:Update
+0x5B9C3	umgesetzt	SaveLoadScreen.cs:Update
+0x5B9F3	umgesetzt	AutoSave.cs:OnMainMenu;SaveLoadScreen.cs:Execute
+0x5BA79	umgesetzt	AutoSave.cs:OnMainMenu;SaveLoadScreen.cs:Execute
+0x5BA8D	umgesetzt	SaveLoadScreen.cs:Cancel
+0x5BAA8	umgesetzt	SaveLoadScreen.cs:Execute
+0x5BAEA	fehlt	SaveLoadScreen.cs:UpdateConfirm	„Bloß nicht !“. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5BB16	fehlt	SaveLoadScreen.cs:Save	Datei lässt sich nicht anlegen. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5BB8C	bewusst anders	OriginalSaveWriter.cs:DeriveFromContent	Liste der in dieser Sitzung benutzten Spielstände für die Ladesperre; die Sperre gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
+0x5C3D3	bewusst anders	MainMenuScreen.cs:Update	Sperrt nach dem Sichern das Weiterspielen („Sie haben schon gespeichert.“); die Sperre gehört nach Entscheidung des Nutzers nicht ins Remake.
+0x5C46E	umgesetzt	SaveLoadScreen.cs:Cancel
+0x5C489	fehlt	SaveLoadScreen.cs:Import	Datei nicht lesbar bzw. kein Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5C4D4	fehlt	SaveLoadScreen.cs:Import	Datei nicht lesbar bzw. kein Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5C547	fehlt	SaveLoadScreen.cs:Load	Falsche Version. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5C583	bewusst anders	OriginalSaveWriter.cs:DeriveFromContent	Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
+0x5C588	bewusst anders	OriginalSaveWriter.cs:DeriveFromContent	Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
+0x5C5A9	bewusst anders	OriginalSaveWriter.cs:DeriveFromContent	Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
+0x5C5B0	bewusst anders	OriginalSaveWriter.cs:DeriveFromContent	Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
+0x5CBDF	umgesetzt	SaveLoadScreen.cs:Import
+0x5CDB6	umgesetzt	SaveLoadScreen.cs:Import
+0x5CDC8	fehlt	SaveLoadScreen.cs:Import	Lesefehler im Spielstand. Z1-07: Danach kehrt das Original ins Hauptmenü bzw. in die Spielvorbereitung zurück (Rückgabe 0); im Remake bleibt der Dialog offen.
+0x5CE52	ohne Wirkung		Legt Wappen und Köpfe der geladenen Manager in den Bildspeicher; das Remake zeichnet sie bei Bedarf.
+0x5CEEB	ohne Wirkung		Legt Wappen und Köpfe der geladenen Manager in den Bildspeicher; das Remake zeichnet sie bei Bedarf.
+0x5CEFE	umgesetzt	SaveLoadScreen.cs:Import
+0x5CFE9	umgesetzt	MogelguruScreen.cs:Draw
+0x5D02A	umgesetzt	MogelguruScreen.cs:Draw
+0x5D627	umgesetzt	HighscoreScreen.cs:Record
+0x5D68F	umgesetzt	HighscoreScreen.cs:Load
+0x5D693	umgesetzt	HighscoreScreen.cs:Load
+0x5D69A	ohne Wirkung		Schließt die Datei und prüft, ob die Spieldiskette noch eingelegt ist.
+0x5D6AA	ohne Wirkung		Schließt die Datei und prüft, ob die Spieldiskette noch eingelegt ist.
+0x5D6C1	ohne Wirkung		Schließt die Datei und prüft, ob die Spieldiskette noch eingelegt ist.
+0x5D6D3	umgesetzt	HighscoreScreen.cs:Save
+0x5D6D7	umgesetzt	HighscoreScreen.cs:Save
+0x5D6DB	umgesetzt	HighscoreScreen.cs:Load
+0x5D709	umgesetzt	HighscoreScreen.cs:Save
+0x5D76D	umgesetzt	HighscoreTable.cs:Insert
+0x5D78C	umgesetzt	HighscoreTable.cs:Insert
+0x5D79D	umgesetzt	HighscoreTable.cs:Insert
+0x5D7B6	umgesetzt	HighscoreTable.cs:Insert
+0x5D7BF	umgesetzt	HighscoreTable.cs:Insert
+0x5D803	umgesetzt	HighscoreTable.cs:Insert
+0x5D84B	umgesetzt	HighscoreTable.cs:Insert
+0x5D87F	umgesetzt	HighscoreTable.cs:Insert
+0x5D8F7	umgesetzt	HighscoreTable.cs:Insert
+0x5D903	umgesetzt	HighscoreTable.cs:Insert
+0x5D91A	umgesetzt	HighscoreScreen.cs:Record;HighscoreScreen.cs:RecordSeasonChange
+0x5D970	umgesetzt	Highscore.cs:Update
+0x5D97E	umgesetzt	HighscoreScreen.cs:Record;HighscoreScreen.cs:RecordSeasonChange
+0x5DA05	umgesetzt	HighscoreScreen.cs:Draw
+0x5DA2D	fehlt	HighscoreScreen.cs:Draw	Z1-09: Der Vergleichswert DGROUP 0xA9A3 wird nie geschrieben und ist 0; das Original zeigt praktisch jede Zeile in Farbe 10, das Remake eigene Einträge der Sitzung in Farbe 7.
+0x5DA33	fehlt	HighscoreScreen.cs:Draw	Z1-09: Der Vergleichswert DGROUP 0xA9A3 wird nie geschrieben und ist 0; das Original zeigt praktisch jede Zeile in Farbe 10, das Remake eigene Einträge der Sitzung in Farbe 7.
+0x5DAA3	umgesetzt	HighscoreScreen.cs:Shorten
+0x5DB52	umgesetzt	HighscoreScreen.cs:Draw
+0x5DB8A	umgesetzt	HighscoreTable.cs:TitleText
+0x5DBB8	umgesetzt	HighscoreScreen.cs:Draw
+0x5DC05	ohne Wirkung		Beschriftung der Laufwerksknöpfe beim ersten Aufruf; leer nur, wenn DOS weniger als sieben Laufwerksbuchstaben führt.
+0x5DC17	ohne Wirkung		Beschriftung der Laufwerksknöpfe beim ersten Aufruf; leer nur, wenn DOS weniger als sieben Laufwerksbuchstaben führt.
+0x5DC43	ohne Wirkung		Beschriftung der Laufwerksknöpfe beim ersten Aufruf; leer nur, wenn DOS weniger als sieben Laufwerksbuchstaben führt.
+0x5DC71	umgesetzt	SaveContext.cs:DialogDirectory
+0x5DD5F	umgesetzt	ArrowPair.cs:DrawReleased
+0x5DDBE	umgesetzt	SaveLoadScreen.cs:DrawPanel
+0x5DDC4	umgesetzt	SaveLoadScreen.cs:DrawPanel
+0x5DE0D	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5DF2A	umgesetzt	SaveLoadScreen.cs:DrawBar
+0x5DF4D	umgesetzt	SaveFiles.cs:TryList
+0x5DFC1	umgesetzt	SaveFiles.cs:TryList
+0x5DFC8	bewusst anders	SaveFiles.cs:TryList	[REMAKE] an der Klasse: eigene Dateiliste ohne die feste Tabelle des Originals (199 Dateien, 19 Verzeichnisse).
+0x5DFCE	bewusst anders	SaveFiles.cs:TryList	[REMAKE] an der Klasse: eigene Dateiliste ohne die feste Tabelle des Originals (199 Dateien, 19 Verzeichnisse).
+0x5E0A5	umgesetzt	SaveLoadScreen.cs:DrawPanel
+0x5E110	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E11D	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E127	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E131	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E192	fehlt	SaveLoadScreen.cs:DrawList	Z1-11: Andere Dateien stehen im Original in Farbe 1, das Remake nimmt die dunkle Farbe 6 der Verzeichnisse; eine weiße Auswahl kennt das Original nicht.
+0x5E1CC	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E1D9	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E1E8	umgesetzt	SaveLoadScreen.cs:EntryAt;SaveLoadScreen.cs:DrawList
+0x5E225	fehlt	SaveLoadScreen.cs:EntryRect	Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler.
+0x5E22F	fehlt	SaveLoadScreen.cs:EntryRect	Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler.
+0x5E237	fehlt	SaveLoadScreen.cs:EntryRect	Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler.
+0x5E240	fehlt	SaveLoadScreen.cs:EntryRect	Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler.
+0x5E264	fehlt	SaveLoadScreen.cs:EntryRect	Z1-05: Marker und Klick benutzen im Original dieselbe Fläche (x 43 bis 265, Zeile (y - 54) / 7). Im Remake gilt das nur für den Marker; die Klickfläche liegt 2 Pixel tiefer und ist schmaler.
+0x5E26C	umgesetzt	SaveLoadScreen.cs:DrawMarker
+0x5E274	umgesetzt	SaveLoadScreen.cs:DrawMarker
+0x5E27D	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5E2DD	umgesetzt	SaveLoadScreen.cs:DrawMarker
+0x5E332	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5E38B	umgesetzt	ArrowPair.cs:Update
+0x5E394	umgesetzt	ArrowPair.cs:Update
+0x5E39D	umgesetzt	ArrowPair.cs:Update
+0x5E3C5	umgesetzt	SaveLoadScreen.cs:ChangePage
+0x5E3CB	umgesetzt	SaveLoadScreen.cs:ChangePage
+0x5E3D6	umgesetzt	SaveLoadScreen.cs:ChangePage
+0x5E3E6	umgesetzt	SaveLoadScreen.cs:ChangePage
+0x5E3F0	umgesetzt	SaveLoadScreen.cs:ChangePage
+0x5E429	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5E433	umgesetzt	SaveLoadScreen.cs:Update
+0x5E43A	umgesetzt	SaveLoadScreen.cs:Update
+0x5E443	umgesetzt	SaveLoadScreen.cs:DirectoryLine;SaveLoadScreen.cs:FileNameLine
+0x5E44D	umgesetzt	SaveLoadScreen.cs:DirectoryLine;SaveLoadScreen.cs:FileNameLine
+0x5E456	umgesetzt	SaveLoadScreen.cs:DirectoryLine;SaveLoadScreen.cs:FileNameLine
+0x5E45F	umgesetzt	SaveLoadScreen.cs:DirectoryLine;SaveLoadScreen.cs:FileNameLine
+0x5E468	umgesetzt	SaveLoadScreen.cs:DirectoryLine;SaveLoadScreen.cs:FileNameLine
+0x5E478	ohne Wirkung		Löscht den alten Text der Zeile vor der Eingabe; das Remake zeichnet jedes Bild neu.
+0x5E47C	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5E48E	ohne Wirkung		Übermalt alten Marker, alte Liste bzw. alten Text; das Remake zeichnet jedes Bild neu.
+0x5E4C1	umgesetzt	SaveLoadScreen.cs:UpdateDirectoryInput
+0x5E4C8	umgesetzt	SaveLoadScreen.cs:UpdateDirectoryInput
+0x5E507	umgesetzt	SaveLoadScreen.cs:Update
+0x5E53F	umgesetzt	SaveLoadScreen.cs:Execute
+0x5E54F	umgesetzt	SaveLoadScreen.cs:PathOfTyped
+0x5E579	umgesetzt	SaveLoadScreen.cs:PathOfTyped
+0x5E59F	umgesetzt	SaveLoadScreen.cs:Update
+0x5E5A6	umgesetzt	SaveLoadScreen.cs:Update
+0x5E5AF	umgesetzt	SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory
+0x5E5C6	umgesetzt	SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory
+0x5E5E8	umgesetzt	SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory
+0x5E5F2	umgesetzt	SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory
+0x5E60B	umgesetzt	SaveLoadScreen.cs:InfoPathLine
+0x5E625	umgesetzt	SaveLoadScreen.cs:InfoPathLine
+0x5E68A	umgesetzt	SaveLoadScreen.cs:ClickEntry
+0x5E711	umgesetzt	SaveLoadScreen.cs:Update
+0x5E718	umgesetzt	SaveLoadScreen.cs:Update
+0x5E71E	umgesetzt	SaveLoadScreen.cs:AskDelete
+0x5E727	umgesetzt	SaveLoadScreen.cs:AskDelete
+0x5E75B	umgesetzt	SaveLoadScreen.cs:AskDelete
+0x5E78A	umgesetzt	SaveLoadScreen.cs:ChangeDrive
+0x5E79F	umgesetzt	SaveLoadScreen.cs:Update
+0x5E7A8	umgesetzt	SaveLoadScreen.cs:Cancel
+0x5E7F1	ohne Wirkung		Meldet die acht Knöpfe ab; das Remake prüft feste Rechtecke.
+0x5E83E	umgesetzt	SaveFiles.cs:PathOfSelected
+0x5E856	umgesetzt	SaveFiles.cs:PathOfSelected
+0x5E870	umgesetzt	SaveFiles.cs:PathOfSelected
+0x5E911	bewusst anders	SaveLoadScreen.cs:ShownDirectory	Zu breite Texte kürzt das Original hinten, das Remake Verzeichnisse vorn (heutige Pfade sind länger, das Ende zählt); am Code ohne Marke.
