@@ -112,7 +112,7 @@ public sealed partial class NationalCoach
             return LineupResult.RosterFull;
         if (!Formation.Assign(slot, player))
             return LineupResult.WrongRole;
-        _dressed.Add(player);
+        DressSlot(player);
         return LineupResult.Assigned;
     }
 
@@ -137,7 +137,7 @@ public sealed partial class NationalCoach
             return LineupResult.NoRoom;
         if (!(slot.Role == player.Role ? Formation.Assign(slot, player) : Formation.PlaceSkater(slot, player)))
             return LineupResult.WrongRole;
-        _dressed.Add(player);
+        DressSlot(player);
         return LineupResult.Assigned;
     }
 
@@ -160,6 +160,7 @@ public sealed partial class NationalCoach
         player = SlotOf(player);
         if (!Contains(player) || Formation.Contains(player) || !_dressed.Remove(player))
             return LineupResult.Unchanged;
+        player.SetLastLine(0);
         DisableAutoLineup();
         return LineupResult.Undressed;
     }
@@ -173,7 +174,7 @@ public sealed partial class NationalCoach
         if (DressedCount >= MaxDressed)
             return LineupResult.RosterFull;
         DropInjuredFromDressed();
-        _dressed.Add(player);
+        DressSlot(player);
         DisableAutoLineup();
         return LineupResult.Dressed;
     }
@@ -247,13 +248,13 @@ public sealed partial class NationalCoach
                 return Assign(slot, player);
             // [ORIGINAL] andere Hälfte der Reihe (Datei 0x414D3–0x414ED), eingesetzt wie bei Assign (Datei 0x415B2).
             Formation.PlaceSkater(slot, player);
-            _dressed.Add(player);
+            DressSlot(player);
             return LineupResult.Assigned;
         }
         // [ORIGINAL] A875: sechster Feldspielerplatz (Datei 0x413C9–0x414B4), eingesetzt wie sonst (Datei 0x41533/0x415B2).
         if (Formation.TryOpenSixthSkater(l, player))
         {
-            _dressed.Add(player);
+            DressSlot(player);
             return LineupResult.Assigned;
         }
         return LineupResult.NoRoom;
@@ -294,7 +295,7 @@ public sealed partial class NationalCoach
     /// <summary>Datei 0x426BC/0x42838 für Satz 5 ohne Prüfung der Einstellung (siehe <see cref="AutoFormation"/>).</summary>
     private void ApplyAutoFormation()
     {
-        var dressed = AutoLineupRule.Apply(Formation, Rows);
+        var dressed = AutoLineupRule.ApplyKeepingLines(Formation, Rows);
         _dressed.Clear();
         foreach (var p in dressed)
             _dressed.Add(p);
@@ -308,6 +309,23 @@ public sealed partial class NationalCoach
     {
         foreach (var slot in LineupSlot.ClearOrder)
             ClearSlot(slot);
+    }
+
+    /// <summary>
+    /// Kaderplatz +0x15 im Satz 5 wie beim Verein (<see cref="Club.SlotLine"/>): Platz der Aufstellung, sonst die zuletzt gehaltene Reihe
+    /// (<see cref="Player.LastLine"/>). [ORIGINAL] Der Ersatz bekommt die Zelle eines Verletzten, dessen +0x15 schreibt niemand (Datei 0x41533 schreibt
+    /// nur den Neuen, 0x5C50 nur +0x0A); Nachbildung <c>r36_aufstellung_reste.py</c>, Abschnitt 3.
+    /// </summary>
+    public int SlotLine(Player player) => Formation.SlotLine(SlotOf(player));
+
+    /// <summary>
+    /// Kaderplatz eingesetzt (+0x0A = 1). Seine alte Reihe endet dabei: +0x15 ist danach die der neuen Zelle (Datei 0x4158A, 0x415AB) oder 0
+    /// (Datei 0x40CF8, 0x41210; Ersatz der Neuaufstellung Datei 0x427FD–0x42816).
+    /// </summary>
+    private void DressSlot(Player slot)
+    {
+        _dressed.Add(slot);
+        slot.SetLastLine(0);
     }
 
     /// <summary>

@@ -35,6 +35,23 @@ public static class AutoLineupRule
     private static int RoleOf(Player player) => (int)player.Role;
 
     /// <summary>
+    /// <see cref="Apply"/> und danach +0x15 außerhalb der Aufstellung (<see cref="Player.LastLine"/>, Verein und Bundestrainer): [ORIGINAL] 0x426BC
+    /// schreibt +0x15 nur für Ausgewählte; wer seinen Platz verloren hat, behält die alte Reihe, Ersatz hat 0 (Datei 0x427FD–0x42816).
+    /// </summary>
+    internal static IReadOnlyCollection<Player> ApplyKeepingLines(Lineup lineup, IReadOnlyList<Player> slots)
+    {
+        var before = lineup.Positions();
+        var dressed = Apply(lineup, slots);
+        foreach (var (player, position) in before)
+            if (slots.Contains(player) && !lineup.Contains(player))
+                player.SetLastLine(position);
+        foreach (var player in dressed)
+            if (!lineup.Contains(player))
+                player.SetLastLine(0);
+        return dressed;
+    }
+
+    /// <summary>
     /// Datei 0x42838: Index des besten freien Spielers der Rolle (mit Ausweichrollen), sonst −1.
     /// </summary>
     public static int FindBest(IReadOnlyList<Player> slots, IReadOnlyList<bool> dressed, int role)
@@ -186,12 +203,10 @@ public sealed partial class Club
     {
         if (!AutoSetting)
             return false;
-        var before = LineupPositions();
-        var dressed = AutoLineupRule.Apply(Lineup, Players.ToList());
+        var dressed = AutoLineupRule.ApplyKeepingLines(Lineup, Players.ToList()); // A939
         _dressed.Clear();
         _dressed.UnionWith(dressed.Select(p => p.Id));
         _dressedByHand = true;
-        KeepLastLines(before, reservesZero: true); // A939: nicht Ausgewählte behalten +0x15, Ersatz 0 (Squad.LastLine.cs)
         return true;
     }
 }

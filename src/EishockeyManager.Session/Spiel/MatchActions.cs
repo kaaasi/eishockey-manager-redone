@@ -29,6 +29,13 @@ public readonly struct MatchActions
     /// <summary>Angriff einer Mannschaft (<see cref="MatchIntervention.SetAttack"/>).</summary>
     public bool SetAttack(LiveTeam team, int attack) => _session.Do(_ => MatchIntervention.SetAttack(team, attack));
 
+    /// <summary>
+    /// Aufstellung bzw. Taktik im Spiel verlassen, auch beim Wechsel zwischen beiden (<see cref="MatchIntervention.OnScreenLeft"/>; Mannschaft und
+    /// Verein aus <see cref="LiveRun.Intervention"/>).
+    /// </summary>
+    public void LeaveScreen(LiveTeam team, Club club, InterventionMode screen) =>
+        _session.Do(game => MatchIntervention.OnScreenLeft(game, team, club, screen));
+
     /// <summary>Reihe aufs Eis (<see cref="MatchIntervention.SetLine"/>).</summary>
     public bool SetLine(LiveTeam team, int part, int line) => _session.Do(_ => MatchIntervention.SetLine(team, part, line));
 }

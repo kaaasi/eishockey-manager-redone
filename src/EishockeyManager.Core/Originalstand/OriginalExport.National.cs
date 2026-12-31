@@ -64,8 +64,7 @@ public sealed partial class NationalModule
             s[0x12] = OriginalExport.Byte(player.Form);
             s[0x13] = OriginalExport.Byte(player.Strain);
             s[0x0A] = (byte)(coach.IsDressed(player) ? 1 : 0);
-            if (coach.Formation.FindSlot(player) is { } place)
-                s[0x15] = (byte)((place.Role == PlayerRole.Goalkeeper ? 1 : place.Block + 1) | (place.Role == PlayerRole.Forward ? 0x80 : 0));
+            s[0x15] = (byte)coach.SlotLine(player); // auch die alte Reihe eines Verletzten
             // [APPROX] Pool +0x1D eines Nominierten zeigt das Land (FILE18).
             pool[index * OriginalSaveGame.PoolRecordLength + 0x1D] = (byte)slotOf[coach.Nation];
             // [ORIGINAL] Pool +0x1B zählt jedes Tor mit Torindex DGROUP 0xD0BF = 0 (Datei 0x542C1–0x542F0), auch die WM-Tore, die am

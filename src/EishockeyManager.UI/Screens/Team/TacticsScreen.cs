@@ -128,16 +128,18 @@ public sealed class TacticsScreen : RollingScreen
     /// <summary>
     /// Verlassen des Bildschirms: [ORIGINAL] 0x48E62 schreibt zuerst Vereinsfeld 0x26 des Teams des Managers am Zug (Satz 0x9657 +
     /// 0x3D · Team, Datei 0x47FDA–0x47FFD, 0x4902B–0x4903E; Aufruf Datei 0x48E19), ohne Bedingung, auch ohne Änderung (A553): Verein
-    /// <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>. [APPROX] Im Spiel (Aufruf
-    /// über 0x48E28 aus 0x5434C) schreibt das Original denselben Satz; das Remake führt Einsatz und Angriff dort in
-    /// <see cref="LiveTeam"/>, das Spielende schreibt 0x26 neu (A893). Danach folgt bei hier eingeschalteter Einstellung die Neuaufstellung
+    /// <see cref="SquadModule.OnTacticsLeft"/>, Bundestrainer <see cref="SquadModule.OnNationalTacticsLeft"/>. [ORIGINAL] Im Spiel (Aufruf
+    /// über 0x48E28 aus 0x5434C) ist es derselbe Satz, und die Minutenrechnung liest ihn sofort; das Remake führt ihn dort in
+    /// <see cref="LiveTeam"/> (<see cref="MatchActions.LeaveScreen"/>). Danach folgt bei hier eingeschalteter Einstellung die Neuaufstellung
     /// (Datei 0x49042–0x49071, Aufruf 0x426BC; A960), dann <paramref name="show"/>. [ORIGINAL] Im Spiel stellt das Verlassen niemanden neu auf:
     /// 0x426BC folgt nur, wenn die Einstellung beim Öffnen aus und beim Verlassen an ist (Datei 0x4905C–0x4906F), und der Knopf ist gesperrt.
     /// </summary>
     private void Close(GameActions actions, Func<Screen?> show)
     {
         // Verlassen und Neuaufstellung als eine Aktion (alles oder nichts).
-        if (actions.HasGame && !InMatch)
+        if (Live.LiveIntervention.Running(_back) is { } open)
+            actions.Matches.LeaveScreen(open.Team, open.Club, InterventionMode.Tactics);
+        else if (actions.HasGame && !InMatch)
         {
             if (_national)
                 actions.National.LeaveTactics(_autoAtOpen);

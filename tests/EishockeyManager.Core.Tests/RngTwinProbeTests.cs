@@ -78,7 +78,8 @@ public class RngTwinProbeTests
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81), anderer Zufallsverlauf
     // ab dem ersten Angebot.
     [InlineData(false, 3, "9E21971E2A4C6D02")]
-    [InlineData(true, 3, "45A898F36E0921EC")]
+    // Aktiv: Neuzählung in 0x952C (Datei 0x9567) löscht „Torhüter draußen“ vor dem nächsten Spiel; anderer Zufallsverlauf ab dem ersten Spiel danach.
+    [InlineData(true, 3, "B2E4E1E2785E210A")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F).
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).

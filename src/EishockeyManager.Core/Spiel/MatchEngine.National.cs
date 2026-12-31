@@ -31,7 +31,7 @@ public static partial class MatchEngine
     internal static LiveTeam NationalLiveTeam(GameState game, int nation, int ownStrength, int opponentStrength, bool managerMatch)
     {
         var (defense, attack, dayForm) = game.National.NationalTeamValues(nation);
-        var coach = game.National.NationalCoach is { } c && c.Nation == nation ? c : null;
+        var coach = CoachOf(game, nation);
         var managed = coach is not null;
         var tactics = managed ? coach!.Tactics : new Tactics();
         var squad = managed ? NationalSquad(game, coach!) : null;
@@ -71,6 +71,13 @@ public static partial class MatchEngine
         return team;
     }
 
+    /// <summary>Bundestrainer, wenn <paramref name="nation"/> sein Land ist (Vereinsfeld 0x16 = 6), sonst null.</summary>
+    internal static NationalCoach? CoachOf(GameState game, int nation) =>
+        game.National.NationalCoach is { } coach && coach.Nation == nation ? coach : null;
+
+    /// <summary>Bundestrainer, wenn <paramref name="club"/> der Vereinsplatz seines Landes ist, sonst null.</summary>
+    internal static NationalCoach? CoachOf(GameState game, Club club) => CoachOf(game, club.Index);
+
     /// <summary>
     /// Managerwert des Bundestrainers (A424), immer 0. [ORIGINAL] DGROUP 0x974B + 5 · 0x1AF schreibt 0x952C nur mit Schalter 1, also im
     /// Tageslauf der Vereinsmanager (Datei 0x54FBF), nie für Manager 5: Managersatz 5 +0xF0 ist an allen 133 Ständen 0. Der
@@ -108,7 +115,7 @@ public static partial class MatchEngine
     /// <summary>Vorbereitung eines Landes; true, wenn 0x8365 den Grundwert in 0x26 schreibt (ohne Bundestrainer oder „AUTOM.“).</summary>
     private static bool PrepareNation(GameState game, int nation, Tactics tactics, LiveTeam team, int own, int opponent)
     {
-        var unmanaged = game.National.NationalCoach?.Nation != nation;
+        var unmanaged = CoachOf(game, nation) is null;
         tactics.RecordAutoLine(own, opponent, unmanaged);
         team.TacticsStrength = own;
         team.TacticsOpponentStrength = opponent;

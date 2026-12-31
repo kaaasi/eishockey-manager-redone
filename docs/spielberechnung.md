@@ -811,6 +811,9 @@ Geprüft an `em.exe` (`tools/reverse-engineering/disasm.py`), Tests `MinuteQuota
 - **„MANUELL“ (A176):** 0x939A schreibt Vereinsfeld 0x26 (Einsatz) nur, wenn der Modus nicht 2 ist (Datei 0x9516), den
   Angriff in 0x2C nur bei Modus < 2 (Datei 0x94E2). Bei „MANUELL“ bleibt im Spiel der Wert vor dem Spiel (Grundwert +
   „Unentschieden“, 0x48E62 Schritt 4) – ohne Nachführen nach dem Spielstand und ohne Energieabzug. `FollowTactics`.
+- **Taktik im Halt eines Live-Spiels:** Das Verlassen schreibt 0x26 = 0x2D + 0x29 in jedem Modus, auch ohne Änderung (Datei 0x4902B–0x4903E); die
+  Angriffsbits 0x2C schreibt der Bildschirm nicht. Mit Reihe überschreibt 0x939A beides in der nächsten geraden Minute (außer „MANUELL“), ohne Reihe gilt der
+  Einsatz bis zum Spielende und der Angriff bleibt. `MatchIntervention.OnTacticsLeft`; Nachbildung `r36_aufstellung_reste.py`, Abschnitt 1.
 - **Kein Einsatz-Zuschlag (A178, A182):** der Einsatz wirkt nur über Vereinsfeld 0x26 in 0x368B1/0x977F und 0x87F7;
   `Tactics.EffortStrengthBonus` (±3 um 80) entfällt, `MatchStrength` (nur noch `MatchEngine.Play`) ohne Zuschlag.
 - **Eingesetzt (A168):** Der Kader der Managerpaarung (`LiveSquad.Create`) setzt +0x0A wie der Verein (`Club.IsDressed`
@@ -823,7 +826,10 @@ Geprüft an `em.exe` (`tools/reverse-engineering/disasm.py`), Tests `MinuteQuota
   Schalter 0) über der Grenze → Sturm = 3 − Überschuss; DGROUP 0xCC37 + 2·m = Abwehr, +1 = Sturm; Vereinsfeld 0x32 =
   Abwehr + Sturm; 0x2C Bit 3 bei genau 6, sonst gelöscht. Aufrufe im Spiel: je Minute zu Beginn von 0x38B8F für beide
   Vereine (Datei 0x38BA9–0x38BBA), beim Freiwerden 0x35691 (Datei 0x35810) und nach einer Verletzung mit Live-Anzeige (§17 Nr. 6); dazu 0x952C
-  (Datei 0x9567).
+  (Datei 0x9567), also auch außerhalb des Spiels: an Tagen mit Ereignis vor den Menüs und vor den Spielen (Datei 0x54DAA, 0x54FBF), beim Verlassen der
+  Aufstellung (Datei 0x4151A) und beim Spielstart (Datei 0x2A073). Dort liest sie 0x2E/0x30 und die Strafbank 0x33 aus dem Vereinssatz und schreibt 0x32,
+  0x2E und 0x2C Bit 3 (`MatchEngine.WriteClubLineupValues`, `NationLineupValues`; Nachbildung `r36_aufstellung_reste.py`, Abschnitt 6). Wirkung im Spiel:
+  Bit 3 vom Ende des letzten Spiels ist bei einem Managerverein vor dem nächsten Spiel gelöscht, 0x84D7(0) stellt dessen Abwehrreihe nicht auf 2.
   Angeschlossen in Teil 8 (`MatchEngine.RecountSkaters`, `CountOnIce`): zu Beginn von `OriginalMinutes.Injuries` für
   beide Vereine (nur Managervereine mit Kader) und über `PenaltyBox.Released` beim Freiwerden; schreibt
   `SkatersPerPart`, `PenaltyBox.Skaters` (0x32) und `GoaliePulled` (0x2C Bit 3). `[APPROX]` Startwert 2/3 je Spiel,

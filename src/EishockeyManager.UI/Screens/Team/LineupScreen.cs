@@ -257,11 +257,13 @@ public sealed class LineupScreen : Screen
     /// <summary>
     /// Verlassen (Datei 0x41506–0x4151A): [ORIGINAL] 0x952C schreibt die Felder des Managervereins aus der Aufstellung ohne
     /// Bedingung (<see cref="GameState.OnLineupLeft"/>, A858) – auch ohne Änderung und im Spiel
-    /// (dieselbe Funktion 0x40364). Das bloße Öffnen ändert nichts (AGENTS.md §4).
+    /// (dieselbe Funktion 0x40364; dort aus dem laufenden Spiel, <see cref="MatchActions.LeaveScreen"/>). Das bloße Öffnen ändert nichts (AGENTS.md §4).
     /// </summary>
     private void Leave(GameActions actions, Screen next)
     {
-        if (actions.HasGame)
+        if (Live.LiveIntervention.Running(_back) is { } open)
+            actions.Matches.LeaveScreen(open.Team, open.Club, InterventionMode.Lineup);
+        else if (actions.HasGame)
             actions.Squads.LeaveLineup();
         Host.Show(next);
     }
@@ -375,7 +377,7 @@ public sealed class LineupScreen : Screen
             if (PenaltyMinutes(club, p) is > 0 and var minutes)
                 s.Text(mini, 185, y, TeamUi.PenaltyText(minutes), TeamUi.PenaltyColor);
             else if (dressed.Contains(p) || p.InjuredGames > 0 || p.SuspendedGames > 0)
-                s.Text(mini, 185, y, TeamUi.StatusText(club.StatusOf(p)), c);
+                s.Text(mini, 185, y, TeamUi.StatusText(club.StatusOf(p)), TeamUi.StatusColor(club.StatusOf(p), c));
             // [ORIGINAL] Spalte E = Belastung · 10 / 15, Farbe 0x10 über 130 wie in der Nationalaufstellung (Datei 0x42335–0x4236D;
             // A184).
             s.TextRight(mini, 232, y, TrainingRules.ExhaustionDisplay(p).ToString(),

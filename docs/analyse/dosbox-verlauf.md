@@ -17,7 +17,7 @@ Nr 7205 haben unlesbare Grenzen und zählen nur als Zug). Der Zustand nach dem L
 | 3 | 731 | 0 | 368 |
 | 4 | 358 | 0 | 551 |
 | 5 | 351 | 0 | 589 |
-| 6 | 905 | 3 | 519 |
+| 6 | 905 | 3 (seit Runde 36: 2) | 519 |
 | 7 | 1.027 | 0 | 442 |
 | 8 | 785 | 0 | 489 |
 | 9 | 1.031 | 0 | 432 |
@@ -42,6 +42,8 @@ Nr 7205 haben unlesbare Grenzen und zählen nur als Zug). Der Zustand nach dem L
 wird sie nicht. Ein Eingriff ohne Änderung lässt ihn mitspielen: mit einem solchen Eingriff an Tag 1, 3, 7 und 9 bleiben alle Züge gleich dem Mitschnitt. Ein
 Klick auf seine Zeile der Kaderliste nimmt ihn aus der Reihe und wählt sie: links ist er danach nicht eingesetzt, rechts Ersatz; im Spiel bleibt er nach dem
 Linksklick eingesetzt, der Rechtsklick ändert nichts (0x40F1E–0x41210, 0x41287–0x4129E; Nachbildung `r35_dritter_verteidiger.py`).
+Nimmt man einen der beiden gezeichneten Verteidiger heraus, bleibt dessen Zelle bis zum Verlassen leer; beim nächsten Öffnen steht der dritte darin
+(Nachbildung `r36_aufstellung_reste.py`, Abschnitt 5; `Club.MoveFieldedIntoFreeCells`).
 
 **Fehler des Originals, im Spiel nicht nachgebaut:**
 
@@ -58,8 +60,9 @@ Linksklick eingesetzt, der Rechtsklick ändert nichts (0x40F1E–0x41210, 0x4128
 |---:|---:|---|
 | 1, 12 | 5, 3 | Tore in den überschriebenen Paarungen: Der Schalter schreibt sie wie in einer Managerpaarung auf freie Kaderplätze (Satz 2) und Pool 0 gut, das Original nicht. Nur Vergleichsschalter |
 | 6 | 2 | 0:0 der Pokalpaarung München gegen Berlin (Fehler des Originals, oben) |
-| 6 | 1 | Verein 3 +0x32: 0x952C zählt die Feldspieler auch außerhalb des Spiels neu (0x9567 → 0x38A36); das Remake schreibt das Feld nur im Spiel, die nächste Vorbereitung setzt es ohnehin |
 | 2, 12, 14 | 24, 4, 7 | Speicherreste hinter dem Text im Nachrichtenblock D294; sie sind in jedem Lauf des Originals andere |
+
+Seit Runde 36 (Spur `aufstellung-reste`) ist auch Verein 3 +0x32 an Tag 6 gleich: 0x952C zählt die Feldspieler außerhalb des Spiels neu (0x9567 → 0x38A36).
 
 FILE52 (0), FILE84 (156, 30, 23, 1, 1, 1) und `file80-weltkugel` haben an jedem Tag gleich viele Felder wie vorher.
 

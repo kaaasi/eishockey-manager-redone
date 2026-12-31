@@ -137,33 +137,31 @@ public sealed partial class SquadModule
         }
     }
 
-    // Reihenbyte +0x15 der Markt-Plätze (Satz 4) und des Nationalkaders (Satz 5) sowie der Preis +0x2C des Nationalkaders aus dem
-    // importierten Stand.
-    // [ORIGINAL] Kaderplatz +0x15 = Teil (Bit 7) und Reihe + 1. Markt-Plätze und Plätze des Nationalkaders behalten es, auch wenn der
-    // Spieler dort nicht aufgestellt ist (FILE26: Markt-Platz 7 = 0x82; FILE19: Nationalkader Platz 25 = 0x83, nicht in der
-    // Aufstellung). Wer es dort schreibt, ist nicht belegt (der Markt-Platz entsteht in 0x42CB1 auf einem freien Platz, dessen Reste
+    // Reihenbyte +0x15 der Markt-Plätze (Satz 4) und der Preis +0x2C des Nationalkaders aus dem importierten Stand.
+    // [ORIGINAL] Kaderplatz +0x15 = Teil (Bit 7) und Reihe + 1. Markt-Plätze behalten es, auch wenn der
+    // Spieler dort nicht aufgestellt ist (FILE26: Markt-Platz 7 = 0x82); im Nationalkader führt es der Spieler selbst (NationalCoach.SlotLine;
+    // FILE19: Platz 25 = 0x83, nicht in der Aufstellung). Wer es am Markt-Platz schreibt, ist nicht belegt (der Markt-Platz entsteht in 0x42CB1 auf einem freien Platz, dessen Reste
     // bleiben, TransferMarket unten). [APPROX] Das Remake führt dort keine Reihe; der Import hält das Byte je Platz mit dem
     // Poolindex fest, der Export schreibt es, solange derselbe Spieler auf dem Platz steht und das Remake keine Reihe schreibt.
     // [APPROX] Ebenso der Preis +0x2C–0x2F eines Platzes im Nationalkader (FILE77, FILE78, A706, A706B, A706BN, A706N: freier Platz 7 =
     // 0x124F80, Rest eines früheren Spielers); das Remake führt dort keinen Preis, wer ihn schreibt, ist nicht gelesen.
 
-    /// <summary>Versatz im Block 5DC3 → (Poolindex +0x0F, Byte +0x15) der Sätze 4 und 5.</summary>
+    /// <summary>Versatz im Block 5DC3 → (Poolindex +0x0F, Byte +0x15) des Satzes 4.</summary>
     private readonly Dictionary<int, (byte Pool, byte Line)> _lineResidue = [];
 
     /// <summary>Versatz im Block 5DC3 → (Poolindex +0x0F, Preis +0x2C) des Nationalkaders (Satz 5).</summary>
     private readonly Dictionary<int, (byte Pool, uint Price)> _nationalPriceResidue = [];
 
-    /// <summary>Import: Reihenbyte der Markt-Plätze und des Nationalkaders festhalten.</summary>
+    /// <summary>Import: Reihenbyte der Markt-Plätze und Preise des Nationalkaders festhalten.</summary>
     internal void KeepLineResidue(ReadOnlySpan<byte> squad)
     {
         _lineResidue.Clear();
-        for (var record = OriginalImport.MarketRecord; record <= OriginalImport.NationalRecord; record++)
-            for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
-            {
-                var at = record * 0x618 + k * OriginalSaveGame.SquadSlotLength;
-                if (at + OriginalSaveGame.SquadSlotLength <= squad.Length && squad[at + 0x15] != 0 && squad[at + 0x0F] != 0)
-                    _lineResidue[at] = (squad[at + 0x0F], squad[at + 0x15]);
-            }
+        for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
+        {
+            var at = OriginalImport.MarketRecord * 0x618 + k * OriginalSaveGame.SquadSlotLength;
+            if (at + OriginalSaveGame.SquadSlotLength <= squad.Length && squad[at + 0x15] != 0 && squad[at + 0x0F] != 0)
+                _lineResidue[at] = (squad[at + 0x0F], squad[at + 0x15]);
+        }
         _nationalPriceResidue.Clear();
         for (var k = 0; k < OriginalSaveGame.SquadSlotsPerManager; k++)
         {
