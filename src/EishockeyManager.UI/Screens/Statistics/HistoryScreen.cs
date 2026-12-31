@@ -19,6 +19,12 @@ namespace EishockeyManager.UI.Screens.Statistics;
 ///   211; ab x = 66 drei Zeilen (211, 219, 227): „n. Platz der Liga“ / „Play-Off VIERTELFINALE …“ / „Deutscher Meister“,
 ///   „DEB-Pokal: Runde“ / „SIEGER“, „Europacup: Gruppe / Endrunde / SIEGER / Nicht im Wettbewerb“; Farbe 11,
 ///   Titel 7; alle mit Schatten Farbe 0. Ohne Saison: „Im ersten Jahr gibt's hier noch keine Einträge...“.</item>
+/// <item>[ORIGINAL] Jede Saison des Spiels hat ihren Platz, auch die vor dem Einstieg eines später hinzugekommenen Managers (Ligabyte
+///   0xFF, Pokalbytes 0; Datei 0x29913–0x29938): Dort steht neben dem Jahr nur <see cref="NotYetPlaying"/> (Farbe 30, Datei 0x2C9A7), die
+///   Liga zeigt den vollen Balken in Farbe 30 (Bit 7 wie beim Meister, Datei 0x2C49B), die Pokale zeigen keinen.</item>
+/// <item>[ORIGINAL] Bedienung (Datei 0x2C747–0x2CBBA): Beginn bei der letzten Saison; Pfeilpaar 0x4BA58 (242, 208, 242, 217, 0): oben eine
+///   Saison später, unten eine früher, bei gehaltener Taste weiter. Nur die rechte Taste schließt. [REMAKE] Tasten: Pfeil auf und ab
+///   blättern, jede andere schließt.</item>
 /// <item>[ORIGINAL] Balken je Saison (3 Pixel Abstand, 2 Pixel breit ab Achse + 2) aus den Saisonbytes des Managers (Schreiber
 ///   Datei 0x55B36–0x55DBD, Bildschirm 0x2C1EE, Füllungen 0x0B620; Abweichung B28, Beleg
 ///   <c>tools/reverse-engineering/abweichungen/b28_historie_balken.py</c>): siehe <see cref="Bars"/>. Unter jeder Achse eine rote
@@ -31,8 +37,6 @@ public sealed class HistoryScreen : Screen
     public static readonly Rect CupWindow = new(4, 51, 240, 38);
     public static readonly Rect LeagueWindow = new(42, 92, 240, 95);
     public static readonly Rect TextWindow = new(21, 198, 240, 38);
-    public static readonly Rect ArrowUp = new(242, 208, 9, 8);
-    public static readonly Rect ArrowDown = new(242, 217, 9, 8);
     public const string NoEntries = "Im ersten Jahr gibt's hier noch keine Einträge...";
 
     private static readonly int[] AxisX = [135, 75, 115];
@@ -40,15 +44,26 @@ public sealed class HistoryScreen : Screen
     private static readonly int[] AxisBottom = [30, 76, 173];
     private static readonly int[] TickStep = [3, 3, 4];
 
+    /// <summary>[ORIGINAL] Text einer Saison vor dem Einstieg des Managers (DGROUP 0xF25).</summary>
+    public const string NotYetPlaying = "...spielten Sie noch gar nicht mit !";
+
+    /// <summary>
+    /// Bilder zwischen zwei Schritten bei gehaltener Taste. [ORIGINAL] Jeder Durchlauf wartet viermal auf den Strahlrücklauf (0x0B8FE), der
+    /// mit dem Drücken dazu 0x130EE(8) = 2 BIOS-Takte (Datei 0x2C762). [APPROX] Umgerechnet auf 60 Bilder je Sekunde.
+    /// </summary>
+    public const int RepeatFrames = 3, FirstRepeatFrames = 10;
+
     private readonly Screen _back;
+    private readonly ArrowPair _arrows = new(242, 208, 242, 217);
     private int _index = -1;
+    private int _pause;
 
     public HistoryScreen(ScreenHost host, Screen back) : base(host) => _back = back;
 
-    private IReadOnlyList<ManagerSeasonHistory> Seasons =>
-        Host.View.GameOrNull is { } game ? game.Statistics.ManagerHistory(game.CurrentManager) : [];
+    private IReadOnlyList<ManagerSeason> Seasons =>
+        Host.View.GameOrNull is { } game ? game.Statistics.ManagerSeasons(game.CurrentManager) : [];
 
-    /// <summary>Angezeigte Saison (Index in <see cref="StatisticsModule.ManagerHistory"/>), zu Beginn die letzte.</summary>
+    /// <summary>Angezeigte Saison (Index in <see cref="StatisticsModule.ManagerSeasons"/>), zu Beginn die letzte.</summary>
     public int Index => _index < 0 ? Seasons.Count - 1 : _index;
 
     public override void Update(InputState input, GameActions actions)
@@ -58,13 +73,28 @@ public sealed class HistoryScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (input.Clicked(ArrowUp) || input.Pressed(Key.Up))
-            _index = Math.Max(0, Index - 1);
-        else if (input.Clicked(ArrowDown) || input.Pressed(Key.Down))
-            _index = Math.Min(Seasons.Count - 1, Index + 1);
-        else if (input.LeftClick || input.Keys.Count > 0)
+        if (input.Pressed(Key.Up))
+            Step(-1);
+        else if (input.Pressed(Key.Down))
+            Step(1);
+        else if (input.Keys.Count > 0)
+        {
             Host.Show(_back);
+            return;
+        }
+        if (Seasons.Count == 0) // [ORIGINAL] Datei 0x2C700–0x2C742: ohne Saison nur die Warteschleife
+            return;
+        var arrow = _arrows.Update(input);
+        if (input.LeftClick)
+            _pause = 0;
+        if (arrow == 0 || _pause-- > 0)
+            return;
+        Step(arrow);
+        _pause = input.LeftClick ? FirstRepeatFrames : RepeatFrames - 1;
     }
+
+    /// <summary>[ORIGINAL] Datei 0x2C790–0x2C7B4: −1 (Pfeil oben) eine Saison später, +1 (Pfeil unten) eine früher.</summary>
+    private void Step(int arrow) => _index = Math.Clamp(Index - arrow, 0, Math.Max(0, Seasons.Count - 1));
 
     /// <summary>
     /// Text für den Meister und die Runde des Ausscheidens in den Play-offs, <c>null</c> für „n. Platz der …“ ([ORIGINAL] Datei 0x2C16D–0x2C1E4,
@@ -126,7 +156,7 @@ public sealed class HistoryScreen : Screen
             s.HLine(AxisX[g], AxisBottom[g], 0x98 + 1, 6);
             for (var i = 0; i < seasons.Count && i < 50; i++)
             {
-                foreach (var (y1, y2, color) in Bars(g, seasons[i], AxisBottom[g]))
+                foreach (var (y1, y2, color) in Bars(g, seasons[i].Entry, AxisBottom[g]))
                     if (y1 <= y2)
                         s.Fill(new Rect(AxisX[g] + 2 + 3 * i, y1, 2, y2 - y1 + 1), color);
             }
@@ -141,12 +171,18 @@ public sealed class HistoryScreen : Screen
             CompetitionWidgets.Centered(s, mini, 22, 260, 219, NoEntries, Colors.TileBackground, null);
             return;
         }
-        s.Blit(Assets.Image(4), new Rect(20, 0, 9, 17), 242, 208);
+        s.Blit(Assets.Image(ArrowPair.Image), new Rect(20, 0, 9, 17), 242, 208);
+        _arrows.Draw(s, Assets.Image(ArrowPair.Image));
         var season = seasons[Index];
         // [ORIGINAL] Jahr und Zeilen mit Schatten Farbe 0 (Datei 0x2C94D–0x2C987, 0x2C9E9–0x2CA09, 0x2CA95–0x2CAB5; Probe FILE85
         // `pixel_verein`).
         CompetitionWidgets.Centered(s, mini, 40, 40, 211, CompetitionWidgets.Number(season.Season, 5), Colors.TileBackground, 0, left: true);
-        var lines = Lines(season);
+        if (season.Entry is not { } entry)
+        {
+            CompetitionWidgets.Centered(s, mini, 66, 66, 211, NotYetPlaying, Colors.TileBackground, 0, left: true);
+            return;
+        }
+        var lines = Lines(entry);
         for (var k = 0; k < 3; k++)
             CompetitionWidgets.Centered(s, mini, 66, 66, 211 + 8 * k, lines[k].Text, lines[k].Color, 0, left: true);
     }
@@ -201,15 +237,16 @@ public sealed class HistoryScreen : Screen
     ///   v = 1: alle drei Blöcke voll in Farbe 30. Beispiele (Achse 173): v = 6 → 148–172/29, 124–148/22, 111–124/23.</item>
     /// <item>[ORIGINAL] DEB-Pokal: 3 · Byte Pixel Farbe 27, Sieger 18 Pixel Farbe 30.</item>
     /// <item>[ORIGINAL] Europacup: nur bei Bit 3–6 ≠ 0, 3 · (Byte &amp; 7) Pixel Farbe 27, Sieger 18 Pixel Farbe 30.</item>
-    /// <item>Byte 0 bzw. Runde 0 ergibt im Original eine umgekehrte Füllung (y1 = y2 + 1), hier kein Balken.</item>
+    /// <item>[ORIGINAL] Byte 0 bzw. Runde 0: umgekehrte Füllung (y1 = y2 + 1); 0x133E6 zeichnet bei Höhe 0 nichts (Datei 0x11C67–0x11C6A),
+    ///   also kein Balken.</item>
     /// <item>[ORIGINAL] DEB-Pokal „nicht im Wettbewerb“ (0x1E): 3 · 30 = 90 Pixel Farbe 27 über die Achse hinaus, oben am
     ///   Bildrand abgeschnitten (y = 0 … Achse − 1). Probe FILE85 `pixel_verein` (Manager in der 2. Liga): Strich x = 77–78,
     ///   y = 0–75 quer durch das Europacup-Fenster.</item>
     /// </list>
     /// </summary>
-    public static IReadOnlyList<(int Y1, int Y2, byte Color)> Bars(int graph, ManagerSeasonHistory h, int bottom)
+    public static IReadOnlyList<(int Y1, int Y2, byte Color)> Bars(int graph, ManagerSeasonHistory? h, int bottom)
     {
-        var (league, deb, europe) = Codes(h);
+        var (league, deb, europe) = h is null ? (SeasonCodes.Empty, 0, 0) : Codes(h);
         var bars = new List<(int, int, byte)>();
         switch (graph)
         {

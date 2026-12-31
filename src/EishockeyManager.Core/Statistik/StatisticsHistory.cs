@@ -61,6 +61,20 @@ public sealed partial class StatisticsModule
     public IReadOnlyList<ManagerSeasonHistory> ManagerHistory(int manager) =>
         _managerHistory.TryGetValue(manager, out var list) ? list : [];
 
+    /// <summary>
+    /// Verlauf eines Managers, wie ihn der Bildschirm „Verein“ zeigt: je abgeschlossene Saison des Spiels ein Platz (älteste zuerst, höchstens
+    /// die letzten <see cref="HighscoreRules.MaxSeasons"/>), ohne Eintrag für Saisons vor dem Einstieg des Managers. [ORIGINAL] Datei 0x2C46C
+    /// zählt die Saisons des Spiels (DGROUP 0x3BD); die Einträge vor dem Einstieg tragen das Ligabyte 0xFF (Datei 0x29913–0x29938).
+    /// </summary>
+    public IReadOnlyList<ManagerSeason> ManagerSeasons(int manager)
+    {
+        var bySeason = ManagerHistory(manager).ToDictionary(h => h.Season);
+        var recorded = Math.Max(StatisticsRecordedSeason, bySeason.Keys.DefaultIfEmpty(-1).Max());
+        var end = Math.Max(_game.Season, recorded + 1); // zwischen Saisonabschluss und neuer Saison zählt die eben beendete schon mit
+        var count = Math.Clamp(end - GameState.FirstSeason, 0, HighscoreRules.MaxSeasons);
+        return [.. Enumerable.Range(end - count, count).Select(season => new ManagerSeason(season, bySeason.GetValueOrDefault(season)))];
+    }
+
     /// <summary>Punkte der Ewigen Tabelle für eine Saison (siehe Klassenbeschreibung).</summary>
     public static int EternalPoints(League? league, int rank0, bool champion, bool cupWinner, bool europeWinner)
     {
