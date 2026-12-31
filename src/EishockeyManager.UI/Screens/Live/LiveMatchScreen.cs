@@ -375,8 +375,8 @@ public sealed class LiveMatchScreen : Screen
     ///   0x3941D/0x394BB), dann Pause 80 (Datei 0x394FB); am Ende Abbau (Datei 0x3954A–0x39588).</item>
     /// <item>[ORIGINAL] A1027 (<c>torszene_dauer.py</c> Teil H): mit Darstellung 0 (Datei 0x3941A) der Live-Bildschirm
     ///   0x5353C neu, Stand der Paarung 0 : 0 (Datei 0x39284 setzt DGROUP 0x5C4B/0x5C4C auf 0); je Schuss die Torszene 0x53C57
-    ///   ohne Szene, die die Tafel der Reihe neu zeichnet (Datei 0x541CB), bei Treffer Spielstand 0x51FEA (Datei 0x394D3), Pause
-    ///   80 (Datei 0x394FB); siehe <see cref="LiveShootoutShots"/>.</item>
+    ///   ohne Szene mit der Meldung des Reporters (Datei 0x54118), die die Tafel der Reihe neu zeichnet (Datei 0x541CB), bei Treffer Spielstand
+    ///   0x51FEA (Datei 0x394D3), Pause 80 (Datei 0x394FB); siehe <see cref="LiveShootoutShots"/>.</item>
     /// <item>[APPROX] Darstellung 1/2, wenn das eigene Eis nicht aufgebaut wird (Datei 0x393DD–0x39417; im Remake ohne
     ///   <c>tore\</c>): das Original baut 0x5353C(1, 0) statt (1, 1) und spielt je Schuss Pause 30, Abspieler 0x567C8 Modus 0,
     ///   Pause 20, ggf. 0x51FEA, Pause 80 (Teil H „Darstellung 2, Aufbau scheitert“). Das Remake nimmt dort den Weg von
@@ -435,8 +435,9 @@ public sealed class LiveMatchScreen : Screen
 
     /// <summary>
     /// [ORIGINAL] A1027: Schüsse auf dem Live-Bildschirm (Datei 0x3941A–0x39505, siehe <see cref="Shootouts"/>). Die Torszene
-    /// 0x53C57 zieht mit Darstellung 0 keinen Zufall (keine Szenenwahl, Datei 0x53DD2–0x53DE3; Nachbildung Teil H), der Spielkern
-    /// bleibt unverändert.
+    /// 0x53C57 wählt mit Darstellung 0 keine Szene (Datei 0x53DD2–0x53DE3); unter Geschwindigkeit 70 meldet der Reporter jeden Schuss
+    /// („Penalty:“, Verein, „TOR!“ oder „Vergeben“, Schütze). Schütze und Züge kommen aus dem Spielkern (<see cref="ShootoutShot.Winks"/>), hier wird
+    /// nur gezeigt.
     /// </summary>
     private IEnumerable<bool> LiveShootoutShots(LiveMatch match)
     {
@@ -447,6 +448,10 @@ public sealed class LiveMatchScreen : Screen
         yield return true; // [ORIGINAL] 0x5353C: Bild steht (einblenden)
         foreach (var shot in OriginalMinutes.ShootoutShots(match.Report))
         {
+            if (shot.Winks is { } winks)
+                foreach (var f in Report(match, LiveMatchDay.LastMinute, shot.Goal ? ReporterEvent.PenaltyShotGoal : ReporterEvent.PenaltyShotMissed,
+                             ClubName(match, shot.Side), shot.Shooter?.Name, null, null, winks))
+                    yield return f;
             if (shot.Goal && ShootoutScore is { } score)
                 ShootoutScore = shot.Side == 0 ? (score.Home + 1, score.Away) : (score.Home, score.Away + 1);
             for (var i = 0; i < LiveReporter.PauseFrames(ShotPause); i++)
@@ -723,6 +728,8 @@ public sealed class LiveMatchScreen : Screen
             MatchEvent? goal = null;
             if (c.Goal && goals.Count > 0)
                 goal = goals.Dequeue();
+            if (c.Silent)
+                continue;
             // A456: [ORIGINAL] auch die vergebene Chance meldet Schütze und Vorlage aus 0x541D9 (ScoreboardChance.Shooter).
             yield return Report(match, minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed, ClubName(match, c.Side),
                 goal?.Player?.Name ?? c.Shooter, goal?.Assist?.Name ?? c.Assist, null);
@@ -760,10 +767,10 @@ public sealed class LiveMatchScreen : Screen
     public List<(int Minute, int HomeClub, ReporterEvent Event)> MessagesShown { get; } = [];
 
     private IEnumerable<bool> Report(LiveMatch match, int minute, ReporterEvent e, string club, string? player, string? second,
-        string? text)
+        string? text, ReporterWinks? winks = null)
     {
         MessagesShown.Add((minute, match.Home.Index, e));
-        return _reporter.Message(club, e, player, second, text);
+        return _reporter.Message(club, e, player, second, text, winks);
     }
 
     /// <summary>Aufträge an den Abspieler in der Reihenfolge der Abläufe (Wiederholungen eingeschlossen); für Proben.</summary>
@@ -859,6 +866,9 @@ public sealed class LiveMatchScreen : Screen
 
     private int MinuteOf(LiveMatch match) => match.Running ? DisplayMinute : match.LastMinute;
 
+    /// <summary>[ORIGINAL] Bild kb\143 statt eines Logos für die Vereine ab Nummer 64, die Gegner im Europapokal (Datei 0x537B3–0x537D9, 0x5395E–0x53984).</summary>
+    public const int ForeignClubGraphic = 143;
+
     /// <summary>[ORIGINAL] Aufbau 0x5353C (§4): Hintergrund, Kästen, je Reihe Hintergrund, Köpfe bzw. Logos, Namen, Zuschauer, Lampe.</summary>
     public static void DrawBuild(Surface s, Assets a, GameState game, IReadOnlyList<LiveMatch> rows, bool lamp)
     {
@@ -880,7 +890,7 @@ public sealed class LiveMatchScreen : Screen
                 if (game.Seasons.ActiveManagers.FirstOrDefault(m => m.ClubIndex == club.Index) is { } manager)
                     s.Blit(a.Image(0), new Rect(manager.Head % 3 * 41, manager.Head / 3 * 41, 38, 38), CrestX(side), y);
                 else
-                    Widgets.Logo(s, a, club.LogoGraphic, CrestX(side), y);
+                    Widgets.Logo(s, a, club.Index >= MatchEngine.FirstForeignClub ? ForeignClubGraphic : club.LogoGraphic, CrestX(side), y);
                 // [ORIGINAL] Datei 0x53958–0x539A6: Schrift 3, Farbe 7, Schatten 0, zentriert 5–96 bzw. 224–317, Grundlinie y + 4.
                 var (x1, x2) = side == 0 ? (5, 96) : (224, 317);
                 CompetitionWidgets.Centered(s, a.Mini, x1, x2, y + 4, club.Name, Colors.White, 0);

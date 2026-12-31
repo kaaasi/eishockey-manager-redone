@@ -23,18 +23,29 @@ public static partial class OriginalMinutes
     /// jedem Abschluss mit Art = Tor (1) bzw. vergeben (0), vor dem Torschützen 0x541D9; nicht nach dem Abbruch in der
     /// Verlängerung (0xA642–0xA650). A1: Drittelzähler (<see cref="LiveScoreboardRow.Chances"/>); A4: Szenenwahl bei
     /// Darstellung ≠ 0 (<see cref="GoalSceneSelection.Choose"/>).
+    /// [ORIGINAL] Mit Live-Anzeige endet die Torszene nach dem Zählen, wenn der Verein des Abschlusses einen Manager und keinen einzigen
+    /// Eingesetzten in der Aufstellung hat (<see cref="NobodyDressed"/>): keine Szenenwahl, kein Schütze, keine Meldung
+    /// (Nachbildung <c>r36_funde_live.py</c>, Abschnitt 4).
     /// </summary>
     internal static void GoalScene(int minute, int side, bool goal, LiveTeam shooter, RandomSource random)
     {
         if (Display is not { Row: { } row } display)
             return;
-        row.AddChance(minute, side, goal);
-        if (display.Options is not { LiveMode: not 0 })
+        var silent = display.Running && NobodyDressed(shooter);
+        row.AddChance(minute, side, goal, silent);
+        if (silent || display.Options is not { LiveMode: not 0 })
             return;
         var six = shooter.Box.Skaters + shooter.Box.Count == 6; // [ORIGINAL] Datei 0x56B4D–0x56BA8: ohne Torhüter
         var choice = GoalSceneSelection.Choose(goal, penalty: false, side, six, GoalSceneSelection.OriginalCounts, random);
         row.AddScene(new ScoreboardScene(minute, side, goal, choice));
     }
+
+    /// <summary>
+    /// [ORIGINAL] Datei 0x53D21–0x53D89: Hat der Verein einen Managersatz und zählt 0x120:0x66(m, 1) keinen Eingesetzten der Aufstellung? Nur mit
+    /// Live-Anzeige gefragt (DGROUP 0x5A56, Datei 0x53C95).
+    /// </summary>
+    private static bool NobodyDressed(LiveTeam? shooter) =>
+        shooter is { Managed: true, PenaltyPlayers: { } squad } && LineupPlayers(squad) == 0;
 
     /// <summary>Schütze und Vorlage der eben gerechneten Chance an der Anzeigereihe (A456, <see cref="LiveScoreboardRow.NameLastChance"/>).</summary>
     internal static void NameChance(int side, Player shooter, Player assist)

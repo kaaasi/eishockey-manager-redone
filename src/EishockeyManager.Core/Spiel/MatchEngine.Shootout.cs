@@ -5,8 +5,11 @@ namespace EishockeyManager.Core;
 /// <summary>
 /// Ein Schuss des Penaltyschießens mit Anzeige (A101, T7): Seite des Schützen (0 Heim, 1 Gast), Treffer und – mit Darstellung
 /// ≠ 0 – die Szene der Torszene 0x53C57 (sonst null). <paramref name="Assist"/>: Vorlage aus 0x541D9 (nur Vereine mit Manager).
+/// <paramref name="Shooter"/>: Schütze in der Meldung des Reporters (nur Vereine mit Manager); <paramref name="Winks"/>: ihre Züge,
+/// null ohne Meldung.
 /// </summary>
-public readonly record struct ShootoutShot(int Side, bool Goal, GoalSceneChoice? Scene, Player? Assist = null);
+public readonly record struct ShootoutShot(int Side, bool Goal, GoalSceneChoice? Scene, Player? Assist = null, Player? Shooter = null,
+    ReporterWinks? Winks = null);
 
 /// <summary>
 /// Penaltyschießen nach der Verlängerung. Fundstellen:
@@ -49,6 +52,8 @@ public static partial class OriginalMinutes
     /// Datei 0x54248–0x5427A), das Tor nicht (Datei 0x542AC–0x542B5). Die Reihenliste 0x233 ist mit Darstellung ≠ 0 leer (Datei
     /// 0x392A7–0x392D8, der Neuaufbau 0x5353C entfällt), dann kommt jeder Eingesetzte in Frage; mit Darstellung 0 füllt 0x5353C sie
     /// (Datei 0x3941A).
+    /// [ORIGINAL] Mit Darstellung 0 und Geschwindigkeit unter 70 meldet danach der Reporter 0x52520 den Schuss (Ereignis 5/6, Datei 0x54101–0x54118)
+    /// und zieht dabei aus lrandom (<see cref="ReportShot"/>); mit Darstellung ≠ 0 ist DGROUP 0x5A56 = 0 (Datei 0x39384), er schweigt.
     /// </summary>
     internal static (int Home, int Away) Shootout(RandomSource random, bool watched, MatchReport? report, GameOptions? options,
         LiveTeam? homeTeam = null, LiveTeam? awayTeam = null)
@@ -58,7 +63,8 @@ public static partial class OriginalMinutes
         if (watched)
         {
             var shots = new List<ShootoutShot>();
-            var result = ShotByShot(random, first, shots, options is { LiveMode: not 0 }, homeTeam, awayTeam);
+            var result = ShotByShot(random, first, shots, options is { LiveMode: not 0 },
+                reported: options is { LiveMode: 0, MatchSpeed: < LiveClock.FastSpeed }, homeTeam, awayTeam);
             if (report is not null)
                 Shots.AddOrUpdate(report, shots);
             return result;
@@ -74,7 +80,7 @@ public static partial class OriginalMinutes
 
     /// <summary>Schussfolge des Zweigs mit Anzeige (A101, siehe <see cref="Shootout"/>).</summary>
     private static (int Home, int Away) ShotByShot(RandomSource random, int first, List<ShootoutShot> shots, bool scenes,
-        LiveTeam? homeTeam, LiveTeam? awayTeam)
+        bool reported, LiveTeam? homeTeam, LiveTeam? awayTeam)
     {
         var goals = new int[2];
         var side = first;
@@ -88,16 +94,42 @@ public static partial class OriginalMinutes
             var scene = scenes
                 ? GoalSceneSelection.Choose(goal, penalty: true, side, sixSkaters: false, GoalSceneSelection.OriginalCounts, random)
                 : (GoalSceneChoice?)null;
-            var players = (side == 0 ? homeTeam : awayTeam) is { Managed: true } shooter
-                ? ScoringPlayers(shooter, goal, random, listed: !scenes)
-                : null;
-            shots.Add(new ShootoutShot(side, goal, scene, goal ? players?.Assist?.Player : null));
+            var team = side == 0 ? homeTeam : awayTeam;
+            var players = team is { Managed: true } ? ScoringPlayers(team, goal, random, listed: !scenes) : null;
+            var (shooter, winks) = reported ? ReportShot(team, players?.Scorer, random) : (null, null);
+            shots.Add(new ShootoutShot(side, goal, scene, goal ? players?.Assist?.Player : null, shooter, winks));
             side ^= 1;
             if (side == first)
                 rounds++;
         }
         while (rounds < ShootoutRounds || goals[0] == goals[1] || side != first);
         return (goals[0], goals[1]);
+    }
+
+    /// <summary>
+    /// Meldung des Reporters zu einem Schuss: Schütze und Züge. [ORIGINAL] Je Meldung zieht 0x52520 lrandom(0, 1) für „Penalty:“, den
+    /// gesprochenen Vereinsnamen und „TOR!“ bzw. „Vergeben“ (Datei 0x525CD, 0x52764, 0x5280B), dazu einmal für den gesprochenen Schützen (Datei
+    /// 0x52AF1). Einen Schützen nennt er nur bei der Mannschaft eines Managers: Sonst liefert 0x541D9 Kaderplatz 0 des Pools ohne Namen (Datei
+    /// 0x540E7). Mit höchstens drei Eingesetzten ist es der zuletzt gewählte Kaderplatz [0xE2A7]; ohne einen einzigen (Datei 0x53D85) und
+    /// auf einem leeren Kaderplatz (0xFF, Datei 0x540F7) entfällt die Meldung. Nachbildung <c>r36_funde_live.py</c>, Abschnitt 2: 4 bzw. 3
+    /// Züge je Schuss, ab Geschwindigkeit 70 keiner.
+    /// </summary>
+    private static (Player? Shooter, ReporterWinks? Winks) ReportShot(LiveTeam? team, LivePlayer? scorer, RandomSource random)
+    {
+        if (NobodyDressed(team))
+            return (null, null);
+        if (scorer is null && team is { Managed: true, PenaltyPlayers: { } squad })
+        {
+            scorer = squad.Players.ElementAtOrDefault(team.Scorers?.Slot ?? 0);
+            if (scorer is null)
+                return (null, null);
+        }
+        var count = scorer is null ? 3 : 4;
+        var mask = 0;
+        for (var i = 0; i < count; i++)
+            if (OriginalMatch.LRnd(random, 0, 1) == 0)
+                mask |= 1 << i;
+        return (scorer?.Player, new ReporterWinks(count, mask));
     }
 
     private static readonly ConditionalWeakTable<MatchReport, List<ShootoutShot>> Shots = new();

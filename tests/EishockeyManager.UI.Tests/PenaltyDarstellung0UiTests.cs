@@ -15,8 +15,8 @@ public sealed class PenaltyDarstellung0UiTests
 {
     /// <summary>
     /// [ORIGINAL] Datei 0x3941A: Live-Bildschirm 0x5353C neu (Stand der Paarung 0 : 0, Datei 0x39284); je Schuss Torszene 0x53C57
-    /// ohne Szene, bei Treffer Spielstand 0x51FEA mit den Treffern bis dahin (Datei 0x394D3), Pause 80 (Datei 0x394FB); danach
-    /// Pause 50 und Endergebnis.
+    /// ohne Szene mit der Meldung des Reporters (Datei 0x54118), bei Treffer Spielstand 0x51FEA mit den Treffern bis dahin (Datei 0x394D3), Pause
+    /// 80 (Datei 0x394FB); danach Pause 50 und Endergebnis.
     /// </summary>
     [GameDataFact]
     public void Shootout_LiveScreenShowsEveryShot()
@@ -50,6 +50,7 @@ public sealed class PenaltyDarstellung0UiTests
             var penalties = 0;
             var seen = new HashSet<LivePenaltyScreen>();
             var between = new List<(int Home, int Away)?>();
+            var texts = new List<string>();
             byte[]? frame = null;
             (int Home, int Away) frameScore = default;
             for (var i = 0; i < 400000 && !live.Done; i++)
@@ -61,6 +62,9 @@ public sealed class PenaltyDarstellung0UiTests
                     if (penalties == 1)
                     {
                         between.Add(live.ShootoutScore);
+                        if (live.ReporterState.Lines is [{ Large: false }, ..] lines
+                            && string.Join(" | ", lines.Select(l => l.Text)) is var text && (texts.Count == 0 || texts[^1] != text))
+                            texts.Add(text);
                         if (live.ShootoutScore is { } sc && (sc.Home + sc.Away) > 0 && frame is null)
                         {
                             var s = new Surface();
@@ -91,12 +95,16 @@ public sealed class PenaltyDarstellung0UiTests
             Assert.Empty(live.RinksBuilt);
             Assert.Null(live.ShootoutScore); // nach dem Endergebnis wieder der Stand des Spiels
 
-            // Erwartete Bildfolge (Zustand vor jedem Bild): Rückkehr von der Ankündigung, Aufbau (0 : 0), je Schuss Pause 80 mit dem
-            // Stand nach dem Schuss, Pause 50 mit dem Endstand.
+            // Erwartete Bildfolge (Zustand vor jedem Bild): Rückkehr von der Ankündigung, Aufbau (0 : 0), je Schuss die Meldung mit dem Stand
+            // davor und Pause 80 mit dem Stand danach, Pause 50 mit dem Endstand.
             var expected = new List<(int Home, int Away)?> { null, (0, 0) };
             var score = (Home: 0, Away: 0);
             foreach (var shot in shots)
             {
+                Assert.Equal(shot.Shooter is null ? 3 : 4, shot.Winks!.Value.Count);
+                var message = new LiveReporter(game.Options, new LRandom()).Message((shot.Side == 0 ? match.Home : match.Away).Name,
+                    shot.Goal ? ReporterEvent.PenaltyShotGoal : ReporterEvent.PenaltyShotMissed, shot.Shooter?.Name, null, null, shot.Winks);
+                expected.AddRange(Enumerable.Repeat<(int, int)?>(score, message.Count()));
                 if (shot.Goal)
                     score = shot.Side == 0 ? (score.Home + 1, score.Away) : (score.Home, score.Away + 1);
                 expected.AddRange(Enumerable.Repeat<(int, int)?>(score, LiveReporter.PauseFrames(LiveMatchScreen.ShotPause)));
@@ -104,6 +112,11 @@ public sealed class PenaltyDarstellung0UiTests
             Assert.Equal(goals, score);
             expected.AddRange(Enumerable.Repeat<(int, int)?>(score, LiveReporter.PauseFrames(LivePenaltyScreen.PauseBeforeResult)));
             Assert.Equal(expected, between);
+            // Letzte Zeilen je Schuss: „TOR!“ bzw. „Vergeben“ und der Schütze der Managermannschaft.
+            Assert.Equal(shots.Where(s => s.Shooter is not null).Select(s => $"{(s.Goal ? "TOR!" : "Vergeben")} | {s.Shooter!.Name}"),
+                texts.Where(t => t.Contains(" | ")));
+            Assert.Equal(shots.Select(s => s.Goal ? ReporterEvent.PenaltyShotGoal : ReporterEvent.PenaltyShotMissed),
+                live.MessagesShown.Select(m => m.Event).Where(e => e >= ReporterEvent.PenaltyShotMissed));
 
             // Bild: Spielstandziffern der Reihe zeigen die Treffer des Penaltyschießens (0x51FEA liest DGROUP 0x5C4B).
             // Erwartung unabhängig von DrawBoard: Aufbau plus die vier Ziffern des Penaltystands (0x52190 bei x = 139/148/160/169,

@@ -80,6 +80,31 @@ public sealed class LiveTastenUiTests
     }
 
     /// <summary>
+    /// Gegner im Europapokal (Vereinsnummer ab 64): [ORIGINAL] Der Aufbau zeigt statt eines Logos kb\143, 38 × 38 (Datei 0x537B3–0x5381D,
+    /// 0x5395E–0x539C6; <c>r36_funde_live.py</c>, Abschnitt 5), daheim wie auswärts. Vorher blieb die Stelle leer.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ForeignClub_ShowsOriginalPicture(int side)
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
+        var game = Core.NewGame.Create(d.Host.Assets.Database, setup, 5);
+        var a = d.Host.Assets;
+        var (own, foreign) = (game.Clubs[game.ActiveManager.ClubIndex], game.Clubs[70]);
+        var (home, away) = side == 0 ? (foreign, own) : (own, foreign);
+        var day = LiveMatchDay.Begin(game, [new LiveFixture(home, away, MatchCompetition.EuropeanCup, false, OriginalRandom.FromSeed(1))]);
+        var s = new Surface();
+        LiveMatchScreen.DrawBuild(s, a, game, day.Matches, lamp: false);
+        var picture = a.Image(143);
+        for (var y = 0; y < 38; y++)
+            for (var x = 0; x < 38; x++)
+                Assert.Equal(picture[x, y], s.Pixels[(LiveMatchScreen.RowY(0) + y) * Surface.Width + LiveMatchScreen.CrestX(side) + x]);
+    }
+
+    /// <summary>
     /// A457: [ORIGINAL] Reporterbild über 50h:BD3h (Datei 0x5367E → 0x11283): Farbe 0 der Quelle wird nicht geschrieben, dort
     /// bleibt der Hintergrund kb\22; alle anderen Farben deckend.
     /// </summary>

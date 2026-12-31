@@ -214,8 +214,8 @@ public static partial class OriginalMinutes
     /// 0x386D1(m, 1, 1) bis ungleich dem Schützen. Nur bei einem Tor zählen Vorlage (Spielerfeld 0x1F) und Tor (Spielerfeld
     /// 0x1B in Wettbewerb 0, Kaderplatz +0x22/+0x03 je Wettbewerb DGROUP 0xD0BF).
     /// [ORIGINAL] Mit höchstens drei Eingesetzten wählt es niemanden (Datei 0x54217); ein Tor zählt trotzdem, auf dem Kaderplatz des
-    /// zuletzt gewählten Schützen [0xE2A7] (<see cref="ScorerRegister"/>) und ohne Vorlage. Bei Live-Anzeige kehrt die Szene ohne einen
-    /// einzigen Eingesetzten vorher zurück (Datei 0x53D73–0x53D89).
+    /// zuletzt gewählten Schützen [0xE2A7] (<see cref="ScorerRegister"/>) und ohne Vorlage. Bei Live-Anzeige (mit Dauer-Eisfeld ist sie aus) kehrt die
+    /// Szene ohne einen einzigen Eingesetzten vorher zurück (Datei 0x53D73–0x53D89).
     /// </summary>
     /// <param name="listed">Steht der Verein in der Reihenliste DGROUP 0x233 (0x52B91, <see cref="ScorerIndex"/>)? Ohne Angabe wie
     /// in den Minuten: mit <see cref="LiveTeam.Squad"/>.</param>
@@ -228,7 +228,7 @@ public static partial class OriginalMinutes
         var count = LineupPlayers(squad);
         if (count < MinimumLineupForScorers)
         {
-            return goal && team.Scorers is { } last && last.Slot < squad.Players.Count && (count > 0 || Display is not { DayActive: true })
+            return goal && team.Scorers is { } last && last.Slot < squad.Players.Count && (count > 0 || Display is not { Running: true })
                 ? (squad.Players[last.Slot], null)
                 : null;
         }

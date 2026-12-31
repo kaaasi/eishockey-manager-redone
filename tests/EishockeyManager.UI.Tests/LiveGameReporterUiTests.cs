@@ -60,6 +60,51 @@ public sealed class LiveGameReporterUiTests
     }
 
     /// <summary>
+    /// Verletzung: [ORIGINAL] Mit Darstellung 0 steht in der Zusammenfassung oben der Vereinsname (Puffer der vorigen Zeile, Datei
+    /// 0x529BC–0x529DA; <c>r36_funde_live.py</c>, Abschnitt 3), „Verletzt:“ blinkt vorher. Mit Darstellung 1 „Verletzt:“ (Remake). Vorher
+    /// immer „Verletzt:“.
+    /// </summary>
+    [Theory]
+    [InlineData(0, "VEREIN")]
+    [InlineData(1, "Verletzt:")]
+    public void Injury_SummaryNamesClub(int liveMode, string first)
+    {
+        var reporter = new LiveReporter(new GameOptions { MatchSpeed = 50, LiveMode = liveMode }, new LRandom());
+        var seen = new List<IReadOnlyList<ReporterLine>>();
+        foreach (var _ in reporter.Message("VEREIN", ReporterEvent.Injury, "SPIELER", null, null))
+            seen.Add([.. reporter.Lines]);
+        Assert.Equal([(first, 10), ("SPIELER", 18)], seen.Last(l => l.Count == 2).Select(l => (l.Text, l.Baseline)));
+        Assert.Equal(liveMode == 0, seen.Any(l => l is [{ Large: true, Text: "Verletzt:" }]));
+    }
+
+    /// <summary>
+    /// Mit vorgegebenen Zügen (Penaltyschießen) zieht die Meldung nicht und zwinkert genau nach ihnen; die nächste zieht wieder selbst.
+    /// </summary>
+    [Fact]
+    public void Message_WithGivenWinks_DoesNotDraw()
+    {
+        var random = new LRandom(67890);
+        var reporter = new LiveReporter(new GameOptions { MatchSpeed = 50 }, random);
+        int Winks(ReporterWinks? given)
+        {
+            int winks = 0;
+            var closed = false;
+            foreach (var _ in reporter.Message("VEREIN", ReporterEvent.PenaltyShotGoal, "SPIELER", null, null, given))
+            {
+                if (reporter.EyesClosed && !closed)
+                    winks++;
+                closed = reporter.EyesClosed;
+            }
+            return winks;
+        }
+        Assert.Equal(0, Winks(new ReporterWinks(4, 0)));
+        Assert.Equal(3, Winks(new ReporterWinks(4, 0b1011)));
+        Assert.Equal(67890, random.State);
+        Winks(null);
+        Assert.NotEqual(67890, random.State);
+    }
+
+    /// <summary>
     /// Pause n (0x130EE): n / 3 mit Vorzeichen, als vorzeichenloses Wort Ticks. n = 0, −1, −2 → keine Pause; n = −3, −4
     /// (Geschwindigkeit 66 … 69 mit Zwinkern) → 0xFFFF Ticks (A448; vorher als „keine Pause“
     /// genähert). Solche Geschwindigkeiten setzt der Regler nicht (nur Zehner).
