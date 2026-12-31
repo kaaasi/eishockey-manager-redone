@@ -119,15 +119,14 @@ Entscheidung Leitstelle 25.11.2026 (PR #1032): Pokaltermine wie im Original vers
   Termin); Paarungen des schnellen Wegs (`MatchEngine.FastCupPath`, aus `BeginMatch` herausgelöst) und Spielwertungen einzeln über
   `PlayWithEvents`. Jede Paarung wird gemeldet, sobald sie gerechnet ist, damit die Zusatzwürfe des schnellen Wegs die schon
   gerechneten Paarungen zählen (`DebCupExtraRoll`, `FirstPlayoffPairingOfDate`).
-- **Anschluss:** DEB-Pokal (`DebCup.PlayDay`, Zeile 0), Play-offs (`Playoffs.PlayDate`, Zeile 2), Aufstiegsrunde
-  (`RelegationGroup.PlayDate`), Europapokal je Gruppe (`CupGroup.Play`, Zeile 1), WM-Gruppen beider Gruppen und WM-Endrunde
+- **Anschluss:** DEB-Pokal (`DebCup.PlayDay`, Zeile 0), Play-offs und Aufstiegsrunden in einem Aufruf (`Playoffs.PlayDate`, Zeilen 2 und 3,
+  Maske 0xC), Europapokal je Gruppe (`CupGroup.Play`, Zeile 1), WM-Gruppen beider Gruppen und WM-Endrunde
   (`WorldCup.PlayDay`, Zeile 3).
 - **[APPROX]:** (1) Der Weg (Minutenschleife oder schneller Weg) gilt im Remake je Paarung (Nutzer 01.11.2026), im Original je Tag
   (Merker 0x36FEA); an einem Termin mit beiden Wegen rechnet die Minutenschleife zuerst, danach die Paarungen des schnellen Wegs in
   ihrer Reihenfolge (sie zählen die Paarungen der Minutenschleife als gerechnet, wie die Markierung 0x37211 nach Minute 60).
   Mit `GameOptions.ManagerDayMinuteLoop` laufen alle Paarungen des Termins durch die Minutenschleife wie im Original.
-  (2) Termine mit Paarungen verschiedener Wettbewerbe in einer Schleife (Maske 0xC: Play-off und Aufstiegsrunde; zwei
-  Europapokalgruppen) rechnet das Remake je Wettbewerb bzw. Gruppe, weil der Ablauf sie getrennt aufruft.
+  (2) Die zwei Europapokalgruppen eines Termins rechnet das Remake je Gruppe, weil der Ablauf sie getrennt aufruft.
 - **Tests:** `LiveVerschraenktPokalTests` (DEB-Pokaltermin mit zwei Managerpaarungen: ein Treiberaufruf, rot vorher; erste Saison
   mit = ohne Treiber; Reihenfolge der Wege in `PlayDate`), Mehrsaisonprobe aus Teil 2 deckt die Pokaltermine mit ab.
 
@@ -265,7 +264,7 @@ Bildschirmfotos: Ablauf `live-aufstieg-europapokal` (`Tools/Scenarios/LiveSeiten
 `eisbaeren_f58_01323` (Fenster nach Verschiebung um (−0,25 | +0,5) und Unschärfe: mittlere Abweichung 7,3 bzw. 8,0 Graustufen,
 5 bzw. 0 Pixel über 60).
 
-**[APPROX]/offen:** (1) Das Remake rechnet die zwei Gruppen eines Termins (Aufstiegsrunde, Europapokal) je Gruppe nacheinander
+**[APPROX]/offen:** (1) Das Remake rechnet die zwei Europapokalgruppen eines Termins je Gruppe nacheinander
 (Teil 2b); die Gruppe ohne Live-Spiel zeigt daher den Endstand des Tages bzw. noch nichts statt des laufenden Stands. (2) Erledigt: Die Knöpfe
 „Liga“ der Aufstiegsseite öffnen die Ligapaarungen mit derselben Minute (Seite 7, `abgleich/r36_regeln.py`). (3) Der Bildschirmfoto-Ablauf
 `pixel-europapokal` (`WettbewerbeVideo.cs`, außerhalb der Dateigrenzen) zeichnet `eisbaeren_f51_03346` und `eisbaeren_f58_01323`
@@ -281,7 +280,7 @@ Nachbildung: `tools/reverse-engineering/live/funde_spiel.py`; Seitenwähler wie 
   Seite nach der Rechnung (`AlreadyPlayed`).
 - **Verlängerung:** [0x5A56] ist nach Minute 60 nur gesetzt, wenn eine eigene Paarung unentschieden steht. Sonst laufen die Minuten
   61–70 ohne Eis, Klick und Zwinkern; die Seiten nach 65 und 70 erscheinen trotzdem.
-- `[APPROX]` Das Remake rechnet die Teile eines Tages (Play-off, Aufstiegsrunde, Europapokal) nacheinander, das Original in einer
+- `[APPROX]` Das Remake rechnet die Europapokalgruppen eines Tages nacheinander, das Original in einer
   gemeinsamen Minutenschleife. Hat ein Teil eine Reihe, zeigt er alle Seiten des Tages, sonst zeigt jeder Teil nur seine.
   Eine Spielwertung zählt nicht als Reihe, auch wenn der Verein zum Zusehen markiert ist (`MatchEngine.GetsDisplayRow`).
 - Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`, `LiveSeitenAufstiegEuropapokalTests`.

@@ -4,6 +4,75 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Verlauf ab FILE94 und FILE10 geklärt (Runde 36, Spur `verlauf-saison`)
+
+Stand 31.12.2026. **Ergebnis: Der Zustand beider Ströme (rand, lrandom) nach dem Tag ist an allen 71 Tagen gleich dem Original.** Mitschnitte sind nicht
+nötig. Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff` (ohne `--alle`), Zustand gegen `zustand.txt`;
+„nachher“ mit `EM_VERLAUF_MEISTERREST=1` (ohne den Schalter hat Tag 60 21 Felder mehr und Tag 61 eines: Werbebewertung von Manager 1 nach dem
+Saisonwechsel, bekannte `[ABWEICHUNG]`). Test: `VerlaufFile94Tests`.
+
+| Tag (FILE94) | Felder vorher | nachher | Rest |
+|---:|---:|---:|---|
+| 1 | 22 | 22 | D294 |
+| 2 | 19 | 19 | D294 |
+| 3 | 14 | 14 | D294 |
+| 5 | 1 | 0 | – |
+| 6 | 7 | 7 | D294 |
+| 7 | 3 | 0 | – |
+| 8 | 1 | 1 | AB7B |
+| 9 | 1 | 0 | – |
+| 14 | 5 | 5 | D294 |
+| 18 | 3 | 1 | AB7B |
+| 21 | 1 | 0 | – |
+| 22 | 1 | 0 | – |
+| 23 | 1 | 0 | – |
+| 24 | 9 | 0 | – |
+| 25 | 12 | 10 | D294 |
+| 26 | 10 | 7 | D294 |
+| 29 | 34 | 0 | – |
+| 30 | 10 | 8 | D294 |
+| 36 | 4 | 4 | D294 |
+| 39 | 41 (Zustand anders) | 0 | – |
+| 42 | 2 | 0 | – |
+| 44 | 23 (Zustand anders) | 0 | – |
+| 45 | 2 | 0 | – |
+| 46 | 6 | 6 | D294 |
+| 48 | 13 | 13 | D294 (6), Strafbank (7) |
+| 54 | 35 (Zustand anders) | 0 | – |
+| 55 | 321 (Zustand anders) | 4 | D294 |
+| 56 | 2 | 0 | – |
+| 57 | 797 (Zustand anders) | 13 | D294 |
+| 58 | 297 (Zustand anders) | 0 | – |
+| 59 | 46 (Zustand anders) | 3 | D294 |
+| 60 | 27 | 4 | Zuschauerstatistik (4) |
+| 61 | 1 | 0 | – |
+
+Die übrigen 28 Tage der Saison (4, 10, 11, 12, 13, 15, 16, 17, 19, 20, 27, 28, 31, 32, 33, 34, 35, 37, 38, 40, 41, 43, 47, 49, 50, 51, 52, 53) hatten vorher und nachher 0 Felder. FILE10 „nur Fahne“: Tag 7 12 → 11 (Rest D294), die anderen neun Tage 0 → 0.
+
+**Ursachen:**
+
+| Ursache im Remake | em.exe | Tage |
+|---|---|---|
+| Preis und Gehalt eines neuen Markt-Platzes kamen vom alten Kaderplatz statt vom neuen: Zähler aus dem Pool +0x1B (beim Torhüter Gegentore), Spiele beim Verein und Strafen 0; Spielklasse nach der Satznummer (erst über 52 Klasse 1, das Land im ersten Ländersatz also Klasse 4) | 0x42CB1 → 0x4975C, 0x497A1; 0x34FD5 | 5, 7, 9, 18, 24, 26, 29, 30, 42, 45; Fahne 7 |
+| Der Wert eines Torhüters rechnete mit 0 Toren; 0x49DA9 liest +0x03 für jede Rolle, beim Torhüter stehen dort die Gegentore | 0x49DA9 | 29, 39, 44, 54, 56–59 |
+| Play-offs und Aufstiegsrunden liefen nacheinander statt in einer Minutenschleife; die Auslosung der Aufstiegsrunden zog Zufall, das Original keinen | 0x31A3C, 0x31ACC (Maske 0xC); 0x30427 | 54, 55, 57 |
+| Plätze und Füllpaare von Gruppen und K.-o.-Runden im Export | 0x3043E, 0x306D4–0x30717, 0x30831, 0x3144F, 0x31A61 | 21–26, 54–58 |
+| Das angezeigte Penaltyschießen legt die Anzeigereihen DGROUP 0xA88D neu an | 0x392A7–0x392D6, 0x39345 | 56 |
+| Play-off-Felder: eine Marke für den Zusatzwurf des schnellen Wegs, Siege beendeter Runden, Füllwerte, nur das nächste Spiel als offen | 0x37761; DGROUP 0x5C4B, 0x5D3B, 0xD0E5 | 54, 57, 58 |
+| Ernennung des Bundestrainers und Würfe Deutschlands kamen am 13. April vor den Menüs statt danach | 0x55332–0x553A2 → 0x554D9 | 59 |
+| Das nicht nötige dritte Spiel des DEB-Pokal-Endspiels fehlte als 0:0 im Export | 0x34B3E | 59 |
+| Satznummern am Saisonwechsel: Kaderplatz +0x16 und DGROUP 0x38B behalten die Nummer; der Oberliga-Austausch zählte schon in der Folge davor | 0x56238 | 60 |
+
+**Reste:** D294 = Speicherreste hinter dem Text im Nachrichtenblock, auch zwischen zwei Läufen des Originals verschieden. AB7B = 0:0 einer schon entschiedenen
+Pokalpaarung am dritten Termin (0x34B3E; Fehler des Originals, nicht nachgebaut). Strafbank = Tore auf freie Plätze in der überschriebenen Oberliga-Paarung
+(Fehler des Originals, nur Vergleichsschalter). Zuschauerstatistik = Managersatz +0x114/+0x115, Gegner nach dem Satztausch (bekannte `[ABWEICHUNG]`).
+
+**Ältere Verläufe** vorher und nachher gleich: FILE73 (Tag 1–15) 5, 24, 0, 0, 0, 2, 0, 0, 0, 0, 0, 7, 0, 7, 0; FILE52 alle 0; FILE84 (mit `MEISTERREST=1`) 6, 29, 0, 0, 0, 0;
+`file80-weltkugel` 1, 1, 1, 1, 1, 1, 2, 1, 910, 910 (Tag 8 mit `OHNE_AUTO=1`).
+
+**Nicht behoben, nur gesehen:** `Contracts.LoanSalary` rechnet das Leihgehalt mit den Zählern des Markt-Platzes statt des neuen Kaderplatzes (0x42CB1); in den Verläufen
+kommt keine Leihe vor.
+
 ## Ganze Saison ab FILE94 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
 
 Stand 31.12.2026, lokale Claude-Code-Session auf JK-OPTIPLEX (Windows 11 Pro, DOSBox Staging 0.83.1).
