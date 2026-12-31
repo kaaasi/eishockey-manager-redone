@@ -89,7 +89,7 @@ public sealed class OriginalSaveWriter
             var at = 0x10 + 0x28 * m;
             header[at] = (byte)Managers[m].StartLeague;
             header[at + 1] = (byte)(Managers[m].OnlyWorldMode ? 1 : 0);
-            Name(Managers[m].Name).CopyTo(header, at + 2);
+            ManagerName(Managers[m].Name).CopyTo(header, at + 2);
             (Managers[m].ClubBytes is { Length: NameLength } club ? club : Name(Managers[m].Club)).CopyTo(header, at + 0x15);
         }
         OriginalSaveGame.Version.CopyTo(header.AsSpan(0xB0));
@@ -113,6 +113,12 @@ public sealed class OriginalSaveWriter
         raw.AsSpan(0, Math.Min(raw.Length, length - 1)).CopyTo(field);
         return field;
     }
+
+    /// <summary>
+    /// Managername: <see cref="NameLength"/> Byte, die ein Name aus 19 Zeichen ganz füllt. [ORIGINAL] Sein Nullbyte stünde an +0x13 des Managersatzes; dort
+    /// schreibt Datei 0x29499 danach den Kopf.
+    /// </summary>
+    public static byte[] ManagerName(string text) => Name(text, NameLength + 1)[..NameLength];
 
     /// <summary>
     /// Text in der Schreibweise der Spielstände und der Datenbank <c>kb\23</c>: wie <see cref="GameText.Encode"/>, aber Ö als

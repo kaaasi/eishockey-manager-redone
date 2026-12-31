@@ -159,7 +159,7 @@ public sealed class SetupScreen : Screen
 
     /// <summary>
     /// Modus „nur Weltkugel“ gewählt? Der Spieler trainiert dann nur die Nationalmannschaft und wählt keinen Verein: Das Wappenfeld nimmt keinen
-    /// Klick an und bleibt leer, „Los jetzt!“ verlangt keinen. [ABWEICHUNG] Das Original verlangt ihn in jedem Modus (Datei 0x29617–0x29693, ohne
+    /// Linksklick an und bleibt leer, „Los jetzt!“ verlangt keinen. [ABWEICHUNG] Das Original verlangt ihn in jedem Modus (Datei 0x29617–0x29693, ohne
     /// Abfrage des Modus). Den Verein, den der Managersatz intern braucht, vergibt der Spielstart (<see cref="NewGame.AssignClubs"/>); der Spieler
     /// sieht ihn nirgends als seinen. Ein vorher gewählter Verein erscheint wieder, sobald die Fahne an ist.
     /// </summary>
@@ -237,7 +237,7 @@ public sealed class SetupScreen : Screen
 
         for (var row = Existing; row < GameSetup.MaxManagers; row++)
         {
-            // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0.
+            // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0, im Remake nur der Linksklick (ClearRow).
             var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
             var logoClicked = !WithoutClub && input.Clicked(LogoArea(row));
             // [ABWEICHUNG] Ein Klick auf das Namensfeld ändert den Namen, solange der Manager nicht im Spiel ist, auch bei „nur Weltkugel“ in jeder
@@ -250,33 +250,17 @@ public sealed class SetupScreen : Screen
                 BeginNameEntry(renamed);
                 return;
             }
-            if (_rows[i] is { } manager)
+            // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
+            // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
+            // dieselben wie beim Linksklick auf Kopf und Wappen.
+            if (input.RightClicked(HeadArea(row)) || input.RightClicked(LogoArea(row)))
             {
-                // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
-                // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
-                // dieselben wie beim Linksklick auf Kopf und Wappen. Bei „nur Weltkugel“ leert der Klick in jeder Zeile die erste (Datei 0x28ACF,
-                // Nachbildung tools/reverse-engineering/abgleich/r36_regeln.py). Steht dort nur ein Verein, sieht man das erst mit der Fahne:
-                // Das Original zeigt sein Wappen auch in diesem Modus, das Remake nicht (WithoutClub).
-                if (input.RightClicked(HeadArea(row)) || (!WithoutClub && input.RightClicked(LogoArea(row))))
-                {
-                    _setup.Managers.Remove(manager);
-                    _rows[i] = null;
-                    return;
-                }
-                if (input.Clicked(HeadArea(row))) { _selected = i; _mode = Mode.HeadPicker; return; }
-                if (logoClicked) { _selected = i; OpenClubPicker(); return; }
+                ClearRow(row - Existing);
+                return;
             }
-            else if (input.Clicked(HeadArea(row)) || logoClicked)
+            if (logoClicked || input.Clicked(HeadArea(row)))
             {
-                // Im Original bleibt das Kopffeld bis zur Auswahl leer; die Start-Liga gilt für alle Manager (L1, DGROUP 0x11A).
-                _rows[i] = _setup.InsertManager(_rows.Take(i).Count(m => m is not null), new ManagerSetup { Head = -1 });
-                _selected = i;
-                // [ORIGINAL] Datei 0x28A8F–0x28AC4: Das Feld bestimmt das Fenster, auch in einer leeren Zeile: Wappenfeld Vereinswahl, Kopffeld
-                // Kopfwahl; das Namensfeld (x 45 … 136) öffnet keines.
-                if (logoClicked)
-                    OpenClubPicker();
-                else
-                    _mode = Mode.HeadPicker;
+                OpenPicker(i, logoClicked ? Mode.ClubPicker : Mode.HeadPicker);
                 return;
             }
         }
@@ -410,9 +394,83 @@ public sealed class SetupScreen : Screen
         Host.Show(Competitions.DebCupDrawFlow.AtSeasonStart(Host, new MainMenuScreen(Host)));
     }
 
+    /// <summary>
+    /// Leert eine Zeile. [ABWEICHUNG] Auch bei „nur Weltkugel“ die angeklickte: Das Original leert dort in jeder Zeile die erste (Datei 0x28ACF,
+    /// Nachbildung tools/reverse-engineering/abgleich/r36_regeln.py), der Spieler verlöre einen Manager, auf den er nicht geklickt hat.
+    /// </summary>
+    private void ClearRow(int row)
+    {
+        if (_rows[row] is not { } manager)
+            return;
+        _setup.Managers.Remove(manager);
+        _rows[row] = null;
+    }
+
+    /// <summary>
+    /// Öffnet die Kopf- oder Vereinswahl einer Zeile. [ORIGINAL] Datei 0x28A8F–0x28AC4: Das Feld bestimmt das Fenster, auch in einer leeren Zeile:
+    /// Wappenfeld Vereinswahl, Kopffeld Kopfwahl; das Namensfeld (x 45 … 136) öffnet keines. Das Kopffeld bleibt bis zur Auswahl leer.
+    /// </summary>
+    private void OpenPicker(int row, Mode picker)
+    {
+        _rows[row] ??= _setup.InsertManager(_rows.Take(row).Count(m => m is not null), new ManagerSetup { Head = -1 });
+        _selected = row;
+        if (picker == Mode.ClubPicker)
+            OpenClubPicker();
+        else
+            _mode = Mode.HeadPicker;
+    }
+
+    /// <summary>
+    /// Kopf- oder Wappenfeld an einer Stelle bei offener Auswahl oder <c>null</c>. [ORIGINAL] Datei 0x28A7E–0x28ACC: 38 &lt; y &lt; 235, x &lt; 45
+    /// Kopf, 136 &lt; x &lt; 178 Wappen, Zeile (y − 38) / 51, höchstens 3.
+    /// </summary>
+    private static (int Row, bool Crest)? FieldAt(int x, int y) =>
+        x < 0 || y is <= 38 or >= 235 || x is >= 45 and <= 136 or >= 178 ? null : (Math.Min((y - 38) / SlotPitch, GameSetup.MaxManagers - 1), x > 136);
+
+    /// <summary>
+    /// Klicks neben dem offenen Auswahlfenster; <c>true</c>, wenn die Eingabe damit verbraucht ist. [ORIGINAL] Datei 0x28A6D–0x28BC8 und
+    /// 0x28F57–0x28FCF: Kopf- und Wappenfelder aller Zeilen bleiben bedienbar, links wechselt direkt zu diesem Feld, rechts leert die Zeile und
+    /// schließt das Fenster. Außerdem schließt es jeder andere Rechtsklick und der Linksklick bei 45 &lt; x &lt; 136 ab y 45, gleich in welcher Zeile. Auf den
+    /// Zeilen der vorhandenen Manager (Hinzufügen-Modus, y ≤ 37 + 51 · Zahl, x &lt; 191) bleibt der Linksklick ohne Wirkung (0x286AD–0x286D7).
+    /// </summary>
+    private bool UpdateBesidePicker(InputState input)
+    {
+        var (x, y) = (input.MouseX, input.MouseY);
+        var field = FieldAt(x, y);
+        if (input.RightClick)
+        {
+            LeavePicker();
+            if (field is { } cleared && cleared.Row >= Existing)
+                ClearRow(cleared.Row - Existing);
+            return true;
+        }
+        if (!input.LeftClick || (Existing > 0 && x < 191 && y < 38 + Existing * SlotPitch))
+            return false;
+        if (field is var (row, crest))
+        {
+            if (crest && WithoutClub)
+                return true;
+            var target = _adds ? row - Existing : _setup.ManagerRowFor(row);
+            var picker = crest ? Mode.ClubPicker : Mode.HeadPicker;
+            // [ORIGINAL] Datei 0x28B9E → 0x28D59: Dasselbe Feld einer anderen Zeile lässt das Fenster stehen, auch die Seite der Vereinswahl.
+            var (same, page) = (_mode == picker, _clubPage);
+            LeavePicker();
+            OpenPicker(target, picker);
+            if (same)
+                _clubPage = page;
+            return true;
+        }
+        if (x is <= 45 or >= 136 || y <= 44)
+            return false;
+        LeavePicker();
+        return true;
+    }
+
     private void UpdateHeadPicker(InputState input)
     {
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (UpdateBesidePicker(input))
+            return;
+        if (input.Pressed(Key.Escape))
         {
             LeavePicker();
             return;
@@ -464,8 +522,8 @@ public sealed class SetupScreen : Screen
         }
         foreach (var ch in text)
         {
-            if (m.Name.Length < ManagerSetup.MaxNameLength && IsAllowed(ch))
-                m.Name += ch;
+            if (IsAllowed(ch) && Fits(m.Name + Shown(ch)))
+                m.Name += Shown(ch);
         }
         if (input.Pressed(Key.Backspace) && m.Name.Length > 0)
             m.Name = m.Name[..^1];
@@ -482,8 +540,20 @@ public sealed class SetupScreen : Screen
 
     private const int MinNameLength = 2;
 
-    private static bool IsAllowed(char ch) =>
-        ch is >= ' ' and < '\u007F' and not ('[' or '\\' or ']' or '{' or '|' or '}' or '~') || "ÄÖÜäöüß".Contains(ch);
+    /// <summary>[ORIGINAL] Datei 0x0BE71–0x0BECC: Buchstaben, Ziffern und die Zeichen der Tabelle DGROUP 0x4A45.</summary>
+    private static bool IsAllowed(char ch) => char.IsAsciiLetterOrDigit(ch) || " ÄÖÜäöüß.,':_\\".Contains(ch);
+
+    /// <summary>[ORIGINAL] Im Zeichensatz des Spiels steht an der Stelle von „\“ das „Ö“; ein getippter Schrägstrich erscheint so.</summary>
+    private static char Shown(char ch) => ch == '\\' ? 'Ö' : ch;
+
+    /// <summary>
+    /// Passt der Name ins Feld? [ORIGINAL] Datei 0x0BCAD–0x0BCFC, Aufruf 0x2939D–0x293D1: höchstens 19 Zeichen und zusammen unter 80 Pixel. Gemessen wird
+    /// ein Zeichen mehr als getippt; im leeren Feld ist es das Nullbyte, so breit wie ein Leerzeichen (0x0FC04).
+    /// </summary>
+    private bool Fits(string name) =>
+        name.Length <= ManagerSetup.MaxNameLength && Assets.Mini.Measure(name + " ") < MaxNameWidth;
+
+    private const int MaxNameWidth = 80;
 
     private void OpenClubPicker()
     {
@@ -494,7 +564,9 @@ public sealed class SetupScreen : Screen
 
     private void UpdateClubPicker(InputState input)
     {
-        if (input.Pressed(Key.Escape) || input.RightClick)
+        if (UpdateBesidePicker(input))
+            return;
+        if (input.Pressed(Key.Escape))
         {
             LeavePicker();
             return;
