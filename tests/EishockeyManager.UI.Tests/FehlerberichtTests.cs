@@ -57,6 +57,7 @@ public sealed class FehlerberichtTests : IDisposable
         public void Click(int x, int y) => Frame(i => { i.MouseX = x; i.MouseY = y; i.LeftClick = i.LeftDown = true; });
         public void Press(Key key) => Frame(i => i.Keys.Add(key), new BugReportKeys(Any: true));
         public void Type(string text) => Frame(i => i.Text = text, new BugReportKeys(Any: true));
+        public void Paste(string text) => Frame(keys: new BugReportKeys(Any: true, Paste: text));
         public void Open() => Frame(keys: F12);
         public void Send() => Frame(i => i.Keys.Add(Key.Enter), new BugReportKeys(Control: true, Any: true));
 
@@ -97,6 +98,46 @@ public sealed class FehlerberichtTests : IDisposable
         loop.Open(); // F12 im Fenster ändert nichts
         Assert.Same(window, loop.Report.Window);
         Assert.Empty(AllFiles());
+    }
+
+    [Fact]
+    public void Einfuegen_AmEndeMitZeilenUndUmlauten()
+    {
+        var loop = new Loop(this, null);
+        loop.Open();
+        loop.Type("Text: ");
+        loop.Paste("Äöü ß\r\nzwei\tdrei\rvier\u0007");
+        Assert.Null(loop.Delivered);
+        Assert.Equal("Text: Äöü ß\nzwei drei\nvier", loop.Report.Window!.Text);
+        Assert.Null(loop.Report.Window.Message);
+        loop.Paste("");
+        Assert.Equal("Text: Äöü ß\nzwei drei\nvier", loop.Report.Window.Text);
+    }
+
+    [Fact]
+    public void Einfuegen_ZuLangWirdGekuerztUndGemeldet()
+    {
+        var loop = new Loop(this, null);
+        loop.Open();
+        loop.Paste(new string('x', BugReportWindow.MaxLength - 1) + "\ud83c\udfd2"); // das letzte Zeichen passt nur halb
+        var window = loop.Report.Window!;
+        Assert.Equal(new string('x', BugReportWindow.MaxLength - 1), window.Text);
+        Assert.Equal(BugReportWindow.PasteCut, window.Message);
+        Assert.Contains(BugReportWindow.MaxLength.ToString(CultureInfo.InvariantCulture), BugReportWindow.PasteCut);
+        loop.Type("y");
+        loop.Paste("z");
+        Assert.Equal(BugReportWindow.MaxLength, window.Text.Length);
+        Assert.Equal(BugReportWindow.PasteCut, window.Message);
+    }
+
+    /// <summary>Der Bericht wird nur abgelegt; die Beschriftung darf nichts anderes versprechen.</summary>
+    [Fact]
+    public void Beschriftung_SagtSpeichernStattAbsenden()
+    {
+        Assert.DoesNotContain(BugReportWindow.KeyHints, h => h.Contains("senden", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("Strg+Enter: Speichern", BugReportWindow.KeyHints);
+        Assert.Contains("Strg+V: Einfügen", BugReportWindow.KeyHints);
+        Assert.Contains("auf diesem Rechner", BugReportWindow.LocalHint);
     }
 
     [Fact]

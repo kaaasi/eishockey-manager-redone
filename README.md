@@ -36,7 +36,7 @@ Das fertige Paket (Windows x64, ohne .NET-Installation) steht unter
 Aus dem Quelltext bauen: Abschnitte „Voraussetzungen“ und „Starten“ unten. Das Paket baut der Workflow
 [`release.yml`](.github/workflows/release.yml) (Tag `v*` bzw. „Run workflow“).
 
-**Fehler melden:** F12 hält das Spiel an und öffnet auf jedem Bildschirm ein Fenster für die Beschreibung (Strg+Enter = absenden,
+**Fehler melden:** F12 hält das Spiel an und öffnet auf jedem Bildschirm ein Fenster für die Beschreibung (Strg+Enter = speichern, Strg+V = einfügen,
 Esc = abbrechen). Der Bericht liegt danach als Ordner mit Bild, Spielständen und den letzten Eingaben unter `Fehlerberichte/` neben dem
 Programm, ersatzweise im Benutzerprofil neben den Spielständen. Der Ordner heißt nach Zeit und Bildschirm, z. B.
 `2026-12-25_120120_Spielvorbereitung`, nach einem Absturz `2026-12-25_120120_Absturz_Live-Spiel`. Es wird nichts verschickt. Berichte enthalten Originalgrafik und gehören

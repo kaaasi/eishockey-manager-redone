@@ -6,10 +6,11 @@ namespace EishockeyManager.UI.BugReport;
 
 /// <summary>Tasten des Berichtsfensters, die <see cref="InputState"/> nicht kennt.</summary>
 /// <param name="Open">F12 wurde in diesem Bild gedrückt.</param>
-/// <param name="Control">Strg ist gedrückt.</param>
+/// <param name="Control">Enter wurde mit Strg gedrückt.</param>
 /// <param name="Backspace">Rücktaste ist gedrückt (auch gehalten).</param>
 /// <param name="Any">Irgendeine Taste ist gedrückt (auch gehalten).</param>
-public readonly record struct BugReportKeys(bool Open = false, bool Control = false, bool Backspace = false, bool Any = false);
+/// <param name="Paste">Text der Zwischenablage, wenn in diesem Bild Strg+V gedrückt wurde; sonst leer oder null.</param>
+public readonly record struct BugReportKeys(bool Open = false, bool Control = false, bool Backspace = false, bool Any = false, string? Paste = null);
 
 /// <summary>
 /// [REMAKE] Fenster „Fehler melden“: Textfeld mit Umbruch und Rollen, danach die Meldung mit dem Ablageort. Kein Bildschirm des Originals;
@@ -31,7 +32,12 @@ public sealed class BugReportWindow
     public const string EmptyHint = "Bitte zuerst den Fehler beschreiben.";
 
     /// <summary>Die Tasten, wie sie im Fenster stehen.</summary>
-    public static readonly IReadOnlyList<string> KeyHints = ["Strg+Enter: Absenden", "ESC: Abbrechen", "Enter: neue Zeile"];
+    public static readonly IReadOnlyList<string> KeyHints = ["Strg+Enter: Speichern", "ESC: Abbrechen", "Enter: neue Zeile", "Strg+V: Einfügen"];
+
+    /// <summary>Steht über dem Textfeld: Der Bericht wird nur abgelegt, das Spiel verschickt nichts.</summary>
+    public const string LocalHint = "Der Bericht bleibt auf diesem Rechner.";
+
+    public const string PasteCut = "Eingefügt, aber auf 4000 Zeichen gekürzt.";
 
     private const int RepeatDelay = 24, RepeatInterval = 3;
 
@@ -52,7 +58,7 @@ public sealed class BugReportWindow
     private int _scroll; // Zeilen über dem Ende
     private string? _savedTo;
     private int _savedFrames;
-    private bool _released; // seit dem Absenden waren alle Tasten einmal los
+    private bool _released; // seit dem Speichern waren alle Tasten einmal los
 
     /// <param name="shown">Bild beim Öffnen, bleibt unter dem Fenster stehen.</param>
     /// <param name="assets">Grafiken des Spiels oder null, solange der Spielordner fehlt.</param>
@@ -67,7 +73,7 @@ public sealed class BugReportWindow
     /// <summary>Hinweis oder Fehler unter dem Textfeld.</summary>
     public string? Message { get; private set; }
 
-    /// <summary>Ordner des geschriebenen Berichts; null, solange nicht abgesendet.</summary>
+    /// <summary>Ordner des geschriebenen Berichts; null, solange nicht gespeichert.</summary>
     public string? SavedTo => _savedTo;
 
     /// <summary>Das Fenster ist fertig (abgebrochen oder Meldung bestätigt).</summary>
@@ -93,6 +99,7 @@ public sealed class BugReportWindow
 
         foreach (var c in input.Text)
             Append(c);
+        Paste(keys.Paste);
         _backspaceFrames = keys.Backspace ? _backspaceFrames + 1 : 0;
         if (input.Pressed(Key.Backspace) || _backspaceFrames > RepeatDelay && _backspaceFrames % RepeatInterval == 0)
             RemoveLast();
@@ -115,6 +122,22 @@ public sealed class BugReportWindow
         _text.Append(c);
         _scroll = 0;
         Message = null;
+    }
+
+    /// <summary>Hängt den Text der Zwischenablage an: Zeilenenden vereinheitlicht, Tabulator als Leerzeichen, höchstens bis <see cref="MaxLength"/>.</summary>
+    private void Paste(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+        text = text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\t', ' ');
+        var room = MaxLength - _text.Length;
+        var cut = text.Length > room;
+        if (cut)
+            text = text[..(room > 0 && char.IsHighSurrogate(text[room - 1]) ? room - 1 : room)]; // kein halbes Zeichen am Ende
+        foreach (var c in text)
+            Append(c);
+        if (cut)
+            Message = PasteCut;
     }
 
     private void RemoveLast()
@@ -224,14 +247,15 @@ public sealed class BugReportWindow
         }
         else
             Widgets.Frame(s, _assets, Box, FrameStyle.Gray);
-        Line(s, Box.X + (Box.W - Measure(Title)) / 2 + 1, 31, Title, Colors.Black);
-        Line(s, Box.X + (Box.W - Measure(Title)) / 2, 30, Title, Colors.Yellow);
+        Line(s, Box.X + (Box.W - Measure(Title)) / 2 + 1, 28, Title, Colors.Black);
+        Line(s, Box.X + (Box.W - Measure(Title)) / 2, 27, Title, Colors.Yellow);
 
         if (_savedTo is not null)
         {
             DrawConfirmation(s, _savedTo);
             return;
         }
+        Line(s, Box.X + (Box.W - Measure(LocalHint)) / 2, 40, LocalHint, Colors.White);
         s.Fill(Field, Colors.Black);
         s.Outline(Field, Colors.White);
         var lines = Lines();
@@ -259,6 +283,7 @@ public sealed class BugReportWindow
             Line(s, TextLeft, 183, KeyHints[0], Colors.White);
             Line(s, TextLeft + TextWidth - Measure(KeyHints[1]), 183, KeyHints[1], Colors.White);
             Line(s, TextLeft, 183 + LineHeight, KeyHints[2], Colors.White);
+            Line(s, TextLeft + TextWidth - Measure(KeyHints[3]), 183 + LineHeight, KeyHints[3], Colors.White);
         }
     }
 

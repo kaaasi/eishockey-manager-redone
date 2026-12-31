@@ -17,7 +17,7 @@ internal static class Fehlerbericht
         var window = new BugReportWindow(d.Surface, d.Host.Assets);
         Show(d, window, "01_leer");
         Send(window);
-        Show(d, window, "02_leer_abgesendet");
+        Show(d, window, "02_leer_gespeichert");
         Type(window, "Beim Klick auf „Verträge“ steht für Müller der falsche Betrag.\nErwartet: 12.000 DM\nGezeigt: 0 DM");
         Show(d, window, "03_text");
         for (var i = 1; i <= 14; i++)

@@ -1,0 +1,165 @@
+using System.Text;
+
+namespace EishockeyManager.UI;
+
+/// <summary>Maustasten, die das Spiel auswertet.</summary>
+public enum MouseButton
+{
+    Left,
+    Right,
+}
+
+/// <summary>Eingaben eines Bilds aus <see cref="InputQueue{TKey}"/>; Mausstelle in Fensterpixeln.</summary>
+/// <param name="ClickAt">Stelle des Klicks in diesem Bild, null ohne Klick. Die Maus kann inzwischen weiter sein.</param>
+/// <param name="Keys">In diesem Bild gedrückte Tasten (ohne Tastenwiederholung).</param>
+/// <param name="ControlKeys">Davon die mit Strg gedrückten.</param>
+/// <param name="AnyKey">Irgendeine Taste ist gedrückt oder war es seit dem vorigen Bild.</param>
+public sealed record InputFrame<TKey>(
+    bool LeftClick, bool LeftDown, bool RightClick, bool RightDown, (int X, int Y)? ClickAt,
+    IReadOnlySet<TKey> Keys, IReadOnlySet<TKey> ControlKeys, bool AnyKey, string Text)
+{
+    public bool Pressed(TKey key) => Keys.Contains(key);
+
+    public bool PressedWithControl(TKey key) => ControlKeys.Contains(key);
+}
+
+/// <summary>
+/// [REMAKE] Sammelt Drücken und Loslassen zwischen zwei Bildern. Wer nur je Bild den Zustand abfragt, verliert alles, was zwischen zwei
+/// Abfragen beginnt und endet (kurze Klicks, Touchpad, Fernsteuerung, langes Rechnen).
+/// </summary>
+/// <remarks>
+/// Für die Bildschirme sieht es aus wie bei der Abfrage je Bild: Jede Maustaste ändert ihren Zustand höchstens einmal je Bild, es gibt
+/// höchstens einen Klick je Bild, und jede Taste zählt höchstens einmal. Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf
+/// das nächste Bild. Der Reihenfolge der Eingabe entspricht sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse,
+/// MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so vor einer Taste wirken, die im selben Bild früher gedrückt wurde.
+/// Jedes Drücken wirkt genau einmal. Nicht für mehrere Threads.
+/// </remarks>
+/// <typeparam name="TKey">Tastentyp der Plattform.</typeparam>
+public sealed class InputQueue<TKey> where TKey : notnull
+{
+    private enum Kind
+    {
+        ButtonDown,
+        ButtonUp,
+        KeyDown,
+        KeyUp,
+        Text,
+    }
+
+    private readonly record struct Entry(Kind Kind, MouseButton Button = default, int X = 0, int Y = 0, TKey? Key = default, bool Control = false,
+        char Character = default);
+
+    private readonly LinkedList<Entry> _pending = [];
+    private readonly HashSet<TKey> _keysDown = [];
+    private readonly bool[] _held = new bool[2];
+
+    public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, x, y));
+
+    public void ButtonUp(MouseButton button) => _pending.AddLast(new Entry(Kind.ButtonUp, button));
+
+    /// <summary>Taste gedrückt; die Tastenwiederholung des Systems meldet dieselbe Taste erneut und zählt nicht.</summary>
+    public void KeyDown(TKey key, bool control = false)
+    {
+        if (_keysDown.Add(key))
+            _pending.AddLast(new Entry(Kind.KeyDown, Key: key, Control: control));
+    }
+
+    public void KeyUp(TKey key)
+    {
+        if (_keysDown.Remove(key))
+            _pending.AddLast(new Entry(Kind.KeyUp, Key: key));
+    }
+
+    /// <summary>Ist die Taste nach dem letzten gemeldeten Ereignis gedrückt?</summary>
+    public bool IsDown(TKey key) => _keysDown.Contains(key);
+
+    public void Type(char character) => _pending.AddLast(new Entry(Kind.Text, Character: character));
+
+    /// <summary>Entnimmt die Eingaben des nächsten Bilds.</summary>
+    /// <param name="active">Das Fenster hat den Eingabefokus; sonst gelten Mausklicks nicht.</param>
+    /// <param name="leftDown">Die linke Maustaste ist jetzt gedrückt. Löst eine Taste, deren Loslassen nie gemeldet wurde.</param>
+    /// <param name="rightDown">Ebenso für die rechte.</param>
+    public InputFrame<TKey> Next(bool active, bool leftDown, bool rightDown)
+    {
+        var changed = new bool[2];
+        var clicked = new bool[2];
+        (int, int)? clickAt = null;
+        HashSet<TKey> keys = [], controlKeys = [];
+        var text = new StringBuilder();
+        while (_pending.First is { Value: var e } && Take(e))
+            _pending.RemoveFirst();
+
+        var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
+            _keysDown.Count > 0 || keys.Count > 0, text.ToString());
+        if (_pending.Count == 0)
+        {
+            _held[0] &= leftDown;
+            _held[1] &= rightDown;
+        }
+        return frame;
+
+        // false: Das Ereignis und alles danach gehört ins nächste Bild.
+        bool Take(Entry e)
+        {
+            var button = (int)e.Button;
+            switch (e.Kind)
+            {
+                case Kind.ButtonDown when active:
+                    if (clickAt is not null || changed[button])
+                        return false;
+                    clickAt = (e.X, e.Y);
+                    clicked[button] = changed[button] = _held[button] = true;
+                    break;
+                case Kind.ButtonUp when _held[button]:
+                    if (changed[button])
+                        return false;
+                    changed[button] = true;
+                    _held[button] = false;
+                    break;
+                case Kind.KeyDown:
+                    if (!keys.Add(e.Key!))
+                        return false;
+                    if (e.Control)
+                        controlKeys.Add(e.Key!);
+                    break;
+                case Kind.Text:
+                    text.Append(e.Character);
+                    break;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Verwirft Klicks und Tasten, die schon wieder losgelassen sind; wann das nötig ist, entscheidet <see cref="InputExpiry"/>. Gehaltene
+    /// Tasten und getippter Text bleiben.
+    /// </summary>
+    public void DropCompleted()
+    {
+        for (var node = _pending.First; node is not null;)
+        {
+            var next = node.Next;
+            var up = node.Value.Kind switch
+            {
+                Kind.ButtonDown => Find(next, e => e.Kind == Kind.ButtonUp && e.Button == node.Value.Button),
+                Kind.KeyDown => Find(next, e => e.Kind == Kind.KeyUp && Equals(e.Key, node.Value.Key)),
+                _ => null,
+            };
+            if (up is not null)
+            {
+                if (ReferenceEquals(up, next))
+                    next = next.Next;
+                _pending.Remove(up);
+                _pending.Remove(node);
+            }
+            node = next;
+        }
+
+        static LinkedListNode<Entry>? Find(LinkedListNode<Entry>? node, Func<Entry, bool> match)
+        {
+            while (node is not null && !match(node.Value))
+                node = node.Next;
+            return node;
+        }
+    }
+}

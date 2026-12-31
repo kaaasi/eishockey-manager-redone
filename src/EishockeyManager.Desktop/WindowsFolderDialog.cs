@@ -8,6 +8,8 @@ namespace EishockeyManager.Desktop;
 /// Prozess statt über PowerShell: öffnet ohne Startzeit eines zweiten Programms und kann beim Beenden geschlossen werden.
 /// Der Dialog braucht einen STA-Thread; er läuft deshalb auf einem eigenen Hintergrundthread, der das Ende des Spiels
 /// nicht aufhält. Ein Abbruch über das Token schickt dem Dialog <c>WM_CLOSE</c> (wie „Abbrechen“).
+/// Der Dialog hat das Spielfenster nicht als Besitzer: Er würde es sperren, „Beenden“ ginge dann nicht mehr. Damit er trotzdem über dem
+/// Spiel statt links oben am Bildschirm steht, rückt ihn ein Hook seines Threads zurecht, sobald er zum ersten Mal aktiv wird.
 /// [REMAKE] Remake-Erweiterung, kein Bildschirm des Originals.
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -17,9 +19,16 @@ internal static class WindowsFolderDialog
     private const uint SigdnFileSysPath = 0x80058000;
     private const int ErrorCancelled = unchecked((int)0x800704C7);
     private const uint WmClose = 0x0010;
+    private const string DialogClass = "#32770";
+    private const int WhCbt = 5, HcbtActivate = 5;
+    private const uint SwpNoSize = 0x1, SwpNoZOrder = 0x4, SwpNoActivate = 0x10;
+    private const uint MonitorDefaultToNearest = 2;
 
     /// <summary>Zeigt den Dialog und wartet auf die Wahl; null bei Abbruch (Nutzer oder Token).</summary>
-    public static string? Show(string title, CancellationToken cancel)
+    /// <param name="title">Titelzeile.</param>
+    /// <param name="window">Bereich, über dessen Mitte der Dialog öffnet; null: Windows wählt die Stelle.</param>
+    /// <param name="cancel">Schließt den Dialog.</param>
+    public static string? Show(string title, UI.Rect? window, CancellationToken cancel)
     {
         string? result = null;
         Exception? error = null;
@@ -32,7 +41,7 @@ internal static class WindowsFolderDialog
             try
             {
                 if (!cancel.IsCancellationRequested)
-                    result = ShowOnThisThread(title);
+                    result = window is { } area ? ShowCentered(title, area) : ShowOnThisThread(title);
             }
             catch (Exception ex)
             {
@@ -53,6 +62,50 @@ internal static class WindowsFolderDialog
         if (error is not null)
             throw error is COMException ? error : new InvalidOperationException("Ordnerwahl gescheitert", error);
         return cancel.IsCancellationRequested ? null : result;
+    }
+
+    /// <summary>Zeigt den Dialog mit einem CBT-Hook, der nur diesen Thread und nur das erste Dialogfenster betrifft.</summary>
+    private static string? ShowCentered(string title, UI.Rect area)
+    {
+        var placed = false;
+        CbtProc place = (code, wParam, lParam) =>
+        {
+            if (code == HcbtActivate && !placed && IsDialog(wParam))
+            {
+                placed = true;
+                Center(wParam, area);
+            }
+            return CallNextHookEx(IntPtr.Zero, code, wParam, lParam);
+        };
+        var hook = SetWindowsHookEx(WhCbt, place, IntPtr.Zero, GetCurrentThreadId()); // ohne Hook (0) steht der Dialog, wo Windows ihn zeigt
+        try
+        {
+            return ShowOnThisThread(title);
+        }
+        finally
+        {
+            if (hook != IntPtr.Zero)
+                UnhookWindowsHookEx(hook);
+            GC.KeepAlive(place);
+        }
+    }
+
+    private static bool IsDialog(IntPtr window)
+    {
+        var name = new char[16];
+        var length = GetClassName(window, name, name.Length);
+        return new string(name, 0, length) == DialogClass;
+    }
+
+    private static void Center(IntPtr dialog, UI.Rect area)
+    {
+        var target = new NativeRect { Left = area.X, Top = area.Y, Right = area.Right, Bottom = area.Bottom };
+        var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetWindowRect(dialog, out var size) || !GetMonitorInfo(MonitorFromRect(ref target, MonitorDefaultToNearest), ref monitor))
+            return;
+        var (x, y) = UI.WindowMode.CenterDialog(area, size.Right - size.Left, size.Bottom - size.Top,
+            new UI.Rect(monitor.Work.Left, monitor.Work.Top, monitor.Work.Right - monitor.Work.Left, monitor.Work.Bottom - monitor.Work.Top));
+        SetWindowPos(dialog, IntPtr.Zero, x, y, 0, 0, SwpNoSize | SwpNoZOrder | SwpNoActivate);
     }
 
     private static string? ShowOnThisThread(string title)
@@ -110,6 +163,50 @@ internal static class WindowsFolderDialog
     }
 
     private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
+
+    private delegate IntPtr CbtProc(int code, IntPtr wParam, IntPtr lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public NativeRect Monitor, Work;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowsHookExW")]
+    private static extern IntPtr SetWindowsHookEx(int kind, CbtProc callback, IntPtr module, uint threadId);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnhookWindowsHookEx(IntPtr hook);
+
+    [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr window, [Out] char[] name, int length);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr window, out NativeRect rect);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromRect(ref NativeRect rect, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
     [DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();
