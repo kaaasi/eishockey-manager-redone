@@ -43,7 +43,7 @@ public class YouthInboxScreenTests
         d.Click(150, 100);
         Assert.Null(game.Finance(me).TalentSearch);
         Assert.Equal(money, me.Money);
-        Assert.IsType<MainMenuScreen>(d.Host.Current);
+        Assert.IsType<YouthScreen>(d.Host.Current); // nur die rechte Taste schließt (em.exe Datei 0x3A85C)
     }
 
     [GameDataFact]
