@@ -209,6 +209,68 @@ public sealed class HokImportAccessTests : IDisposable
         Assert.Equal(before, Saved(d.Host.View.Game));
     }
 
+    /// <summary>
+    /// Kommt oder verschwindet eine Datei, während „Der kleine Mogelguru“ steht, rückt die Liste nach. Die Markierung bleibt bei der
+    /// gewählten Datei, und ein einzelner Klick auf eine andere wählt nur (vorher zeigte die alte Nummer auf eine andere Datei, die der erste Klick
+    /// sofort lud oder beim Sichern überschreiben wollte).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AfterMogelguru_ListChanged_SelectionFollowsFile(bool added)
+    {
+        Copy("FILE05.HOK");
+        Copy("FILE11.HOK");
+        Copy("KAPUTT.HOK");
+        File.Copy(OriginalSave("FILE11.HOK"), Path.Combine(_directory, "ZULETZT.HOK"));
+        var d = NewDriver();
+        var before = Saved(d.Host.View.Game);
+        void Click(string name)
+        {
+            var rect = EntryRectOf(_directory, name);
+            d.Click(rect.X + 3, rect.Y + 3);
+        }
+
+        d.OpenTile("Laden");
+        Click("KAPUTT.HOK");
+        Click("KAPUTT.HOK");
+        Assert.IsType<MogelguruScreen>(d.Host.Current);
+        if (added)
+            File.Copy(OriginalSave("FILE11.HOK"), Path.Combine(_directory, "ANFANG.HOK"));
+        else
+            File.Delete(Path.Combine(_directory, "FILE05.HOK"));
+        d.Click(160, 120);
+
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        Assert.Equal("KAPUTT.HOK", screen.SelectedFileName);
+        Click(added ? "FILE11.HOK" : "ZULETZT.HOK"); // steht jetzt an der alten Stelle von KAPUTT.HOK
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal(added ? "FILE11.HOK" : "ZULETZT.HOK", screen.SelectedFileName);
+        Assert.Equal(before, Saved(d.Host.View.Game));
+    }
+
+    /// <summary>Ist die gewählte Datei selbst weg, ist nichts mehr markiert; ihr Name bleibt im Feld.</summary>
+    [GameDataFact]
+    public void AfterMogelguru_SelectedFileGone_NothingSelected()
+    {
+        Copy("KAPUTT.HOK");
+        File.Copy(OriginalSave("FILE11.HOK"), Path.Combine(_directory, "ZULETZT.HOK"));
+        var d = NewDriver();
+        d.OpenTile("Laden");
+        var rect = EntryRectOf(_directory, "KAPUTT.HOK");
+        d.Click(rect.X + 3, rect.Y + 3);
+        d.Click(rect.X + 3, rect.Y + 3);
+        File.Delete(Path.Combine(_directory, "KAPUTT.HOK"));
+        d.Click(160, 120);
+
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        Assert.Null(screen.SelectedFileName);
+        Assert.Equal("KAPUTT.HOK", screen.ShownFileName);
+        d.Click(rect.X + 3, rect.Y + 3); // jetzt ZULETZT.HOK
+        Assert.Same(screen, d.Host.Current);
+        Assert.Equal("ZULETZT.HOK", screen.SelectedFileName);
+    }
+
     [GameDataFact]
     public void TryImport_FlagsChecksumError_AndImportsValidSave()
     {

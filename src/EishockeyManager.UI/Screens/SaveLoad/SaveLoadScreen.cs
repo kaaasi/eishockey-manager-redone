@@ -200,6 +200,9 @@ public sealed class SaveLoadScreen : Screen
 
     public IReadOnlyList<SaveEntry> Entries => _entries;
 
+    /// <summary>Markierte Datei der Liste oder <c>null</c> (für Tests).</summary>
+    public string? SelectedFileName => _selected >= 0 && _selected < _entries.Count ? _entries[_selected].FileName : null;
+
     /// <summary>Angezeigte Seite (0-basiert; für Tests).</summary>
     public int Page => _page;
 
@@ -229,13 +232,16 @@ public sealed class SaveLoadScreen : Screen
         Refresh();
     }
 
-    /// <summary>Liest die Dateiliste neu (nur lesend).</summary>
+    /// <summary>
+    /// Liest die Dateiliste neu (nur lesend). Die Markierung bleibt bei ihrer Datei, auch wenn andere dazugekommen oder verschwunden sind; gibt es
+    /// sie nicht mehr, ist keine markiert.
+    /// </summary>
     private void Refresh()
     {
+        var selected = SelectedFileName;
         _entries = Directory is { } directory ? SaveFiles.List(directory) : [];
         _page = Math.Clamp(_page, 0, PageCount - 1);
-        if (_selected >= _entries.Count)
-            _selected = -1;
+        _selected = selected is null ? -1 : _entries.ToList().FindIndex(e => e.FileName == selected && IsSelectable(e));
     }
 
     /// <summary>
