@@ -71,7 +71,7 @@ public sealed class LiveSessionUmbauTests
         Assert.Same(live, d.Host.Current);
         d.Frame();
         Assert.Equal(1, live.Interventions);
-        Assert.Null(club.Lineup[slot]);
+        Assert.Null(club.Lineup[LineupSlot.Forward(slot.Block, 2)]); // nach dem Verlassen lückenlos (Datei 0x40478–0x404D7)
 
         for (var days = 0; days < 3;)
         {

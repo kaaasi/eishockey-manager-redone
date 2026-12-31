@@ -39,6 +39,7 @@ public class NationalAutoFormationTests
             rows[i].SetStrain(50 + i * 37 % 101);
         var expected = new Lineup();
         var dressed = AutoLineupRule.Apply(expected, rows);
+        expected.OrderCells(rows); // [ORIGINAL] Gitter in der Folge der Kaderplätze (Datei 0x40478–0x404D7), nicht der Rückennummern
 
         coach.AutoFormation();
 

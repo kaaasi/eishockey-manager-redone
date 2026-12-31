@@ -94,8 +94,9 @@ public class AutomatikSpieltagTests
         }
         Assert.False(run.Aborted);
         AssertSetting(session.Game, auto);
-        Assert.Equal(auto, club.Lineup[LineupSlot.Forward(2, 0)] is not null);
-        Assert.Equal(auto, club.Lineup[LineupSlot.Defender(2, 0)] is not null);
+        // Die geleerten Zellen stehen nach dem Tageslauf am Ende ihrer Hälfte (Datei 0x40478–0x404D7).
+        Assert.Equal(auto, club.Lineup[LineupSlot.Forward(2, 2)] is not null);
+        Assert.Equal(auto, club.Lineup[LineupSlot.Defender(2, 1)] is not null);
     }
 
     /// <summary>Vier Saisonwechsel, passiver und aktiver Manager: Ein Eingriff je Spiel ändert die Einstellung nie, in beiden Stellungen.</summary>

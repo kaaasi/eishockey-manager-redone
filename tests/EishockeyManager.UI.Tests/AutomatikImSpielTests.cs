@@ -97,7 +97,7 @@ public class AutomatikImSpielTests
         // Spieler der Kaderliste: Der Aufgestellte verlässt seinen Platz.
         var row = TeamUi.Rows(club).ToList().FindIndex(p => p != taken && club.Lineup.Players.Contains(p) && p.InjuredGames == 0 && p.SuspendedGames == 0);
         var placed = TeamUi.Rows(club)[row];
-        d.Click(60, Enumerable.Range(0, 240).First(y => LineupScreen.RowAt(y) == row) + 3);
+        d.Click(60, LineupScreen.FirstRowY + row * LineupScreen.RowPitch + 2);
         Assert.DoesNotContain(placed, club.Lineup.Players);
         Assert.Empty(screen.MessageLines);
         Assert.Equal(auto, club.AutoLineupEnabled);

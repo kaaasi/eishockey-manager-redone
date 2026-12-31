@@ -118,11 +118,11 @@ public sealed class KatalogKaderTests
         (actions, national) => actions.Squads.SetLineChange(national, LineChangeMode.MinutesPreset));
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SetEffortMode))]
-    public void SetEffortMode() => BothTactics(null, t => t.EffortMode = TacticMode.Semi,
+    public void SetEffortMode() => BothTactics(t => t.RecordAutoLine(50, 50), t => t.SwitchEffortMode(TacticMode.Semi, 0),
         (actions, national) => actions.Squads.SetEffortMode(national, TacticMode.Semi));
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.SetAttackMode))]
-    public void SetAttackMode() => BothTactics(null, t => t.AttackMode = TacticMode.Semi,
+    public void SetAttackMode() => BothTactics(t => t.RecordAutoLine(50, 50), t => t.SwitchAttackMode(TacticMode.Semi, 0),
         (actions, national) => actions.Squads.SetAttackMode(national, TacticMode.Semi));
 
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.StepMinutes))]
@@ -136,7 +136,7 @@ public sealed class KatalogKaderTests
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.StepEffort))]
     public void StepEffort()
     {
-        BothTactics(t => t.EffortMode = TacticMode.Semi, t => t.SetEffort(1, ScoreSituation.Tied, t.Effort(1, ScoreSituation.Tied) + 1),
+        BothTactics(t => t.EffortMode = TacticMode.Semi, t => { t.SetEffort(1, ScoreSituation.Tied, t.Effort(1, ScoreSituation.Tied) + 1); t.StoreShownLine(1); },
             (actions, national) => actions.Squads.StepEffort(national, 1, ScoreSituation.Tied, 1));
         SameAsKernel(() => Game(), _ => { }, actions => actions.Squads.StepEffort(false, 1, ScoreSituation.Tied, 1), changes: false); // „AUTOM.“
     }
@@ -144,7 +144,7 @@ public sealed class KatalogKaderTests
     [Fact, CatalogAction(typeof(SquadActions), nameof(SquadActions.StepAttack))]
     public void StepAttack()
     {
-        BothTactics(t => t.AttackMode = TacticMode.Semi, t => t.SetAttack(1, ScoreSituation.Tied, t.Attack(1, ScoreSituation.Tied) + 1),
+        BothTactics(t => t.AttackMode = TacticMode.Semi, t => { t.SetAttack(1, ScoreSituation.Tied, t.Attack(1, ScoreSituation.Tied) + 1); t.StoreShownLine(1); },
             (actions, national) => actions.Squads.StepAttack(national, 1, ScoreSituation.Tied, 1));
         SameAsKernel(() => Game(), _ => { }, actions => actions.Squads.StepAttack(false, 1, ScoreSituation.Tied, 1), changes: false); // „AUTOM.“
     }

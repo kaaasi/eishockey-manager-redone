@@ -208,6 +208,7 @@ public class TacticsClubScreenTests
         Assert.False(club.AutoLineupEnabled);
         Assert.Null(club.Lineup[slot]);
         d.Press(Key.Escape);
+        slot = LineupSlot.Forward(slot.Block, 2); // nach dem Verlassen steht die Lücke am Ende der Hälfte (Datei 0x40478–0x404D7)
 
         d.OpenTile("Taktik");
         d.Click(arrows.X + 4, arrows.Y + 2); // AUTOM.
