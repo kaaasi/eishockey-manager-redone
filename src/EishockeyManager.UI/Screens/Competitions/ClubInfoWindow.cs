@@ -336,6 +336,7 @@ public sealed class ClubInfoWindow
         if (_club is not { } club)
             return;
         var foreign = IsForeign(club);
+        s.Buttons.Cover();
         Widgets.Frame(s, a, TeamInfoWindow.Box, FrameStyle.Orange);
         s.Outline(new Rect(258, 52, 40, 40), 4);
         Widgets.Logo(s, a, foreign ? ForeignLogo : game.Clubs[club].LogoGraphic, 259, 53);
@@ -382,7 +383,7 @@ public sealed class ClubInfoWindow
     // [ORIGINAL] Knopf 0x120:0x75 wie in TeamInfoWindow: kb\2 (17 | 179), Text zentriert x … x + 59, Grundlinie y + 7.
     internal static void DrawButton(Surface s, Assets a, Rect r, string text)
     {
-        s.Blit(a.Image(2), new Rect(17, 179, Widgets.ButtonWidth, Widgets.ButtonHeight), r.X, r.Y, transparent: 0);
+        Widgets.ButtonFace(s, a, r);
         CompetitionWidgets.Centered(s, a.Mini, r.X, r.X + 59, r.Y + 7, text, 29, 1);
     }
 }

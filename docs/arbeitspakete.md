@@ -207,7 +207,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   - `funde-bedienung` (#1594): alle Funde umgesetzt, Review „ja“, beide P3 behoben.
   - `funde-mannschaft` (#1589): alle Funde umgesetzt, Befunde des Erstreviews behoben (Stufe 82), wartet auf die Delta-Prüfung.
 - **Status `funde-tabellen`:** umgesetzt (#1592), Erstreview „ja“, P3-1 bis P3-3 behoben, wartet auf Delta-Prüfung. 14 von 14 Funden, 70 Zweige neu zugeordnet.
-- **Status `funde-knoepfe`:** in Arbeit (Claude Code, 01.01.2027).
+- **Status `funde-knoepfe`:** umgesetzt (#1609), wartet auf das Erstreview. Z3-13, neun Zweige; 19 von 19 Dateien mit Knöpfen im Test, kein Zweig mehr auf `fehlt`.
 
 ### Spur `verlauf-saison` – Abweichungen der neuen Tage klären
 

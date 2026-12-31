@@ -116,7 +116,7 @@ public sealed class TeamInfoWindow
     /// <summary>[ORIGINAL] Dritter Knopf mit dem Symbol der Markierung (Datei 0x4BFF2, Zweig Datei 0x4C10A–0x4C14A).</summary>
     internal static void DrawWatchButton(Surface s, Assets a, int mode)
     {
-        s.Blit(a.Image(2), new Rect(17, 179, Widgets.ButtonWidth, Widgets.ButtonHeight), WatchButton.X, WatchButton.Y, transparent: 0);
+        Widgets.ButtonFace(s, a, WatchButton);
         s.Blit(a.Image(WatchSymbolImage), WatchSymbol(mode), WatchButton.X + 23, WatchButton.Y + 1);
     }
 
@@ -304,6 +304,7 @@ public sealed class TeamInfoWindow
     {
         if (_club is not { } club)
             return;
+        s.Buttons.Cover();
         Widgets.Frame(s, a, Box, FrameStyle.Orange);
         s.Outline(new Rect(258, 52, 40, 40), 4);
         Widgets.Logo(s, a, game.Clubs[club].LogoGraphic, 259, 53);
@@ -319,8 +320,7 @@ public sealed class TeamInfoWindow
         s.HLine(98, 95, 305 - 98 + 1, 29);
         var mini = a.Mini;
         // [ORIGINAL] Knopf 0x120:0x75 wie in PlayerStatisticsScreen: kb\2 (17 | 179), Text zentriert x … x + 59, Grundlinie y + 7.
-        s.Blit(a.Image(2), new Rect(17, 179, Widgets.ButtonWidth, Widgets.ButtonHeight), CloseButton.X, CloseButton.Y,
-            transparent: 0);
+        Widgets.ButtonFace(s, a, CloseButton);
         CompetitionWidgets.Centered(s, mini, CloseButton.X, CloseButton.X + 59, CloseButton.Y + 7, "Reicht mir", 29, 1);
         if (CompetitionCode.IsMainMenu(game))
             DrawWatchButton(s, a, game.Clubs[club].WatchMode);

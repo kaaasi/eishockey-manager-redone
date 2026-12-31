@@ -24,6 +24,9 @@ public sealed class Surface
     /// <summary>Aktive Palette (wie der VGA-DAC).</summary>
     public Palette Palette { get; set; } = Palette.Grayscale();
 
+    /// <summary>Knöpfe, die in dieses Bild gezeichnet werden; <see cref="ScreenHost"/> setzt hier seine eigenen ein.</summary>
+    public ButtonField Buttons { get; internal set; } = new();
+
     public void Clear(byte color) => Array.Fill(Pixels, color);
 
     public void Set(int x, int y, byte color)

@@ -112,7 +112,8 @@ public sealed class WorldCupScreen : Screen
         s.HLine(27, 24, 292 - 27 + 1, Colors.White);
 
         if (!AfterMatchDay)
-            Widgets.Button(s, Assets, ButtonX, ButtonY, View == 0 ? "Gruppe 2" : "Gruppe 1");
+            // [ORIGINAL] Angemeldet und gleich wieder herausgenommen (0x2F690, 0x2F6AC): Der Klick wird beim Drücken geprüft (0x2FA2D–0x2FA6C).
+            Widgets.Button(s, Assets, ButtonX, ButtonY, View == 0 ? "Gruppe 2" : "Gruppe 1", onPress: true);
 
         if (view.GameOrNull is not { } game)
             return;

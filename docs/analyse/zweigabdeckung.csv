@@ -4375,22 +4375,22 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4BEA1,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,8,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
 0x4BEA8,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,15,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
 0x4BEB5,0x4BE17,Ov 0x120 (57D6),Spiel,Schleife,LineupScreen.cs,28,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
-0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,36,ohne Wirkung,,Freie Plätze der Knopfliste; das Remake prüft die Knöpfe einzeln.
-0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
-0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
-0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,87,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
-0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,101,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
-0x4BF2C,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,111,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
-0x4BF73,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,182,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,187,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,197,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,205,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,216,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,254,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,264,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,272,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,283,fehlt,Screen.cs:Clicked,Z3-13: der Knopf wirkt erst beim Loslassen auf dem Knopf; Herausziehen bricht ab.
-0x4BFE5,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,296,umgesetzt,Screen.cs:Clicked,Knopf unter der Maus.
+0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,36,ohne Wirkung,ButtonField.cs:Add,Freie Plätze der Knopfliste (zehn); das Remake führt eine Liste ohne Grenze.
+0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,87,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,101,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF2C,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,111,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF73,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,182,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,187,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,197,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,205,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,216,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,254,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,264,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,272,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,283,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFE5,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,296,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
 0x4C053,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C05C,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C0F6,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,

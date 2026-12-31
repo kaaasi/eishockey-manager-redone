@@ -23,7 +23,9 @@ public enum OriginalDialogKind
 ///   Linie unten (80 | 163)–(237 | 163) Farbe 0; Knöpfe (Code 95/165 | 166, im Video 94/164), nur wenn Zeile 3 oder 4 gefüllt ist.</item>
 /// <item>[ORIGINAL] Eingabe: nur die linke Maustaste (Disassembly 0x4C246: Mausereignis 1 über 0x0C068). Eine Meldung schließt
 ///   bei jedem Linksklick, eine Frage nur durch einen Klick auf einen Knopf. Tastatur und rechte Maustaste werden nicht
-/// ausgewertet; Komfort-Tasten einer Frage (Escape, Enter) bleiben Sache des Aufrufers (A273/A334).</item>
+///   ausgewertet; Komfort-Tasten einer Frage (Escape, Enter) bleiben Sache des Aufrufers (A273/A334).</item>
+/// <item>[ORIGINAL] Knöpfe wirken beim Loslassen (0x4BEBD, <see cref="ButtonField"/>). Wer auf dem Knopf einer Meldung drückt und hinauszieht,
+///   schließt sie trotzdem, mit 0: Das Drücken hat die Rückgabe schon gesetzt (Datei 0x4C62F–0x4C638). Eine Frage bleibt offen.</item>
 /// <item>[ORIGINAL] Rückgabe: Frage linker Knopf 1, rechter 0; Meldung 0, bei Klick auf den linken Knopf 1.</item>
 /// <item>[ORIGINAL] Knopftexte: bei der Frage links Zeile 4 (fehlt sie: Zeile 5), rechts Zeile 5 (0x4C246 + 0x29C … 0x344).
 ///   Bei einer Meldung ist der linke Knopf immer Zeile 5: Datei 0x4C482 kopiert Zeile 4, 0x4C4E2 überschreibt sie im Modus
@@ -120,7 +122,11 @@ public sealed class OriginalDialog
     /// <summary>Wertet einen Frame aus. Nur die linke Maustaste zählt (Original 0x4C246).</summary>
     public void Update(InputState input)
     {
-        if (Closed || !input.LeftClick)
+        if (Closed)
+            return;
+        if (input.LeftButtonLeft && Kind == OriginalDialogKind.Message)
+            Result = 0;
+        if (!input.LeftClick)
             return;
         var left = HasButtons && input.Hover(LeftButton);
         var right = HasButtons && input.Hover(RightButton);
@@ -151,6 +157,7 @@ public sealed class OriginalDialog
     internal static void DrawWindow(Surface s, Assets a, OriginalDialogKind kind, string title, IReadOnlyList<string> lines, IReadOnlyList<int> baselines,
         int raised)
     {
+        s.Buttons.Cover();
         Widgets.Frame(s, a, new Rect(Window.X, Window.Y - raised, Window.W, Window.H + raised), FrameStyle.Orange);
         Widgets.ShadowText(s, a.Flow, TitleCenter, TitleTop - raised, title, Colors.White, Colors.Black);
         for (var i = 0; i < 2; i++)

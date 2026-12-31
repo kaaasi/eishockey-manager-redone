@@ -22,11 +22,19 @@ public sealed class InputState
     public int MouseX { get; set; } = -1;
     public int MouseY { get; set; } = -1;
 
-    /// <summary>Linke Maustaste wurde in diesem Frame gedrückt.</summary>
+    /// <summary>
+    /// Linke Maustaste wurde in diesem Frame gedrückt. Auf einem Knopf (<see cref="ButtonField"/>) sieht der Bildschirm das erst in dem Frame,
+    /// in dem sie auf ihm losgelassen wird.
+    /// </summary>
     public bool LeftClick { get; set; }
 
     /// <summary>Linke Maustaste ist gedrückt (auch gehalten), z. B. zum Überstreichen im Training.</summary>
     public bool LeftDown { get; set; }
+
+    /// <summary>
+    /// Die Maus hat in diesem Frame den Knopf verlassen, auf dem die linke Taste gedrückt wurde: Der Knopf wirkt nicht (<see cref="ButtonField"/>).
+    /// </summary>
+    public bool LeftButtonLeft { get; set; }
 
     /// <summary>Rechte Maustaste wurde in diesem Frame gedrückt.</summary>
     public bool RightClick { get; set; }
@@ -52,7 +60,7 @@ public sealed class InputState
 
     public void Reset()
     {
-        LeftClick = LeftDown = RightClick = RightDown = false;
+        LeftClick = LeftDown = LeftButtonLeft = RightClick = RightDown = false;
         Wheel = 0;
         Keys.Clear();
         Text = "";
@@ -133,9 +141,19 @@ public sealed class ScreenHost
     /// <summary>[REMAKE] Meldet jeden Bildschirm, unmittelbar bevor er sichtbar wird (vor <see cref="Screen.Enter"/>).</summary>
     internal event Action<Screen>? Showing;
 
+    /// <summary>Knöpfe des gezeigten Bilds und der gerade gehaltene.</summary>
+    public ButtonField Buttons { get; } = new();
+
+    /// <summary>
+    /// [REMAKE] Lässt einen gehaltenen Knopf los, ohne dass er wirkt: Das Loslassen kommt nicht mehr an (Berichtsfenster geöffnet, anderes
+    /// Programm im Vordergrund).
+    /// </summary>
+    public void CancelButton() => Buttons.Cancel();
+
     public void Show(Screen screen)
     {
         Showing?.Invoke(screen);
+        Buttons.Reset();
         Current = screen;
         screen.Enter();
     }
@@ -157,6 +175,7 @@ public sealed class ScreenHost
     {
         try
         {
+            Buttons.Filter(input);
             Current?.Update(input, Actions);
         }
         catch
@@ -174,6 +193,8 @@ public sealed class ScreenHost
     {
         try
         {
+            surface.Buttons = Buttons;
+            Buttons.BeginDraw();
             Current?.Draw(surface, View);
         }
         catch

@@ -93,6 +93,7 @@ public sealed class BugReportControl
             Recorder.DropOtherGame(host);
             _capture = new BugReportCapture(shown, input, host, Recorder, info, _clock());
             Window = new BugReportWindow(shown, host?.Assets);
+            host?.CancelButton();
             return true;
         }
         Mute(input, keys);

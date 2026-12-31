@@ -1,0 +1,488 @@
+using System.Text.RegularExpressions;
+using EishockeyManager.Core;
+using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
+using EishockeyManager.UI;
+using EishockeyManager.UI.Screens;
+using EishockeyManager.UI.Screens.Competitions;
+using EishockeyManager.UI.Screens.ManagerArea;
+using EishockeyManager.UI.Screens.SaveLoad;
+using EishockeyManager.UI.Screens.Statistics;
+using EishockeyManager.UI.Screens.Team;
+using EishockeyManager.UI.Testing;
+
+namespace EishockeyManager.UI.Tests;
+
+/// <summary>
+/// [ORIGINAL] Graue Knöpfe wirken beim Loslassen auf dem Knopf, Herausziehen bricht ab (em.exe Datei 0x4BEBD, <see cref="ButtonField"/>).
+/// </summary>
+public sealed class KnoepfeLoslassenTests
+{
+    private const int HoldFrames = 3;
+
+    private static readonly Rect Button = Widgets.ButtonRect(20, 30);
+
+    // ---- Baustein ----------------------------------------------------------------------------------
+
+    /// <summary>Zeichnet einen Knopf und merkt die Klicks, die ankommen; <c>Host.Show</c> braucht keine Originaldaten.</summary>
+    private sealed class ProbeScreen(ScreenHost host, params Rect[] buttons) : Screen(host)
+    {
+        public List<(int X, int Y)> Clicks { get; } = [];
+        public int RightClicks { get; private set; }
+        public int Cancelled { get; private set; }
+        public Rect? Pressed { get; private set; }
+
+        public override void Update(InputState input, GameActions actions)
+        {
+            if (input.LeftClick)
+                Clicks.Add((input.MouseX, input.MouseY));
+            if (input.RightClick)
+                RightClicks++;
+            if (input.LeftButtonLeft)
+                Cancelled++;
+        }
+
+        public override void Draw(Surface surface, GameView view)
+        {
+            Pressed = null;
+            foreach (var r in buttons)
+                if (surface.Buttons.Add(r))
+                    Pressed = r;
+        }
+    }
+
+    private static (ScreenDriver D, ProbeScreen Screen) Probe(params Rect[] buttons)
+    {
+        var d = new ScreenDriver(new ScreenHost(null!));
+        var screen = new ProbeScreen(d.Host, buttons);
+        d.Host.Show(screen);
+        d.Frame();
+        return (d, screen);
+    }
+
+    private static void Press(ScreenDriver d, int x, int y) =>
+        d.Frame(i => { i.MouseX = x; i.MouseY = y; i.LeftClick = i.LeftDown = true; });
+
+    private static void Hold(ScreenDriver d, int x, int y) => d.Frame(i => { i.MouseX = x; i.MouseY = y; i.LeftDown = true; });
+
+    [Fact]
+    public void Loslassen_AufDemKnopf_WirktGenauEinmal()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        Assert.Equal(Button, screen.Pressed);
+        Hold(d, 30, 36);
+        Assert.Empty(screen.Clicks);
+        d.Move(31, 37);
+        Assert.Equal([(31, 37)], screen.Clicks);
+        Assert.Null(screen.Pressed);
+        d.Frames(3);
+        Assert.Single(screen.Clicks);
+    }
+
+    [Fact]
+    public void Herausziehen_BrichtAb_AuchNachDemZurueckziehen()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        Hold(d, Button.Right, 35);
+        Assert.Null(screen.Pressed);
+        Assert.Equal(1, screen.Cancelled);
+        Hold(d, 25, 35);
+        Assert.Null(screen.Pressed);
+        d.Move(25, 35);
+        Assert.Empty(screen.Clicks);
+
+        Press(d, 25, 35); // ein neues Drücken gilt wieder
+        d.Move(25, 35);
+        Assert.Single(screen.Clicks);
+    }
+
+    [Fact]
+    public void Loslassen_NebenDemKnopf_BrichtAb()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        d.Move(25, Button.Bottom);
+        Assert.Empty(screen.Clicks);
+        Assert.Equal(1, screen.Cancelled);
+    }
+
+    /// <summary>Auch ein Nachbarknopf übernimmt den Klick nicht.</summary>
+    [Fact]
+    public void ZiehenAufDenNachbarknopf_WirktNicht()
+    {
+        var other = Widgets.ButtonRect(Button.Right, Button.Y);
+        var (d, screen) = Probe(Button, other);
+        Press(d, 25, 35);
+        Hold(d, other.X + 5, 35);
+        d.Move(other.X + 5, 35);
+        Assert.Empty(screen.Clicks);
+    }
+
+    [Fact]
+    public void NebenDemKnopf_WirktDasDruecken()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 100, 100);
+        Assert.Single(screen.Clicks);
+        Hold(d, 25, 35);
+        d.Move(25, 35); // Loslassen auf einem Knopf ohne Drücken auf ihm
+        Assert.Single(screen.Clicks);
+    }
+
+    /// <summary>[ORIGINAL] Die Warteschleife kennt nur das Loslassen links (0x4BF6E), das rechte Drücken geht verloren.</summary>
+    [Fact]
+    public void RechtsklickBeimHalten_GehtVerloren()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        d.Frame(i => { i.MouseX = 25; i.MouseY = 35; i.LeftDown = i.RightClick = i.RightDown = true; });
+        Assert.Equal(0, screen.RightClicks);
+        d.Move(25, 35);
+        Assert.Single(screen.Clicks);
+    }
+
+    [Fact]
+    public void BildschirmwechselBeimHalten_WirktNicht()
+    {
+        var (d, _) = Probe(Button);
+        Press(d, 25, 35);
+        var next = new ProbeScreen(d.Host, Button);
+        d.Host.Show(next);
+        Hold(d, 25, 35);
+        d.Move(25, 35);
+        Assert.Empty(next.Clicks);
+    }
+
+    /// <summary>Berichtsfenster und Verlust des Fokus nehmen dem Knopf das Loslassen.</summary>
+    [Fact]
+    public void AbgebrochenerKnopf_WirktNicht()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        d.Host.CancelButton();
+        d.Move(25, 35);
+        Assert.Empty(screen.Clicks);
+    }
+
+    [Fact]
+    public void VerdeckteKnoepfe_WirkenNicht()
+    {
+        var field = new ButtonField();
+        field.Add(Button);
+        field.Cover();
+        Assert.Empty(field.Drawn);
+        var input = new InputState { MouseX = 25, MouseY = 35, LeftClick = true, LeftDown = true };
+        field.Filter(input);
+        Assert.True(input.LeftClick); // gilt dem Fenster darüber, gleich beim Drücken
+    }
+
+    /// <summary>
+    /// Sehr kurze Klicks: Drücken und Loslassen zwischen zwei Bildern wirken genau einmal, auch wenn die Maus beim nächsten Bild schon
+    /// weiter ist. Mehrere Klicks zählen einzeln.
+    /// </summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void KurzerKlick_WirktGenauEinmal(int clicks)
+    {
+        var (d, screen) = Probe(Button);
+        var queue = new InputQueue<char>();
+        for (var k = 0; k < clicks; k++)
+        {
+            queue.ButtonDown(MouseButton.Left, 25 + k, 35);
+            queue.ButtonUp(MouseButton.Left, (25 + k, 36));
+        }
+        for (var f = 0; f < 10; f++)
+        {
+            var frame = queue.Next(active: true, leftDown: false, rightDown: false);
+            d.Frame(i =>
+            {
+                (i.MouseX, i.MouseY) = frame.ClickAt ?? frame.ReleaseAt ?? (200, 200);
+                i.LeftClick = frame.LeftClick;
+                i.LeftDown = frame.LeftDown;
+            });
+        }
+        Assert.Equal(Enumerable.Range(0, clicks).Select(k => (25 + k, 36)), screen.Clicks);
+    }
+
+    /// <summary>[REMAKE] Das Protokoll des Fehlerberichts nennt auch die Stelle des Loslassens; sonst ließe sich der Klick nicht nachspielen.</summary>
+    [Fact]
+    public void Protokoll_NenntDieStelleDesLoslassens()
+    {
+        var recorder = new BugReport.InputRecorder();
+        recorder.Record(new InputState { MouseX = 25, MouseY = 35, LeftClick = true, LeftDown = true }, "Probe", null);
+        recorder.Record(new InputState { MouseX = 26, MouseY = 36 }, "Probe", null);
+        recorder.Record(new InputState { MouseX = 90, MouseY = 90 }, "Probe", null);
+        Assert.Contains("\t25\t35\tlinks gehalten 1 1:26,36\n", recorder.Format("Probe", null, 0, 0));
+    }
+
+    // ---- Meldungsfenster ---------------------------------------------------------------------------
+
+    /// <summary>
+    /// [ORIGINAL] 0x4C62F–0x4C638: Bei einer Meldung setzt schon das Drücken die Rückgabe 0, bei einer Frage zählt nur der Knopf.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(OriginalDialogKind.Message, 0)]
+    [InlineData(OriginalDialogKind.Question, null)]
+    public void Herausziehen_SchliesstDieMeldung_NichtDieFrage(OriginalDialogKind kind, int? result)
+    {
+        var dialog = new OriginalDialog(kind, "", "Eins", "Zwei", "Drei", "Ja.", "Nein.");
+        var d = FlowTests.CreateDriver();
+        d.Host.Show(new WindowScreen(d.Host, (s, _) => dialog.Draw(s, d.Host.Assets), (i, _) => dialog.Update(i), () => $"{dialog.Result}"));
+        d.Frame();
+        var r = OriginalDialog.LeftButton;
+        Press(d, r.X + 5, r.Y + 5);
+        Assert.Null(dialog.Result);
+        Hold(d, r.X + 5, r.Y - 5);
+        Assert.Equal(result, dialog.Result);
+    }
+
+    // ---- Alle Bildschirme und Fenster mit Knöpfen --------------------------------------------------
+
+    /// <summary>Ein Fenster ohne den Bildschirm darunter; <paramref name="result"/> beschreibt, was es bewirkt hat.</summary>
+    private sealed class WindowScreen(ScreenHost host, Action<Surface, GameView> draw, Action<InputState, GameActions> update, Func<string> result)
+        : Screen(host)
+    {
+        public string Result => result();
+        public override void Update(InputState input, GameActions actions) => update(input, actions);
+
+        public override void Draw(Surface surface, GameView view)
+        {
+            surface.Palette = Assets.Palette;
+            surface.Clear(0);
+            draw(surface, view);
+        }
+    }
+
+    private static ScreenDriver Start()
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        int[] clubs = [2, 14];
+        for (var i = 0; i < clubs.Length; i++)
+            setup.Managers.Add(new ManagerSetup { Name = $"M{i}", Head = i, ClubIndex = clubs[i] });
+        d.Host.Start(NewGame.Create(d.Host.Assets.Database, setup, 5));
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        return d;
+    }
+
+    private static ScreenDriver Opened(Func<ScreenDriver, Screen> open, Action<ScreenDriver>? after = null)
+    {
+        var d = Start();
+        d.Host.Show(open(d));
+        d.Frame();
+        after?.Invoke(d);
+        return d;
+    }
+
+    /// <summary>„Spielplan“ gibt es erst nach dem ersten Tag (Datei 0x4D752–0x4D762).</summary>
+    private static void WaitForSchedule(GameState game)
+    {
+        while (game.Day == 0)
+            game.Continue();
+    }
+
+    private static Player OwnPlayer(ScreenDriver d) => d.Game.Clubs[d.Game.ActiveManager.ClubIndex].Players[0];
+
+    private static ScreenDriver Dialog(Func<ScreenDriver, TransferDialog> create) => Opened(d =>
+    {
+        var dialog = create(d);
+        var outcome = "";
+        return new WindowScreen(d.Host, (s, _) => dialog.Draw(s, d.Host.Assets), (i, _) => outcome += dialog.Update(i, d.Host.Assets), () => outcome);
+    });
+
+    /// <summary>Datei (ohne Endung), die Knöpfe zeichnet → Aufbau mit sichtbaren Knöpfen und ihre Anzahl.</summary>
+    private static readonly Dictionary<string, (int Buttons, Func<ScreenDriver> Open)> Cases = new(StringComparer.Ordinal)
+    {
+        // [ORIGINAL] Aufrufer von 0x4BEBD
+        ["PlayerStatisticsScreen"] = (5, () => Opened(d => new PlayerStatisticsScreen(d.Host, d.Host.Current!))), // 0x26C31
+        ["AdvertisingScreen"] = (2, () => Opened(d => new AdvertisingScreen(d.Host, d.Host.Current!), d => // 0x2BAA6
+        {
+            var offers = d.Game.Finances.Ads(d.Game.ActiveManager).Offers[AdSlotKind.Bande];
+            offers.Clear();
+            offers[0] = new SponsorOffer(AdSlotKind.Bande, 0, 1, 1, 8_000);
+            d.Click(AdvertisingScreen.BoardRect(0).X + 5, AdvertisingScreen.BoardRect(0).Y + 5);
+            d.Settle();
+        })),
+        ["NationalSquadScreen"] = (3, () => Opened(d => // 0x3C896
+        {
+            d.Game.National.AppointNationalCoach(d.Game.ActiveManager);
+            return new NationalSquadScreen(d.Host, d.Host.Current!);
+        })),
+        ["TransferScreen"] = (1, () => Opened(d => new TransferScreen(d.Host, d.Host.Current!))), // 0x468DA
+        ["TransferDialog"] = (2, () => Dialog(d => TransferDialog.ForSale(new TransferListing { Player = OwnPlayer(d), From = d.Game.Clubs[d.Game.ActiveManager.ClubIndex], Price = 1000 }))), // 0x49455
+        ["ContractDialog"] = (2, () => Opened(d => // 0x4A607
+        {
+            var dialog = new ContractDialog(OwnPlayer(d), ContractsScreen.DialogRect(24), ContractFields.Open(2, 30_000), 0, () => 0, (f, _) => f, () => null);
+            var outcome = "";
+            return new WindowScreen(d.Host, (s, _) => dialog.Draw(s, d.Host.Assets), (i, _) => outcome += dialog.Update(i), () => outcome);
+        })),
+        ["ClubInfoWindow"] = (3, () => Opened(d => // 0x4E423
+        {
+            WaitForSchedule(d.Game);
+            var window = new ClubInfoWindow();
+            window.Show(3);
+            return new WindowScreen(d.Host, (s, v) => window.Draw(s, d.Host.Assets, v.Game), (i, a) => window.Update(i, a),
+                () => $"{window.Club} {window.Schedule.Visible}");
+        })),
+        ["TeamInfoWindow"] = (2, () => Opened(d => // 0x4E423, Länder
+        {
+            var window = new TeamInfoWindow();
+            window.Show(NationalTeams.Germany);
+            return new WindowScreen(d.Host, (s, v) => window.Draw(s, d.Host.Assets, v.Game), (i, a) => window.Update(i, a), () => $"{window.Club}");
+        })),
+        ["ClubScheduleWindow"] = (3, () => Opened(d => // 0x062DF
+        {
+            var window = new ClubScheduleWindow();
+            window.Show(d.Game, 3);
+            var outcome = "";
+            return new WindowScreen(d.Host, (s, v) => window.Draw(s, d.Host.Assets, v.Game), (i, _) => outcome += window.Update(i),
+                () => $"{outcome} {window.SecondHalf}");
+        })),
+        ["PlayerInfoPopup"] = (1, () => Opened(d => // 0x04C24
+        {
+            var window = new PlayerInfoPopup();
+            window.Show(OwnPlayer(d), 0);
+            return new WindowScreen(d.Host, (s, _) => window.Draw(s, d.Host.Assets), (i, _) => window.Update(i), () => $"{window.Visible}");
+        })),
+        ["TableScreen"] = (3, () => Opened(d => new TableScreen(d.Host, League.Bundesliga, d.Host.Current!))), // 0x50103
+        ["StrengthScreen"] = (3, () => Opened(d => new StrengthScreen(d.Host, d.Host.Current!, League.Bundesliga))), // 0x519B4
+        ["SaveLoadScreen"] = (SaveLoadScreen.DriveCount + 1, () => Opened(d => new SaveLoadScreen(d.Host, d.Host.Current!, SaveLoadMode.Load))), // 0x5E705
+        ["OriginalDialog"] = (2, () => Opened(d => // 0x4C63D
+        {
+            var dialog = new OriginalDialog(OriginalDialogKind.Question, "", "Eins", "Zwei", "Drei", "Ja.", "Nein.");
+            return new WindowScreen(d.Host, (s, _) => dialog.Draw(s, d.Host.Assets), (i, _) => dialog.Update(i), () => $"{dialog.Result}");
+        })),
+        // [REMAKE] ohne Vorbild, gleiche Bedienung
+        ["OptionLapseQuestion"] = (2, () => Opened(d =>
+        {
+            var question = new OptionLapseQuestion("", []);
+            var outcome = "";
+            return new WindowScreen(d.Host, (s, _) => question.Draw(s, d.Host.Assets), (i, _) => outcome += OptionLapseQuestion.Evaluate(i), () => outcome);
+        })),
+        ["SettingsScreen"] = (1, () => Opened(d => new SettingsScreen(d.Host, d.Host.Current!))),
+        ["GameOptionsScreen"] = (1, () => Opened(d => new GameOptionsScreen(d.Host, d.Host.Current!))),
+        ["FinanceScreen"] = (1, () => Opened(d => new FinanceScreen(d.Host, d.Host.Current!))),
+        ["InboxScreen"] = (2, () => Opened(d =>
+        {
+            d.Game.Finance(d.Game.ActiveManager).WritableInbox.Clear();
+            Assert.NotNull(d.Game.Finances.RequestLoan(borrower: 1, lender: 0, 9_000));
+            return new InboxScreen(d.Host, d.Host.Current!);
+        })),
+    };
+
+    /// <summary>
+    /// [ORIGINAL] „Gruppe 1/2“ der WM-Tabelle meldet 0x2F5B6 zwar an (0x2F690), nimmt ihn aber sofort wieder heraus (0x2F6AC) und prüft den
+    /// Klick selbst beim Drücken (0x2FA2D–0x2FA6C).
+    /// </summary>
+    private static readonly string[] OnPress = ["WorldCupScreen"];
+
+    /// <summary>Dateien mit den Bausteinen selbst.</summary>
+    private static readonly string[] Parts = ["Widgets", "SmallButton", "TeamUi"];
+
+    public static TheoryData<string> CaseNames => new(Cases.Keys);
+
+    /// <summary>Soll = Ist: Jede Datei, die einen grauen Knopf zeichnet, steht in der Liste, und niemand zeichnet ihn an der Liste vorbei.</summary>
+    [Fact]
+    public void JederBildschirmMitKnoepfen_StehtInDerListe()
+    {
+        var call = new Regex(@"\b(Widgets\.(Button|ButtonFace)|TeamUi\.DialogButton|SmallButton\.Draw|ClubInfoWindow\.DrawButton|OriginalDialog\.DrawButtons)\(|new Rect\(17, *(179|191)");
+        var found = Directory.EnumerateFiles(Path.Combine(Root(), "src", "EishockeyManager.UI"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Split(Path.DirectorySeparatorChar).Any(p => p is "bin" or "obj"))
+            .Where(f => File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && call.IsMatch(l)))
+            .Select(f => Path.GetFileNameWithoutExtension(f)!)
+            .Except(Parts)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(Cases.Keys.Concat(OnPress).Order(StringComparer.Ordinal), found);
+        Assert.Equal(19, Cases.Count);
+
+        static string Root()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "EishockeyManager.slnx")))
+                directory = directory.Parent;
+            return directory?.FullName ?? throw new DirectoryNotFoundException("EishockeyManager.slnx");
+        }
+    }
+
+    /// <summary>Was Bildschirm und Spielstand zeigen.</summary>
+    private static (string Screen, string Result, string Pixels, string State) Outcome(ScreenDriver d) =>
+        (d.Host.Current!.GetType().Name, (d.Host.Current as WindowScreen)?.Result.Replace("None", "") ?? "", Convert.ToHexString(d.Surface.Pixels),
+            Convert.ToHexString(SaveGame.Save(d.Game)));
+
+    /// <summary>
+    /// Jeder Knopf: Drücken zeigt ihn gedrückt und bewirkt nichts, Loslassen wirkt wie ein Klick, Herausziehen bewirkt nichts.
+    /// </summary>
+    [GameDataTheory]
+    [MemberData(nameof(CaseNames))]
+    public void JederKnopf_WirktBeimLoslassen_HerausziehenBrichtAb(string name)
+    {
+        var (count, open) = Cases[name];
+        var buttons = open().Surface.Buttons.Drawn.Distinct().ToList();
+        Assert.Equal(count, buttons.Count);
+        var effective = 0;
+        foreach (var r in buttons)
+        {
+            var (x, y) = (r.X + r.W / 2, r.Y + r.H / 2);
+
+            var clicked = open();
+            for (var i = 0; i <= HoldFrames; i++)
+                clicked.Move(x, y);
+            var untouched = Outcome(clicked);
+            clicked.Click(x, y);
+            var expected = Outcome(clicked);
+
+            var pressed = open();
+            Press(pressed, x, y);
+            for (var i = 0; i < HoldFrames; i++)
+                Hold(pressed, x, y);
+            var held = Outcome(pressed);
+            Assert.Equal(r, pressed.Host.Buttons.Held);
+            Assert.Equal((untouched.Screen, untouched.Result, untouched.State), (held.Screen, held.Result, held.State));
+            Assert.NotEqual(untouched.Pixels, held.Pixels);
+            pressed.Move(x, y);
+            Assert.Equal(expected, Outcome(pressed));
+            if (expected != untouched)
+                effective++;
+
+            var (outX, outY) = (r.X + r.W / 2, r.Y - 1);
+            var moved = open();
+            var dragged = open();
+            moved.Move(x, y);
+            Press(dragged, x, y);
+            moved.Move(outX, outY);
+            Hold(dragged, outX, outY);
+            moved.Move(outX, outY);
+            dragged.Move(outX, outY);
+            Assert.Equal(Outcome(moved), Outcome(dragged));
+        }
+        Assert.NotEqual(0, effective); // der Knopf der schon gewählten Ansicht ändert nichts
+    }
+
+    /// <summary>[ORIGINAL] Der WM-Knopf wirkt beim Drücken (<see cref="OnPress"/>).</summary>
+    [GameDataFact]
+    public void WmTabelle_KnopfWirktBeimDruecken()
+    {
+        var d = Opened(d => new WorldCupScreen(d.Host, d.Host.Current!));
+        Assert.Empty(d.Surface.Buttons.Drawn);
+        Press(d, WorldCupScreen.GroupButton.X + 5, WorldCupScreen.GroupButton.Y + 5);
+        Assert.Equal(1, Assert.IsType<WorldCupScreen>(d.Host.Current).View);
+    }
+
+    /// <summary>Das Vereinsfenster über der Tabelle nimmt deren Knöpfe aus dem Spiel.</summary>
+    [GameDataFact]
+    public void FensterUeberDerTabelle_NurSeineKnoepfe()
+    {
+        var d = Opened(d =>
+        {
+            WaitForSchedule(d.Game);
+            return new TableScreen(d.Host, League.Bundesliga, d.Host.Current!);
+        });
+        d.Click(100, 80);
+        d.Frame();
+        Assert.Equal([TeamInfoWindow.CloseButton, ClubInfoWindow.ScheduleButton, TeamInfoWindow.WatchButton], d.Surface.Buttons.Drawn);
+    }
+}

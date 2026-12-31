@@ -100,11 +100,13 @@ public sealed class InputRecorder
 
     private static Entry? Hold(Entry? entry, bool down, bool clicked, InputState input)
     {
-        if (entry is null || clicked || !down)
+        if (entry is null || clicked)
             return null;
         var (x, y) = entry.Path.Count > 0 ? (entry.Path[^1].X, entry.Path[^1].Y) : (entry.X, entry.Y);
         if ((x, y) != (input.MouseX, input.MouseY) && entry.Path.Count < MaxPath)
             entry.Path.Add((entry.Held, input.MouseX, input.MouseY));
+        if (!down)
+            return null; // auch die Stelle des Loslassens zählt: Knöpfe wirken erst dann
         entry.Held++;
         return entry;
     }
@@ -187,7 +189,7 @@ public sealed class InputRecorder
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"# Letzte Eingaben (höchstens {Capacity}), älteste zuerst. Spalten mit Tabulator getrennt:\n");
         text.Append("# Bildnummer, Saison, Tag, Bildschirm, Maus x, Maus y, Eingabe. 60 Bilder = 1 Sekunde, Pausen im Berichtsfenster zählen nicht.\n");
-        text.Append("# \"gehalten n\": Maustaste blieb n Bilder gedrückt; dahinter der Weg der Maus als Bilder nach dem Klick:x,y.\n");
+        text.Append("# \"gehalten n\": Maustaste blieb n Bilder gedrückt; dahinter der Weg der Maus als Bilder nach dem Klick:x,y (n: beim Loslassen).\n");
         foreach (var e in _entries)
         {
             var date = Date(e.Date);
@@ -195,7 +197,7 @@ public sealed class InputRecorder
                 ? "= Tagesanfang" + (ReferenceEquals(start, Today) ? " (tagesanfang.ems)" : ReferenceEquals(start, Yesterday) ? " (vortag.ems)" : "")
                 : e.What;
             text.Append(CultureInfo.InvariantCulture, $"{e.Frame}\t{date}\t{e.Screen}\t{e.X}\t{e.Y}\t{what}");
-            if (e.Held > 1)
+            if (e.Held > 1 || e.Path.Count > 0)
                 text.Append(CultureInfo.InvariantCulture, $" gehalten {e.Held}");
             foreach (var (after, x, y) in e.Path)
                 text.Append(CultureInfo.InvariantCulture, $" {after}:{x},{y}");

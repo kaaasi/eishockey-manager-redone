@@ -18,6 +18,9 @@ public sealed record InputFrame<TKey>(
     bool LeftClick, bool LeftDown, bool RightClick, bool RightDown, (int X, int Y)? ClickAt,
     IReadOnlySet<TKey> Keys, IReadOnlySet<TKey> ControlKeys, bool AnyKey, string Text)
 {
+    /// <summary>Stelle, an der eine Maustaste in diesem Bild losgelassen wurde; null ohne Loslassen oder ohne Angabe.</summary>
+    public (int X, int Y)? ReleaseAt { get; init; }
+
     public bool Pressed(TKey key) => Keys.Contains(key);
 
     public bool PressedWithControl(TKey key) => ControlKeys.Contains(key);
@@ -46,16 +49,17 @@ public sealed class InputQueue<TKey> where TKey : notnull
         Text,
     }
 
-    private readonly record struct Entry(Kind Kind, MouseButton Button = default, int X = 0, int Y = 0, TKey? Key = default, bool Control = false,
-        char Character = default);
+    private readonly record struct Entry(Kind Kind, MouseButton Button = default, (int X, int Y)? At = null, TKey? Key = default,
+        bool Control = false, char Character = default);
 
     private readonly LinkedList<Entry> _pending = [];
     private readonly HashSet<TKey> _keysDown = [];
     private readonly bool[] _held = new bool[2];
 
-    public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, x, y));
+    public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, (x, y)));
 
-    public void ButtonUp(MouseButton button) => _pending.AddLast(new Entry(Kind.ButtonUp, button));
+    /// <param name="at">Stelle des Loslassens: Ein Knopf wirkt nur, wenn es auf ihm geschieht, und die Maus kann beim nächsten Bild weiter sein.</param>
+    public void ButtonUp(MouseButton button, (int X, int Y)? at = null) => _pending.AddLast(new Entry(Kind.ButtonUp, button, at));
 
     /// <summary>Taste gedrückt; die Tastenwiederholung des Systems meldet dieselbe Taste erneut und zählt nicht.</summary>
     public void KeyDown(TKey key, bool control = false)
@@ -83,14 +87,14 @@ public sealed class InputQueue<TKey> where TKey : notnull
     {
         var changed = new bool[2];
         var clicked = new bool[2];
-        (int, int)? clickAt = null;
+        (int, int)? clickAt = null, releaseAt = null;
         HashSet<TKey> keys = [], controlKeys = [];
         var text = new StringBuilder();
         while (_pending.First is { Value: var e } && Take(e))
             _pending.RemoveFirst();
 
         var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
-            _keysDown.Count > 0 || keys.Count > 0, text.ToString());
+            _keysDown.Count > 0 || keys.Count > 0, text.ToString()) { ReleaseAt = releaseAt };
         if (_pending.Count == 0)
         {
             _held[0] &= leftDown;
@@ -107,7 +111,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
                 case Kind.ButtonDown when active:
                     if (clickAt is not null || changed[button])
                         return false;
-                    clickAt = (e.X, e.Y);
+                    clickAt = e.At;
                     clicked[button] = changed[button] = _held[button] = true;
                     break;
                 case Kind.ButtonUp when _held[button]:
@@ -115,6 +119,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
                         return false;
                     changed[button] = true;
                     _held[button] = false;
+                    releaseAt = e.At;
                     break;
                 case Kind.KeyDown:
                     if (!keys.Add(e.Key!))

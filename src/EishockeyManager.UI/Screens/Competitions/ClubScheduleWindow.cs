@@ -171,6 +171,7 @@ public sealed class ClubScheduleWindow
     {
         if (_club is not { } club)
             return;
+        s.Buttons.Cover();
         NationalWidgets.FillInclusive(s, Left + 3, Top + 0x34, Left + 0xD0, Top + 0xB9, 4);
         NationalWidgets.FillInclusive(s, Left + 0x89, Top + 0x3D, Left + 0xD3, Top + 0xB9, 4);
         ClubInfoWindow.DrawButton(s, a, CloseButton, "Reicht mir");

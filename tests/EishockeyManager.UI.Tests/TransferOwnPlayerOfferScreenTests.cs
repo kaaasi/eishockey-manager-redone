@@ -66,15 +66,4 @@ public class TransferOwnPlayerOfferScreenTests
         Assert.Contains(player, game.Clubs[game.ActiveManager.ClubIndex].Players);
         Assert.Null(player.UnsolicitedOffer);
     }
-
-    /// <summary>Gedrückte Maustaste über einem Knopf: Zustand „gedrückt“ (kb\2 Zeile 191), sonst normal.</summary>
-    [Fact]
-    public void PressedAt_ReportsButtonUnderHeldMouse()
-    {
-        var a = Widgets.ButtonRect(11, 80);
-        var b = Widgets.ButtonRect(90, 80);
-        Assert.Equal(b, ContractDialog.PressedAt(new InputState { LeftDown = true, MouseX = 95, MouseY = 85 }, a, b));
-        Assert.Null(ContractDialog.PressedAt(new InputState { LeftDown = false, MouseX = 95, MouseY = 85 }, a, b));
-        Assert.Null(ContractDialog.PressedAt(new InputState { LeftDown = true, MouseX = 70, MouseY = 85 }, a, b));
-    }
 }

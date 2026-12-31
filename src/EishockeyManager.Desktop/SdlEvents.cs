@@ -79,7 +79,7 @@ internal sealed class SdlEvents : IDisposable
         if (e.Type == MouseButtonDown)
             _queue.ButtonDown(button, e.X, e.Y);
         else
-            _queue.ButtonUp(button);
+            _queue.ButtonUp(button, (e.X, e.Y));
         return 1; // Rückgabewert ohne Bedeutung
     }
 

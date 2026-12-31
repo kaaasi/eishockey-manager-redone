@@ -82,8 +82,9 @@ public class SquadStartScreenFindingsTests
         var up = new Surface();
         var down = new Surface();
         dialog.Draw(up, d.Host.Assets);
-        dialog.Update(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftDown = true });
-        Assert.Equal(r, dialog.PressedButton);
+        dialog.Draw(down, d.Host.Assets);
+        down.Buttons.Filter(new InputState { MouseX = r.X + 3, MouseY = r.Y + 3, LeftClick = true, LeftDown = true });
+        Assert.Equal(r, down.Buttons.Held);
         dialog.Draw(down, d.Host.Assets);
         bool InButton(int i) => r.Contains(i % Surface.Width, i / Surface.Width);
         var label = Enumerable.Range(0, Surface.Width * Surface.Height)

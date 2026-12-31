@@ -1,0 +1,83 @@
+namespace EishockeyManager.UI;
+
+/// <summary>
+/// Die grauen Knöpfe eines Bilds und der gerade gehaltene. Ein Knopf meldet sich beim Zeichnen an (<see cref="Add"/>);
+/// <see cref="ScreenHost"/> legt die Eingabe vor dem Bildschirm vor (<see cref="Filter"/>). Der Bildschirm sieht einen Klick auf einen
+/// Knopf deshalb erst beim Loslassen und braucht dafür nichts zu tun.
+/// </summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item>[ORIGINAL] Knopf anmelden em.exe Datei 0x4C196 (Stub 0x120:0x75, zehn Plätze, zeichnet zugleich), Knöpfe abfragen 0x4BEBD
+///   (0x120:0x6B): Nach dem Drücken der linken Taste (Ereignis 1) auf einem Knopf steht er mit Zustand 1 da (0x4BF31–0x4BF49), bis die
+///   Taste losgelassen wird (Ereignis 2, 0x4BF6E) oder die Maus ihn verlässt (0x4BF75–0x4BF95). Danach zählt die Lage der Maus: auf dem
+///   Knopf liefert die Funktion seine Nummer, daneben 0 (0x4BFB8–0x4BFDA). Das Ereignis steht in beiden Fällen wieder auf 1 (0x4BFB2).</item>
+/// <item>[ORIGINAL] Wer hinauszieht, hat abgebrochen; zurück auf dem Knopf wirkt erst ein neues Drücken (die Schleife ist zu Ende).
+///   Das rechte Drücken geht in der Schleife verloren (Ereignis 3, 0x4BF6E prüft nur 2).</item>
+/// <item>[REMAKE] Das Original wartet in der Schleife, hier läuft der Bildschirm weiter. Fenster über einem Bildschirm nehmen dessen Knöpfe
+///   aus dem Spiel (<see cref="Cover"/>), im Original bleiben sie angemeldet.</item>
+/// <item>[REMAKE] Ein Klick ohne gehaltene Taste (<see cref="InputState.LeftDown"/> aus, etwa aus <c>ScreenDriver.Click</c>) ist Drücken und
+///   Loslassen im selben Bild und wirkt sofort.</item>
+/// </list>
+/// </remarks>
+public sealed class ButtonField
+{
+    private readonly List<Rect> _drawn = [];
+
+    /// <summary>Knöpfe des zuletzt gezeichneten Bilds, die ein Klick erreicht.</summary>
+    public IReadOnlyList<Rect> Drawn => _drawn;
+
+    /// <summary>Knopf, auf dem die linke Taste gedrückt wurde und noch gehalten wird.</summary>
+    public Rect? Held { get; private set; }
+
+    /// <summary>Meldet einen gezeichneten Knopf an; true, wenn er gedrückt zu zeichnen ist.</summary>
+    public bool Add(Rect button)
+    {
+        _drawn.Add(button);
+        return Held == button;
+    }
+
+    /// <summary>Ein Fenster wird über den Bildschirm gezeichnet: Die Knöpfe darunter sind nicht mehr zu erreichen.</summary>
+    public void Cover() => _drawn.Clear();
+
+    /// <summary>Beginn eines neuen Bilds.</summary>
+    internal void BeginDraw() => _drawn.Clear();
+
+    /// <summary>Lässt den gehaltenen Knopf los, ohne dass er wirkt.</summary>
+    internal void Cancel() => Held = null;
+
+    /// <summary>Anderer Bildschirm: Seine Knöpfe stehen erst nach dem Zeichnen fest.</summary>
+    internal void Reset()
+    {
+        _drawn.Clear();
+        Held = null;
+    }
+
+    /// <summary>Hält das Drücken auf einem Knopf zurück und meldet es beim Loslassen auf ihm als Klick.</summary>
+    public void Filter(InputState input)
+    {
+        if (Held is { } held && !input.LeftClick && _drawn.Contains(held))
+        {
+            input.RightClick = false;
+            if (!held.Contains(input.MouseX, input.MouseY))
+            {
+                Held = null;
+                input.LeftButtonLeft = true;
+            }
+            else if (!input.LeftDown)
+            {
+                Held = null;
+                input.LeftClick = true;
+            }
+            return;
+        }
+        Held = null;
+        if (!input.LeftClick || !input.LeftDown)
+            return;
+        // Der zuletzt gezeichnete liegt oben.
+        var hit = _drawn.FindLastIndex(r => r.Contains(input.MouseX, input.MouseY));
+        if (hit < 0)
+            return;
+        Held = _drawn[hit];
+        input.LeftClick = false;
+    }
+}
