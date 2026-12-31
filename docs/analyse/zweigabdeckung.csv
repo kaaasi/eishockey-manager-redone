@@ -5721,8 +5721,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5AD27,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
 0x5AD41,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,CupsNational.GameState.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
 0x5AD6C,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,CupsNational.GameState.cs,0,umgesetzt,Transfer.PoolNames.cs:IsRenamed,
-0x5ADA9,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,0,fehlt,Transfer.Pool.cs:NameNationalSlots,"Z1-04: Ohne Bundestrainer zieht das Original Deutschland neu, auch beim Spielstart; dort fehlt es ([APPROX] A1189, Spur regel-reste Teil 4). Der Saisonwechsel stimmt."
-0x5ADC0,0x5ACA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolNames.cs,0,fehlt,Transfer.Pool.cs:NameNationalSlots,"Z1-04: Ohne Bundestrainer zieht das Original Deutschland neu, auch beim Spielstart; dort fehlt es ([APPROX] A1189, Spur regel-reste Teil 4). Der Saisonwechsel stimmt."
+0x5ADA9,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
+0x5ADC0,0x5ACA0,Ov 0x140 (66C3),übrige,Schleife,Transfer.PoolNames.cs,0,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
 0x5ADF7,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.Pool.cs,0,umgesetzt,Transfer.Pool.cs:DrawNameSlot,
 0x5AE4D,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,67,umgesetzt,Transfer.PoolNames.cs:RenameFreeSlots;Transfer.Pool.cs:NameNationalSlots,
 0x5AE8E,0x5ACA0,Ov 0x140 (66C3),übrige,Bedingung,Transfer.PoolNames.cs,2,bewusst anders,Transfer.PoolNames.cs:RenameFreeSlots,"[ABWEICHUNG]: Das Remake weist Namen ab, die danach doppelt im Pool stünden; das Original vergleicht nur innerhalb der Art und übergeht freie Plätze."
