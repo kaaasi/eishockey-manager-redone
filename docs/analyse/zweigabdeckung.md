@@ -1,7 +1,7 @@
 # Zweigabdeckung von em.exe
 
 Spur `zweigabdeckung` (#1276), Stand `main` baf2dc4, Bildschirme mit Regeln (Z-43 bis Z-56) Stand e9f00f5, 28.12.2026. Zahlen und
-Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); offen sind noch fünf Zweige `fehlt` (Z-57). Die Zeile „übrige“ und die Summe enthalten die Zuordnungen der Runde 36 noch nicht; sie stehen in den Berichten `zweigabdeckung-36-*.md`. Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
+Zuordnung je Zweig: Stand `main` c7fe2fb, 31.12.2026 (Spur `zweige-liste`); die Zeile „übrige“ und die Summe nach den Spuren `zweige-1` bis `zweige-3`. Auf `fehlt` stehen 205 Zweige: Z-57 (5) und die Funde in `zweigabdeckung-36-*.md` (200). Alle Adressen sind Dateioffsets in `em.exe`. Die Zuordnung je Zweig steht in
 [zweigabdeckung.csv](zweigabdeckung.csv), Werkzeug und Aufruf in `tools/reverse-engineering/zweige/README.md`.
 
 ## Ergebnis
@@ -16,8 +16,8 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
 | Bildschirme mit Regeln | 5 | 680 | 680 | 629 | 27 | 19 | 5 | 0 |
-| übrige (vor allem Bildschirme) | 165 | 2557 | 0 | 0 | 0 | 0 | 0 | 2557 |
-| **Summe** | 320 | 5935 | 3378 | 2992 | 298 | 83 | 5 | 2557 |
+| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 1943 | 350 | 64 | 200 | 0 |
+| **Summe** | 320 | 5935 | 5935 | 4935 | 648 | 147 | 205 | 0 |
 
 Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 
@@ -219,8 +219,7 @@ Beim Vergleich aufgefallen, nicht weiter geprüft:
 
 ## Grenzen
 
-- **2.557 Zweige der übrigen 165 Funktionen sind nicht zugeordnet.** Es sind vor allem Bildschirme (Tabellen, Statistik, Werbung, Stadion, Laden/Sichern) und
-  Zeichenhilfen. In den fünf Bildschirmen mit Regeln fehlten 53 von 680 Zweigen (8 %), in den ersten vier Themen 126 von 2.698 (5 %).
+- In den blinden Stichproben der drei Reviews (je 40 Zweige der übrigen Funktionen) fielen drei übersehene Unterschiede auf; einzelne weitere sind wahrscheinlich. In den fünf Bildschirmen mit Regeln fehlten 53 von 680 Zweigen (8 %), in den ersten vier Themen 126 von 2.698 (5 %).
 - Ein Zweig „umgesetzt“ heißt: dieselbe Entscheidung mit derselben Wirkung gelesen, nicht im Lauf verglichen.
 - Unterschiede ganz ohne Zweig (falsche Formel, falsche Reihenfolge, fehlender Aufruf) findet das Verfahren nur nebenbei.
 - Systemsegmente (C-Laufzeit, Grafik, Datei, Ton) sind nicht gezählt.

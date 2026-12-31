@@ -76,7 +76,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 - **Welle 1** parallel: `fenster-bedienung`, `aufstellung-reste`, `regel-reste`, `zweige-liste`, `zweige-1` bis `zweige-3`, `dosbox-saison`. Merge nach Fertigstellung,
   `zweige-liste` vor `zweige-1` bis `zweige-3`; diese lesen und sammeln schon vorher (Teil 1 dort).
 - **Welle 2:** `verlauf-saison` nach dem Merge von `dosbox-saison`, `aufstellung-reste` und `regel-reste`; Umsetzungsspuren `funde-<bereich>` nach dem Merge aller drei `zweige`-Spuren. Die Leitstelle
-  schneidet sie nach Bereich mit getrennten Dateien und trägt sie als Nachtrag ein (Plan-Review wie bei Runde 35). Jede Codespur der Runde, die einen Zweig `fehlt` umsetzt oder entscheidet, ordnet ihn
+  schneidet sie nach Bereich mit getrennten Dateien (eingetragen, Abschnitt „Welle 2 – Nachtrag“). Jede Codespur der Runde, die einen Zweig `fehlt` umsetzt oder entscheidet, ordnet ihn
   im selben PR mit `zweige.py zuordnen` neu zu und trägt das Ergebnis im Bericht ein;
   dafür darf sie `docs/analyse/zweigabdeckung.csv` und `docs/analyse/zweigabdeckung*.md` ändern, nur zu diesen Zweigen.
 - **Welle 3:** `version-092`, dann Gesamtreview, dann Release.
@@ -92,7 +92,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
 | `zweige-3` | 1 | 981 Zweige | Opus 5.6, Erstreview Opus 5.6 | Disassembly |
 | `dosbox-saison` | 1 | eine Saison und zehn Tage „nur Fahne“ im Original (lokal) | Opus 5.6, Review Sonnet 5.6 | Original bedienen; Review prüft Vollständigkeit |
 | `verlauf-saison` | 2 | Abweichungen der neuen Tage klären und beheben | Opus 5.6, Erstreview Opus 5.6 | Zufallsfolge, Disassembly |
-| `funde-<bereich>` | 2 | Funde aus `zweige-liste` und `zweige-1` bis `zweige-3` | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
+| `funde-<bereich>` | 2 | Funde aus `zweige-liste` und `zweige-1` bis `zweige-3`, sieben Spuren im Abschnitt „Welle 2 – Nachtrag“ | Opus 5.6, Erstreview Opus 5.6 | Regeln, Bildvergleich |
 | `version-092` | 3 | Generatorläufe, Klassen, Version, Changelog | Sonnet 5.6, Erstreview Opus 5.6 | mechanisch; das Review prüft die Klassen |
 
 ### Spur `fenster-bedienung` – Vollbild und Eingabe unter Windows
@@ -118,8 +118,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   `LineupScreen.cs`, `NationalLineupScreen.cs`, `TacticsScreen.cs`, `TeamUi.cs`, Live-Bildschirme; Tests, betroffene Doku. In `OriginalExport.Squads.cs` nur das Feld +0x32 (der Kommentar zu A1134 gehört `regel-reste`).
 - **Abnahme:** je Teil Nachbildung am em.exe und Test rot → grün oder widerlegt mit Beleg (Soll 6); Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche nicht schlechter;
   FILE73 Tag 6 ohne das Feld Verein 3 +0x32; Mehrsaisonprobe passiv und aktiv.
-- **Status:** fertig, Review (PR #1573). Alle sechs Teile am em.exe nachgebildet und umgesetzt. Teil 1 nur zur Hälfte bestätigt: Der Einsatz gilt sofort, die Angriffsbits
-  schreibt das Original beim Verlassen der Taktik nicht. Teil 6 wirkt auch im Spiel: „Torhüter draußen“ vom letzten Spiel stellt die Abwehrreihe eines Managervereins nicht mehr um.
+- **Status:** gemergt 31.12.2026 (#1573, Erstreview ja); P3-1, P3-2, P3-4 und offene Punkte in `funde-mannschaft`.
 
 ### Spur `regel-reste` – Statistik, Wettbewerbe, Spielstart, Laden/Sichern
 
@@ -140,7 +139,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   `liste --write`. 2. Die 103 Meldungen von `pruefen` beheben. 3. Die 121 Zweige `fehlt` gegen Code und Entscheidungen aus Runde 35 prüfen: umgesetzt, ohne Wirkung, bewusst anders oder wirklich noch fehlend; was noch fehlt, als Fund im Bericht. Zahlen im Bericht nachziehen.
 - **Dateien:** `tools/reverse-engineering/zweige/**`, `docs/analyse/zweigabdeckung.csv` (erzeugte Spalten aller Zeilen, Handspalten nur der schon zugeordneten Zeilen), `docs/analyse/zweigabdeckung.md`. Kein `src/**`.
 - **Abnahme:** `pruefen` mit Rückgabe 0; eine Zuordnung mit `zuordnen` ändert genau eine Zeile der CSV (Probe im PR); Aufteilung der 121 Zweige im PR (Soll = umgesetzt + ohne Wirkung + bewusst anders + fehlt); 2.557 Zweige weiter offen.
-- **Status:** fertig zum Erstreview, PR #1571. 121 = 94 umgesetzt + 1 ohne Wirkung + 26 bewusst anders + 0 fehlt; 23 weitere veraltete Zuordnungen berichtigt, dabei neuer Fund Z-57 (Auswahlfenster der Spielvorbereitung, 3 Zweige `fehlt`).
+- **Status:** gemergt 31.12.2026 (#1571, Erstreview ja).
 
 ### Spuren `zweige-1`, `zweige-2`, `zweige-3` – Zweigabdeckung schließen (#1276, nur Liste und Doku)
 
@@ -157,9 +156,7 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   3. Nach dem Merge von `zweige-liste`: rebasen, die TSV mit `zuordnen` in die CSV übernehmen, TSV löschen, `pruefen`. Ist `zweige-liste` dann noch offen: Übergabe mit `spur-wartet`, die Leitstelle legt Teil 3 später an.
 - **Dateien:** eigene TSV (nur bis Teil 3), Handspalten der eigenen Zeilen in `docs/analyse/zweigabdeckung.csv`, Bericht `docs/analyse/zweigabdeckung-36-<1|2|3>.md` (neu). Kein `src/**`, kein Werkzeug.
 - **Abnahme:** Soll und Ist je Spur im PR (Soll siehe Tabelle), kein eigener Zweig offen, `pruefen` ohne Meldung zu eigenen Zeilen; jeder Zweig `fehlt` steht im eigenen Bericht. Erstreview: blinde Zuordnung von 40 Zweigen je Spur.
-- **Status:** offen.
-  - `zweige-2`: fertig (#1576): 914 von 914 zugeordnet und in der CSV, 61 `fehlt`, Funde Z2-01 bis Z2-15 in `docs/analyse/zweigabdeckung-36-2.md`.
-  - `zweige-3`: fertig zum Erstreview (#1577): 981 von 981 zugeordnet (712 umgesetzt, 144 ohne Wirkung, 24 bewusst anders, 101 `fehlt`), Funde Z3-01 bis Z3-23 in `docs/analyse/zweigabdeckung-36-3.md`.
+- **Status:** gemergt 31.12.2026 (#1575, #1576, #1577, Erstreviews ja): 2.557 von 2.557 zugeordnet, 200 `fehlt`; Korrekturen der Reviews im Nachtrag zu Welle 2.
 
 ### Spur `dosbox-saison` – eine ganze Saison im Original (lokal)
 
@@ -169,6 +166,39 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   5. **Nachklicken** (`ablauf.ps1`, `seiten`, #1414): bei stehendem Bild nie doppelt klicken. 6. Je Tag Zufallszustand nach dem Laden prüfen; abweichende Startsekunde: Tag wiederholen.
 - **Dateien:** `tools/dosbox/**`, `docs/analyse/dosbox-verlauf.md`, `docs/vorlagen/spur-start.md` nur der Rechner; Daten nur im Referenz-Repo (`original/spielstaende/verlauf/file73-saison/`, `file10-fahne/`). Kein `src/**`.
 - **Abnahme:** `verlauf.txt` mit Prüfsumme und Startuhr je Tag, Zahl der Tage je Verlauf, Tage mit Play-off, Pokal, Europapokal, WM und Monatsende einzeln gezählt; Stichprobe von fünf Tagen zweimal gespielt, bytegleich bis auf bekannte Speicherreste.
+- **Status:** offen.
+
+### Welle 2 – Nachtrag 31.12.2026: Funde der Zweigabdeckung
+
+Grundlage: `docs/analyse/zweigabdeckung-36-1.md`, `-36-2.md`, `-36-3.md`, `zweigabdeckung.md` (Z-57) und die Reviews `docs/reviews/2026-12-31-zweige-1.md`, `-2.md`, `-3.md`, `2026-12-31-aufstellung-reste.md`.
+Go nach R36-D4. Umgesetzt wird nach R36-D3 = A.
+
+**Entscheidungen des Nutzers (31.12.2026):**
+
+- **R36-E1 – Fehler des Originals nicht nachbauen** (`[ABWEICHUNG]`): Stadionausbau mit negativem Konto (Z2-10), drittes Pokalendspiel (Z2-07), Tendenzgesicht in „Heim“ und „Auswärts“ (Z3-15), Blockreiter der Taktik bei „AUTOM.“ (Z3-02)
+  und Überschreiben der eigenen Werte durch „2 Reihen“ (Z3-01b).
+- **R36-E2 – Laden/Sichern bleibt bequem:** Der Dialog bleibt nach „Bloß nicht !“ und nach Fehlern offen (Z1-07, `[ABWEICHUNG]`), die gewählte Datei bleibt weiß hervorgehoben (Z1-11, `[REMAKE]`).
+- **R36-E3 – Wiederholung einer Torszene** zeigt weiter dieselbe Szene ohne Zufallszug (Z3-17, `[ABWEICHUNG]`; bestätigt R19-E1, die Befristung auf den bitgenauen Zufall entfällt).
+- **R36-E4 – Spielvorbereitung bei „nur Weltkugel“:** Der Rechtsklick auf Kopf oder Wappenfeld leert die angeklickte Zeile, nicht die erste (`[ABWEICHUNG]`, ersetzt „wie im Original“ aus `regel-reste` Teil 5).
+
+**Festlegungen der Leitstelle:** Eigenheiten ohne Nachteil werden wie im Original umgesetzt: „SEMI“ beginnt mit den Werten der Automatik (Z3-01a), Vereinsname bei Verletzungen (Z3-11), Kürzung der Zuschläge (Z3-20). Alle Spuren: je Fund Beleg am em.exe
+(vorhandener genügt, wenn er „nachgebildet“ ist, sonst selbst), Test rot → grün; Soll und Ist der Nummern im PR; Bildvergleich, wo ein Original-Bild vorliegt; Zweige in der CSV neu zuordnen, `zweige.py pruefen` ohne Meldung. Konflikt in der CSV:
+beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlauf und Stufen nach den Regeln der Runde. Start nach dem Merge von `regel-reste` und `fenster-bedienung`, `funde-knoepfe` nach allen anderen `funde`-Spuren.
+
+| Spur | Funde | Dateien (dazu Tests, Bildschirmfoto-Abläufe, Doku, eigene Zeilen der Zweigliste) | Modell |
+|---|---|---|---|
+| `funde-mannschaft` | **zuerst Z1-01 und Z3-01 (P1)**; Z3-02, Z3-03, Z3-20, Z3-14 (Taktik samt Knopf „Aufstellung“), Z1-12, Z1-13, Z3-23; aus `aufstellung-reste`: P3-1, P3-2, P3-4, lückenloses Ordnen der Aufstellung, im Halt verletzter Verteidiger der Reihe 3 | `Core/Kader/**`, `Core/Nationalmannschaft/**`, `Core/Ablauf/GameState.DailyRun.cs` nur Trainingsplan, `Core/Spiel/MatchEngine.Intervention.cs`, `TacticsScreen.cs`, `TrainingScreen.cs`, `LineupScreen.cs`, `NationalLineupScreen.cs`, `PlayerHintLine.cs` | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-live` | Z3-24, Z3-06, Z3-11, Z3-16, Z3-17 (nur Marke), Z3-18, Z2-08 | `Core/Spiel/**` ohne `MatchEngine.Intervention.cs`, `Basics/Spiel/**`, `Core/Originalstand/ManagerResidue.cs`, `Screens/Live/**`, `LiveMatchScreen.cs`, `CupPairingsScreen.cs`, `WorldCupKnockoutScreen.cs`, `Session/Spiel/**` und `GameSession.Live.cs` nur für Z3-24 | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-vertrag-markt` | Z1-02, Z1-03, Z1-04 (nur, falls `regel-reste` die Zweige offen ließ), Z1-06 (Gehalt), Z1-10, Z3-07, Z3-08, Z3-09, Z3-14 (Verträge), Z3-21; Zeilenklick `RowAt` (Beifang) in „Verträge“ | `Core/Transfer/**`, `ContractsScreen.cs`, `ContractDialog.cs`, `TransferScreen.cs`, `TransferDialog.cs`, `PlayerInfoPopup.cs`, `PlayerDataWindow.cs`, `TeamUi.cs` | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-tabellen` | Z1-09, Z2-02, Z2-03, Z2-04 (ohne Jugend), Z2-05, Z2-06, Z2-07 (nur Marke), Z2-17, Z3-04, Z3-05, Z3-10, Z3-14 (Tabelle, Stärken), Z3-15 (nur Marke), Z3-19 | `Core/Statistik/**`, `Screens/Statistics/**`, `TableScreen.cs`, `RankCurve.cs`, `Screens/Competitions/**` ohne die Dateien der übrigen Spuren | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-verein` | Z1-08, Z2-01, Z2-04 (Jugend), Z2-09, Z2-10 (nur Marke), Z2-11, Z2-12, Z2-13, Z2-14, Z2-15, Z2-16 | `Core/Finanzen/**`, `Screens/Manager/**` ohne `NewsBar.cs`, `FriendliesScreen.cs`, `SeasonEndTrophyScreen.cs` | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-bedienung` | Z1-05, Z1-06 (Managername), Z1-07 (nur Marke), Z1-11, Z-57, R36-E4, Z3-12, Z3-22 | `SetupScreen.cs`, `SetupRoll.cs`, `Screens/SaveLoad/**`, `NewsBar.cs`, `InfoFileScreen.cs` | Opus 5.6, Erstreview Opus 5.6 |
+| `funde-knoepfe` | Z3-13: Knöpfe wirken beim Loslassen auf dem Knopf, Herausziehen bricht ab | `UI/Screen.cs`, `Widgets.cs`, `OriginalDialog.cs`, Bildschirme nur, soweit ihre Knöpfe es brauchen | Opus 5.6, Erstreview Opus 5.6 |
+
+- **Zusätzliche Abnahme:** `funde-mannschaft` und `funde-vertrag-markt`: Mehrsaisonprobe passiv und aktiv. `funde-mannschaft`: eigener Trainingsplan bei Level 5 bleibt über 60 Trainingstage; „SEMI“ ergibt nach dem ersten Wechsel einen Einsatz ungleich 0, vor dem Spiel und im
+  Halt. `funde-vertrag-markt`: 200 Spielstarts mit derselben Zufallsfolge wie die Nachbildung von 0x5AF50 (Z1-02, Z1-03). `funde-live`: Züge im Penaltyschießen gleich der Nachbildung (Tempo unter und ab 70). `funde-knoepfe`: Test zählt alle Bildschirme mit Knöpfen
+  (Soll = Ist); sehr kurze Klicks aus #1572 wirken weiter genau einmal.
+- **Berührungen:** Braucht ein Fund eine Datei einer anderen Spur, nur minimal und im PR begründet. `verlauf-saison` startet, sobald `dosbox-saison` gemergt ist, und stimmt Überschneidungen im Kern mit der Leitstelle ab.
 - **Status:** offen.
 
 ### Spur `verlauf-saison` – Abweichungen der neuen Tage klären

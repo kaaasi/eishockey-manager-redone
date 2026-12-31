@@ -32,6 +32,8 @@ Spur `zweige-2` (#1276), Stand `main` c7fe2fb0, 31.12.2026. Alle Adressen sind D
 (Maus und Ereignisse vorgegeben, Zeichenaufrufe mitgeschrieben) und das Remake mit einem Wegwerftest nachgestellt; „Original“ = nur das Original ausgeführt,
 Remake gelesen. „umgesetzt“ heißt: dieselbe Entscheidung gelesen, nicht im Lauf verglichen. Bei Zeichenschleifen, die im Original nur Teile neu malen, zählt das gleiche Bild.
 
+Nach dem Erstreview stehen fünf Zweige von „umgesetzt“ auf „fehlt“ (Z2-16, Z2-17); die Tabellen dieses Berichts zeigen den Stand davor, die CSV den heutigen.
+
 ## Funde
 
 P2 = Wirkung im Spiel oder Bedienung führt in die Irre, P3 = Anzeige und Kleinigkeiten. P0 und P1 gab es nicht.
@@ -51,6 +53,8 @@ P2 = Wirkung im Spiel oder Bedienung führt in die Irre, P3 = Anzeige und Kleini
 | Z2-12 | P3 | ohne eigenen Zweig (Umfeld 0x3DC5D) | Stadion: Anzeigetafel und Sitzkomfort haben im Bild keine Fläche. Listenzeilen: y 173 + 7 n, x bis 184. | `StadiumScreen.Hotspots` hat zwei erfundene Flächen (erreichbar ist nur die Zeile y 56, der Rest liegt unter der Halle). `FeatureRow`: y 172 + 7 n, x bis 189. | kaum spürbar | gelesen, Remake nachgestellt |
 | Z2-14 | P3 | ohne eigenen Zweig | Farben: Stadion „Konto“ samt Betrag 11, Beschriftung 30, Rahmen der Stufe 2; Jugend, Förderung 1; Werbung, Firmen-Info: Titel 7, Text 1, je mit Schatten 5. | Aus dem Video geschätzt: Stadion 252 (auch „Konto“, sichtbar anders) und 240; Jugend 212; Firmen-Info 254 und 208 ohne Schatten. | immer | Stadion und Jugend: Original; Firmen-Info gelesen |
 | Z2-15 | P3 | ohne eigenen Zweig: Aufruf 0x0B908 in 0x350B6 | Das Meisterfoto bleibt stehen, bis eine Maustaste gedrückt wird. | `SeasonEndTrophyScreen` schließt nach 150 Bildern (2,5 s) von selbst. | jeder Titel | Original gelesen, Remake nachgestellt |
+| Z2-16 | P3 | 0x3E091 0x3E098 | Stadion, Feld der Stufe: Rahmen (213 \| 208) bis (315 \| 218), Klick bei 212 < x < 316. | `StadiumScreen.LevelBox`: x 212 bis 314, Rahmen und Klick ein Pixel zu weit links. | immer | Review `docs/reviews/2026-12-31-zweige-2.md` P3-1: beide |
+| Z2-17 | P3 | 0x2E193 0x2E195 0x2E19A | Totale: Der Kontobalken beginnt bei −2.450.000 Drittel-DM. | `ClubStatisticsScreen.AccountBar`: −2.449.488. | höchstens ein Pixel, schmaler Bereich je Stufe | ebenda P3-2: beide |
 
 ## Zweifelsfälle („Eigenheit oder Fehler?“, Entscheidung Nutzer)
 
@@ -62,6 +66,8 @@ P2 = Wirkung im Spiel oder Bedienung führt in die Irre, P3 = Anzeige und Kleini
 Beleg: beide am em.exe nachgebildet. Z2-10: 0x3D7F8 mit drei Kontoständen, Klick auf das Kino und auf das Stufenfeld; die Züge random(14, 18), random(0, 10), random(0, 2) und
 die Frage 0x4C246 kommen bei 2.000.000 und bei −50.000 DM, bei 1.000 DM nicht. Im Remake mit −50.000 DM keine Frage. Z2-07: 0x34B76 mit dem dritten Endspiel (3:1), danach
 0x32E23 mit Zähler 211, 217, 218, 219 und 232: nur bei 218 drei Ergebnisse.
+
+**Entscheidung des Nutzers (31.12.2026):** Z2-07 und Z2-10 sind Fehler des Originals und werden nicht nachgebaut (`[ABWEICHUNG]`).
 
 ## Widerlegte oder erledigte `[APPROX]`
 
