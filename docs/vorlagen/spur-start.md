@@ -21,10 +21,10 @@ Der Zugriffsabsatz steht in **jedem** Startaufruf eines geplanten Spurlaufs (Spu
 `docs/prozess/anhang.md` F. Geplante Läufe erben Schreibrecht auf das Referenz-Repo, Spuren und Reviews schreiben dort trotzdem
 nie; fehlen Daten oder Bilder, im PR melden – ablegen nur Leitstelle, Nutzer oder lokale Sessions (siehe unten).
 
-**Lokale Session auf dem Rechner des Nutzers** (JK-NUC6CAY, Windows; z. B. DOSBox-Spuren; Nutzer 08.–10.12.2026):
+**Lokale Session auf dem Rechner des Nutzers** (JK-OPTIPLEX, Windows; z. B. DOSBox-Spuren; Nutzer 08.–10.12.2026):
 
 > EM R<runde> <Name> – Repo kaaasi/eishockey-manager-redone. Arbeite nach `docs/vorlagen/spur-start.md`. Spur: `<name>`.
-> Agent: Claude Code (lokal, JK-NUC6CAY). Zuerst in beiden Klonen unter `C:\Github-Repos\` (`eishockey-manager-redone`,
+> Agent: Claude Code (lokal, JK-OPTIPLEX). Zuerst in beiden Klonen unter `C:\Github-Repos\` (`eishockey-manager-redone`,
 > `eishockey-manager-referenz`) `git fetch origin` und `main` auf `origin/main` bringen (nur ohne lokale Änderungen, sonst
 > Rückfrage). Originaldaten aus dem Referenz-Klon; Software nur nach Rückfrage installieren; Rückfragen an den Nutzer erlaubt.
 > Bilder und Spielstände legst du selbst im Referenz-Repo ab und mergst sie selbst (Branch `daten/<name>`, PR und Merge per

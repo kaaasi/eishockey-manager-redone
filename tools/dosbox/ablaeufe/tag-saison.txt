@@ -1,0 +1,9 @@
+# Wie tag-saison-2m für Stände mit einem Manager.
+zustand geladen
+weiter             # Vereinslogo: Tag weiter
+film tagesablauf 300
+seiten tag 200
+warte Hauptmenue
+pause 1000
+zustand tag
+sichern tag

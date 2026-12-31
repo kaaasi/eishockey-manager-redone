@@ -280,6 +280,9 @@ function Initialize-EmMouse([IntPtr]$Window, [int]$Dx = 200, [int]$Dy = 150) {
     Write-Host ("Maus geeicht: {0:N3} x {1:N3} Zähler je Pixel, Zeiger bei ({2}|{3})" -f $script:Scale[0], $script:Scale[1], $p[0], $p[1])
 }
 
+# Zähler je Pixel der letzten Eichung (x, y).
+function Get-EmMouseScale { @($script:Scale) }
+
 function Move-EmPointer([int]$X, [int]$Y) {
     if ($null -eq $script:Scale) { throw "Maus nicht geeicht" }
     Reset-EmMouse
@@ -490,7 +493,8 @@ function Start-EmGame {
         [string]$SaveGame = '', [Parameter(Mandatory)] [string]$GameData,
         [Parameter(Mandatory)] [string]$DosBox, [Parameter(Mandatory)] [string]$Run,
         [string]$DosDate = '', [string]$DosTime = '', [hashtable]$State = @{}, [scriptblock]$Log = { param($t) Write-Host $t },
-        # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels.
+        # Ohne Laden: zurück in der Spielvorbereitung (Maus geeicht), z. B. für Abläufe eines neuen Spiels. Ein trotzdem
+        # genannter Spielstand liegt nur als Platzhalter auf D:, damit „sichern“ ihn überschreiben kann.
         [switch]$NoLoad,
         # Wartezeit zwischen erkanntem Titelbild und Klick (ms); verschiebt srand Nr. 2 (docs/analyse/dosbox-verlauf.md).
         [int]$TitleDelayMs = 500,
@@ -499,13 +503,13 @@ function Start-EmGame {
         # (mitschnitt.ps1).
         [switch]$Debugger, [scriptblock]$OnStart = $null, [string]$DebuggerReady = ''
     )
-    $name = if ($NoLoad) { '' } else { [IO.Path]::GetFileName($SaveGame) }
-    if (-not $NoLoad -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
+    $name = if ($SaveGame) { [IO.Path]::GetFileName($SaveGame) } else { '' }
+    if (($name -or -not $NoLoad) -and $name -notmatch '^[A-Za-z0-9_~-]{1,8}\.HOK$') { throw "Spielstand braucht einen DOS-Namen 8.3 mit Endung .HOK: $name" }
     Assert-EmStartValues $DosDate $DosTime @($GameData, $Run)
     $script:Window = [IntPtr]::Zero
     New-Item -ItemType Directory -Force "$Run\C", "$Run\D", "$Run\bilder" | Out-Null
     Copy-Item -Recurse "$GameData\*" "$Run\C\"
-    if (-not $NoLoad) { Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())" }
+    if ($name) { Copy-Item $SaveGame "$Run\D\$($name.ToUpperInvariant())" }
     $clock = @()
     if ($DosDate) { $clock += "date $DosDate" }
     if ($DosTime) { $clock += "time $DosTime" }
@@ -585,7 +589,7 @@ function Start-EmGame {
     & $Log 'Spielvorbereitung'
     Start-Sleep -Milliseconds 500
     Initialize-EmMouse $h
-    if ($NoLoad) { return [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = '' } }
+    if ($NoLoad) { return [pscustomobject]@{ Proc = $proc; Window = $h; Run = $Run; Captures = "$Run\bilder"; Name = $name } }
 
     # Laden-Dialog: Klick aufs Logo oben (das Notizbuch reagiert in der Spielvorbereitung nicht).
     Invoke-EmClick 160 18

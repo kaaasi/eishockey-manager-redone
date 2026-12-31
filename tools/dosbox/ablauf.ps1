@@ -14,7 +14,7 @@
 #>
 [CmdletBinding()]
 param(
-    # Spielstand *.HOK (DOS-Name 8.3); entfällt mit -OhneLaden
+    # Spielstand *.HOK (DOS-Name 8.3); mit -OhneLaden nur nötig, wenn der Ablauf sichert (Platzhalter, wird überschrieben)
     [string]$SaveGame = '',
     # Name einer Datei unter tools/dosbox/ablaeufe/ (ohne .txt) oder Pfad einer Ablaufdatei
     [Parameter(Mandatory)] [string]$Ablauf,
@@ -84,6 +84,62 @@ function Write-Step([string]$Text) {
     Add-Content -Encoding UTF8 $log $line
 }
 
+# Zustand der Zufallsströme (nur lesen) als Text, $null wenn nicht eindeutig lesbar.
+function Get-RandState($Game) {
+    try {
+        $live = @(Read-EmDgroup $Game.Proc.Id @(0x2C4, 0x5984, 0xE017) |
+            Where-Object { -not ($_.'0x2C4' -eq 0 -and $_.'0x5984' -eq 1) })
+        if ($live.Count -eq 1) { return "$($live[0].'0x5984')/$($live[0].'0xE017')" }
+    } catch { }
+    return $null
+}
+
+# Ging ein Klick verloren? Nur dann darf noch einmal geklickt werden: Das Bild ist auf den Punkt gleich und das Spiel hat seit
+# dem Klick nichts gewürfelt. Steht das Bild, während das Spiel rechnet, oder gleicht die Folgeseite der vorigen fast, kam der
+# Klick an; ein zweiter würde eine Seite überspringen. Ist der Zustand nicht lesbar, gilt der Klick als angekommen.
+function Test-ClickLost($Game, [int[]]$Shown, [string]$Before) {
+    if (Test-EmBusy) { return $false }
+    if ((Compare-EmFrame (Get-EmFrame $Game.Window) $Shown) -gt 0) { return $false }
+    return $Before -and (Get-RandState $Game) -eq $Before
+}
+
+# Eicht die Maus, wenn der Zeiger zu sehen ist. $false: kein Zeiger, das Spiel rechnet noch und wartet nicht auf einen Klick
+# (Beginn der Play-offs: leerer Hintergrund, mehrere Sekunden ohne Zeiger). Zweimal eichen: Wechselt das Bild dazwischen, ist die
+# gefundene Lage falsch, und die beiden Werte weichen ab.
+function Test-PointerReady($Game) {
+    try {
+        Initialize-EmMouse $Game.Window | Out-Null; $one = Get-EmMouseScale
+        Initialize-EmMouse $Game.Window | Out-Null; $two = Get-EmMouseScale
+    } catch {
+        if ($_.Exception.Message -notmatch 'Zeiger nicht gefunden') { throw }
+        return $false
+    }
+    return [Math]::Abs($one[0] / $two[0] - 1) -lt 0.05 -and [Math]::Abs($one[1] / $two[1] - 1) -lt 0.05
+}
+
+# Klickt (Skriptblock, bekommt die Nummer des Versuchs) und wartet auf ein anderes, ruhiges Bild; gibt es zurück.
+function Invoke-ClickUntilNew($Game, [int[]]$Shown, [scriptblock]$Click, [int]$WaitSec, [string]$What) {
+    for ($attemptNo = 1; ; $attemptNo++) {
+        # Spiele zwischen zwei Seiten verstellen die Mausempfindlichkeit des Originals: vor einer Wiederholung neu eichen.
+        if ($attemptNo -gt 1 -and -not (Test-PointerReady $Game)) {
+            Write-Step "${What}: kein Mauszeiger, das Spiel rechnet, warte weiter"
+            return , (Wait-EmStable $Game.Window 120 -Unlike $Shown -MinDiff 0)
+        }
+        $before = Get-RandState $Game
+        & $Click $attemptNo
+        Move-EmPointer 319 239
+        try { return , (Wait-EmStable $Game.Window $WaitSec -Unlike $Shown -MinDiff 20) }
+        catch {
+            if (-not (Test-ClickLost $Game $Shown $before)) {
+                Write-Step "${What}: Klick angekommen, warte weiter"
+                return , (Wait-EmStable $Game.Window 120 -Unlike $Shown -MinDiff 0)
+            }
+            if ($attemptNo -ge 3) { throw }
+            Write-Step "${What}: Klick ohne Wirkung, Versuch $($attemptNo + 1)"
+        }
+    }
+}
+
 # Seitenfolge: je Seite ruhiges Bild abwarten, Foto <name>_NN, dann Klick (Standard rechts in die Bildmitte) und auf ein
 # anderes Bild warten; Ende, sobald das Hauptmenü erscheint (wird mit fotografiert) oder nach $Max Seiten.
 function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts', [int]$X = 160, [int]$Y = 120) {
@@ -100,61 +156,28 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
         $deal = Find-EmNegotiation $shown
         if ($deal -ge 0) {
             # Vertragsverhandlung am Saisonwechsel: immer „Mach ich!“ (Verlängerung anbieten), wie der Nutzer bei FILE84 → FILE85.
-            # Geht der Klick verloren (Bild 20 s unverändert), noch einmal; ein angekommener Klick ändert das Bild immer.
-            for ($a = 1; ; $a++) {
-                Write-Step ("Vertragsverhandlung (Kante y = {0}): Mach ich!{1}" -f $deal, $(if ($a -gt 1) { ", Versuch $a" } else { '' }))
-                Invoke-EmClick 38 ($deal + 56)
-                Move-EmPointer 319 239
-                try { $frame = Wait-EmStable $Game.Window 20 -Unlike $shown -MinDiff 20; break }
-                catch {
-                    if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20 -or (Test-EmBusy)) {
-                        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
-                    }
-                    if ($a -ge 3) { throw }
-                }
-            }
+            Write-Step "Vertragsverhandlung (Kante y = $deal): Mach ich!"
+            $frame = Invoke-ClickUntilNew $Game $shown { param($n) Invoke-EmClick 38 ($deal + 56) -HoldMs (150, 400, 1000)[$n - 1] } 20 'Vertragsverhandlung'
             continue
         }
         if ($screen -eq 'Frage') {
             # Eine Frage wartet auf einen Knopf; der rechte verneint („Kein Gedanke“, „Nein!“): Pokal-Auslosung läuft dann
             # ohne Live-Anzeige und ohne weitere Eingabe weiter.
             # Mit beobachteten Feldern (-Schreiber) läuft die Emulation langsamer und kann einen kurzen Klick verpassen:
-            # bleibt die Frage stehen, erneut und länger drücken.
-            $holds = 200, 800, 2000
-            for ($a = 0; $a -lt $holds.Count; $a++) {
-                Write-Step ('Frage: rechter Knopf (Verneinung){0}' -f $(if ($a) { ", Versuch $($a + 1)" } else { '' }))
-                # Spiele zwischen zwei Seiten (Pokalrunde) verstellen die Mausempfindlichkeit wie im Tagesablauf: neu eichen.
-                if ($a) { Initialize-EmMouse $Game.Window | Out-Null }
-                Invoke-EmClick 190 171 -HoldMs $holds[$a]
-                Move-EmPointer 319 239
-                try { $frame = Wait-EmStable $Game.Window $(if ($a -lt $holds.Count - 1) { 30 } else { 120 }) -Unlike $shown -MinDiff 20; break }
-                catch {
-                    if ($a -eq $holds.Count - 1) { throw }
-                    # Hat sich das Bild schon geändert, kam der Klick an: nur weiter warten, nicht noch einmal klicken.
-                    if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20) {
-                        $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
-                    }
-                }
-            }
+            # dann erneut und länger drücken.
+            Write-Step 'Frage: rechter Knopf (Verneinung)'
+            $frame = Invoke-ClickUntilNew $Game $shown {
+                param($n)
+                Invoke-EmClick 190 171 -HoldMs (200, 800, 2000)[$n - 1]
+            } 30 'Frage'
             continue
         }
         # Zeiger nach dem Klick zurück in die Ecke, dann genügt eine kleine Änderung als „neue Seite“: Die Pokalseite einer
         # Verlängerung („65. Minute“) unterscheidet sich von der vorigen nur in Minute und Ergebnissen (Probe 11.12.2026).
-        # Geht der Klick verloren (Bild 30 s unverändert, z. B. WM-Tabelle mit Mitschnitt), noch einmal und länger drücken.
-        $holds = 150, 300, 800
-        for ($a = 0; $a -lt $holds.Count; $a++) {
-            if ($a) { Write-Step "Seite ${i}: Klick ohne Wirkung, Versuch $($a + 1)" }
-            Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') -HoldMs $holds[$a]
-            Move-EmPointer 319 239
-            try { $frame = Wait-EmStable $Game.Window $(if ($a -lt $holds.Count - 1) { 30 } else { 120 }) -Unlike $shown -MinDiff 20; break }
-            catch {
-                if ($a -eq $holds.Count - 1) { throw }
-                # Hat sich das Bild schon geändert, kam der Klick an: nur weiter warten, nicht noch einmal klicken.
-                if ((Compare-EmFrame (Get-EmFrame $Game.Window) $shown) -gt 20 -or (Test-EmBusy)) {
-                    $frame = Wait-EmStable $Game.Window 120 -Unlike $shown -MinDiff 20; break
-                }
-            }
-        }
+        # Geht der Klick verloren (z. B. WM-Tabelle mit Mitschnitt), noch einmal und länger drücken.
+        $frame = Invoke-ClickUntilNew $Game $shown {
+            param($n) Invoke-EmClick $X $Y -Right:($Button -eq 'rechts') -HoldMs (150, 300, 800)[$n - 1]
+        } 30 "Seite $i"
     }
     Write-Step "Seitenfolge nach $Max Seiten abgebrochen (Hauptmenü nicht erreicht)"
 }
@@ -162,16 +185,21 @@ function Invoke-Pages($Game, [string]$Name, [int]$Max, [string]$Button = 'rechts
 # „Tag weiter“ im Hauptmenü (Vereinslogo), bis es wirkt: Im Hot-Seat schließt der erste Klick oft nur eine Meldung des
 # Managers (Nachrichtenleiste unten), und nach Zwischenbildschirmen geht der erste Klick manchmal verloren. Gewirkt hat der
 # Klick, wenn kein Hauptmenü mehr zu sehen ist oder sich die Infoleiste oben (Datum, Manager, Verein) geändert hat. Erneut
-# geklickt wird nur, wenn sich das Bild 30 s gar nicht ändert oder nach der Änderung 5 s lang dasselbe Hauptmenü ruhig steht
+# geklickt wird nur, wenn der Klick nach 30 s nachweislich verloren ging (Test-ClickLost) oder nach der Änderung 5 s lang dasselbe Hauptmenü ruhig steht
 # (mit Mitschnitt: und der Treiber keine Halte meldet).
 function Invoke-Continue($Game) {
     for ($try = 1; $try -le 4; $try++) {
         Move-EmPointer 319 239; Start-Sleep -Milliseconds 300
         $before = Get-EmFrame $Game.Window
+        $rand = Get-RandState $Game
         Invoke-EmClick 294 53 -HoldMs 200
         Move-EmPointer 319 239
         $changed = $true
-        try { $now = Wait-EmStable $Game.Window 30 -Unlike $before -MinDiff 20 } catch { $changed = $false; $now = Get-EmFrame $Game.Window }
+        try { $now = Wait-EmStable $Game.Window 30 -Unlike $before -MinDiff 20 } catch {
+            $changed = -not (Test-ClickLost $Game $before $rand)
+            if ($changed) { Wait-EmStable $Game.Window 120 -Unlike $before -MinDiff 0 | Out-Null }
+            $now = Get-EmFrame $Game.Window
+        }
         if ($changed) {
             Start-Sleep -Seconds 5
             if (Test-EmBusy) { Write-Step 'weiter: Tag läuft (Mitschnitt meldet Halte)'; return }
@@ -202,11 +230,16 @@ function Invoke-Film($Game, [string]$Name, [int]$MaxSec, [int]$QuietSec = 4) {
             $s = Get-EmScreen $cur
             Write-Step ("Bild {0}_{1:D2}{2}" -f $Name, $k, $(if ($s) { " ($s)" } else { '' }))
         }
-        if ($quiet.Elapsed.TotalSeconds -ge $QuietSec) { break }
+        if ($quiet.Elapsed.TotalSeconds -ge $QuietSec) {
+            # Live-Spiel und Tagesablauf verstellen die Mausempfindlichkeit des Originals: neu eichen.
+            if (Test-PointerReady $Game) { return }
+            Write-Step 'Ruhiges Bild ohne Mauszeiger: das Spiel rechnet, warte weiter'
+            $quiet.Restart(); $prev = $null
+            continue
+        }
         $prev = $cur
         Start-Sleep -Milliseconds 300
     }
-    # Live-Spiel und Tagesablauf verstellen die Mausempfindlichkeit des Originals: neu eichen.
     Initialize-EmMouse $Game.Window | Out-Null
 }
 
