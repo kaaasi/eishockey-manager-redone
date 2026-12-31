@@ -204,7 +204,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Status `funde-verein`:** Erstreview „ja“, drei P3 behoben, wartet auf die Delta-Prüfung der Leitstelle (Claude Code, 31.12.2026, #1593).
 - **Status:** offen.
   - `funde-vertrag-markt`: umgesetzt (#1591), Erstreview ja, zwei P3 behoben, wartet auf die Delta-Prüfung. Z1-02, Z1-03, Z1-06 (Gehalt), Z1-10, Z3-07, Z3-08, Z3-09 (ohne die Aufstellungen), Z3-14 (Verträge), Z3-21, Z3-23 und der Zeilenklick in „Verträge“.
-  - `funde-bedienung` (#1594): alle Funde umgesetzt, Review steht aus.
+  - `funde-bedienung` (#1594): alle Funde umgesetzt, Review „ja“, beide P3 behoben.
 
 ### Spur `verlauf-saison` – Abweichungen der neuen Tage klären
 

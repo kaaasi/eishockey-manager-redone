@@ -170,6 +170,9 @@ public class SetupAuswahlOffenTests
         OpenPicker(d, 0, crest: false);
         OpenPicker(d, 1, crest: true);
         Assert.True(PickerOpen(d));
+        ClickHead(d, 6); // weiterhin die Kopfwahl, nicht die Vereinswahl
+        Assert.Equal([6, 4], screen.Setup.Managers.Select(m => m.Head));
+        d.Press(Key.Enter);
         OpenPicker(d, 3, crest: false);
         ClickHead(d, 7);
         d.Type("Oben");
@@ -247,19 +250,39 @@ public class SetupAuswahlOffenTests
         Assert.Equal("Ö", Typed("\\"));
     }
 
-    /// <summary>Ein Name aus 19 Zeichen übersteht Spielstart, Sichern und den Export als Original-Spielstand.</summary>
-    [GameDataFact]
-    public void Name_19ZeichenBleibenErhalten()
+    /// <summary>
+    /// Ein Name aus 19 Zeichen übersteht Spielstart, Sichern und den Export als Original-Spielstand; bei „nur Weltkugel“ auch im Satz des
+    /// Bundestrainers (Satz 5, 0x5546B–0x55482).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Name_19ZeichenBleibenErhalten(bool worldOnly)
     {
         const string Name = "Willi Fillilli Jill";
         Assert.Equal(ManagerSetup.MaxNameLength, Name.Length);
-        var d = FlowTests.CreateDriver();
-        d.StartNewGame(name: Name);
+        ScreenDriver d;
+        if (worldOnly)
+        {
+            (d, _) = Open();
+            Add(d, 0, 4, Name);
+            d.Click(SetupScreen.ModeFlagHit.X + 5, SetupScreen.ModeFlagHit.Y + 5);
+            d.Click(SetupScreen.StartButton.X + 10, SetupScreen.StartButton.Y + 10);
+        }
+        else
+        {
+            d = FlowTests.CreateDriver();
+            d.StartNewGame(name: Name);
+        }
         var game = d.Host.View.Game;
+        Assert.Equal(worldOnly, game.National.WorldOnly);
         Assert.Equal(Name, game.Managers[0].Name);
         Assert.Equal(Name, SaveGame.Load(SaveGame.Save(game)).Game!.Managers[0].Name);
         var original = OriginalExport.Export(game, File.ReadAllBytes(d.Host.Assets.Game.GraphicsPath(23)));
         Assert.Equal(Name, OriginalSaveHeader.TryRead(original)!.Managers[0].Name);
         Assert.Equal(Name, OriginalImport.TryImport(original, d.Host.Assets.Database, 1).Game!.Managers[0].Name);
+        if (worldOnly)
+            Assert.Equal(OriginalSaveWriter.ManagerName(Name), OriginalSaveGame.Read(original).Block("965B")
+                .AsSpan(OriginalImport.NationalRecord * OriginalSaveGame.ManagerRecordLength, Name.Length).ToArray());
     }
 }
