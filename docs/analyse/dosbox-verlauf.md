@@ -9,8 +9,8 @@ je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main
 Stand 31.12.2026. **Ergebnis: Der Zustand beider Ströme (rand, lrandom) nach dem Tag ist an allen 71 Tagen gleich dem Original.** Die Mitschnitte der
 Tage 39, 44, 54, 55, 57, 58 und 59 (Referenz-Repo, `file94-saison/mitschnitt/`) bestätigen es Zug für Zug: 143.002 Züge, Strom, Reihenfolge und Ergebnis alle gleich.
 Nur an je sechs Zügen der Tage 39 und 54 übergibt das Original die Grenzen als random(1, 0), das Remake als random(0, 1); das Ergebnis ist gleich. Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff` (ohne `--alle`), Zustand gegen `zustand.txt`;
-„nachher“ mit `EM_VERLAUF_MEISTERREST=1` (ohne den Schalter hat Tag 60 21 Felder mehr und Tag 61 eines: Werbebewertung von Manager 1 nach dem
-Saisonwechsel, bekannte `[ABWEICHUNG]`). Test: `VerlaufFile94Tests`.
+vorher und nachher mit `EM_VERLAUF_MEISTERREST=1` (ohne den Schalter hat Tag 60 27 → 25 und Tag 61 1 → 1 Felder: Werbebewertung von Manager 1 nach dem
+Saisonwechsel, bekannte `[ABWEICHUNG]`). Der Torhüterwert zählt im Vergleich die Gegentore wie das Original, im Spiel nicht (unten). Test: `VerlaufFile94Tests`.
 
 | Tag (FILE94) | Felder vorher | nachher | Rest |
 |---:|---:|---:|---|
@@ -45,17 +45,16 @@ Saisonwechsel, bekannte `[ABWEICHUNG]`). Test: `VerlaufFile94Tests`.
 | 57 | 797 (Zustand anders) | 13 | D294 |
 | 58 | 297 (Zustand anders) | 0 | – |
 | 59 | 46 (Zustand anders) | 3 | D294 |
-| 60 | 27 | 4 | Zuschauerstatistik (4) |
-| 61 | 1 | 0 | – |
+| 60 | 6 | 4 | Zuschauerstatistik (4) |
 
-Die übrigen 28 Tage der Saison (4, 10, 11, 12, 13, 15, 16, 17, 19, 20, 27, 28, 31, 32, 33, 34, 35, 37, 38, 40, 41, 43, 47, 49, 50, 51, 52, 53) hatten vorher und nachher 0 Felder. FILE10 „nur Fahne“: Tag 7 12 → 11 (Rest D294), die anderen neun Tage 0 → 0.
+Die übrigen 29 Tage der Saison (4, 10, 11, 12, 13, 15, 16, 17, 19, 20, 27, 28, 31, 32, 33, 34, 35, 37, 38, 40, 41, 43, 47, 49, 50, 51, 52, 53, 61) hatten vorher und nachher 0 Felder. FILE10 „nur Fahne“: Tag 7 12 → 11 (Rest D294), die anderen neun Tage 0 → 0.
 
 **Ursachen:**
 
 | Ursache im Remake | em.exe | Tage |
 |---|---|---|
 | Preis und Gehalt eines neuen Markt-Platzes kamen vom alten Kaderplatz statt vom neuen: Zähler aus dem Pool +0x1B (beim Torhüter Gegentore), Spiele beim Verein und Strafen 0; Spielklasse nach der Satznummer (erst über 52 Klasse 1, das Land im ersten Ländersatz also Klasse 4) | 0x42CB1 → 0x4975C, 0x497A1; 0x34FD5 | 5, 7, 9, 18, 24, 26, 29, 30, 42, 45; Fahne 7 |
-| Der Wert eines Torhüters rechnete mit 0 Toren; 0x49DA9 liest +0x03 für jede Rolle, beim Torhüter stehen dort die Gegentore | 0x49DA9 | 29, 39, 44, 54, 56–59 |
+| Der Wert eines Torhüters rechnete mit 0 Toren; 0x49DA9 liest +0x03 für jede Rolle, beim Torhüter stehen dort die Gegentore. Fehler des Originals, nur im Vergleich nachgebildet | 0x49DA9 | 29, 39, 44, 54, 56–59 |
 | Play-offs und Aufstiegsrunden liefen nacheinander statt in einer Minutenschleife; die Auslosung der Aufstiegsrunden zog Zufall, das Original keinen | 0x31A3C, 0x31ACC (Maske 0xC); 0x30427 | 54, 55, 57 |
 | Plätze und Füllpaare von Gruppen und K.-o.-Runden im Export | 0x3043E, 0x306D4–0x30717, 0x30831, 0x3144F, 0x31A61 | 21–26, 54–58 |
 | Das angezeigte Penaltyschießen legt die Anzeigereihen DGROUP 0xA88D neu an | 0x392A7–0x392D6, 0x39345 | 56 |
@@ -65,14 +64,19 @@ Die übrigen 28 Tage der Saison (4, 10, 11, 12, 13, 15, 16, 17, 19, 20, 27, 28, 
 | Satznummern am Saisonwechsel: Kaderplatz +0x16 und DGROUP 0x38B behalten die Nummer; der Oberliga-Austausch zählte schon in der Folge davor | 0x56238 | 60 |
 
 **Reste:** D294 = Speicherreste hinter dem Text im Nachrichtenblock, auch zwischen zwei Läufen des Originals verschieden. AB7B = 0:0 einer schon entschiedenen
-Pokalpaarung am dritten Termin (0x34B3E; Fehler des Originals, nicht nachgebaut). Strafbank = Tore auf freie Plätze in der überschriebenen Oberliga-Paarung
-(Fehler des Originals, nur Vergleichsschalter). Zuschauerstatistik = Managersatz +0x114/+0x115, Gegner nach dem Satztausch (bekannte `[ABWEICHUNG]`).
+Pokalpaarung am dritten Termin (0x34B3E; Fehler des Originals, nicht nachgebaut). Strafbank = Tore in der überschriebenen Oberliga-Paarung:
+Der Vergleichsschalter `OriginalPairOverwrite` schreibt sie wie in einer Managerpaarung auf freie Kaderplätze (Satz 2) und Pool 0 gut, das Original nicht (wie bei
+FILE73, Tag 1 und 12); im Spiel wirkt der Schalter nicht. Zuschauerstatistik = Managersatz +0x114/+0x115, Gegner nach dem Satztausch (bekannte `[ABWEICHUNG]`).
 
 **Ältere Verläufe** vorher und nachher gleich: FILE73 (Tag 1–15) 5, 24, 0, 0, 0, 2, 0, 0, 0, 0, 0, 7, 0, 7, 0; FILE52 alle 0; FILE84 (mit `MEISTERREST=1`) 6, 29, 0, 0, 0, 0;
-`file80-weltkugel` 1, 1, 1, 1, 1, 1, 2, 1, 910, 910 (Tag 8 mit `OHNE_AUTO=1`).
+`file80-weltkugel` 1, 1, 1, 1, 1, 1, 2, 1, 1, 1 (Tag 8–10 mit `OHNE_AUTO=1`, die Aufnahme lässt den WM-Kader dort leer).
 
-**Nicht behoben, nur gesehen:** `Contracts.LoanSalary` rechnet das Leihgehalt mit den Zählern des Markt-Platzes statt des neuen Kaderplatzes (0x42CB1); in den Verläufen
-kommt keine Leihe vor.
+**Leihgehalt:** 0x42CB1 rechnet es am neuen Kaderplatz (Spiele beim Verein und Strafen 0, gewürfelte Tendenz), `Contracts.LoanSalary` ebenso; in den Verläufen kommt keine
+Leihe vor (Nachbildung mit Art 99 im Review `2026-12-31-verlauf-saison.md`, P3-3).
+
+**Torhüterwert im Spiel** (`[ABWEICHUNG]`, `PlayerValueRule`): Gegentore zählen bei Preis und Gehalt weder als Plus noch als Minus. Die Formel des Originals rechnet nur ein Import mit
+`originalValue` (Szenario `verlauf-tag`, `emtool abgleich`, Tests); mit `EM_VERLAUF_TORHUETERWERT_SPIEL=1` rechnet das Szenario wie das Spiel. Dann weichen in FILE94 zusätzlich
+die Tage 7, 9, 18, 26, 29, 30, 39, 42, 44, 54, 56, 57 und 58 ab, an 39, 44 und 58 auch der Zufallszustand (dort hängen Züge am Wert).
 
 ## Ganze Saison ab FILE94 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
 
