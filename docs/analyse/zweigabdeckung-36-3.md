@@ -10,7 +10,7 @@ Spur `zweige-3` (#1276), Stand `main` c7fe2fb, 31.12.2026. Alle Adressen sind Da
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0x3F000–0x577FF | 61 | 981 | 981 | 712 | 144 | 24 | 101 | 0 |
 
-Die 101 Zweige der Klasse „fehlt“ ergeben 23 Funde: einen P1, acht P2, vierzehn P3. „Bewusst anders“ sind nur die Handbuchfrage (Kopierschutz) und der
+Die Zweige der Klasse „fehlt“ (heute 104) ergeben 24 Funde: einen P1, neun P2, vierzehn P3. „Bewusst anders“ sind nur die Handbuchfrage (Kopierschutz) und der
 versteckte Dauerlauf (DGROUP 0x1DB).
 
 **Wie sicher ist das?** Eine Zuordnung durch einen Bearbeiter, keine zweite, blinde Zuordnung. Beide Seiten wurden gelesen. „umgesetzt“ heißt
@@ -20,6 +20,8 @@ unentdeckte Unterschiede sind auch hier zu erwarten.
 Spalte „Beleg“: **nachgebildet** = die Bytes der Funktion im Emulator (`tools/reverse-engineering/abweichungen/emu16.py`) ausgeführt, Zeichen-, Maus- und
 Dateiaufrufe durch Attrappen ersetzt; **nachgestellt** = Wirkung im Remake mit einem Wegwerftest gezeigt; **gelesen** = nur gelesen. Die Skripte sind nicht eingecheckt.
 Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
+
+Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z3-24, 0x484D4 in Z3-14); die Zähltabellen (Ergebnis, je Funktion) zeigen den Stand davor, die Fundtabellen und die CSV den heutigen.
 
 ## P1 – Werte falsch
 
@@ -35,10 +37,11 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z3-03 | 0x48B20 0x48B55 0x48B6E 0x48B8A 0x48BA9 0x48BBC 0x48D4D 0x48D53 | Ein gehaltener Zahlenpfeil zählt weiter, mit kürzer werdenden Pausen (15, 12, 9, 6, 3, 3 …). | `TacticsScreen.cs:ClickField`: ein Schritt je Klick. | jede Eingabe von Werten | nachgebildet |
 | Z3-04 | 0x5014B 0x50152 0x50158 0x5016D 0x50179 0x5018A | Ligatabelle: Linksklick auf eine Zeile (x < 160, 66 < y < 160) öffnet das Vereinsfenster mit der Seite der Ansicht (Heim, Auswärts, Gesamt). | `TableScreen.cs:Update` kennt keinen Zeilenklick. | jederzeit | nachgebildet |
 | Z3-05 | 0x4DEE4 0x4DEEA 0x4DEF0 0x4DEF9 0x4DF02 0x4DF5F 0x4F119 | Das Vereinsfenster hat die Seiten Heim, Auswärts und Gesamt (Tore je Spiel, Serien, Rekorde). Aus den Paarungen öffnet es links von x 141 Heim, sonst Auswärts. | `ClubInfoWindow.cs` zeigt immer Gesamt. | jedes Fenster aus den Paarungen | Aufrufwerte nachgebildet, Seiten gelesen |
-| Z3-06 | 0x53DD6 | Penaltyschießen mit Darstellung 0 und Tempo unter 70: Der Reporter meldet jeden Schuss („Penalty:“, Verein, „TOR!“ oder „Vergeben“, Schütze) und zieht je Schuss 3 Zufallszahlen, mit Manager am Spiel 4. | `LiveShootoutShots` macht nur die Pause und zieht nicht; die Ereignisse 5 und 6 in `LiveReporter.cs` werden nie benutzt. **Die Zufallsfolge weicht danach ab.** | jedes live verfolgte Penaltyschießen ohne Torszenen | nachgebildet (Tempo 70: 0 Züge), Remake gelesen |
+| Z3-06 | 0x53DD6 | Penaltyschießen mit Darstellung 0 und Tempo unter 70: Der Reporter meldet jeden Schuss („Penalty:“, Verein, „TOR!“ oder „Vergeben“, Schütze) und zieht je Schuss 3 Zufallszahlen, 4 bei Schüssen der Mannschaft eines Managers (beim Gegner 3). | `LiveShootoutShots` macht nur die Pause und zieht nicht; die Ereignisse 5 und 6 in `LiveReporter.cs` werden nie benutzt. **Die Zufallsfolge weicht danach ab.** | jedes live verfolgte Penaltyschießen ohne Torszenen | nachgebildet (Tempo 70: 0 Züge), Remake gelesen |
 | Z3-07 | 0x400EE 0x400F3 0x400F8 0x400FE 0x40107 | Verträge: Rechtsklick auf den Namen (34 < x < 96) öffnet die Spielerdaten. | `ContractsScreen.cs:Update` verlässt den Bildschirm. | jederzeit | nachgebildet und nachgestellt |
 | Z3-08 | 0x41FB6 0x41FC2 0x41FC9 0x41FD3 0x41FDA 0x41FE1 0x41FEF | Verträge: Die Zeile steht in Farbe 0x10 (hört auf), 0x11 (gesperrt) oder 7 (bietet Verlängerung an). 0x10 gilt auch in der Transferliste. | Immer die Farbe der Rolle: Der Manager sieht weder Sperre noch Angebot. | Verträge ab dem ersten Angebot | nachgebildet |
 | Z3-09 | 0x41F61 0x41F68 0x41F79 0x41FF9 0x42000 0x4200A 0x4205C 0x46073 0x4608D 0x460E6 0x46105 | Transferliste: Strich in 0x10 links neben Verletzten; Spieler mit unaufgefordertem Angebot in 0x16; ART bei Ausgeliehenen in 0x13 (alle Listen); eigener Spieler mit offenem Gebot in 0; Artbuchstabe in 0x10 (Nationalspieler) oder 0x16 (Spieler eines Managers). | Diese Farben und der Strich fehlen (`TransferScreen.cs:Draw`). | Transferliste | nachgebildet |
+| Z3-24 | 0x4F1C5 0x4F1E7 | Am Ende der im Spielablauf gezeigten Ligapaarungen (Modus 2) ruft das Original 0x952C mit Schalter 1 für jeden Manager und schreibt den Managerwert (DGROUP 0x974B) aus der Aufstellung dieses Augenblicks neu. Er zählt für Verletzungen (0x38B8F, 0x38C46; Abbruch bei 100) und Strafen (0x35890, Satz des nächsten Managers). | `TurnManagerRegister.ManagerValue` und `LiveTeam.ManagerValue` halten den Wert für den Tag fest. **Die Zufallsfolge kann danach abweichen.** | nach jeder gezeigten Drittelseite der Liga, wenn sich die Aufstellung geändert hat | Review `docs/reviews/2026-12-31-zweige-3.md` P3-1: Aufruf nachgebildet, Wirkung gelesen; verwandt A1126 |
 
 ## P3 – Darstellung, Klickflächen, sehr selten
 
@@ -48,13 +51,13 @@ Vor jeder Umsetzung gilt `AGENTS.md` 2.6 (erst reproduzieren).
 | Z3-11 | 0x5279D | Verletzung mit Darstellung 0: Oben in der Zusammenfassung steht der Vereinsname. | „Verletzt:“ (`LiveReporter.cs:HeaderText`) | nachgebildet und nachgestellt |
 | Z3-12 | 0x4B72B 0x4B82B 0x4B834 0x4B83D 0x4B846 0x4B8D0 0x4B8D6 0x4B8E5 0x4B8F4 | Nachrichten: Datum in Farbe 0x11, wenn weiter unten noch eine Nachricht folgt; Pfeile x 301–319, y 209–219 und 220–229; gedrücktes Bild beim Halten. | `NewsBar.cs`: feste Datumsfarbe; Pfeile x 300–312, y 206–216 und 219–229; kein gedrücktes Bild. | Datum nachgebildet, Rest gelesen |
 | Z3-13 | 0x4BF73 0x4BF78 0x4BF82 0x4BF8A 0x4BF95 0x4BFBB 0x4BFC5 0x4BFCD 0x4BFD8 | Ein Knopf wirkt beim Loslassen auf dem Knopf; Herausziehen bricht ab. | Er wirkt beim Drücken (`Screen.cs:Clicked`), auf allen Bildschirmen. | nachgebildet |
-| Z3-14 | 0x400B2 0x400B8 0x484B2 0x484B9 0x484FC 0x48515 0x48528 0x4853C 0x4877A 0x487AF 0x501BB 0x51A69 | Verträge und Taktik: Ein Linksklick verlässt nur und immer bei y < 14. Taktik: Reiterfläche 24 × 15, Pfeilflächen unten ein Pixel tiefer. Tabelle und Stärken: Nur der Rechtsklick verlässt. | Verträge verlassen auch rechts und unter der Liste, Taktik gar nicht; Reiterfläche 21 × 12; Tabelle und Stärken verlassen auch beim Linksklick neben das Fenster. | Verlassen von Verträge, Taktik und Tabelle nachgebildet, die ersten beiden nachgestellt; Rest gelesen |
+| Z3-14 | 0x484D4 0x400B2 0x400B8 0x484B2 0x484B9 0x484FC 0x48515 0x48528 0x4853C 0x4877A 0x487AF 0x501BB 0x51A69 | Verträge und Taktik: Ein Linksklick verlässt nur und immer bei y < 14. Taktik: Knopf „Aufstellung“ x ab 246 bis zum Rand, y ab 225 (Remake: x 246 bis 317, y ab 224); Reiterfläche 24 × 15, Pfeilflächen unten ein Pixel tiefer. Tabelle und Stärken: Nur der Rechtsklick verlässt. | Verträge verlassen auch rechts und unter der Liste, Taktik gar nicht; Reiterfläche 21 × 12; Tabelle und Stärken verlassen auch beim Linksklick neben das Fenster. | Verlassen von Verträge, Taktik und Tabelle nachgebildet, die ersten beiden nachgestellt; Rest gelesen |
 | Z3-15 | 0x4FD18 0x4FD20 | Das Tendenzgesicht vergleicht auch in den Ansichten Heim und Auswärts mit dem Platz der **Gesamttabelle** vom Vortag. | Vergleich mit dem Platz derselben Ansicht (`TableScreen.cs:Draw`). | nachgebildet: gleiche Gesamtplätze, umgekehrte Heimtabelle, Gesichter wechseln |
 | Z3-16 | 0x537B7 0x53962 | Live-Bildschirm: Gegner im Europapokal (Nummer ab 64) zeigen kb\143. | Die Stelle bleibt leer (`LiveMatchScreen.cs:DrawBuild`). | gelesen, fehlendes Bild nachgestellt |
 | Z3-17 | 0x5405F 0x54067 | Die Wiederholung einer Torszene mit „r“ oder „w“ wählt die Szene neu und zieht dabei aus dem Spielzufall. | Dieselbe Szene ohne Zug; als `[APPROX]` in `GoalSceneCall` bekannt. **Zufallsfolge weicht ab.** | nachgebildet: je Wiederholung ein neuer Ablauf mit eigener Szenenwahl |
 | Z3-18 | 0x53D85 | Ohne einen einzigen Eingesetzten endet die Torszene vor Szenenwahl und Reporter. | Die Szene wird trotzdem gezogen. Praktisch nie. | nachgebildet: kein Ablauf |
 | Z3-19 | 0x5122A | Stärken: Auch die Werte des Bundestrainers werden beim Öffnen neu gerechnet. | Zeigt die gespeicherten Werte (`StatisticsStrength.cs:Compute`). | gelesen |
-| Z3-20 | 0x48EC1 0x48EDC | Beim Verlassen der Taktik werden Zuschläge auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“. | Keine Kürzung. | nachgebildet: 60 und 60 ergibt 40 |
+| Z3-20 | 0x48EC1 0x48EDC | Beim Verlassen der Taktik werden Zuschläge auf 100 − Grundwert gekürzt; betrifft nur „hoher Rückstand“. | Keine Kürzung. | nachgebildet: 60 und 60 ergibt 40. Im Spiel ohne Folge: Das Remake begrenzt Grund und Zuschlag schon vorher auf 100; sichtbar nur beim nächsten Öffnen. |
 | Z3-21 | 0x422A2 | „VERL.“ in Farbe 0x10. | Farbe der Zeile. In der Aufstellung ist das Teil 4 der Spur `aufstellung-reste`; hier zusätzlich die Verträge. | nachgebildet |
 | Z3-22 | 0x43537 | Endet das Infofile genau mit einem Seitenende („#“ oder 27. Zeile), folgt keine leere Seite. | `InfoFileScreen.cs:Layout` hängt eine an. Mit dem Infofile des Originals ohne Wirkung. | nachgebildet |
 | Z3-23 | 0x41C0C 0x41C83 | Markierungslinien in Farbe 0x10 von x 7 bis 236 (Aufstellung), 258 (Verträge), 158 (Transferliste). | Farbe 17, von x 6 bis 232, 259, 163. | nachgebildet |
@@ -84,6 +87,9 @@ Der Nutzer entscheidet; bis dahin gilt „wie im Original“ (`AGENTS.md` 2.9).
 | Z3-11 | Vereinsname statt „Verletzt:“. | unklar. |
 | Z3-15 | Heim- und Auswärtsansicht vergleichen mit dem Gesamtplatz. | wohl Fehler, nur Anzeige. |
 | Z3-20 | Zuschlag gekürzt, statt die Summe zu begrenzen. | Eigenheit. |
+
+**Entscheidungen des Nutzers (31.12.2026):** Z3-01b, Z3-02 (bei „AUTOM.“) und Z3-15 sind Fehler des Originals und werden nicht nachgebaut (`[ABWEICHUNG]`). Z3-17: weiter dieselbe Szene ohne Zug. Z3-01a, Z3-11 und Z3-20
+sind Eigenheiten und werden wie im Original umgesetzt. Z3-02 wirkt im Spiel bis zum Spielende (`docs/reviews/2026-12-31-zweige-3.md`).
 
 ## Beifang ohne eigenen Zweig
 

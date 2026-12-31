@@ -18,6 +18,8 @@ Spur `zweige-1` (#1276), Stand `main` c7fe2fb, 31.12.2026. Alle Adressen sind Da
 **Wie sicher ist das?** Beide Seiten wurden gelesen. „nachgebildet“ = die Bytes der Funktion im Emulator (`emu16.py`) ausgeführt; „nachgestellt“ = im Remake mit einem
 Wegwerftest gezeigt; „Bild“ = am DOSBox-Bild aus dem Referenz-Repo gemessen. Die Skripte und Wegwerftests sind nicht eingecheckt.
 
+Nach dem Erstreview stehen drei Zweige von „umgesetzt“ auf „fehlt“ (Z1-13); die Tabellen dieses Berichts zeigen den Stand davor, die CSV den heutigen.
+
 ## Funde
 
 | Nr. | Rang | Zweige | Original | Remake | Wann | Beleg |
@@ -34,6 +36,7 @@ Wegwerftest gezeigt; „Bild“ = am DOSBox-Bild aus dem Referenz-Repo gemessen.
 | Z1-10 | P3 | 0x047F9; Balken ohne Zweig: 0x04BB3–0x04BDD | Spielerdaten: „Spiele“ hat auch beim Torhüter drei Spalten, nur „GTore“ eine. Tendenzbalken: (Wert − 30) · 100 / 38 sind schon Pixel. | `PlayerInfoPopup.cs:Draw` zeigt beim Torhüter nur die Liga-Spiele. Der Tendenzwert wird zusätzlich mit 94 / 99 gestaucht, der Zeiger steht bis zu 4 Pixel zu weit links (Wert 60: 74 statt 78). | jedes Fenster eines Torhüters bzw. jeder Balken | gelesen, nachgestellt |
 | Z1-11 | P3 | 0x5E192 | Laden/Sichern: Verzeichnisse Farbe 6, Spielstände 24, andere Dateien Farbe 1. Die gewählte Datei ist nicht hervorgehoben. | `SaveLoadScreen.cs:DrawList` zeichnet andere Dateien in 6 und die Auswahl weiß, beides ohne Marke. | sobald andere Dateien im Ordner liegen | Bild: `a338_1` (`EM.EXE`, `INFOFILE` hell), `oberflaeche_0102` |
 | Z1-12 | P3 | 0x5A377 | Training: Beim Wechsel der Art übermalt Farbe 2 die alte Unterstreichung; der Strich bleibt. Beim Öffnen steht er schon unter der zweiten Art. | `TrainingScreen.cs:Draw` zeichnet nur die gelbe Linie. | immer | Bild: `pixel_training`, einziger Unterschied (56 bis 84 \| 238) |
+| Z1-13 | P3 | 0x59FAE 0x5A088 0x5A13D | Training: Die Balken rücken 2 Pixel nach links, wenn eine Gruppe im Kader leer ist; die x-Lage zählt nur weiter, wo ein Balken gezeichnet wird. | `TrainingScreen.cs:BarX` rechnet mit festen Plätzen (148 + 9 · Wert + 2 · Gruppe). | nur mit einer leeren Gruppe | Review `docs/reviews/2026-12-31-zweige-1.md` P3-1: nachgebildet und nachgestellt |
 
 ### Nachbildung zu Z1-01
 
@@ -65,6 +68,8 @@ Die 46 gleichen Starts belegen zugleich Reihenfolge und Grenzen aller übrigen Z
 2. **Z1-11:** Die weiße Hervorhebung der gewählten Datei hat das Original nicht. Entfernen oder als `[REMAKE]` behalten?
 
 Kein Fund ist ein Fehler des Originals.
+
+**Entscheidung des Nutzers (31.12.2026):** beides so lassen. Der Dialog bleibt offen (`[ABWEICHUNG]`), die weiße Hervorhebung bleibt (`[REMAKE]`). Andere Dateien bekommen Farbe 1 wie im Original.
 
 ## Beifang ohne eigenen Zweig
 
