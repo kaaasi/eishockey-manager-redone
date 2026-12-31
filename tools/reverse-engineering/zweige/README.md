@@ -9,7 +9,7 @@ Z="python3 tools/reverse-engineering/zweige/zweige.py gamedata/em.exe"
 $Z zaehlen                  # Zweige je Bereich
 $Z pruefen                  # Soll und Ist je Thema; Rückgabe 1 bei fehlender Stelle, fehlendem Grund, veralteter CSV
 $Z liste --write            # erzeugte Spalten der CSV erneuern, Zuordnungen bleiben (Schlüssel: Adresse)
-$Z zuordnen <datei.tsv>     # Adresse, Zuordnung, Stelle, Grund (Tab-getrennt) in die CSV übernehmen
+$Z zuordnen <datei.tsv>     # Adresse, Zuordnung, Stelle, Grund (Tab-getrennt) in die CSV übernehmen; ändert nur diese Zeilen
 $Z lesen 0xA484             # verkürztes Listing einer Funktion; nur für den Bildschirm, nie einchecken
 ```
 
@@ -22,4 +22,6 @@ $Z lesen 0xA484             # verkürztes Listing einer Funktion; nur für den B
 | `grund` | Pflicht außer bei `umgesetzt` |
 
 Gezählt wird nur Code, der ab einem Funktionsanfang erreichbar ist; Sprungtabellen und Füllbytes, die eine lineare Disassemblierung als
-Befehle liest, fallen heraus. Jeder Zweig `fehlt` muss im Bericht stehen, sonst scheitert `pruefen`.
+Befehle liest, fallen heraus. Jeder Zweig `fehlt` muss mit seiner Adresse im Bericht
+`zweigabdeckung.md` oder in einem Bericht `zweigabdeckung-36-*.md` stehen, sonst scheitert `pruefen`. `zuordnen` ändert nur `zuordnung`, `stelle` und
+`grund` der genannten Zeilen und prüft nur diese; die erzeugten Spalten erneuert allein `liste --write`.

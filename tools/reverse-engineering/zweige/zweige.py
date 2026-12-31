@@ -6,8 +6,10 @@ Usage (path of em.exe first):
     zweige.py <em.exe> liste [--write]             all branches as CSV; --write updates docs/analyse/zweigabdeckung.csv
                                                    (generated columns are renewed, manual columns are kept by address)
     zweige.py <em.exe> pruefen                     target/actual numbers per topic; return code 1 on any mistake in the CSV or if a
-                                                   branch of class "fehlt" is not listed in docs/analyse/zweigabdeckung.md
-    zweige.py <em.exe> zuordnen <file.tsv> ...     merges assignments (address, class, place, reason) into the CSV
+                                                   branch of class "fehlt" is not listed in docs/analyse/zweigabdeckung.md or
+                                                   zweigabdeckung-36-*.md
+    zweige.py <em.exe> zuordnen <file.tsv> ...     merges assignments (address, class, place, reason) into the CSV; changes only the
+                                                   manual columns of the named rows and checks only these rows
     zweige.py <em.exe> lesen 0xA484 [0x54C9F ...]  condensed listing of whole functions for reading; stdout only,
                                                    never commit the output (it is an excerpt of the original)
 
@@ -298,7 +300,9 @@ def write_csv(data: list[dict[str, str]], fh) -> None:
     wr.writerows(data)
 
 
-def merge(old: dict[str, dict[str, str]], known: set[str], files: list[Path]) -> None:
+def merge(old: dict[str, dict[str, str]], known: set[str], files: list[Path]) -> set[str]:
+    """Writes the manual columns of the named rows into `old`, returns their addresses."""
+    named: set[str] = set()
     for path in files:
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip() or line.startswith("#"):
@@ -310,9 +314,18 @@ def merge(old: dict[str, dict[str, str]], known: set[str], files: list[Path]) ->
                 raise SystemExit(f"{path}:{no}: keine Adresse: {parts[0]}")
             if key not in known:
                 raise SystemExit(f"{path}:{no}: {key} ist kein Zweig")
+            if key not in old:
+                raise SystemExit(f"{path}:{no}: {key} fehlt in der CSV, zuerst „liste --write“")
             if parts[1] not in CLASSES:
                 raise SystemExit(f"{path}:{no}: unbekannte Zuordnung „{parts[1]}“")
-            old.setdefault(key, {}).update(zip(MANUAL, parts[1:4]))
+            old[key].update(zip(MANUAL, parts[1:4]))
+            named.add(key)
+    return named
+
+
+def reports(target: Path) -> list[Path]:
+    """Reports that may explain a missing branch: the main report and those of the tracks of round 36."""
+    return [p for p in [target.with_suffix(".md"), *sorted(target.parent.glob("zweigabdeckung-36-*.md"))] if p.exists()]
 
 
 def check(data: list[dict[str, str]], repo: Path) -> list[str]:
@@ -354,6 +367,14 @@ def summary(data: list[dict[str, str]], column: str, order: list[str]) -> str:
     return "\n".join(out)
 
 
+def report_errors(errors: list[str]) -> int:
+    for e in errors:
+        print(e, file=sys.stderr)
+    if errors:
+        print(f"{len(errors)} Fehler", file=sys.stderr)
+    return 1 if errors else 0
+
+
 def main() -> int:
     repo = Path(__file__).resolve().parents[3]
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -373,7 +394,11 @@ def main() -> int:
     old = read_csv(target)
     known = {f"0x{b.addr:05X}" for b in mp.branches}
     if args.befehl == "zuordnen":
-        merge(old, known, [Path(p) for p in args.werte])
+        # only the named rows: generated columns of all other rows stay as they are, so parallel tracks do not collide
+        named = merge(old, known, [Path(p) for p in args.werte])
+        with target.open("w", encoding="utf-8", newline="") as fh:
+            write_csv(list(old.values()), fh)
+        return report_errors(check([row for key, row in old.items() if key in named], args.repo))
     data = rows(mp, old)
     if args.befehl == "zaehlen":
         order = list(dict.fromkeys(r["bereich"] for r in data))
@@ -385,25 +410,20 @@ def main() -> int:
     if args.befehl == "liste" and not args.write:
         write_csv(data, sys.stdout)
         return 0
-    if args.befehl in ("liste", "zuordnen"):
+    if args.befehl == "liste":
         with target.open("w", encoding="utf-8", newline="") as fh:
             write_csv(data, fh)
     lost = [k for k in old if k not in known]
     errors = check(data, args.repo) + [f"{k}: steht in der CSV, ist aber kein Zweig" for k in lost]
     if args.befehl == "pruefen":
         # every missing branch must be explained in the report
-        report = target.with_suffix(".md")
-        text = report.read_text(encoding="utf-8") if report.exists() else ""
-        errors += [f"{r['adresse']}: fehlt, steht aber nicht in {report.name}" for r in data
+        text = "\n".join(p.read_text(encoding="utf-8") for p in reports(target))
+        errors += [f"{r['adresse']}: fehlt, steht aber in keinem Bericht (zweigabdeckung.md, zweigabdeckung-36-*.md)" for r in data
                    if r["zuordnung"] == "fehlt" and r["adresse"] not in text]
         if [r["adresse"] for r in data] != list(old):
             errors.append("CSV ist nicht auf dem Stand des Werkzeugs (Zahl oder Folge der Zweige)")
         print(summary(data, "thema", TOPIC_ORDER + [REST]))
-    for e in errors[:50]:
-        print(e, file=sys.stderr)
-    if errors:
-        print(f"{len(errors)} Fehler", file=sys.stderr)
-    return 1 if errors else 0
+    return report_errors(errors)
 
 
 if __name__ == "__main__":
