@@ -14,12 +14,14 @@ internal static class FolderPicker
 {
     private const string Title = "Ordner mit den Originaldateien (enthält KB und EM.EXE)";
 
-    public static string? Pick(CancellationToken cancel)
+    /// <param name="cancel">Schließt den Dialog.</param>
+    /// <param name="window">Zeichenfläche des Spielfensters in Bildschirmpixeln; der Windows-Dialog öffnet mittig darüber.</param>
+    public static string? Pick(CancellationToken cancel, UI.Rect? window)
     {
         try
         {
             if (OperatingSystem.IsWindows())
-                return WindowsFolderDialog.Show(Title, cancel);
+                return WindowsFolderDialog.Show(Title, window, cancel);
             return TryRun(cancel, "zenity", "--file-selection", "--directory", $"--title={Title}")
                    ?? TryRun(cancel, "kdialog", "--getexistingdirectory", ".", "--title", Title);
         }

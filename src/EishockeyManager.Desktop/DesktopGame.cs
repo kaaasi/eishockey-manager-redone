@@ -1,4 +1,5 @@
-using System.Text;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using EishockeyManager.Formats;
 using EishockeyManager.UI;
 using EishockeyManager.UI.BugReport;
@@ -27,7 +28,17 @@ public sealed class DesktopGame : Game
         (XnaKeys.PageUp, UiKey.PageUp), (XnaKeys.PageDown, UiKey.PageDown),
     ];
 
+    /// <summary>
+    /// So lange darf ein Bild dauern, ehe inzwischen beendete Klicks und Tasten verfallen (<see cref="InputQueue{TKey}.DropCompleted"/>).
+    /// </summary>
+    private static readonly TimeSpan StallLimit = TimeSpan.FromMilliseconds(250);
+
     private readonly GraphicsDeviceManager _graphics;
+    private readonly WindowMode _windowMode = new(Surface.Width * DefaultScale, Surface.Height * DefaultScale);
+    private readonly InputQueue<XnaKeys> _queue = new();
+    private SdlEvents? _events;
+    private long _lastUpdate = Stopwatch.GetTimestamp();
+    private volatile StrongBox<Rect>? _windowArea; // für den Thread der Ordnerwahl
     private ScreenHost? _host;
     private GameFolderNotice? _notice;
     private string? _dropped;
@@ -36,12 +47,10 @@ public sealed class DesktopGame : Game
     private readonly ScreenTransition _transition = ScreenTransition.ForDesktop(); // M-K9, 0x0C5CE
     private TimeSpan _now;
     private readonly byte[] _rgba = new byte[Surface.Width * Surface.Height * 4];
-    private readonly StringBuilder _typed = new();
     private AudioOutput? _audio;
     private SpriteBatch? _batch;
     private Texture2D? _texture;
     private MouseState _previousMouse;
-    private KeyboardState _previousKeys;
     private Rectangle _target;
 
     private GameData? _game;
@@ -64,6 +73,7 @@ public sealed class DesktopGame : Game
             PreferredBackBufferWidth = Surface.Width * DefaultScale,
             PreferredBackBufferHeight = Surface.Height * DefaultScale,
             IsFullScreen = GameSettings.Current.Fullscreen,
+            HardwareModeSwitch = WindowMode.SwitchesDisplayMode,
         };
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
@@ -76,12 +86,15 @@ public sealed class DesktopGame : Game
         Window.TextInput += (_, e) =>
         {
             if (!char.IsControl(e.Character))
-                _typed.Append(e.Character);
+                _queue.Type(e.Character);
         };
+        Window.KeyDown += (_, e) => _queue.KeyDown(e.Key, _queue.IsDown(XnaKeys.LeftControl) || _queue.IsDown(XnaKeys.RightControl));
+        Window.KeyUp += (_, e) => _queue.KeyUp(e.Key);
     }
 
     protected override void LoadContent()
     {
+        _events = SdlEvents.TryAttach(_queue);
         _batch = new SpriteBatch(GraphicsDevice);
         _texture = new Texture2D(GraphicsDevice, Surface.Width, Surface.Height);
         if (_host is not null)
@@ -109,41 +122,29 @@ public sealed class DesktopGame : Game
     {
         _host!.Show(new TitleScreen(_host));
         _audio = AudioOutput.Create(_game!);
-        SettingsSync.Apply(_graphics, _audio.Mixer, _host.Current); // startet die Musik
+        SettingsSync.Apply(_audio.Mixer, _host.Current); // startet die Musik
     }
 
     protected override void Update(GameTime gameTime)
     {
         var mouse = Mouse.GetState();
-        var keys = Keyboard.GetState();
-        bool Pressed(XnaKeys k) => keys.IsKeyDown(k) && !_previousKeys.IsKeyDown(k);
+        if (_events is null)
+            QueueMouseChanges(mouse);
+        if (Stopwatch.GetElapsedTime(_lastUpdate) > StallLimit)
+            _queue.DropCompleted();
+        _lastUpdate = Stopwatch.GetTimestamp();
+        var frame = _queue.Next(IsActive, mouse.LeftButton == ButtonState.Pressed, mouse.RightButton == ButtonState.Pressed);
 
-        if (Pressed(XnaKeys.F11))
+        ReadInput(frame, mouse); // vor dem Umschalten: Die Mausstelle gilt für die Darstellung, die der Spieler gesehen hat
+        if (frame.Pressed(XnaKeys.F11))
             SettingsSync.ToggleFullscreen();
-        if (Pressed(XnaKeys.F8))
+        if (frame.Pressed(XnaKeys.F8))
             _audio?.Mixer.ToggleMute();
-        SettingsSync.Apply(_graphics, _audio?.Mixer, _host?.Current);
+        SettingsSync.ApplyWindow(_graphics, Window, _windowMode);
+        SettingsSync.Apply(_audio?.Mixer, _host?.Current);
 
-        UpdateTarget();
-        _input.Reset();
-        if (_target.Width > 0)
-        {
-            _input.MouseX = (mouse.X - _target.X) * Surface.Width / _target.Width;
-            _input.MouseY = (mouse.Y - _target.Y) * Surface.Height / _target.Height;
-        }
-        _input.LeftClick = IsActive && mouse.LeftButton == ButtonState.Pressed && _previousMouse.LeftButton == ButtonState.Released;
-        _input.LeftDown = IsActive && mouse.LeftButton == ButtonState.Pressed;
-        _input.RightClick = IsActive && mouse.RightButton == ButtonState.Pressed && _previousMouse.RightButton == ButtonState.Released;
-        _input.RightDown = IsActive && mouse.RightButton == ButtonState.Pressed;
-        _input.Wheel = Math.Sign(mouse.ScrollWheelValue - _previousMouse.ScrollWheelValue);
-        foreach (var (xna, ui) in KeyMap)
-            if (Pressed(xna))
-                _input.Keys.Add(ui);
-        _input.Text = _typed.ToString();
-        _typed.Clear();
-
-        var held = new BugReportKeys(Pressed(XnaKeys.F12), keys.IsKeyDown(XnaKeys.LeftControl) || keys.IsKeyDown(XnaKeys.RightControl),
-            keys.IsKeyDown(XnaKeys.Back), keys.GetPressedKeyCount() > 0);
+        var held = new BugReportKeys(frame.Pressed(XnaKeys.F12), frame.PressedWithControl(XnaKeys.Enter), _queue.IsDown(XnaKeys.Back), frame.AnyKey,
+            _bugReport.Window is not null && frame.PressedWithControl(XnaKeys.V) ? SdlEvents.ClipboardText() : "");
         var window = new BugReportWindowInfo(Window.ClientBounds.Width, Window.ClientBounds.Height, _notice is null ? "" : _startProblem);
         if (_bugReport.Update(_input, held, _surface, _notice is null ? _host : null, window))
         {
@@ -164,13 +165,53 @@ public sealed class DesktopGame : Game
         _audio?.Pump();
 
         _previousMouse = mouse;
-        _previousKeys = keys;
         base.Update(gameTime);
+    }
+
+    /// <summary>Überträgt die Eingaben eines Bilds auf das Raster des Spiels.</summary>
+    private void ReadInput(InputFrame<XnaKeys> frame, MouseState mouse)
+    {
+        UpdateTarget();
+        _input.Reset();
+        if (_target.Width > 0)
+        {
+            var (x, y) = frame.ClickAt ?? (mouse.X, mouse.Y);
+            _input.MouseX = (x - _target.X) * Surface.Width / _target.Width;
+            _input.MouseY = (y - _target.Y) * Surface.Height / _target.Height;
+        }
+        _input.LeftClick = frame.LeftClick;
+        _input.LeftDown = frame.LeftDown;
+        _input.RightClick = frame.RightClick;
+        _input.RightDown = frame.RightDown;
+        _input.Wheel = Math.Sign(mouse.ScrollWheelValue - _previousMouse.ScrollWheelValue);
+        foreach (var (xna, ui) in KeyMap)
+            if (frame.Pressed(xna))
+                _input.Keys.Add(ui);
+        _input.Text = frame.Text;
+    }
+
+    /// <summary>Ersatz ohne <see cref="SdlEvents"/>: Maustasten aus dem Vergleich mit dem vorigen Bild; sehr kurze Klicks gehen dann verloren.</summary>
+    private void QueueMouseChanges(MouseState mouse)
+    {
+        Queue(MouseButton.Left, mouse.LeftButton, _previousMouse.LeftButton);
+        Queue(MouseButton.Right, mouse.RightButton, _previousMouse.RightButton);
+
+        void Queue(MouseButton button, ButtonState now, ButtonState before)
+        {
+            if (now == before)
+                return;
+            if (now == ButtonState.Pressed)
+                _queue.ButtonDown(button, mouse.X, mouse.Y);
+            else
+                _queue.ButtonUp(button);
+        }
     }
 
     /// <summary>Meldung „Spielordner fehlt“: Wahl entgegennehmen und bei gültigem Ordner das Spiel starten.</summary>
     private void UpdateNotice()
     {
+        var client = Window.ClientBounds;
+        _windowArea = new StrongBox<Rect>(new Rect(client.X, client.Y, client.Width, client.Height));
         if (_dropped is not null)
         {
             _notice!.Offer(_dropped);
@@ -196,7 +237,7 @@ public sealed class DesktopGame : Game
     private void ShowNotice(string error)
     {
         _startProblem = error;
-        _notice = new GameFolderNotice(error, FolderPicker.Pick);
+        _notice = new GameFolderNotice(error, cancel => FolderPicker.Pick(cancel, _windowArea?.Value));
     }
 
     protected override void Draw(GameTime gameTime)
@@ -210,6 +251,7 @@ public sealed class DesktopGame : Game
         _surface.ToRgba(_rgba);
         _texture!.SetData(_rgba);
 
+        UpdateTarget(); // das Umschalten des Vollbilds hat die Zeichenfläche geändert
         GraphicsDevice.Clear(Color.Black);
         _batch!.Begin(samplerState: SamplerState.PointClamp);
         _batch.Draw(_texture, _target, Color.White);
@@ -234,6 +276,7 @@ public sealed class DesktopGame : Game
         if (disposing)
         {
             _notice?.Dispose(); // Fenster geschlossen, während die Ordnerwahl offen ist: Dialog mitschließen
+            _events?.Dispose();
             _texture?.Dispose();
             _batch?.Dispose();
             _audio?.Dispose();

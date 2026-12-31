@@ -24,18 +24,23 @@ internal static class SettingsSync
         GameSettings.SaveCurrent();
     }
 
-    public static void Apply(GraphicsDeviceManager graphics, AudioMixer? mixer, Screen? current)
+    /// <summary>Vollbild oder Fenster nach der Einstellung.</summary>
+    public static void ApplyWindow(GraphicsDeviceManager graphics, GameWindow window, WindowMode mode)
     {
-        var settings = GameSettings.Current;
-        if (graphics.IsFullScreen != settings.Fullscreen)
-        {
-            graphics.IsFullScreen = settings.Fullscreen;
-            graphics.ApplyChanges();
-        }
+        var client = window.ClientBounds;
+        if (mode.Sync(graphics.IsFullScreen, GameSettings.Current.Fullscreen, client.Width, client.Height) is not { } change)
+            return;
+        graphics.IsFullScreen = change.Fullscreen;
+        graphics.PreferredBackBufferWidth = change.Width;
+        graphics.PreferredBackBufferHeight = change.Height;
+        graphics.ApplyChanges();
+    }
 
+    public static void Apply(AudioMixer? mixer, Screen? current)
+    {
         if (mixer is null)
             return;
-        mixer.EffectsVolume = settings.EffectsVolume;
+        mixer.EffectsVolume = GameSettings.Current.EffectsVolume;
 
         // Musikpegel bleibt beim Standard des Mixers (voll): Die Musik läuft nur im Titelbildschirm und hat keine
         // eigene Einstellung mehr; Ton aus bleibt über F8 (Muted) möglich. Ein fester Wert wäre willkürlich.
