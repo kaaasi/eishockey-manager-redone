@@ -91,6 +91,10 @@ Der Nutzer entscheidet; bis dahin gilt „wie im Original“ (`AGENTS.md` 2.9).
 **Entscheidungen des Nutzers (31.12.2026):** Z3-01b, Z3-02 (bei „AUTOM.“) und Z3-15 sind Fehler des Originals und werden nicht nachgebaut (`[ABWEICHUNG]`). Z3-17: weiter dieselbe Szene ohne Zug. Z3-01a, Z3-11 und Z3-20
 sind Eigenheiten und werden wie im Original umgesetzt. Z3-02 wirkt im Spiel bis zum Spielende (`docs/reviews/2026-12-31-zweige-3.md`).
 
+**Umgesetzt** (Spur `funde-tabellen`, #1592): Z3-04, Z3-05 (dazu DEB-Pokal und Play-offs: links Heim, rechts Auswärts, 0x33ACB), Z3-10, Z3-14 (Tabelle, Stärken), Z3-15 (Marke), Z3-19.
+Nachbildung: `tools/reverse-engineering/abweichungen/r36_tabellen.py`.
+**Berichtigung zu Z3-04:** Eine Grenze bei x 160 gibt es nicht; beide Vergleiche (0x42 und 0xA0) gelten der Maus-y. Der Klick wirkt auf der ganzen Breite des Fensters.
+
 ## Beifang ohne eigenen Zweig
 
 - Verträge und Aufstellung: Der Zeilenklick (`RowAt`) rundet um ein Pixel anders. y 34 trifft im Original Zeile 0, im Remake Zeile 1; die Hinweiszeile rechnet richtig. In den Verträgen umgesetzt (#1591).

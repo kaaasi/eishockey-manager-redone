@@ -69,6 +69,10 @@ die Frage 0x4C246 kommen bei 2.000.000 und bei −50.000 DM, bei 1.000 DM nicht.
 
 **Entscheidung des Nutzers (31.12.2026):** Z2-07 und Z2-10 sind Fehler des Originals und werden nicht nachgebaut (`[ABWEICHUNG]`).
 
+**Umgesetzt** (Spur `funde-tabellen`, #1592): Z2-02, Z2-03, Z2-04 (ohne Jugend), Z2-05, Z2-06, Z2-07 (Marke), Z2-17. Nachbildung: `tools/reverse-engineering/abweichungen/r36_tabellen.py`.
+**Berichtigung zu Z2-03:** Den vollen gelben Balken zeigt nur die Liga. Das Original setzt beim Einstieg nur das Ligabyte auf 0xFF (0x29913–0x29938), die Pokalbytes bleiben 0
+und ergeben keinen Balken; die Aussage oben stammt aus einem Aufbau mit 0xFF in allen Bytes.
+
 ## Widerlegte oder erledigte `[APPROX]`
 
 - `ClubStatisticsScreen`: „kein Aufruf von 0x38:0x118, kehrt nach dem Zeichnen zurück“ ist falsch; 0x2E29B–0x2E2AF wartet auf die rechte Taste (Z2-04). Ebenso der Satz „Kein Warten“ in
