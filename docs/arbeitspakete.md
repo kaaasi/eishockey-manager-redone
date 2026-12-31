@@ -118,7 +118,8 @@ Alle Punkte bisher nur gelesen, außer Teil 5 (nachgebildet, `docs/analyse/dosbo
   `LineupScreen.cs`, `NationalLineupScreen.cs`, `TacticsScreen.cs`, `TeamUi.cs`, Live-Bildschirme; Tests, betroffene Doku. In `OriginalExport.Squads.cs` nur das Feld +0x32 (der Kommentar zu A1134 gehört `regel-reste`).
 - **Abnahme:** je Teil Nachbildung am em.exe und Test rot → grün oder widerlegt mit Beleg (Soll 6); Halt ohne Änderung weiter bytegleich; Felder der Strafbank-Vergleiche nicht schlechter;
   FILE73 Tag 6 ohne das Feld Verein 3 +0x32; Mehrsaisonprobe passiv und aktiv.
-- **Status:** in Arbeit (Claude Code).
+- **Status:** fertig, Review (PR #1573). Alle sechs Teile am em.exe nachgebildet und umgesetzt. Teil 1 nur zur Hälfte bestätigt: Der Einsatz gilt sofort, die Angriffsbits
+  schreibt das Original beim Verlassen der Taktik nicht. Teil 6 wirkt auch im Spiel: „Torhüter draußen“ vom letzten Spiel stellt die Abwehrreihe eines Managervereins nicht mehr um.
 
 ### Spur `regel-reste` – Statistik, Wettbewerbe, Spielstart, Laden/Sichern
 
