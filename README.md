@@ -93,6 +93,7 @@ dotnet run --project src/EishockeyManager.Tools -- screens gamedata screens setu
 - [x] **Meilenstein Live-Spiel (optional abschaltbar):** Anzeigetafel, Reporter, Torszenen – bewusst als letzter Schritt vor v1.0
 - [x] **Release 0.9 – erste öffentliche Testversion (Vorabversion):** Kandidat für v1.0, Fehler aus der Nutzerprobe werden gesammelt
 - [x] **Release 0.91 – zweite Testversion (Vorabversion):** Spielstände ab 0.91 laden in jeder späteren Version
+- [ ] **Release 0.92 – dritte Testversion (Vorabversion):** Fehlersuche Runde 36, Vollbild ohne Umschalten der Auflösung
 - [ ] **v1.0 – Parität:** verhält sich im Wesentlichen wie das Original ([CHANGELOG](CHANGELOG.md), [Abweichungen](docs/analyse/abweichungen-v1-stand-r29.md))
 - [ ] **ab v1.0 – Unabhängig von Originaldateien zur Laufzeit:** eigene Grafiken, Fonts, Daten, Musik und Klänge, sodass
   das Remake ohne DOS-Kopie spielbar ist; die Originaldateien bleiben Beleg und Testgrundlage
