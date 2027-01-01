@@ -205,7 +205,8 @@ public sealed class LiveSessionUmbauTests
     /// ebenso die Nationalspieler des Pools (Datei 0x2A0B5: gemischte Länderfolge, Deutschland neu gezogen) und die Namen des
     /// Poolaufbaus (Datei 0x5AB77–0x5ABA9: doppelt ist auch ein Name vom Kaderplatz eines Managers).
     /// Der Eingriff verlässt die Taktik und schreibt damit den Einsatz des laufenden Spiels (0x48E62, Datei 0x4903E).
-    /// Der Stand führt auch das Kennzeichen, ob ein Blockreiter der Taktik gewählt ist; ohne dieses Feld bleibt der Ablauf derselbe.
+    /// Der Stand führt auch das Kennzeichen, ob ein Blockreiter der Taktik gewählt ist, und den Platz der letzten Vorlage
+    /// (<see cref="ScorerRegister.AssistSlot"/>); ohne diese Felder bleibt der Ablauf derselbe.
     /// </summary>
-    private const string Sollabdruck = "F8EC2C133223BB85";
+    private const string Sollabdruck = "DC917F8C2398FE06";
 }

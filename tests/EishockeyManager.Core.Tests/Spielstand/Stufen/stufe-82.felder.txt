@@ -384,6 +384,7 @@ RelegationGroup.Rounds: IReadOnlyList<MatchDay>
 RelegationGroup.Upper: League
 ReportKind = Intermission,Results,Table
 ScoreSituation = Base,HighLead,NarrowLead,Tied,NarrowDeficit,HighDeficit
+ScorerRegister.AssistSlot: Int32
 ScorerRegister.Slot: Int32
 SeasonEvent = Promotion,Relegation,GermanChampion,CupWinner,EuropeanCupWinner,BestGoalie,TopScorer,FairPlay,ForcedRelegation,YouthJoined,CareerEnded
 SeasonPhase = Running,ClubSeasonOver,SeasonOver,GameOver,Renewals

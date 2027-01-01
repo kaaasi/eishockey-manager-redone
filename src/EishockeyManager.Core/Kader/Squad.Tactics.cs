@@ -155,7 +155,7 @@ public sealed partial class Tactics
     /// [ORIGINAL] Spielvorbereitung 0x8365 für die Anzeige: schreibt die Zeile der Automatik gegen einen Gegner, wenn
     /// der jeweilige Modus „AUTOM.“ ist (Einsatz und Angriff getrennt, Datei 0x8421 bzw. 0x8481). Nur bei Taktiken
     /// mit <see cref="KeepsLastAutoLine"/>; die Werte bleiben bis zum nächsten Spiel stehen, auch über den
-    /// Saisonwechsel. Die Werte im Spiel selbst bestimmt weiter <see cref="EffectiveEffort"/>/<see cref="EffectiveAttack"/>.
+    /// Saisonwechsel. Auch das Nachführen im Spiel liest sie (<see cref="FollowedEffort"/>, <see cref="FollowedAttack"/>).
     /// [ORIGINAL] Ohne Manager (Vereinsfeld 0x16 = 0, Datei 0x842B) schreibt 0x8365 beide Zeilen ohne Blick auf die
     /// Modi (<paramref name="unmanaged"/>).
     /// </summary>
@@ -324,10 +324,11 @@ public sealed partial class Tactics
     {
         if (mode == before)
             return;
-        // [ABWEICHUNG] Ein leerer Block bekommt auch nach einem Reiterklick die gezeigte Zeile; im Original begänne „SEMI“ dort mit Einsatz 0.
+        // [ABWEICHUNG] Ein Block ohne Einsatz bekommt auch nach einem Reiterklick die gezeigte Zeile, der Angriff nur, wenn der Block ganz leer ist (Angriff 0
+        // ist eine gültige Eingabe); im Original begänne „SEMI“ dort mit Einsatz 0.
         var situations = Enum.GetValues<ScoreSituation>();
         var keepEffort = _tabLoaded && situations.Any(s => Effort(block, s) != 0);
-        var keepAttack = _tabLoaded && situations.Any(s => Attack(block, s) != 0);
+        var keepAttack = _tabLoaded && (keepEffort || situations.Any(s => Attack(block, s) != 0));
         var shown = situations.Select(s => (Effort: mode == TacticMode.Semi && keepEffort ? Effort(block, s) : ShownEffort(block, s),
             Attack: mode == TacticMode.Semi && keepAttack ? Attack(block, s) : ShownAttack(block, s))).ToArray();
         set();
@@ -418,6 +419,23 @@ public sealed partial class Tactics
             : _attack[block, 0] + _attack[block, (int)situation];
         return value & MaxAttack;
     }
+
+    /// <summary>
+    /// Einsatz beim Nachführen im Spiel. [ORIGINAL] 0x939A liest die Vereinsfelder 0x2D und 0x27–0x2B, ohne nach „AUTOM.“ zu fragen (Datei 0x93CA–0x9460): Wer
+    /// im Halt auf „AUTOM.“ stellt, spielt bis zum Ende mit den gezeigten Werten weiter, erst die Vorbereitung des nächsten Spiels (0x8365) schreibt die
+    /// Zeile der Automatik. Die eigenen Werte bleiben. Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 2. Ohne festgehaltene Zeile (alte
+    /// Spielstände) wie <see cref="EffectiveEffort"/>.
+    /// </summary>
+    internal int FollowedEffort(int block, int goalDifference, int ownStrength, int opponentStrength) =>
+        EffortMode == TacticMode.Auto && _shownAutoEffort is { } line
+            ? Math.Clamp(line[0] + line[(int)Situation(goalDifference)], 0, MaxEffort)
+            : EffectiveEffort(block, goalDifference, ownStrength, opponentStrength);
+
+    /// <summary>Angriff beim Nachführen im Spiel, sonst wie <see cref="FollowedEffort"/> (Vereinsfelder 0x35–0x3A, Datei 0x94E9–0x9506).</summary>
+    internal int FollowedAttack(int block, int goalDifference, int ownStrength, int opponentStrength) =>
+        AttackMode == TacticMode.Auto && _shownAutoAttack is { } line
+            ? (line[0] + line[(int)Situation(goalDifference)]) & MaxAttack
+            : EffectiveAttack(block, goalDifference, ownStrength, opponentStrength);
 
     /// <summary>„AUTOM.“, „SEMI“, „MANUELL“ (DGROUP 0x5A4).</summary>
     public static string ModeText(TacticMode mode) => mode switch

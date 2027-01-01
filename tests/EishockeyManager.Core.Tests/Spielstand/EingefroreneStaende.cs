@@ -20,7 +20,7 @@ internal static class EingefroreneStaende
     /// </summary>
     public static readonly Dictionary<int, Action<List<Wert>>[]> Abweichungen = new()
     {
-        [81] = [WertAbdruck.NeuesFeld("Tactics._tabLoaded", "False")],
+        [81] = [WertAbdruck.NeuesFeld("Tactics._tabLoaded", "False"), WertAbdruck.NeuesFeld("ScorerRegister.AssistSlot", "0")],
     };
 
     public static string Ordner { get; } = Path.Combine(AppContext.BaseDirectory, "Spielstand", "Stufen");

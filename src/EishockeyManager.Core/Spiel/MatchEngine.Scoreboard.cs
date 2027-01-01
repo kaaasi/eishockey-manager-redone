@@ -87,11 +87,17 @@ public sealed partial class LiveScoreboardRow
     /// und liest danach Schütze [0xE2A7] und Vorlage [0xE2A6] für die Meldung 0x52520 (Datei 0x54089–0x54096). Das Remake wählt
     /// sie nach der Szenenwahl (gleiche Zufallsfolge) und trägt sie an der letzten Chance der Seite nach.
     /// </summary>
-    internal void NameLastChance(int side, Player shooter, Player assist)
+    internal void NameLastChance(int side, Player shooter, Player? assist) =>
+        ChangeLastChance(side, c => c with { Shooter = shooter.Name, Assist = assist?.Name });
+
+    /// <summary>Die letzte Chance der Seite bleibt ohne Meldung (<see cref="ScoreboardChance.Silent"/>).</summary>
+    internal void SilenceLastChance(int side) => ChangeLastChance(side, c => c with { Silent = true });
+
+    private void ChangeLastChance(int side, Func<ScoreboardChance, ScoreboardChance> change)
     {
         var i = chances.FindLastIndex(c => c.Side == side);
         if (i >= 0)
-            chances[i] = chances[i] with { Shooter = shooter.Name, Assist = assist.Name };
+            chances[i] = change(chances[i]);
     }
 
     internal void Finish(MatchReport report)

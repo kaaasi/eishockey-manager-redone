@@ -207,6 +207,83 @@ public sealed class MannschaftFundeTests
     }
 
     /// <summary>
+    /// Angriff 0 in allen Zeilen ist eine gültige Eingabe: Hat der Block einen Einsatz, behält „SEMI“ sie nach dem Reiterklick wie das Original
+    /// (0x485DD–0x4864A). Vorher bekam er die Zeile der Automatik 0/4/5/6/7/4.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Blockreiter_DannSemi_BehaeltAngriffNull(bool matchBetween)
+    {
+        var game = NewGame(3);
+        TestSeason.PlayMatchDay(game);
+        var t = OwnClub(game).Tactics;
+        t.EffortMode = t.AttackMode = TacticMode.Semi;
+        SetOwn(t, 1, [50, 0, 0, 0, 0, 0]);
+        var actions = new GameSession(game).Actions;
+        actions.Squads.SetTacticsBlock(false, 1);
+        actions.Squads.SetTacticsBlock(false, 0);
+        actions.Squads.SetAttackMode(false, TacticMode.Auto);
+        if (matchBetween)
+            TestSeason.PlayMatchDay(actions.View.Game);
+        actions.Squads.SetTacticsBlock(false, 1);
+        actions.Squads.SetAttackMode(false, TacticMode.Semi);
+        Assert.Equal([0, 0, 0, 0, 0, 0], Own(OwnClub(actions.View.Game).Tactics, 1, attack: true));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] „SEMI“ auf „AUTOM.“ im Halt: Das Nachführen 0x939A liest weiter die gezeigten Werte (70 + 1/2/3/9/20, Angriff 1 + 1), erst die
+    /// Vorbereitung des nächsten Spiels schreibt die Automatik (Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 2). Die eigenen Werte bleiben.
+    /// </summary>
+    [Theory]
+    [InlineData(3, 71)]
+    [InlineData(1, 72)]
+    [InlineData(0, 73)]
+    [InlineData(-1, 79)]
+    [InlineData(-3, 90)]
+    public void Automatik_ImSpiel_SpieltMitDenGezeigtenWertenWeiter(int goalDifference, int effort)
+    {
+        var t = new Tactics();
+        t.RecordAutoLine(50, 50);
+        t.EffortMode = t.AttackMode = TacticMode.Semi;
+        SetOwn(t, 0, [70, 1, 2, 3, 9, 20]);
+        for (var i = 0; i < Tactics.Situations; i++)
+            t.SetAttack(0, (ScoreSituation)i, 1);
+        t.SwitchEffortMode(TacticMode.Auto, 0);
+        t.SwitchAttackMode(TacticMode.Auto, 0);
+        Assert.Equal((effort, 2), (t.FollowedEffort(0, goalDifference, 50, 50), t.FollowedAttack(0, goalDifference, 50, 50)));
+        Assert.Equal([70, 1, 2, 3, 9, 20], Own(t, 0));
+
+        t.RecordAutoLine(50, 50); // nächstes Spiel
+        Assert.Equal((t.EffectiveEffort(0, goalDifference, 50, 50), t.EffectiveAttack(0, goalDifference, 50, 50)),
+            (t.FollowedEffort(0, goalDifference, 50, 50), t.FollowedAttack(0, goalDifference, 50, 50)));
+        Assert.Equal([70, 1, 2, 3, 9, 20], Own(t, 0));
+    }
+
+    /// <summary>[ORIGINAL] Dasselbe im laufenden Spiel: Nach „AUTOM.“ im Halt folgt der Einsatz den eigenen Werten, im nächsten Spiel der Automatik.</summary>
+    [GameDataFact]
+    public void Automatik_ImHalt_WirktErstImNaechstenSpiel()
+    {
+        var (run, session, team, club) = File73Halt();
+        club.Tactics.EffortMode = TacticMode.Semi;
+        for (var b = 0; b < Tactics.Blocks; b++)
+            SetOwn(club.Tactics, b, [5, 0, 0, 0, 0, 0]);
+        club.Tactics.StoreShownLine(team.TacticsBlock);
+        Assert.False(run.BeginIntervention(team, club));
+        session.Actions.Squads.SetEffortMode(false, TacticMode.Auto);
+        session.Actions.Matches.LeaveScreen(team, club, InterventionMode.Tactics);
+        Assert.True(run.EndIntervention());
+        var efforts = new List<int>();
+        while (run.Step())
+            efforts.Add(team.Effort);
+        Assert.True(efforts.Count > 2);
+        Assert.All(efforts, e => Assert.InRange(e, 0, 5));
+        while (!run.Completed)
+            run.Release();
+        Assert.Equal([5, 0, 0, 0, 0, 0], Own(club.Tactics, 0));
+    }
+
+    /// <summary>
     /// [ABWEICHUNG] Ein leerer Block bekommt nach dem Reiterklick mit „SEMI“ die gezeigte Zeile, sonst spielte die Mannschaft ohne Einsatz. Nach dem
     /// nächsten Spiel gilt wieder die Automatik (0x8365), auch für einen Block mit eigenen Werten.
     /// </summary>

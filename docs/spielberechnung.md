@@ -821,6 +821,9 @@ Geprüft an `em.exe` (`tools/reverse-engineering/disasm.py`), Tests `MinuteQuota
 - **Taktik im Halt eines Live-Spiels:** Das Verlassen schreibt 0x26 = 0x2D + 0x29 in jedem Modus, auch ohne Änderung (Datei 0x4902B–0x4903E); die
   Angriffsbits 0x2C schreibt der Bildschirm nicht. Mit Reihe überschreibt 0x939A beides in der nächsten geraden Minute (außer „MANUELL“), ohne Reihe gilt der
   Einsatz bis zum Spielende und der Angriff bleibt. `MatchIntervention.OnTacticsLeft`; Nachbildung `r36_aufstellung_reste.py`, Abschnitt 1.
+- **„SEMI“ auf „AUTOM.“ im Halt:** 0x939A fragt nicht nach „AUTOM.“, es liest die Vereinsfelder. Dort stehen nach dem Umschalten weiter die gezeigten Werte, das
+  Spiel läuft mit ihnen zu Ende; erst 0x8365 vor dem nächsten Spiel schreibt die Zeile der Automatik. Die eigenen Werte bleiben. `Tactics.FollowedEffort`,
+  `FollowedAttack`; Nachbildung `r36_funde_reste.py`, Abschnitt 2.
 - **Kein Einsatz-Zuschlag (A178, A182):** der Einsatz wirkt nur über Vereinsfeld 0x26 in 0x368B1/0x977F und 0x87F7;
   `Tactics.EffortStrengthBonus` (±3 um 80) entfällt, `MatchStrength` (nur noch `MatchEngine.Play`) ohne Zuschlag.
 - **Eingesetzt (A168):** Der Kader der Managerpaarung (`LiveSquad.Create`) setzt +0x0A wie der Verein (`Club.IsDressed`

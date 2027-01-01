@@ -41,6 +41,9 @@ public class TorhueterwertTests
         AssertSame(goalie, () => Contracts.ValuePrice(game, manager, goalie));
         AssertSame(goalie, () => game.Transfers.RenewalSalaryThirds(manager, goalie));
         AssertSame(goalie, () => TransferMarket.Price(goalie));
+        AssertSame(goalie, () => game.Squads.ListPrice(goalie)); // Anbieten auf der Transferliste
+        var bidder = game.Clubs.First(c => c != club);
+        AssertSame(goalie, () => game.Squads.PriceWithOffer(goalie, club, bidder, OriginalRandom.FromSeed(1))); // Gebot eines Computervereins
     }
 
     /// <summary>Neuer Kaderplatz: Listenwechsel, Kauf vom Computermarkt und von einem Manager, Leihe.</summary>

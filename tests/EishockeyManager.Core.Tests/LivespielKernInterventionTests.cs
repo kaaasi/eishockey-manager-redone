@@ -117,6 +117,7 @@ public sealed class LivespielKernInterventionTests
         var (game, team, _) = Teams();
         team.Tactics!.EffortMode = TacticMode.Auto;
         team.Tactics.AttackMode = TacticMode.Auto;
+        team.Tactics.RecordAutoLine(50, 50); // die Vorbereitung 0x8365 schreibt die Zeile vor jedem Spiel, 0x939A liest sie
         MatchIntervention.SetEffort(team, 0);
         MatchIntervention.SetAttack(team, 7);
         OriginalMinutes.FollowTactics(team, 0);
