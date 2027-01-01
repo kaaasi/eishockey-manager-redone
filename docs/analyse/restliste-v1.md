@@ -21,7 +21,7 @@ am Markt-Platz, Datei 0x4786A) als echte Restlücken aus den PR-Angaben. 644 `[A
 A1362–A1428), 40 Klassenzeilen zu entfallenen IDs entfernt. Stand: 673 Markerzeilen in 271 Dateien, V 0, D 1, E 474, K 196, X 2.
 
 **Runde 36, Spur `live-tempo` (01.01.2027):** neu A1429–A1434, A818 durch A1433 ersetzt (Meldung nach Kauf, jetzt Klasse E); A1435 und A1436 aus #1620 eingeordnet. Stand: 680 Markerzeilen in
-272 Dateien.
+274 Dateien.
 
 **Runde 35 (Generatorlauf `version-091`, 30.12.2026):** alle seit Runde 28 neu entstandenen Markerzeilen eingeordnet (308 IDs),
 Klassenzeilen zu entfallenen IDs entfernt. Stand: 646 Markerzeilen (`[APPROX]`, `[REMAKE]`, `[ABWEICHUNG]`) in 264 Dateien,
