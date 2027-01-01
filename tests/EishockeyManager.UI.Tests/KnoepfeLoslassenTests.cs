@@ -293,9 +293,10 @@ public sealed class KnoepfeLoslassenTests
     /// ist. Der Klick wirkt trotzdem, auch wenn die Bewegung im selben Bild wie das Loslassen gemeldet wird.
     /// </summary>
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void SprungNachDemLoslassen_KlickWirkt(bool moveReported)
+    [InlineData(true, 1)]
+    [InlineData(false, 1)]
+    [InlineData(true, InputQueue<char>.ReleaseGrace)]
+    public void SprungNachDemLoslassen_KlickWirkt(bool moveReported, int wait)
     {
         var (d, screen) = Probe(Button);
         var queue = new InputQueue<char>();
@@ -310,13 +311,52 @@ public sealed class KnoepfeLoslassenTests
         }
         queue.ButtonDown(MouseButton.Left, 25, 35);
         Next(true, (25, 35));
-        Next(true, (200, 200)); // losgelassen und weg, aber noch nicht gemeldet
+        for (var i = 0; i < wait; i++)
+            Next(false, (200, 200)); // losgelassen und weg, aber noch nicht gemeldet: Die Abfrage zeigt beides zugleich
         queue.ButtonUp(MouseButton.Left, (25, 35));
         if (moveReported)
             queue.Move(200, 200);
         Next(false, (200, 200));
         Next(false, (200, 200));
         Assert.Equal([(25, 35)], screen.Clicks);
+    }
+
+    /// <summary>
+    /// Zeitmodell der Spielschleife: Ereignisse werden einmal je Durchlauf eingesammelt, danach vergeht Zeit, dann laufen ein oder mehrere
+    /// Bilder (Nachholen), und jedes fragt Taste und Stelle frisch ab. Jeder Klick auf den Knopf wirkt einmal, auch wenn die Maus sofort wegspringt.
+    /// </summary>
+    [Fact]
+    public void Zeitmodell_SprungNachDemLoslassen_KeinKlickGehtVerloren()
+    {
+        var random = new Random(7);
+        for (var run = 0; run < 300; run++)
+        {
+            var (d, screen) = Probe(Button);
+            var queue = new InputQueue<char>();
+            double down = 20 + random.NextDouble() * 20, up = down + 5 + random.NextDouble() * 70, away = up + random.Next(3) * random.NextDouble();
+            var events = new Queue<(double At, Action Report)>(
+            [
+                (down, () => queue.ButtonDown(MouseButton.Left, 25, 35)),
+                (up, () => queue.ButtonUp(MouseButton.Left, (25, 35))),
+                (away, () => queue.Move(200, 200)),
+            ]);
+            for (double time = 0; time < 400;)
+            {
+                while (events.TryPeek(out var next) && next.At <= time)
+                    events.Dequeue().Report();
+                time += random.NextDouble() * 16; // Warten, bis das Bild fällig ist
+                for (var updates = random.Next(4) == 0 ? random.Next(2, 8) : 1; updates > 0; updates--, time += 1)
+                {
+                    var frame = queue.Next(active: true, leftDown: time >= down && time < up, rightDown: false);
+                    d.Frame(i =>
+                    {
+                        (i.MouseX, i.MouseY) = frame.Position(time >= away ? (200, 200) : (25, 35));
+                        (i.LeftClick, i.LeftDown) = (frame.LeftClick, frame.LeftDown);
+                    });
+                }
+            }
+            Assert.Equal([(25, 35)], screen.Clicks);
+        }
     }
 
     /// <summary>Gemeldete Bewegung bei gehaltener Taste bricht ab; danach gilt ohne Taste wieder die Abfrage.</summary>
@@ -343,7 +383,8 @@ public sealed class KnoepfeLoslassenTests
         var queue = new InputQueue<char>();
         queue.ButtonDown(MouseButton.Left, 25, 35);
         queue.Next(true, true, false);
-        queue.Next(true, false, false);
+        for (var i = 0; i <= InputQueue<char>.ReleaseGrace; i++)
+            Assert.True(queue.Next(true, false, false).LeftDown);
         var frame = queue.Next(true, false, false);
         Assert.False(frame.LeftDown);
         Assert.Equal((500, 500), frame.Position((500, 500)));

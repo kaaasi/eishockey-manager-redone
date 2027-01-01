@@ -25,8 +25,8 @@ public sealed record InputFrame<TKey>(
     public (int X, int Y)? HeldAt { get; init; }
 
     /// <summary>
-    /// Mausstelle dieses Bilds. Gehalten zählen die gemeldeten Bewegungen und nicht <paramref name="polled"/>: Die Abfrage ist neuer als die
-    /// Ereignisse und kann schon die Stelle nach einem Loslassen zeigen, das erst im nächsten Bild ankommt.
+    /// Mausstelle dieses Bilds. Gehalten zählen die gemeldeten Bewegungen und nicht <paramref name="polled"/>: Die Abfrage ist bei Taste und
+    /// Stelle neuer als die Ereignisse und kann schon die Stelle nach einem Loslassen zeigen, das erst im nächsten Bild ankommt.
     /// </summary>
     public (int X, int Y) Position((int X, int Y) polled) => ClickAt ?? ReleaseAt ?? HeldAt ?? polled;
 
@@ -65,6 +65,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
     private readonly LinkedList<Entry> _pending = [];
     private readonly HashSet<TKey> _keysDown = [];
     private readonly bool[] _held = new bool[2];
+    private readonly int[] _missing = new int[2]; // Bilder in Folge, in denen die Abfrage „los“ sagt und kein Loslassen gemeldet ist
     private (int X, int Y)? _position; // nach dem letzten entnommenen Ereignis der Maus
 
     public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, (x, y)));
@@ -98,9 +99,16 @@ public sealed class InputQueue<TKey> where TKey : notnull
 
     public void Type(char character) => _pending.AddLast(new Entry(Kind.Text, Character: character));
 
+    /// <summary>
+    /// So viele Bilder darf ein Loslassen, das die Abfrage schon zeigt, auf seine Meldung warten. MonoGame holt nach einer Stockung bis zu
+    /// 0,5 s in einem Zug nach, ohne dazwischen Ereignisse einzusammeln: 30 Bilder zu 1/60 s.
+    /// </summary>
+    public const int ReleaseGrace = 30;
+
     /// <summary>Entnimmt die Eingaben des nächsten Bilds.</summary>
     /// <param name="active">Das Fenster hat den Eingabefokus; sonst gelten Mausklicks nicht.</param>
-    /// <param name="leftDown">Die linke Maustaste ist jetzt gedrückt. Löst eine Taste, deren Loslassen nie gemeldet wurde.</param>
+    /// <param name="leftDown">Die linke Maustaste ist jetzt gedrückt. Löst eine Taste, deren Loslassen nie gemeldet wurde, aber erst nach
+    /// <see cref="ReleaseGrace"/> Bildern: Die Abfrage ist neuer als die Ereignisse, meist folgt die Meldung im nächsten Bild.</param>
     /// <param name="rightDown">Ebenso für die rechte.</param>
     public InputFrame<TKey> Next(bool active, bool leftDown, bool rightDown)
     {
@@ -113,16 +121,23 @@ public sealed class InputQueue<TKey> where TKey : notnull
             _pending.RemoveFirst();
 
         var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
-            _keysDown.Count > 0 || keys.Count > 0, text.ToString()) 
+            _keysDown.Count > 0 || keys.Count > 0, text.ToString())
         {
             ReleaseAt = releaseAt, HeldAt = active && _held[0] ? _position : null,
         };
         if (_pending.Count == 0)
         {
-            _held[0] &= leftDown;
-            _held[1] &= rightDown;
+            Settle(0, leftDown);
+            Settle(1, rightDown);
         }
         return frame;
+
+        void Settle(int button, bool down)
+        {
+            _missing[button] = _held[button] && !down ? _missing[button] + 1 : 0;
+            if (_missing[button] > ReleaseGrace)
+                _held[button] = false;
+        }
 
         // false: Das Ereignis und alles danach gehört ins nächste Bild.
         bool Take(Entry e)

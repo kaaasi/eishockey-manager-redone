@@ -159,13 +159,14 @@ public sealed class FensterBedienungTests
         Assert.True(Next().LeftClick);
     }
 
-    /// <summary>Kommt das Loslassen nie an (z. B. Wechsel zur Anmeldung), bleibt die Taste nicht hängen.</summary>
+    /// <summary>Kommt das Loslassen nie an (z. B. Wechsel zur Anmeldung), bleibt die Taste nicht hängen; die Meldung darf bis zu einer halben Sekunde nachkommen.</summary>
     [Fact]
     public void FehlendesLoslassen_HaengtNicht()
     {
         _queue.ButtonDown(MouseButton.Left, 1, 1);
         Assert.True(Next(left: true).LeftDown);
-        Next();
+        for (var i = 0; i <= InputQueue<char>.ReleaseGrace; i++)
+            Next();
         Assert.False(Next().LeftDown);
         Click(MouseButton.Left, 1, 1);
         Assert.True(Next().LeftClick);
