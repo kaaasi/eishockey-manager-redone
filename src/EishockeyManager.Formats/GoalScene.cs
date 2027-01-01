@@ -189,13 +189,17 @@ public static class GoalSceneFigures
     /// <see cref="BitmapFont.LoadFromExe"/>. Figur 0 ist eine graue Scheibe (Farben 0xC6/0xC7, der Puck im Video), Figur 1
     /// eine Scheibe in Farbe 0xFB.
     /// </summary>
-    public static byte[][] LoadBuiltIn(string exePath)
+    public static byte[][] LoadBuiltIn(string exePath) => BuiltInFromExe(File.ReadAllBytes(exePath));
+
+    /// <summary>Wie <see cref="LoadBuiltIn"/> aus dem Dateiinhalt.</summary>
+    public static byte[][] BuiltInFromExe(ReadOnlySpan<byte> exe)
     {
-        var exe = File.ReadAllBytes(exePath);
         if (exe.Length < 0x20 || exe[0] != 'M' || exe[1] != 'Z')
             throw new InvalidDataException("Keine gültige DOS-EXE.");
-        var segment = BinaryPrimitives.ReadUInt16LittleEndian(exe.AsSpan(8)) * 16 + BitmapFont.GraphicsSegment * 16;
+        var segment = BinaryPrimitives.ReadUInt16LittleEndian(exe[8..]) * 16 + BitmapFont.GraphicsSegment * 16;
         const int bytes = BuiltInSize * BuiltInSize;
-        return [exe.AsSpan(segment + BuiltInOffset0, bytes).ToArray(), exe.AsSpan(segment + BuiltInOffset1, bytes).ToArray()];
+        if (segment + BuiltInOffset1 + bytes > exe.Length)
+            throw new InvalidDataException("em.exe ist abgeschnitten (Figuren der Torszenen fehlen).");
+        return [exe.Slice(segment + BuiltInOffset0, bytes).ToArray(), exe.Slice(segment + BuiltInOffset1, bytes).ToArray()];
     }
 }

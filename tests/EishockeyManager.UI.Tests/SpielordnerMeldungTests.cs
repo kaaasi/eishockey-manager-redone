@@ -18,17 +18,16 @@ public sealed class SpielordnerMeldungTests : IDisposable
 
     private string Folder(string name, bool exe = true, string kb = "KB")
     {
-        var root = Path.Combine(_temp, name);
-        Directory.CreateDirectory(Path.Combine(root, kb));
-        if (exe)
-            File.WriteAllBytes(Path.Combine(root, "EM.EXE"), []);
+        var root = SyntheticGameFolder.Create(Path.Combine(_temp, name), kb);
+        if (!exe)
+            File.Delete(Path.Combine(root, "EM.EXE"));
         return root;
     }
 
     private GameFolderNotice Notice(Func<string?>? picker = null) => Notice(picker is null ? null : _ => picker());
 
     private GameFolderNotice Notice(Func<CancellationToken, string?>? picker) =>
-        new("Kein 'gamedata'-Ordner mit den Originaldateien gefunden. Siehe README.", picker, Path.Combine(_temp, "gemerkt.txt"));
+        new("Kein 'gamedata'-Ordner mit den Originaldateien gefunden. " + GameData.Hint, picker, Path.Combine(_temp, "gemerkt.txt"));
 
     private static InputState Click(int x, int y) => new() { MouseX = x, MouseY = y, LeftClick = true };
 
@@ -47,7 +46,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
     }
 
     [Fact]
-    public void NoticeDrawsTextAndMentionsReadme()
+    public void NoticeDrawsTextAndMentionsHelpFile()
     {
         var notice = Notice();
         var surface = new Surface();
@@ -55,7 +54,7 @@ public sealed class SpielordnerMeldungTests : IDisposable
 
         Assert.True(surface.Pixels.Count(p => p != 0) > 2000, "Fenster gezeichnet");
         Assert.True(surface.Pixels.Distinct().Count() >= 4, "Rahmen, Text, Titel, Knopf");
-        Assert.Contains(GameFolderNotice.Wrap("Siehe README, Abschnitt"), l => l.Contains("README"));
+        Assert.Contains(GameFolderNotice.Wrap(GameData.Hint), l => l.Contains("INSTALLATION.txt"));
 
         if (Environment.GetEnvironmentVariable("EM_SCREENSHOT_DIR") is { Length: > 0 } dir) // Bildschirmfoto für den PR (nicht eingecheckt)
         {
@@ -124,6 +123,36 @@ public sealed class SpielordnerMeldungTests : IDisposable
                 Cancelled.Set();
             return null;
         }
+    }
+
+    /// <summary>
+    /// Ein Klick ins Spielfenster verdeckt die offene Wahl: Jeder Klick und Enter holen sie wieder nach vorn, „Beenden“ beendet, und ohne offene
+    /// Wahl geschieht nichts.
+    /// </summary>
+    [Fact]
+    public void ClickWhilePicking_RaisesPicker()
+    {
+        var dialog = new OpenDialog();
+        var raised = 0;
+        using var notice = new GameFolderNotice("", dialog.Pick, Path.Combine(_temp, "gemerkt.txt"), raisePicker: () => raised++);
+        notice.Update(Click(100, 100));
+        notice.Update(Click(40, 195));
+        Assert.True(notice.Picking);
+        Assert.Equal(0, raised);
+
+        notice.Update(new InputState());
+        Assert.Equal(0, raised);
+        notice.Update(Click(40, 195)); // „Wahl läuft ...“
+        notice.Update(Click(100, 100));
+        var enter = new InputState();
+        enter.Keys.Add(Key.Enter);
+        notice.Update(enter);
+        Assert.Equal(3, raised);
+        Assert.True(notice.Picking);
+
+        notice.Update(Click(200, 195));
+        Assert.True(notice.ExitRequested);
+        Assert.Equal(3, raised);
     }
 
     /// <summary>Beenden bei offener Wahl bricht die Wahl ab, damit kein Dialog ohne Fenster offen bleibt.</summary>

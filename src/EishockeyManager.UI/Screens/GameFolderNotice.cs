@@ -33,6 +33,8 @@ public sealed class GameFolderNotice : IDisposable
     private readonly string _problem;
     private readonly Func<CancellationToken, string?>? _picker;
     private readonly string? _rememberedFile;
+    private readonly Func<string, GameFolderReport> _inspect;
+    private readonly Action? _raisePicker;
     private Task<string?>? _picking;
     private readonly CancellationTokenSource _cancel = new();
 
@@ -40,11 +42,16 @@ public sealed class GameFolderNotice : IDisposable
     /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).
     /// Das Token wird abgebrochen, wenn der Nutzer beendet, während die Wahl offen ist; die Wahl schließt dann ihren Dialog.</param>
     /// <param name="rememberedFile">Datei für den gemerkten Pfad (null = Standardort; Tests geben eine eigene an).</param>
-    public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null)
+    /// <param name="inspect">Prüfung des gewählten Ordners (null = <see cref="GameFolderCheck.Inspect"/>).</param>
+    /// <param name="raisePicker">Holt die offene Ordnerwahl nach vorn (null = geht auf diesem System nicht).</param>
+    public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null,
+        Func<string, GameFolderReport>? inspect = null, Action? raisePicker = null)
     {
+        _raisePicker = raisePicker;
         _problem = problem;
         _picker = picker;
         _rememberedFile = rememberedFile;
+        _inspect = inspect ?? GameFolderCheck.Inspect;
     }
 
     /// <summary>Der gewählte, geprüfte Spielordner; nach dem Setzen startet das Spiel.</summary>
@@ -79,6 +86,8 @@ public sealed class GameFolderNotice : IDisposable
             var token = _cancel.Token;
             _picking = Task.Run(() => _picker(token), token); // Dialog und Prüfung blockieren den Fensterthread nicht
         }
+        else if (_picking is not null && (input.LeftClick || input.Pressed(Key.Enter)))
+            _raisePicker?.Invoke(); // der Klick ins Spielfenster hat die Wahl verdeckt
     }
 
     /// <summary>Bricht eine offene Ordnerwahl ab (Fenster geschlossen oder Meldung ersetzt).</summary>
@@ -98,9 +107,9 @@ public sealed class GameFolderNotice : IDisposable
             Error = $"In '{Shorten(path)}' fehlt das Unterverzeichnis 'kb'.";
             return;
         }
-        if (GameFolderSearch.FindEntry(folder, "em.exe") is null)
+        if (_inspect(folder) is { IsComplete: false } report)
         {
-            Error = $"In '{Shorten(folder)}' fehlt die Datei em.exe.";
+            Error = report.Describe(Shorten(folder));
             return;
         }
         try
@@ -153,7 +162,7 @@ public sealed class GameFolderNotice : IDisposable
     /// </summary>
     private List<(IReadOnlyList<string> Lines, byte Color)> Paragraphs()
     {
-        var title = (IReadOnlyList<string>)["Spielordner nicht gefunden"];
+        var title = (IReadOnlyList<string>)["Spielordner fehlt oder ist unvollständig"];
         var problem = Wrap(_problem);
         var explanation = Wrap("Der Eishockey Manager braucht eine eigene Kopie der DOS-Version (Ordner mit KB und EM.EXE).");
         var action = Wrap(_picker is null
@@ -172,7 +181,7 @@ public sealed class GameFolderNotice : IDisposable
         {
             var cut = problem.Take(problemLines).ToList();
             var last = cut[^1];
-            cut[^1] = (last.Length > TextWidth - Ellipsis.Length ? last[..(TextWidth - Ellipsis.Length)] : last) + Ellipsis;
+            cut[^1] = (last.Length > TextWidth - Ellipsis.Length ? last[..(TextWidth - Ellipsis.Length)] : last).TrimEnd('.', ' ') + Ellipsis;
             problem = cut;
         }
 
@@ -186,7 +195,7 @@ public sealed class GameFolderNotice : IDisposable
     }
 
     /// <summary>Letzte Zeile des Fensters; höchstens <see cref="TextWidth"/> Zeichen, sonst stößt sie an den Rahmen.</summary>
-    public const string AlternativeHint = "Oder: Variable EM_GAMEDATA, siehe README";
+    public const string AlternativeHint = $"Hilfe: {GameData.HelpFileName} neben dem Programm";
 
     private static void Line(Surface surface, string text, ref int y, byte color)
     {
@@ -206,7 +215,7 @@ public sealed class GameFolderNotice : IDisposable
     {
         var lines = new List<string>();
         var current = "";
-        foreach (var raw in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var raw in GameText.Simplify(text, EmergencyFont.Has).Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             var word = raw;
             while (word.Length > TextWidth)

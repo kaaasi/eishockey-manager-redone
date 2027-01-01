@@ -86,6 +86,8 @@ internal static class WindowsFolderDialog
     private const uint SwpNoSize = 0x1, SwpNoZOrder = 0x4, SwpNoActivate = 0x10;
     private const uint MonitorDefaultToNearest = 2;
 
+    private static volatile uint _dialogThread; // 0: keine Wahl offen
+
     /// <summary>Zeigt den Dialog und wartet auf die Wahl; null bei Abbruch (Nutzer oder Token).</summary>
     /// <param name="title">Titelzeile.</param>
     /// <param name="window">Bereich, über dessen Mitte der Dialog öffnet; null: Windows wählt die Stelle.</param>
@@ -102,12 +104,17 @@ internal static class WindowsFolderDialog
             started.Set();
             try
             {
+                _dialogThread = threadId;
                 if (!cancel.IsCancellationRequested)
                     result = window is { } area ? ShowCentered(title, area) : ShowOnThisThread(title);
             }
             catch (Exception ex)
             {
                 error = ex;
+            }
+            finally
+            {
+                _dialogThread = 0;
             }
         })
         {
@@ -173,6 +180,23 @@ internal static class WindowsFolderDialog
             GC.KeepAlive(activated);
             GC.KeepAlive(handled);
         }
+    }
+
+    /// <summary>
+    /// Aktiviert den offenen Dialog oder die Rückfrage, die er gerade zeigt; ohne sichtbaren Dialog geschieht nichts. Windows erlaubt das, solange
+    /// das Spiel selbst im Vordergrund ist, also nach einem Klick in sein Fenster.
+    /// </summary>
+    public static void BringToFront()
+    {
+        if (_dialogThread is not (not 0 and var threadId))
+            return;
+        EnumThreadWindows(threadId, (window, _) =>
+        {
+            if (!IsWindowVisible(window) || !IsDialog(window))
+                return true;
+            SetForegroundWindow(GetLastActivePopup(window));
+            return false;
+        }, IntPtr.Zero);
     }
 
     private static bool IsDialog(IntPtr window)
@@ -302,6 +326,13 @@ internal static class WindowsFolderDialog
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsWindowVisible(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetLastActivePopup(IntPtr window);
 
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromRect(ref NativeRect rect, uint flags);

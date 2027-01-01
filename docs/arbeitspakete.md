@@ -106,6 +106,7 @@ Punkt 7, Mitschnitt schlägt Lesart, kein Code aus OpenEM, keine Originaldaten o
   Prüfliste in der Übergabe für die Probe (F11 zwölfmal, Auflösung danach jedes Mal unverändert). Bis zur Probe bleibt #1565 offen.
 - **Status:** Befunde des Erstreviews behoben, wartet auf die Delta-Prüfung der Leitstelle (PR #1572); Probe unter Windows offen, Prüfliste in der Übergabe.
 - **Status `ordnerdialog-lage`** (Einzelfix zu Punkt 4 der Windows-Probe, #1588): fertig, wartet auf Review (PR #1597); Nachprobe auf dem NUC offen, Schritte in der Übergabe.
+- **Status `testpaket-092`** (Fixlauf zu den lokalen Tests am Testpaket 0.92, #1588): F1 bis F7 und O5-1 sowie T092-1 und T092-2 aus dem Erstreview behoben (#1620), wartet auf die Nachprüfung; Probe unter Windows zu F4 bis F6 offen, Schritte in der Übergabe.
 
 ### Spur `aufstellung-reste` – Aufstellung, Verletzung und Taktik
 

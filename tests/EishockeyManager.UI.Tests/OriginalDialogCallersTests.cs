@@ -42,7 +42,7 @@ public class OriginalDialogCallersTests
     [GameDataFact]
     public void TransferQuestion_Talent_UsesOriginalQuestionLayout()
     {
-        var dialog = TransferDialog.ForTalent(250_000);
+        var dialog = TransferDialog.ForTalent(new Manager { Name = "Probe1", Head = 0, ClubIndex = 0, Level = 3 }, 250_000);
         Assert.Equal(OriginalDialog.LeftButton, dialog.ConfirmButton);
         Assert.Equal(OriginalDialog.RightButton, dialog.CancelButton);
         Assert.Equal(OriginalDialog.Window, TransferDialog.QuestionBox);
@@ -58,9 +58,9 @@ public class OriginalDialogCallersTests
     [GameDataFact]
     public void TransferQuestion_AsDialog_CarriesTitleLinesAndButtons()
     {
-        var dialog = TransferDialog.ForTalent(250_000).AsDialog("LetsShow");
+        var dialog = TransferDialog.ForTalent(new Manager { Name = "Probe1", Head = 0, ClubIndex = 0, Level = 3 }, 250_000).AsDialog();
         Assert.Equal(OriginalDialogKind.Question, dialog.Kind);
-        Assert.Equal("LetsShow", dialog.Title);
+        Assert.Equal("Probe1", dialog.Title);
         Assert.Equal(3, dialog.TextLines.Count);
         Assert.Equal("Aber immer!", dialog.LeftText);
         Assert.Equal("Lieber nicht.", dialog.RightText);

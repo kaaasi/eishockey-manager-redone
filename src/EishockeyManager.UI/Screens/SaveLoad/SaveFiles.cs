@@ -158,7 +158,7 @@ public static class SaveFiles
 
     /// <summary>
     /// Text für die Schriften des Spiels: Zeichen, die sich nicht zerlegen lassen (halbe Ersatzpaare wie bei Emojis, nicht belegte und private
-    /// Codepunkte), werden „?“. Fremde Ordner dürfen solche Namen tragen; <see cref="Formats.GameText.Encode"/> bricht daran ab.
+    /// Codepunkte), werden „?“. Fremde Ordner dürfen solche Namen tragen.
     /// </summary>
     internal static string Printable(string text) => string.Concat(text.Select(c => char.GetUnicodeCategory(c)
         is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned or UnicodeCategory.PrivateUse ? '?' : c));

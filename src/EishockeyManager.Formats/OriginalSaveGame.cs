@@ -214,9 +214,9 @@ public sealed class OriginalSaveGame
         if (file.Length < PlainLength)
             throw new InvalidDataException($"Spielstand zu kurz ({file.Length} Byte).");
         if (!file[..Magic.Length].SequenceEqual(System.Text.Encoding.ASCII.GetBytes(Magic)) || file[Magic.Length] != 0)
-            throw new InvalidDataException($"Keine Kennung „{Magic}“ – kein Original-Spielstand.");
+            throw new InvalidDataException("Die Kennung am Dateianfang fehlt, kein Original-Spielstand.");
         if (!file.Slice(0xB0, 4).SequenceEqual(Version))
-            throw new InvalidDataException("Zweite Kennung „EH0“ fehlt.");
+            throw new InvalidDataException("Die zweite Kennung fehlt.");
         if (file.Length != FileLength)
             throw new InvalidDataException($"Länge {file.Length} Byte, erwartet {FileLength}.");
 

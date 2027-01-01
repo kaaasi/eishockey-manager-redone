@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace EishockeyManager.Formats;
@@ -48,21 +49,52 @@ public static class GameText
     {
         var result = new List<byte>(text.Length);
         foreach (var ch in text)
-        {
-            if (CharToSpecial.TryGetValue(ch, out var special))
-            {
-                result.Add(special);
-                continue;
-            }
-            if (IsPlainAscii(ch))
-            {
-                result.Add((byte)ch);
-                continue;
-            }
-            var plain = ch.ToString().Normalize(NormalizationForm.FormD)[0];
-            result.Add(IsPlainAscii(plain) ? (byte)plain : (byte)'?');
-        }
+            result.Add(Code(ch) ?? (byte)'?');
         return result.ToArray();
+    }
+
+    /// <summary>Hat der Spielzeichensatz das Zeichen, notfalls ohne Akzent (é → e)? Sonst zeichnen die Originalfonts „?“.</summary>
+    public static bool CanEncode(char ch) => Code(ch) is not null;
+
+    /// <summary>
+    /// [REMAKE] Ersetzt Zeichen, die eine Schrift nicht hat, durch ähnliche, die sie hat (typografische Anführungszeichen, Gedankenstrich,
+    /// Klammern). Für Meldungen, deren Wortlaut nicht feststeht, etwa Texte von Ausnahmen. Was kein Gegenstück hat, bleibt stehen.
+    /// </summary>
+    /// <param name="has">Zeichen der Schrift; null: Spielzeichensatz (<see cref="CanEncode"/>).</param>
+    public static string Simplify(string text, Func<char, bool>? has = null)
+    {
+        has ??= CanEncode;
+        return string.Concat(text.Select(ch => !has(ch) && Similar(ch) is { } similar && similar.All(has) ? similar : ch.ToString()));
+    }
+
+    private static string? Similar(char ch) => ch switch
+    {
+        '„' or '“' or '”' or '«' or '»' => "\"",
+        '‚' or '‘' or '’' or '`' or '´' => "'",
+        '–' or '—' or '−' or '~' => "-",
+        '…' => "...",
+        '×' => "x",
+        '→' => "->",
+        '€' => "EUR",
+        '[' or '{' => "(",
+        ']' or '}' => ")",
+        '\\' or '|' => "/",
+        '\n' or '\r' or '\t' or '\u00A0' => " ",
+        _ => null,
+    };
+
+    /// <summary>Byte im Spielzeichensatz oder null, wenn er das Zeichen nicht hat.</summary>
+    private static byte? Code(char ch)
+    {
+        if (CharToSpecial.TryGetValue(ch, out var special))
+            return special;
+        if (IsPlainAscii(ch))
+            return (byte)ch;
+        // Halbe Ersatzpaare (Emojis) und nicht belegte Codepunkte lassen sich nicht zerlegen, Normalize wirft dafür.
+        if (char.GetUnicodeCategory(ch) is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned or UnicodeCategory.PrivateUse)
+            return null;
+        var plain = ch.ToString().Normalize(NormalizationForm.FormD)[0];
+        return IsPlainAscii(plain) ? (byte)plain : null;
     }
 
     /// <summary>ASCII-Zeichen, die im Spielzeichensatz unverändert darstellbar sind.</summary>

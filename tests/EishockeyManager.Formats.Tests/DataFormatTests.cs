@@ -44,6 +44,19 @@ public class GameTextTests
         Assert.Equal("a?b"u8.ToArray(), GameText.Encode("a[b")); // '[' ist im Spiel das Ä und wird ersetzt
     }
 
+    /// <summary>Halbe Ersatzpaare und nicht belegte Codepunkte (Ordnernamen, Fehlertexte) ergeben „?“ und keine Ausnahme.</summary>
+    [Fact]
+    public void Encode_ReplacesCharactersThatCannotBeDecomposed() =>
+        Assert.Equal("a????b"u8.ToArray(), GameText.Encode("a\U0001F600\uFFFF\uE000b"));
+
+    [Fact]
+    public void Simplify_KeepsWhatTheFontHas_AndReplacesTheRest()
+    {
+        Assert.Equal("\"Köln\" - (3) x ... é C:/EM", GameText.Simplify("„Köln“ – [3] × … é C:\\EM"));
+        Assert.Equal("[3] \"x\"", GameText.Simplify("[3] “x”", c => c is not ('“' or '”')));
+        Assert.Equal("☃", GameText.Simplify("☃"));
+    }
+
     [Fact]
     public void Encode_Decode_RoundTrip() =>
         Assert.Equal("Düsseldorfer EG", GameText.Decode(GameText.Encode("Düsseldorfer EG")));

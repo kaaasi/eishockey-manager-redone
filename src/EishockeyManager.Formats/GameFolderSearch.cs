@@ -12,6 +12,9 @@ public static class GameFolderSearch
     /// <summary>Umgebungsvariable mit dem Pfad des Spielordners.</summary>
     public const string EnvironmentVariable = "EM_GAMEDATA";
 
+    /// <summary>Quelle „gemerkter Pfad“ in <see cref="Candidates"/>.</summary>
+    public const string RememberedSource = "gemerkter Pfad";
+
     /// <summary>Datei mit dem gemerkten Pfad im Benutzerordner.</summary>
     public const string RememberedFileName = "spielordner.txt";
 
@@ -55,7 +58,15 @@ public static class GameFolderSearch
     {
         if (string.IsNullOrWhiteSpace(chosen))
             return null;
-        var full = Path.GetFullPath(chosen.Trim().Trim('"'));
+        string full;
+        try
+        {
+            full = Path.GetFullPath(chosen.Trim().Trim('"'));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException)
+        {
+            return null; // kein Pfad, z. B. beschädigte Merkdatei
+        }
         if (IsGameFolder(full))
             return full;
         var sub = FindEntry(full, GameData.FolderName);
@@ -85,7 +96,7 @@ public static class GameFolderSearch
         }
 
         if (ReadRemembered(rememberedFile) is { } remembered)
-            yield return ("gemerkter Pfad", remembered);
+            yield return (RememberedSource, remembered);
     }
 
     /// <summary>Üblicher Ort des gemerkten Pfads: <c>%APPDATA%</c> bzw. <c>$XDG_CONFIG_HOME</c> (sonst <c>~/.config</c>).</summary>

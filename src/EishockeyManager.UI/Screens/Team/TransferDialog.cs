@@ -64,6 +64,9 @@ public sealed class TransferDialog
 
     private string _edit = "";
 
+    /// <summary>Name des gefragten Managers (nur <see cref="DialogKind.Talent"/>).</summary>
+    private string _managerName = "";
+
     private TransferDialog(DialogKind kind) => Kind = kind;
 
     public DialogKind Kind { get; }
@@ -156,8 +159,12 @@ public sealed class TransferDialog
         Player = listing.Player,
     };
 
-    /// <summary>Rückfrage zur Talentsuche mit dem Preis (<see cref="FinanceModule.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB).</summary>
-    public static TransferDialog ForTalent(long price) => new(DialogKind.Talent) { Price = price };
+    /// <summary>
+    /// Rückfrage zur Talentsuche mit dem Preis (<see cref="FinanceModule.TalentSearchPrice"/>, gewürfelt Datei 0x3EEAB). [ORIGINAL] Überschrift
+    /// ist der Name des Managers am Zug: Datei 0x46969–0x46971 übergibt DGROUP 0xA70E an das Fragefenster 0x4C246.
+    /// </summary>
+    public static TransferDialog ForTalent(Manager manager, long price) =>
+        new(DialogKind.Talent) { Price = price, _managerName = manager.Name };
 
     /// <summary>
     /// [REMAKE] Verweise nach einem Rücksprung der Session im neuen Spielstand auflösen (<see cref="TransferReferences"/>); Betrag und
@@ -249,7 +256,6 @@ public sealed class TransferDialog
             DialogKind.Buy => Player!.Name + " kaufen",
             DialogKind.Loan => Player!.Name + " leihen",
             DialogKind.Bid => "ANGEBOT von " + Bid!.Buyer.Name,
-            DialogKind.Talent => "LetsShow",
             _ => "Transfermarkt",
         });
         if (IsBuyOrLoan)
@@ -315,7 +321,7 @@ public sealed class TransferDialog
 
     private string Title => Kind switch
     {
-        DialogKind.Talent => "LetsShow",
+        DialogKind.Talent => _managerName,
         DialogKind.Subsidy => Subsidy!.Manager.Name,
         DialogKind.Seller => Question!.Seller.Name,
         DialogKind.Unfair => Listing!.Seller!.Name,
@@ -323,7 +329,7 @@ public sealed class TransferDialog
     };
 
     /// <summary>Frage als Baustein: Überschrift, drei Zeilen, links Zusage (Zeile 4), rechts Absage (Zeile 5).</summary>
-    public OriginalDialog AsDialog(string? title = null)
+    public OriginalDialog AsDialog()
     {
         string[] lines = Kind switch
         {
@@ -333,7 +339,7 @@ public sealed class TransferDialog
             DialogKind.Unfair => TransferMarket.Message(TransferResult.Unfair),
             _ => ["Nehmen Sie das Angebot", $"({GameState.FormatMoney(Price)}) für", Player!.Name + " an ?"],
         };
-        return new OriginalDialog(OriginalDialogKind.Question, title ?? Title, lines[0], lines[1], lines.Length > 2 ? lines[2] : "",
+        return new OriginalDialog(OriginalDialogKind.Question, Title, lines[0], lines[1], lines.Length > 2 ? lines[2] : "",
             ConfirmText, CancelText);
     }
 }

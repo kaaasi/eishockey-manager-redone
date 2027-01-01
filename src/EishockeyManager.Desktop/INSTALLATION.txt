@@ -1,0 +1,53 @@
+Eishockey Manager Redone - Paket ohne Originaldateien
+=====================================================
+
+Dieses Paket enthält KEINE Dateien des Originalspiels (Software 2000, DOS 1993).
+Zum Spielen brauchst du eine eigene Kopie der DOS-Version: den Ordner mit
+EM.EXE und den Unterordnern KB und TORE. Groß- und Kleinschreibung ist egal.
+
+Erster Start
+------------
+  1. Das ZIP-Paket in einen eigenen Ordner entpacken.
+  2. EishockeyManager.exe starten. Findet das Spiel keine Originaldateien,
+     erscheint die Meldung "Spielordner fehlt oder ist unvollständig".
+  3. Auf "Ordner wählen" klicken (oder Enter drücken) und den Ordner der
+     DOS-Version wählen. Du kannst ihn auch auf das Fenster ziehen.
+
+Das Spiel prüft den Ordner und nennt fehlende oder beschädigte Dateien. Ist er
+vollständig, merkt es ihn sich und fragt beim nächsten Start nicht mehr. Die
+Originaldateien werden nur gelesen. Fehlt der Ordner TORE, läuft das Spiel ohne
+Torszenen.
+
+Ohne Ordnerwahl geht es auch so:
+  - Neben EishockeyManager.exe einen Ordner "gamedata" anlegen (er liegt dem
+    Paket nicht bei) und den Inhalt der DOS-Version hineinkopieren, sodass es
+    gamedata\em.exe und gamedata\kb\0.vga gibt.
+  - Den Ordner als Startargument oder in der Umgebungsvariable EM_GAMEDATA
+    angeben.
+Ein vollständiger Ordner von hier hat Vorrang vor dem gemerkten.
+
+Bedienung
+---------
+  F8                        Ton aus und an
+  F11                       Vollbild aus und an
+  F12                       Fehler melden: hält das Spiel an und öffnet ein
+                            Fenster für die Beschreibung; Strg+Enter speichert,
+                            Esc bricht ab
+  Esc / rechte Maustaste    zurück
+
+Wo liegt was?
+-------------
+  Spielstände     %APPDATA%\EishockeyManagerRedone\Spielstaende
+                  (auch das automatische Speichern, AUTOSAVE.ems)
+  Einstellungen   %APPDATA%\EishockeyManagerRedone\einstellungen.json
+  Spielordner     %APPDATA%\EishockeyManagerRedone\spielordner.txt
+                  (Datei löschen, damit das Spiel wieder fragt)
+  Fehlerberichte  Ordner "Fehlerberichte" neben EishockeyManager.exe; lässt er
+                  sich dort nicht anlegen, in %APPDATA%\EishockeyManagerRedone
+
+%APPDATA% kannst du so in die Adresszeile des Explorers eingeben. Spielstände
+bleiben erhalten, wenn du das Paket löschst oder durch ein neues ersetzt.
+Es wird nichts verschickt. Fehlerberichte enthalten ein Bild aus dem Spiel,
+bitte nicht öffentlich hochladen.
+
+Weitere Hinweise: https://github.com/kaaasi/eishockey-manager-redone#installation
