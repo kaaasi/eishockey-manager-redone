@@ -38,7 +38,7 @@ Pixel = abweichende Pixel (6 Bit) von 76 800. „gleich“ = pixelgleich.
 | Bildschirm (Datei `pixel_…`) | Pixel | Ergebnis | Fundstelle (x, y) | K-ID | Issue |
 |---|---:|---|---|---|---|
 | hauptmenue, kachel_manager … kachel_gemischtes (7) | 3360 | nur Infoleiste: Kopfzeile ohne Schatten, linke Rahmenkante; Kachelreihen und Auswahlrahmen gleich | 0–319, 21–76 | – | #1231 |
-| finanzen | 9263 | Kurskästen (8,8,8) gegen 9–13; Knopf „Buch“ (Remake); Kurslinien (Verlauf) | 47–141, 104–236; 4–33, 58–69 | A314/A317 (Linie) | #1241 |
+| finanzen | 9263 | Kurskästen (8,8,8) gegen 9–13; Knopf „Buch“ (Remake, der einzige Rest: 288 Pixel); Kurslinien (Verlauf, erledigt: `LineDrawing`) | 47–141, 104–236; 4–33, 58–69 | A314/A317 (Linie) | #1241 |
 | werbung | 621 | „Saldo :“ ohne Abstand; Textfarbe (0,1,9) statt 0 | 95–302, 219–232 | – | #1241 |
 | stadion | 2076 | Beschriftung „Verkehrsanb.:“, Lage der Werte in der Textleiste | 0–319, 168–239 | – | #1241 |
 | jugend | 4528 | Achse ohne Teilstriche; „n.Platz m.Liga“ farbig statt dunkel schattiert | 31–270, 25–135 | A329, A330 | #1241 |
@@ -123,8 +123,8 @@ diese Zeile vorher wie nachher 757 bzw. 859 Pixel). Kein Bild steigt.
   zwischen x und x + 59, gedrückt nicht versetzt. Tabellen: x = 30 + 102 · i, alle ungedrückt (Datei 0x4F85A–0x4F899).
   Spieler-Statistik nutzt denselben Knopf. Taktik-Reiter als erhabener Kasten (Form 0x43C38, Kante und Füllung 4), Schrift 0x1D,
   gewählt 0x1E, Schatten 2 (vermessen an `pixel_taktik`). Stärken 1./2. Liga pixelgleich.
-- **Offen aus #1231:** Tabellenkurve (Linienverlauf, Lage der Platzzahl; 28 Pixel in `saisonende_hauptmenue_vorher`, rund
-  57 in `saisonende_zug_spieler2`), `RankCurve` ist `[APPROX]`. Dieselbe Datumsformatierung zeigt der Posteingang
+- **Aus #1231:** Die Tabellenkurve ist pixelgleich (Linie nach 0x11935, `LineDrawing`; `saisonende_hauptmenue_vorher` 0 Pixel), ebenso Taktik und Aufstellung
+  aus FILE85. Dieselbe Datumsformatierung zeigt der Posteingang
   (`InboxScreen`, ohne Bild). „und tschüß“: Rest ist die Kachelreihe (#1241, Teil 3).
 
 ### Teil 2 – Zahlenspalten (#1232) und Zeilenfarbe (#1234)

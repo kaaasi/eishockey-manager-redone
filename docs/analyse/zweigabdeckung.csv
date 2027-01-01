@@ -506,10 +506,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x09368,0x091FF,Basis 0x62c,Spiel,Schleife,MatchEngine.LineChanges.cs,332,umgesetzt,MatchEngine.LineChanges.cs:LinesByEnergy,
 0x09381,0x091FF,Basis 0x62c,Spiel,Schleife,MatchEngine.LineChanges.cs,357,umgesetzt,MatchEngine.LineChanges.cs:LinesByEnergy,
 0x093A8,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,ohne Wirkung,,"Prüft nur die Vereinsnummer gegen 149; alle Aufrufer übergeben gültige Vereinssätze, der Abbruch ist nie erreichbar."
-0x093F1,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;MatchEngine.Minutes.cs:FollowTactics,
-0x09409,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;MatchEngine.Minutes.cs:FollowTactics,
-0x09422,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;MatchEngine.Minutes.cs:FollowTactics,
-0x09444,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;MatchEngine.Minutes.cs:FollowTactics,
+0x093F1,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;Squad.Tactics.cs:FollowedEffort;MatchEngine.Minutes.cs:FollowTactics,
+0x09409,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;Squad.Tactics.cs:FollowedEffort;MatchEngine.Minutes.cs:FollowTactics,
+0x09422,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;Squad.Tactics.cs:FollowedEffort;MatchEngine.Minutes.cs:FollowTactics,
+0x09444,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Situation;Squad.Tactics.cs:FollowedEffort;MatchEngine.Minutes.cs:FollowTactics,
 0x09494,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,MatchEngine.Minutes.cs:FollowTactics,
 0x09496,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,MatchEngine.Minutes.cs:FollowTactics,
 0x0949C,0x0939A,Basis 0x62c,Spiel,Bedingung,Squad.Tactics.cs,0,umgesetzt,MatchEngine.Minutes.cs:FollowTactics,
@@ -1188,15 +1188,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x28A05,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:DrawSettings;GameSetup.cs:CountsForHighscore,"Notizblock nur, wenn die Einstellungen für die Bestenliste zählen."
 0x28A2A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,Highscore.cs:Key,Schlüssel der Bestenliste.
 0x28A38,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,Highscore.cs:Key,Schlüssel der Bestenliste.
-0x28A72,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28A79,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28A81,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28A8A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28A93,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28A9A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28AA4,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28ABA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
-0x28ACA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
+0x28A72,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28A79,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28A81,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28A8A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28A93,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28A9A,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28AA4,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28ABA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
+0x28ACA,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:FieldAt;SetupScreen.cs:UpdateNormal,"Zeile und Feld unter der Maus, auch in der Lücke zwischen den Zeilen."
 0x28AD3,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,bewusst anders,GameSetup.cs:ManagerRowFor;SetupScreen.cs:ClearRow,"Nur Weltkugel: Der Linksklick wirkt immer auf Zeile 0. [ABWEICHUNG] Der Rechtsklick leert die angeklickte Zeile, nicht die erste."
 0x28AD9,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,GameSetup.cs,0,umgesetzt,SetupScreen.cs:HeadArea;SetupScreen.cs:LogoArea,Zeile und Feld unter der Maus.
 0x28B19,0x28165,Ov 0xd8 (3606),Bildschirme mit Regeln,Bedingung,SetupScreen.cs,0,umgesetzt,SetupScreen.cs:ClearRow,"Rechtsklick leert Kopf und Verein der Zeile, die übrigen behalten ihren Platz."
@@ -1766,10 +1766,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x30160,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,161,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
 0x30198,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,105,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
 0x301A7,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,90,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
-0x30212,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
-0x30217,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
-0x30237,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
-0x3023D,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Update,Pfeile laufen im Kreis über fünf Spieltage.
+0x30212,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
+0x30217,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
+0x30237,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
+0x3023D,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
 0x3024C,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:ShowTeam,
 0x3025D,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
 0x30268,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:FlagAt,Flagge unter der Maus.
@@ -3469,7 +3469,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4172F,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Row,Erste und letzte Zeile.
 0x41740,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Row,Linke oder rechte Taste liefert die Zeile unter der Maus.
 0x41747,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Row,Linke oder rechte Taste liefert die Zeile unter der Maus.
-0x4174F,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Row,Linke oder rechte Taste liefert die Zeile unter der Maus.
+0x4174F,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Row;TeamUi.cs:HoverRow,"Ein Klick in die Liste löscht die Markierungslinien, bevor ein Fenster aufgeht."
 0x417D2,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,ohne Wirkung,,Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
 0x417D8,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,ohne Wirkung,,Unveränderte Zeile oder Spalte wird nicht neu gezeichnet; das Remake zeichnet jedes Bild ganz.
 0x41807,0x41683,Ov 0x108 (4D30),übrige,Bedingung,PlayerHintLine.cs,0,umgesetzt,PlayerHintLine.cs:Text,Ohne Zeile oder Spalte bleibt die Hinweiszeile leer.
@@ -3718,9 +3718,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4488A,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4488F,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x448A8,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,23,umgesetzt,RankCurve.cs:Draw,
-0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,114,umgesetzt,RankCurve.cs:DrawOne,
-0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,99,umgesetzt,RankCurve.cs:DrawOne,
-0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,58,umgesetzt,RankCurve.cs:DrawOne,
+0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,114,umgesetzt,RankCurve.cs:DrawNumber,
+0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,99,umgesetzt,RankCurve.cs:DrawNumber,
+0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,58,umgesetzt,RankCurve.cs:DrawNumber,
 0x44979,0x445E0,Ov 0x110 (502F),übrige,Schleife,ClubInfoWindow.cs,5,umgesetzt,RankCurve.cs:Draw,
 0x44982,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,4,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
 0x44992,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,20,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
@@ -4376,20 +4376,20 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4BEA8,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,15,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
 0x4BEB5,0x4BE17,Ov 0x120 (57D6),Spiel,Schleife,LineupScreen.cs,28,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
 0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,36,ohne Wirkung,ButtonField.cs:Add,Freie Plätze der Knopfliste (zehn); das Remake führt eine Liste ohne Grenze.
-0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
-0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
-0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,87,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
-0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,101,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,87,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,101,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
 0x4BF2C,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,111,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
 0x4BF73,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,182,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,187,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,197,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,205,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,216,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,254,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,264,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,272,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,283,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,187,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,197,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,205,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,216,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,254,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,264,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,272,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,283,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
 0x4BFE5,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,296,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
 0x4C053,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C05C,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
@@ -4970,9 +4970,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5405F,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
 0x54067,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
 0x5409A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,4,umgesetzt,LiveMatchScreen.cs:Report,
-0x540A1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,11,umgesetzt,LiveMatchScreen.cs:Report,
+0x540A1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,11,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
 0x540F2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
-0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
+0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
 0x54139,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x5413F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x54172,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GameSession.Live.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryLineup,
@@ -4980,7 +4980,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x541A7,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,10,umgesetzt,LiveMatchScreen.cs:DrawBoard,
 0x541C0,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,11,umgesetzt,LiveMatchScreen.cs:DrawBoard,
 0x541FA,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,ScorerRegister.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
-0x54217,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.Injuries.cs,0,umgesetzt,MatchEngine.Injuries.cs:ScoringPlayers,Unter vier Eingesetzten zählt das Tor beim zuletzt gewählten Kaderplatz.
+0x54217,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.Injuries.cs,0,umgesetzt,MatchEngine.Injuries.cs:ScoringPlayers;MatchEngine.GoalScene.cs:NameLastScorers,Unter vier Eingesetzten gelten die zuletzt gewählten Kaderplätze: für das Tor und für die Meldung.
 0x54246,0x541D9,Ov 0x130 (5E73),Spiel,Schleife,MatchEngine.LiveCredit.cs,2,bewusst anders,MatchEngine.Injuries.cs:MaxAssistDraws,[ABWEICHUNG] Vorlage neu wählen bis ungleich dem Schützen; das Remake bricht nach 1000 Versuchen ab statt endlos zu ziehen.
 0x5424C,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CreditLineup,"Vorlage zählt nur bei einem Tor, in jedem Wettbewerb."
 0x542A7,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.Minutes.cs:Score,Tor zählt nur bei Art Tor.

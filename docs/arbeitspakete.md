@@ -222,7 +222,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Teile:** alle 18 offenen Punkte aus #1604 (Stand 01.01.2027, 11 Unterschiede zum Original, 7 im Remake), Go des Nutzers 01.01.2027. Nur gelesene Punkte (0x939A, 0x48A9E) erst nach Nachbildung.
 - **Dateien:** berührte Dateien in `src/EishockeyManager.UI/**`, `WindowsFolderDialog.cs`; im Kern `Kader`, `Finanzen`, `Spiel`, `Spielstand`; Tests, `Scenarios/`, `docs/analyse/zweigabdeckung*` nur für neu zugeordnete Zweige.
 - **Abnahme:** je Punkt behoben, widerlegt oder Frage; Bildvergleiche in Pixeln; Verläufe nicht schlechter; `zweige.py pruefen` ohne Meldung; `--schnell` mit Originaldaten.
-- **Status:** in Arbeit (Claude Code, 01.01.2027).
+- **Status:** umgesetzt (#1614), wartet auf Erstreview. 18 Punkte: 14 behoben, 1 auf `main` schon erledigt, 1 bewusst wie bisher (Zahlenpfeile, R36-E1), 1 Frage (fremde Dateien in Laden/Sichern), 1 nicht im Auftrag (Ziehen im Vertragsfenster).
 
 ### Spur `version-092` – Generatorlauf und Testversion
 
