@@ -234,8 +234,9 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   2. O6-2: „Ihr Angebot wurde angenommen !“ mit Enter und Esc schließen, ebenso andere eigene Meldungen des Remakes.
 - **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Transfer-Bildschirm, Tests, Markerliste, `CHANGELOG.md`; keine Spielregeln, kein Spielstand.
 - **Abnahme:** jede Stufe höchstens 0,06 s neben dem Median des Originals (Auftrag Optiplex 8); Zufallszüge, Verlauf und Ergebnis unverändert; keine Eingabe geht verloren.
-- **Status:** fertig, wartet auf Review (#1623). Alle acht Stufen und die Lampe höchstens 0,06 s neben dem Original, ein Spiel bei 70 rund 14,6 s, alle Leser von 0x262 gleich
+- **Status:** Erstreview „ja“ (#1625), zwei P3 behoben (LT-1 Uhr nach einer Torszene, LT-2 Tests zur gezeichneten Uhr); wartet auf die Prüfung des Deltas (#1623). Alle acht Stufen und die Lampe höchstens 0,06 s neben dem Original, ein Spiel bei 70 rund 14,6 s, alle Leser von 0x262 gleich
   (`analyse/live-spieltag.md` §13). Ergänzung der Leitstelle umgesetzt: Uhr in Minute 20/40 und O8-1. O6-2 behoben.
+- **Offen, nicht umgesetzt:** „Spiele laufen“ (ohne Live-Anzeige) zeigt die laufende Minute; im Original folgt die Uhr auch dort der Rechnung (Datei 0x52C00, §13).
 
 ### Spur `version-092` – Generatorlauf und Testversion
 

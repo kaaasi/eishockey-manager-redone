@@ -202,6 +202,7 @@ public sealed class LiveTempoTests
     public void Clock_LastMinuteOfPeriodIsShort_NoneMissing(int speed)
     {
         var (d, live) = FirstLeagueDay(speed);
+        var drawn = new DrawnClock(d);
         var shown = new SortedDictionary<int, int>();
         var order = new List<int>();
         var events = new HashSet<int>();
@@ -209,12 +210,13 @@ public sealed class LiveTempoTests
         {
             if (d.Host.Current == live)
             {
-                shown[live.ClockMinute] = shown.GetValueOrDefault(live.ClockMinute) + 1;
-                if (order.Count == 0 || order[^1] != live.ClockMinute)
-                    order.Add(live.ClockMinute);
-                Assert.InRange(live.DisplayMinute - live.ClockMinute, 0, 1);
+                var clock = drawn.Minute(live);
+                shown[clock] = shown.GetValueOrDefault(clock) + 1;
+                if (order.Count == 0 || order[^1] != clock)
+                    order.Add(clock);
+                Assert.InRange(live.DisplayMinute - clock, 0, 1);
                 if (live.ReporterState.Busy || live.GoalNotice.Current is not null)
-                    events.Add(live.ClockMinute); // eine zweite Meldung derselben Minute verlängert sie auch im Original
+                    events.Add(clock); // eine zweite Meldung derselben Minute verlängert sie auch im Original
                 d.Frame();
             }
             else
@@ -226,6 +228,142 @@ public sealed class LiveTempoTests
         foreach (var minute in quiet)
             Assert.InRange(shown[minute] / (double)ShortMessage.FramesPerSecond, 0.3 - Tolerance, 0.3 + Tolerance);
         Assert.All(shown.Where(m => m.Key > 0), m => Assert.True(m.Value >= 0.22 * 60 - 1, $"Minute {m.Key}"));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Nach einer einzelnen Torszene (Darstellung 1) baut der Abspieler den Live-Bildschirm neu auf (Datei 0x56EB4): Schon das erste Bild
+    /// danach und die ganze Meldung des Reporters zeigen die laufende Minute. Vorher stand dort noch die vorige.
+    /// </summary>
+    [GameDataFact]
+    public void Clock_AfterGoalScene_ShowsRunningMinute()
+    {
+        var (d, live) = FirstLeagueDay(0, liveMode: 1);
+        var drawn = new DrawnClock(d);
+        var (minute, returns, wasScene) = (0, 0, false);
+        for (var frames = 0; returns < 6; frames++)
+        {
+            Assert.True(frames < 60_000 && !live.Done, "zu wenige Torszenen");
+            if (d.Host.Current is GoalSceneScreen)
+                (minute, wasScene) = (live.DisplayMinute, true);
+            else if (d.Host.Current == live && live.DisplayMinute == minute)
+            {
+                Assert.Equal(minute, drawn.Minute(live));
+                if (wasScene && minute is not (1 or 21 or 41)) // dort steht die Minute ohnehin sofort
+                    returns++;
+                wasScene = false;
+            }
+            if (d.Host.Current == live || d.Host.Current is GoalSceneScreen)
+                d.Frame();
+            else
+                d.Press(Key.Enter); // Seite nach dem Drittel
+        }
+    }
+
+    /// <summary>[ORIGINAL] Neuaufbau nach den Optionen der Leertaste (Datei 0x53BC0): Schon das erste Bild danach zeigt die laufende Minute.</summary>
+    [GameDataFact]
+    public void Clock_AfterOptions_ShowsRunningMinute()
+    {
+        var (d, live) = FirstLeagueDay(0);
+        var drawn = new DrawnClock(d);
+        while (live.DisplayMinute < 5)
+            d.Frame();
+        Assert.Equal(4, drawn.Minute(live));
+        d.Press(Key.Space);
+        for (var frames = 0; d.Host.Current == live; frames++)
+        {
+            Assert.True(frames < 200);
+            d.Frame();
+        }
+        Assert.IsType<GameOptionsScreen>(d.Host.Current);
+        d.RightClick(160, 120);
+        Assert.Same(live, d.Host.Current);
+        Assert.Equal(5, drawn.Minute(live));
+    }
+
+    /// <summary>[ORIGINAL] Neuaufbau nach Aufstellung oder Taktik (Datei 0x543E6): Schon das erste Bild danach zeigt die laufende Minute.</summary>
+    [GameDataFact]
+    public void Clock_AfterIntervention_ShowsRunningMinute()
+    {
+        var (d, live) = FirstLeagueDay(0);
+        var drawn = new DrawnClock(d);
+        while (live.DisplayMinute < 5)
+            d.Frame();
+        Assert.Equal(4, drawn.Minute(live));
+        d.Click(LiveMatchScreen.CrestX(live.Session.Shown[0].HomeTeam is { Managed: true } ? 0 : 1) + 5, 20);
+        Assert.NotSame(live, d.Host.Current);
+        d.Press(Key.Escape);
+        Assert.Same(live, d.Host.Current);
+        Assert.Equal(5, live.DisplayMinute);
+        Assert.Equal(5, drawn.Minute(live));
+    }
+
+    /// <summary>
+    /// [ORIGINAL] Jede Chance zeichnet die Uhr nach ihrer Meldung (Datei 0x541CB): In der ersten Meldung einer Minute steht noch die vorige, in
+    /// einer weiteren nach einer Chance die laufende.
+    /// </summary>
+    [GameDataFact]
+    public void Clock_AfterChance_ShowsRunningMinute()
+    {
+        var (d, live) = FirstLeagueDay(0);
+        var drawn = new DrawnClock(d);
+        var (during, after) = (new HashSet<int>(), new HashSet<int>());
+        for (var frames = 0; !live.Done; frames++)
+        {
+            Assert.True(frames < 60_000);
+            if (d.Host.Current != live)
+            {
+                d.Press(Key.Enter); // Seite nach dem Drittel
+                continue;
+            }
+            var minute = live.DisplayMinute;
+            var messages = live.MessagesShown.Where(m => m.Minute == minute).ToList();
+            if (live.WaitingForClick)
+                d.Click(160, 120);
+            else
+            {
+                if (live.ReporterState.Busy && minute is not (1 or 21 or 41) && messages.Count > 0)
+                {
+                    var chanceBefore = messages.SkipLast(1).Any(m => m.Event is ReporterEvent.Goal or ReporterEvent.ChanceMissed);
+                    if (chanceBefore || messages.Count == 1)
+                    {
+                        Assert.Equal(chanceBefore ? minute : minute - 1, drawn.Minute(live));
+                        (chanceBefore ? after : during).Add(minute);
+                    }
+                }
+                d.Frame();
+            }
+        }
+        Assert.NotEmpty(during);
+        Assert.NotEmpty(after);
+    }
+
+    /// <summary>Liest die Minute der Spieluhr aus dem gezeichneten Bild, nicht aus <see cref="LiveMatchScreen.ClockMinute"/>.</summary>
+    private sealed class DrawnClock(ScreenDriver driver)
+    {
+        private readonly Dictionary<string, int> _minutes = [];
+
+        public int Minute(LiveMatchScreen live)
+        {
+            if (_minutes.Count == 0)
+            {
+                var assets = driver.Host.Assets;
+                for (var minute = 0; minute <= LiveMatchDay.LastMinute; minute++)
+                {
+                    var surface = new Surface();
+                    LiveMatchScreen.DrawBuild(surface, assets, driver.Game, live.Session.Shown, lamp: false);
+                    LiveWidgets.Clock(surface, assets, 0, minute);
+                    _minutes.Add(Box(surface), minute); // wirft, wenn zwei Minuten gleich aussehen
+                }
+            }
+            return _minutes.TryGetValue(Box(driver.Surface), out var found) ? found : throw new InvalidOperationException("keine Uhr im Bild");
+        }
+
+        private static string Box(Surface s)
+        {
+            var ((x, y), source) = (LiveMatchScreen.ClockBox, LiveMatchScreen.ClockBoxSource);
+            return string.Concat(Enumerable.Range(y, source.H).Select(row =>
+                Convert.ToHexString(s.Pixels.AsSpan(row * Surface.Width + x, source.W))));
+        }
     }
 
     /// <summary>

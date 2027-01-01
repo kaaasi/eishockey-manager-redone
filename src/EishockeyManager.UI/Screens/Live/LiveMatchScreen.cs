@@ -147,8 +147,9 @@ public sealed class LiveMatchScreen : Screen
 
     /// <summary>
     /// Minute der Spieluhr. [ORIGINAL] Die Uhr folgt der Rechnung: Das Ende der Minute zeichnet sie (0x52BD6, Datei 0x5304D), ebenso jede Chance
-    /// (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0). Während Pause und Rechnung der Minute n steht also noch n − 1; nur die erste Minute
-    /// eines Drittels steht schon vor ihrer Pause (Datei 0x37C56). Nachbildung <c>live/tempo.py</c>, Abschnitt 1.
+    /// (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0), auch nach einer Torszene (Datei 0x56EB4). Während Pause und
+    /// Rechnung der Minute n steht also noch n − 1; nur die erste Minute eines Drittels steht schon vor ihrer Pause (Datei 0x37C56). Nachbildung
+    /// <c>live/tempo.py</c>, Abschnitte 1 und 3.
     /// </summary>
     public int ClockMinute { get; private set; }
 
@@ -271,7 +272,6 @@ public sealed class LiveMatchScreen : Screen
                 _space = false;
                 foreach (var f in Options())
                     yield return f;
-                ClockMinute = minute; // [ORIGINAL] Neuaufbau 0x5353C nach den Optionen zeichnet die Tafel samt Uhr (Datei 0x53BC0)
                 if (!_session.Skip())
                     break;
                 SkippedMinutes.Add(minute);
@@ -580,6 +580,7 @@ public sealed class LiveMatchScreen : Screen
         // Am Halt wie die Lampe als Aktion (docs/analyse/p8-muster.md); der Ablauf läuft in Update, Host.Actions ist dessen Aktionsweg.
         LiveIntervention.Act(_session.Run, Host.Actions, matches => matches.BeforeOptions(_clock));
         ShowingOptions = true;
+        ClockMinute = DisplayMinute; // [ORIGINAL] Neuaufbau 0x5353C nach den Optionen zeichnet die Tafel samt Uhr (Datei 0x53BC0)
         Host.Show(new GameOptionsScreen(Host, this));
         yield return true; // weiter, sobald die Optionen zu diesem Bildschirm zurückkehren
         ShowingOptions = false;
@@ -831,7 +832,10 @@ public sealed class LiveMatchScreen : Screen
             GoalSceneScreen? player = null;
             player = new GoalSceneScreen(Host, request, GoalSceneCall.GraphicsFor(Assets), () =>
             {
-                _rink?.Keep(player!); // [ORIGINAL] Modus 2: letztes Bild und Kopfzeile bleiben stehen (Datei 0x56E37)
+                if (_rink is { } ice)
+                    ice.Keep(player!); // [ORIGINAL] Modus 2: letztes Bild und Kopfzeile bleiben stehen (Datei 0x56E37)
+                else
+                    ClockMinute = minute; // [ORIGINAL] Modus 0: Neuaufbau 0x5353C (Datei 0x56EB4) zeichnet die Tafel samt Uhr
                 Host.Show(this);
             });
             ScenesShown.Add(request);

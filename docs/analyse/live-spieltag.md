@@ -312,7 +312,8 @@ Messung: DOSBox Staging, 3000 Zyklen/ms, `FILE02`, 1. Spieltag, Torszenen aus, j
 - **Warum bei 70 etwas mehr:** Die Pause endet immer auf einem BIOS-Tick (Datei 0x130EE). Mit Pause zählt deshalb vermutlich nur die auf ganze Ticks (55 ms)
   abgerundete Rechenzeit, bei 70 die volle.
 - **Minute 20 und 40** stehen im Original auf jeder Stufe nur rund 0,3 s. Grund (Nachbildung `tools/reverse-engineering/live/tempo.py`, Abschnitt 1): Die Uhr folgt der
-  Rechnung. Das Ende der Minute zeichnet sie (0x52BD6, Datei 0x5304D), ebenso jede Chance (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0). In Pause und Rechnung
+  Rechnung. Das Ende der Minute zeichnet sie (0x52BD6, Datei 0x5304D), ebenso jede Chance (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0), auch nach
+  Optionen, Aufstellung, Taktik und einer einzelnen Torszene (Darstellung 1, Datei 0x56EB4, Abschnitt 3 der Nachbildung). In Pause und Rechnung
   der Minute n steht also noch n − 1. Nur die erste Minute eines Drittels steht schon vor ihrer Pause (Datei 0x37C56) und damit doppelt so lange; die letzte des
   vorigen sieht man nur beim Neuaufbau. Das Remake macht es ebenso (`LiveMatchScreen.ClockMinute`, `LiveComputeTime.PeriodChangeSeconds`).
   Pausen, Zufallszüge und die Dauer der Minuten ändert das nicht; je Drittelwechsel kommen die 0,3 s dazu.
