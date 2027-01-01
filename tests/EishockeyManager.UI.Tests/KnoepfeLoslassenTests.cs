@@ -31,6 +31,7 @@ public sealed class KnoepfeLoslassenTests
         public int RightClicks { get; private set; }
         public int Others { get; private set; }
         public int Cancelled { get; private set; }
+        public int DownFrames { get; private set; }
         public Rect? Pressed { get; private set; }
 
         public override void Update(InputState input, GameActions actions)
@@ -42,6 +43,8 @@ public sealed class KnoepfeLoslassenTests
             Others += input.Keys.Count + Math.Abs(input.Wheel);
             if (input.LeftButtonLeft)
                 Cancelled++;
+            if (input.LeftDown)
+                DownFrames++;
         }
 
         public override void Draw(Surface surface, GameView view)
@@ -90,6 +93,8 @@ public sealed class KnoepfeLoslassenTests
         Hold(d, Button.Right, 35);
         Assert.Null(screen.Pressed);
         Assert.Equal(1, screen.Cancelled);
+        Hold(d, 100, 100);
+        Assert.Equal(0, screen.DownFrames); // sonst liefe daneben etwa ein Pfeilpaar weiter
         Hold(d, 25, 35);
         Assert.Null(screen.Pressed);
         d.Move(25, 35);
@@ -155,6 +160,69 @@ public sealed class KnoepfeLoslassenTests
         Hold(d, 25, 35);
         d.Move(25, 35);
         Assert.Empty(next.Clicks);
+    }
+
+    /// <summary>
+    /// [REMAKE] Gedrückt, bevor der neue Bildschirm gezeichnet ist: Der Knopf wartet auch dann auf das Loslassen, und neben dem Knopf wirkt das
+    /// Drücken beim ersten Bild an seiner Stelle. Ohne Bild bis zum Loslassen wirkt es als ganzer Klick.
+    /// </summary>
+    [Theory]
+    [InlineData(25, 35, true, 25, 35, 1)]
+    [InlineData(25, 35, true, 100, 100, 0)]
+    [InlineData(100, 100, true, 25, 35, 1)]
+    [InlineData(25, 35, false, 25, 35, 1)]
+    public void DrueckenVorDemErstenBild_WartetAufDasBild(int x, int y, bool drawn, int releaseX, int releaseY, int clicks)
+    {
+        var (d, _) = Probe();
+        var screen = new ProbeScreen(d.Host, Button);
+        d.Host.Show(screen);
+        void Update(int atX, int atY, bool click, bool down) =>
+            d.Host.Update(new InputState { MouseX = atX, MouseY = atY, LeftClick = click, LeftDown = down });
+
+        Update(x, y, click: true, down: true);
+        Update(x, y, click: false, down: true);
+        Assert.Empty(screen.Clicks);
+        if (drawn)
+            d.Host.Draw(d.Surface);
+        Update(releaseX, releaseY, click: false, down: drawn);
+        d.Move(releaseX, releaseY);
+        d.Move(releaseX, releaseY);
+        Assert.Equal(Enumerable.Repeat((x, y), clicks), screen.Clicks);
+    }
+
+    /// <summary>[REMAKE] Ein zurückgehaltenes Drücken gilt nur dem Bildschirm, auf dem es geschah, und endet mit <c>CancelButton</c>.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DrueckenVorDemErstenBild_VerfaelltBeimWechsel(bool change)
+    {
+        var (d, _) = Probe();
+        var screen = new ProbeScreen(d.Host, Button);
+        d.Host.Show(screen);
+        d.Host.Update(new InputState { MouseX = 25, MouseY = 35, LeftClick = true, LeftDown = true });
+        if (change)
+            d.Host.Show(screen = new ProbeScreen(d.Host, Button));
+        else
+            d.Host.CancelButton();
+        d.Host.Draw(d.Surface);
+        Hold(d, 25, 35);
+        d.Move(25, 35);
+        Assert.Empty(screen.Clicks);
+    }
+
+    /// <summary>[REMAKE] Das Berichtsfenster öffnet, während ein Knopf gehalten wird: Nach dem Schließen wirkt er nicht.</summary>
+    [Fact]
+    public void Fehlerbericht_LaesstDenGehaltenenKnopfLos()
+    {
+        var (d, screen) = Probe(Button);
+        Press(d, 25, 35);
+        Assert.NotNull(d.Host.Buttons.Held);
+        var control = new BugReport.BugReportControl(new BugReport.BugReportWriter(Path.Combine(Path.GetTempPath(), "nie-geschrieben")));
+        Assert.True(control.Update(new InputState { MouseX = 25, MouseY = 35, LeftDown = true }, new BugReport.BugReportKeys(Open: true), d.Surface,
+            d.Host, new BugReport.BugReportWindowInfo(960, 720)));
+        Assert.Null(d.Host.Buttons.Held);
+        d.Move(25, 35);
+        Assert.Empty(screen.Clicks);
     }
 
     /// <summary>Berichtsfenster und Verlust des Fokus nehmen dem Knopf das Loslassen.</summary>
@@ -304,7 +372,9 @@ public sealed class KnoepfeLoslassenTests
 
     // ---- Alle Bildschirme und Fenster mit Knöpfen --------------------------------------------------
 
-    /// <summary>Ein Fenster ohne den Bildschirm darunter; <paramref name="result"/> beschreibt, was es bewirkt hat.</summary>
+    /// <summary>
+    /// Ein Fenster über einem Bildschirm, dessen ganze Fläche ein Knopf ist: Verdeckt es ihn nicht, zählt <see cref="Cases"/> einen Knopf zu viel.
+    /// <paramref name="result"/> beschreibt, was es bewirkt hat.</summary>
     private sealed class WindowScreen(ScreenHost host, Action<Surface, GameView> draw, Action<InputState, GameActions> update, Func<string> result)
         : Screen(host)
     {
@@ -315,6 +385,7 @@ public sealed class KnoepfeLoslassenTests
         {
             surface.Palette = Assets.Palette;
             surface.Clear(0);
+            surface.Buttons.Add(new Rect(0, 0, Surface.Width, Surface.Height));
             draw(surface, view);
         }
     }
@@ -572,6 +643,18 @@ public sealed class KnoepfeLoslassenTests
         Assert.Empty(d.Surface.Buttons.Drawn);
         Press(d, r.X + 5, r.Y + 5);
         Assert.IsType<FinanceScreen>(d.Host.Current);
+    }
+
+    /// <summary>Die Firmen-Info nimmt „Annehmen“ und „Info“ darunter aus dem Spiel: Ein Drücken gilt ihr sofort.</summary>
+    [GameDataFact]
+    public void FirmenInfo_VerdecktDieKnoepfeDerWerbung()
+    {
+        var d = Cases["AdvertisingScreen"].Open();
+        var r = AdvertisingScreen.InfoButton;
+        Assert.Contains(r, d.Surface.Buttons.Drawn);
+        d.Click(r.X + 5, r.Y + 5);
+        d.Frame();
+        Assert.Empty(d.Surface.Buttons.Drawn);
     }
 
     /// <summary>Das Vereinsfenster über der Tabelle nimmt deren Knöpfe aus dem Spiel.</summary>

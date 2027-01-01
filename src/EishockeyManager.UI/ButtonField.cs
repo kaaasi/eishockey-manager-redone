@@ -18,12 +18,18 @@ namespace EishockeyManager.UI;
 ///   aus dem Spiel (<see cref="Cover"/>), im Original bleiben sie angemeldet.</item>
 /// <item>[REMAKE] Ein Klick ohne gehaltene Taste (<see cref="InputState.LeftDown"/> aus, etwa aus <c>ScreenDriver.Click</c>) ist Drücken und
 ///   Loslassen im selben Bild und wirkt sofort.</item>
+/// <item>[REMAKE] Ein neuer Bildschirm bekommt schon Eingaben, bevor er gezeichnet ist (Zwischenbild beim Wechsel). Welche Knöpfe er hat, steht dann
+///   noch nicht fest: Das Drücken wartet bis zum ersten Bild und gilt dort an seiner Stelle. Ist die Taste vorher schon losgelassen, wirkt es als
+///   ganzer Klick. Wird nie gezeichnet (Abläufe nur mit <see cref="ScreenHost.Update"/>), gibt es keine Knöpfe und nichts zu warten.</item>
 /// </list>
 /// </remarks>
 public sealed class ButtonField
 {
     private readonly List<Rect> _drawn = [];
     private bool _taken; // die gehaltene linke Taste wurde auf einem Knopf gedrückt
+    private bool _draws; // es wurde schon ein Bild gezeichnet
+    private bool _waiting; // Bildschirm gewechselt und noch nicht gezeichnet, seine Knöpfe stehen nicht fest
+    private (int X, int Y)? _early; // vorher gedrückt und noch gehalten
 
     /// <summary>Knöpfe des zuletzt gezeichneten Bilds, die ein Klick erreicht.</summary>
     public IReadOnlyList<Rect> Drawn => _drawn;
@@ -42,16 +48,26 @@ public sealed class ButtonField
     public void Cover() => _drawn.Clear();
 
     /// <summary>Beginn eines neuen Bilds.</summary>
-    internal void BeginDraw() => _drawn.Clear();
+    internal void BeginDraw()
+    {
+        _drawn.Clear();
+        _draws = true;
+        _waiting = false;
+    }
 
     /// <summary>Lässt den gehaltenen Knopf los, ohne dass er wirkt.</summary>
-    internal void Cancel() => Held = null;
+    internal void Cancel()
+    {
+        Held = null;
+        _early = null;
+    }
 
     /// <summary>Anderer Bildschirm: Seine Knöpfe stehen erst nach dem Zeichnen fest.</summary>
     internal void Reset()
     {
         _drawn.Clear();
-        Held = null;
+        _waiting = _draws;
+        Cancel();
     }
 
     /// <summary>
@@ -61,6 +77,31 @@ public sealed class ButtonField
     public void Filter(InputState input)
     {
         var down = input.LeftDown;
+        if (_waiting && input.LeftClick && down)
+        {
+            _early = (input.MouseX, input.MouseY);
+            input.LeftClick = input.LeftDown = false;
+            return;
+        }
+        if (_early is { } early)
+        {
+            if (_waiting && down)
+            {
+                input.LeftDown = false;
+                return;
+            }
+            _early = null;
+            if (ButtonAt(early) is { } button)
+            {
+                Held = button; // weiter wie ein gehaltener Knopf
+            }
+            else
+            {
+                (input.MouseX, input.MouseY) = early;
+                input.LeftClick = true;
+                return;
+            }
+        }
         if (Held is { } held && !input.LeftClick && _drawn.Contains(held))
         {
             input.RightClick = false;
@@ -87,12 +128,17 @@ public sealed class ButtonField
             input.LeftDown = false;
         if (!input.LeftClick || !down)
             return;
-        // Der zuletzt gezeichnete liegt oben.
-        var hit = _drawn.FindLastIndex(r => r.Contains(input.MouseX, input.MouseY));
-        if (hit < 0)
+        Held = ButtonAt((input.MouseX, input.MouseY));
+        if (Held is null)
             return;
-        Held = _drawn[hit];
         _taken = true;
         input.LeftClick = input.LeftDown = false;
+    }
+
+    /// <summary>Der zuletzt gezeichnete Knopf an dieser Stelle; er liegt oben.</summary>
+    private Rect? ButtonAt((int X, int Y) at)
+    {
+        var hit = _drawn.FindLastIndex(r => r.Contains(at.X, at.Y));
+        return hit < 0 ? null : _drawn[hit];
     }
 }

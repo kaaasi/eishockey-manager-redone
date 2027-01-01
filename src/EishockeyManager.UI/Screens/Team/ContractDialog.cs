@@ -103,6 +103,10 @@ public sealed class ContractDialog
 
         if (input.Pressed(Key.Escape) || input.RightClick || input.Clicked(CancelButton))
             return Outcome.Cancel;
+        // [APPROX] Hinausziehen aus einem Knopf bricht hier nur ab. Im Original steht das Mausereignis danach wieder auf 1 (0x4BFB2), und 0x4A62A–0x4A68D
+        // prüft damit die Felder: Steht die Maus beim ersten Mal außerhalb des Knopfs auf Laufzeit, Gehalt oder Versicherung, gilt das als Klick darauf,
+        // noch bei gehaltener Taste (nachgebildet und in DOSBox gemessen; langsames Ziehen trifft vorher den Streifen ohne Feld, y + 0x4E).
+        // Eigenheit oder Fehler ist noch nicht entschieden.
         if (input.Clicked(YearsField) || input.Clicked(SalaryField))
         {
             if (_availability() is { } refusal)
