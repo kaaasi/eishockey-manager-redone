@@ -9,6 +9,19 @@ public enum MouseButton
     Right,
 }
 
+/// <summary>
+/// Kleinstes Rechteck um gemeldete Mausstellen, Ränder eingeschlossen. Ob alle Stellen in einem Knopf liegen, lässt sich daran genau
+/// entscheiden, weil auch er ein Rechteck ist; der Aufwand hängt nicht von der Zahl der Stellen ab.
+/// </summary>
+public readonly record struct MouseArea(int Left, int Top, int Right, int Bottom)
+{
+    /// <summary>Rechteck um <paramref name="area"/> (null: leer) und die Stelle <paramref name="at"/>.</summary>
+    public static MouseArea Around(MouseArea? area, (int X, int Y) at) => Around(area, new MouseArea(at.X, at.Y, at.X, at.Y));
+
+    public static MouseArea Around(MouseArea? area, MouseArea other) => area is not { } a ? other : new MouseArea(
+        Math.Min(a.Left, other.Left), Math.Min(a.Top, other.Top), Math.Max(a.Right, other.Right), Math.Max(a.Bottom, other.Bottom));
+}
+
 /// <summary>Eingaben eines Bilds aus <see cref="InputQueue{TKey}"/>; Mausstelle in Fensterpixeln.</summary>
 /// <param name="ClickAt">Stelle des Klicks in diesem Bild, null ohne Klick. Die Maus kann inzwischen weiter sein.</param>
 /// <param name="Keys">In diesem Bild gedrückte Tasten (ohne Tastenwiederholung).</param>
@@ -18,11 +31,20 @@ public sealed record InputFrame<TKey>(
     bool LeftClick, bool LeftDown, bool RightClick, bool RightDown, (int X, int Y)? ClickAt,
     IReadOnlySet<TKey> Keys, IReadOnlySet<TKey> ControlKeys, bool AnyKey, string Text)
 {
-    /// <summary>Stelle, an der eine Maustaste in diesem Bild losgelassen wurde; null ohne Loslassen oder ohne Angabe.</summary>
+    /// <summary>
+    /// Stelle, an der die linke Maustaste in diesem Bild losgelassen wurde; null ohne Loslassen oder ohne Angabe. Die rechte zählt nicht: Nur
+    /// das linke Loslassen löst etwas aus.
+    /// </summary>
     public (int X, int Y)? ReleaseAt { get; init; }
 
     /// <summary>Stelle der Maus nach den Ereignissen dieses Bilds, solange die linke Taste gehalten wird; null ohne Ereignis.</summary>
     public (int X, int Y)? HeldAt { get; init; }
+
+    /// <summary>
+    /// Alle Stellen, die in diesem Bild bei gehaltener linker Taste gemeldet wurden, einschließlich des Loslassens; null ohne Meldung. Die Maus kann
+    /// einen Knopf verlassen haben und bis zum Bild zurückgekehrt sein.
+    /// </summary>
+    public MouseArea? LeftTrail { get; init; }
 
     /// <summary>
     /// Mausstelle dieses Bilds. Gehalten zählen die gemeldeten Bewegungen und nicht <paramref name="polled"/>: Die Abfrage ist bei Taste und
@@ -37,6 +59,13 @@ public sealed record InputFrame<TKey>(
     {
         if (toScreen is not null)
             (input.MouseX, input.MouseY) = toScreen(Position(polled));
+        input.LeftTrail = null;
+        if (toScreen is not null && LeftTrail is { } trail)
+        {
+            var (left, top) = toScreen((trail.Left, trail.Top));
+            var (right, bottom) = toScreen((trail.Right, trail.Bottom));
+            input.LeftTrail = new MouseArea(left, top, right, bottom);
+        }
         input.LeftClick = LeftClick;
         input.LeftDown = LeftDown;
         input.RightClick = RightClick;
@@ -54,9 +83,10 @@ public sealed record InputFrame<TKey>(
 /// </summary>
 /// <remarks>
 /// Für die Bildschirme sieht es aus wie bei der Abfrage je Bild: Jede Maustaste ändert ihren Zustand höchstens einmal je Bild, es gibt
-/// höchstens einen Klick je Bild, und jede Taste zählt höchstens einmal. Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf
-/// das nächste Bild. Der Reihenfolge der Eingabe entspricht sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse,
-/// MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so vor einer Taste wirken, die im selben Bild früher gedrückt wurde.
+/// höchstens einen Klick je Bild, nie zusammen mit dem Loslassen der linken Taste (beide brauchen ihre eigene Mausstelle), und jede Taste zählt
+/// höchstens einmal. Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf das nächste Bild. Der Reihenfolge der Eingabe entspricht
+/// sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse, MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so
+/// vor einer Taste wirken, die im selben Bild früher gedrückt wurde.
 /// Jedes Drücken wirkt genau einmal. Nicht für mehrere Threads.
 /// </remarks>
 /// <typeparam name="TKey">Tastentyp der Plattform.</typeparam>
@@ -73,7 +103,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
     }
 
     private readonly record struct Entry(Kind Kind, MouseButton Button = default, (int X, int Y)? At = null, TKey? Key = default,
-        bool Control = false, char Character = default);
+        bool Control = false, char Character = default, MouseArea? Trail = null);
 
     private readonly LinkedList<Entry> _pending = [];
     private readonly HashSet<TKey> _keysDown = [];
@@ -87,12 +117,19 @@ public sealed class InputQueue<TKey> where TKey : notnull
     /// <param name="at">Stelle des Loslassens: Ein Knopf wirkt nur, wenn es auf ihm geschieht, und die Maus kann beim nächsten Bild weiter sein.</param>
     public void ButtonUp(MouseButton button, (int X, int Y)? at = null) => _pending.AddLast(new Entry(Kind.ButtonUp, button, at));
 
-    /// <summary>Maus bewegt. Von mehreren Bewegungen hintereinander bleibt die letzte.</summary>
+    /// <summary>
+    /// Maus bewegt. Von mehreren Bewegungen hintereinander bleiben die letzte Stelle und das Rechteck um alle, damit viele Bewegungen je Bild
+    /// weder warten noch die Warteschlange füllen.
+    /// </summary>
     public void Move(int x, int y)
     {
-        if (_pending.Last is { Value.Kind: Kind.Move })
+        MouseArea? trail = null;
+        if (_pending.Last is { Value: { Kind: Kind.Move } last })
+        {
+            trail = last.Trail;
             _pending.RemoveLast();
-        _pending.AddLast(new Entry(Kind.Move, At: (x, y)));
+        }
+        _pending.AddLast(new Entry(Kind.Move, At: (x, y), Trail: MouseArea.Around(trail, (x, y))));
     }
 
     /// <summary>
@@ -150,7 +187,9 @@ public sealed class InputQueue<TKey> where TKey : notnull
     {
         var changed = new bool[2];
         var clicked = new bool[2];
-        (int, int)? clickAt = null, releaseAt = null;
+        var leftReleased = false;
+        (int X, int Y)? clickAt = null, releaseAt = null;
+        MouseArea? trail = null;
         HashSet<TKey> keys = [], controlKeys = [];
         var text = new StringBuilder();
         while (_pending.First is { Value: var e } && Take(e))
@@ -159,7 +198,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
         var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
             _keysDown.Count > 0 || keys.Count > 0, text.ToString())
         {
-            ReleaseAt = releaseAt, HeldAt = active && _held[0] ? _position : null,
+            ReleaseAt = releaseAt, HeldAt = active && _held[0] ? _position : null, LeftTrail = trail,
         };
         if (_pending.Count == 0)
         {
@@ -182,20 +221,26 @@ public sealed class InputQueue<TKey> where TKey : notnull
             switch (e.Kind)
             {
                 case Kind.ButtonDown when active:
-                    if (clickAt is not null || changed[button])
+                    if (clickAt is not null || leftReleased || changed[button])
                         return false;
-                    clickAt = _position = e.At;
+                    clickAt = e.At;
+                    if (e.Button == MouseButton.Left)
+                        trail = null; // zählt ab diesem Drücken
+                    MovedTo(e);
                     clicked[button] = changed[button] = _held[button] = true;
                     break;
                 case Kind.ButtonUp when _held[button]:
-                    if (changed[button])
+                    var left = e.Button == MouseButton.Left;
+                    if (changed[button] || (left && clickAt is not null))
                         return false;
+                    MovedTo(e);
                     changed[button] = true;
                     _held[button] = false;
-                    releaseAt = e.At;
+                    if (left)
+                        (leftReleased, releaseAt) = (true, e.At);
                     break;
                 case Kind.Move:
-                    _position = e.At;
+                    MovedTo(e);
                     break;
                 case Kind.KeyDown:
                     if (!keys.Add(e.Key!))
@@ -208,6 +253,15 @@ public sealed class InputQueue<TKey> where TKey : notnull
                     break;
             }
             return true;
+        }
+
+        void MovedTo(Entry e)
+        {
+            if (e.At is not { } at)
+                return;
+            _position = at;
+            if (_held[0])
+                trail = MouseArea.Around(trail, e.Trail ?? new MouseArea(at.X, at.Y, at.X, at.Y));
         }
     }
 
