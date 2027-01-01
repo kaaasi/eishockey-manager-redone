@@ -285,18 +285,18 @@ public sealed class SaveLoadScreen : Screen
                     target = SaveFiles.PathOfDirectory(target, SaveFiles.ParentEntry);
             if (target is null)
             {
-                Warn("Achtung !", "Es gibt kein Verzeichnis darüber.", "Vorgang abgebrochen.");
+                WarnOwn("Achtung !", "Es gibt kein Verzeichnis darüber.", "Vorgang abgebrochen.");
                 return;
             }
             if (SaveFiles.TryList(target) is null)
             {
-                Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+                WarnOwn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
                 return;
             }
             Context.DialogDirectory = target;
         }
         else if (!IsAvailable(directory))
-            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            WarnOwn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
         ShowFromStart();
     }
 
@@ -372,12 +372,12 @@ public sealed class SaveLoadScreen : Screen
         }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException)
         {
-            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            WarnOwn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
             return;
         }
         if (!IsAvailable(target))
         {
-            Warn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
+            WarnOwn("Achtung !", "Kein Zugriff auf das Verzeichnis !", "Vorgang abgebrochen.");
             return;
         }
         if ((other || network) && current is { } old)
@@ -434,7 +434,7 @@ public sealed class SaveLoadScreen : Screen
         ShowFromStart();
     }
 
-    private void WarnDrive(char letter) => Warn("Achtung !", $"Kein Zugriff auf Laufwerk {letter}: !", "Vorgang abgebrochen.");
+    private void WarnDrive(char letter) => WarnOwn("Achtung !", $"Kein Zugriff auf Laufwerk {letter}: !", "Vorgang abgebrochen.");
 
     /// <summary>Laufwerk, auf dem ein Verzeichnis liegt, auch eines ohne Knopf, oder <c>null</c> (Netzfreigabe, kein Verzeichnis).</summary>
     private char? DriveOf(string? directory)
@@ -679,14 +679,14 @@ public sealed class SaveLoadScreen : Screen
     {
         if (Directory is not { } directory)
         {
-            Warn("Achtung !", "Kein Spielstandordner eingerichtet.", "Vorgang abgebrochen.");
+            WarnOwn("Achtung !", "Kein Spielstandordner eingerichtet.", "Vorgang abgebrochen.");
             return;
         }
         if (_name.Length == 0)
             return;
         if (SaveFiles.NormalizeName(_name) is not { } name)
         {
-            Warn("Dieser Name ist nicht erlaubt !");
+            WarnOwn("Dieser Name ist nicht erlaubt !");
             return;
         }
 
@@ -738,6 +738,9 @@ public sealed class SaveLoadScreen : Screen
     }
 
     private void Warn(params string[] lines) => _message.Show(lines);
+
+    /// <summary>[REMAKE] Meldung, deren Wortlaut em.exe nicht kennt (Ordner, Laufwerk, Name, Grund eines Fehlers): auch Enter und Escape schließen sie.</summary>
+    private void WarnOwn(params string[] lines) => _message.ShowOwn(lines);
 
     /// <summary>
     /// Datei zu einem getippten Namen ohne Endung: der Remake-Spielstand; beim Laden der gleichnamige Original-Spielstand, wenn es nur ihn gibt.
@@ -800,7 +803,7 @@ public sealed class SaveLoadScreen : Screen
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Warn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(File.Exists(path) ? "Sie ist nicht lesbar." : "Sie ist nicht vorhanden.")]);
+            WarnOwn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(File.Exists(path) ? "Sie ist nicht lesbar." : "Sie ist nicht vorhanden.")]);
             return;
         }
 
@@ -816,7 +819,7 @@ public sealed class SaveLoadScreen : Screen
         }
         if (result.Game is not { } game)
         {
-            Warn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(result.Error ?? "Unbekannter Fehler.")]);
+            WarnOwn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(result.Error ?? "Unbekannter Fehler.")]);
             return;
         }
 
@@ -855,7 +858,7 @@ public sealed class SaveLoadScreen : Screen
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Warn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(File.Exists(path) ? "Sie ist nicht lesbar." : "Sie ist nicht vorhanden.")]);
+            WarnOwn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(File.Exists(path) ? "Sie ist nicht lesbar." : "Sie ist nicht vorhanden.")]);
             return;
         }
 
@@ -867,7 +870,7 @@ public sealed class SaveLoadScreen : Screen
         }
         if (result.Game is not { } game)
         {
-            Warn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(result.Error ?? "Unbekannter Fehler.")]);
+            WarnOwn(["Die Datei", shown, "kann nicht geladen werden.", .. Wrap(result.Error ?? "Unbekannter Fehler.")]);
             return;
         }
 
@@ -879,7 +882,7 @@ public sealed class SaveLoadScreen : Screen
     {
         if (view.GameOrNull is not { } game)
         {
-            Warn("Achtung !", "Es läuft kein Spiel.", "Vorgang abgebrochen.");
+            WarnOwn("Achtung !", "Es läuft kein Spiel.", "Vorgang abgebrochen.");
             return;
         }
         byte[] data;
@@ -889,7 +892,7 @@ public sealed class SaveLoadScreen : Screen
         }
         catch (InvalidOperationException e)
         {
-            Warn(["Achtung !", "Der Spielstand lässt sich nicht sichern.", .. Wrap(e.Message), "Vorgang abgebrochen."]);
+            WarnOwn(["Achtung !", "Der Spielstand lässt sich nicht sichern.", .. Wrap(e.Message), "Vorgang abgebrochen."]);
             return;
         }
         try

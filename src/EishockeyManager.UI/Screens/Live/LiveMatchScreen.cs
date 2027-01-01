@@ -11,7 +11,8 @@ namespace EishockeyManager.UI.Screens.Live;
 /// <list type="bullet">
 /// <item>[ORIGINAL] Ablauf je Minute (Datei 0x37C6B–0x37CBD, <see cref="LiveClock.Minute"/>): Uhr auf die Minute, Zwinkern
 ///   und Pause, dann die Rechnung der Minute (Reporter-Meldungen der Chancen und Strafen), am Minutenende die Anzeigetafel.
-///   Nach Minute 60 bzw. 70 unter Geschwindigkeit 70 auf einen Mausklick warten (Datei 0x3855F–0x38587).</item>
+///   Nach Minute 60 bzw. 70 unter Geschwindigkeit 70 auf einen Mausklick warten (Datei 0x3855F–0x38587). Die Rechenzeit des Originals
+///   ersetzt <see cref="LiveComputeTime"/>.</item>
 /// <item>[ORIGINAL] Pause n ≤ 0 (Geschwindigkeit 62 … 69 mit Zwinkern: 30 − 31 … 30 − 34, A448) wie im Original
 ///   (<see cref="LiveReporter.PauseFrames"/>): <c>50h:19Eh</c> (Datei 0x130EE) teilt n mit Vorzeichen durch 3 (0x0:0x47C) und übergibt das Wort an 0xBBF:0x2C08: Ziel =
 ///   BIOS-Tickzähler 0040:006C + Wort (vorzeichenlos, <c>adc dx, 0</c>); 0xBBF:0x2C4E meldet fertig, sobald der Zähler das Ziel
@@ -247,6 +248,9 @@ public sealed class LiveMatchScreen : Screen
                     yield return f;
             for (var i = 0; i < LiveReporter.PauseFrames(info.PauseUnits); i++)
                 yield return true;
+            if (display)
+                foreach (var f in ComputeTime())
+                    yield return f;
             if (_space)
             {
                 // S05: [ORIGINAL] Leertaste → Spielmodus-Optionen, Minute ohne Rechnung (Datei 0x37D0B–0x37D89, siehe Klasse).
@@ -302,6 +306,17 @@ public sealed class LiveMatchScreen : Screen
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Rechenzeit der Minute (<see cref="LiveComputeTime"/>) vor ihrer Rechnung, also solange die Eingabe noch auf diese Minute wirkt. Die Leertaste
+    /// beendet sie sofort: Die Minute, die für die Optionen ausfällt, rechnet auch das Original nicht (Datei 0x37D0B–0x37D89). Auf dem Dauer-Eisfeld
+    /// wirkt die Leertaste nicht.
+    /// </summary>
+    private IEnumerable<bool> ComputeTime()
+    {
+        for (var i = 0; i < LiveComputeTime.Frames && (PermanentRink || !_space); i++)
+            yield return true;
     }
 
     /// <summary>In der laufenden Minute schon ganz gemeldete Paarungen und gemeldete Verletzungen der nächsten Paarung.</summary>
@@ -510,6 +525,8 @@ public sealed class LiveMatchScreen : Screen
             _clock.Minute(display: false); // [ORIGINAL] Anzeige-Argument 0 (Datei 0x37176–0x371E8)
             if (_rink is not null)
                 _rink.Minute = minute; // [ORIGINAL] 0xE19E = Minute, Minutenzeile 0x570E8 (Datei 0x37CD5–0x37CEA)
+            foreach (var f in ComputeTime())
+                yield return f;
             if (!_session.Step())
                 break;
             foreach (var match in day.Matches)

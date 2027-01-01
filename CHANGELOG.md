@@ -27,6 +27,8 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Tabellen und Wettbewerbe:** Klick auf einen Verein öffnet das Vereinsfenster (Heim, Auswärts, Gesamt), Verlauf auch mit
   Saisons vor dem Einstieg eines Managers, Play-off-Ergebnisse mit den Treffern aus dem Penaltyschießen.
 - **Live-Spiel:** Der Reporter meldet jeden Schuss im Penaltyschießen; Klicks auf den WM-Seiten wie im Original.
+- **Tempo des Live-Spiels:** Eine Spielminute dauert auf allen acht Stufen der Spielgeschwindigkeit und im Schnelldurchlauf so lange wie im
+  Original, rund 0,2 Sekunden länger als bisher. Bei voller Geschwindigkeit war ein Spiel vorher nach einer Sekunde vorbei.
 - **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
   Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
   nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.
@@ -40,6 +42,7 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Laden/Sichern:** Kam eine Datei dazu oder verschwand eine, während „Der kleine Mogelguru“ offen war, konnte danach ein einzelner
   Klick die falsche Datei auslösen. Jetzt wählt er sie nur aus.
 - Sehr kurze Klicks und Tastendrücke gingen teils verloren.
+- **Meldungen:** „Ihr Angebot wurde angenommen !“ und die eigenen Meldungen des Remakes in Laden/Sichern schließen auch mit Enter und Esc.
 - **Knöpfe:** Wer sehr schnell vom gedrückten Knopf herunter- und wieder zurückzieht, bricht jetzt auch ab; vorher konnte etwa
   „Mach schon!“ beim Löschen trotzdem wirken. Die rechte Maustaste stört einen gleichzeitigen Linksklick nicht mehr.
 - **Unvollständige Originaldateien:** Ein Ordner, in dem Dateien der DOS-Version fehlen oder beschädigt sind, führte zum Absturz, auch bei

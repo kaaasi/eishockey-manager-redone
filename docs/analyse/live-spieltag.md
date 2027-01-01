@@ -284,3 +284,61 @@ Nachbildung: `tools/reverse-engineering/live/funde_spiel.py`; Seitenwähler wie 
   gemeinsamen Minutenschleife. Hat ein Teil eine Reihe, zeigt er alle Seiten des Tages, sonst zeigt jeder Teil nur seine.
   Eine Spielwertung zählt nicht als Reihe, auch wenn der Verein zum Zusehen markiert ist (`MatchEngine.GetsDisplayRow`).
 - Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`, `LiveSeitenAufstiegEuropapokalTests`.
+
+## 13. Tempo des Live-Spiels je Geschwindigkeitsstufe
+
+Messung: DOSBox Staging, 3000 Zyklen/ms, `FILE02`, 1. Spieltag, Torszenen aus, je Stufe ein eigenes Spiel (#1588, Aufträge Optiplex 6 und 8,
+01.01.2027). „Vorher“ ist das Paket 0.92 in derselben Messung, „nachher“ gerechnet: Bilder je Minute zu 1/60 s, am laufenden Spieltag durch
+`LiveTempoTests` bestätigt. Median einer Minute ohne Ereignis in Sekunden:
+
+| Stufe | Original | vorher | nachher | Abstand | Original, Zwinkern | vorher | nachher | Abstand |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1,00 | 0,84 | 1,03 | +0,03 | 0,80 | 0,63 | 0,83 | +0,03 |
+| 10 | 0,91 | 0,72 | 0,93 | +0,02 | 0,71 | 0,53 | 0,72 | +0,01 |
+| 20 | 0,78 | 0,62 | 0,82 | +0,04 | 0,59 | 0,44 | 0,62 | +0,03 |
+| 30 | 0,73 | 0,56 | 0,77 | +0,04 | 0,55 | 0,34 | 0,55 | 0,00 |
+| 40 | 0,65 | 0,44 | 0,65 | 0,00 | 0,44 | 0,25 | 0,45 | +0,01 |
+| 50 | 0,54 | 0,34 | 0,55 | +0,01 | 0,35 | 0,14 | 0,33 | −0,02 |
+| 60 | 0,48 | 0,28 | 0,48 | 0,00 | 0,30 | 0,09 | 0,28 | −0,02 |
+| 70 | 0,22 | 0,02 | 0,22 | 0,00 | – | – | – | – |
+| Lampe | 0,23 | 0,02 | 0,22 | −0,01 | – | – | – | – |
+
+- **Ergebnis:** Auf jeder Stufe ist das Original um dieselbe Zeit länger als seine Pause (0,16 bis 0,21 s). Das ist Rechen- und Zeichenzeit, keine
+  weitere Wirkung der Geschwindigkeit. Das Remake ersetzt sie durch `LiveComputeTime.Seconds` = 0,22 s je Minute samt dem Bild am Minutenende.
+- **Warum bei 70 etwas mehr:** Die Pause endet immer auf einem BIOS-Tick (Datei 0x130EE). Mit Pause zählt deshalb nur die auf ganze Ticks (55 ms)
+  abgerundete Rechenzeit, bei 70 die volle.
+- **Ganzes Spiel bei 70:** Original 16,0 s, Remake rund 13 s (vorher 1,1 s). Im Original dauern einzelne Minuten deutlich länger (Mittel 0,25 bis
+  0,27 s); das Remake hält jede gleich lang.
+- **Eingabe:** Klicks wirken in der Rechenzeit sofort, die Leertaste beendet sie. „Spiele laufen“ behält seine 1/3 s je Minute.
+
+**Alle Stellen in em.exe, die die Geschwindigkeit (DGROUP 0x262) lesen oder schreiben** (`disasm.py --xref 0x262 0x263 --imm`, dazu die Suche nach dem Wort in
+der ganzen Datei; weitere Treffer sind keine Speicherzugriffe auf 0x262):
+
+| Datei | Wirkung | Remake |
+|---|---|---|
+| 0x2D0C4, 0x2D548, 0x2D54C | Optionen: Regler zeichnen, setzen (acht Stufen 0 … 70) | `GameOptionsScreen`, gleich |
+| 0x36B6E, 0x37838 | Spieltag: sichern und zurückschreiben | `LiveClock.BeginMatchDay`, `EndMatchDay`, gleich |
+| 0x37C7A, 0x37C9D, 0x37CA8 | je Minute unter 70: Zwinkern und Pause 30 − g/2, sonst Pause 45 − g/2 | `LiveClock.Minute`, gleich |
+| 0x37D2E, 0x37D41 | Leertaste: vor den Optionen zurück, danach neu sichern | `LiveClock.BeforeOptions`, `AfterOptions`, gleich |
+| 0x38571 | nach Minute 60/70 unter 70 auf einen Klick warten | `LiveClock.WaitsForClick`, gleich |
+| 0x38DFA, 0x38E13 | Lampe „Schnelldurchlauf“: 70 bzw. Sicherung | `LiveClock.ToggleLamp`, gleich |
+| 0x45441 | versteckter „Durchlauf ohne Halt“ (Klick auf 318, 239): 70 | bewusst weggelassen |
+| 0x5238C | Mundbewegung nur bis 40 | `LiveReporter.MoveMouth`, gleich |
+| 0x524D9 | Zeile sprechen: über 40 ohne Mundfolge | `LiveReporter.Speak`, gleich |
+| 0x52534 | ab 70 keine Meldung | `LiveReporter.Message`, gleich |
+| 0x5263A, 0x526E1, 0x52714, 0x5276A, 0x52771 | Kopftext: Pause 5 bei 50, zweimal statt viermal bei 60, Pause 80 − g, nach dem Verein Pause 25 bei 50 und 60 | `LiveReporter.Message`, gleich |
+| 0x52897, 0x52901, 0x52949 | Ereignistext: Pause 5 und 2 statt 1 bei 50, einmal statt viermal bei 60 | `LiveReporter.Message`, gleich |
+| 0x52B23 | Zusammenfassung: Pause 45, ab 50 nur 35 | `LiveReporter.Message`, gleich |
+| 0x5C314, 0x5CD05 | Spielstand sichern und laden | Import und Export, Feld `0262` |
+
+Torszenen lesen die Geschwindigkeit nicht. Die Reporter-Meldungen dauern auf allen Stufen wie im Original (Chance gesamt 5,86 / 5,83 s bei 0, 2,31 / 2,38 s bei
+50), dort kommt nichts dazu.
+
+**Offen (nicht umgesetzt):**
+
+- **O8-1:** Ereignis ohne Spielernamen: Die Zusammenfassung bleibt im Original unsichtbar. Ursache: Die erste Zeile geht nur in den Zwischenspeicher (Datei
+  0x529DA); auf den Bildschirm kopiert erst das Sprechen des Namens (0x52430), das ohne Namen entfällt (Datei 0x52ACB). Die Pause danach
+  (Datei 0x52B23) bleibt, die Dauer ist also gleich. Das Remake zeigt die Zeile.
+- **Minute 20 und 40** stehen im Original nur rund 0,3 s: Es zeichnet die Uhr am Ende der Minute (0x52BD6, Datei 0x53055), die erste Minute eines Drittels aber
+  schon vor ihrer Pause (Datei 0x37C56). Während der Pause von Minute n zeigt es also noch n − 1. Das Remake zeigt n schon ab der Pause. Die Dauer eines
+  Drittels ändert das nicht.

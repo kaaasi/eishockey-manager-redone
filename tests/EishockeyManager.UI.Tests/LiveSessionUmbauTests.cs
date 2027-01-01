@@ -104,8 +104,9 @@ public sealed class LiveSessionUmbauTests
         var shown = Assert.Single(live.Session.Shown);
         var side = shown.HomeTeam!.Managed ? 0 : 1;
         var team = side == 0 ? shown.HomeTeam! : shown.AwayTeam!;
-        for (var i = 0; i < 300; i++)
+        while (live.DisplayMinute < 5)
             d.Frame();
+        d.Frames(8); // nach dem Zwinkern, mitten in der Pause der Minute: Das Bild ändert sich von selbst nicht
         var skaters = team.Box.Skaters;
 
         d.Click(LiveMatchScreen.CrestX(side) + 10, 20);
