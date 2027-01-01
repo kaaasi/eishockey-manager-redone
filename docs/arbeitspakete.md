@@ -230,7 +230,7 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   3. Sind Stufen dazugekommen: eingefrorene Stände der letzten Stufe vorhanden (Soll 2 je Stufe).
 - **Dateien:** `docs/analyse/restliste-v1*`, `docs/re-abdeckung.md`, `docs/analyse/zweigabdeckung.*`, `README.md`, `CHANGELOG.md`, `Directory.Build.props`.
 - **Abnahme:** `markerliste.py` und `zweige.py pruefen` mit Rückgabe 0, kein Zweig offen, jeder Zweig `fehlt` mit Entscheidung im Bericht (sonst zurück an die Leitstelle); `release.yml` läuft auf dem Branch mit `release=keins` grün und liefert genau ein Paket ohne Originaldateien; alle drei Läufe von `tools/pruefen.sh`.
-- **Status:** in Arbeit (Bearbeiter: Claude Code).
+- **Status:** fertig, wartet auf Review (PR #1616).
 
 ### Release 0.92 (Leitstelle, nach dem Gesamtreview)
 
