@@ -201,7 +201,7 @@ public sealed class KnoepfeLoslassenTests
             var frame = queue.Next(active: true, leftDown: false, rightDown: false);
             d.Frame(i =>
             {
-                (i.MouseX, i.MouseY) = frame.ClickAt ?? frame.ReleaseAt ?? (200, 200);
+                (i.MouseX, i.MouseY) = frame.Position((200, 200));
                 i.LeftClick = frame.LeftClick;
                 i.LeftDown = frame.LeftDown;
             });
@@ -218,6 +218,67 @@ public sealed class KnoepfeLoslassenTests
         recorder.Record(new InputState { MouseX = 26, MouseY = 36 }, "Probe", null);
         recorder.Record(new InputState { MouseX = 90, MouseY = 90 }, "Probe", null);
         Assert.Contains("\t25\t35\tlinks gehalten 1 1:26,36\n", recorder.Format("Probe", null, 0, 0));
+    }
+
+    /// <summary>
+    /// Die Maus springt sofort nach dem Loslassen weg: Die Abfrage zeigt schon die neue Stelle, während das Loslassen noch nicht gemeldet
+    /// ist. Der Klick wirkt trotzdem, auch wenn die Bewegung im selben Bild wie das Loslassen gemeldet wird.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SprungNachDemLoslassen_KlickWirkt(bool moveReported)
+    {
+        var (d, screen) = Probe(Button);
+        var queue = new InputQueue<char>();
+        void Next(bool down, (int X, int Y) polled)
+        {
+            var frame = queue.Next(active: true, leftDown: down, rightDown: false);
+            d.Frame(i =>
+            {
+                (i.MouseX, i.MouseY) = frame.Position(polled);
+                (i.LeftClick, i.LeftDown) = (frame.LeftClick, frame.LeftDown);
+            });
+        }
+        queue.ButtonDown(MouseButton.Left, 25, 35);
+        Next(true, (25, 35));
+        Next(true, (200, 200)); // losgelassen und weg, aber noch nicht gemeldet
+        queue.ButtonUp(MouseButton.Left, (25, 35));
+        if (moveReported)
+            queue.Move(200, 200);
+        Next(false, (200, 200));
+        Next(false, (200, 200));
+        Assert.Equal([(25, 35)], screen.Clicks);
+    }
+
+    /// <summary>Gemeldete Bewegung bei gehaltener Taste bricht ab; danach gilt ohne Taste wieder die Abfrage.</summary>
+    [Fact]
+    public void GemeldetesHerausziehen_BrichtAb()
+    {
+        var queue = new InputQueue<char>();
+        queue.Move(1, 1);
+        Assert.Equal((9, 9), queue.Next(true, false, false).Position((9, 9)));
+        queue.ButtonDown(MouseButton.Left, 25, 35);
+        Assert.Equal((25, 35), queue.Next(true, true, false).Position((9, 9)));
+        queue.Move(50, 60);
+        queue.Move(100, 110);
+        Assert.Equal((100, 110), queue.Next(true, true, false).Position((9, 9)));
+        queue.ButtonUp(MouseButton.Left, (101, 111));
+        Assert.Equal((101, 111), queue.Next(true, false, false).Position((9, 9)));
+        Assert.Equal((9, 9), queue.Next(true, false, false).Position((9, 9)));
+    }
+
+    /// <summary>Geht das Loslassen verloren (Taste außerhalb des Fensters losgelassen), zählt die abgefragte Stelle: Der Knopf wirkt nicht.</summary>
+    [Fact]
+    public void VerlorenesLoslassen_ZaehltDieAbgefragteStelle()
+    {
+        var queue = new InputQueue<char>();
+        queue.ButtonDown(MouseButton.Left, 25, 35);
+        queue.Next(true, true, false);
+        queue.Next(true, false, false);
+        var frame = queue.Next(true, false, false);
+        Assert.False(frame.LeftDown);
+        Assert.Equal((500, 500), frame.Position((500, 500)));
     }
 
     // ---- Meldungsfenster ---------------------------------------------------------------------------

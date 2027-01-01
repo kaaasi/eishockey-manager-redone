@@ -21,6 +21,15 @@ public sealed record InputFrame<TKey>(
     /// <summary>Stelle, an der eine Maustaste in diesem Bild losgelassen wurde; null ohne Loslassen oder ohne Angabe.</summary>
     public (int X, int Y)? ReleaseAt { get; init; }
 
+    /// <summary>Stelle der Maus nach den Ereignissen dieses Bilds, solange die linke Taste gehalten wird; null ohne Ereignis.</summary>
+    public (int X, int Y)? HeldAt { get; init; }
+
+    /// <summary>
+    /// Mausstelle dieses Bilds. Gehalten zählen die gemeldeten Bewegungen und nicht <paramref name="polled"/>: Die Abfrage ist neuer als die
+    /// Ereignisse und kann schon die Stelle nach einem Loslassen zeigen, das erst im nächsten Bild ankommt.
+    /// </summary>
+    public (int X, int Y) Position((int X, int Y) polled) => ClickAt ?? ReleaseAt ?? HeldAt ?? polled;
+
     public bool Pressed(TKey key) => Keys.Contains(key);
 
     public bool PressedWithControl(TKey key) => ControlKeys.Contains(key);
@@ -44,6 +53,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
     {
         ButtonDown,
         ButtonUp,
+        Move,
         KeyDown,
         KeyUp,
         Text,
@@ -55,11 +65,20 @@ public sealed class InputQueue<TKey> where TKey : notnull
     private readonly LinkedList<Entry> _pending = [];
     private readonly HashSet<TKey> _keysDown = [];
     private readonly bool[] _held = new bool[2];
+    private (int X, int Y)? _position; // nach dem letzten entnommenen Ereignis der Maus
 
     public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, (x, y)));
 
     /// <param name="at">Stelle des Loslassens: Ein Knopf wirkt nur, wenn es auf ihm geschieht, und die Maus kann beim nächsten Bild weiter sein.</param>
     public void ButtonUp(MouseButton button, (int X, int Y)? at = null) => _pending.AddLast(new Entry(Kind.ButtonUp, button, at));
+
+    /// <summary>Maus bewegt. Von mehreren Bewegungen hintereinander bleibt die letzte.</summary>
+    public void Move(int x, int y)
+    {
+        if (_pending.Last is { Value.Kind: Kind.Move })
+            _pending.RemoveLast();
+        _pending.AddLast(new Entry(Kind.Move, At: (x, y)));
+    }
 
     /// <summary>Taste gedrückt; die Tastenwiederholung des Systems meldet dieselbe Taste erneut und zählt nicht.</summary>
     public void KeyDown(TKey key, bool control = false)
@@ -94,7 +113,10 @@ public sealed class InputQueue<TKey> where TKey : notnull
             _pending.RemoveFirst();
 
         var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
-            _keysDown.Count > 0 || keys.Count > 0, text.ToString()) { ReleaseAt = releaseAt };
+            _keysDown.Count > 0 || keys.Count > 0, text.ToString()) 
+        {
+            ReleaseAt = releaseAt, HeldAt = active && _held[0] ? _position : null,
+        };
         if (_pending.Count == 0)
         {
             _held[0] &= leftDown;
@@ -111,7 +133,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
                 case Kind.ButtonDown when active:
                     if (clickAt is not null || changed[button])
                         return false;
-                    clickAt = e.At;
+                    clickAt = _position = e.At;
                     clicked[button] = changed[button] = _held[button] = true;
                     break;
                 case Kind.ButtonUp when _held[button]:
@@ -120,6 +142,9 @@ public sealed class InputQueue<TKey> where TKey : notnull
                     changed[button] = true;
                     _held[button] = false;
                     releaseAt = e.At;
+                    break;
+                case Kind.Move:
+                    _position = e.At;
                     break;
                 case Kind.KeyDown:
                     if (!keys.Add(e.Key!))

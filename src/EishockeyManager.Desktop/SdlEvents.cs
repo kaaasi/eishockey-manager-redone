@@ -6,13 +6,13 @@ using Microsoft.Xna.Framework;
 namespace EishockeyManager.Desktop;
 
 /// <summary>
-/// [REMAKE] Was MonoGame von SDL nicht weitergibt: Drücken und Loslassen der Maustasten als Ereignis (MonoGame fragt nur den Zustand je Bild
+/// [REMAKE] Was MonoGame von SDL nicht weitergibt: Maustasten und Mausbewegung als Ereignis (MonoGame fragt nur den Zustand je Bild
 /// ab, <c>SDL_GetGlobalMouseState</c>) und die Zwischenablage. Benutzt die von MonoGame schon geladene SDL.
 /// </summary>
 internal sealed class SdlEvents : IDisposable
 {
     private const string Library = "SDL2";
-    private const uint InitVideo = 0x20, MouseButtonDown = 0x401, MouseButtonUp = 0x402;
+    private const uint InitVideo = 0x20, MouseMotion = 0x400, MouseButtonDown = 0x401, MouseButtonUp = 0x402;
     private const byte ButtonLeft = 1, ButtonRight = 3;
 
     private readonly InputQueue<Microsoft.Xna.Framework.Input.Keys> _queue;
@@ -26,7 +26,7 @@ internal sealed class SdlEvents : IDisposable
         _watch = OnEvent;
     }
 
-    /// <summary>Meldet Maustasten an <paramref name="queue"/>; null, wenn SDL nicht erreichbar ist (dann bleibt nur die Abfrage je Bild).</summary>
+    /// <summary>Meldet Maustasten und Mausbewegung an <paramref name="queue"/>; null, wenn SDL nicht erreichbar ist (dann bleibt nur die Abfrage je Bild).</summary>
     public static SdlEvents? TryAttach(InputQueue<Microsoft.Xna.Framework.Input.Keys> queue)
     {
         try
@@ -73,6 +73,11 @@ internal sealed class SdlEvents : IDisposable
     /// <summary>Läuft beim Abholen der Fensterereignisse im Thread des Fensters, vor <c>Game.Update</c>.</summary>
     private int OnEvent(IntPtr userData, ref MouseButtonEvent e)
     {
+        if (e.Type == MouseMotion)
+        {
+            _queue.Move(e.X, e.Y);
+            return 1;
+        }
         if (e.Type is not (MouseButtonDown or MouseButtonUp) || e.Button is not (ButtonLeft or ButtonRight))
             return 1;
         var button = e.Button == ButtonLeft ? MouseButton.Left : MouseButton.Right;
@@ -91,7 +96,8 @@ internal sealed class SdlEvents : IDisposable
         return NativeLibrary.TryLoad(file, typeof(Game).Assembly, path, out var handle) ? handle : IntPtr.Zero;
     }
 
-    /// <summary>Anfang von <c>SDL_Event</c>, gelesen als <c>SDL_MouseButtonEvent</c>; gültig nach Prüfung von <see cref="Type"/>.</summary>
+    /// <summary>Anfang von <c>SDL_Event</c>, gelesen als <c>SDL_MouseButtonEvent</c>; gültig nach Prüfung von <see cref="Type"/>.
+    /// In <c>SDL_MouseMotionEvent</c> stehen X und Y an derselben Stelle, statt der Taste steht dort der Zustand aller Tasten.</summary>
     [StructLayout(LayoutKind.Sequential)]
     private struct MouseButtonEvent
     {
