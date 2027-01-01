@@ -40,6 +40,8 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Laden/Sichern:** Kam eine Datei dazu oder verschwand eine, während „Der kleine Mogelguru“ offen war, konnte danach ein einzelner
   Klick die falsche Datei auslösen. Jetzt wählt er sie nur aus.
 - Sehr kurze Klicks und Tastendrücke gingen teils verloren.
+- **Knöpfe:** Wer sehr schnell vom gedrückten Knopf herunter- und wieder zurückzieht, bricht jetzt auch ab; vorher konnte etwa
+  „Mach schon!“ beim Löschen trotzdem wirken. Die rechte Maustaste stört einen gleichzeitigen Linksklick nicht mehr.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
 - Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.
 

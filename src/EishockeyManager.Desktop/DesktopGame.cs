@@ -125,7 +125,7 @@ public sealed class DesktopGame : Game
     {
         var mouse = Mouse.GetState();
         if (_events is null)
-            QueueMouseChanges(mouse);
+            _queue.Poll(mouse.X, mouse.Y, mouse.LeftButton == ButtonState.Pressed, mouse.RightButton == ButtonState.Pressed);
         if (_expiry.Update(_clock.Elapsed, (object?)_bugReport.Window ?? (object?)_notice ?? _host?.Current))
             _queue.DropCompleted();
         var frame = _queue.Next(IsActive, mouse.LeftButton == ButtonState.Pressed, mouse.RightButton == ButtonState.Pressed);
@@ -170,39 +170,14 @@ public sealed class DesktopGame : Game
     {
         UpdateTarget();
         _input.Reset();
-        if (_target.Width > 0)
-        {
-            var (x, y) = frame.Position((mouse.X, mouse.Y));
-            _input.MouseX = (x - _target.X) * Surface.Width / _target.Width;
-            _input.MouseY = (y - _target.Y) * Surface.Height / _target.Height;
-        }
-        _input.LeftClick = frame.LeftClick;
-        _input.LeftDown = frame.LeftDown;
-        _input.RightClick = frame.RightClick;
-        _input.RightDown = frame.RightDown;
+        frame.CopyMouseTo(_input, (mouse.X, mouse.Y), _target.Width > 0
+            ? at => ((at.X - _target.X) * Surface.Width / _target.Width, (at.Y - _target.Y) * Surface.Height / _target.Height)
+            : null);
         _input.Wheel = Math.Sign(mouse.ScrollWheelValue - _previousMouse.ScrollWheelValue);
         foreach (var (xna, ui) in KeyMap)
             if (frame.Pressed(xna))
                 _input.Keys.Add(ui);
         _input.Text = frame.Text;
-    }
-
-    /// <summary>Ersatz ohne <see cref="SdlEvents"/>: Maustasten aus dem Vergleich mit dem vorigen Bild; sehr kurze Klicks gehen dann verloren.</summary>
-    private void QueueMouseChanges(MouseState mouse)
-    {
-        _queue.Move(mouse.X, mouse.Y);
-        Queue(MouseButton.Left, mouse.LeftButton, _previousMouse.LeftButton);
-        Queue(MouseButton.Right, mouse.RightButton, _previousMouse.RightButton);
-
-        void Queue(MouseButton button, ButtonState now, ButtonState before)
-        {
-            if (now == before)
-                return;
-            if (now == ButtonState.Pressed)
-                _queue.ButtonDown(button, mouse.X, mouse.Y);
-            else
-                _queue.ButtonUp(button, (mouse.X, mouse.Y));
-        }
     }
 
     /// <summary>Meldung „Spielordner fehlt“: Wahl entgegennehmen und bei gültigem Ordner das Spiel starten.</summary>

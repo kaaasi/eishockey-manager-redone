@@ -36,6 +36,12 @@ public sealed class InputState
     /// </summary>
     public bool LeftButtonLeft { get; set; }
 
+    /// <summary>
+    /// Alle Stellen, die seit dem vorigen Frame bei gehaltener linker Taste gemeldet wurden; null, wenn nur <see cref="MouseX"/> und
+    /// <see cref="MouseY"/> bekannt sind. Für Knöpfe (<see cref="ButtonField"/>): Die Maus kann zwischendurch draußen gewesen sein.
+    /// </summary>
+    public MouseArea? LeftTrail { get; set; }
+
     /// <summary>Rechte Maustaste wurde in diesem Frame gedrückt.</summary>
     public bool RightClick { get; set; }
 
@@ -61,6 +67,7 @@ public sealed class InputState
     public void Reset()
     {
         LeftClick = LeftDown = LeftButtonLeft = RightClick = RightDown = false;
+        LeftTrail = null;
         Wheel = 0;
         Keys.Clear();
         Text = "";
