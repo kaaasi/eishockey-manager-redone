@@ -63,6 +63,7 @@ public class ScenarioSmokeTests
         ["pixel-auslosung"] = 4,
         ["pixel-debpokal"] = 4,
         ["pixel-europapokal"] = 6,
+        ["pixel-hauptmenue-kurve"] = 13,
         ["pixel-paarungen"] = 6,
         ["pixel-playoff"] = 2,
         ["pixel-saisonende-symbole"] = 2,

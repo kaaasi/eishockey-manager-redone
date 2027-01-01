@@ -30,7 +30,7 @@ namespace EishockeyManager.UI.Screens.Competitions;
 ///   DGROUP 0x5125 (<see cref="LeaguePairingsPages"/>).</item>
 /// <item>[ORIGINAL] Klick ins Fenster unterhalb y = 34 (Datei 0x4F079–0x4F164): Begegnung k = (y − 40) / 20 (ganzzahlig, gegen 0
 ///   gerundet), rechts von x = 160 der Gast; gibt es sie, öffnet das Vereinsfenster 0x128:0x2A (<see cref="ClubInfoWindow"/>).
-///   [APPROX] Die weiteren Argumente (Lage y &gt; 140, Wert 1) wertet das Fenster des Remakes nicht aus.</item>
+///   Die Seite des Fensters hängt an der Mausspalte: bis x = 140 „Heim“, sonst „Auswärts“ (Datei 0x4F119, <see cref="PageAt"/>).</item>
 /// <item>[ORIGINAL] Spielplan aus dem Spielkern nach der Satzfolge der Liga (<see cref="Schedule.ForSlots"/>, Datei 0x4E7C7, Tabelle
 /// DGROUP 0x2DC; A113).</item>
 /// <item>[ORIGINAL] Die Stärkewerte (cs:0x26, Felder 0x18–0x1D / 6, A282) kommen aus <see cref="StrengthTable"/> (dort markiert).</item>

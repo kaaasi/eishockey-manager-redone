@@ -62,10 +62,16 @@ public static class RankCurve
     {
         DrawAxes(s, originX, baseY);
         var (ownY, opponentY) = NumberY(own.Count > 0 ? own[^1] : null, opponent is { Count: > 0 } ? opponent[^1] : null, baseY);
-        if (opponent is { Count: > 0 })
-            DrawOne(s, a, opponent, Colors.White, opponentY, originX, baseY);
+        // [ORIGINAL] Erst die eigene Kurve (Datei 0x44695–0x4472C), darüber die des Gegners (0x44756–0x447ED), dann beide Platzzahlen
+        // (0x44897–0x4497B).
         if (own.Count > 0)
-            DrawOne(s, a, own, Colors.Yellow, ownY, originX, baseY);
+            DrawCurve(s, own, Colors.Yellow, originX, baseY);
+        if (opponent is { Count: > 0 })
+            DrawCurve(s, opponent, Colors.White, originX, baseY);
+        if (own.Count > 0)
+            DrawNumber(s, a, own, Colors.Yellow, ownY, originX, baseY);
+        if (opponent is { Count: > 0 })
+            DrawNumber(s, a, opponent, Colors.White, opponentY, originX, baseY);
     }
 
     /// <summary>
@@ -92,28 +98,17 @@ public static class RankCurve
         return (ownY, opponentY);
     }
 
-    private static void DrawOne(Surface s, Assets a, IReadOnlyList<int> ranks, byte color, int numberY, int originX, int baseY)
+    private static void DrawCurve(Surface s, IReadOnlyList<int> ranks, byte color, int originX, int baseY)
     {
         var points = Points(ranks, originX, baseY);
         for (var i = 1; i < points.Count; i++)
-            Line(s, points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, color);
-        var end = points[^1];
-        var near = ranks[^1] > 9 && ranks.Count >= ContractRules.SeasonMatchDays ? 1 : 0;
-        CompetitionWidgets.Left(s, a.Mini, end.X + 2 - near, numberY - near, $"{ranks[^1]}.", color);
+            LineDrawing.Draw(points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y, (x, y) => s.Set(x, y, color));
     }
 
-    private static void Line(Surface s, int x0, int y0, int x1, int y1, byte color)
+    private static void DrawNumber(Surface s, Assets a, IReadOnlyList<int> ranks, byte color, int numberY, int originX, int baseY)
     {
-        int dx = Math.Abs(x1 - x0), dy = -Math.Abs(y1 - y0);
-        int sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
-        while (true)
-        {
-            s.Set(x0, y0, color);
-            if (x0 == x1 && y0 == y1)
-                break;
-            var e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        var end = Points(ranks, originX, baseY)[^1];
+        var near = ranks[^1] > 9 && ranks.Count >= ContractRules.SeasonMatchDays ? 1 : 0;
+        CompetitionWidgets.Left(s, a.Mini, end.X + 2 - near, numberY - near, $"{ranks[^1]}.", color);
     }
 }

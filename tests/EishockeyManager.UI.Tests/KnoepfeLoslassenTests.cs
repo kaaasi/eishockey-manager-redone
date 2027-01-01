@@ -637,6 +637,45 @@ public sealed class KnoepfeLoslassenTests
         Assert.NotEqual(0, effective); // der Knopf der schon gewählten Ansicht ändert nichts
     }
 
+    /// <summary>
+    /// [ORIGINAL] Linke Spalte und oberste Zeile treffen den Knopf nicht (Datei 0x4BEF9–0x4BF24, Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 5): Ein
+    /// Klick dorthin, kurz oder gehalten, wirkt wie Drücken und Herausziehen. Die Nachbarpunkte innen treffen.
+    /// </summary>
+    [GameDataTheory]
+    [MemberData(nameof(CaseNames))]
+    public void JederKnopf_LinkeSpalteUndObersteZeileTreffenNicht(string name)
+    {
+        var (_, open) = Cases[name];
+        foreach (var r in open().Surface.Buttons.Drawn.Distinct().ToList())
+        {
+            Assert.Equal([true, false, false, true, false], new[]
+            {
+                ButtonField.Hits(r, r.X + 1, r.Y + 1), ButtonField.Hits(r, r.X, r.Y + 5), ButtonField.Hits(r, r.X + 5, r.Y),
+                ButtonField.Hits(r, r.Right - 1, r.Bottom - 1), ButtonField.Hits(r, r.Right, r.Bottom),
+            });
+            var dragged = open();
+            Press(dragged, r.X + 5, r.Y + 5);
+            Hold(dragged, 1, 1);
+            dragged.Move(1, 1);
+            dragged.Move(1, 1);
+            var expected = Outcome(dragged);
+            foreach (var (x, y) in new[] { (r.X, r.Y + 5), (r.X + 5, r.Y) })
+                foreach (var held in new[] { false, true })
+                {
+                    var edge = open();
+                    if (held)
+                        Press(edge, x, y);
+                    else
+                        edge.Click(x, y);
+                    Assert.Null(edge.Host.Buttons.Held);
+                    edge.Move(1, 1);
+                    edge.Move(1, 1);
+                    edge.Move(1, 1);
+                    Assert.Equal((expected.Screen, expected.Result, expected.State), (Outcome(edge).Screen, Outcome(edge).Result, Outcome(edge).State));
+                }
+        }
+    }
+
     /// <summary>[ORIGINAL] Der WM-Knopf wirkt beim Drücken (<see cref="OnPress"/>).</summary>
     [GameDataFact]
     public void WmTabelle_KnopfWirktBeimDruecken()

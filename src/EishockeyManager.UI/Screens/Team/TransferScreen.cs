@@ -448,13 +448,13 @@ public sealed class TransferScreen : Screen
         s.HLine(7, 209, 146, TeamUi.LineColor);
 
         var rows = TeamUi.Rows(club);
-        var hover = _dialog is null && !_info.Visible ? SquadRowAt(_mouseX, _mouseY, rows.Count) : -1;
+        var hover = WindowOpen ? -1 : SquadRowAt(_mouseX, _mouseY, rows.Count); // siehe TeamUi.HoverRow
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
             var y = FirstRowY + i * RowPitch;
             var c = TeamUi.TransferRowColor(p);
-            if (i == hover || (_dialog?.Player == p))
+            if (i == hover)
                 TeamUi.HoverRow(s, PlayerListLayout.TransferList(rows.Count), i);
             // [ORIGINAL] Strich links neben einem Verletzten (Datei 0x41F5D–0x41F9E, nur Spaltenmaske 0x90C6).
             if (p.InjuredGames > 0)

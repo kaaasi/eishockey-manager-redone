@@ -361,7 +361,7 @@ public sealed class LineupScreen : Screen
         // [ORIGINAL] Eingesetzt ist +0x0A ≠ 0. Verletzung (Datei 0x5C50) und Strafe (Datei 0x35BFD) löschen es: im Spiel ohne NR und nicht in
         // „Eingesetzt: n“ (Datei 0x4BE99; DOSBox `file36_1`: 22 vor dem Spiel, ein Verletzter, ein Bestrafter → 20).
         var dressed = club.Dressed.Where(p => PenaltyMinutes(club, p) == 0).ToHashSet();
-        var hoverRow = RowAt(_mouseX, _mouseY, rows.Count);
+        var hoverRow = _info.Visible || _message.Visible ? -1 : RowAt(_mouseX, _mouseY, rows.Count); // siehe TeamUi.HoverRow
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
@@ -400,11 +400,11 @@ public sealed class LineupScreen : Screen
         for (var b = 0; b < Lineup.Blocks; b++)
         {
             Widgets.Frame(s, Assets, BlockBox(b), FrameStyle.Orange);
-            s.Text(mini, 251, 33 + 42 * b, $"{b + 1}.", b == _selectedLine ? SelectedLineColor : TeamUi.DimColor);
+            TeamUi.BlockLabel(s, Assets, b, b == _selectedLine ? SelectedLineColor : TeamUi.BlockLabelColor);
         }
         Widgets.Frame(s, Assets, GoalieBox, FrameStyle.Orange);
         s.TextCentered(mini, 282, 189, $"Eingesetzt: {dressed.Count}", DressedColor);
-        s.Text(mini, 250, 202, "TW", _selectedLine == Lineup.GoalkeeperLine ? SelectedLineColor : TeamUi.DimColor);
+        TeamUi.BlockLabel(s, Assets, Lineup.Blocks, _selectedLine == Lineup.GoalkeeperLine ? SelectedLineColor : TeamUi.BlockLabelColor);
 
         foreach (var slot in LineupSlot.All)
         {
@@ -412,7 +412,7 @@ public sealed class LineupScreen : Screen
             if (r.W == 0)
                 continue;
             var player = Grid.PlayerAt(club.Lineup, slot); // A972: der sechste in der geleerten Sturmzelle
-            TeamUi.SmallButton(s, Assets, r.X, r.Y, player?.Number.ToString() ?? "", pressed: false);
+            TeamUi.SmallButton(s, Assets, r.X, r.Y, player?.Number);
         }
 
         TeamUi.DrawSwitch(s, Assets, toTactics: true);

@@ -203,4 +203,40 @@ public sealed class LiveTastenUiTests
                 && m.Event is ReporterEvent.Goal or ReporterEvent.ChanceMissed)
             .Select(m => (m.Minute, m.Event)));
     }
+
+    /// <summary>
+    /// [ORIGINAL] Mit ein bis drei Eingesetzten nennt der Reporter bei jeder eigenen Chance die zuletzt gewählten Kaderplätze [0xE2A7] und [0xE2A6], auf einem
+    /// leeren Platz des Schützen schweigt er (Datei 0x54217, 0x54085–0x54118, Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 3). Vorher nannte er
+    /// bei vergebenen Chancen niemanden.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(12, 14)]
+    [InlineData(12, 29)]
+    [InlineData(29, 14)]
+    public void ThreeDressed_ReporterNamesLastChosenPlaces(int scorer, int assist)
+    {
+        var (d, live) = FirstLeagueDay(speed: 60);
+        var match = Assert.Single(live.Session.Shown);
+        var own = match.HomeTeam!.Managed ? 0 : 1;
+        var (team, opponent) = own == 0 ? (match.HomeTeam!, match.AwayTeam!) : (match.AwayTeam!, match.HomeTeam!);
+        var players = team.PenaltyPlayers!.Players;
+        var first = live.Session.Day!.Minute + 1;
+        (team.Scorers!.Slot, team.Scorers.AssistSlot) = (scorer, assist);
+        for (var i = 0; i < 400_000 && live.DisplayMinute < 40; i++)
+        {
+            for (var k = 0; k < players.Count; k++)
+                players[k].Dressed = k is 3 or 12 or 13;
+            opponent.GoaliePulled = true; // sonst hat ein so schwacher Verein keine Chance
+            if (d.Host.Current == live)
+                d.Frame();
+            else
+                d.RightClick(5, 5);
+        }
+        Assert.True(live.DisplayMinute >= 40);
+        Assert.Equal((scorer, assist), (team.Scorers.Slot, team.Scorers.AssistSlot));
+        var chances = match.Row!.ChanceList.Where(c => c.Side == own && c.Minute >= first && c.Minute < 40).ToList();
+        Assert.Contains(chances, c => !c.Goal);
+        var (shooter, second) = (players.ElementAtOrDefault(scorer)?.Player.Name, players.ElementAtOrDefault(assist)?.Player.Name);
+        Assert.All(chances, c => Assert.Equal((shooter is null, shooter, shooter is null ? null : second), (c.Silent, c.Shooter, c.Assist)));
+    }
 }

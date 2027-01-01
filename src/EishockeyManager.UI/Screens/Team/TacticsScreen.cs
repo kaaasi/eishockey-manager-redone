@@ -45,7 +45,8 @@ public sealed class TacticsScreen : RollingScreen
     public static readonly Rect EffortArrows = new(200, 81, TeamUi.ArrowWidth, TeamUi.ArrowHeight);
     public static readonly Rect AttackArrows = new(296, 81, TeamUi.ArrowWidth, TeamUi.ArrowHeight);
 
-    public const int FieldWidth = 23;
+    /// <summary>[ORIGINAL] Wertfeld ohne Schatten: Fenster 0x0B155 von (x | y) bis (x + 23 | y + 14), y eine Zeile über dem Feld (Datei 0x47DF2–0x47E20).</summary>
+    public const int FieldWidth = 22;
     public const int FieldHeight = 12;
     public const int RowPitch = 16;
 
@@ -62,14 +63,14 @@ public sealed class TacticsScreen : RollingScreen
     public const int LeaveBelowY = 14;
 
     /// <summary>Minutenfeld einer Reihe (0–3), Abwehr links, Sturm rechts.</summary>
-    public static Rect MinutesField(int line, bool forwards) => new(forwards ? 88 : 12, 146 + RowPitch * line, FieldWidth, FieldHeight);
+    public static Rect MinutesField(int line, bool forwards) => new(forwards ? 89 : 13, 146 + RowPitch * line, FieldWidth, FieldHeight);
 
     public static Rect MinutesArrows(int line, bool forwards) =>
         new(forwards ? 114 : 38, 145 + RowPitch * line, TeamUi.ArrowWidth, TeamUi.CompactArrowHeight);
 
     /// <summary>Feld eines Spielstands, Einsatz links, Angriff rechts.</summary>
     public static Rect SituationField(ScoreSituation situation, bool attack) =>
-        new(attack ? 271 : 151, 103 + RowPitch * (int)situation, FieldWidth, FieldHeight);
+        new(attack ? 271 : 152, 103 + RowPitch * (int)situation, FieldWidth, FieldHeight);
 
     public static Rect SituationArrows(ScoreSituation situation, bool attack) =>
         new(attack ? 296 : 177, 102 + RowPitch * (int)situation, TeamUi.ArrowWidth, TeamUi.CompactArrowHeight);
@@ -354,13 +355,13 @@ public sealed class TacticsScreen : RollingScreen
 
         // Torwartwechsel
         Widgets.Frame(s, Assets, GoaliePanel, FrameStyle.Orange);
-        s.Blit(Assets.Image(9), new Rect(0, 0, 57, 24), 13, 39);
+        s.Blit(Assets.Image(9), PictureSource(0), 13, 39);
         var modes = ModeValues(game);
         ModeField(s, modes[0], GoalieTexts, GoalieArrows, InMatch ? Colors.White : ModeTextColor);
 
         // Linienwechsel
         Widgets.Frame(s, Assets, LinePanel, FrameStyle.Orange);
-        s.Blit(Assets.Image(9), new Rect(57, 0, 57, 24), 41, 90);
+        s.Blit(Assets.Image(9), PictureSource(1), 41, 90);
         ModeField(s, modes[1], LineChangeTexts, LineChangeArrows);
         s.Text(Assets.Mini, 17, 138, "Abwehr", Colors.White); // Video: ohne Schatten
         s.Text(Assets.Mini, 95, 138, "Sturm", Colors.White);
@@ -386,14 +387,14 @@ public sealed class TacticsScreen : RollingScreen
             TeamUi.LabelCentered(s, Assets, r.X + r.W / 2 + 2, r.Y + 3, (b + 1).ToString(),
                 b == _block ? TeamUi.TabTextColorSelected : TeamUi.TabTextColor, TeamUi.TabTextShadow);
         }
-        s.Blit(Assets.Image(9), new Rect(114, 0, 57, 24), 152, 54);
-        s.Blit(Assets.Image(9), new Rect(171, 0, 57, 24), 248, 54);
+        s.Blit(Assets.Image(9), PictureSource(2), 152, 54);
+        s.Blit(Assets.Image(9), PictureSource(3), 248, 54);
         ModeField(s, modes[2], ModeTexts, EffortArrows);
         ModeField(s, modes[3], ModeTexts, AttackArrows);
         foreach (var situation in Enum.GetValues<ScoreSituation>())
         {
             var row = (int)situation;
-            TeamUi.LabelCentered(s, Assets, 228, 107 + RowPitch * row, Tactics.SituationText(situation));
+            TeamUi.LabelCentered(s, Assets, 228, 107 + RowPitch * row, Tactics.SituationText(situation), TeamUi.SituationLabelColor);
             ValueField(s, SituationField(situation, false), t.ShownEffort(_block, situation), Tactics.Editable(t.EffortMode));
             ValueField(s, SituationField(situation, true), t.ShownAttack(_block, situation), Tactics.Editable(t.AttackMode));
             var e = SituationArrows(situation, false);
@@ -444,12 +445,19 @@ public sealed class TacticsScreen : RollingScreen
             CompetitionWidgets.Centered(target, Assets.Mini, x, x + field.W, y + 8, texts[i], color, null);
     }
 
+    /// <summary>
+    /// Wertfeld. [ORIGINAL] Erhabener Kasten wie bei den Modusfeldern (Datei 0x47DF2–0x47E20); Zahl zweistellig (DGROUP 0x374 = 2, eine einzelne Ziffer
+    /// steht rechts) ab x + 7, Grundlinie 8 Zeilen unter der Oberkante (Datei 0x47E96–0x47F0C).
+    /// </summary>
     private void ValueField(Surface s, Rect r, int value, bool active)
     {
-        TeamUi.StretchedButton(s, Assets, r, pressed: true);
-        // Video: „0“ steht 3 px rechts der Mitte → rechtsbündig bei Right − 6
-        s.TextRight(Assets.Mini, r.Right - 6, r.Y + 4, value.ToString(), active ? TeamUi.ActiveValueColor : TeamUi.InactiveValueColor);
+        RaisedBox.Draw(s, r.X + 2, r.Y + 2, r.Right + 1, r.Bottom + 1, ModeFill, ModeFill);
+        CompetitionWidgets.Left(s, Assets.Mini, r.X + 7, r.Y + 8, CompetitionWidgets.Number(value, 2),
+            active ? TeamUi.ActiveValueColor : TeamUi.InactiveValueColor);
     }
+
+    /// <summary>[ORIGINAL] Bild über einem Modusfeld: kb\9, 57 × 25 (Datei 0x480E0–0x4811D).</summary>
+    private static Rect PictureSource(int field) => new(57 * field, 0, 57, 25);
 }
 
 /// <summary>Anmeldung im Hauptmenü.</summary>

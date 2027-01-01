@@ -23,27 +23,41 @@ public static class TeamUi
     /// <summary>[ORIGINAL] Markierungslinien der Zeile unter der Maus (Datei 0x41C85, 0x41CBC).</summary>
     public const byte HoverColor = 0x10;
 
-    /// <summary>Gedämpfte Beschriftung („1.“ an den Blöcken, „TW“).</summary>
+    /// <summary>Gedämpfte Beschriftung (Statuszeile, Preise der Transferliste).</summary>
     public const byte DimColor = 1;
+
+    /// <summary>[ORIGINAL] Beschriftung „1.“ … „4.“ und „TW“ an den Blöcken der Aufstellung (Datei 0x40580–0x405AF).</summary>
+    public const byte BlockLabelColor = 2;
+
+    /// <summary>
+    /// Beschriftung eines Blocks (0–3, 4 = Torhüter). [ORIGINAL] Ab x 251, Grundlinie 36 + 42 · Block (Datei 0x40580–0x405AF), gewählt in 0x10 (Datei
+    /// 0x40907).
+    /// </summary>
+    public static void BlockLabel(Surface s, Assets a, int block, byte color) =>
+        CompetitionWidgets.Left(s, a.Mini, 251, 36 + 42 * block, block < Lineup.Blocks ? $"{block + 1}." : "TW", color);
 
     public const int SmallButtonWidth = 17;
     public const int SmallButtonHeight = 11;
 
-    /// <summary>Kleiner grauer Knopf aus kb\2 (17 × 11) mit mittiger Beschriftung, z. B. Rückennummern der Aufstellung.</summary>
-    public static void SmallButton(Surface s, Assets a, int x, int y, string text, bool pressed = false)
+    /// <summary>
+    /// Kleiner grauer Knopf der Aufstellung aus kb\2 (17 × 11) mit Rückennummer oder leer. [ORIGINAL] Zahl zweistellig (DGROUP 0x374 = 2: eine einzelne
+    /// Ziffer steht rechts) ab x + 4 auf der Grundlinie y + 7, Farbe 7 (Datei 0x405C7–0x4065E, 0x406A2–0x4073E).
+    /// </summary>
+    public static void SmallButton(Surface s, Assets a, int x, int y, int? number)
     {
         s.Blit(a.Image(2), new Rect(0, 179, SmallButtonWidth, SmallButtonHeight), x, y);
-        if (pressed)
-            s.Outline(new Rect(x, y, SmallButtonWidth, SmallButtonHeight), Colors.Red);
-        if (text.Length > 0)
-            s.TextCentered(a.Mini, x + SmallButtonWidth / 2 + 1, y + 3, text, Colors.White);
+        if (number is { } n)
+            CompetitionWidgets.Left(s, a.Mini, x + 4, y + 7, CompetitionWidgets.Number(n, 2), Colors.White);
     }
 
-    /// <summary>Umschalter unten rechts (kb\9, 72 × 16): in der Aufstellung zur Taktik, in der Taktik zurück.</summary>
-    public static readonly Rect SwitchButton = new(246, 224, 72, 16);
+    /// <summary>
+    /// Umschalter unten rechts: in der Aufstellung zur Taktik, in der Taktik zurück. [ORIGINAL] kb\9 (72 · Ziel | 25), 72 × 15, nach (246 | 225) (Datei
+    /// 0x40776–0x407A8, 0x48090–0x480C4).
+    /// </summary>
+    public static readonly Rect SwitchButton = new(246, 225, 72, 15);
 
     public static void DrawSwitch(Surface s, Assets a, bool toTactics) =>
-        s.Blit(a.Image(9), new Rect(toTactics ? 72 : 0, 24, 72, 16), SwitchButton.X, SwitchButton.Y);
+        s.Blit(a.Image(9), new Rect(toTactics ? 72 : 0, 25, SwitchButton.W, SwitchButton.H), SwitchButton.X, SwitchButton.Y);
 
     /// <summary>Statuszeile unter einer Liste: Erklärung der Spalte bzw. Wert unter der Maus.</summary>
     public static void StatusLine(Surface s, Assets a, int centerX, int y, string? text)
@@ -55,6 +69,7 @@ public static class TeamUi
     /// <summary>
     /// Markierung der Zeile unter der Maus. [ORIGINAL] Hinweiszeile 0x41683 (Datei 0x41C85–0x41CEB): Linien von der ersten Spalte bis zum
     /// rechten Rand + 3, eine Zeile über der Schrift und eine darunter; x 7 bis 236 (Aufstellung), 258 (Verträge), 158 (Transferliste).
+    /// Ein Klick in die Liste, links wie rechts, löscht sie, bevor ein Fenster aufgeht (Datei 0x4173B–0x417C3): Unter einem Fenster stehen keine.
     /// </summary>
     public static void HoverRow(Surface s, PlayerListLayout layout, int row)
     {
@@ -165,9 +180,12 @@ public static class TeamUi
     public const int ArrowHeight = 17;
     public const int CompactArrowHeight = 15;
 
-    /// <summary>Beschriftung der Taktik (Video: weiß mit schwarzem Schatten).</summary>
+    /// <summary>Beschriftung „REIHE n“ der Taktik. [ORIGINAL] Farbe 7, Schatten 0 (Datei 0x4811D–0x48158).</summary>
     public const byte LabelColor = Colors.White;
     public const byte LabelShadow = Colors.Black;
+
+    /// <summary>[ORIGINAL] Farbe der Zeilen „Grundwert“ … „hoher Rückstand“ der Taktik, Schatten 0 (Datei 0x48431–0x4847D).</summary>
+    public const byte SituationLabelColor = 0x1E;
 
     /// <summary>Schrift auf den Modus-Knöpfen der Taktik (Video: weiß mit Schatten 5).</summary>
     public const byte ButtonTextColor = Colors.White;
@@ -193,28 +211,6 @@ public static class TeamUi
     {
         s.Blit(a.Image(4), new Rect(20, 0, ArrowWidth, 8), x, y, transparent: 0);
         s.Blit(a.Image(4), new Rect(20, 10, ArrowWidth, 7), x, y + 8, transparent: 0);
-    }
-
-    /// <summary>
-    /// Knopf aus kb\2 (57 × 12) auf beliebige Größe gestreckt: Ränder bleiben, die Mitte wird wiederholt.
-    /// Gedrückt (<paramref name="pressed"/>) = vertieftes Wertfeld. Ecken (Farbe 0) bleiben transparent.
-    /// </summary>
-    public static void StretchedButton(Surface s, Assets a, Rect r, bool pressed = false)
-    {
-        const int left = 2, right = 3, top = 2, bottom = 3, w = Widgets.ButtonWidth, h = Widgets.ButtonHeight;
-        var image = a.Image(2);
-        var sy0 = pressed ? 191 : 179;
-        for (var ty = 0; ty < r.H; ty++)
-        {
-            var sy = ty < top ? ty : ty >= r.H - bottom ? h - (r.H - ty) : top;
-            for (var tx = 0; tx < r.W; tx++)
-            {
-                var sx = tx < left ? tx : tx >= r.W - right ? w - (r.W - tx) : left;
-                var c = image.Pixels[(sy0 + sy) * image.Width + 17 + sx];
-                if (c != 0)
-                    s.Set(r.X + tx, r.Y + ty, c);
-            }
-        }
     }
 
     /// <summary>Beschriftung mit Schatten (Taktik).</summary>

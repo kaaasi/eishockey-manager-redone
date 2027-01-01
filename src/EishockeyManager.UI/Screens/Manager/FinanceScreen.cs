@@ -772,7 +772,6 @@ public sealed class FinanceScreen : Screen
     /// [ORIGINAL] Ein Abschnitt des Verlaufs (0x585C2): von (x1 − 3 | y0) nach (x1 | y1). Liegen beide Enden über bzw.
     /// unter der Fläche, entfällt er; sonst werden die Enden auf die Zeilen 0 und 130 gekürzt (lineare Teilung,
     /// ganzzahlig). Danach zwei Linien in der oberen Farbe (y, y + 1) und eine in der unteren (y + 2).
-    /// [APPROX] Pixelschritte der Linie nach Bresenham; die Linienroutine des Originals ist nicht nachgeprüft.
     /// </summary>
     private static void ChartSegment(Surface s, long x, long yPrevious, long yCurrent, int stock)
     {
@@ -811,23 +810,12 @@ public sealed class FinanceScreen : Screen
         Line(s, (int)xa, (int)ya + 2, (int)xb, (int)yb + 2, ChartBottomColors[stock]);
     }
 
-    /// <summary>Linie in der Zeichenfläche, beschnitten auf 106 × 130 (das Original kopiert nur diesen Teil).</summary>
-    private static void Line(Surface s, int x0, int y0, int x1, int y1, byte color)
+    /// <summary>Linie in der Zeichenfläche (<see cref="LineDrawing"/>), beschnitten auf 106 × 130 (das Original kopiert nur diesen Teil).</summary>
+    private static void Line(Surface s, int x0, int y0, int x1, int y1, byte color) => LineDrawing.Draw(x0, y0, x1, y1, (x, y) =>
     {
-        int dx = Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
-        int dy = -Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-        var err = dx + dy;
-        while (true)
-        {
-            if (x0 >= 0 && x0 < ChartCanvas.W && y0 >= 0 && y0 < ChartCanvas.H)
-                s.Set(ChartCanvas.X + x0, ChartCanvas.Y + y0, color);
-            if (x0 == x1 && y0 == y1)
-                break;
-            var e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
-    }
+        if (x >= 0 && x < ChartCanvas.W && y >= 0 && y < ChartCanvas.H)
+            s.Set(ChartCanvas.X + x, ChartCanvas.Y + y, color);
+    });
 
     /// <summary>[ORIGINAL] Beschriftung der rechten Spalte (Datei 0x580AE–0x580DE): Farbe 0x1E, Schatten 6, einfarbig.</summary>
     public const byte SummaryLabelColor = 0x1E;
