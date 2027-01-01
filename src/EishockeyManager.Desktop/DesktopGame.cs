@@ -149,6 +149,8 @@ public sealed class DesktopGame : Game
             UpdateNotice();
         else
         {
+            if (!IsActive)
+                _host!.CancelButton(); // ohne Fokus gilt die Taste als losgelassen, der Knopf soll dann nicht wirken
             _host!.Update(_input);
             _bugReport.AfterScreen(_host);
             _now = gameTime.TotalGameTime;
@@ -170,7 +172,7 @@ public sealed class DesktopGame : Game
         _input.Reset();
         if (_target.Width > 0)
         {
-            var (x, y) = frame.ClickAt ?? (mouse.X, mouse.Y);
+            var (x, y) = frame.Position((mouse.X, mouse.Y));
             _input.MouseX = (x - _target.X) * Surface.Width / _target.Width;
             _input.MouseY = (y - _target.Y) * Surface.Height / _target.Height;
         }
@@ -188,6 +190,7 @@ public sealed class DesktopGame : Game
     /// <summary>Ersatz ohne <see cref="SdlEvents"/>: Maustasten aus dem Vergleich mit dem vorigen Bild; sehr kurze Klicks gehen dann verloren.</summary>
     private void QueueMouseChanges(MouseState mouse)
     {
+        _queue.Move(mouse.X, mouse.Y);
         Queue(MouseButton.Left, mouse.LeftButton, _previousMouse.LeftButton);
         Queue(MouseButton.Right, mouse.RightButton, _previousMouse.RightButton);
 
@@ -198,7 +201,7 @@ public sealed class DesktopGame : Game
             if (now == ButtonState.Pressed)
                 _queue.ButtonDown(button, mouse.X, mouse.Y);
             else
-                _queue.ButtonUp(button);
+                _queue.ButtonUp(button, (mouse.X, mouse.Y));
         }
     }
 

@@ -106,6 +106,7 @@ public sealed class PlayerInfoPopup
         if (_player is not { } p)
             return;
         var mini = a.Mini;
+        s.Buttons.Cover();
         Widgets.Frame(s, a, Box, FrameStyle.Orange);
 
         // Kopf: Name in der Titelschrift, dunkelrot mit orangem Schatten (Video)

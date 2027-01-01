@@ -194,12 +194,8 @@ public sealed class TransferDialog
         _ => "Abbruch",
     };
 
-    /// <summary>Knopf unter der gedrückten linken Maustaste (Angebotsfenster), sonst null.</summary>
-    public Rect? PressedButton { get; private set; }
-
     public Outcome Update(InputState input, Assets assets)
     {
-        PressedButton = IsOfferWindow ? ContractDialog.PressedAt(input, CancelButton, ConfirmButton) : null;
         if (IsBuyOrLoan)
             return UpdateAmount(input);
 
@@ -232,6 +228,7 @@ public sealed class TransferDialog
 
     public void Draw(Surface s, Assets a)
     {
+        s.Buttons.Cover();
         if (IsQuestion)
         {
             DrawQuestion(s, a);
@@ -305,8 +302,8 @@ public sealed class TransferDialog
         s.Text(mini, 7, 0x44 - 4, "ABLÖSESUMME :", Colors.White);
         var fee = Kind == DialogKind.Bid ? GameState.FormatMoney(TransferMarket.TransferFee(Bid!)) : "keine";
         s.TextCentered(mini, (4 + 0xA6) / 2, 0x4C - 4, fee, Colors.White);
-        ContractDialog.Button(s, a, CancelButton, CancelText, PressedButton == CancelButton);
-        ContractDialog.Button(s, a, ConfirmButton, ConfirmText, PressedButton == ConfirmButton);
+        TeamUi.DialogButton(s, a, CancelButton.X, CancelButton.Y, CancelText);
+        TeamUi.DialogButton(s, a, ConfirmButton.X, ConfirmButton.Y, ConfirmText);
     }
 
     /// <summary>

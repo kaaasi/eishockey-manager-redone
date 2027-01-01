@@ -458,8 +458,12 @@ Bisher in der Funktionskarte „dokumentiert“ bzw. ohne Abdeckung; jetzt `[ORI
 * **Strafminuten** 0x35967–0x35986: `[0xD0C2] = 7` (Ligaspieltag) → Code & 7 auf 0x82A1 + 0x50 · Verein; 0x5647A löscht
   die Werte der Vereine 0–63 nach `0xD0:0x20`.
 * **Knöpfe** 0x4C196 (`0x120:0x75`, x, y, Text, Farbe, 1): belegt einen von zehn Plätzen und zeichnet über 0x4BFF2 das
-  Knopfbild 57 × 12 (kb\2 ab (17 | 179 + 12 · Zustand), Zustand immer 0) mit Text Mini zentriert x … x + 59, Grundlinie
-  y + 7, Farbe 29, Schatten 1. Die übergebene Farbe wird nicht verwendet.
+  Knopfbild 57 × 12 (kb\2 ab (17 | 179 + 12 · Zustand), Zustand 0; 1, solange die Maustaste auf ihm gehalten wird) mit Text Mini zentriert x … x + 59, Grundlinie
+  y + 7, Farbe 29, Schatten 1. Die übergebene Farbe wird nicht verwendet. Text 0 nimmt den Knopf wieder heraus.
+* **Knöpfe abfragen** 0x4BEBD (`0x120:0x6B`, aus der Basis `0x14CF:0x6B`): liefert Platz + 1 des Knopfs unter der Maus. Ist die linke Taste
+  gerade gedrückt worden, wartet die Funktion bis zum Loslassen oder Verlassen des Knopfs; losgelassen auf ihm liefert sie seine Nummer,
+  verlassen 0, das Mausereignis steht danach wieder auf 1. Aufrufer: 0x04C24, 0x062DF, 0x26C31, 0x2BAA6, 0x3C896, 0x468DA, 0x49455, 0x4A607,
+  0x4C63D, 0x4E423, 0x50103, 0x519B4, 0x5E705. Die WM-Tabelle (0x2F5B6) nimmt ihren Knopf sofort heraus und prüft beim Drücken. Remake: `ButtonField`.
 * **Erledigt in Welle 3:** 0x2D5AE (Kachel „Totale“) und das Spielerdaten-Fenster aus der Rangliste – Abschnitt „Statistik Verein“.
 
 ## Statistik Verein 0x2D5AE – Kachel „Totale“ (Spur `statistiken-verein`, Runde 8, Welle 3)

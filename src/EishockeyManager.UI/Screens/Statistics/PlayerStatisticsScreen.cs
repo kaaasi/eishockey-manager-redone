@@ -35,7 +35,7 @@ public enum PlayerStatisticsView
 ///   leerer Liste erscheint der Hinweis deshalb nicht – so im Code, am Video noch nicht geprüft.</item>
 /// <item>[ORIGINAL] Knöpfe (0x120:0x75): TORSCH., VORLEGER, SCORER bei (54 + 79 k | 182), „Liga“ bei (54 | 195), „Manager“
 ///   bei (212 | 195); Vorgabe SCORER und Liga. Verlassen nur mit der rechten Maustaste (Datei 0x26D4B: Ereignis 3).</item>
-/// <item>[ORIGINAL] Knöpfe nie gedrückt (0x4BFF2: Zustand immer 0, die übergebene Farbe 17 bzw. 10 bleibt ungenutzt):
+/// <item>[ORIGINAL] Knöpfe gedrückt nur, solange die Taste auf ihnen gehalten wird (0x4BEBD), nie für die gewählte Ansicht; die übergebene Farbe 17 bzw. 10 bleibt ungenutzt:
 ///   Bild kb\2 (17 | 179) 57 × 12, Text Mini zentriert x … x + 59, Grundlinie y + 7, Farbe 29, Schatten 1 (Datei
 ///   0x4C154–0x4C188). Texte der Ansicht „LIGA“/„MANAGER“ aus DGROUP 0x974/0x978 (Großbuchstaben; der Titel nutzt
 /// „Liga“/„Manager“). Am Video bestätigt (<c>folge15_01007</c>). Escape verlässt wie die
@@ -242,7 +242,7 @@ public sealed class PlayerStatisticsScreen : Screen
         _info.Draw(s, Assets);
     }
 
-    /// <summary>[ORIGINAL] Knopf 0x4BFF2 mit Zustand 0 (<see cref="Widgets.Button"/>, Eckpunkte bleiben Hintergrund).</summary>
+    /// <summary>[ORIGINAL] Knopf 0x4BFF2 (<see cref="Widgets.Button"/>, Eckpunkte bleiben Hintergrund).</summary>
     private void DrawButton(Surface s, int x, int y, string text) => Widgets.Button(s, Assets, x, y, text);
 }
 

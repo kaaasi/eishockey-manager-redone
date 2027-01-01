@@ -18,6 +18,18 @@ public sealed record InputFrame<TKey>(
     bool LeftClick, bool LeftDown, bool RightClick, bool RightDown, (int X, int Y)? ClickAt,
     IReadOnlySet<TKey> Keys, IReadOnlySet<TKey> ControlKeys, bool AnyKey, string Text)
 {
+    /// <summary>Stelle, an der eine Maustaste in diesem Bild losgelassen wurde; null ohne Loslassen oder ohne Angabe.</summary>
+    public (int X, int Y)? ReleaseAt { get; init; }
+
+    /// <summary>Stelle der Maus nach den Ereignissen dieses Bilds, solange die linke Taste gehalten wird; null ohne Ereignis.</summary>
+    public (int X, int Y)? HeldAt { get; init; }
+
+    /// <summary>
+    /// Mausstelle dieses Bilds. Gehalten zählen die gemeldeten Bewegungen und nicht <paramref name="polled"/>: Die Abfrage ist bei Taste und
+    /// Stelle neuer als die Ereignisse und kann schon die Stelle nach einem Loslassen zeigen, das erst im nächsten Bild ankommt.
+    /// </summary>
+    public (int X, int Y) Position((int X, int Y) polled) => ClickAt ?? ReleaseAt ?? HeldAt ?? polled;
+
     public bool Pressed(TKey key) => Keys.Contains(key);
 
     public bool PressedWithControl(TKey key) => ControlKeys.Contains(key);
@@ -41,21 +53,33 @@ public sealed class InputQueue<TKey> where TKey : notnull
     {
         ButtonDown,
         ButtonUp,
+        Move,
         KeyDown,
         KeyUp,
         Text,
     }
 
-    private readonly record struct Entry(Kind Kind, MouseButton Button = default, int X = 0, int Y = 0, TKey? Key = default, bool Control = false,
-        char Character = default);
+    private readonly record struct Entry(Kind Kind, MouseButton Button = default, (int X, int Y)? At = null, TKey? Key = default,
+        bool Control = false, char Character = default);
 
     private readonly LinkedList<Entry> _pending = [];
     private readonly HashSet<TKey> _keysDown = [];
     private readonly bool[] _held = new bool[2];
+    private readonly int[] _missing = new int[2]; // Bilder in Folge, in denen die Abfrage „los“ sagt und kein Loslassen gemeldet ist
+    private (int X, int Y)? _position; // nach dem letzten entnommenen Ereignis der Maus
 
-    public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, x, y));
+    public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, (x, y)));
 
-    public void ButtonUp(MouseButton button) => _pending.AddLast(new Entry(Kind.ButtonUp, button));
+    /// <param name="at">Stelle des Loslassens: Ein Knopf wirkt nur, wenn es auf ihm geschieht, und die Maus kann beim nächsten Bild weiter sein.</param>
+    public void ButtonUp(MouseButton button, (int X, int Y)? at = null) => _pending.AddLast(new Entry(Kind.ButtonUp, button, at));
+
+    /// <summary>Maus bewegt. Von mehreren Bewegungen hintereinander bleibt die letzte.</summary>
+    public void Move(int x, int y)
+    {
+        if (_pending.Last is { Value.Kind: Kind.Move })
+            _pending.RemoveLast();
+        _pending.AddLast(new Entry(Kind.Move, At: (x, y)));
+    }
 
     /// <summary>Taste gedrückt; die Tastenwiederholung des Systems meldet dieselbe Taste erneut und zählt nicht.</summary>
     public void KeyDown(TKey key, bool control = false)
@@ -75,28 +99,45 @@ public sealed class InputQueue<TKey> where TKey : notnull
 
     public void Type(char character) => _pending.AddLast(new Entry(Kind.Text, Character: character));
 
+    /// <summary>
+    /// So viele Bilder darf ein Loslassen, das die Abfrage schon zeigt, auf seine Meldung warten. MonoGame holt nach einer Stockung bis zu
+    /// 0,5 s in einem Zug nach, ohne dazwischen Ereignisse einzusammeln: 30 Bilder zu 1/60 s.
+    /// </summary>
+    public const int ReleaseGrace = 30;
+
     /// <summary>Entnimmt die Eingaben des nächsten Bilds.</summary>
     /// <param name="active">Das Fenster hat den Eingabefokus; sonst gelten Mausklicks nicht.</param>
-    /// <param name="leftDown">Die linke Maustaste ist jetzt gedrückt. Löst eine Taste, deren Loslassen nie gemeldet wurde.</param>
+    /// <param name="leftDown">Die linke Maustaste ist jetzt gedrückt. Löst eine Taste, deren Loslassen nie gemeldet wurde, aber erst nach
+    /// <see cref="ReleaseGrace"/> Bildern: Die Abfrage ist neuer als die Ereignisse, meist folgt die Meldung im nächsten Bild.</param>
     /// <param name="rightDown">Ebenso für die rechte.</param>
     public InputFrame<TKey> Next(bool active, bool leftDown, bool rightDown)
     {
         var changed = new bool[2];
         var clicked = new bool[2];
-        (int, int)? clickAt = null;
+        (int, int)? clickAt = null, releaseAt = null;
         HashSet<TKey> keys = [], controlKeys = [];
         var text = new StringBuilder();
         while (_pending.First is { Value: var e } && Take(e))
             _pending.RemoveFirst();
 
         var frame = new InputFrame<TKey>(clicked[0], active && _held[0], clicked[1], active && _held[1], clickAt, keys, controlKeys,
-            _keysDown.Count > 0 || keys.Count > 0, text.ToString());
+            _keysDown.Count > 0 || keys.Count > 0, text.ToString())
+        {
+            ReleaseAt = releaseAt, HeldAt = active && _held[0] ? _position : null,
+        };
         if (_pending.Count == 0)
         {
-            _held[0] &= leftDown;
-            _held[1] &= rightDown;
+            Settle(0, leftDown);
+            Settle(1, rightDown);
         }
         return frame;
+
+        void Settle(int button, bool down)
+        {
+            _missing[button] = _held[button] && !down ? _missing[button] + 1 : 0;
+            if (_missing[button] > ReleaseGrace)
+                _held[button] = false;
+        }
 
         // false: Das Ereignis und alles danach gehört ins nächste Bild.
         bool Take(Entry e)
@@ -107,7 +148,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
                 case Kind.ButtonDown when active:
                     if (clickAt is not null || changed[button])
                         return false;
-                    clickAt = (e.X, e.Y);
+                    clickAt = _position = e.At;
                     clicked[button] = changed[button] = _held[button] = true;
                     break;
                 case Kind.ButtonUp when _held[button]:
@@ -115,6 +156,10 @@ public sealed class InputQueue<TKey> where TKey : notnull
                         return false;
                     changed[button] = true;
                     _held[button] = false;
+                    releaseAt = e.At;
+                    break;
+                case Kind.Move:
+                    _position = e.At;
                     break;
                 case Kind.KeyDown:
                     if (!keys.Add(e.Key!))

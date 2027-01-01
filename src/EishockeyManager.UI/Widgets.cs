@@ -72,15 +72,27 @@ public static class Widgets
     /// danach zurückgeschrieben, Datei 0x4C004–0x4C0FF). Beschriftung in Schrift Mini zentriert zwischen x und x + 59 auf der
     /// Grundlinie y + 7, Farbe 0x1D mit Schatten 1, gedrückt nicht versetzt (Datei 0x4C154–0x4C188).
     /// </summary>
-    public static void Button(Surface s, Assets a, int x, int y, string text, bool pressed = false)
+    /// <param name="onPress">Der Knopf wirkt schon beim Drücken (<see cref="ButtonFace"/>).</param>
+    public static void Button(Surface s, Assets a, int x, int y, string text, bool onPress = false)
     {
         Span<byte> corners = stackalloc byte[4];
         for (var i = 0; i < 4; i++)
             corners[i] = Pixel(s, x + i / 2 * 56, y + i % 2 * 11);
-        s.Blit(a.Image(2), new Rect(17, pressed ? 191 : 179, ButtonWidth, ButtonHeight), x, y);
+        ButtonFace(s, a, ButtonRect(x, y), transparent: null, onPress);
         for (var i = 0; i < 4; i++)
             s.Set(x + i / 2 * 56, y + i % 2 * 11, corners[i]);
         CompetitionWidgets.Centered(s, a.Mini, x, x + 59, y + 7, text, ButtonTextColor, ButtonTextShadow);
+    }
+
+    /// <summary>
+    /// Fläche eines grauen Knopfs (57 × 12): meldet ihn an (<see cref="ButtonField"/>) und zeichnet ihn gedrückt, solange er gehalten wird. Alle
+    /// grauen Knöpfe gehen hier durch oder durch <see cref="SmallButton"/>.
+    /// </summary>
+    /// <param name="onPress">Nicht anmelden: Der Knopf wirkt wie die übrigen Flächen beim Drücken und steht nie gedrückt da.</param>
+    public static void ButtonFace(Surface s, Assets a, Rect r, int? transparent = 0, bool onPress = false)
+    {
+        var pressed = !onPress && s.Buttons.Add(r);
+        s.Blit(a.Image(2), new Rect(17, pressed ? 191 : 179, ButtonWidth, ButtonHeight), r.X, r.Y, transparent);
     }
 
     /// <summary>Beschriftung der grauen Knöpfe (0x4BFF2): Farbe 0x1D, Schatten 1.</summary>

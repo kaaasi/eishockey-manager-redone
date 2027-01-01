@@ -158,7 +158,6 @@ public sealed class AdvertisingScreen : RollingScreen
     /// </summary>
     private DeclinedAd? _declined;
     private int? _infoFor;
-    private Rect? _pressed;
     private readonly ArrowPair _arrows = new(ArrowUp.X, ArrowUp.Y, ArrowDown.X, ArrowDown.Y);
     /// <summary>Fläche des Vertrags, zu dem die Verlängerungsfrage offen ist (der Vertrag selbst wird je Zugriff aufgelöst).</summary>
     private AdSlot? _renewal;
@@ -196,7 +195,6 @@ public sealed class AdvertisingScreen : RollingScreen
 
     protected override void Handle(InputState input, GameActions actions)
     {
-        _pressed = null;
         if (_message.Update(input))
             return;
         if (_renewal is { } pending)
@@ -263,13 +261,9 @@ public sealed class AdvertisingScreen : RollingScreen
         }
 
         if (InfoButton.Contains(x, y) && CanShowInfo())
-        {
-            _pressed = InfoButton;
             _infoFor = Cursor;
-        }
         else if (AcceptButton.Contains(x, y) && CurrentOffer() is { } offer)
         {
-            _pressed = AcceptButton;
             var slot = _slot!.Value;
             var boardsLeft = slot.Kind == AdSlotKind.Bande ? Ads.FreeBoards().Count() - offer.Boards : 0;
             var shown = CurrentPanel(Game);
@@ -643,6 +637,12 @@ public sealed class AdvertisingScreen : RollingScreen
         {
             // [ORIGINAL] 0x2A9BD–0x2A9E6 löscht Texte und Knöpfe, bevor das Logo rollt; sie erscheinen erst danach.
             DrawRollingLogo(s, roll, rolling.Kind);
+            // [ORIGINAL] Ein Drücken während der Bewegung wertet 0x4BEBD erst danach aus und wartet dann auf das Loslassen (0x2BA93–0x2BAA6).
+            // Die Knöpfe sind deshalb schon angemeldet, obwohl sie noch nicht zu sehen sind.
+            if (CurrentOffer(game) is not null)
+                s.Buttons.Add(AcceptButton);
+            if (CanShowInfo())
+                s.Buttons.Add(InfoButton);
             DrawArrows(s);
             return;
         }
@@ -666,9 +666,8 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>Knopf aus kb\2 mit heller Schrift wie im Video.</summary>
     private void Button(Surface s, Rect r, string text)
     {
-        var pressed = _pressed == r;
-        s.Blit(Assets.Image(2), new Rect(17, pressed ? 191 : 179, Widgets.ButtonWidth, Widgets.ButtonHeight), r.X, r.Y);
-        s.TextCentered(Assets.Mini, r.X + r.W / 2 + (pressed ? 1 : 0), r.Y + 4 + (pressed ? 1 : 0), text, ButtonText);
+        Widgets.ButtonFace(s, Assets, r, transparent: null);
+        s.TextCentered(Assets.Mini, r.X + r.W / 2, r.Y + 4, text, ButtonText);
     }
 
     /// <summary>
@@ -708,6 +707,7 @@ public sealed class AdvertisingScreen : RollingScreen
     private void DrawInfo(Surface s, Sponsor company)
     {
         var mini = Assets.Mini;
+        s.Buttons.Cover();
         s.Fill(InfoWindow, Colors.Black);
         // [ORIGINAL] Datei 0x2BD67–0x2BDE0: zentriert in x 30–290, Grundlinie 100, die Zeilen k = 1 … 4 auf 105 + 8 · k.
         CompetitionWidgets.Centered(s, mini, 30, 290, 100, "Firmen-Info: " + company.InfoTitle, InfoTitle, InfoShadow);

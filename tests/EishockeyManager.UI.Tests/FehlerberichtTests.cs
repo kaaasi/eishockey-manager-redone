@@ -416,7 +416,7 @@ public sealed class FehlerberichtTests : IDisposable
         var lines = Read(loop.Submit(), "eingaben.txt").Split('\n', StringSplitOptions.RemoveEmptyEntries).Where(l => l[0] != '#').ToList();
         Assert.Equal(InputRecorder.Capacity + 1, lines.Count);
         Assert.Equal("8\t-\t-\tGameFolderNotice\t7\t7\tlinks", lines[0]);
-        Assert.Equal("205\t-\t-\tGameFolderNotice\t204\t7\tlinks gehalten 2 1:210,9", lines[^4]);
+        Assert.Equal("205\t-\t-\tGameFolderNotice\t204\t7\tlinks gehalten 2 1:210,9 2:-1,-1", lines[^4]);
         Assert.Equal("207\t-\t-\tGameFolderNotice\t-1\t-1\ttext \"a\\\"b\"", lines[^3]);
         Assert.Equal("208\t-\t-\tGameFolderNotice\t-1\t-1\ttaste Down", lines[^2]);
         Assert.EndsWith("= Bericht geöffnet", lines[^1]);
@@ -835,9 +835,9 @@ public sealed class FehlerberichtTests : IDisposable
         for (frame++; frame <= end; frame++)
         {
             var input = new InputState();
-            if (frame < held)
+            if (frame <= held) // im letzten Bild ist die Taste losgelassen
             {
-                input.LeftDown = true;
+                input.LeftDown = frame < held;
                 mouse = path.GetValueOrDefault(frame, mouse);
                 (input.MouseX, input.MouseY) = mouse;
             }
@@ -850,11 +850,11 @@ public sealed class FehlerberichtTests : IDisposable
                 {
                     case "links":
                         input.LeftClick = input.LeftDown = true;
+                        (held, mouse, path) = (frame + 1, (input.MouseX, input.MouseY), []);
                         if (what.Length > 1)
                         {
                             var n = what[1].Split(' ');
                             held = frame + int.Parse(n[1], CultureInfo.InvariantCulture);
-                            mouse = (input.MouseX, input.MouseY);
                             path = n.Skip(2).Select(p => p.Split(':', ',').Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray())
                                 .ToDictionary(p => frame + p[0], p => (p[1], p[2]));
                         }

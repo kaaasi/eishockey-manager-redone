@@ -214,7 +214,7 @@ Einzelprämien), `UI/Screens/Statistics/PlayerStatisticsScreen.cs`, `FairplayScr
 | Fair-Play-Tabelle: zwölf Vereine der Liga aufsteigend nach Strafminuten, „PRO SPIEL“ = Minuten · 100 / Spiele | 0x2A1E0–0x2A5BD |
 | Einzelprämien je 100.000 DM (300.000 Drittel): bester Torhüter (Symbol 12), Topscorer (3), Fair-Play-Erster (13) der eigenen Liga; Kennungen am 29. April je Manager | 0x5576E, 0x27184–0x2725D |
 | `[APPROX]` Spielerpool: alle Kaderspieler der Liga statt der 199 Poolspieler des Originals (Reihenfolge nur bei völligem Gleichstand wirksam) | – |
-| Knöpfe nie gedrückt (0x4BFF2: Zustand immer 0), Ansichtsknöpfe „LIGA“/„MANAGER“ (DGROUP 0x974/0x978), Text Mini Farbe 29, Schatten 1, Grundlinie y + 7 (Spur `statistiken-verein`, am Video bestätigt) | 0x4C154–0x4C188 |
+| Knöpfe gedrückt nur beim Halten der Maustaste (0x4BEBD), nie für die gewählte Ansicht; Ansichtsknöpfe „LIGA“/„MANAGER“ (DGROUP 0x974/0x978), Text Mini Farbe 29, Schatten 1, Grundlinie y + 7 (Spur `statistiken-verein`, am Video bestätigt) | 0x4C154–0x4C188 |
 | Klick auf einen Spieler, der im Kader eines Managers steht, öffnet das Spielerdaten-Fenster für diesen Manager (Spur `statistiken-verein`) | 0x26B13–0x26BF5 |
 
 Pixelvergleich und Bildschirm „Totale“ (Serien): Abschnitt der Spur `statistiken-verein` unten.

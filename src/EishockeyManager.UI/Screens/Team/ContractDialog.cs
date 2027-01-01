@@ -74,13 +74,9 @@ public sealed class ContractDialog
     public Rect AcceptButton => ContractsScreen.AcceptButton(Rect);
     public Rect CancelButton => ContractsScreen.CancelButton(Rect);
 
-    /// <summary>Knopf, über dem die linke Maustaste gerade gedrückt ist (Darstellung „gedrückt“), sonst null.</summary>
-    public Rect? PressedButton { get; private set; }
-
     public Outcome Update(InputState input)
     {
         Refusal = null;
-        PressedButton = PressedAt(input, AcceptButton, CancelButton);
         if (_edit != Field.None)
         {
             // [ORIGINAL] Zahleneingabe 0x0BAFB mit höchstens 1 (Laufzeit) bzw. 6 Ziffern (Gehalt, Datei 0x4AA0F).
@@ -107,6 +103,10 @@ public sealed class ContractDialog
 
         if (input.Pressed(Key.Escape) || input.RightClick || input.Clicked(CancelButton))
             return Outcome.Cancel;
+        // [APPROX] Hinausziehen aus einem Knopf bricht hier nur ab. Im Original steht das Mausereignis danach wieder auf 1 (0x4BFB2), und 0x4A62A–0x4A68D
+        // prüft damit die Felder: Steht die Maus beim ersten Mal außerhalb des Knopfs auf Laufzeit, Gehalt oder Versicherung, gilt das als Klick darauf,
+        // noch bei gehaltener Taste (nachgebildet und in DOSBox gemessen; langsames Ziehen trifft vorher den Streifen ohne Feld, y + 0x4E).
+        // Eigenheit oder Fehler ist noch nicht entschieden.
         if (input.Clicked(YearsField) || input.Clicked(SalaryField))
         {
             if (_availability() is { } refusal)
@@ -147,6 +147,7 @@ public sealed class ContractDialog
         var mini = assets.Mini;
         var p = Player;
         var d = Rect;
+        s.Buttons.Cover();
         TeamUi.DialogFrame(s, d);
         TeamUi.DialogTitle(s, assets, 84, d.Y + 5, "Vertragsverhandlung");
         // [ORIGINAL] Trennlinie x 6–163, Doppelpunkte x 76: DOSBox-Bild file46_3 (A362).
@@ -166,30 +167,10 @@ public sealed class ContractDialog
         // [ORIGINAL] 0x4AAD4–0x4AB1C: +0x30 = 0 → „keine“, sonst der Betrag mit „ DM“ (0x38:0x2D8).
         s.Text(mini, 81, d.Y + 43, Insured ? GameState.FormatMoney(Insurance) : "keine", Colors.White);
 
-        Button(s, assets, AcceptButton, "Mach' ich!", PressedButton == AcceptButton);
-        Button(s, assets, CancelButton, "Abbruch", PressedButton == CancelButton);
-    }
-
-    /// <summary>Knopf unter der gedrückten linken Maustaste (<see cref="Button"/>).</summary>
-    public static Rect? PressedAt(InputState input, params Rect[] buttons) =>
-        input.LeftDown ? buttons.Cast<Rect?>().FirstOrDefault(r => r!.Value.Contains(input.MouseX, input.MouseY)) : null;
-
-    /// <summary>
-    /// Knopf der Dialoge mit Zustand. [ORIGINAL] 0x120:0x75 (Datei 0x4C196) legt den Knopf an und zeichnet ihn mit Zustand 0;
-    /// das fünfte Argument (0x12 bei „Mach' ich!“ und „Verkaufen“, sonst 1) liest die Funktion nicht. Die Warteschleife
-    /// 0x120:0x6B (0x4BEBD) zeichnet den Knopf unter der gedrückten Maustaste mit Zustand 1 (kb\2 ab (17 | 179 + 12 · Zustand),
-    /// 0x4BFF2) und beim Loslassen wieder mit Zustand 0; die Beschriftung bleibt gleich. Der hellere „Mach' ich!“ im Video ist
-    /// also der gedrückte Knopf.
-    /// </summary>
-    internal static void Button(Surface s, Assets assets, Rect r, string text, bool pressed)
-    {
-        TeamUi.DialogButton(s, assets, r.X, r.Y, text);
-        if (!pressed)
-            return;
-        s.Blit(assets.Image(2), new Rect(17, 179 + 12, Widgets.ButtonWidth, Widgets.ButtonHeight), r.X, r.Y, transparent: 0);
-        var tx = r.X + Widgets.ButtonWidth / 2 + 1 - assets.Mini.Measure(text) / 2; // wie TeamUi.DialogButton
-        s.Text(assets.Mini, tx + 1, r.Y + 4, text, 1);
-        s.Text(assets.Mini, tx, r.Y + 3, text, TeamUi.DialogDark);
+        // [ORIGINAL] Das fünfte Argument von 0x120:0x75 (0x12 bei „Mach' ich!“, sonst 1) liest die Funktion nicht; der hellere „Mach' ich!“ im
+        // Video ist der gedrückte Knopf.
+        TeamUi.DialogButton(s, assets, AcceptButton.X, AcceptButton.Y, "Mach' ich!");
+        TeamUi.DialogButton(s, assets, CancelButton.X, CancelButton.Y, "Abbruch");
     }
 
     private void DrawValue(Surface s, BitmapFont mini, Field field, int y, string text)

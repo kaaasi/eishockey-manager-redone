@@ -9,8 +9,9 @@ public static class SmallButton
 {
     private const int Edge = 3;
 
-    public static void Draw(Surface s, Assets a, Rect r, string text, bool pressed = false)
+    public static void Draw(Surface s, Assets a, Rect r, string text)
     {
+        var pressed = s.Buttons.Add(r);
         var sheet = a.Image(2);
         var sourceY = pressed ? 191 : 179;
         var left = Math.Clamp(r.W - Edge, 1, Widgets.ButtonWidth - Edge);
