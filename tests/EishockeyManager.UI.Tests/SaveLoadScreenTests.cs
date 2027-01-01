@@ -364,6 +364,86 @@ public class SaveLoadScreenTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_directory, "WEG.ems")));
     }
 
+    /// <summary>
+    /// [ABWEICHUNG] Dateien mit anderer Endung bleiben in der Liste gesperrt: Ein Klick wählt nichts, Sichern und Löschen lassen sie unberührt. Das
+    /// Original übernimmt jeden Dateinamen der Liste (Datei 0x5E5ED–0x5E6AA).
+    /// </summary>
+    [GameDataTheory]
+    [InlineData("Laden")]
+    [InlineData("Sichern")]
+    public void ForeignExtension_IsLocked_SaveAndDeleteLeaveItAlone(string tile)
+    {
+        string[] foreign = ["BRIEF.TXT", "OHNE", "STAND.SAV"];
+        var d = NewDriver();
+        d.OpenTile("Sichern");
+        d.Type("stand");
+        d.Press(Key.Enter);
+        foreach (var name in foreign)
+            File.WriteAllText(Path.Combine(_directory, name), "Inhalt von " + name);
+        ClearPresetName(d);
+
+        d.OpenTile(tile);
+        var screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        ClickForeign("");
+        ClickDelete();
+        Assert.False(screen.IsConfirming);
+
+        ClickEntry("STAND.ems");
+        Assert.Equal("STAND", screen.FileName);
+        ClickForeign("STAND"); // die Auswahl bleibt beim Spielstand
+        ClickDelete();
+        Assert.True(screen.IsConfirming);
+        d.Press(Key.Enter);
+        Assert.Equal(foreign, Files());
+
+        foreach (var name in new[] { "brief", "ohne", "stand" }) // getippt, ohne Endung
+        {
+            d.Type(name);
+            ClickDelete();
+            Assert.False(screen.IsConfirming);
+            if (tile == "Sichern")
+            {
+                d.Press(Key.Enter);
+                Assert.IsType<MainMenuScreen>(d.Host.Current);
+                Assert.True(File.Exists(Path.Combine(_directory, name.ToUpperInvariant() + ".ems")));
+            }
+            else
+                d.Press(Key.Escape);
+            ClearPresetName(d);
+            d.OpenTile(tile);
+            screen = Assert.IsType<SaveLoadScreen>(d.Host.Current);
+        }
+        AssertForeignUnchanged();
+
+        void ClickEntry(string name)
+        {
+            var index = SaveFiles.List(_directory).ToList().FindIndex(e => e.FileName == name);
+            Assert.True(index >= 0, $"{name} fehlt in der Liste.");
+            var rect = SaveLoadScreen.EntryRect(index / SaveLoadScreen.RowsPerColumn, index % SaveLoadScreen.RowsPerColumn);
+            d.Click(rect.X + 3, rect.Y + 3);
+        }
+
+        void ClickForeign(string expectedName)
+        {
+            foreach (var name in foreign)
+                for (var i = 0; i < 2; i++) // ein zweiter Klick auf denselben Eintrag führt bei Spielständen aus
+                {
+                    ClickEntry(name);
+                    Assert.Same(screen, d.Host.Current);
+                    Assert.Equal(expectedName, screen.FileName);
+                    Assert.False(screen.IsConfirming);
+                    Assert.Empty(screen.MessageLines);
+                }
+            AssertForeignUnchanged();
+        }
+
+        void ClickDelete() => d.Click(SaveLoadScreen.DeleteButton.X + 5, SaveLoadScreen.DeleteButton.Y + 5);
+
+        string[] Files() => [.. Directory.GetFiles(_directory).Select(f => Path.GetFileName(f)!).Order(StringComparer.Ordinal)];
+
+        void AssertForeignUnchanged() => Assert.All(foreign, n => Assert.Equal("Inhalt von " + n, File.ReadAllText(Path.Combine(_directory, n))));
+    }
+
     // ---- Automatisch speichern ---------------------------------------------------------------------
 
     private static string AutoFile(string directory) => Path.Combine(directory, "AUTOSAVE.ems");

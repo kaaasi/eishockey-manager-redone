@@ -634,7 +634,9 @@ public sealed class SaveLoadScreen : Screen
     }
 
     /// <summary>
-    /// Als Datei wählbar (gelb) sind Remake- und Original-Spielstände (<c>*.HOK</c>), beim Laden wie beim Sichern.
+    /// Als Datei wählbar (gelb) sind Remake- und Original-Spielstände (<c>*.HOK</c>), beim Laden wie beim Sichern. [ABWEICHUNG] Dateien mit anderer Endung
+    /// bleiben in der Liste gesperrt, damit Sichern und Löschen keine fremde Datei treffen; das Original übernimmt beim Linksklick jeden Dateinamen
+    /// der Liste (Datei 0x5E5ED–0x5E6AA, ohne Blick auf die Endung).
     /// </summary>
     private static bool IsSelectable(SaveEntry entry) => entry.Kind is SaveEntryKind.Save or SaveEntryKind.Original;
 

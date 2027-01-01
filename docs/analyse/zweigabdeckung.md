@@ -15,9 +15,9 @@ Ein Zweig ist ein bedingter Sprung oder eine Sprungtabelle, die beim Verfolgen d
 | Tagesablauf | 44 | 850 | 850 | 763 | 59 | 28 | 0 | 0 |
 | Saisonwechsel | 21 | 363 | 363 | 303 | 56 | 4 | 0 | 0 |
 | Wettbewerbe | 34 | 443 | 443 | 404 | 32 | 7 | 0 | 0 |
-| Bildschirme mit Regeln | 5 | 680 | 680 | 633 | 27 | 20 | 0 | 0 |
-| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 2117 | 350 | 90 | 0 | 0 |
-| **Summe** | 320 | 5935 | 5935 | 5113 | 648 | 174 | 0 | 0 |
+| Bildschirme mit Regeln | 5 | 680 | 680 | 632 | 27 | 21 | 0 | 0 |
+| übrige (vor allem Bildschirme) | 165 | 2557 | 2557 | 2116 | 350 | 91 | 0 | 0 |
+| **Summe** | 320 | 5935 | 5935 | 5111 | 648 | 176 | 0 | 0 |
 
 Vor der Umsetzung in Runde 35 standen 179 Zweige auf `fehlt`.
 

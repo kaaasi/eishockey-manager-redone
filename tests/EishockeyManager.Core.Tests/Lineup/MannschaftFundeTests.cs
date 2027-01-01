@@ -25,6 +25,12 @@ public sealed class MannschaftFundeTests
             t.SetEffort(block, (ScoreSituation)i, effort[i]);
     }
 
+    private static void SetOwnAttack(Tactics t, int block, int[] attack)
+    {
+        for (var i = 0; i < attack.Length; i++)
+            t.SetAttack(block, (ScoreSituation)i, attack[i]);
+    }
+
     private static GameState NewGame(int level)
     {
         var setup = new GameSetup();
@@ -220,6 +226,7 @@ public sealed class MannschaftFundeTests
         var t = OwnClub(game).Tactics;
         t.EffortMode = t.AttackMode = TacticMode.Semi;
         SetOwn(t, 1, [50, 0, 0, 0, 0, 0]);
+        SetOwnAttack(t, 0, [1, 1, 2, 3, 0, 0]); // sonst stünden auch in der gezeigten Zeile nur Nullen
         var actions = new GameSession(game).Actions;
         actions.Squads.SetTacticsBlock(false, 1);
         actions.Squads.SetTacticsBlock(false, 0);
@@ -260,27 +267,39 @@ public sealed class MannschaftFundeTests
         Assert.Equal([70, 1, 2, 3, 9, 20], Own(t, 0));
     }
 
-    /// <summary>[ORIGINAL] Dasselbe im laufenden Spiel: Nach „AUTOM.“ im Halt folgt der Einsatz den eigenen Werten, im nächsten Spiel der Automatik.</summary>
+    /// <summary>
+    /// [ORIGINAL] Dasselbe im laufenden Spiel: Nach „AUTOM.“ im Halt folgen Einsatz und Angriff den eigenen Werten, im nächsten Spiel der Automatik.
+    /// </summary>
     [GameDataFact]
     public void Automatik_ImHalt_WirktErstImNaechstenSpiel()
     {
         var (run, session, team, club) = File73Halt();
-        club.Tactics.EffortMode = TacticMode.Semi;
+        club.Tactics.EffortMode = club.Tactics.AttackMode = TacticMode.Semi;
         for (var b = 0; b < Tactics.Blocks; b++)
+        {
             SetOwn(club.Tactics, b, [5, 0, 0, 0, 0, 0]);
+            SetOwnAttack(club.Tactics, b, [1, 0, 0, 0, 0, 0]); // die Automatik ergibt nie 1
+        }
         club.Tactics.StoreShownLine(team.TacticsBlock);
         Assert.False(run.BeginIntervention(team, club));
         session.Actions.Squads.SetEffortMode(false, TacticMode.Auto);
+        session.Actions.Squads.SetAttackMode(false, TacticMode.Auto);
         session.Actions.Matches.LeaveScreen(team, club, InterventionMode.Tactics);
         Assert.True(run.EndIntervention());
         var efforts = new List<int>();
+        var attacks = new List<int>();
         while (run.Step())
+        {
             efforts.Add(team.Effort);
+            attacks.Add(team.AttackLevel);
+        }
         Assert.True(efforts.Count > 2);
         Assert.All(efforts, e => Assert.InRange(e, 0, 5));
+        Assert.All(attacks.Skip(1), a => Assert.Equal(1, a)); // der erste Schritt ist eine ungerade Minute, nachgeführt wird in geraden
         while (!run.Completed)
             run.Release();
         Assert.Equal([5, 0, 0, 0, 0, 0], Own(club.Tactics, 0));
+        Assert.Equal([1, 0, 0, 0, 0, 0], Own(club.Tactics, 0, attack: true));
     }
 
     /// <summary>

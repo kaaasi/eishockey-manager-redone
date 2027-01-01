@@ -4204,7 +4204,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4A605,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,56,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
 0x4A614,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,41,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
 0x4A622,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,27,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
-0x4A63B,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,2,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
+0x4A63B,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,2,bewusst anders,ContractDialog.cs:Update,"Nur Linksklick. [ABWEICHUNG] Nach dem Hinausziehen aus einem Knopf steht das Ereignis im Original wieder auf 1 (0x4BFB2), die Stelle unter der Maus gilt als Klick auf ein Feld (Fehler des Originals); das Remake bricht nur ab."
 0x4A640,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
 0x4A646,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
 0x4A652,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
@@ -5917,7 +5917,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5E5AF,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory,
 0x5E5C6,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory,
 0x5E5E8,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,5,umgesetzt,SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory,
-0x5E5F2,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:TryRightClickEntry;SaveLoadScreen.cs:ChangeDirectory,
+0x5E5F2,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,bewusst anders,SaveLoadScreen.cs:IsSelectable;SaveLoadScreen.cs:TryRightClickEntry,"[ABWEICHUNG] Der Linksklick übernimmt im Original jeden Dateinamen der Liste; das Remake sperrt Dateien mit anderer Endung, damit Sichern und Löschen keine fremde Datei treffen."
 0x5E60B,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:InfoPathLine,
 0x5E625,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:InfoPathLine,
 0x5E68A,0x5DBE5,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,0,umgesetzt,SaveLoadScreen.cs:ClickEntry,
