@@ -42,7 +42,24 @@ public sealed class SpielordnerStartTests : IDisposable
         Assert.Null(Start(source == "argument" ? folder : null, out var problem, source == "umgebung" ? folder : ""));
         Assert.Contains("kb\\197.vga", problem);
         Assert.Contains(folder, problem);
-        Assert.Contains("README", problem);
+        Assert.Contains("INSTALLATION.txt", problem);
+    }
+
+    /// <summary>Startargument ohne em.exe bzw. ohne kb: deutsche Meldung mit dem Namen, kein Text des Systems („Could not find file“).</summary>
+    [Theory]
+    [InlineData("em.exe")]
+    [InlineData("kb")]
+    public void ArgumentWithoutExeOrKb_GivesGermanMessage(string missing)
+    {
+        var folder = Folder("ohne");
+        if (missing == "kb")
+            Directory.Delete(Path.Combine(folder, "kb"), true);
+        else
+            File.Delete(Path.Combine(folder, "em.exe"));
+        Assert.Null(Start(folder, out var problem));
+        Assert.Contains(missing, problem);
+        Assert.Matches("fehlt", problem);
+        Assert.DoesNotContain("Could not", problem);
     }
 
     [Theory]
@@ -65,7 +82,7 @@ public sealed class SpielordnerStartTests : IDisposable
     {
         File.WriteAllText(Remembered, "\0\0\0");
         Assert.Null(Start(null, out var problem));
-        Assert.Contains("README", problem);
+        Assert.Contains("INSTALLATION.txt", problem);
     }
 
     /// <summary>Ein unvollständiger Ordner in einer früheren Quelle verdeckt den vollständigen gemerkten nicht.</summary>

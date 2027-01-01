@@ -132,7 +132,7 @@ public sealed class SpielordnerTests : IDisposable
         GameFolderSearch.Remember(Path.Combine(_temp, "geloescht"), file);
         var game = GameData.TryLocate(null, out var problem, file, "", programFolders: false);
         Assert.Null(game);
-        Assert.Contains("README", problem);
+        Assert.Contains("INSTALLATION.txt", problem);
     }
 
     [Fact]

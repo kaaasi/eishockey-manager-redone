@@ -109,19 +109,8 @@ jobs:
           OUT="EishockeyManager-${{ needs.pruefen.outputs.version }}-win-x64"
           dotnet publish src/EishockeyManager.Desktop -c Release -r win-x64 --self-contained -o "$OUT"
           dotnet publish src/EishockeyManager.Tools -c Release -r win-x64 --self-contained -o "$OUT"
-          cat > "$OUT/INSTALLATION.txt" <<'TXT'
-          Eishockey Manager Redone – Paket ohne Originaldateien
-          =====================================================
-          Dieses Paket enthält KEINE Dateien des Originalspiels (Software 2000, DOS 1993).
-          Die Originaldateien werden zur Laufzeit aus einer eigenen Kopie der DOS-Version gelesen:
-
-            1. Die DOS-Version des Eishockey Managers besorgen (eigene Kopie).
-            2. Ihren Inhalt in den Ordner "gamedata" legen, der neben dem Programm liegt, sodass
-               z. B. gamedata/em.exe, gamedata/kb/0.vga und gamedata/tore/anzahl existieren.
-            3. EishockeyManager.exe starten (Vollbild F11, zurück Esc/rechte Maustaste).
-
-          Weitere Hinweise: https://github.com/kaaasi/eishockey-manager-redone#installation
-          TXT
+          # Anleitung: src/EishockeyManager.Desktop/INSTALLATION.txt, kommt mit dem Programm in den Ordner
+          test -s "$OUT/INSTALLATION.txt" || { echo "::error::INSTALLATION.txt fehlt im Paket"; exit 1; }
           echo "OUT=$OUT" >> "$GITHUB_ENV"
 
       - name: Keine Originaldateien im Paket
@@ -180,7 +169,7 @@ jobs:
           # Hinweistext + Abschnitt der Version aus CHANGELOG.md
           {
             echo "**Enthält keine Originaldateien.** Zum Spielen wird eine eigene Kopie der DOS-Version des Eishockey Managers"
-            echo "(Software 2000, 1993) benötigt; ihr Inhalt kommt in den Ordner \`gamedata\` neben dem Programm"
+            echo "(Software 2000, 1993) benötigt; das Spiel fragt beim ersten Start nach ihrem Ordner"
             echo "([Installation](https://github.com/kaaasi/eishockey-manager-redone#installation))."
             echo
             echo "Paket: Windows x64 (\`.zip\`), self-contained (keine .NET-Installation nötig)."

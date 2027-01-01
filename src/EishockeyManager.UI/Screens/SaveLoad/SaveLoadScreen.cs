@@ -1,4 +1,5 @@
 using EishockeyManager.Core;
+using EishockeyManager.Formats;
 using EishockeyManager.UI.Screens.Team;
 
 namespace EishockeyManager.UI.Screens.SaveLoad;
@@ -933,7 +934,7 @@ public sealed class SaveLoadScreen : Screen
         const int maxWidth = 158;
         var lines = new List<string>();
         var line = "";
-        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var word in GameText.Simplify(text).Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             var next = line.Length == 0 ? word : line + " " + word;
             if (line.Length > 0 && Assets.Mini.Measure(next) > maxWidth)

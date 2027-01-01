@@ -210,7 +210,7 @@ public sealed class DesktopGame : Game
     private void ShowNotice(string error)
     {
         _startProblem = error;
-        _notice = new GameFolderNotice(error, cancel => FolderPicker.Pick(cancel, _windowArea?.Value));
+        _notice = new GameFolderNotice(error, cancel => FolderPicker.Pick(cancel, _windowArea?.Value), raisePicker: FolderPicker.BringToFront);
     }
 
     protected override void Draw(GameTime gameTime)

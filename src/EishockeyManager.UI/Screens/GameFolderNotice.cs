@@ -34,6 +34,7 @@ public sealed class GameFolderNotice : IDisposable
     private readonly Func<CancellationToken, string?>? _picker;
     private readonly string? _rememberedFile;
     private readonly Func<string, GameFolderReport> _inspect;
+    private readonly Action? _raisePicker;
     private Task<string?>? _picking;
     private readonly CancellationTokenSource _cancel = new();
 
@@ -42,9 +43,11 @@ public sealed class GameFolderNotice : IDisposable
     /// Das Token wird abgebrochen, wenn der Nutzer beendet, während die Wahl offen ist; die Wahl schließt dann ihren Dialog.</param>
     /// <param name="rememberedFile">Datei für den gemerkten Pfad (null = Standardort; Tests geben eine eigene an).</param>
     /// <param name="inspect">Prüfung des gewählten Ordners (null = <see cref="GameFolderCheck.Inspect"/>).</param>
+    /// <param name="raisePicker">Holt die offene Ordnerwahl nach vorn (null = geht auf diesem System nicht).</param>
     public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null,
-        Func<string, GameFolderReport>? inspect = null)
+        Func<string, GameFolderReport>? inspect = null, Action? raisePicker = null)
     {
+        _raisePicker = raisePicker;
         _problem = problem;
         _picker = picker;
         _rememberedFile = rememberedFile;
@@ -83,6 +86,8 @@ public sealed class GameFolderNotice : IDisposable
             var token = _cancel.Token;
             _picking = Task.Run(() => _picker(token), token); // Dialog und Prüfung blockieren den Fensterthread nicht
         }
+        else if (_picking is not null && (input.LeftClick || input.Pressed(Key.Enter)))
+            _raisePicker?.Invoke(); // der Klick ins Spielfenster hat die Wahl verdeckt
     }
 
     /// <summary>Bricht eine offene Ordnerwahl ab (Fenster geschlossen oder Meldung ersetzt).</summary>
@@ -190,7 +195,7 @@ public sealed class GameFolderNotice : IDisposable
     }
 
     /// <summary>Letzte Zeile des Fensters; höchstens <see cref="TextWidth"/> Zeichen, sonst stößt sie an den Rahmen.</summary>
-    public const string AlternativeHint = "Oder: Variable EM_GAMEDATA, siehe README";
+    public const string AlternativeHint = $"Hilfe: {GameData.HelpFileName} neben dem Programm";
 
     private static void Line(Surface surface, string text, ref int y, byte color)
     {
@@ -210,7 +215,7 @@ public sealed class GameFolderNotice : IDisposable
     {
         var lines = new List<string>();
         var current = "";
-        foreach (var raw in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var raw in GameText.Simplify(text, EmergencyFont.Has).Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             var word = raw;
             while (word.Length > TextWidth)

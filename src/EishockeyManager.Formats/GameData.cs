@@ -60,7 +60,7 @@ public sealed class GameData
 
     /// <summary>
     /// Wie <see cref="Locate"/>, wirft aber nicht: bei Misserfolg null und eine verständliche Meldung samt Hinweis
-    /// auf die README in <paramref name="problem"/>. <paramref name="rememberedFile"/> = null: Standardort; die übrigen Parameter siehe <see cref="GameFolderSearch.Candidates"/>.
+    /// auf <see cref="HelpFileName"/> in <paramref name="problem"/>. <paramref name="rememberedFile"/> = null: Standardort; die übrigen Parameter siehe <see cref="GameFolderSearch.Candidates"/>.
     /// <paramref name="check"/> nennt den Mangel eines gefundenen Ordners oder null (<see cref="GameFolderCheck.Problem"/>): Ein Ordner mit Mangel
     /// wird übergangen; taugt auch kein anderer, nennt die Meldung den ersten Mangel. Ohne Prüfung genügt das Unterverzeichnis <c>kb</c>.
     /// </summary>
@@ -101,5 +101,8 @@ public sealed class GameData
         return null;
     }
 
-    public const string Hint = "Siehe README, Abschnitt \"Originaldateien bereitstellen\".";
+    /// <summary>Anleitung, die neben dem Programm liegt (Projekt EishockeyManager.Desktop); die README des Repos liegt dem Paket nicht bei.</summary>
+    public const string HelpFileName = "INSTALLATION.txt";
+
+    public const string Hint = $"Siehe {HelpFileName} neben dem Programm.";
 }

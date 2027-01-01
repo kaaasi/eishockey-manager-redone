@@ -219,22 +219,12 @@ public sealed class BugReportWindow
     /// <summary>Hat der Zeichensatz des Spiels ein sichtbares Bild für das Zeichen? An einigen Stellen liegen Umlaute oder nichts.</summary>
     private bool InFlow(char c)
     {
-        if (char.IsSurrogate(c)) // halbes Zeichen (Emoji): GameText.Encode wirft dafür
-            return false;
         var code = GameText.Encode(c.ToString());
         return c is ' ' or '?' || code is [not (byte)'?'] && _assets!.Flow[code[0]].Pixels.Contains(true);
     }
 
     /// <summary>Nächstes Gegenstück für typografische Zeichen, die auch <see cref="EmergencyFont"/> fehlen; sonst zeichnet sie „?“.</summary>
-    private static string Substitute(char c) => c switch
-    {
-        '„' or '“' or '”' or '»' or '«' => "\"",
-        '‚' or '‘' or '’' or '´' => "'",
-        '–' or '—' => "-",
-        '…' => "...",
-        '€' => "EUR",
-        _ => c.ToString(),
-    };
+    private static string Substitute(char c) => GameText.Simplify(c.ToString(), EmergencyFont.Has);
 
     public void Draw(Surface s)
     {

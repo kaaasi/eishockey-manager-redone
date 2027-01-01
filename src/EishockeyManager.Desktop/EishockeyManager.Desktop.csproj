@@ -10,6 +10,10 @@
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Anleitung des Pakets; die Startmeldung verweist darauf (GameData.HelpFileName) -->
+    <Content Include="INSTALLATION.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\EishockeyManager.UI\EishockeyManager.UI.csproj" />
     <ProjectReference Include="..\EishockeyManager.Audio\EishockeyManager.Audio.csproj" />
   </ItemGroup>

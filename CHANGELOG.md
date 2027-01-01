@@ -46,6 +46,10 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
   jedem weiteren Start. Jetzt prüft das Spiel den Ordner vorher, nennt die fehlenden Dateien und lässt einen anderen wählen.
 - **Talent:** Die Rückfrage zur Talentsuche nennt den eigenen Managernamen statt immer „LetsShow“.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
+  Verdeckt ihn unter Windows ein Klick ins Spielfenster, holt der Klick ihn wieder nach vorn.
+- **Anleitung im Paket:** `INSTALLATION.txt` beschreibt jetzt Ordnerwahl, Tasten und die Ablage der Spielstände; die Startmeldung
+  verweist auf diese Datei.
+- Meldungen zu Dateien, die sich nicht laden lassen, zeigen keine „?“ mehr statt Anführungszeichen und Gedankenstrichen.
 - Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.
 
 ### Behobene Fehler des Originals

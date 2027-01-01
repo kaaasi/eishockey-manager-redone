@@ -32,6 +32,16 @@ internal static class FolderPicker
         }
     }
 
+    /// <summary>
+    /// Holt die offene Wahl nach vorn, wenn das Spielfenster sie verdeckt. Nur unter Windows: Unter Linux gehört das Fenster einem anderen
+    /// Programm, und die Fensterverwaltung lässt das Aktivieren nicht verlässlich zu.
+    /// </summary>
+    public static void BringToFront()
+    {
+        if (OperatingSystem.IsWindows())
+            WindowsFolderDialog.BringToFront();
+    }
+
     /// <summary>Wie <see cref="Run"/>, aber ein fehlendes Programm (Win32Exception) ergibt null, damit das nächste versucht wird.</summary>
     private static string? TryRun(CancellationToken cancel, string program, params string[] arguments)
     {
