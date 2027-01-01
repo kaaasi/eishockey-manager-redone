@@ -2,6 +2,56 @@
 
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/). Ausführlicher Verlauf je Runde: [docs/archiv/](docs/archiv/).
 
+## [0.92]
+
+Dritte Testversion (Vorabversion) auf dem Weg zu v1.0. Änderungen seit 0.91.
+
+**Spielstände:** Spielstände aus 0.91 lädt 0.92. Dabei wird die Taktik einmalig umgestellt: Seit dieser Version zählt der
+gewählte Block; hat er keinen Einsatz, ist nach dem Laden der erste Block gewählt. Spielstände aus 0.92 lädt 0.91 nicht,
+Spielstände aus 0.9 lädt auch 0.92 nicht.
+
+### Geändert
+
+- **Vollbild ohne Umschalten der Auflösung:** F11 zeigt ein randloses Fenster in der Auflösung des Desktops. Windows bleibt nicht
+  mehr auf 1024 × 768 hängen; das Fenster behält danach seine Größe.
+- **Knöpfe wirken beim Loslassen:** Wer mit gedrückter Maustaste vom grauen Knopf wegzieht, bricht ab. Die linke Spalte und die
+  oberste Zeile eines Knopfs treffen wie im Original nicht.
+- **Schließen mit der rechten Maustaste:** Tabelle, Stärken, Verlauf, Totale, Ewige Tabelle, Europapokal und Jugend schließt wie
+  im Original mit der Maus nur noch die rechte Taste; Escape schließt weiterhin.
+- **Taktik:** Der gewählte Block zählt beim Verlassen und im Spiel, „SEMI“ beginnt mit den Werten der Automatik, gehaltene
+  Zahlenpfeile zählen weiter. Änderungen im Halt wirken wie im Original.
+- **Aufstellung und Training:** Lücken in den Reihen schließen sich wie im Original, ein ersetzter Verletzter der
+  Nationalmannschaft behält seine Reihe, freier Plan und Standardplan im Training nur beim Spielstart.
+- **Verträge, Transferliste und Spielerdaten:** Farben, Markierungen und Klickflächen wie im Original, Rechtsklick auf den
+  Namen in „Verträge“ zeigt die Spielerdaten.
+- **Tabellen und Wettbewerbe:** Klick auf einen Verein öffnet das Vereinsfenster (Heim, Auswärts, Gesamt), Verlauf auch mit
+  Saisons vor dem Einstieg eines Managers, Play-off-Ergebnisse mit den Treffern aus dem Penaltyschießen.
+- **Live-Spiel:** Der Reporter meldet jeden Schuss im Penaltyschießen; Klicks auf den WM-Seiten wie im Original.
+- **Preise, Zufall und Termine wie im Original:** Preis und Gehalt am neuen Transfermarktplatz, gemeinsame Minuten von
+  Play-offs und Aufstiegsrunden, Ernennung des Bundestrainers und freie Nationalspieler beim Spielstart.
+- Finanzen, Stadion, Werbung, Nachrichtenleiste, Spielvorbereitung und Laden/Sichern in vielen Einzelheiten an das Original
+  angeglichen.
+
+### Behoben
+
+- Sehr kurze Klicks und Tastendrücke gingen teils verloren.
+- Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
+- Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.
+
+### Behobene Fehler des Originals
+
+Diese Fehler des DOS-Spiels baut das Remake nicht nach:
+
+- **Torhüterwert:** Im Original steigen Wert, Preis und Gehalt eines Torhüters mit jedem Gegentor. Gegentore zählen jetzt nicht
+  mehr, auch in geladenen Ständen.
+- **Taktik:** Wer bei „AUTOM.“ einen Blockreiter ansieht, spielt nicht mehr ungewollt mit den eigenen Werten (meist ohne
+  Einsatz). Eingaben bei Minuten, Einsatz, Angriff und „2 Reihen“ überschreiben keine anderen eigenen Werte.
+- **Stadion:** Mit Schulden gibt es keinen Ausbau auf unbegrenzten Kredit.
+- **DEB-Pokal:** Das entscheidende dritte Endspiel bleibt in der Übersicht sichtbar.
+- **Ligatabelle:** Das Gesicht in „Heim“ und „Auswärts“ zeigt die Tendenz der jeweiligen Ansicht.
+- **Vertragsfenster:** Ein durch Wegziehen abgebrochener Knopf wählt kein Feld an.
+- **„Nur Weltkugel“:** Der Rechtsklick in der Spielvorbereitung leert die angeklickte Zeile, nicht die erste.
+
 ## [0.91]
 
 Zweite Testversion (Vorabversion) auf dem Weg zu v1.0. Änderungen seit 0.9.
