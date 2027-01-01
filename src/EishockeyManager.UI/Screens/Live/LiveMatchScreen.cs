@@ -9,8 +9,8 @@ namespace EishockeyManager.UI.Screens.Live;
 /// den Minutenschritt des Spielkerns (<see cref="LiveSession.Step"/> → <see cref="LiveMatchDay.Step"/>); Zeit vergeht damit
 /// innerhalb von <see cref="GameState.Continue"/>, das auf dem Thread der Sitzung wartet.
 /// <list type="bullet">
-/// <item>[ORIGINAL] Ablauf je Minute (Datei 0x37C6B–0x37CBD, <see cref="LiveClock.Minute"/>): Uhr auf die Minute, Zwinkern
-///   und Pause, dann die Rechnung der Minute (Reporter-Meldungen der Chancen und Strafen), am Minutenende die Anzeigetafel.
+/// <item>[ORIGINAL] Ablauf je Minute (Datei 0x37C6B–0x37CBD, <see cref="LiveClock.Minute"/>): Zwinkern
+///   und Pause, dann die Rechnung der Minute (Reporter-Meldungen der Chancen und Strafen), am Minutenende die Anzeigetafel samt Uhr (<see cref="ClockMinute"/>).
 ///   Nach Minute 60 bzw. 70 unter Geschwindigkeit 70 auf einen Mausklick warten (Datei 0x3855F–0x38587). Die Rechenzeit des Originals
 ///   ersetzt <see cref="LiveComputeTime"/>.</item>
 /// <item>[ORIGINAL] Pause n ≤ 0 (Geschwindigkeit 62 … 69 mit Zwinkern: 30 − 31 … 30 − 34, A448) wie im Original
@@ -142,8 +142,15 @@ public sealed class LiveMatchScreen : Screen
     /// </summary>
     private GameState Game => _view.Game;
 
-    /// <summary>Angezeigte Minute (DGROUP 0xE19E).</summary>
+    /// <summary>Laufende Minute (DGROUP 0xE19E); die Uhr zeigt <see cref="ClockMinute"/>.</summary>
     public int DisplayMinute { get; private set; }
+
+    /// <summary>
+    /// Minute der Spieluhr. [ORIGINAL] Die Uhr folgt der Rechnung: Das Ende der Minute zeichnet sie (0x52BD6, Datei 0x5304D), ebenso jede Chance
+    /// (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0). Während Pause und Rechnung der Minute n steht also noch n − 1; nur die erste Minute
+    /// eines Drittels steht schon vor ihrer Pause (Datei 0x37C56). Nachbildung <c>live/tempo.py</c>, Abschnitt 1.
+    /// </summary>
+    public int ClockMinute { get; private set; }
 
     /// <summary>Zeigt der Bildschirm „Spiele laufen“ statt der Reihen (keine Live-Anzeige, <see cref="LiveMatchDay.LiveDisplay"/>)?</summary>
     public bool ShowingRunning { get; private set; }
@@ -227,7 +234,7 @@ public sealed class LiveMatchScreen : Screen
         if (_session.Day is { AlreadyPlayed: true } played)
         {
             // [ORIGINAL] Schneller Weg: nur der Schluss von 0x37A62 mit Minute 60 (Datei 0x37A74, 0x3860D).
-            DisplayMinute = 60;
+            DisplayMinute = ClockMinute = 60;
             foreach (var f in Pages(played, 60, afterShootout: false))
                 yield return f;
             yield break;
@@ -239,6 +246,13 @@ public sealed class LiveMatchScreen : Screen
             DisplayMinute = minute;
             var display = day.LiveDisplay;
             ShowingRunning = !display;
+            if (display && (minute == 1 || LivePages.IsPeriodEnd(minute - 1)))
+            {
+                if (minute > 1)
+                    foreach (var f in Wait(LiveComputeTime.PeriodChangeFrames))
+                        yield return f;
+                ClockMinute = minute;
+            }
             if (!display)
                 for (var i = 0; i < MatchDayScreen.FramesPerMinute && !_fastForward; i++)
                     yield return true;
@@ -249,7 +263,7 @@ public sealed class LiveMatchScreen : Screen
             for (var i = 0; i < LiveReporter.PauseFrames(info.PauseUnits); i++)
                 yield return true;
             if (display)
-                foreach (var f in ComputeTime())
+                foreach (var f in Wait(LiveComputeTime.Frames))
                     yield return f;
             if (_space)
             {
@@ -257,6 +271,7 @@ public sealed class LiveMatchScreen : Screen
                 _space = false;
                 foreach (var f in Options())
                     yield return f;
+                ClockMinute = minute; // [ORIGINAL] Neuaufbau 0x5353C nach den Optionen zeichnet die Tafel samt Uhr (Datei 0x53BC0)
                 if (!_session.Skip())
                     break;
                 SkippedMinutes.Add(minute);
@@ -278,6 +293,7 @@ public sealed class LiveMatchScreen : Screen
                     foreach (var f in MinuteMessages(day, minute))
                         yield return f;
             }
+            ClockMinute = minute;
             if (display)
                 yield return true; // [ORIGINAL] 0x3854A: Anzeigetafel am Minutenende
             if (minute is 60 or 70 && _clock.WaitsForClick(minute, display))
@@ -309,13 +325,13 @@ public sealed class LiveMatchScreen : Screen
     }
 
     /// <summary>
-    /// Rechenzeit der Minute (<see cref="LiveComputeTime"/>) vor ihrer Rechnung, also solange die Eingabe noch auf diese Minute wirkt. Die Leertaste
+    /// Rechenzeit (<see cref="LiveComputeTime"/>), die der Minute vor ihrer Rechnung, also solange die Eingabe noch auf diese Minute wirkt. Die Leertaste
     /// beendet sie sofort: Die Minute, die für die Optionen ausfällt, rechnet auch das Original nicht (Datei 0x37D0B–0x37D89). Auf dem Dauer-Eisfeld
     /// wirkt die Leertaste nicht.
     /// </summary>
-    private IEnumerable<bool> ComputeTime()
+    private IEnumerable<bool> Wait(int frames)
     {
-        for (var i = 0; i < LiveComputeTime.Frames && (PermanentRink || !_space); i++)
+        for (var i = 0; i < frames && (PermanentRink || !_space); i++)
             yield return true;
     }
 
@@ -525,7 +541,7 @@ public sealed class LiveMatchScreen : Screen
             _clock.Minute(display: false); // [ORIGINAL] Anzeige-Argument 0 (Datei 0x37176–0x371E8)
             if (_rink is not null)
                 _rink.Minute = minute; // [ORIGINAL] 0xE19E = Minute, Minutenzeile 0x570E8 (Datei 0x37CD5–0x37CEA)
-            foreach (var f in ComputeTime())
+            foreach (var f in Wait(LiveComputeTime.Frames))
                 yield return f;
             if (!_session.Step())
                 break;
@@ -537,6 +553,7 @@ public sealed class LiveMatchScreen : Screen
                         yield return f;
                 }
             }
+            ClockMinute = minute;
             yield return true; // Minutenende
             if (minute == LiveMatchDay.LastMinute && day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null))
             {
@@ -706,6 +723,7 @@ public sealed class LiveMatchScreen : Screen
     {
         var run = _session.Run;
         LiveIntervention.Act(run, () => run.EndIntervention());
+        ClockMinute = DisplayMinute; // [ORIGINAL] Neuaufbau 0x5353C (Datei 0x543E6) zeichnet die Tafel samt Uhr
         _input = new InputState(); // [ORIGINAL] Maus leeren (38h:8A7h vor dem Einblenden, Datei 0x5438D–0x54419)
         Interventions++;
     }
@@ -745,11 +763,11 @@ public sealed class LiveMatchScreen : Screen
             MatchEvent? goal = null;
             if (c.Goal && goals.Count > 0)
                 goal = goals.Dequeue();
-            if (c.Silent)
-                continue;
             // A456: [ORIGINAL] auch die vergebene Chance meldet Schütze und Vorlage aus 0x541D9 (ScoreboardChance.Shooter).
-            yield return Report(match, minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed, ClubName(match, c.Side),
-                goal?.Player?.Name ?? c.Shooter, goal?.Assist?.Name ?? c.Assist, null);
+            if (!c.Silent)
+                yield return Report(match, minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed, ClubName(match, c.Side),
+                    goal?.Player?.Name ?? c.Shooter, goal?.Assist?.Name ?? c.Assist, null);
+            ClockMinute = minute; // [ORIGINAL] Tafel der Reihe samt Uhr nach der Meldung (Datei 0x541CB)
         }
         var reasons = new Queue<ScoreboardPenaltyReason>(row.PenaltyReasons.Where(r => r.Minute == minute));
         foreach (var e in events.Where(e => e.Kind == MatchEventKind.Penalty))
@@ -876,7 +894,7 @@ public sealed class LiveMatchScreen : Screen
         for (var p = 0; p < Math.Min(_session.Shown.Count, LiveScoreboard.MaxRows); p++)
             DrawBoard(s, Assets, _session.Shown[p], p, MinuteOf(_session.Shown[p]),
                 ReferenceEquals(_session.Shown[p], _shootoutMatch) ? ShootoutScore : null);
-        LiveWidgets.Clock(s, Assets, 0, DisplayMinute);
+        LiveWidgets.Clock(s, Assets, 0, ClockMinute);
         DrawReporter(s, Assets, _reporter);
         _notice.Draw(s, Assets, game);
     }

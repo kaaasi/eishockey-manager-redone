@@ -190,4 +190,62 @@ public sealed class LiveTempoTests
         Assert.Equal(1, live.Interventions);
         Assert.Empty(live.SkippedMinutes);
     }
+
+    /// <summary>
+    /// [ORIGINAL] Spieluhr (<c>live/tempo.py</c>, Abschnitt 1): In Pause und Rechnung der Minute n steht n − 1, die erste Minute eines Drittels steht
+    /// sofort. Minute 20 und 40 stehen auf jeder Stufe nur rund 0,3 s. Vorher die volle Pause, 0,85 s auf Stufe 0. Keine Minute fehlt.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(40)]
+    [InlineData(70)]
+    public void Clock_LastMinuteOfPeriodIsShort_NoneMissing(int speed)
+    {
+        var (d, live) = FirstLeagueDay(speed);
+        var shown = new SortedDictionary<int, int>();
+        var order = new List<int>();
+        var events = new HashSet<int>();
+        while (live.DisplayMinute < 42)
+        {
+            if (d.Host.Current == live)
+            {
+                shown[live.ClockMinute] = shown.GetValueOrDefault(live.ClockMinute) + 1;
+                if (order.Count == 0 || order[^1] != live.ClockMinute)
+                    order.Add(live.ClockMinute);
+                Assert.InRange(live.DisplayMinute - live.ClockMinute, 0, 1);
+                if (live.ReporterState.Busy || live.GoalNotice.Current is not null)
+                    events.Add(live.ClockMinute); // eine zweite Meldung derselben Minute verlängert sie auch im Original
+                d.Frame();
+            }
+            else
+                d.Press(Key.Enter); // Seite nach dem Drittel
+        }
+        Assert.Equal(Enumerable.Range(0, order.Count), order);
+        var quiet = new[] { 20, 40 }.Where(m => !events.Contains(m)).ToList();
+        Assert.NotEmpty(quiet);
+        foreach (var minute in quiet)
+            Assert.InRange(shown[minute] / (double)ShortMessage.FramesPerSecond, 0.3 - Tolerance, 0.3 + Tolerance);
+        Assert.All(shown.Where(m => m.Key > 0), m => Assert.True(m.Value >= 0.22 * 60 - 1, $"Minute {m.Key}"));
+    }
+
+    /// <summary>
+    /// Ein ganzes Spiel auf Stufe 70: im Original 16,0 s, im Mittel also 0,27 s je Minute. Vorher rund 1 s.
+    /// </summary>
+    [GameDataFact]
+    public void WholeGameAtFullSpeed_LastsAboutAsInOriginal()
+    {
+        var (d, live) = FirstLeagueDay(70);
+        var frames = 0;
+        for (; !live.Done; frames++)
+        {
+            Assert.True(frames < 3000);
+            if (d.Host.Current != live || live.GoalNotice.Current is not null)
+                frames--;
+            if (d.Host.Current == live)
+                d.Frame();
+            else
+                d.Press(Key.Enter);
+        }
+        Assert.InRange(frames / (double)ShortMessage.FramesPerSecond, 14, 16);
+    }
 }

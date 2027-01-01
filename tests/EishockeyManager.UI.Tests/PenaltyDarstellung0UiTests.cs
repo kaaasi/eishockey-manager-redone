@@ -51,6 +51,7 @@ public sealed class PenaltyDarstellung0UiTests
             var seen = new HashSet<LivePenaltyScreen>();
             var between = new List<(int Home, int Away)?>();
             var texts = new List<string>();
+            var summary = ""; // Zusammenfassung im Bild davor
             byte[]? frame = null;
             (int Home, int Away) frameScore = default;
             for (var i = 0; i < 400000 && !live.Done; i++)
@@ -62,9 +63,10 @@ public sealed class PenaltyDarstellung0UiTests
                     if (penalties == 1)
                     {
                         between.Add(live.ShootoutScore);
-                        if (live.ReporterState.Lines is [{ Large: false }, ..] lines
-                            && string.Join(" | ", lines.Select(l => l.Text)) is var text && (texts.Count == 0 || texts[^1] != text))
+                        var text = live.ReporterState.Lines is [{ Large: false }, ..] lines ? string.Join(" | ", lines.Select(l => l.Text)) : "";
+                        if (text.Length > 0 && text != summary)
                             texts.Add(text);
+                        summary = text;
                         if (live.ShootoutScore is { } sc && (sc.Home + sc.Away) > 0 && frame is null)
                         {
                             var s = new Surface();
@@ -112,9 +114,10 @@ public sealed class PenaltyDarstellung0UiTests
             Assert.Equal(goals, score);
             expected.AddRange(Enumerable.Repeat<(int, int)?>(score, LiveReporter.PauseFrames(LivePenaltyScreen.PauseBeforeResult)));
             Assert.Equal(expected, between);
-            // Letzte Zeilen je Schuss: „TOR!“ bzw. „Vergeben“ und der Schütze der Managermannschaft.
+            // Letzte Zeilen je Schuss: „TOR!“ bzw. „Vergeben“ und der Schütze der Managermannschaft. [ORIGINAL] Ohne Namen (Gegner) keine (Datei
+            // 0x52ACB).
             Assert.Equal(shots.Where(s => s.Shooter is not null).Select(s => $"{(s.Goal ? "TOR!" : "Vergeben")} | {s.Shooter!.Name}"),
-                texts.Where(t => t.Contains(" | ")));
+                texts);
             Assert.Equal(shots.Select(s => s.Goal ? ReporterEvent.PenaltyShotGoal : ReporterEvent.PenaltyShotMissed),
                 live.MessagesShown.Select(m => m.Event).Where(e => e >= ReporterEvent.PenaltyShotMissed));
 

@@ -313,9 +313,14 @@ public sealed class LiveReporter
                 }
             }
         }
-        // [ORIGINAL] Datei 0x5296B–0x52B6E: Zusammenfassung in Schrift 3.
-        _lines.Clear();
-        _lines.Add(new ReporterLine(false, lastText, 0, 111, 10, 0x18, 0));
+        // [ORIGINAL] Datei 0x5296B–0x52B6E: Zusammenfassung in Schrift 3. Sie entsteht in der Hilfsfläche; auf den Bildschirm kopiert erst das
+        // Sprechen des Namens (0x52430). Ohne Namen (0xFF, Gegner ohne Manager) entfällt es (Datei 0x52ACB): Das letzte Bild des Blinkens bleibt
+        // stehen, also ein leerer Kasten, bei 60 der große Ereignistext. Die Pause danach bleibt (Nachbildung live/tempo.py, Abschnitt 2).
+        if (player is not null)
+        {
+            _lines.Clear();
+            _lines.Add(new ReporterLine(false, lastText, 0, 111, 10, 0x18, 0));
+        }
         var second2 = e switch
         {
             ReporterEvent.ChanceMissed or ReporterEvent.Goal when second is not null => "Vorlage: " + second,

@@ -293,22 +293,33 @@ Messung: DOSBox Staging, 3000 Zyklen/ms, `FILE02`, 1. Spieltag, Torszenen aus, j
 
 | Stufe | Original | vorher | nachher | Abstand | Original, Zwinkern | vorher | nachher | Abstand |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 1,00 | 0,84 | 1,03 | +0,03 | 0,80 | 0,63 | 0,83 | +0,03 |
-| 10 | 0,91 | 0,72 | 0,93 | +0,02 | 0,71 | 0,53 | 0,72 | +0,01 |
-| 20 | 0,78 | 0,62 | 0,82 | +0,04 | 0,59 | 0,44 | 0,62 | +0,03 |
-| 30 | 0,73 | 0,56 | 0,77 | +0,04 | 0,55 | 0,34 | 0,55 | 0,00 |
-| 40 | 0,65 | 0,44 | 0,65 | 0,00 | 0,44 | 0,25 | 0,45 | +0,01 |
-| 50 | 0,54 | 0,34 | 0,55 | +0,01 | 0,35 | 0,14 | 0,33 | −0,02 |
-| 60 | 0,48 | 0,28 | 0,48 | 0,00 | 0,30 | 0,09 | 0,28 | −0,02 |
-| 70 | 0,22 | 0,02 | 0,22 | 0,00 | – | – | – | – |
-| Lampe | 0,23 | 0,02 | 0,22 | −0,01 | – | – | – | – |
+| 0 | 1,00 | 0,84 | 1,05 | +0,05 | 0,80 | 0,63 | 0,85 | +0,05 |
+| 10 | 0,91 | 0,72 | 0,95 | +0,04 | 0,71 | 0,53 | 0,73 | +0,02 |
+| 20 | 0,78 | 0,62 | 0,83 | +0,05 | 0,59 | 0,44 | 0,63 | +0,04 |
+| 30 | 0,73 | 0,56 | 0,78 | +0,05 | 0,55 | 0,34 | 0,57 | +0,02 |
+| 40 | 0,65 | 0,44 | 0,67 | +0,02 | 0,44 | 0,25 | 0,47 | +0,03 |
+| 50 | 0,54 | 0,34 | 0,57 | +0,03 | 0,35 | 0,14 | 0,35 | 0,00 |
+| 60 | 0,48 | 0,28 | 0,50 | +0,02 | 0,30 | 0,09 | 0,30 | 0,00 |
+| 70 | 0,22 | 0,02 | 0,23 | +0,01 | – | – | – | – |
+| Lampe | 0,23 | 0,02 | 0,23 | 0,00 | – | – | – | – |
 
 - **Ergebnis:** Auf jeder Stufe ist das Original um dieselbe Zeit länger als seine Pause (0,16 bis 0,21 s). Das ist Rechen- und Zeichenzeit, keine
-  weitere Wirkung der Geschwindigkeit. Das Remake ersetzt sie durch `LiveComputeTime.Seconds` = 0,22 s je Minute samt dem Bild am Minutenende.
-- **Warum bei 70 etwas mehr:** Die Pause endet immer auf einem BIOS-Tick (Datei 0x130EE). Mit Pause zählt deshalb nur die auf ganze Ticks (55 ms)
+  weitere Wirkung der Geschwindigkeit. Das Remake ersetzt sie durch einen festen Wert, `LiveComputeTime.Seconds` = 0,235 s je Minute samt dem Bild am
+  Minutenende.
+- **Wahl des Werts:** Der Median spricht für rund 0,2 s, das ganze Spiel bei 70 für mehr: 16,0 s / 60 = 0,27 s, weil einzelne Minuten im Original deutlich
+  länger dauern. Gewählt ist der größte Wert, mit dem jede Stufe höchstens 0,06 s neben ihrem Median bleibt. Ein Spiel bei 70 dauert damit rund 14,6 s
+  (vorher 1,1 s).
+- **Warum bei 70 etwas mehr:** Die Pause endet immer auf einem BIOS-Tick (Datei 0x130EE). Mit Pause zählt deshalb vermutlich nur die auf ganze Ticks (55 ms)
   abgerundete Rechenzeit, bei 70 die volle.
-- **Ganzes Spiel bei 70:** Original 16,0 s, Remake rund 13 s (vorher 1,1 s). Im Original dauern einzelne Minuten deutlich länger (Mittel 0,25 bis
-  0,27 s); das Remake hält jede gleich lang.
+- **Minute 20 und 40** stehen im Original auf jeder Stufe nur rund 0,3 s. Grund (Nachbildung `tools/reverse-engineering/live/tempo.py`, Abschnitt 1): Die Uhr folgt der
+  Rechnung. Das Ende der Minute zeichnet sie (0x52BD6, Datei 0x5304D), ebenso jede Chance (Datei 0x541CB) und jeder Neuaufbau (Datei 0x53BC0). In Pause und Rechnung
+  der Minute n steht also noch n − 1. Nur die erste Minute eines Drittels steht schon vor ihrer Pause (Datei 0x37C56) und damit doppelt so lange; die letzte des
+  vorigen sieht man nur beim Neuaufbau. Das Remake macht es ebenso (`LiveMatchScreen.ClockMinute`, `LiveComputeTime.PeriodChangeSeconds`).
+  Pausen, Zufallszüge und die Dauer der Minuten ändert das nicht; je Drittelwechsel kommen die 0,3 s dazu.
+- **Ereignis ohne Spielernamen (O8-1):** Die Zusammenfassung erreicht im Original den Bildschirm nicht: Die erste Zeile geht nur in die Hilfsfläche (Datei 0x529DA), auf
+  den Bildschirm kopiert erst das Sprechen des Namens (0x52430), und das entfällt ohne Namen (Datei 0x52ACB). Nach dem Blinken bleibt der Kasten leer; bei 60 blinkt der
+  Ereignistext nur einmal und bleibt groß stehen. Die Pause danach (Datei 0x52B23) vergeht trotzdem (Nachbildung Abschnitt 2). Das Remake zeigte die Zeile,
+  jetzt wie im Original.
 - **Eingabe:** Klicks wirken in der Rechenzeit sofort, die Leertaste beendet sie. „Spiele laufen“ behält seine 1/3 s je Minute.
 
 **Alle Stellen in em.exe, die die Geschwindigkeit (DGROUP 0x262) lesen oder schreiben** (`disasm.py --xref 0x262 0x263 --imm`, dazu die Suche nach dem Wort in
@@ -334,11 +345,4 @@ der ganzen Datei; weitere Treffer sind keine Speicherzugriffe auf 0x262):
 Torszenen lesen die Geschwindigkeit nicht. Die Reporter-Meldungen dauern auf allen Stufen wie im Original (Chance gesamt 5,86 / 5,83 s bei 0, 2,31 / 2,38 s bei
 50), dort kommt nichts dazu.
 
-**Offen (nicht umgesetzt):**
-
-- **O8-1:** Ereignis ohne Spielernamen: Die Zusammenfassung bleibt im Original unsichtbar. Ursache: Die erste Zeile geht nur in den Zwischenspeicher (Datei
-  0x529DA); auf den Bildschirm kopiert erst das Sprechen des Namens (0x52430), das ohne Namen entfällt (Datei 0x52ACB). Die Pause danach
-  (Datei 0x52B23) bleibt, die Dauer ist also gleich. Das Remake zeigt die Zeile.
-- **Minute 20 und 40** stehen im Original nur rund 0,3 s: Es zeichnet die Uhr am Ende der Minute (0x52BD6, Datei 0x53055), die erste Minute eines Drittels aber
-  schon vor ihrer Pause (Datei 0x37C56). Während der Pause von Minute n zeigt es also noch n − 1. Das Remake zeigt n schon ab der Pause. Die Dauer eines
-  Drittels ändert das nicht.
+**Offen:** „Spiele laufen“ (ohne Live-Anzeige) zeigt die laufende Minute; im Original folgt die Uhr auch dort der Rechnung (Datei 0x52C00).
