@@ -21,29 +21,34 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Taktik:** Der gewählte Block zählt beim Verlassen und im Spiel, „SEMI“ beginnt mit den Werten der Automatik, gehaltene
   Zahlenpfeile zählen weiter. Änderungen im Halt wirken wie im Original.
 - **Aufstellung und Training:** Lücken in den Reihen schließen sich wie im Original, ein ersetzter Verletzter der
-  Nationalmannschaft behält seine Reihe, freier Plan und Standardplan im Training nur beim Spielstart.
+  Nationalmannschaft behält seine Reihe. Einen Trainingsplan gibt das Spiel nur noch beim Spielstart vor.
 - **Verträge, Transferliste und Spielerdaten:** Farben, Markierungen und Klickflächen wie im Original, Rechtsklick auf den
   Namen in „Verträge“ zeigt die Spielerdaten.
 - **Tabellen und Wettbewerbe:** Klick auf einen Verein öffnet das Vereinsfenster (Heim, Auswärts, Gesamt), Verlauf auch mit
   Saisons vor dem Einstieg eines Managers, Play-off-Ergebnisse mit den Treffern aus dem Penaltyschießen.
 - **Live-Spiel:** Der Reporter meldet jeden Schuss im Penaltyschießen; Klicks auf den WM-Seiten wie im Original.
-- **Preise, Zufall und Termine wie im Original:** Preis und Gehalt am neuen Transfermarktplatz, gemeinsame Minuten von
-  Play-offs und Aufstiegsrunden, Ernennung des Bundestrainers und freie Nationalspieler beim Spielstart.
+- **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
+  Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
+  nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.
+- **Managernamen** dürfen bis zu 19 Zeichen lang sein (bisher 16), soweit sie in das Feld passen.
 - Finanzen, Stadion, Werbung, Nachrichtenleiste, Spielvorbereitung und Laden/Sichern in vielen Einzelheiten an das Original
   angeglichen.
 
 ### Behoben
 
+- **Training:** Bei Level 5 löschte das Spiel den eigenen Trainingsplan an jedem Trainingstag; jetzt bleibt er.
+- **Laden/Sichern:** Kam eine Datei dazu oder verschwand eine, während „Der kleine Mogelguru“ offen war, konnte danach ein einzelner
+  Klick die falsche Datei auslösen. Jetzt wählt er sie nur aus.
 - Sehr kurze Klicks und Tastendrücke gingen teils verloren.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
 - Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.
 
 ### Behobene Fehler des Originals
 
-Diese Fehler des DOS-Spiels baut das Remake nicht nach:
+Diese Fehler des DOS-Spiels baut das Remake nicht nach, die Punkte Torhüterwert, Stadion, DEB-Pokal und Ligatabelle schon in 0.91:
 
-- **Torhüterwert:** Im Original steigen Wert, Preis und Gehalt eines Torhüters mit jedem Gegentor. Gegentore zählen jetzt nicht
-  mehr, auch in geladenen Ständen.
+- **Torhüterwert:** Im Original steigen Wert, Preis und Gehalt eines Torhüters mit jedem Gegentor. Im Remake zählen
+  Gegentore nicht, wie schon in 0.91.
 - **Taktik:** Wer bei „AUTOM.“ einen Blockreiter ansieht, spielt nicht mehr ungewollt mit den eigenen Werten (meist ohne
   Einsatz). Eingaben bei Minuten, Einsatz, Angriff und „2 Reihen“ überschreiben keine anderen eigenen Werte.
 - **Stadion:** Mit Schulden gibt es keinen Ausbau auf unbegrenzten Kredit.
