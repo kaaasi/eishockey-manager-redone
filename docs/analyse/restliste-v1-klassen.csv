@@ -748,3 +748,5 @@ A1431,E,Bedienung/Pixel,Meldungsfenster: eigene Meldungen,Enter und Escape schli
 A1432,E,Bedienung/Pixel,Meldungsfenster: eigene Meldungen,Enter und Escape schließen sie auch.,wie A1431,,
 A1433,E,Bedienung/Pixel,Transfermarkt: Meldung nach Kauf,Das Remake zeigt nach Kauf/Leihe zusätzlich „Ihr Angebot wurde angenommen !“.,"Text Datei 0x19CAB, Zeiger DGROUP 0xDCC; kein Befehl in em.exe liest ihn (disasm.py --xref)",,
 A1434,K,Bedienung/Pixel,Live-Spiel: Drittelwechsel,Minute 20 und 40 stehen fest 0.3 s ohne Überblendung.,"DOSBox-Messung (live-spieltag.md §13); Neuaufbau Datei 0x37B42, 0x53BEB",,
+A1435,E,Bedienung/Pixel,Spielordner: fehlende Dateien,"Das Remake prüft den Ordner vor dem Start und nennt fehlende Dateien; das Original meldet sie erst beim Laden („DISK-Error“).",Plattform (#1620),,
+A1436,E,Bedienung/Pixel,Schrift: fehlende Zeichen,"Zeichen, die eine Schrift nicht hat, ersetzt das Remake durch ähnliche.",Remake-Erweiterung (#1620); ohne Gegenstück,,
