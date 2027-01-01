@@ -152,7 +152,7 @@ weil Geld und Kader berührt sind). Alternativ als erster Teil von `transfer-ori
 
 <!-- BEGIN generiert: tools/reverse-engineering/funktionskarte.py – nicht von Hand ändern -->
 
-Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegmente, 17 Overlays), 309525 Byte Code; 14008 Zuordnungen von Fundstellen zu Funktionen.
+Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegmente, 17 Overlays), 309525 Byte Code; 14620 Zuordnungen von Fundstellen zu Funktionen.
 
 ### Anteile je Status (Bytes)
 
@@ -160,10 +160,10 @@ Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegm
 
 | Status | Funktionen | Bytes | Anteil | Funktionen Spielcode | Bytes Spielcode | Anteil Spielcode |
 |---|---:|---:|---:|---:|---:|---:|
-| umgesetzt | 368 | 271575 | 88 % | 324 | 254581 | 98 % |
-| genähert | 6 | 2837 | 1 % | 4 | 1975 | 1 % |
-| dokumentiert | 91 | 12795 | 4 % | 36 | 4345 | 2 % |
-| unbekannt | 214 | 22318 | 7 % | 0 | 0 | 0 % |
+| umgesetzt | 376 | 273390 | 88 % | 328 | 255298 | 98 % |
+| genähert | 5 | 2745 | 1 % | 3 | 1883 | 1 % |
+| dokumentiert | 86 | 11706 | 4 % | 33 | 3720 | 1 % |
+| unbekannt | 212 | 21684 | 7 % | 0 | 0 | 0 % |
 | **Summe** | 679 | 309525 | 100 % | 364 | 260901 | 100 % |
 
 ### Übersicht je Bereich
@@ -174,13 +174,13 @@ Basissegment (Segmentwert, Rolle vermutet) oder Overlay (Stub-Selektor, in Klamm
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | Basis 0x0 | 0x01E00–0x0417F | 9088 | 93 | 15 % | 9 % | 15 % | 61 % | C-Laufzeit (Borland C++ 1991: Copyright, INT 21h, rand/LXMUL/LDIV) |
 | Basis 0x238 | 0x04180–0x064E9 | 9066 | 15 | 100 % | 0 % | 0 % | 0 % | Spiellogik Basis (Saisonende, Statistik) |
-| Basis 0x46e | 0x064E0–0x080CA | 7147 | 14 | 95 % | 0 % | 5 % | 0 % | Spiellogik Basis (Training, Spieler) |
+| Basis 0x46e | 0x064E0–0x080CA | 7147 | 14 | 100 % | 0 % | 0 % | 0 % | Spiellogik Basis (Training, Spieler) |
 | Basis 0x62c | 0x080C0–0x0AE2A | 11627 | 16 | 98 % | 0 % | 2 % | 0 % | Spiellogik Basis (Spielberechnung, Zufall) |
 | Basis 0x902 | 0x0AE20–0x0B7F9 | 2522 | 11 | 78 % | 0 % | 22 % | 0 % | Fensterverwaltung („Zu viele Fenster auf !“) |
-| Basis 0x99f | 0x0B7F0–0x0C79E | 4015 | 23 | 88 % | 2 % | 10 % | 0 % | Bilder laden (kb\…vga), Texte, Geldausgabe |
+| Basis 0x99f | 0x0B7F0–0x0C79E | 4015 | 23 | 90 % | 0 % | 10 % | 0 % | Bilder laden (kb\…vga), Texte, Geldausgabe |
 | Basis 0xa99 | 0x0C790–0x0D9F1 | 4706 | 34 | 20 % | 0 % | 19 % | 60 % | Speicher (EMS INT 67h, XMS INT 2Fh), Datei |
-| Basis 0xbbf | 0x0D9F0–0x12F58 | 21865 | 78 | 60 % | 0 % | 10 % | 30 % | Grafik und Maus (VGA-Ports, INT 10h, INT 33h) |
-| Basis 0x1115 | 0x12F50–0x13DD0 | 3713 | 37 | 20 % | 0 % | 23 % | 56 % | Dateizugriff (Hüllen um die C-Laufzeit) |
+| Basis 0xbbf | 0x0D9F0–0x12F58 | 21865 | 78 | 63 % | 0 % | 9 % | 28 % | Grafik und Maus (VGA-Ports, INT 10h, INT 33h) |
+| Basis 0x1115 | 0x12F50–0x13DD0 | 3713 | 37 | 30 % | 0 % | 18 % | 52 % | Dateizugriff (Hüllen um die C-Laufzeit) |
 | Basis 0x11fd | 0x13DD0–0x143A5 | 1494 | 33 | 0 % | 0 % | 44 % | 56 % | Timer und Interrupts (PIC 0x20/0x21, PIT 0x40/0x43) |
 | Basis 0x125b | 0x143B0–0x14D6C | 2493 | 21 | 0 % | 0 % | 9 % | 91 % | Sound Blaster digital (DMA-Ports 0x02–0x0C) |
 | Basis 0x12f7 | 0x14D70–0x1621B | 5292 | 19 | 16 % | 0 % | 44 % | 41 % | FM-Treiber SBFMDRV (CmfPlayer.cs), Tastatur (Port 0x60, INT 16h) |
@@ -189,7 +189,7 @@ Basissegment (Segmentwert, Rolle vermutet) oder Overlay (Stub-Selektor, in Klamm
 | Ov 0xd0 (34FF) | 0x26F20–0x27F8A | 4203 | 1 | 100 % | 0 % | 0 % | 0 % | „Erhaltene Prämien:“ |
 | Ov 0xd8 (3606) | 0x28030–0x2A0C2 | 8339 | 4 | 99 % | 0 % | 1 % | 0 % | „Suchen Sie sich einen“ |
 | Ov 0xe0 (3810) | 0x2A1E0–0x2F1EE | 20495 | 18 | 99 % | 0 % | 1 % | 0 % | „JWE Service GmbH“, „(noch keine...)“, „Im ersten Jahr gibt's hi“ |
-| Ov 0xe8 (3D11) | 0x2F530–0x352A2 | 23923 | 33 | 98 % | 0 % | 2 % | 0 % | „Endrunde“, „Jugendteams“, „.Spieltag“ |
+| Ov 0xe8 (3D11) | 0x2F530–0x352A2 | 23923 | 33 | 99 % | 0 % | 1 % | 0 % | „Endrunde“, „Jugendteams“, „.Spieltag“ |
 | Ov 0xf0 (42E9) | 0x35540–0x397BA | 17019 | 26 | 100 % | 0 % | 0 % | 0 % | „Spiele laufen“, „!    Penaltyschiessen   “, „DEB-Pokal“ |
 | Ov 0xf8 (4711) | 0x399D0–0x3CD71 | 13218 | 18 | 100 % | 0 % | 0 % | 0 % | „WM Vorbereitung“, „WM-Statistik“, „Spieler in WM-Kader“ |
 | Ov 0x100 (4A4C) | 0x3CFA0–0x3FDDD | 11838 | 13 | 100 % | 0 % | 0 % | 0 % | „Überdachung“, „bittet Sie an den Verhan“, „Sitzplätze“ |
@@ -216,7 +216,6 @@ Der Status gilt je Funktion: schon eine Fundstelle zählt die ganze Funktion. Di
 | 1 | 0x4CD46 | Ov 0x120 (57D6)+0x1C56 | 1137 | genähert | 0x34B76, 0x437D5, 0x5667A | „@QCCG_BDQRVBQWU (XOR 0xd9)“, „Ryddu0jyuxuß0Cyu0ßeß0Yxbu0Qß“, „CUYDU*0 (XOR 0xd9)“, „0=0JUYÖU*0 (XOR 0xd9)“ |
 | 2 | 0x25B4A | Ov 0xc0 (337B)+0x58A | 615 | genähert | 0x0B019, 0x0C17D, 0x0C729 … | „Alles klar!“, „LIB-Error“, „GRAFIK-Error“, „DISK-Error“ |
 | 3 | 0x5E8B0 | Ov 0x140 (66C3)+0x4090 | 131 | genähert | 0x5DBE5 | gerufen von 0x5DBE5 (.HOK) |
-| 4 | 0x0BE71 | Basis 0x99f+0x681 | 92 | genähert | 0x0BAFB | gerufen von 0x0BAFB (umgesetzt) |
 
 ### Funktionen mit Zugriff auf offene Globale
 
@@ -235,7 +234,6 @@ Vermutung = automatisch abgeleitete Hinweise (benutzte Texte, auch über Zeigert
 
 | Datei | Bereich | Größe | Status | Aufrufer | Vermutung |
 |---|---|---:|---|---:|---|
-| 0x0BE71 | Basis 0x99f+0x681 | 92 | genähert | 1 | gerufen von 0x0BAFB (umgesetzt) |
 | 0x25B4A | Ov 0xc0 (337B)+0x58A | 615 | genähert | 15 | „Alles klar!“, „LIB-Error“, „GRAFIK-Error“ |
 | 0x4CD46 | Ov 0x120 (57D6)+0x1C56 | 1137 | genähert | 3 | „@QCCG_BDQRVBQWU (XOR 0xd9)“, „Ryddu0jyuxuß0Cyu0ßeß0Yxbu0Qß“, „CUYDU*0 (XOR 0xd9)“ |
 | 0x5E8B0 | Ov 0x140 (66C3)+0x4090 | 131 | genähert | 1 | gerufen von 0x5DBE5 (.HOK) |

@@ -216,22 +216,22 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x069F6,0x0659C,Basis 0x46e,Tagesablauf,Bedingung,Squad.Training.cs,174,umgesetzt,Squad.Training.cs:Apply;Squad.SlotValues.cs:SetSlotStrengths,"nur die Wirkungen 0 und 1 ändern Kondition und Technik, Grenzen 1–99"
 0x06A4F,0x0659C,Basis 0x46e,Tagesablauf,Schleife,Squad.Training.cs,85,umgesetzt,Squad.Training.cs:Apply,
 0x06AF2,0x0659C,Basis 0x46e,Tagesablauf,Bedingung,Squad.Training.cs,0,umgesetzt,Squad.Training.cs:Apply;Squad.Training.cs:HiddenSkill1,Torhüter behalten Über- und Unterzahl
-0x06B48,0x06B33,Basis 0x46e,übrige,Bedingung,,,ohne Wirkung,,Managernummer über der Managerzahl kommt nicht vor: einziger Aufrufer ist die Managerschleife (Datei 0x29B61).
-0x06B53,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06B86,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Fill,
-0x06B8F,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Fill,
-0x06BC2,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:IsEmpty,
-0x06BCF,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:IsEmpty,
-0x06BD8,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:IsEmpty,
-0x06BDE,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06C16,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06C1C,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06C28,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06C3F,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:DefaultRest,
-0x06C4E,0x06B33,Basis 0x46e,übrige,Bedingung,,,umgesetzt,Squad.Training.cs:DefaultRest,
-0x06C7E,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:DefaultRest,
-0x06C87,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Prepare,
-0x06C93,0x06B33,Basis 0x46e,übrige,Schleife,,,umgesetzt,Squad.Training.cs:Prepare,
+0x06B48,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,21,ohne Wirkung,,Managernummer über der Managerzahl kommt nicht vor: einziger Aufrufer ist die Managerschleife (Datei 0x29B61).
+0x06B53,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,32,umgesetzt,Squad.Training.cs:Prepare,
+0x06B86,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,83,umgesetzt,Squad.Training.cs:Fill,
+0x06B8F,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,92,umgesetzt,Squad.Training.cs:Fill,
+0x06BC2,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,143,umgesetzt,Squad.Training.cs:IsEmpty,
+0x06BCF,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,156,umgesetzt,Squad.Training.cs:IsEmpty,
+0x06BD8,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,165,umgesetzt,Squad.Training.cs:IsEmpty,
+0x06BDE,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,171,umgesetzt,Squad.Training.cs:Prepare,
+0x06C16,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,227,umgesetzt,Squad.Training.cs:Prepare,
+0x06C1C,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,233,umgesetzt,Squad.Training.cs:Prepare,
+0x06C28,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,245,umgesetzt,Squad.Training.cs:Prepare,
+0x06C3F,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,268,umgesetzt,Squad.Training.cs:DefaultRest,
+0x06C4E,0x06B33,Basis 0x46e,übrige,Bedingung,GameState.DailyRun.cs,283,umgesetzt,Squad.Training.cs:DefaultRest,
+0x06C7E,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,331,umgesetzt,Squad.Training.cs:DefaultRest,
+0x06C87,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,340,umgesetzt,Squad.Training.cs:Prepare,
+0x06C93,0x06B33,Basis 0x46e,übrige,Schleife,GameState.DailyRun.cs,352,umgesetzt,Squad.Training.cs:Prepare,
 0x06CBB,0x06CA6,Basis 0x46e,übrige,Bedingung,EventSymbols.cs,0,umgesetzt,EventSymbols.cs:Position,
 0x06CC7,0x06CA6,Basis 0x46e,übrige,Schleife,EventSymbols.cs,0,umgesetzt,EventSymbols.cs:Position,
 0x06D35,0x06CDF,Basis 0x46e,übrige,Schleife,EventSymbols.cs,0,umgesetzt,EventSymbols.cs:Source,
@@ -761,23 +761,23 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0B120,0x0B0E6,Basis 0x902,übrige,Bedingung,PlayerStatisticsScreen.cs,58,umgesetzt,PlayerStatisticsScreen.cs:WindowHit,
 0x0B134,0x0B0E6,Basis 0x902,übrige,Bedingung,PlayerStatisticsScreen.cs,78,umgesetzt,PlayerStatisticsScreen.cs:WindowHit,
 0x0B148,0x0B0E6,Basis 0x902,übrige,Bedingung,PlayerStatisticsScreen.cs,98,umgesetzt,PlayerStatisticsScreen.cs:WindowHit,
-0x0B179,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,36,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
-0x0B182,0x0B155,Basis 0x902,übrige,Schleife,ContractsScreen.cs,45,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
-0x0B188,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,51,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
-0x0B19E,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,73,umgesetzt,Widgets.cs:Frame,
-0x0B1A4,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,79,ohne Wirkung,,Stilbit 4 (Größe aus Eckpunkten) übergibt kein Aufrufer (62 Aufrufe: Stil 0 bis 3).
-0x0B20A,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,181,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B211,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,188,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B216,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,193,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B21E,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,201,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B224,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,207,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B22B,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,214,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
-0x0B279,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,292,ohne Wirkung,,Sichert den Hintergrund unter dem Fenster; das Remake zeichnet den Bildschirm neu.
-0x0B2EF,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,410,umgesetzt,Widgets.cs:Frame,
-0x0B340,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,491,umgesetzt,Widgets.cs:Frame,
-0x0B38F,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,570,ohne Wirkung,,Stilbit 8 (Zufallskachel) übergibt kein Aufrufer; das Fenster zieht nie.
-0x0B3E1,0x0B155,Basis 0x902,übrige,Bedingung,ContractsScreen.cs,652,umgesetzt,Widgets.cs:Frame,
-0x0B3FC,0x0B155,Basis 0x902,übrige,Schleife,ContractsScreen.cs,679,umgesetzt,Widgets.cs:Frame,
+0x0B179,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,36,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B182,0x0B155,Basis 0x902,übrige,Schleife,AdvertisingScreen.cs,45,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B188,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,51,ohne Wirkung,,Sucht einen freien Platz in der Liste der 50 offenen Fenster; das Remake zeichnet ohne Fensterliste.
+0x0B19E,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,73,umgesetzt,Widgets.cs:Frame,
+0x0B1A4,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,79,ohne Wirkung,,Stilbit 4 (Größe aus Eckpunkten) übergibt kein Aufrufer (62 Aufrufe: Stil 0 bis 3).
+0x0B20A,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,181,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B211,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,188,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B216,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,193,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B21E,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,201,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B224,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,207,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B22B,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,214,ohne Wirkung,,Prüfung auf falsche Koordinaten („Fenster-Koordinaten falsch !“); alle Aufrufer liegen im Bild.
+0x0B279,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,292,ohne Wirkung,,Sichert den Hintergrund unter dem Fenster; das Remake zeichnet den Bildschirm neu.
+0x0B2EF,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,276,umgesetzt,Widgets.cs:Frame,
+0x0B340,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,195,umgesetzt,Widgets.cs:Frame,
+0x0B38F,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,116,ohne Wirkung,,Stilbit 8 (Zufallskachel) übergibt kein Aufrufer; das Fenster zieht nie.
+0x0B3E1,0x0B155,Basis 0x902,übrige,Bedingung,AdvertisingScreen.cs,34,umgesetzt,Widgets.cs:Frame,
+0x0B3FC,0x0B155,Basis 0x902,übrige,Schleife,AdvertisingScreen.cs,7,umgesetzt,Widgets.cs:Frame,
 0x0B451,0x0B447,Basis 0x902,übrige,Bedingung,,,ohne Wirkung,,Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
 0x0B46A,0x0B447,Basis 0x902,übrige,Bedingung,,,ohne Wirkung,,Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
 0x0B47A,0x0B447,Basis 0x902,übrige,Bedingung,,,ohne Wirkung,,Fenster schließen: Hintergrund zurück und Platz in der Fensterliste frei; das Remake zeichnet den Bildschirm neu.
@@ -861,7 +861,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x0BFA9,0x0BF64,Basis 0x99f,übrige,Schleife,,,ohne Wirkung,,Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
 0x0BFCA,0x0BF64,Basis 0x99f,übrige,Schleife,,,ohne Wirkung,,Sucht ein schon geladenes Bild im EMS-Zwischenspeicher; nur Ladezeit.
 0x0C047,0x0C037,Basis 0x99f,Spiel,Bedingung,FinanceStadium.cs,16,umgesetzt,OriginalRandom.cs:Next,Vertauschte Grenzen werden getauscht.
-0x0C084,0x0C068,Basis 0x99f,übrige,Bedingung,OriginalDialog.cs,28,ohne Wirkung,,Merker „Mausereignis liegt vor“ zur Abfrage; das Remake wertet das Ereignis selbst aus.
+0x0C084,0x0C068,Basis 0x99f,übrige,Bedingung,ClubStatisticsScreen.cs,28,ohne Wirkung,,Merker „Mausereignis liegt vor“ zur Abfrage; das Remake wertet das Ereignis selbst aus.
 0x0C0AD,0x0C097,Basis 0x99f,übrige,Bedingung,CreditsScreen.cs,22,ohne Wirkung,,DGROUP 0x5A26 wird bei jeder Abfrage auf 0 gesetzt (Datei 0x0C068).
 0x0C0B4,0x0C097,Basis 0x99f,übrige,Schleife,CreditsScreen.cs,29,ohne Wirkung,,"Wartet, bis kein altes Mausereignis mehr ansteht; das Remake zählt nur neue Klicks."
 0x0C0C8,0x0C0B8,Basis 0x99f,übrige,Bedingung,FriendliesScreen.cs,16,ohne Wirkung,,"Meldung „… einlegen.“ ohne zweite Zeile (Diskettenwechsel): Alle Aufrufer übergeben zwei Zeilen, DGROUP 0x6AE ist fest 1."
@@ -1496,40 +1496,40 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2C0DB,0x2C099,Ov 0xe0 (3810),übrige,Bedingung,SeasonEndSummaryScreen.cs,5,umgesetzt,HistoryScreen.cs:PlayoffText,„Deutscher Meister“ bei Bit 7.
 0x2C171,0x2C099,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:PlayoffText,„Deutscher Meister“ bei Bit 7.
 0x2C1C0,0x2C099,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:PlayoffText,Drittes Wort ist „ENDSPIEL“.
-0x2C388,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,410,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
-0x2C3C3,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,EternalTableScreen.cs,469,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
-0x2C42B,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,EternalTableScreen.cs,573,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
-0x2C435,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,583,umgesetzt,HistoryScreen.cs:Draw,Pfeile nur mit abgeschlossener Saison.
-0x2C476,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,648,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
-0x2C482,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,660,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
-0x2C4A0,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,690,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C4B1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,707,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C4B7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,711,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C4C2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,700,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C4CD,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,689,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C4E8,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,662,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C558,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,550,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C567,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,535,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
-0x2C5E2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,412,umgesetzt,HistoryScreen.cs:Bars,"DEB-Pokal, Sieger gelb."
-0x2C65C,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,290,umgesetzt,HistoryScreen.cs:Bars,"Europacup nur bei Teilnahme, Sieger gelb."
-0x2C66E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,272,umgesetzt,HistoryScreen.cs:Bars,"Europacup nur bei Teilnahme, Sieger gelb."
-0x2C6C8,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,182,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
-0x2C700,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,126,umgesetzt,HistoryScreen.cs:Draw,„Im ersten Jahr gibt's hier noch keine Einträge...“.
-0x2C742,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,60,umgesetzt,HistoryScreen.cs:Update,
-0x2C75B,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,35,ohne Wirkung,,Kurze Pause nach dem Klick.
-0x2C78E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,16,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
-0x2C794,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,22,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
-0x2C7A1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,35,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
-0x2C7AC,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,46,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
-0x2C7B2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,52,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
-0x2C7BF,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,65,umgesetzt,HistoryScreen.cs:Draw,Textfeld nur neu bei anderer Saison.
-0x2C91B,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,50,umgesetzt,HistoryScreen.cs:Marker,Markierung unter allen drei Achsen.
-0x2C9A7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,32,umgesetzt,HistoryScreen.cs:NotYetPlaying;StatisticsHistory.cs:ManagerSeasons,
-0x2CA54,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,65,umgesetzt,HistoryScreen.cs:Lines,DEB-Pokal: „SIEGER“ oder Runde.
-0x2CB04,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,79,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
-0x2CB29,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,116,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
-0x2CB57,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,86,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
-0x2CBBA,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,umgesetzt,HistoryScreen.cs:Update,
+0x2C388,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,StatisticsHistory.cs,228,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
+0x2C3C3,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,StatisticsHistory.cs,169,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
+0x2C42B,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,StatisticsHistory.cs,65,umgesetzt,HistoryScreen.cs:Draw,Achsen und Punkte der drei Diagramme.
+0x2C435,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,StatisticsHistory.cs,55,umgesetzt,HistoryScreen.cs:Draw,Pfeile nur mit abgeschlossener Saison.
+0x2C476,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,StatisticsHistory.cs,10,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
+0x2C482,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,StatisticsHistory.cs,22,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
+0x2C4A0,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,5,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C4B1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,22,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C4B7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,28,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C4C2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,39,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C4CD,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,50,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C4E8,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,77,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C558,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,189,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C567,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,204,umgesetzt,HistoryScreen.cs:Bars,"Ligabalken aus drei Blöcken, Play-off-Stufen und Meister."
+0x2C5E2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,286,umgesetzt,HistoryScreen.cs:Bars,"DEB-Pokal, Sieger gelb."
+0x2C65C,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,164,umgesetzt,HistoryScreen.cs:Bars,"Europacup nur bei Teilnahme, Sieger gelb."
+0x2C66E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,146,umgesetzt,HistoryScreen.cs:Bars,"Europacup nur bei Teilnahme, Sieger gelb."
+0x2C6C8,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,56,umgesetzt,HistoryScreen.cs:Draw,Höchstens 50 Saisons.
+0x2C700,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Draw,„Im ersten Jahr gibt's hier noch keine Einträge...“.
+0x2C742,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Update,
+0x2C75B,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,ohne Wirkung,,Kurze Pause nach dem Klick.
+0x2C78E,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C794,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7A1,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7AC,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7B2,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Step;ArrowPair.cs:Update,
+0x2C7BF,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Draw,Textfeld nur neu bei anderer Saison.
+0x2C91B,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Marker,Markierung unter allen drei Achsen.
+0x2C9A7,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:NotYetPlaying;StatisticsHistory.cs:ManagerSeasons,
+0x2CA54,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Lines,DEB-Pokal: „SIEGER“ oder Runde.
+0x2CB04,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
+0x2CB29,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
+0x2CB57,0x2C1EE,Ov 0xe0 (3810),übrige,Bedingung,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Lines,"Europacup: „SIEGER“, Runde oder „Nicht im Wettbewerb“."
+0x2CBBA,0x2C1EE,Ov 0xe0 (3810),übrige,Schleife,HistoryScreen.cs,0,umgesetzt,HistoryScreen.cs:Update,
 0x2CBFD,0x2CBC5,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,56,umgesetzt,GameOptionsScreen.cs:DrawSwitch,Pinguin oder Loch.
 0x2CCAA,0x2CC26,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,64,umgesetzt,GameOptionsScreen.cs:DrawSpeed,Acht Pinguine der Spielgeschwindigkeit.
 0x2CCD0,0x2CC26,Ov 0xe0 (3810),übrige,Bedingung,GameOptionsScreen.cs,102,umgesetzt,GameOptionsScreen.cs:DrawSpeed,Acht Pinguine der Spielgeschwindigkeit.
@@ -1681,26 +1681,26 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2E920,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,OriginalImport.Statistics.cs,0,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
 0x2E9A7,0x2E356,Ov 0xe0 (3810),übrige,Schleife,OriginalImport.Statistics.cs,10,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
 0x2E9B3,0x2E356,Ov 0xe0 (3810),übrige,Schleife,OriginalImport.Statistics.cs,22,umgesetzt,EternalTableScreen.cs:DrawBalance,"Fünf Zeilen in drei Spalten, die ersten beiden als Paar."
-0x2EB1F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,43,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB2A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,32,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB59,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,15,umgesetzt,EternalTableScreen.cs:Update,Klick auf einen Pfeil.
-0x2EB5F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,21,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB67,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,29,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB6C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,34,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB71,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,39,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB7A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,48,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB83,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,57,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EB88,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,62,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB8D,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,67,umgesetzt,EternalTableScreen.cs:Update,
-0x2EB93,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,73,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EB9C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,82,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EBA1,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,87,umgesetzt,EternalTableScreen.cs:Update,
-0x2EBA7,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,93,umgesetzt,EternalTableScreen.cs:Update,
-0x2EBAD,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,99,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
-0x2EBB8,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,110,umgesetzt,EternalTableScreen.cs:Update,Neu gezeichnet nur bei anderer Lage.
-0x2EBDA,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,ArrowPair.cs,144,umgesetzt,EternalTableScreen.cs:Update,
-0x2EC58,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,30,umgesetzt,EternalTableScreen.cs:Update,
-0x2EC83,0x2E356,Ov 0xe0 (3810),übrige,Schleife,ArrowPair.cs,13,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB1F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB2A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB59,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,Klick auf einen Pfeil.
+0x2EB5F,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB67,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB6C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB71,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB7A,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB83,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
+0x2EB88,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB8D,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EB93,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
+0x2EB9C,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
+0x2EBA1,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EBA7,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EBAD,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,"Eine Zeile je Schritt, Grenzen 0 und 30."
+0x2EBB8,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,Neu gezeichnet nur bei anderer Lage.
+0x2EBDA,0x2E356,Ov 0xe0 (3810),übrige,Bedingung,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EC58,0x2E356,Ov 0xe0 (3810),übrige,Schleife,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
+0x2EC83,0x2E356,Ov 0xe0 (3810),übrige,Schleife,EternalTableScreen.cs,0,umgesetzt,EternalTableScreen.cs:Update,
 0x2ECBD,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,29,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
 0x2ECD8,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,56,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
 0x2ECE4,0x2ECA0,Ov 0xe0 (3810),übrige,Bedingung,StatisticsClub.cs,68,umgesetzt,StatisticsClub.cs:GoalsPerGameTenths,"Zehntel aus Toren und Spielen, ohne Spiel 0."
@@ -1730,8 +1730,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2F1D5,0x2EF1B,Ov 0xe0 (3810),Saisonwechsel,Bedingung,Season.cs,51,ohne Wirkung,,"Gibt nur den Lesepuffer der Datenbank frei, wenn er nicht dauerhaft gehalten wird (Speicherverwaltung)"
 0x2F5AF,0x2F530,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,127,umgesetzt,Widgets.cs:Logo,Flaggen der zwölf Länder.
 0x2F62C,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,0,umgesetzt,WorldCupScreen.cs:Draw,Knopf der anderen Gruppe nur aus dem Menü.
-0x2F775,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,229,umgesetzt,WorldCupScreen.cs:Draw,"Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4."
-0x2F832,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,418,umgesetzt,WorldCupScreen.cs:Draw,"Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4."
+0x2F775,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,201,umgesetzt,WorldCupScreen.cs:Draw,"Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4."
+0x2F832,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,390,umgesetzt,WorldCupScreen.cs:Draw,"Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4."
 0x2FA01,0x2F5B6,Ov 0xe8 (3D11),übrige,Schleife,WorldCupScreen.cs,29,umgesetzt,WorldCupScreen.cs:Draw,"Sechs Zeilen, abwechselnd eingerückt, Strich unter Platz 4."
 0x2FA32,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,0,umgesetzt,WorldCupScreen.cs:Update,Klickfläche des Gruppenknopfs.
 0x2FA4F,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,0,umgesetzt,WorldCupScreen.cs:Update,Klickfläche des Gruppenknopfs.
@@ -1743,29 +1743,29 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x2FACA,0x2F5B6,Ov 0xe8 (3D11),übrige,Schleife,WorldCupScreen.cs,0,umgesetzt,WorldCupScreen.cs:RowAt,Klick auf eine Zeile öffnet das Gegnerfenster.
 0x2FAD1,0x2F5B6,Ov 0xe8 (3D11),übrige,Bedingung,WorldCupScreen.cs,0,umgesetzt,WorldCupScreen.cs:Update,Rechte Taste schließt.
 0x2FADA,0x2F5B6,Ov 0xe8 (3D11),übrige,Schleife,WorldCupScreen.cs,0,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
-0x2FB55,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
-0x2FB5D,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
-0x2FB6A,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
-0x2FB72,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
-0x2FB7F,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
-0x2FBC5,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FBCA,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FBD4,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FBD9,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FBE3,0x2FB31,Ov 0xe8 (3D11),übrige,Schleife,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FC07,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FC11,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FC16,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
-0x2FC20,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,,,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FB55,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,144,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
+0x2FB5D,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,136,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
+0x2FB6A,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,123,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
+0x2FB72,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,115,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
+0x2FB7F,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,102,umgesetzt,CupPairingsScreen.cs:Buttons,Trefferfläche des Pfeils.
+0x2FBC5,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,32,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBCA,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,27,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBD4,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,17,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBD9,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,12,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FBE3,0x2FB31,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,2,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC07,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,15,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC11,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,25,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC16,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,30,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
+0x2FC20,0x2FB31,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,40,bewusst anders,CupPairingsScreen.cs:Update,Das Original zeigt den gedrückten Pfeil und wirkt erst beim Loslassen auf der Fläche; im Remake beim Drücken ([APPROX]).
 0x2FCAF,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,128,umgesetzt,CupPairingsScreen.cs:DrawScreen,Vier Knöpfe nur aus dem Menü.
 0x2FCE7,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,184,umgesetzt,CupPairingsScreen.cs:DrawScreen,Vier Knöpfe nur aus dem Menü.
 0x2FDCC,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,10,umgesetzt,CupPairingsScreen.cs:StartDay,Höchstens der fünfte Spieltag.
 0x2FE1A,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,88,umgesetzt,CupPairingsScreen.cs:TrophiesIn,Pokale nicht im Zug des Bundestrainers.
 0x2FF4A,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,392,umgesetzt,CupPairingsScreen.cs:Title,Spieltag oder Minute.
-0x30066,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,411,umgesetzt,CupPairingsScreen.cs:DrawScreen,Land mit Bundestrainer rot umrandet.
-0x30160,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,161,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
-0x30198,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,105,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
-0x301A7,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,90,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
+0x30066,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,406,umgesetzt,CupPairingsScreen.cs:DrawScreen,Land mit Bundestrainer rot umrandet.
+0x30160,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,156,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
+0x30198,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,100,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
+0x301A7,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,85,umgesetzt,CupPairingsScreen.cs:DrawScreen,"Drei Begegnungen, Doppelpunkt einmal."
 0x30212,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
 0x30217,0x2FC2F,Ov 0xe8 (3D11),übrige,Schleife,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
 0x30237,0x2FC2F,Ov 0xe8 (3D11),übrige,Bedingung,CupPairingsScreen.cs,0,umgesetzt,CupPairingsScreen.cs:Turn,"Pfeile laufen im Kreis über fünf Spieltage, auch mit Minute ohne gezeichnete Pfeile."
@@ -1879,9 +1879,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x31738,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalExport.Cups.cs,4,umgesetzt,OriginalExport.Cups.cs:ExportOriginal,Marken wandern mit dem Tausch auf das Byte des Gastes.
 0x31752,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,30,umgesetzt,Playoffs.cs:Add;OriginalExport.Cups.cs:ExportOriginal,"Ergebnis nur für ausgetragene Spiele, sonst bleibt der Wert 100."
 0x3176C,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,56,umgesetzt,Playoffs.cs:Add;OriginalExport.Cups.cs:ExportOriginal,"Ergebnis nur für ausgetragene Spiele, sonst bleibt der Wert 100."
-0x317D8,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,MatchEngine.FastPath.cs,38,umgesetzt,Playoffs.cs:IsDecided,Serie ist ab dem dritten Sieg eines der beiden Vereine entschieden.
-0x317E6,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,26,umgesetzt,Playoffs.cs:IsDecided,Serie ist ab dem dritten Sieg eines der beiden Vereine entschieden.
-0x317ED,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,19,umgesetzt,Playoffs.cs:IsDecided;OriginalExport.Cups.cs:ExportOriginal,Nach Entscheidung vor dem fünften Termin entfällt das nächste Spiel (Wert 100).
+0x317D8,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,16,umgesetzt,Playoffs.cs:IsDecided,Serie ist ab dem dritten Sieg eines der beiden Vereine entschieden.
+0x317E6,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,2,umgesetzt,Playoffs.cs:IsDecided,Serie ist ab dem dritten Sieg eines der beiden Vereine entschieden.
+0x317ED,0x315E9,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,0,umgesetzt,Playoffs.cs:IsDecided;OriginalExport.Cups.cs:ExportOriginal,Nach Entscheidung vor dem fünften Termin entfällt das nächste Spiel (Wert 100).
 0x31846,0x3183C,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,10,umgesetzt,LivePageScreens.cs:Create;LivePageScreens.cs:Score,"Laufende Tore der Gruppenpaarungen kommen direkt aus dem Spielbericht statt aus der Zwischentabelle, je Gruppe und Termin."
 0x3190A,0x3183C,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CompetitionResidue.cs,206,umgesetzt,LivePageScreens.cs:Create;LivePageScreens.cs:Score,"Laufende Tore der Gruppenpaarungen kommen direkt aus dem Spielbericht statt aus der Zwischentabelle, je Gruppe und Termin."
 0x3191A,0x3183C,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,222,umgesetzt,LivePageScreens.cs:Create;LivePageScreens.cs:Score,"Laufende Tore der Gruppenpaarungen kommen direkt aus dem Spielbericht statt aus der Zwischentabelle, je Gruppe und Termin."
@@ -1889,7 +1889,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x3193F,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,11,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;Playoffs.cs:PlayDate,"Sind alle Serien entschieden, hat der Termin keine Paarung und es wird nichts gerechnet."
 0x31948,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,CompetitionResidue.cs,20,umgesetzt,MatchEngine.LiveDriver.cs:PlayDate;Playoffs.cs:PlayDate,"Sind alle Serien entschieden, hat der Termin keine Paarung und es wird nichts gerechnet."
 0x31956,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,20,umgesetzt,SeasonFlow.cs:StartPlayoffs;Playoffs.cs:Seeds,"Aufruf mit 0 = Beginn der Play-offs, Setzung 1–8, 2–7, 3–6, 4–5."
-0x31986,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalExport.Cups.cs,28,umgesetzt,SeasonFlow.cs:StartPlayoffs,"Neues Objekt: Plätze, Siege und Tore beginnen leer."
+0x31986,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalExport.Cups.cs,12,umgesetzt,SeasonFlow.cs:StartPlayoffs,"Neues Objekt: Plätze, Siege und Tore beginnen leer."
 0x3199F,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Playoffs.cs,13,umgesetzt,SeasonFlow.cs:StartPlayoffs,"Neues Objekt: Plätze, Siege und Tore beginnen leer."
 0x319DF,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Playoffs.cs,11,umgesetzt,SeasonFlow.cs:StartPlayoffs;Playoffs.cs:Seeds,"Aufruf mit 0 = Beginn der Play-offs, Setzung 1–8, 2–7, 3–6, 4–5."
 0x319F8,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,NationalTeamResidue.cs,11,umgesetzt,SeasonFlow.cs:StartPlayoffs,"Neues Objekt: Plätze, Siege und Tore beginnen leer."
@@ -1898,8 +1898,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x31A49,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,0,umgesetzt,Playoffs.cs:DateIndices,"Aufstiegsrunde nur bei Spiel 0 und 2 jeder Fünferrunde, Gruppenspieltag 2 · Runde + (Spiel = 2)."
 0x31AAC,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsNational.TeamInfo.cs,11,umgesetzt,SeasonFlow.cs:PlayPlayoffDay;Playoffs.cs:PlayedRounds,Beide Gruppen mit je zwei Paarungen des Gruppenspieltags.
 0x31AB5,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,CupsNational.TeamInfo.cs,2,umgesetzt,SeasonFlow.cs:PlayPlayoffDay;Playoffs.cs:PlayedRounds,Beide Gruppen mit je zwei Paarungen des Gruppenspieltags.
-0x31AF1,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Player.Competitions.cs,44,umgesetzt,Playoffs.cs:PlayDate,Entschiedene Serien (Wert 100) bekommen kein Ergebnis.
-0x31B0B,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Player.Competitions.cs,70,umgesetzt,Playoffs.cs:PlayDate,Entschiedene Serien (Wert 100) bekommen kein Ergebnis.
+0x31AF1,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,37,umgesetzt,Playoffs.cs:PlayDate,Entschiedene Serien (Wert 100) bekommen kein Ergebnis.
+0x31B0B,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,63,umgesetzt,Playoffs.cs:PlayDate,Entschiedene Serien (Wert 100) bekommen kein Ergebnis.
 0x31B65,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,Playoffs.cs,75,umgesetzt,Playoffs.cs:PlayDate,Schleife über alle Serien der laufenden Runde.
 0x31B71,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,63,ohne Wirkung,,"Beide Ausgänge führen zur selben Stelle 0x31B78, der Vergleich dahinter bleibt ungenutzt."
 0x31B9A,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,Playoffs.cs,22,umgesetzt,Playoffs.cs:PlayDate,Schleife über alle Serien der laufenden Runde.
@@ -1907,9 +1907,9 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x31BAB,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,5,umgesetzt,Playoffs.cs:Prepare;PlayoffGamesScreen.cs:Of,"Rundenwechsel nach dem fünften Termin; das Remake legt die Runde am nächsten Termin an, die Seite zeigt sie sofort."
 0x31BBA,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,10,umgesetzt,Playoffs.cs:NextRound,"Acht, dann vier Vereine; Sieger nach Tabelle 0x144 auf die Plätze der nächsten Runde."
 0x31BD1,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,28,umgesetzt,Playoffs.cs:NextRound,"Acht, dann vier Vereine; Sieger nach Tabelle 0x144 auf die Plätze der nächsten Runde."
-0x31C31,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,PlayoffGamesScreen.cs:Of;OriginalExport.Cups.cs:ExportOriginal,Der Tausch des fünften Termins wird beim Rundenwechsel zurückgenommen: abgeschlossene Runden stehen in Setzfolge.
-0x31C3F,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalImport.Playoffs.cs,0,umgesetzt,PlayoffGamesScreen.cs:Of;OriginalExport.Cups.cs:ExportOriginal,Der Tausch des fünften Termins wird beim Rundenwechsel zurückgenommen: abgeschlossene Runden stehen in Setzfolge.
-0x31C60,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalImport.Playoffs.cs,26,umgesetzt,Playoffs.cs:NextRound,"Acht, dann vier Vereine; Sieger nach Tabelle 0x144 auf die Plätze der nächsten Runde."
+0x31C31,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,0,umgesetzt,PlayoffGamesScreen.cs:Of;OriginalExport.Cups.cs:ExportOriginal,Der Tausch des fünften Termins wird beim Rundenwechsel zurückgenommen: abgeschlossene Runden stehen in Setzfolge.
+0x31C3F,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,OriginalExport.Cups.cs,0,umgesetzt,PlayoffGamesScreen.cs:Of;OriginalExport.Cups.cs:ExportOriginal,Der Tausch des fünften Termins wird beim Rundenwechsel zurückgenommen: abgeschlossene Runden stehen in Setzfolge.
+0x31C60,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Schleife,OriginalExport.Cups.cs,26,umgesetzt,Playoffs.cs:NextRound,"Acht, dann vier Vereine; Sieger nach Tabelle 0x144 auf die Plätze der nächsten Runde."
 0x31C86,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,9,ohne Wirkung,,"Beim Rundenwechsel sind es immer 8 oder 4 Vereine, der Fall mit höchstens 2 tritt nie ein."
 0x31C94,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,0,umgesetzt,Playoffs.cs:Champion,
 0x31C9B,0x31934,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Playoffs.cs,0,umgesetzt,Playoffs.cs:Champion,
@@ -1957,26 +1957,26 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x32666,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,FinanceSponsorRating.cs,0,umgesetzt,EuropeanCupScreen.cs:Draw,Drei Runden und Tabelle der Gruppe.
 0x3266F,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,FinanceSponsorRating.cs,4,umgesetzt,CupsGroup.cs:Pairings,"Aufruf als Gegnersuche: Paarung des Managers am Termin, ohne Bild; Heim oder Auswärts nach Hin- und Rückspiel."
 0x3275A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,FinanceSponsorRating.cs,239,umgesetzt,EuropeanCupScreen.cs:Draw,Vereine der Manager gelb.
-0x32814,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,304,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
-0x3281A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,298,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
-0x32820,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,292,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
-0x3291D,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,39,umgesetzt,EuropeanCupScreen.cs:Draw,Drei Runden und Tabelle der Gruppe.
-0x32949,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Linke Taste.
-0x32978,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
-0x32981,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
-0x32987,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
-0x3299A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Linke Taste.
-0x329A6,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x329C5,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x329DA,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x329E8,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A05,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A1A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A2F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A4B,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A53,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
-0x32A6C,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,PromotionRoundScreen.cs,10,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
-0x32A73,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupPages.cs,5,umgesetzt,EuropeanCupScreen.cs:Update,
+0x32814,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,304,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
+0x3281A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,298,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
+0x32820,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,292,umgesetzt,CupsGroup.cs:Table,Minuspunkte aus höchstens sechs Spielen.
+0x3291D,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupScreen.cs,39,umgesetzt,EuropeanCupScreen.cs:Draw,Drei Runden und Tabelle der Gruppe.
+0x32949,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Linke Taste.
+0x32978,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
+0x32981,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
+0x32987,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Zwei Knöpfe.
+0x3299A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,Linke Taste.
+0x329A6,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329C5,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329DA,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x329E8,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A05,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A1A,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A2F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A4B,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A53,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:ClubAt,
+0x32A6C,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupScreen.cs,0,bewusst anders,MainMenuScreen.cs:Update,"Versteckter Dauerlauf (DGROUP 0x1DB) entfällt ([ABWEICHUNG], Z-38)."
+0x32A73,0x31CD5,Ov 0xe8 (3D11),übrige,Schleife,EuropeanCupScreen.cs,0,umgesetzt,EuropeanCupScreen.cs:Update,
 0x32A7F,0x31CD5,Ov 0xe8 (3D11),übrige,Bedingung,EuropeanCupPages.cs,0,umgesetzt,EuropeanCupPages.cs:Current,Ohne Knopf bleibt die gezeigte Seite gemerkt.
 0x32AC9,0x32AA3,Ov 0xe8 (3D11),Wettbewerbe,Schleife,MatchEngine.Injuries.cs,0,umgesetzt,MatchEngine.Injuries.cs:InjuriesPossible,Managermerker nach Minute 60 gelöscht: keine Verletzungen in der Verlängerung von Play-off und WM.
 0x32AE1,0x32AA3,Ov 0xe8 (3D11),Wettbewerbe,Bedingung,Cups.Tiebreak.cs,19,umgesetzt,MatchEngine.LiveStep.cs:EndOfMinute,"Nur Wettbewerbe mit K.-o.-Merker laufen durch die Markierung (Zeilen 0, 2, 3)."
@@ -2075,23 +2075,23 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x33635,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,PlayoffGamesScreen.cs,178,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
 0x33640,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,189,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
 0x33646,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,195,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
-0x336BE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,304,ohne Wirkung,,Leere Plätze der Tabelle; im Remake gibt es keine leeren Paarungen.
-0x33703,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,235,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
-0x33709,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,229,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
-0x33716,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,216,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
-0x3372B,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,195,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
-0x33739,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,PlayoffGamesScreen.cs,181,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
-0x33744,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,170,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
-0x3374A,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,164,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
-0x33776,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,120,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
-0x33790,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,94,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
-0x33796,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,88,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
-0x337AE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,64,umgesetzt,DebCupGamesScreen.cs:Of,Spalten nach Terminen der Runde.
-0x337C3,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,43,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
-0x337C9,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,37,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
-0x337D0,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,30,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
-0x337D8,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,22,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
-0x337DE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,16,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x336BE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,261,ohne Wirkung,,Leere Plätze der Tabelle; im Remake gibt es keine leeren Paarungen.
+0x33703,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,192,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
+0x33709,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,186,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
+0x33716,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,173,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
+0x3372B,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,152,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
+0x33739,0x32E23,Ov 0xe8 (3D11),übrige,Schleife,DebCupGamesScreen.cs,138,umgesetzt,DebCupGamesScreen.cs:Draw,Vereine der Manager gelb.
+0x33744,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,127,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x3374A,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,121,umgesetzt,WorldCupKnockoutScreen.cs:Draw,Deutschland gelb; zur WM ist der Bundestrainer immer ernannt.
+0x33776,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,77,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
+0x33790,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,51,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
+0x33796,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,45,umgesetzt,PlayoffGamesScreen.cs:Of,"Frühere Runden mit fünf Spalten, die laufende bis zum letzten Termin."
+0x337AE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,21,umgesetzt,DebCupGamesScreen.cs:Of,Spalten nach Terminen der Runde.
+0x337C3,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337C9,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337D0,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337D8,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
+0x337DE,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,bewusst anders,DebCupGamesScreen.cs:Overview,"[ABWEICHUNG]: Das Original zeigt das dritte DEB-Pokalendspiel nur beim Tageszähler 218; ein Fehler, das Remake zeigt es immer (Nutzer 31.12.2026)."
 0x337EC,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,2,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
 0x3381F,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,8,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
 0x33827,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,16,umgesetzt,LivePageScreens.cs:Create,"Ergebnis aus der Tabelle des Termins, im Spiel der laufende Stand."
@@ -2119,7 +2119,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x33A91,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,PlayoffGamesScreen.cs,0,umgesetzt,PlayoffGamesScreen.cs:Update,Knopf nur aus dem Menü.
 0x33A9D,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,LeaguePairingsPages.cs,0,umgesetzt,LeaguePairingsPages.cs:Open,Ziel des Knopfs je Wettbewerb.
 0x33AC4,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
-0x33ACB,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
+0x33ACB,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
 0x33ADD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
 0x33AF2,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
 0x33AFD,0x32E23,Ov 0xe8 (3D11),übrige,Bedingung,DebCupGamesScreen.cs,0,umgesetzt,DebCupGamesScreen.cs:ClubAt;WorldCupKnockoutScreen.cs:TeamAt,Verein unter der Maus.
@@ -3314,18 +3314,18 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x404EC,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:SixthOpen,"Sechster Platz offen: sechs in Reihe 1, kein Torhüter."
 0x404F4,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:SixthOpen,"Sechster Platz offen: sechs in Reihe 1, kein Torhüter."
 0x4052D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LiveIntervention.cs,3,umgesetzt,LineupScreen.cs:InMatch,Kopfzeile nur im Spiel.
-0x405C0,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LiveIntervention.cs,144,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40618,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,105,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40665,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,LineupScreen.cs,28,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x4066E,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,19,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x405C0,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,7,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40618,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40665,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,TeamUi.cs,7,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x4066E,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,16,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
 0x40685,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
 0x4068B,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
 0x40694,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,7,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x406F4,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,103,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40746,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,PlayerHintLine.cs,167,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40757,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,PlayerHintLine.cs,150,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40765,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,PlayerHintLine.cs,136,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
-0x40771,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,PlayerHintLine.cs,124,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x406F4,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,0,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40746,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,8,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40757,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,TeamUi.cs,25,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40765,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,TeamUi.cs,17,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
+0x40771,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,TeamUi.cs,5,umgesetzt,LineupScreen.cs:SlotButton,"Kästen, Plätze und Nummern zeichnen."
 0x40853,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:HandleInput,Rechtsklick auf den Namen öffnet die Spielerdaten.
 0x40858,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:HandleInput,Rechtsklick auf den Namen öffnet die Spielerdaten.
 0x4085D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:HandleInput,Rechtsklick auf den Namen öffnet die Spielerdaten.
@@ -3368,11 +3368,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x40B3C,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,LineupScreen.cs:ClickLines,„noch gesperrt !“.
 0x40B43,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.AutoLineup.cs,0,umgesetzt,LineupScreen.cs:ClickLines,„noch gesperrt !“.
 0x40B64,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
-0x40B6D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
-0x40BE3,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
-0x40C1C,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
-0x40C5D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
-0x40C96,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,LineupScreen.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
+0x40B6D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
+0x40BE3,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
+0x40C1C,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
+0x40C5D,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
+0x40C96,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.Grid.cs:Clear,Sechster Platz rückt in die geleerte Zelle der Reihe 1.
 0x40D01,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,CupsNational.Lineup.cs,0,umgesetzt,Squad.Lineup.InMatch.cs:ClearLineupSlotInMatch,Im Spiel bleibt der Spieler eingesetzt.
 0x40D6F,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:HandleInput,Rechtsklick außerhalb der Zeilen verlässt den Bildschirm.
 0x40D76,0x40364,Ov 0x108 (4D30),Bildschirme mit Regeln,Schleife,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:HandleInput,Rechtsklick außerhalb der Zeilen verlässt den Bildschirm.
@@ -3515,7 +3515,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4201B,0x41DCD,Ov 0x108 (4D30),übrige,Tabellengrenze,LineupScreen.cs,12,ohne Wirkung,,Grenzprüfung des Übersetzers vor der Sprungtabelle; die Spalte ist höchstens 17.
 0x42022,0x41DCD,Ov 0x108 (4D30),übrige,Tabelle 18 Fälle,LineupScreen.cs,5,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw;TransferScreen.cs:Draw,Spalten der Liste nach Maske.
 0x4202F,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,Nummer nur bei Eingesetzten.
-0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,TeamUi.cs,0,umgesetzt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,Spalte ART bei Ausgeliehenen in Farbe 0x13.
+0x4205C,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,LineupScreen.cs,0,umgesetzt,TeamUi.cs:KindColor;LineupScreen.cs:Draw,Spalte ART bei Ausgeliehenen in Farbe 0x13.
 0x421E6,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,OriginalSaveGame.cs,2,umgesetzt,LineupScreen.cs:Draw,„-“ beim Torhüter.
 0x42286,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
 0x42291,0x41DCD,Ov 0x108 (4D30),übrige,Bedingung,ContractsScreen.cs,0,umgesetzt,LineupScreen.cs:Draw;ContractsScreen.cs:Draw,„RESERVE“: eingesetzt ohne Reihe.
@@ -3696,15 +3696,15 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x445F7,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,22,umgesetzt,MainMenuScreen.cs:DrawInfoBar;TeamInfoWindow.cs:Draw,Keine Kurve bei Ländern.
 0x44608,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,5,umgesetzt,MainMenuScreen.cs:DrawInfoBar;TeamInfoWindow.cs:Draw,Keine Kurve bei Ländern.
 0x44671,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,4,umgesetzt,MainMenuScreen.cs:DrawInfoBar,„Vor dem ersten Spieltag.“ nur in der Infoleiste des Hauptmenüs.
-0x4468B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,30,umgesetzt,RankCurve.cs:Step,
-0x446B3,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,70,umgesetzt,RankCurve.cs:Points,
-0x446CC,0x445E0,Ov 0x110 (502F),übrige,Bedingung,MainMenuScreen.cs,95,umgesetzt,RankCurve.cs:Points,
-0x4472C,0x445E0,Ov 0x110 (502F),übrige,Schleife,MainMenuScreen.cs,191,umgesetzt,RankCurve.cs:Points,
-0x44745,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,188,umgesetzt,RankCurve.cs:Draw,
-0x44751,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,176,umgesetzt,RankCurve.cs:Draw,
-0x44774,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,141,umgesetzt,RankCurve.cs:Points,
-0x4478D,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,116,umgesetzt,RankCurve.cs:Points,
-0x447ED,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,20,umgesetzt,RankCurve.cs:Points,
+0x4468B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,10,umgesetzt,RankCurve.cs:Step,
+0x446B3,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
+0x446CC,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
+0x4472C,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
+0x44745,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,
+0x44751,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,
+0x44774,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
+0x4478D,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
+0x447ED,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Points,
 0x44818,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4481A,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4481F,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
@@ -3717,11 +3717,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x44888,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4488A,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
 0x4488F,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,Platzzahlen mit weniger als 7 Pixeln Abstand rücken auseinander.
-0x448A8,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,23,umgesetzt,RankCurve.cs:Draw,
-0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,114,umgesetzt,RankCurve.cs:DrawNumber,
-0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,99,umgesetzt,RankCurve.cs:DrawNumber,
-0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,58,umgesetzt,RankCurve.cs:DrawNumber,
-0x44979,0x445E0,Ov 0x110 (502F),übrige,Schleife,ClubInfoWindow.cs,5,umgesetzt,RankCurve.cs:Draw,
+0x448A8,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,
+0x44903,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:DrawNumber,
+0x4491B,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:DrawNumber,
+0x44944,0x445E0,Ov 0x110 (502F),übrige,Bedingung,RankCurve.cs,0,umgesetzt,RankCurve.cs:DrawNumber,
+0x44979,0x445E0,Ov 0x110 (502F),übrige,Schleife,RankCurve.cs,0,umgesetzt,RankCurve.cs:Draw,
 0x44982,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,4,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
 0x44992,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,20,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
 0x449B2,0x445E0,Ov 0x110 (502F),übrige,Bedingung,ClubInfoWindow.cs,52,umgesetzt,SeasonFlow.cs:UpcomingLeagueMatchDay,„n.Spieltag“ nur vor einem Ligaspiel der Hauptrunde.
@@ -4005,71 +4005,71 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x47DA0,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,5,umgesetzt,TacticsScreen.cs:ValueField,Hell nur bei Minuten-Vorgabe bzw. „SEMI“.
 0x47DA8,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,13,ohne Wirkung,,Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
 0x47DC6,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,43,umgesetzt,TacticsScreen.cs:ValueField,Hell nur bei Minuten-Vorgabe bzw. „SEMI“.
-0x47DD0,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,53,ohne Wirkung,,Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
-0x47DED,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,82,ohne Wirkung,,Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
-0x47F0C,0x47CEE,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,369,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
-0x47F17,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,380,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
-0x47F20,0x47CEE,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,389,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
+0x47DD0,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,34,ohne Wirkung,,Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47DED,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,5,ohne Wirkung,,Zeichnet nur geänderte Felder neu; das Remake zeichnet jedes Bild ganz.
+0x47F0C,0x47CEE,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
+0x47F17,0x47CEE,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,11,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
+0x47F20,0x47CEE,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,20,umgesetzt,TacticsScreen.cs:Draw,Zahlenfelder.
 0x47F62,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,
 0x47F68,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,
 0x47FD8,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,2,umgesetzt,TacticsScreen.cs:Draw,
 0x480D0,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,LiveIntervention.cs,2,umgesetzt,TacticsScreen.cs:Draw,
-0x480E0,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,LiveIntervention.cs,14,umgesetzt,TacticsScreen.cs:Draw,
-0x48164,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,LiveIntervention.cs,146,umgesetzt,TacticsScreen.cs:Draw,Lage der Modusfelder.
-0x48176,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,LiveIntervention.cs,164,umgesetzt,TacticsScreen.cs:Draw,Lage der Modusfelder.
+0x480E0,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,
+0x48164,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TeamUi.cs,12,umgesetzt,TacticsScreen.cs:Draw,Lage der Modusfelder.
+0x48176,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TeamUi.cs,30,umgesetzt,TacticsScreen.cs:Draw,Lage der Modusfelder.
 0x482F8,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,15,umgesetzt,TacticsScreen.cs:Draw,
-0x483A6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,189,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
-0x483EC,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,259,umgesetzt,TacticsScreen.cs:Draw,
-0x4847D,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,GameState.MatchDayFields.cs,227,umgesetzt,TacticsScreen.cs:Draw,
-0x484B2,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,174,umgesetzt,TacticsScreen.cs:LeaveBelowY,
-0x484B9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,167,umgesetzt,TacticsScreen.cs:LeaveBelowY,
-0x484C3,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,157,umgesetzt,TacticsScreen.cs:Handle,
-0x484CD,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,GameState.MatchDayFields.cs,147,umgesetzt,TacticsScreen.cs:Handle,
-0x484D4,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,140,umgesetzt,TacticsScreen.cs:LineupHit,
-0x484DA,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,134,umgesetzt,TacticsScreen.cs:Handle,
-0x484FC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,100,umgesetzt,TacticsScreen.cs:BlockTabHit,
-0x48515,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,75,umgesetzt,TacticsScreen.cs:BlockTabHit,
-0x48528,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,56,umgesetzt,TacticsScreen.cs:BlockTabHit,
-0x4853C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,36,umgesetzt,TacticsScreen.cs:BlockTabHit,
-0x48549,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,23,umgesetzt,TacticsScreen.cs:Handle,
-0x4855B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,5,bewusst anders,TacticsScreen.cs:Handle;Squad.Tactics.cs:TacticsBlockOf,"Bei „AUTOM.“ lädt der Reiter die eigenen Werte nicht, sonst spielte die Automatik ohne Einsatz ([ABWEICHUNG])."
-0x4858B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,GameState.MatchDayFields.cs,27,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
-0x485DB,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,CupsNational.GameState.cs,44,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
-0x486B8,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,57,ohne Wirkung,,Löscht die alten Zahlen vor dem Neuzeichnen.
-0x486EC,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,5,umgesetzt,TacticsScreen.cs:Handle,
-0x48700,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,15,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
-0x48727,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,54,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
-0x48740,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,79,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
-0x48753,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,85,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
-0x48767,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,65,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
-0x4877A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,46,umgesetzt,TacticsScreen.cs:Step,
-0x48787,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,33,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x483A6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TeamUi.cs,139,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
+0x483EC,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TeamUi.cs,69,umgesetzt,TacticsScreen.cs:Draw,
+0x4847D,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TeamUi.cs,0,umgesetzt,TacticsScreen.cs:Draw,
+0x484B2,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:LeaveBelowY,
+0x484B9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:LeaveBelowY,
+0x484C3,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Handle,
+0x484CD,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Handle,
+0x484D4,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:LineupHit,
+0x484DA,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Handle,
+0x484FC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x48515,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x48528,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x4853C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:BlockTabHit,
+0x48549,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Handle,
+0x4855B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,bewusst anders,TacticsScreen.cs:Handle;Squad.Tactics.cs:TacticsBlockOf,"Bei „AUTOM.“ lädt der Reiter die eigenen Werte nicht, sonst spielte die Automatik ohne Einsatz ([ABWEICHUNG])."
+0x4858B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
+0x485DB,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Draw,Gewählter Reiter heller.
+0x486B8,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,ohne Wirkung,,Löscht die alten Zahlen vor dem Neuzeichnen.
+0x486EC,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Handle,
+0x48700,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x48727,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
+0x48740,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
+0x48753,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Pfeil unter der Maus.
+0x48767,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x4877A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,
+0x48787,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
 0x487AF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,
-0x487BF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,7,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
+0x487BF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
 0x48823,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Step,Modusfelder haben höhere Pfeile als Zahlenfelder.
-0x48848,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,12,umgesetzt,TacticsScreen.cs:ClickField,
-0x48851,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,21,umgesetzt,TacticsScreen.cs:ClickField,
-0x48861,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,37,umgesetzt,Squad.Tactics.cs:MinutesActive,
+0x48848,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:ClickField,
+0x48851,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:ClickField,
+0x48861,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,Squad.Tactics.cs:MinutesActive,
 0x488A8,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinutesLimit,
-0x488D2,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,4,umgesetzt,Squad.Tactics.cs:MinutesLimit,
-0x488E7,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,2,umgesetzt,Squad.Tactics.cs:Editable,Nur bei „SEMI“ änderbar.
+0x488D2,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,Squad.Tactics.cs:MinutesLimit,
+0x488E7,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,Squad.Tactics.cs:Editable,Nur bei „SEMI“ änderbar.
 0x488FB,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Editable,Nur bei „SEMI“ änderbar.
-0x48935,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,5,umgesetzt,Squad.Tactics.cs:Editable,Nur bei „SEMI“ änderbar.
-0x4896A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,2,umgesetzt,Squad.Tactics.cs:Limit,
+0x48935,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,Squad.Tactics.cs:Editable,Nur bei „SEMI“ änderbar.
+0x4896A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,Squad.Tactics.cs:Limit,
 0x48987,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Limit,
 0x48998,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:Limit,
-0x489AF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,4,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x489B8,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,11,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x489BE,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,5,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x489CC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,9,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x48A26,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,99,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x48A3E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,123,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
-0x48B20,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,178,umgesetzt,TacticsScreen.cs:Hold,
-0x48B55,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,125,umgesetzt,TacticsScreen.cs:Hold,
-0x48B6E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,100,umgesetzt,TacticsScreen.cs:Hold,
-0x48B8A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,72,umgesetzt,TacticsScreen.cs:Hold,
-0x48BA9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,41,umgesetzt,TacticsScreen.cs:Hold,
-0x48BBC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,22,umgesetzt,TacticsScreen.cs:Hold,
+0x489AF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x489B8,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x489BE,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x489CC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x48A26,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x48A3E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,SquadActions.cs:StepEffort,Schritt 1 in den Grenzen.
+0x48B20,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48B55,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48B6E,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48B8A,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48BA9,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48BBC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
 0x48BD6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
 0x48BDF,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
 0x48BE5,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Kein Umlauf.
@@ -4077,20 +4077,20 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x48C0B,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Richtung.
 0x48C19,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Next,Richtung.
 0x48C35,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:StartRoll,Rollen nur mit der Option „Scrolling“.
-0x48C9D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,21,umgesetzt,TacticsScreen.cs:SetAutoSetting,
-0x48CA6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,30,bewusst anders,Squad.Tactics.cs:SwitchMode;SquadActions.cs:SetLineChange,"„SEMI“ übernimmt die gezeigten Werte wie im Original; „Spiel nur mit 2 Reihen“ nicht, der Manager verlöre Eingaben ([ABWEICHUNG])."
-0x48D4D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,17,umgesetzt,TacticsScreen.cs:Hold,
-0x48D53,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,11,umgesetzt,TacticsScreen.cs:Hold,
-0x48D5C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,2,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
-0x48DAC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,78,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
-0x48DD7,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,66,umgesetzt,TacticsScreen.cs:ClickField,
+0x48C9D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,TacticsScreen.cs:SetAutoSetting,
+0x48CA6,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,bewusst anders,Squad.Tactics.cs:SwitchMode;SquadActions.cs:SetLineChange,"„SEMI“ übernimmt die gezeigten Werte wie im Original; „Spiel nur mit 2 Reihen“ nicht, der Manager verlöre Eingaben ([ABWEICHUNG])."
+0x48D4D,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48D53,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:Hold,
+0x48D5C,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
+0x48DAC,0x47F2B,Ov 0x118 (52F7),übrige,Bedingung,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:ModeField,Pfeil gedrückt und wieder los.
+0x48DD7,0x47F2B,Ov 0x118 (52F7),übrige,Schleife,TacticsScreen.cs,0,umgesetzt,TacticsScreen.cs:ClickField,
 0x48E2F,0x48E28,Ov 0x118 (52F7),Spiel,Bedingung,CupsNational.Lineup.cs,7,umgesetzt,LiveIntervention.cs:Open,
 0x48E35,0x48E28,Ov 0x118 (52F7),Spiel,Bedingung,CupsNational.Lineup.cs,13,umgesetzt,LiveIntervention.cs:Open,
 0x48E5E,0x48E28,Ov 0x118 (52F7),Spiel,Schleife,CupsNational.Lineup.cs,54,umgesetzt,LiveIntervention.cs:Open,
 0x48E6E,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,CupsNational.AutoLineup.cs,12,ohne Wirkung,,Gibt die Bilder der Modusfelder frei.
-0x48E96,0x48E62,Ov 0x118 (52F7),übrige,Schleife,CupsNational.AutoLineup.cs,52,ohne Wirkung,,Gibt die Bilder der Modusfelder frei.
-0x48EC1,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,41,umgesetzt,Squad.Tactics.cs:TrimEffort,
-0x48EDC,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,14,umgesetzt,Squad.Tactics.cs:TrimEffort,
+0x48E96,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,2,ohne Wirkung,,Gibt die Bilder der Modusfelder frei.
+0x48EC1,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:TrimEffort,
+0x48EDC,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:TrimEffort,
 0x48F35,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x48FA2,0x48E62,Ov 0x118 (52F7),übrige,Schleife,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
 0x48FAB,0x48E62,Ov 0x118 (52F7),übrige,Bedingung,Squad.Tactics.cs,0,umgesetzt,Squad.Tactics.cs:MinuteQuotas,
@@ -4201,17 +4201,17 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4A4B9,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,2,umgesetzt,ContractDialog.cs:Draw,Mehrzahl „Jahre“ ab 2.
 0x4A4BF,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,4,umgesetzt,ContractDialog.cs:Draw,Mehrzahl „Jahre“ ab 2.
 0x4A56C,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,177,umgesetzt,ContractDialog.cs:Draw,Prämie oder „keine“.
-0x4A605,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,56,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
-0x4A614,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,41,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
-0x4A622,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,27,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
-0x4A63B,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,2,bewusst anders,ContractDialog.cs:Update,"Nur Linksklick. [ABWEICHUNG] Nach dem Hinausziehen aus einem Knopf steht das Ereignis im Original wieder auf 1 (0x4BFB2), die Stelle unter der Maus gilt als Klick auf ein Feld (Fehler des Originals); das Remake bricht nur ab."
-0x4A640,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
-0x4A646,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
-0x4A652,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
-0x4A65E,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
-0x4A66A,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
-0x4A67E,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
-0x4A68D,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractsScreen.cs,3,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
+0x4A605,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,37,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
+0x4A614,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,22,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
+0x4A622,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,8,umgesetzt,ContractDialog.cs:Update,Nur Linksklick; Knöpfe „Abbruch“ und „Mach' ich!“.
+0x4A63B,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractDialog.cs,0,bewusst anders,ContractDialog.cs:Update,"Nur Linksklick. [ABWEICHUNG] Nach dem Hinausziehen aus einem Knopf steht das Ereignis im Original wieder auf 1 (0x4BFB2), die Stelle unter der Maus gilt als Klick auf ein Feld (Fehler des Originals); das Remake bricht nur ab."
+0x4A640,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
+0x4A646,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField,Klickfläche x 3 bis 157.
+0x4A652,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
+0x4A65E,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Schleife,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
+0x4A66A,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
+0x4A67E,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
+0x4A68D,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,ContractDialog.cs,0,umgesetzt,ContractsScreen.cs:YearsField;ContractsScreen.cs:SalaryField;ContractsScreen.cs:InsuranceField,Drei Zeilen; Grenzen um höchstens 2 Pixel anders.
 0x4A69A,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Contracts.cs,0,umgesetzt,Contracts.cs:Availability,"Leihe, Ruhestand."
 0x4A6CC,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Contracts.cs,0,umgesetzt,Contracts.cs:Availability,"Leihe, Ruhestand."
 0x4A708,0x4A1DB,Ov 0x118 (52F7),Bildschirme mit Regeln,Bedingung,Contracts.cs,0,umgesetzt,Contracts.cs:Availability,Auch ein Verlängerungsangebot des Spielers sperrt Laufzeit und Gehalt.
@@ -4375,33 +4375,33 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4BEA1,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,8,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
 0x4BEA8,0x4BE17,Ov 0x120 (57D6),Spiel,Bedingung,LineupScreen.cs,15,umgesetzt,Squad.Lineup.Club.cs:DressedCount,Zählart 2 (nur mit 1 zusammen als 3 benutzt): Eingesetzte ohne Aufstellungsplatz.
 0x4BEB5,0x4BE17,Ov 0x120 (57D6),Spiel,Schleife,LineupScreen.cs,28,ohne Wirkung,,"Bestimmt nur, wie viele feste Plätze durchlaufen werden (Markt 12, sonst 29); das Remake führt Listen ohne leere Plätze."
-0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,36,ohne Wirkung,ButtonField.cs:Add,Freie Plätze der Knopfliste (zehn); das Remake führt eine Liste ohne Grenze.
-0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,63,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
-0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,76,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
-0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,87,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
-0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,101,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
-0x4BF2C,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,111,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
-0x4BF73,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,182,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,187,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,197,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,205,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,216,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,254,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,264,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,272,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ContractDialog.cs,283,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
-0x4BFE5,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ContractDialog.cs,296,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BEE1,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,24,ohne Wirkung,ButtonField.cs:Add,Freie Plätze der Knopfliste (zehn); das Remake führt eine Liste ohne Grenze.
+0x4BEFC,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF09,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF14,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF22,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Hits,Knopf unter der Maus; linke Spalte und oberste Zeile treffen nicht.
+0x4BF2C,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,5,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
+0x4BF73,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,2,umgesetzt,ButtonField.cs:Filter,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF78,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF82,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF8A,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BF95,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFBB,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFC5,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFCD,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFD8,0x4BEBD,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,0,umgesetzt,ButtonField.cs:Filter;ButtonField.cs:Hits,"Halten, Hinausziehen oder Loslassen auf dem Knopf."
+0x4BFE5,0x4BEBD,Ov 0x120 (57D6),übrige,Schleife,ButtonField.cs,11,umgesetzt,ButtonField.cs:Filter,Knopf unter der Maus.
 0x4C053,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C05C,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C0F6,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C0FF,0x4BFF2,Ov 0x120 (57D6),übrige,Schleife,Widgets.cs,0,umgesetzt,Widgets.cs:Button,
 0x4C108,0x4BFF2,Ov 0x120 (57D6),übrige,Bedingung,GameState.Watch.cs,2,umgesetzt,TeamInfoWindow.cs:DrawWatchButton,Zeichen 1 bis 3 steht für ein Symbol.
 0x4C10E,0x4BFF2,Ov 0x120 (57D6),übrige,Bedingung,GameState.Watch.cs,0,umgesetzt,TeamInfoWindow.cs:DrawWatchButton,Zeichen 1 bis 3 steht für ein Symbol.
-0x4C1A7,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ClubInfoWindow.cs,17,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
-0x4C1AC,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ClubInfoWindow.cs,22,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
-0x4C1B1,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ClubInfoWindow.cs,27,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
-0x4C1D3,0x4C196,Ov 0x120 (57D6),übrige,Schleife,ClubInfoWindow.cs,61,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
-0x4C1DA,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ClubInfoWindow.cs,68,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1A7,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,17,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1AC,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,22,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1B1,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,27,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1D3,0x4C196,Ov 0x120 (57D6),übrige,Schleife,ButtonField.cs,61,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
+0x4C1DA,0x4C196,Ov 0x120 (57D6),übrige,Bedingung,ButtonField.cs,68,ohne Wirkung,,Verwaltet nur die Liste der zehn Knopfplätze.
 0x4C269,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,AdvertisingScreen.cs,35,umgesetzt,QuitQuestion.cs:QuitQuestion,Überschrift ist der Name des Managers.
 0x4C26F,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,AdvertisingScreen.cs,41,umgesetzt,QuitQuestion.cs:QuitQuestion,Überschrift ist der Name des Managers.
 0x4C27B,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,AdvertisingScreen.cs,53,umgesetzt,QuitQuestion.cs:QuitQuestion,Überschrift ist der Name des Managers.
@@ -4417,17 +4417,17 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4C495,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,11,umgesetzt,OriginalDialog.cs:Baselines,
 0x4C49E,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,2,umgesetzt,OriginalDialog.cs:Baselines,
 0x4C4F3,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,17,umgesetzt,OriginalDialog.cs:Baselines,
-0x4C5BA,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,216,umgesetzt,OriginalDialog.cs:HasButtons,
-0x4C5C3,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,225,umgesetzt,OriginalDialog.cs:HasButtons,
-0x4C5C9,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,231,umgesetzt,OriginalDialog.cs:HasButtons,
-0x4C606,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,292,umgesetzt,OriginalDialog.cs:Duration,Kurzmeldung mit Pause.
-0x4C62D,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,331,umgesetzt,OriginalDialog.cs:Update,
-0x4C636,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,340,umgesetzt,OriginalDialog.cs:Update,
-0x4C644,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,354,umgesetzt,OriginalDialog.cs:Update,
-0x4C64D,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,363,umgesetzt,OriginalDialog.cs:Update,
-0x4C664,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,386,umgesetzt,OriginalDialog.cs:Update,
-0x4C66D,0x4C246,Ov 0x120 (57D6),übrige,Schleife,OriginalDialog.cs,395,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
-0x4C6A8,0x4C246,Ov 0x120 (57D6),übrige,Schleife,OriginalDialog.cs,454,ohne Wirkung,,Gibt die Knopfplätze frei.
+0x4C5BA,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,117,umgesetzt,OriginalDialog.cs:HasButtons,
+0x4C5C3,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,108,umgesetzt,OriginalDialog.cs:HasButtons,
+0x4C5C9,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,102,umgesetzt,OriginalDialog.cs:HasButtons,
+0x4C606,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,41,umgesetzt,OriginalDialog.cs:Duration,Kurzmeldung mit Pause.
+0x4C62D,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,2,umgesetzt,OriginalDialog.cs:Update,
+0x4C636,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,0,umgesetzt,OriginalDialog.cs:Update,
+0x4C644,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,12,umgesetzt,OriginalDialog.cs:Update,
+0x4C64D,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,21,umgesetzt,OriginalDialog.cs:Update,
+0x4C664,0x4C246,Ov 0x120 (57D6),übrige,Bedingung,OriginalDialog.cs,44,umgesetzt,OriginalDialog.cs:Update,
+0x4C66D,0x4C246,Ov 0x120 (57D6),übrige,Schleife,OriginalDialog.cs,53,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
+0x4C6A8,0x4C246,Ov 0x120 (57D6),übrige,Schleife,OriginalDialog.cs,112,ohne Wirkung,,Gibt die Knopfplätze frei.
 0x4C6C7,0x4C6B6,Ov 0x120 (57D6),Saisonwechsel,Bedingung,Transfer.PoolTurn.cs,17,umgesetzt,Transfer.Squads.cs:SquadPlaceHolder;Transfer.PoolTurn.cs:WithoutSquadPlace;Transfer.Squads.cs:RenewAgedPoolPlayer,"sucht den Kaderplatz eines Poolspielers bei Managern, auf dem Markt und im Nationalkader"
 0x4C6CD,0x4C6B6,Ov 0x120 (57D6),Saisonwechsel,Bedingung,Transfer.PoolTurn.cs,23,umgesetzt,Transfer.Squads.cs:SquadPlaceHolder;Transfer.PoolTurn.cs:WithoutSquadPlace;Transfer.Squads.cs:RenewAgedPoolPlayer,"sucht den Kaderplatz eines Poolspielers bei Managern, auf dem Markt und im Nationalkader"
 0x4C6E4,0x4C6B6,Ov 0x120 (57D6),Saisonwechsel,Bedingung,Transfer.PoolTurn.cs,46,umgesetzt,Transfer.Squads.cs:SquadPlaceHolder;Transfer.PoolTurn.cs:WithoutSquadPlace;Transfer.Squads.cs:RenewAgedPoolPlayer,"sucht den Kaderplatz eines Poolspielers bei Managern, auf dem Markt und im Nationalkader"
@@ -4609,7 +4609,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4F0C4,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:ClubAt,
 0x4F0CD,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,ohne Wirkung,,Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
 0x4F0D3,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,0,ohne Wirkung,,Kennwert für Minute 90; der Spielablauf übergibt höchstens 70.
-0x4F119,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,0,umgesetzt,LeaguePairingsScreen.cs:PageAt,
+0x4F119,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,0,umgesetzt,LeaguePairingsScreen.cs:PageAt,
 0x4F16B,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,7,umgesetzt,LeaguePairingsScreen.cs:Update,
 0x4F174,0x4E8A3,Ov 0x128 (59E3),übrige,Schleife,LeaguePairingsScreen.cs,16,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x4F17D,0x4E8A3,Ov 0x128 (59E3),übrige,Bedingung,LeaguePairingsScreen.cs,25,ohne Wirkung,,Alle Aufrufer verlangen die Paarungen aus dem Spielplan (Argument 1).
@@ -4642,13 +4642,13 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x4FB51,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,76,umgesetzt,TableScreen.cs:Draw,Farbe der Aufstiegsplätze.
 0x4FBD0,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,2,umgesetzt,TableScreen.cs:Draw,Vereine der Manager gelb.
 0x4FBDF,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,TableScreen.cs,13,umgesetzt,TableScreen.cs:Draw,Vereine der Manager gelb.
-0x4FCD3,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,222,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
-0x4FCE4,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,205,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
-0x4FCF6,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,187,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
-0x4FD18,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,153,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
-0x4FD20,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,145,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
-0x4FD4C,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,101,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
-0x4FD64,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,77,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
+0x4FCD3,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,44,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
+0x4FCE4,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,27,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
+0x4FCF6,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,9,umgesetzt,Season.cs:Compute,Tendenz erst ab dem zweiten Spieltag.
+0x4FD18,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
+0x4FD20,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,bewusst anders,TableScreen.cs:Draw,"[ABWEICHUNG]: Das Original vergleicht in Heim und Auswärts mit dem Platz der Gesamttabelle; ein Fehler, das Remake zeigt die Tendenz der Ansicht (Nutzer 31.12.2026)."
+0x4FD4C,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,44,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
+0x4FD64,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,68,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
 0x4FD7E,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,51,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
 0x4FD96,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,27,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
 0x4FDDF,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,Season.cs:ComputeRanks,"Heim, Auswärts oder beides."
@@ -4669,18 +4669,18 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x50038,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:Numbers,Vorzeichen der Tordifferenz.
 0x500AD,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,TableScreen.cs,57,umgesetzt,TableScreen.cs:Draw,
 0x500DD,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,105,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x500EB,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,119,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x5010E,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,126,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x50112,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,122,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x50127,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,101,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x50130,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,92,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x50145,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,ClubScheduleWindow.cs,71,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
-0x5014B,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,65,umgesetzt,TableScreen.cs:RowAt,
-0x50152,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,58,umgesetzt,TableScreen.cs:RowAt,
-0x50158,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,52,umgesetzt,TableScreen.cs:RowAt,
-0x5016D,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,31,umgesetzt,TableScreen.cs:RowAt,
-0x50179,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,19,umgesetzt,TableScreen.cs:RowAt,
-0x5018A,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,ClubScheduleWindow.cs,2,umgesetzt,TableScreen.cs:RowAt,
+0x500EB,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,92,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x5010E,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,57,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x50112,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,53,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x50127,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,32,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x50130,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,23,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x50145,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,TableScreen.cs,2,umgesetzt,TableScreen.cs:Update,Knöpfe der Ansicht.
+0x5014B,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
+0x50152,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
+0x50158,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
+0x5016D,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
+0x50179,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
+0x5018A,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,TableScreen.cs,0,umgesetzt,TableScreen.cs:RowAt,
 0x501BB,0x4F78D,Ov 0x128 (59E3),übrige,Bedingung,MatchDayTables.cs,5,umgesetzt,TableScreen.cs:Update,
 0x501C4,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,MatchDayTables.cs,14,bewusst anders,MainMenuScreen.cs:Update,Versteckter Dauerlauf (DGROUP 0x1DB) entfällt.
 0x50208,0x4F78D,Ov 0x128 (59E3),übrige,Schleife,CupsNationalMode.cs,78,ohne Wirkung,,Verwaltet nur die Liste der Knopfplätze.
@@ -4739,11 +4739,11 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5119C,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,105,umgesetzt,TeamRecords.cs:Update,Negativer Faktor wird beim Eintragen 1
 0x511C3,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,144,umgesetzt,TeamRecords.cs:Update,"Größter bzw. kleinster Wert, vorzeichenlos verglichen"
 0x511C7,0x51133,Ov 0x128 (59E3),Wettbewerbe,Bedingung,TeamRecords.cs,148,umgesetzt,TeamRecords.cs:Update,Negativer Faktor wird beim Eintragen 1
-0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,30,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
-0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,36,umgesetzt,CupsNational.Strength.cs:NationalTeamValuesOf;MatchEngine.NationValues.cs:ShownNationValues,
-0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,59,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
-0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,MatchEngine.TeamValues.cs,194,umgesetzt,StrengthScreen.cs:Draw,
-0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,MatchEngine.TeamValues.cs,268,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
+0x51224,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
+0x5122A,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,umgesetzt,CupsNational.Strength.cs:NationalTeamValuesOf;MatchEngine.NationValues.cs:ShownNationValues,
+0x51241,0x51206,Ov 0x128 (59E3),übrige,Schleife,StatisticsStrength.cs,7,umgesetzt,StatisticsStrength.cs:TeamValues,Teamwerte der Managervereine aus der aktuellen Aufstellung (0x952C beim Öffnen).
+0x512C8,0x51206,Ov 0x128 (59E3),übrige,Schleife,StatisticsStrength.cs,142,umgesetzt,StrengthScreen.cs:Draw,
+0x51312,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,216,ohne Wirkung,,Zeichnet nur nach einer Änderung neu; das Remake zeichnet jedes Bild ganz.
 0x5144C,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,umgesetzt,StatisticsStrength.cs:Compute,
 0x51461,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StatisticsStrength.cs,0,umgesetzt,StatisticsStrength.cs:Compute,
 0x51501,0x51206,Ov 0x128 (59E3),übrige,Schleife,StatisticsStrength.cs,0,umgesetzt,StatisticsStrength.cs:Compute,
@@ -4773,8 +4773,8 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x51A0D,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
 0x51A26,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
 0x51A37,0x51206,Ov 0x128 (59E3),übrige,Bedingung,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:RowAt,
-0x51A69,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,16,umgesetzt,StrengthScreen.cs:Update,
-0x51A9A,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,65,ohne Wirkung,,Verwaltet nur die Liste der Knopfplätze.
+0x51A69,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,0,umgesetzt,StrengthScreen.cs:Update,
+0x51A9A,0x51206,Ov 0x128 (59E3),übrige,Schleife,StrengthScreen.cs,49,ohne Wirkung,,Verwaltet nur die Liste der Knopfplätze.
 0x51AC3,0x51AAF,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,20,umgesetzt,TableScreen.cs:Draw,Fester Wert statt der Bilanz in der Tabelle.
 0x51AE1,0x51AAF,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,50,umgesetzt,ClubInfoWindow.cs:Form,
 0x51AE7,0x51AAF,Ov 0x128 (59E3),übrige,Bedingung,ClubInfoWindow.cs,56,umgesetzt,ClubInfoWindow.cs:Form,
@@ -4969,10 +4969,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5405A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GoalSceneCall.cs,0,umgesetzt,GoalSceneCall.cs:MaxPlays,
 0x5405F,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
 0x54067,0x53C57,Ov 0x130 (5E73),übrige,Schleife,GoalSceneCall.cs,0,bewusst anders,LiveMatchScreen.cs:GoalScene,"Entscheidung des Nutzers: die Wiederholung mit „r“ oder „w“ zeigt dieselbe Szene noch einmal, ohne Zug (GoalSceneCall.cs)."
-0x5409A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,4,umgesetzt,LiveMatchScreen.cs:Report,
-0x540A1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Scoreboard.cs,11,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
-0x540F2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
-0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.Shootout.cs,5,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
+0x5409A,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,LiveMatchScreen.cs:Report,
+0x540A1,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
+0x540F2,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,5,umgesetzt,LiveMatchScreen.cs:Report,
+0x540FC,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,MatchEngine.GoalScene.cs,5,umgesetzt,MatchEngine.GoalScene.cs:NameLastScorers;LiveMatchScreen.cs:Report,Leerer Kaderplatz des Schützen: keine Meldung.
 0x54139,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x5413F,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryMessages,
 0x54172,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,GameSession.Live.cs,0,umgesetzt,LiveMatchScreen.cs:InjuryLineup,
@@ -4980,7 +4980,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x541A7,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,10,umgesetzt,LiveMatchScreen.cs:DrawBoard,
 0x541C0,0x53C57,Ov 0x130 (5E73),übrige,Bedingung,LiveMatchScreen.cs,11,umgesetzt,LiveMatchScreen.cs:DrawBoard,
 0x541FA,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,ScorerRegister.cs,0,umgesetzt,MatchResidue.cs:VacantScorerRecord;MatchEngine.Injuries.cs:ScoringPlayers,"Erster Managersatz mit diesem Verein, auch freie Sätze und der Bundestrainer."
-0x54217,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.Injuries.cs,0,umgesetzt,MatchEngine.Injuries.cs:ScoringPlayers;MatchEngine.GoalScene.cs:NameLastScorers,Unter vier Eingesetzten gelten die zuletzt gewählten Kaderplätze: für das Tor und für die Meldung.
+0x54217,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.GoalScene.cs,0,umgesetzt,MatchEngine.Injuries.cs:ScoringPlayers;MatchEngine.GoalScene.cs:NameLastScorers,Unter vier Eingesetzten gelten die zuletzt gewählten Kaderplätze: für das Tor und für die Meldung.
 0x54246,0x541D9,Ov 0x130 (5E73),Spiel,Schleife,MatchEngine.LiveCredit.cs,2,bewusst anders,MatchEngine.Injuries.cs:MaxAssistDraws,[ABWEICHUNG] Vorlage neu wählen bis ungleich dem Schützen; das Remake bricht nach 1000 Versuchen ab statt endlos zu ziehen.
 0x5424C,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.LiveCredit.cs:CreditLineup,"Vorlage zählt nur bei einem Tor, in jedem Wettbewerb."
 0x542A7,0x541D9,Ov 0x130 (5E73),Spiel,Bedingung,MatchEngine.LiveCredit.cs,0,umgesetzt,MatchEngine.Minutes.cs:Score,Tor zählt nur bei Art Tor.
@@ -5102,22 +5102,22 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x551D9,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,Squad.LastLine.cs:RemoveUnavailableFromLineup; Squad.Lineup.cs:CleanLineups,"Wer noch Ausfallzeit hat, steht nicht in der Aufstellung."
 0x551F9,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.LoadQuirk.cs,0,umgesetzt,Squad.LastLine.cs:RemoveUnavailableFromLineup; Squad.Lineup.cs:CleanLineups,"Wer noch Ausfallzeit hat, steht nicht in der Aufstellung."
 0x55202,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.LoadQuirk.cs,0,umgesetzt,Squad.LastLine.cs:RemoveUnavailableFromLineup; Squad.Lineup.cs:CleanLineups,"Wer noch Ausfallzeit hat, steht nicht in der Aufstellung."
-0x55223,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.Integration.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Tagesabschluss und Werbebewertung je Manager.
-0x55251,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.Integration.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Tagesabschluss und Werbebewertung je Manager.
-0x55269,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,DayCounter.cs,0,umgesetzt,MatchEngine.TeamValues.cs:IsDriftDay; GameState.DailyRun.cs:IsDailyRunDay,Takt bei Zähler ≡ 0 oder 4 (mod 7).
-0x55288,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,DayCounter.cs,0,umgesetzt,MatchEngine.TeamValues.cs:IsDriftDay; GameState.DailyRun.cs:IsDailyRunDay,Takt bei Zähler ≡ 0 oder 4 (mod 7).
-0x552A4,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,DayCounter.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
-0x552C1,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,DayCounter.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
-0x552D3,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,DayCounter.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
+0x55223,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Tagesabschluss und Werbebewertung je Manager.
+0x55251,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNationalMode.cs,0,umgesetzt,GameState.Manager.cs:AdvanceFinance,Tagesabschluss und Werbebewertung je Manager.
+0x55269,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,MatchEngine.TeamValues.cs:IsDriftDay; GameState.DailyRun.cs:IsDailyRunDay,Takt bei Zähler ≡ 0 oder 4 (mod 7).
+0x55288,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,MatchEngine.TeamValues.cs:IsDriftDay; GameState.DailyRun.cs:IsDailyRunDay,Takt bei Zähler ≡ 0 oder 4 (mod 7).
+0x552A4,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
+0x552C1,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
+0x552D3,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNationalMode.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathDailyRunAndBuild,"Tageslauf je Manager, danach am Zähler ≡ 0 sein Stadionbau."
 0x552DE,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.DailyRun.cs,0,umgesetzt,CupsNational.WorldCupLoop.cs:IsWorldCupEntryDay,Nach dem Markierungstag beginnt die WM-Schleife.
 0x552EF,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.DailyRun.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathEventDayLineups,
 0x55329,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,GameState.DailyRun.cs,0,umgesetzt,GameState.DailyRun.cs:MainPathEventDayLineups,
-0x55336,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,GameState.LoadQuirk.cs,0,umgesetzt,OriginalImport.cs:ApplyOriginal,Nach dem Laden am Markierungstag beginnt die Menüschleife beim gesicherten Manager.
-0x5535F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
-0x55369,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
-0x5537B,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
-0x55389,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
-0x55390,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,OriginalImport.National.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
+0x55336,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,OriginalImport.cs:ApplyOriginal,Nach dem Laden am Markierungstag beginnt die Menüschleife beim gesicherten Manager.
+0x5535F,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
+0x55369,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNationalMode.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
+0x5537B,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
+0x55389,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
+0x55390,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNationalMode.cs,0,ohne Wirkung,,"Prüfung greift nur, wenn im Menü ein anderer Stand geladen wurde (Tag, Modus oder Amt geändert); das Remake ersetzt beim Laden die ganze Sitzung."
 0x553A0,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Schleife,CupsNationalMode.cs,0,umgesetzt,SeasonFlow.cs:RunDays; GameState.HotSeat.cs:PassTurn,"Halt am 14. April, jeder Manager kommt an den Zug."
 0x553BB,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:HasTopFiveStatus,"Bit „unter den ersten fünf der 1. Liga“, nicht im Modus „nur Fahne“; im Remake abgeleitet."
 0x553D9,0x54C9F,Ov 0x130 (5E73),Tagesablauf,Bedingung,CupsNationalMode.cs,0,umgesetzt,SeasonFlow.SeasonFinish.cs:HasTopFiveStatus,"Bit „unter den ersten fünf der 1. Liga“, nicht im Modus „nur Fahne“; im Remake abgeleitet."
@@ -5641,46 +5641,46 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x59CEF,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Bedingung,FinanceScreen.cs,76,umgesetzt,FinanceScreen.cs:Reselect,Alten Rahmen übermalen.
 0x59D47,0x58A57,Ov 0x138 (63A2),Bildschirme mit Regeln,Schleife,FinanceScreen.cs,164,umgesetzt,FinanceScreen.cs:Update,Rechtsklick verlässt den Bildschirm.
 0x59D8C,0x59D71,Ov 0x138 (63A2),übrige,Schleife,,,umgesetzt,TrainingScreen.cs:KindIcon,
-0x59E8D,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,206,ohne Wirkung,,Legt nur örtliche Felder an bzw. leer; das Remake beginnt mit neuen Werten.
-0x59F5D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,414,umgesetzt,Squad.Training.cs:Bars,
-0x59F90,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,465,umgesetzt,Squad.Training.cs:Bars,
-0x59FAE,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,495,umgesetzt,TrainingScreen.cs:Draw,
-0x5A02C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,621,umgesetzt,TrainingScreen.cs:Draw,
-0x5A061,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,674,umgesetzt,TrainingScreen.cs:Draw,
-0x5A06A,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,683,umgesetzt,TrainingScreen.cs:Draw,
-0x5A088,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,713,umgesetzt,TrainingScreen.cs:Draw,
-0x5A0E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,802,umgesetzt,TrainingScreen.cs:Draw,
-0x5A116,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,855,umgesetzt,TrainingScreen.cs:Draw,
-0x5A11F,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,864,umgesetzt,TrainingScreen.cs:Draw,
-0x5A13D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,894,umgesetzt,TrainingScreen.cs:Draw,
-0x5A196,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,983,umgesetzt,TrainingScreen.cs:Draw,
-0x5A1CB,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1036,umgesetzt,TrainingScreen.cs:Draw,
-0x5A1D4,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1045,umgesetzt,TrainingScreen.cs:Draw,
-0x5A225,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1126,umgesetzt,TrainingScreen.cs:Unit,
-0x5A24F,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1168,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
-0x5A2E0,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1313,umgesetzt,TrainingScreen.cs:Draw,
-0x5A2EF,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,1328,umgesetzt,TrainingScreen.cs:Draw,
-0x5A325,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1382,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
-0x5A32C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1389,umgesetzt,TrainingScreen.cs:Update,
-0x5A335,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1398,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
-0x5A33A,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1403,umgesetzt,TrainingScreen.cs:KindBar,
-0x5A343,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1412,umgesetzt,TrainingScreen.cs:KindBar,
-0x5A34C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1421,umgesetzt,TrainingScreen.cs:KindBar,
-0x5A355,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1430,umgesetzt,TrainingScreen.cs:KindBar,
-0x5A361,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1442,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
-0x5A377,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1464,umgesetzt,TrainingScreen.cs:Update,
-0x5A3E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1570,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
-0x5A402,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1603,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
-0x5A4DC,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1821,umgesetzt,TrainingScreen.cs:UnitHit,
-0x5A500,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1857,umgesetzt,TrainingScreen.cs:UnitHit,
-0x5A520,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1889,umgesetzt,TrainingScreen.cs:UnitHit,
-0x5A545,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1926,umgesetzt,TrainingScreen.cs:UnitHit,
-0x5A56F,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,1968,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
-0x5A5A2,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,2019,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
-0x5A63D,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,2174,umgesetzt,TrainingScreen.cs:Update,
-0x5A649,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,2186,umgesetzt,TrainingScreen.cs:Update,
-0x5A653,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,Squad.Training.cs,2196,umgesetzt,TrainingScreen.cs:Update,
-0x5A65E,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,Squad.Training.cs,2207,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
+0x59E8D,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,189,ohne Wirkung,,Legt nur örtliche Felder an bzw. leer; das Remake beginnt mit neuen Werten.
+0x59F5D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,56,umgesetzt,Squad.Training.cs:Bars,
+0x59F90,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,5,umgesetzt,Squad.Training.cs:Bars,
+0x59FAE,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A02C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A061,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A06A,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A088,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A0E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A116,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A11F,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A13D,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A196,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A1CB,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A1D4,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,0,umgesetzt,TrainingScreen.cs:Draw,
+0x5A225,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,79,umgesetzt,TrainingScreen.cs:Unit,
+0x5A24F,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,121,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
+0x5A2E0,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,168,umgesetzt,TrainingScreen.cs:Draw,
+0x5A2EF,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,153,umgesetzt,TrainingScreen.cs:Draw,
+0x5A325,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,99,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A32C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,92,umgesetzt,TrainingScreen.cs:Update,
+0x5A335,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,83,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A33A,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,78,umgesetzt,TrainingScreen.cs:KindBar,
+0x5A343,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,69,umgesetzt,TrainingScreen.cs:KindBar,
+0x5A34C,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,60,umgesetzt,TrainingScreen.cs:KindBar,
+0x5A355,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,51,umgesetzt,TrainingScreen.cs:KindBar,
+0x5A361,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,39,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A377,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,17,umgesetzt,TrainingScreen.cs:Update,
+0x5A3E1,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,65,ohne Wirkung,,Merker „Kosten neu zeichnen“ und erster Durchlauf; das Remake zeichnet jedes Bild neu.
+0x5A402,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,98,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
+0x5A4DC,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,316,umgesetzt,TrainingScreen.cs:UnitHit,
+0x5A500,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,352,umgesetzt,TrainingScreen.cs:UnitHit,
+0x5A520,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,384,umgesetzt,TrainingScreen.cs:UnitHit,
+0x5A545,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,421,umgesetzt,TrainingScreen.cs:UnitHit,
+0x5A56F,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,463,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
+0x5A5A2,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,514,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
+0x5A63D,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,669,umgesetzt,TrainingScreen.cs:Update,
+0x5A649,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,681,umgesetzt,TrainingScreen.cs:Update,
+0x5A653,0x59DBF,Ov 0x138 (63A2),übrige,Schleife,TrainingScreen.cs,691,umgesetzt,TrainingScreen.cs:Update,
+0x5A65E,0x59DBF,Ov 0x138 (63A2),übrige,Bedingung,TrainingScreen.cs,702,umgesetzt,Squad.Training.cs:RawCostPerTrainingDay,
 0x5A84E,0x5A820,Ov 0x140 (66C3),übrige,Schleife,,,bewusst anders,SeasonFlow.SeasonFinish.cs:SeasonModule,[ABWEICHUNG]: Entschlüsselt die Texte der Handbuchfrage 0x4CD46 (Kopierschutz); die Frage entfällt.
 0x5A8A3,0x5A894,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,9,ohne Wirkung,,Nach einem Schreibfehler wird nichts mehr geschrieben; das Remake schreibt die Datei in einem Stück.
 0x5A8F0,0x5A894,Ov 0x140 (66C3),übrige,Schleife,OriginalSaveGame.cs,34,umgesetzt,OriginalSaveGamePatcher.cs:Encode,
@@ -5776,7 +5776,7 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5C3D3,0x5B9DD,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveGame.cs,27,bewusst anders,MainMenuScreen.cs:Update,Sperrt nach dem Sichern das Weiterspielen („Sie haben schon gespeichert.“); die Sperre gehört nach Entscheidung des Nutzers nicht ins Remake.
 0x5C46E,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,2,umgesetzt,SaveLoadScreen.cs:Cancel,
 0x5C489,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,25,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
-0x5C4D4,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveLoadScreen.cs,100,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
+0x5C4D4,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,90,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Import,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
 0x5C547,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,SaveGame.cs,18,bewusst anders,SaveLoadScreen.cs:AskOverwrite;SaveLoadScreen.cs:Load,"[ABWEICHUNG] Nach „Bloß nicht !“ und nach Fehlern bleibt der Dialog offen, damit der Spieler gleich einen anderen Namen wählen kann; das Original kehrt ins Hauptmenü bzw. in die Spielvorbereitung zurück."
 0x5C583,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,17,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
 0x5C588,0x5C3E3,Ov 0x140 (66C3),übrige,Bedingung,OriginalSaveWriter.cs,22,bewusst anders,OriginalSaveWriter.cs:DeriveFromContent,Ladesperre „Keinen heutigen Spielstand laden !“; sie gehört nach Entscheidung des Nutzers nicht ins Remake (spielstand-original.md).
@@ -5848,10 +5848,10 @@ adresse,funktion,bereich,thema,art,fundstelle,abstand,zuordnung,stelle,grund
 0x5D91A,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,GameState.Manager.cs,13,umgesetzt,HighscoreScreen.cs:Record;HighscoreScreen.cs:RecordSeasonChange,
 0x5D970,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,Highscore.cs,10,umgesetzt,Highscore.cs:Update,
 0x5D97E,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,Highscore.cs,4,umgesetzt,HighscoreScreen.cs:Record;HighscoreScreen.cs:RecordSeasonChange,
-0x5DA05,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,47,umgesetzt,HighscoreScreen.cs:Draw,
-0x5DA2D,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,87,umgesetzt,HighscoreScreen.cs:Draw,
-0x5DA33,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,93,umgesetzt,HighscoreScreen.cs:Draw,
-0x5DAA3,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,205,umgesetzt,HighscoreScreen.cs:Shorten,
+0x5DA05,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,46,umgesetzt,HighscoreScreen.cs:Draw,
+0x5DA2D,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,6,umgesetzt,HighscoreScreen.cs:Draw,
+0x5DA33,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,0,umgesetzt,HighscoreScreen.cs:Draw,
+0x5DAA3,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,112,umgesetzt,HighscoreScreen.cs:Shorten,
 0x5DB52,0x5D90D,Ov 0x140 (66C3),übrige,Bedingung,HighscoreScreen.cs,134,umgesetzt,HighscoreScreen.cs:Draw,
 0x5DB8A,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,78,umgesetzt,HighscoreTable.cs:TitleText,
 0x5DBB8,0x5D90D,Ov 0x140 (66C3),übrige,Schleife,HighscoreScreen.cs,32,umgesetzt,HighscoreScreen.cs:Draw,
