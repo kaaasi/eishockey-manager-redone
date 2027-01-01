@@ -78,6 +78,8 @@ public sealed class GoalSceneRink
         if (map.Length < Columns * Rows * 2)
             throw new InvalidDataException("Kachelkarte der Torszene zu kurz.");
         const int tileBytes = TileSize * TileSize;
+        if (FindMissingTile(map, tiles231.Length / tileBytes, tiles232.Length / tileBytes) is { } missing)
+            throw new InvalidDataException($"Kachel {missing} fehlt.");
         var pixels = new byte[Width * Height];
         for (var c = 0; c < Columns; c++)
         {
@@ -87,8 +89,6 @@ public sealed class GoalSceneRink
                 var n = word & 0x7FFF;
                 var source = n < TilesPerGraphic ? tiles231 : tiles232;
                 var tile = n < TilesPerGraphic ? n : n - TilesPerGraphic;
-                if ((tile + 1) * tileBytes > source.Length)
-                    throw new InvalidDataException($"Kachel {n} fehlt.");
                 var flip = (word & 0x8000) != 0;
                 for (var y = 0; y < TileSize; y++)
                 {
@@ -99,6 +99,18 @@ public sealed class GoalSceneRink
             }
         }
         return new GoalSceneRink(hallLevel, new VgaImage(Width, Height, pixels, palette));
+    }
+
+    /// <summary>Erste Kachel der Karte, die es in den beiden Kacheldateien mit dieser Zahl an Kacheln nicht gibt; null, wenn alle da sind.</summary>
+    public static int? FindMissingTile(ReadOnlySpan<byte> map, int count231, int count232)
+    {
+        for (var i = 0; i < Columns * Rows; i++)
+        {
+            var n = BinaryPrimitives.ReadUInt16BigEndian(map[(2 * i)..]) & 0x7FFF;
+            if (n < TilesPerGraphic ? n >= count231 : n - TilesPerGraphic >= count232)
+                return n;
+        }
+        return null;
     }
 
     /// <summary>[ORIGINAL] Kopfbild der Torszene <c>kb\246</c> (Bild i = 12, roh geladen): 320 × 40.</summary>

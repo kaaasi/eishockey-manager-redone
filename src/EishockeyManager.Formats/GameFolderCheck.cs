@@ -102,18 +102,33 @@ public static class GameFolderCheck
         // Ohne den Ordner tore zeigt das Spiel keine Torszenen; gibt es ihn, liest es jede gewählte Szene.
         if (root.TryGetValue("tore", out var sceneFolder) && Directory.Exists(sceneFolder))
         {
+            var tiles = new Dictionary<int, int>();
             foreach (var number in SceneTiles)
-                Graphic(number, true, data => new RinkTileSet(PackedData.Decode(data)));
+                Graphic(number, true, data => tiles[number] = new RinkTileSet(PackedData.Decode(data)).Count);
             foreach (var number in SceneFigures)
-                Graphic(number, true, data => new SpriteSheet(PackedData.Decode(data)));
+                Graphic(number, true, data => CheckFigures(number, new SpriteSheet(PackedData.Decode(data))));
             foreach (var number in SceneMaps)
-                Graphic(number, true, data => RinkMap.Parse(data));
+                Graphic(number, true, data => CheckMap(data, tiles));
             Graphic(GoalSceneRink.HeaderGraphic, true, data => GoalSceneRink.DecodeHeader(data));
             Graphic(GoalSceneRink.PaletteGraphic, true, CheckPalette);
             foreach (var scene in Scenes)
                 Check(scenes, scene, "tore\\", true, data => GoalScene.Parse(data));
         }
         return new GameFolderReport(missing, damaged);
+
+        // Karte und Kacheln gehören zusammen: Fehlt eine Kachel, liegt es an der Kacheldatei, wenn sie nicht voll ist, sonst an der Karte.
+        void CheckMap(byte[] data, Dictionary<int, int> tiles)
+        {
+            RinkMap.Parse(data);
+            if (tiles.Count < SceneTiles.Count || GoalSceneRink.FindMissingTile(data, tiles[SceneTiles[0]], tiles[SceneTiles[1]]) is not { } tile)
+                return;
+            var source = SceneTiles[tile < GoalSceneRink.TilesPerGraphic ? 0 : 1];
+            if (tiles[source] >= GoalSceneRink.TilesPerGraphic)
+                throw new InvalidDataException($"Kachel {tile} fehlt.");
+            var name = $"kb\\{source}.vga";
+            if (!damaged.Contains(name))
+                damaged.Add(name);
+        }
 
         void Graphic(int number, bool required, Action<byte[]> parse) =>
             Check(graphics, number.ToString(CultureInfo.InvariantCulture) + ".vga", "kb\\", required, parse);
@@ -186,6 +201,14 @@ public static class GameFolderCheck
         if (image < 0 || exe.Length < image + 8 || !exe[image..].StartsWith("FBOV"u8))
             return image;
         return image + 16L + BinaryPrimitives.ReadUInt32LittleEndian(exe[(image + 4)..]);
+    }
+
+    /// <summary>Die Torszene greift ohne Nachsehen auf jede Figur zu, die zu dieser Tafel gehört.</summary>
+    private static void CheckFigures(int graphic, SpriteSheet sheet)
+    {
+        for (var figure = 0; figure <= GoalSceneFigures.MaxFigure; figure++)
+            if (GoalSceneFigures.Resolve(figure) is { } source && source.Graphic == graphic && source.Index >= sheet.Count)
+                throw new InvalidDataException($"Figur {figure} fehlt.");
     }
 
     private static void CheckPalette(byte[] data)

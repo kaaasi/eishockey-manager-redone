@@ -53,25 +53,27 @@ public sealed class GameData
 
     /// <summary>
     /// Sucht den Spielordner: zuerst das übergebene Argument, dann <see cref="GameFolderSearch.EnvironmentVariable"/>,
-    /// <c>gamedata</c> im aktuellen Ordner, im Programmordner und deren Elternordnern, zuletzt der gemerkte Pfad.
+    /// <c>gamedata</c> im aktuellen Ordner, im Programmordner und deren Elternordnern, zuletzt der gemerkte Pfad. Ohne Prüfung auf
+    /// Vollständigkeit: Die Werkzeuge untersuchen auch einzelne Dateien.
     /// </summary>
     public static GameData Locate(string? explicitPath = null) =>
-        TryLocate(explicitPath, out var problem) ?? throw new DirectoryNotFoundException(problem);
+        TryLocate(explicitPath, out var problem, check: _ => null) ?? throw new DirectoryNotFoundException(problem);
 
     /// <summary>
     /// Wie <see cref="Locate"/>, wirft aber nicht: bei Misserfolg null und eine verständliche Meldung samt Hinweis
     /// auf <see cref="HelpFileName"/> in <paramref name="problem"/>. <paramref name="rememberedFile"/> = null: Standardort; die übrigen Parameter siehe <see cref="GameFolderSearch.Candidates"/>.
-    /// <paramref name="check"/> nennt den Mangel eines gefundenen Ordners oder null (<see cref="GameFolderCheck.Problem"/>): Ein Ordner mit Mangel
-    /// wird übergangen; taugt auch kein anderer, nennt die Meldung den ersten Mangel. Ohne Prüfung genügt das Unterverzeichnis <c>kb</c>.
+    /// <paramref name="check"/> nennt den Mangel eines gefundenen Ordners oder null (Vorgabe: <see cref="GameFolderCheck.Problem"/>): Ein Ordner mit
+    /// Mangel wird übergangen; taugt auch kein anderer, nennt die Meldung den ersten Mangel.
     /// </summary>
     public static GameData? TryLocate(string? explicitPath, out string problem, string? rememberedFile = null,
         string? environmentFolder = null, bool programFolders = true, Func<string, string?>? check = null)
     {
+        check ??= GameFolderCheck.Problem;
         if (!string.IsNullOrWhiteSpace(explicitPath))
         {
             if (GameFolderSearch.FindGameFolder(explicitPath) is { } given)
             {
-                problem = check?.Invoke(given) is { } defect ? $"{defect} {Hint}" : "";
+                problem = check(given) is { } defect ? $"{defect} {Hint}" : "";
                 return problem.Length == 0 ? new GameData(given) : null;
             }
             problem = $"Im angegebenen Ordner '{explicitPath}' fehlt das Unterverzeichnis 'kb' mit den Originaldateien. {Hint}";
@@ -83,7 +85,7 @@ public sealed class GameData
         {
             if (GameFolderSearch.FindGameFolder(path) is { } folder)
             {
-                if (check?.Invoke(folder) is { } defect)
+                if (check(folder) is { } defect)
                 {
                     first ??= defect;
                     continue;

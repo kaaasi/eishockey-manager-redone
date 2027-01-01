@@ -96,7 +96,7 @@ public sealed class SpielordnerTests : IDisposable
     public void EnvironmentFolderIsUsedWhenNoArgument()
     {
         var root = Folder("env", "kb", "tore", "em.exe");
-        var game = GameData.TryLocate(null, out var problem, Path.Combine(_temp, "nix.txt"), root, programFolders: false);
+        var game = GameData.TryLocate(null, out var problem, Path.Combine(_temp, "nix.txt"), root, programFolders: false, check: _ => null);
         Assert.NotNull(game);
         Assert.Equal(Path.GetFullPath(root), game!.RootDirectory);
         Assert.Equal("", problem);
@@ -109,7 +109,7 @@ public sealed class SpielordnerTests : IDisposable
         var env = Folder("env2", "kb", "tore", "em.exe");
         var file = Path.Combine(_temp, "gemerkt.txt");
         GameFolderSearch.Remember(Folder("rem", "kb", "tore", "em.exe"), file);
-        var game = GameData.TryLocate(arg, out _, file, env, programFolders: false);
+        var game = GameData.TryLocate(arg, out _, file, env, programFolders: false, check: _ => null);
         Assert.Equal(Path.GetFullPath(arg), game!.RootDirectory);
     }
 
@@ -121,7 +121,7 @@ public sealed class SpielordnerTests : IDisposable
         Assert.True(GameFolderSearch.Remember(root, file));
         Assert.Equal(root, GameFolderSearch.ReadRemembered(file));
 
-        var game = GameData.TryLocate(null, out _, file, "", programFolders: false);
+        var game = GameData.TryLocate(null, out _, file, "", programFolders: false, check: _ => null);
         Assert.Equal(root, game!.RootDirectory);
     }
 

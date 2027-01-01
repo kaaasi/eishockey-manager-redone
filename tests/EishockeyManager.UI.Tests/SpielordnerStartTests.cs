@@ -28,7 +28,7 @@ public sealed class SpielordnerStartTests : IDisposable
     }
 
     private GameData? Start(string? argument, out string problem, string environment = "") =>
-        GameData.TryLocate(argument, out problem, Remembered, environment, programFolders: false, check: GameFolderCheck.Problem);
+        GameData.TryLocate(argument, out problem, Remembered, environment, programFolders: false);
 
     [Theory]
     [InlineData("argument")]
@@ -43,6 +43,18 @@ public sealed class SpielordnerStartTests : IDisposable
         Assert.Contains("kb\\197.vga", problem);
         Assert.Contains(folder, problem);
         Assert.Contains("INSTALLATION.txt", problem);
+    }
+
+    /// <summary>Die Prüfung gilt ohne weitere Angabe: Das Desktop-Programm übergibt nur das Startargument und kann sie nicht vergessen.</summary>
+    [Fact]
+    public void StartChecksFolderByDefault()
+    {
+        var folder = Broken("standard");
+        Assert.Null(GameData.TryLocate(folder, out var problem));
+        Assert.Contains("kb\\197.vga", problem);
+        GameFolderSearch.Remember(folder, Remembered);
+        Assert.Null(GameData.TryLocate(null, out problem, Remembered, "", programFolders: false));
+        Assert.Contains("kb\\197.vga", problem);
     }
 
     /// <summary>Startargument ohne em.exe bzw. ohne kb: deutsche Meldung mit dem Namen, kein Text des Systems („Could not find file“).</summary>
@@ -243,6 +255,28 @@ public sealed class SpielordnerStartTests : IDisposable
             checkedFiles++;
         }
         Assert.Equal(1 + 2 + 113 + 49, checkedFiles);
+    }
+
+    /// <summary>
+    /// Kacheln, Figuren und Karten der Eisfläche in voller Länge, aber nur aus Nullbytes oder (Karten) mit unbekannten Kacheln: Jede Datei ist für
+    /// sich lesbar, erst die Torszene im laufenden Spiel bräche ab.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(231, 0)]
+    [InlineData(232, 0)]
+    [InlineData(233, 0)]
+    [InlineData(234, 0)]
+    [InlineData(235, 0)]
+    [InlineData(236, 0x7F)]
+    [InlineData(244, 0x7F)]
+    public void SceneGraphicWithoutContent_IsNamed(int number, byte fill)
+    {
+        var root = CopyOriginal("genullt", upper: false);
+        var file = Path.Combine(root, "kb", number + ".vga");
+        var content = new byte[new FileInfo(file).Length];
+        Array.Fill(content, fill);
+        File.WriteAllBytes(file, content);
+        Assert.Equal([$"kb\\{number}.vga"], GameFolderCheck.Inspect(root).Damaged);
     }
 
     /// <summary>Was die Prüfung durchlässt, laden Oberfläche, Ton und Torszenen auch.</summary>
