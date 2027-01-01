@@ -30,6 +30,19 @@ public sealed record InputFrame<TKey>(
     /// </summary>
     public (int X, int Y) Position((int X, int Y) polled) => ClickAt ?? ReleaseAt ?? HeldAt ?? polled;
 
+    /// <summary>Überträgt Maustasten und Mausstelle dieses Bilds auf die Eingabe der Bildschirme.</summary>
+    /// <param name="polled">Jetzt abgefragte Mausstelle in Fensterpixeln.</param>
+    /// <param name="toScreen">Rechnet Fensterpixel in das Raster des Spiels um; null ohne Zeichenfläche, dann bleibt die Mausstelle.</param>
+    public void CopyMouseTo(InputState input, (int X, int Y) polled, Func<(int X, int Y), (int X, int Y)>? toScreen)
+    {
+        if (toScreen is not null)
+            (input.MouseX, input.MouseY) = toScreen(Position(polled));
+        input.LeftClick = LeftClick;
+        input.LeftDown = LeftDown;
+        input.RightClick = RightClick;
+        input.RightDown = RightDown;
+    }
+
     public bool Pressed(TKey key) => Keys.Contains(key);
 
     public bool PressedWithControl(TKey key) => ControlKeys.Contains(key);
@@ -66,6 +79,7 @@ public sealed class InputQueue<TKey> where TKey : notnull
     private readonly HashSet<TKey> _keysDown = [];
     private readonly bool[] _held = new bool[2];
     private readonly int[] _missing = new int[2]; // Bilder in Folge, in denen die Abfrage „los“ sagt und kein Loslassen gemeldet ist
+    private readonly bool[] _polled = new bool[2]; // Zustand beim vorigen Poll
     private (int X, int Y)? _position; // nach dem letzten entnommenen Ereignis der Maus
 
     public void ButtonDown(MouseButton button, int x, int y) => _pending.AddLast(new Entry(Kind.ButtonDown, button, (x, y)));
@@ -79,6 +93,28 @@ public sealed class InputQueue<TKey> where TKey : notnull
         if (_pending.Last is { Value.Kind: Kind.Move })
             _pending.RemoveLast();
         _pending.AddLast(new Entry(Kind.Move, At: (x, y)));
+    }
+
+    /// <summary>
+    /// Ersatz ohne Ereignisse der Maus: einmal je Bild den abgefragten Zustand melden. Drücken und Loslassen ergeben sich aus dem Vergleich mit
+    /// dem vorigen Aufruf; sehr kurze Klicks gehen dabei verloren.
+    /// </summary>
+    public void Poll(int x, int y, bool leftDown, bool rightDown)
+    {
+        Move(x, y);
+        Report(MouseButton.Left, leftDown);
+        Report(MouseButton.Right, rightDown);
+
+        void Report(MouseButton button, bool down)
+        {
+            if (down == _polled[(int)button])
+                return;
+            _polled[(int)button] = down;
+            if (down)
+                ButtonDown(button, x, y);
+            else
+                ButtonUp(button, (x, y));
+        }
     }
 
     /// <summary>Taste gedrückt; die Tastenwiederholung des Systems meldet dieselbe Taste erneut und zählt nicht.</summary>
