@@ -6,7 +6,7 @@ var report = BugReportControl.ForDesktop();
 new CrashReport(report, CrashNotice.Show).Install();
 
 // Ohne Spielordner kein stummes Ende (WinExe hat keine Konsole): das Fenster zeigt die Meldung mit Ordnerwahl.
-var game = GameData.TryLocate(args.FirstOrDefault(), out var problem);
+var game = GameData.TryLocate(args.FirstOrDefault(), out var problem, check: GameFolderCheck.Problem);
 if (game is null)
     Console.Error.WriteLine(problem);
 

@@ -42,6 +42,9 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - Sehr kurze Klicks und Tastendrücke gingen teils verloren.
 - **Knöpfe:** Wer sehr schnell vom gedrückten Knopf herunter- und wieder zurückzieht, bricht jetzt auch ab; vorher konnte etwa
   „Mach schon!“ beim Löschen trotzdem wirken. Die rechte Maustaste stört einen gleichzeitigen Linksklick nicht mehr.
+- **Unvollständige Originaldateien:** Ein Ordner, in dem Dateien der DOS-Version fehlen oder beschädigt sind, führte zum Absturz, auch bei
+  jedem weiteren Start. Jetzt prüft das Spiel den Ordner vorher, nennt die fehlenden Dateien und lässt einen anderen wählen.
+- **Talent:** Die Rückfrage zur Talentsuche nennt den eigenen Managernamen statt immer „LetsShow“.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
 - Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.
 

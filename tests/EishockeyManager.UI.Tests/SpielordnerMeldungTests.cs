@@ -18,10 +18,9 @@ public sealed class SpielordnerMeldungTests : IDisposable
 
     private string Folder(string name, bool exe = true, string kb = "KB")
     {
-        var root = Path.Combine(_temp, name);
-        Directory.CreateDirectory(Path.Combine(root, kb));
-        if (exe)
-            File.WriteAllBytes(Path.Combine(root, "EM.EXE"), []);
+        var root = SyntheticGameFolder.Create(Path.Combine(_temp, name), kb);
+        if (!exe)
+            File.Delete(Path.Combine(root, "EM.EXE"));
         return root;
     }
 

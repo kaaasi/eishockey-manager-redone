@@ -33,6 +33,7 @@ public sealed class GameFolderNotice : IDisposable
     private readonly string _problem;
     private readonly Func<CancellationToken, string?>? _picker;
     private readonly string? _rememberedFile;
+    private readonly Func<string, GameFolderReport> _inspect;
     private Task<string?>? _picking;
     private readonly CancellationTokenSource _cancel = new();
 
@@ -40,11 +41,14 @@ public sealed class GameFolderNotice : IDisposable
     /// <param name="picker">Ordnerwahl des Betriebssystems (null = nur Ablegen per Ziehen); gibt den Pfad oder null (Abbruch).
     /// Das Token wird abgebrochen, wenn der Nutzer beendet, während die Wahl offen ist; die Wahl schließt dann ihren Dialog.</param>
     /// <param name="rememberedFile">Datei für den gemerkten Pfad (null = Standardort; Tests geben eine eigene an).</param>
-    public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null)
+    /// <param name="inspect">Prüfung des gewählten Ordners (null = <see cref="GameFolderCheck.Inspect"/>).</param>
+    public GameFolderNotice(string problem, Func<CancellationToken, string?>? picker, string? rememberedFile = null,
+        Func<string, GameFolderReport>? inspect = null)
     {
         _problem = problem;
         _picker = picker;
         _rememberedFile = rememberedFile;
+        _inspect = inspect ?? GameFolderCheck.Inspect;
     }
 
     /// <summary>Der gewählte, geprüfte Spielordner; nach dem Setzen startet das Spiel.</summary>
@@ -98,9 +102,9 @@ public sealed class GameFolderNotice : IDisposable
             Error = $"In '{Shorten(path)}' fehlt das Unterverzeichnis 'kb'.";
             return;
         }
-        if (GameFolderSearch.FindEntry(folder, "em.exe") is null)
+        if (_inspect(folder) is { IsComplete: false } report)
         {
-            Error = $"In '{Shorten(folder)}' fehlt die Datei em.exe.";
+            Error = report.Describe(Shorten(folder));
             return;
         }
         try
@@ -153,7 +157,7 @@ public sealed class GameFolderNotice : IDisposable
     /// </summary>
     private List<(IReadOnlyList<string> Lines, byte Color)> Paragraphs()
     {
-        var title = (IReadOnlyList<string>)["Spielordner nicht gefunden"];
+        var title = (IReadOnlyList<string>)["Spielordner fehlt oder ist unvollständig"];
         var problem = Wrap(_problem);
         var explanation = Wrap("Der Eishockey Manager braucht eine eigene Kopie der DOS-Version (Ordner mit KB und EM.EXE).");
         var action = Wrap(_picker is null
@@ -172,7 +176,7 @@ public sealed class GameFolderNotice : IDisposable
         {
             var cut = problem.Take(problemLines).ToList();
             var last = cut[^1];
-            cut[^1] = (last.Length > TextWidth - Ellipsis.Length ? last[..(TextWidth - Ellipsis.Length)] : last) + Ellipsis;
+            cut[^1] = (last.Length > TextWidth - Ellipsis.Length ? last[..(TextWidth - Ellipsis.Length)] : last).TrimEnd('.', ' ') + Ellipsis;
             problem = cut;
         }
 

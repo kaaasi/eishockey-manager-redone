@@ -61,31 +61,43 @@ public sealed class GameData
     /// <summary>
     /// Wie <see cref="Locate"/>, wirft aber nicht: bei Misserfolg null und eine verständliche Meldung samt Hinweis
     /// auf die README in <paramref name="problem"/>. <paramref name="rememberedFile"/> = null: Standardort; die übrigen Parameter siehe <see cref="GameFolderSearch.Candidates"/>.
+    /// <paramref name="check"/> nennt den Mangel eines gefundenen Ordners oder null (<see cref="GameFolderCheck.Problem"/>): Ein Ordner mit Mangel
+    /// wird übergangen; taugt auch kein anderer, nennt die Meldung den ersten Mangel. Ohne Prüfung genügt das Unterverzeichnis <c>kb</c>.
     /// </summary>
     public static GameData? TryLocate(string? explicitPath, out string problem, string? rememberedFile = null,
-        string? environmentFolder = null, bool programFolders = true)
+        string? environmentFolder = null, bool programFolders = true, Func<string, string?>? check = null)
     {
         if (!string.IsNullOrWhiteSpace(explicitPath))
         {
             if (GameFolderSearch.FindGameFolder(explicitPath) is { } given)
             {
-                problem = "";
-                return new GameData(given);
+                problem = check?.Invoke(given) is { } defect ? $"{defect} {Hint}" : "";
+                return problem.Length == 0 ? new GameData(given) : null;
             }
             problem = $"Im angegebenen Ordner '{explicitPath}' fehlt das Unterverzeichnis 'kb' mit den Originaldateien. {Hint}";
             return null;
         }
 
-        foreach (var (_, path) in GameFolderSearch.Candidates(rememberedFile, environmentFolder, programFolders))
+        string? first = null;
+        foreach (var (source, path) in GameFolderSearch.Candidates(rememberedFile, environmentFolder, programFolders))
         {
             if (GameFolderSearch.FindGameFolder(path) is { } folder)
             {
+                if (check?.Invoke(folder) is { } defect)
+                {
+                    first ??= defect;
+                    continue;
+                }
                 problem = "";
                 return new GameData(folder);
             }
+            if (Directory.Exists(path))
+                first ??= $"Das Unterverzeichnis 'kb' mit den Originaldateien fehlt im Ordner '{path}'.";
+            else if (source == GameFolderSearch.RememberedSource)
+                first ??= $"Der zuletzt benutzte Ordner ist nicht mehr da: '{path}'.";
         }
 
-        problem = $"Kein '{FolderName}'-Ordner mit den Originaldateien gefunden. {Hint}";
+        problem = first is not null ? $"{first} {Hint}" : $"Kein '{FolderName}'-Ordner mit den Originaldateien gefunden. {Hint}";
         return null;
     }
 

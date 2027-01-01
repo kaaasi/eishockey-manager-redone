@@ -56,15 +56,29 @@ public sealed class BitmapFont
     public int Measure(string text) => GameText.Encode(text).Sum(b => this[b].Width);
 
     /// <summary>Lädt einen Font direkt aus em.exe.</summary>
-    public static BitmapFont LoadFromExe(string exePath, FontKind kind)
+    public static BitmapFont LoadFromExe(string exePath, FontKind kind) => FromExe(File.ReadAllBytes(exePath), kind);
+
+    /// <summary>Wie <see cref="LoadFromExe"/> aus dem Dateiinhalt; eine abgeschnittene oder beschädigte Datei ergibt <see cref="InvalidDataException"/>.</summary>
+    public static BitmapFont FromExe(ReadOnlySpan<byte> exe, FontKind kind)
     {
-        var exe = File.ReadAllBytes(exePath);
+        try
+        {
+            return ReadFromExe(exe, kind);
+        }
+        catch (Exception ex) when (ex is ArgumentOutOfRangeException or IndexOutOfRangeException)
+        {
+            throw new InvalidDataException("em.exe ist abgeschnitten oder beschädigt (Schriften fehlen).", ex);
+        }
+    }
+
+    private static BitmapFont ReadFromExe(ReadOnlySpan<byte> exe, FontKind kind)
+    {
         if (exe.Length < 0x20 || exe[0] != 'M' || exe[1] != 'Z')
             throw new InvalidDataException("Keine gültige DOS-EXE.");
 
-        var headerParagraphs = BinaryPrimitives.ReadUInt16LittleEndian(exe.AsSpan(8));
+        var headerParagraphs = BinaryPrimitives.ReadUInt16LittleEndian(exe[8..]);
         var segmentStart = headerParagraphs * 16 + GraphicsSegment * 16;
-        var segment = exe.AsSpan(segmentStart, Math.Min(0x10000, exe.Length - segmentStart));
+        var segment = exe.Slice(segmentStart, Math.Min(0x10000, exe.Length - segmentStart));
 
         var headerOffset = BinaryPrimitives.ReadUInt16LittleEndian(segment[(FontTableOffset + (int)kind * 2)..]);
         return Parse(segment, headerOffset);
