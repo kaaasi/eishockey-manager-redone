@@ -39,6 +39,9 @@ public sealed record CupPairingRow(int Home, int Away, int HomeGoals, int AwayGo
 ///   0x30247–0x30334, Nachbildung <c>r36_funde_live.py</c>, Abschnitt 6). [REMAKE] Eine Taste schließt sie ebenfalls.</item>
 /// <item>[ORIGINAL] Die zuletzt gewählte Seite (DGROUP 0x5127, Datei 0x458A2–0x458BB) merkt <see cref="WorldCupPairingsPages"/>
 ///   (A293; B10 prüft A268).</item>
+/// <item>[ORIGINAL] In der Anzeige im Spielablauf stehen Knöpfe und Pfeile nicht da, die beiden Pfeilflächen wirken aber auch dort: Ein Klick blättert
+///   den Spieltag (Datei 0x301FC–0x30244 ohne Blick auf die Minute, Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 4) und hinterlässt den Pfeil
+///   (0x2FBE5–0x2FBF8); die Überschrift behält die Minute.</item>
 /// <item>[APPROX] Rechtsklick und Esc kehren ins Menü zurück; gedrückte Pfeile (Quelle y + 10) werden nicht gezeigt.</item>
 /// </list>
 /// </remarks>
@@ -56,6 +59,8 @@ public sealed class CupPairingsScreen : Screen
 
     private readonly Screen _back;
     private readonly IReadOnlyList<CupPairingRow>? _fixed;
+    private readonly int _fixedDay;
+    private readonly bool[] _arrowsDrawn = new bool[2];
     private readonly TeamInfoWindow _info = new();
 
     /// <summary>Gegner-Fenster (Klick auf eine Flagge).</summary>
@@ -90,7 +95,7 @@ public sealed class CupPairingsScreen : Screen
     /// </summary>
     public CupPairingsScreen(ScreenHost host, Screen back, int group, int day, IReadOnlyList<CupPairingRow> rows,
         int? liveMinute = null, bool? trophies = null) : base(host)
-        => (_back, Group, Day, _fixed, _liveMinute, _trophies) = (back, group, day, rows, liveMinute, trophies);
+        => (_back, Group, Day, _fixed, _fixedDay, _liveMinute, _trophies) = (back, group, day, rows, day, liveMinute, trophies);
 
     /// <summary>[ORIGINAL] Startspieltag: WM-Stufe DGROUP 0x7AE (gespielte WM-Termine), begrenzt auf 4 (Datei 0x2FDC2).</summary>
     public static int StartDay(GameState? game)
@@ -110,7 +115,7 @@ public sealed class CupPairingsScreen : Screen
 
     private IReadOnlyList<CupPairingRow> RowsIn(GameState? game)
     {
-        if (_fixed is not null)
+        if (_fixed is not null && Day == _fixedDay)
             return _fixed;
         if (game?.Cups.WorldCup?.Groups.ElementAtOrDefault(Group) is not { } group)
             return [];
@@ -132,18 +137,24 @@ public sealed class CupPairingsScreen : Screen
             Host.Show(_back);
             return;
         }
-        if (_liveMinute is not null)
-            ShowTeam(input);
-        else if (input.Clicked(Buttons[0]))
-            Day = Day == 0 ? Days - 1 : Day - 1;
+        if (input.Clicked(Buttons[0]))
+            Turn(-1);
         else if (input.Clicked(Buttons[3]))
-            Day = Day == Days - 1 ? 0 : Day + 1;
+            Turn(1);
+        else if (_liveMinute is not null)
+            ShowTeam(input);
         else if (input.Clicked(Buttons[1]))
             Host.Show(WorldCupPairingsPages.Open(Host, _back, WorldCupPairingsPages.Knockout, Group)); // gemerkte Seite (A293)
         else if (input.Clicked(Buttons[2]))
             Host.Show(WorldCupPairingsPages.Open(Host, _back, WorldCupPairingsPages.GroupPage(1 - Group)));
         else
             ShowTeam(input);
+    }
+
+    private void Turn(int step)
+    {
+        Day = (Day + step + Days) % Days;
+        _arrowsDrawn[step > 0 ? 1 : 0] = true;
     }
 
     private void ShowTeam(InputState input)
@@ -171,10 +182,11 @@ public sealed class CupPairingsScreen : Screen
             var mini = Assets.Mini;
             CompetitionWidgets.Centered(s, mini, 108, 151, 201, "Endrunde", Colors.TileBackground, null);
             CompetitionWidgets.Centered(s, mini, 173, 215, 201, GroupButtonText, Colors.TileBackground, null);
-            var arrows = Assets.Image(4);
-            s.Blit(arrows, LeftArrow, 49, 195);
-            s.Blit(arrows, RightArrow, 244, 195);
         }
+        if (_liveMinute is null || _arrowsDrawn[0])
+            s.Blit(Assets.Image(4), LeftArrow, 49, 195);
+        if (_liveMinute is null || _arrowsDrawn[1])
+            s.Blit(Assets.Image(4), RightArrow, 244, 195);
 
         if (TrophiesIn(game))
         {

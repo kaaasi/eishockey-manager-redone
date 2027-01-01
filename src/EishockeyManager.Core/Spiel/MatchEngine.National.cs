@@ -33,7 +33,8 @@ public static partial class MatchEngine
         var (defense, attack, dayForm) = game.National.NationalTeamValues(nation);
         var coach = CoachOf(game, nation);
         var managed = coach is not null;
-        var tactics = managed ? coach!.Tactics : new Tactics();
+        // Ohne Bundestrainer gilt immer die Automatik aus den Stärken der Vorbereitung; die festgehaltene Zeile steht im Satz des Landes, nicht hier.
+        var tactics = managed ? coach!.Tactics : Tactics.LegacyStart();
         var block = game.Squads.TacticsBlockOf(game.Clubs[nation]);
         var squad = managed ? NationalSquad(game, coach!) : null;
         var team = new LiveTeam

@@ -55,6 +55,23 @@ public static partial class OriginalMinutes
     }
 
     /// <summary>
+    /// Namen einer Chance oder eines Tores mit ein bis drei Eingesetzten. [ORIGINAL] 0x541D9 wählt dann niemanden (Datei 0x54217), liefert aber den
+    /// Managersatz: Die Szene nennt die zuletzt gewählten Kaderplätze [0xE2A7] und [0xE2A6], auch eines anderen Vereins, im Kader dieses Vereins (Datei
+    /// 0x54085–0x540E5). Auf einem leeren Platz des Schützen schweigt der Reporter (0xFF, Datei 0x540F7), ein leerer Platz der Vorlage nimmt nur deren
+    /// Zeile (Datei 0x52A12). Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 3.
+    /// </summary>
+    private static void NameLastScorers(int side, LiveTeam shooter)
+    {
+        if (Display is not { Row: { } row } display || shooter is not { PenaltyPlayers: { } squad, Scorers: { } last }
+            || display.Running && NobodyDressed(shooter))
+            return;
+        if (squad.Players.ElementAtOrDefault(last.Slot) is { } scorer)
+            row.NameLastChance(side, scorer.Player, squad.Players.ElementAtOrDefault(last.AssistSlot)?.Player);
+        else
+            row.SilenceLastChance(side);
+    }
+
+    /// <summary>
     /// Tormeldung nach einem Tor einer Paarung ohne Reihe (A832; Ziel <see cref="MatchEngine.NoticeTarget"/>).
     /// [ORIGINAL] Datei 0xABF8–0xAC10: Spielstand aus dem Ergebnisbyte vor dem Tor, die Seite des Schützen + 1, das Heimbyte
     /// ohne die Marke 30 (<c>sub 0x1E</c> solange &gt; 0x1D); der Bericht des Remakes zählt das Tor schon und führt keine

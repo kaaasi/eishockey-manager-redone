@@ -103,8 +103,8 @@ public sealed class AdvertisingScreen : RollingScreen
     /// <summary>[ORIGINAL] 0x2A9AD: Grundlinien Name 0xB3, Dauer 0xBD, Banden 0xC5, Angebot/Prämie 0xCD.</summary>
     public const int NameLine = 179, DurationLine = 189, BoardsLine = 197, AmountLine = 205;
 
-    /// <summary>Firmen-Info: schwarzes Fenster über der Mitte.</summary>
-    public static readonly Rect InfoWindow = new(30, 91, 260, 58);
+    /// <summary>Firmen-Info: schwarzes Fenster über der Mitte, ohne den Schatten (zwei Pixel rechts und unten).</summary>
+    public static readonly Rect InfoWindow = new(30, 91, 259, 58);
 
     // ---- Farben (Palette von kb\151) -------------------------------------------------------
 
@@ -708,7 +708,10 @@ public sealed class AdvertisingScreen : RollingScreen
     {
         var mini = Assets.Mini;
         s.Buttons.Cover();
-        s.Fill(InfoWindow, Colors.Black);
+        // [ORIGINAL] Fenster 0x0B155 mit (30, 90, 290, 150), Farbe 0, ohne Kacheln (Datei 0x2BD26–0x2BD44): erhabener Kasten ab (x + 2 | y + 3), die Ecken
+        // in der Farbe des Bildpunkts (x + 5 | y + 5) darunter (Datei 0x0B403–0x0B436).
+        RaisedBox.Draw(s, InfoWindow.X + 2, InfoWindow.Y + 2, InfoWindow.Right + 1, InfoWindow.Bottom + 1,
+            s.Pixels[(InfoWindow.Y + 4) * Surface.Width + InfoWindow.X + 5], Colors.Black);
         // [ORIGINAL] Datei 0x2BD67–0x2BDE0: zentriert in x 30–290, Grundlinie 100, die Zeilen k = 1 … 4 auf 105 + 8 · k.
         CompetitionWidgets.Centered(s, mini, 30, 290, 100, "Firmen-Info: " + company.InfoTitle, InfoTitle, InfoShadow);
         for (var i = 0; i < company.Info.Count; i++)

@@ -313,18 +313,21 @@ public class StufenTests
     /// Stand der Stufe 81 (Saisonmitte) mit „SEMI“, Block 1 = 80 + 10 bei „Unentschieden“ und angesehenem Reiter 2, für beide Manager und den
     /// Bundestrainer. <paramref name="second"/> ist der Grundwert des Einsatzes von Block 2, <paramref name="tab"/> der angesehene Reiter (ab 0).
     /// </summary>
-    private static byte[] StandMitReiter2(int second, int tab = 1)
+    private static byte[] StandMitReiter2(int second, int tab = 1) => StandMitReiter2([second, second, second], tab);
+
+    /// <summary>Wie oben, Einsatz des Blocks 2 je Zug: Manager 1, Manager 2, Bundestrainer.</summary>
+    private static byte[] StandMitReiter2(int[] second, int tab = 1)
     {
         var root = JsonNode.Parse(EingefroreneStaende.LiesStand(81, EingefroreneStaende.Saisonmitte))!.AsObject();
         var taktiken = root["manager"]!.AsArray().Select(m => root["vereine"]![m!["ClubIndex"]!.GetValue<int>()]!["Tactics"]!)
             .Append(root["spiel"]!["NationalCoach"]!["Tactics"]!);
-        foreach (var taktik in taktiken)
+        foreach (var (taktik, zweiter) in taktiken.Zip(second, (t, s) => (t, s)))
         {
             taktik["EffortMode"] = nameof(TacticMode.Semi);
             var einsatz = taktik["_effort"]!["items"]!;
             einsatz[(int)ScoreSituation.Base] = 80;
             einsatz[(int)ScoreSituation.Tied] = 10;
-            einsatz[Tactics.Situations] = second;
+            einsatz[Tactics.Situations] = zweiter;
             taktik["_matchEffort"] = 90; // Taktik verlassen
         }
         foreach (var zug in new[] { 0, 1, GameState.NationalCoachTurn })
@@ -356,6 +359,20 @@ public class StufenTests
             game.Squads.SetTacticsBlockOfTurn(zug, 1);
         var neu = Geladen(SaveGame.Save(game));
         Assert.All(zuege, zug => Assert.Equal(1, neu.Squads.TacticsBlockOfTurn(zug)));
+    }
+
+    /// <summary>Jeder Zug bekommt die Taktik seines eigenen Vereins: Nur der mit leerem Reiter wechselt auf Reiter 1.</summary>
+    [Theory]
+    [InlineData(0, 60, 60)]
+    [InlineData(60, 0, 60)]
+    [InlineData(60, 60, 0)]
+    public void Stufe81_LeererReiter_JeZugDerEigeneVerein(int erster, int zweiter, int bundestrainer)
+    {
+        int[] einsatz = [erster, zweiter, bundestrainer];
+        var game = Geladen(StandMitReiter2(einsatz));
+        int[] zuege = [0, 1, GameState.NationalCoachTurn];
+        Assert.NotEqual(game.Managers[0].ClubIndex, game.Managers[1].ClubIndex);
+        Assert.Equal(einsatz.Select(e => e == 0 ? 0 : 1), zuege.Select(game.Squads.TacticsBlockOfTurn));
     }
 
     /// <summary>

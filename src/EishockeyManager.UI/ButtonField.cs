@@ -14,6 +14,8 @@ namespace EishockeyManager.UI;
 /// <item>[ORIGINAL] Wer hinauszieht, hat abgebrochen; zurück auf dem Knopf wirkt erst ein neues Drücken (die Schleife ist zu Ende).
 ///   Das rechte Drücken geht in der Schleife verloren (Ereignis 3, 0x4BF6E prüft nur 2). [REMAKE] Ebenso Tasten, Text und Mausrad: Sonst könnte
 ///   unter dem gehaltenen Knopf etwas anderes stehen, wenn er wirkt.</item>
+/// <item>[ORIGINAL] Die linke Spalte und die oberste Zeile eines Knopfs treffen nicht (<see cref="Hits"/>, 0x4BEF9–0x4BF24, ebenso beim Halten 0x4BF75–0x4BF95
+///   und Loslassen 0x4BFB8–0x4BFDA). Ein Klick dorthin wirkt wie Hinausziehen: Die Funktion liefert 0, der Knopf dahinter nichts.</item>
 /// <item>[REMAKE] Das Original wartet in der Schleife, hier läuft der Bildschirm weiter. Fenster über einem Bildschirm nehmen dessen Knöpfe
 ///   aus dem Spiel (<see cref="Cover"/>), im Original bleiben sie angemeldet.</item>
 /// <item>[REMAKE] Ein Klick ohne gehaltene Taste (<see cref="InputState.LeftDown"/> aus, etwa aus <c>ScreenDriver.Click</c>) ist Drücken und
@@ -99,6 +101,7 @@ public sealed class ButtonField
             {
                 (input.MouseX, input.MouseY) = early;
                 input.LeftClick = true;
+                Miss(input);
                 return;
             }
         }
@@ -109,7 +112,7 @@ public sealed class ButtonField
             input.Keys.Clear();
             input.Text = "";
             input.LeftDown = false;
-            if (!held.Contains(input.MouseX, input.MouseY))
+            if (!Hits(held, input.MouseX, input.MouseY))
             {
                 Held = null;
                 input.LeftButtonLeft = true;
@@ -126,7 +129,7 @@ public sealed class ButtonField
         _taken &= down && !input.LeftClick;
         if (_taken)
             input.LeftDown = false;
-        if (!input.LeftClick || !down)
+        if (!input.LeftClick || Miss(input) || !down)
             return;
         Held = ButtonAt((input.MouseX, input.MouseY));
         if (Held is null)
@@ -135,10 +138,24 @@ public sealed class ButtonField
         input.LeftClick = input.LeftDown = false;
     }
 
+    /// <summary>[ORIGINAL] Trefferfläche eines Knopfs: ohne seine linke Spalte und oberste Zeile (x &lt; Maus &lt; x + 57, y &lt; Maus &lt; y + 12).</summary>
+    public static bool Hits(Rect button, int x, int y) => x > button.X && x < button.Right && y > button.Y && y < button.Bottom;
+
     /// <summary>Der zuletzt gezeichnete Knopf an dieser Stelle; er liegt oben.</summary>
     private Rect? ButtonAt((int X, int Y) at)
     {
-        var hit = _drawn.FindLastIndex(r => r.Contains(at.X, at.Y));
+        var hit = _drawn.FindLastIndex(r => Hits(r, at.X, at.Y));
         return hit < 0 ? null : _drawn[hit];
+    }
+
+    /// <summary>Nimmt einem Klick auf den nicht treffenden Rand eines Knopfs die Wirkung auf ihn; true, wenn es einer war.</summary>
+    private bool Miss(InputState input)
+    {
+        var (x, y) = (input.MouseX, input.MouseY);
+        if (ButtonAt((x, y)) is not null || !_drawn.Any(r => r.Contains(x, y)))
+            return false;
+        input.LeftClick = false;
+        input.LeftButtonLeft = true;
+        return true;
     }
 }

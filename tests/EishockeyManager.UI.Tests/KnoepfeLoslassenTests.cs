@@ -637,6 +637,104 @@ public sealed class KnoepfeLoslassenTests
         Assert.NotEqual(0, effective); // der Knopf der schon gewählten Ansicht ändert nichts
     }
 
+    /// <summary>
+    /// [ORIGINAL] Linke Spalte und oberste Zeile treffen den Knopf nicht (Datei 0x4BEF9–0x4BF24, Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 5): Ein
+    /// Klick dorthin, kurz oder gehalten, wirkt wie Drücken und Herausziehen. Die Nachbarpunkte innen treffen.
+    /// </summary>
+    [GameDataTheory]
+    [MemberData(nameof(CaseNames))]
+    public void JederKnopf_LinkeSpalteUndObersteZeileTreffenNicht(string name)
+    {
+        var (_, open) = Cases[name];
+        foreach (var r in open().Surface.Buttons.Drawn.Distinct().ToList())
+        {
+            Assert.Equal([true, false, false, true, false], new[]
+            {
+                ButtonField.Hits(r, r.X + 1, r.Y + 1), ButtonField.Hits(r, r.X, r.Y + 5), ButtonField.Hits(r, r.X + 5, r.Y),
+                ButtonField.Hits(r, r.Right - 1, r.Bottom - 1), ButtonField.Hits(r, r.Right, r.Bottom),
+            });
+            var dragged = open();
+            Press(dragged, r.X + 5, r.Y + 5);
+            Hold(dragged, 1, 1);
+            dragged.Move(1, 1);
+            dragged.Move(1, 1);
+            var expected = Outcome(dragged);
+            foreach (var (x, y) in new[] { (r.X, r.Y + 5), (r.X + 5, r.Y) })
+                foreach (var held in new[] { false, true })
+                {
+                    var edge = open();
+                    if (held)
+                        Press(edge, x, y);
+                    else
+                        edge.Click(x, y);
+                    Assert.Null(edge.Host.Buttons.Held);
+                    edge.Move(1, 1);
+                    edge.Move(1, 1);
+                    edge.Move(1, 1);
+                    Assert.Equal((expected.Screen, expected.Result, expected.State), (Outcome(edge).Screen, Outcome(edge).Result, Outcome(edge).State));
+                }
+        }
+    }
+
+    /// <summary>
+    /// [ABWEICHUNG] Vertragsfenster: Ziehen von „Mach' ich!“ oder „Abbruch“ auf Laufzeit, Gehalt oder Versicherung ändert nichts, gehalten wie losgelassen.
+    /// Im Original gilt es als Klick auf das Feld (0x4BFB2, 0x4A62A–0x4A68D). Ein Klick auf das Feld wirkt.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(24)]
+    public void Vertragsfenster_ZiehenVomKnopfAufEinFeld_AendertNichts(int row)
+    {
+        var rect = ContractsScreen.DialogRect(row);
+        Rect[] buttons = [ContractsScreen.AcceptButton(rect), ContractsScreen.CancelButton(rect)];
+        Rect[] fields = [ContractsScreen.YearsField(rect), ContractsScreen.SalaryField(rect), ContractsScreen.InsuranceField(rect)];
+        var start = (Years: 2, Salary: 10_000, Insurance: 0, Checks: 0, Result: "");
+
+        foreach (var field in fields)
+        {
+            var (x, y) = (field.X + field.W / 2, field.Y + field.H / 2);
+            foreach (var button in buttons)
+                foreach (var heldFrames in new[] { 0, 1, HoldFrames })
+                {
+                    var (dragged, state) = Open();
+                    Press(dragged, button.X + 5, button.Y + 5);
+                    Assert.Equal(button, dragged.Host.Buttons.Held);
+                    for (var i = 0; i < heldFrames; i++)
+                        Hold(dragged, x, y);
+                    dragged.Move(x, y);
+                    dragged.Move(x, y);
+                    Assert.Equal(start, state());
+                    dragged.Type("3");
+                    dragged.Press(Key.Enter); // ohne offene Eingabe gilt Enter als „Mach' ich!“
+                    Assert.Equal(start with { Result = "Offer" }, state());
+                }
+
+            var (clicked, after) = Open();
+            clicked.Click(x, y);
+            Assert.NotEqual(start, after());
+        }
+
+        (ScreenDriver D, Func<(int Years, int Salary, int Insurance, int Checks, string Result)> State) Open()
+        {
+            ContractDialog dialog = null!;
+            var (checks, result) = (0, "");
+            var d = Opened(d =>
+            {
+                dialog = new ContractDialog(OwnPlayer(d), rect, ContractFields.Open(2, 30_000), 0, () => 500, (f, _) => f, () =>
+                {
+                    checks++;
+                    return null;
+                });
+                return new WindowScreen(d.Host, (s, _) => dialog.Draw(s, d.Host.Assets), (i, _) =>
+                {
+                    if (dialog.Update(i) is var outcome and not ContractDialog.Outcome.None)
+                        result += outcome;
+                }, () => result);
+            });
+            return (d, () => (dialog.Years, dialog.Salary, dialog.Insurance, checks, result));
+        }
+    }
+
     /// <summary>[ORIGINAL] Der WM-Knopf wirkt beim Drücken (<see cref="OnPress"/>).</summary>
     [GameDataFact]
     public void WmTabelle_KnopfWirktBeimDruecken()

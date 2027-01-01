@@ -245,7 +245,7 @@ public static partial class OriginalMinutes
     /// gerade Minuten der Managerpaarung für beide Vereine: Grundwert + Zuschlag des Spielstands, dazu bei einer
     /// Energie der Reihen auf dem Eis ((Abwehr + Sturm) / 2) unter 50 deren Differenz zu 50; begrenzt auf 0 … 100. Bei
     /// „MANUELL“ schreibt das Original keinen Einsatz (Datei 0x9516: DGROUP 0xA6FA + Manager = 2) und keinen Angriff
-    /// (Datei 0x94E2: DGROUP 0xA706 + Manager ≥ 2); es bleibt der Wert vor dem Spiel.
+    /// (Datei 0x94E2: DGROUP 0xA706 + Manager ≥ 2); es bleibt der Wert vor dem Spiel. „AUTOM.“: <see cref="Tactics.FollowedEffort"/>.
     /// </summary>
     internal static void FollowTactics(LiveTeam team, int goalDifference)
     {
@@ -253,14 +253,14 @@ public static partial class OriginalMinutes
             return;
         if (tactics.EffortMode != TacticMode.Manual)
         {
-            var effort = tactics.EffectiveEffort(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
+            var effort = tactics.FollowedEffort(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
             var energy = (team.LineEnergy(0, team.DefenseLine) + team.LineEnergy(1, team.AttackLine)) >> 1;
             if (energy < 50)
                 effort += energy - 50;
             team.Effort = Math.Clamp(effort, 0, 100);
         }
         if (tactics.AttackMode != TacticMode.Manual)
-            team.AttackLevel = tactics.EffectiveAttack(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
+            team.AttackLevel = tactics.FollowedAttack(team.TacticsBlock, goalDifference, team.TacticsStrength, team.TacticsOpponentStrength);
     }
 
     /// <summary>
@@ -323,6 +323,8 @@ public static partial class OriginalMinutes
         var players = !aborted && (rules.ManagerMatch || (goal && shooter.Managed)) ? ScoringPlayers(shooter, goal, random) : null;
         if (rules.ManagerMatch && players is { Assist: { } named })
             NameChance(side, players.Value.Scorer.Player, named.Player); // A456: auch die vergebene Chance hat einen Schützen
+        else if (rules.ManagerMatch && !aborted)
+            NameLastScorers(side, shooter);
         if (!goal)
             return;
         // [ORIGINAL] Verein ohne eigenen Managersatz, aber mit Feld 965B + 0x14 eines freien Satzes: Tor auf dessen Platz [0xE2A7]

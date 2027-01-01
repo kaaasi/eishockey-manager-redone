@@ -17,7 +17,8 @@ namespace EishockeyManager.UI.Screens.ManagerArea;
 public static class NewsBar
 {
     public const int Graphic = 6;
-    public static readonly Rect Area = new(3, 201, 314, 36);
+    /// <summary>[ORIGINAL] 314 × 38 ab (3 | 201) (Datei 0x4B6C3–0x4B6E8).</summary>
+    public static readonly Rect Area = new(3, 201, 314, 38);
 
     /// <summary>Klickflächen der Pfeile. [ORIGINAL] Datei 0x4B827–0x4B84F: x &gt; 300, 208 &lt; y &lt; 230; ab y 220 der untere.</summary>
     public static readonly Rect ScrollUp = new(301, 209, 19, 11);
@@ -134,7 +135,7 @@ public static class NewsBar
         // Abstand); DOSBox-Sitzung 2, `file37a_1`, A321: Datum Zeilen 208–212, Text 220–224 und 227–231, Mitte x ≈ 158.
         // [ORIGINAL] Datei 0x4B6F0–0x4B76D: Das Original bricht nicht um, sondern zeichnet die Zeilen der Nachricht (getrennt durch „^“)
         // je zentriert im Bereich x 0x10 … 0x12F (Mitte 159), erste Zeile Grundlinie 212 (Datum), danach + 12, dann + 7. Die Leiste
-        // (Fläche bis y 236) fasst daher nur zwei Textzeilen (Grundlinien 224, 231).
+        // (Fläche bis y 238) fasst daher nur zwei Textzeilen (Grundlinien 224, 231).
         // [ORIGINAL] B07 (A779, A780): Die Zeilen der Nachricht (im Remake Message.Lines, im Original die „^“-Teile nach dem
         // Datum) stehen ohne Umbruch je zentriert untereinander, + 12 nach dem Datum, dann je + 7 (Datei 0x4B6F0–0x4B76D). Die
         // Texte des Spiels haben höchstens zwei Zeilen; mehr zeichnet das Original wie hier ohne Abschnitt. Einen Hinweis bei

@@ -239,7 +239,6 @@ public sealed class SetupScreen : Screen
         {
             // [ORIGINAL] A056, Datei 0x28ACF: bei „nur Weltkugel“ wirkt jeder Klick in die Managerzeilen auf Zeile 0, im Remake nur der Linksklick (ClearRow).
             var i = !_adds ? _setup.ManagerRowFor(row) : row - Existing;
-            var logoClicked = !WithoutClub && input.Clicked(LogoArea(row));
             // [ABWEICHUNG] Ein Klick auf das Namensfeld ändert den Namen, solange der Manager nicht im Spiel ist, auch bei „nur Weltkugel“ in jeder
             // gefüllten Zeile. Im Original öffnet das Feld keine Eingabe (Datei 0x28A8F–0x28A9C, 0x28F5E–0x28FD2): Dort lässt sich ein Tippfehler nur
             // über eine neue Kopfwahl beheben.
@@ -250,17 +249,19 @@ public sealed class SetupScreen : Screen
                 BeginNameEntry(renamed);
                 return;
             }
-            // [ORIGINAL] H-A9, Datei 0x28A8F–0x28B95: Rechtsklick (Ereignis 3, DGROUP 0x5A16) auf Porträt (x < 45) oder
-            // Wappenfeld (136 < x < 178) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12). Die Flächen sind
-            // dieselben wie beim Linksklick auf Kopf und Wappen.
-            if (input.RightClicked(HeadArea(row)) || input.RightClicked(LogoArea(row)))
+        }
+        // [ORIGINAL] Datei 0x28A7E–0x28B95: Kopf- und Wappenfeld reichen bis in die Lücke zur nächsten Zeile (FieldAt). Links öffnet die Auswahl, rechts
+        // (Ereignis 3, DGROUP 0x5A16) leert die Zeile, das Namensfeld nicht (DOSBox-Beleg, Handbuch S. 12).
+        if (FieldAt(input.MouseX, input.MouseY) is var (fieldRow, crest) && fieldRow >= Existing)
+        {
+            if (input.RightClick)
             {
-                ClearRow(row - Existing);
+                ClearRow(fieldRow - Existing);
                 return;
             }
-            if (logoClicked || input.Clicked(HeadArea(row)))
+            if (input.LeftClick && !(crest && WithoutClub))
             {
-                OpenPicker(i, logoClicked ? Mode.ClubPicker : Mode.HeadPicker);
+                OpenPicker(_adds ? fieldRow - Existing : _setup.ManagerRowFor(fieldRow), crest ? Mode.ClubPicker : Mode.HeadPicker);
                 return;
             }
         }
@@ -421,7 +422,7 @@ public sealed class SetupScreen : Screen
     }
 
     /// <summary>
-    /// Kopf- oder Wappenfeld an einer Stelle bei offener Auswahl oder <c>null</c>. [ORIGINAL] Datei 0x28A7E–0x28ACC: 38 &lt; y &lt; 235, x &lt; 45
+    /// Kopf- oder Wappenfeld an einer Stelle oder <c>null</c>, mit und ohne offene Auswahl. [ORIGINAL] Datei 0x28A7E–0x28ACC: 38 &lt; y &lt; 235, x &lt; 45
     /// Kopf, 136 &lt; x &lt; 178 Wappen, Zeile (y − 38) / 51, höchstens 3.
     /// </summary>
     private static (int Row, bool Crest)? FieldAt(int x, int y) =>

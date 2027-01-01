@@ -268,7 +268,7 @@ public sealed class NationalLineupScreen : Screen
         s.HLine(6, 210, 227, TeamUi.LineColor);
 
         var rows = coach.Rows;
-        var hoverRow = LineupScreen.RowAt(_mouseX, _mouseY, rows.Count);
+        var hoverRow = _info.Visible || _message.Visible ? -1 : LineupScreen.RowAt(_mouseX, _mouseY, rows.Count); // siehe TeamUi.HoverRow
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];
@@ -302,21 +302,21 @@ public sealed class NationalLineupScreen : Screen
         for (var b = 0; b < Lineup.Blocks; b++)
         {
             Widgets.Frame(s, Assets, LineupScreen.BlockBox(b), FrameStyle.Orange);
-            s.Text(mini, 251, 33 + 42 * b, $"{b + 1}.", b == _selectedLine ? SelectedLineColor : TeamUi.DimColor);
+            TeamUi.BlockLabel(s, Assets, b, b == _selectedLine ? SelectedLineColor : TeamUi.BlockLabelColor);
         }
         Widgets.Frame(s, Assets, LineupScreen.GoalieBox, FrameStyle.Orange);
         // [ORIGINAL] Zahl der eingesetzten Spieler (0x120:0x66 Modus 3, Datei 0x41D20) in Farbe 16 (Datei 0x41D84,
         // Video: dunkles Weinrot); die Vereinsaufstellung nimmt 17.
         s.TextCentered(mini, 282, 189, $"Eingesetzt: {rows.Count(p => coach.IsDressed(p) && PenaltyMinutes(coach, p) == 0)}", DressedColor);
-        s.Text(mini, 250, 202, "TW", _selectedLine == NationalCoach.GoalkeeperLine ? SelectedLineColor : TeamUi.DimColor);
+        TeamUi.BlockLabel(s, Assets, Lineup.Blocks, _selectedLine == NationalCoach.GoalkeeperLine ? SelectedLineColor : TeamUi.BlockLabelColor);
 
         foreach (var slot in LineupSlot.All)
         {
             var r = LineupScreen.SlotButton(slot, coach.Formation.SixthSkaterOpen); // A875: wie beim Verein
             if (r.W == 0)
                 continue;
-            var number = LineupGrid.Shown(coach.Formation[slot]) is { } player ? coach.NumberOf(player)?.ToString() ?? "" : "";
-            TeamUi.SmallButton(s, Assets, r.X, r.Y, number, pressed: false);
+            var number = LineupGrid.Shown(coach.Formation[slot]) is { } player ? coach.NumberOf(player) : null;
+            TeamUi.SmallButton(s, Assets, r.X, r.Y, number);
         }
 
         TeamUi.DrawSwitch(s, Assets, toTactics: true);

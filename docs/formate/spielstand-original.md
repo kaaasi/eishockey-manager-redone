@@ -611,6 +611,7 @@ der Import setzt eine Vorgabe `[APPROX]` und die Stelle bleibt ein offener Punkt
 | `GameState._penaltyBoxDressed` | N | – | Strafbanksatz DGROUP 0xD096 je Manager und Platz („eingesetzt“ des zuletzt Bestraften); steht nicht im HOK, nach dem Import false (Schema 78) |
 | `GameState._scorerRegister` | N | – | Merker [0xE2A7] des Torschützen 0x541D9 (`MatchEngine.Statistics.cs`); nicht im Spielstand, nach dem Programmstart 0; Import 0 (Schema 73) |
 | `ScorerRegister.Slot` | N | – | Kaderplatz des zuletzt gewählten Schützen; ein Tor des Vereinssatzes 0 in der Managerpaarung zählt auf diesem Platz des ersten freien Managersatzes und auf Poolsatz 0 (`MatchResidue.cs`, Schema 73) |
+| `ScorerRegister.AssistSlot` | N | – | Merker [0xE2A6], Kaderplatz der zuletzt gewählten Vorlage; nennt der Reporter bei ein bis drei Eingesetzten weiter; nicht im Spielstand, Import 0 (Schema 82) |
 | `GameState._seasonEndYouthPending` | N | – | false (nur Migration vor Schema 50 vom Bildschirm „Saisonende“, Spur kader-rest Teil 3) |
 | `GameState._youthOfDayDone` | N | – | false (nur Migration vor Schema 62 nach dem Tageswechsel eines Tages ab 1: Jugend des Tages schon gerechnet, Spur `wettbewerbe-regeln` Teil 2, A384/A670) |
 | `GameState._stocks` | B | `D0F4`, `01FD`, `A891`, `A895` | Zeilen `Stock` |

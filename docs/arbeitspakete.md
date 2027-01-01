@@ -217,6 +217,13 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Abnahme:** Tabelle Soll = alle Tage aus `dosbox-saison`, je Tag Felder vorher und nachher, jeder Rest begründet; ältere Verläufe nicht schlechter; Mehrsaisonprobe; geänderte Abdrücke je Testdatei begründet.
 - **Status:** Erstreview „ja“, vier P3 behoben, dazu R36-E5 (Torhüterwert ohne Gegentore); wartet auf die Nachprüfung (#1596). Zufallszustand an allen 71 Tagen mit der Originalformel gleich dem Original, Reste begründet; sieben Mitschnitte Zug für Zug gleich.
 
+### Spur `funde-reste` – kleine Punkte aus #1604
+
+- **Teile:** alle 18 offenen Punkte aus #1604 (Stand 01.01.2027, 11 Unterschiede zum Original, 7 im Remake), Go des Nutzers 01.01.2027. Nur gelesene Punkte (0x939A, 0x48A9E) erst nach Nachbildung.
+- **Dateien:** berührte Dateien in `src/EishockeyManager.UI/**`, `WindowsFolderDialog.cs`; im Kern `Kader`, `Finanzen`, `Spiel`, `Spielstand`; Tests, `Scenarios/`, `docs/analyse/zweigabdeckung*` nur für neu zugeordnete Zweige.
+- **Abnahme:** je Punkt behoben, widerlegt oder Frage; Bildvergleiche in Pixeln; Verläufe nicht schlechter; `zweige.py pruefen` ohne Meldung; `--schnell` mit Originaldaten.
+- **Status:** Erstreview „ja“ (#1614), zwei P3 behoben; wartet auf die Delta-Prüfung. 18 Punkte: 14 behoben, 1 auf `main` schon erledigt, 3 bewusst anders (Zahlenpfeile, R36-E1; Ziehen im Vertragsfenster, R36-E6; fremde Dateien in Laden/Sichern, R36-E7).
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.

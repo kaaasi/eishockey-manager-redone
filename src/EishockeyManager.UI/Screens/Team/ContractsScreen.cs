@@ -339,7 +339,7 @@ public sealed class ContractsScreen : Screen
         s.HLine(7, 209, 245, TeamUi.LineColor);
 
         var rows = _picture?.Select(r => r.Player).ToList() ?? TeamUi.Rows(club);
-        var hoverRow = _dialog is null && !_info.Visible ? RowAt(_mouseX, _mouseY, rows.Count) : -1;
+        var hoverRow = _dialog is null && !_info.Visible && !_message.Visible ? RowAt(_mouseX, _mouseY, rows.Count) : -1;
         for (var i = 0; i < rows.Count; i++)
         {
             var p = rows[i];

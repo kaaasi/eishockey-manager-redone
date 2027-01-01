@@ -54,6 +54,32 @@ public class OpponentWindowWorldCupTests
     }
 
     /// <summary>
+    /// [ORIGINAL] Auf der Gruppenseite im Spielablauf blättern die beiden nicht gezeichneten Pfeilflächen den Spieltag, im Ring über fünf (Datei
+    /// 0x301FC–0x30244, Nachbildung <c>r36_funde_reste.py</c>, Abschnitt 4); die Minute bleibt in der Überschrift, am eigenen Spieltag steht wieder
+    /// der laufende Stand.
+    /// </summary>
+    [Fact]
+    public void LiveGroupPage_HiddenArrowsTurnTheDay()
+    {
+        var game = Synthetic();
+        var host = new ScreenHost(null!) { Session = new GameSession(game) };
+        CupPairingRow[] live = [new(NationalTeams.First, NationalTeams.First + 1, 7, 6)];
+        var screen = new CupPairingsScreen(host, new Dummy(host), 0, 2, live, liveMinute: 20);
+        host.Show(screen);
+        foreach (var (x, day) in new[] { (60, 1), (60, 0), (60, 4), (260, 0), (260, 1) })
+        {
+            screen.Update(Click(x, 200), host.Actions);
+            Assert.Equal(day, screen.Day);
+            Assert.Equal("Gruppe 1   20. Min.", screen.Title);
+            Assert.Equal(3, screen.Rows.Count);
+            Assert.False(screen.Info.Visible);
+        }
+        screen.Update(Click(260, 200), host.Actions);
+        Assert.Equal(live, screen.Rows);
+        Assert.Same(screen, host.Current);
+    }
+
+    /// <summary>
     /// WM-Seiten im Spielablauf: [ORIGINAL] Linksklick öffnet nur das Gegner-Fenster eines Landes, die Seite schließt die rechte Taste (Datei
     /// 0x30247–0x30334, 0x33B05–0x33B38; <c>r36_funde_live.py</c>, Abschnitt 6). Vorher schloss jeder Klick.
     /// </summary>

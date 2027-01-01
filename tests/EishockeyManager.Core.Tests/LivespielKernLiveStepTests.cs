@@ -156,9 +156,9 @@ public sealed class LivespielKernLiveStepTests
             var actual = day.Finish();
             Assert.Equal(expected.Select(Fingerprint), actual.Select(Fingerprint));
             RecoverDecidedPairings(a, pairs, expected);
-            // [ORIGINAL] Merker [0xE2A7] des Torschützen gilt über alle Paarungen (MatchEngine.Statistics.cs); welche Wahl zuletzt kam,
+            // [ORIGINAL] Merker [0xE2A7] des Torschützen (und [0xE2A6] der Vorlage) gilt über alle Paarungen (MatchEngine.Statistics.cs); welche Wahl zuletzt kam,
             // hängt am verschränkten Ablauf der Minuten, nicht an der Paarung. Der Paarung-für-Paarung-Weg endet deshalb mit einem anderen Platz.
-            a.Matches.ScorerRegister.Slot = b.Matches.ScorerRegister.Slot;
+            (a.Matches.ScorerRegister.Slot, a.Matches.ScorerRegister.AssistSlot) = (b.Matches.ScorerRegister.Slot, b.Matches.ScorerRegister.AssistSlot);
             // [ORIGINAL] Das angezeigte Penaltyschießen leert DGROUP 0xA88D und trägt nur seine Paarung ein (0x3901B); Paarung für Paarung folgen darauf
             // die Reihen der nächsten Paarungen.
             for (var row = 0; row < LiveScoreboard.MaxRows; row++)

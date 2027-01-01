@@ -7,7 +7,8 @@ namespace EishockeyManager.Desktop;
 /// <param name="Bounds">Lage und Größe.</param>
 /// <param name="WorkArea">Arbeitsbereich des Bildschirms, auf dem das Spiel steht.</param>
 /// <param name="Visible">Das Fenster wird schon angezeigt.</param>
-internal readonly record struct DialogState(UI.Rect Bounds, UI.Rect WorkArea, bool Visible);
+/// <param name="Maximized">Das Fenster ist maximiert: Seine Lage bleibt, die Frist läuft trotzdem.</param>
+internal readonly record struct DialogState(UI.Rect Bounds, UI.Rect WorkArea, bool Visible, bool Maximized = false);
 
 /// <summary>
 /// Hält einen Dialog mittig über dem Spiel, solange er sich öffnet. Einmal zurechtrücken genügt nicht: Windows setzt Größe und Lage nach der
@@ -31,7 +32,7 @@ internal sealed class DialogPlacement(UI.Rect game)
     public void Release() => _released = true;
 
     /// <summary>Nach jeder Änderung von Lage, Größe oder Sichtbarkeit aufrufen; der eigene Aufruf von <paramref name="move"/> zählt nicht.</summary>
-    /// <param name="read">Liest den Zustand; null, wenn er unbekannt oder der Dialog maximiert ist.</param>
+    /// <param name="read">Liest den Zustand; null, wenn er unbekannt ist.</param>
     /// <param name="move">Setzt die linke obere Ecke.</param>
     /// <param name="now">Laufende Zeit in Millisekunden.</param>
     public void Changed(Func<DialogState?> read, Action<int, int> move, long now)
@@ -48,6 +49,8 @@ internal sealed class DialogPlacement(UI.Rect game)
                     _released = true;
                     return;
                 }
+                if (state.Maximized)
+                    return;
                 var (x, y) = UI.WindowMode.CenterDialog(game, state.Bounds.W, state.Bounds.H, state.WorkArea);
                 if ((x, y) == (state.Bounds.X, state.Bounds.Y))
                     return;
@@ -183,10 +186,10 @@ internal static class WindowsFolderDialog
     {
         var target = new NativeRect { Left = area.X, Top = area.Y, Right = area.Right, Bottom = area.Bottom };
         var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (IsZoomed(dialog) || !GetWindowRect(dialog, out var bounds)
-                             || !GetMonitorInfo(MonitorFromRect(ref target, MonitorDefaultToNearest), ref monitor))
+        if (!GetWindowRect(dialog, out var bounds)
+            || !GetMonitorInfo(MonitorFromRect(ref target, MonitorDefaultToNearest), ref monitor))
             return null;
-        return new DialogState(ToRect(bounds), ToRect(monitor.Work), IsWindowVisible(dialog));
+        return new DialogState(ToRect(bounds), ToRect(monitor.Work), IsWindowVisible(dialog), IsZoomed(dialog));
     }
 
     private static UI.Rect ToRect(NativeRect rect) => new(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);

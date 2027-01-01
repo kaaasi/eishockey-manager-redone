@@ -56,6 +56,7 @@ public static partial class SaveGame
     internal static readonly SaveStages Stages = new(SchemaVersion, SchemaDescription,
         new SaveStage(81,
             new AddField("Tactics", "_tabLoaded", false),
+            new AddField("ScorerRegister", "AssistSlot", 0),
             new ConvertField("GameState", "_tacticsBlock", "Int32[]", FirstTabIfEmpty)));
 
     /// <summary>

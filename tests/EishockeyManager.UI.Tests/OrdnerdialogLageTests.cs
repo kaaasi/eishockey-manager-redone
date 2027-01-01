@@ -26,7 +26,7 @@ public class OrdnerdialogLageTests
         public Func<Rect, Rect>? AfterMove { get; set; }
 
         public void Notify() => _placement.Changed(
-            () => Maximized ? null : new DialogState(Bounds, workArea, Visible),
+            () => new DialogState(Bounds, workArea, Visible, Maximized),
             (x, y) =>
             {
                 Moves++;
@@ -145,6 +145,21 @@ public class OrdnerdialogLageTests
         dialog.Set(new Rect(-8, -8, 1936, 1048));
         dialog.Show();
         Assert.Equal(0, dialog.Moves);
+    }
+
+    /// <summary>Die Frist läuft auch maximiert: Wer den Dialog gleich wiederherstellt, findet ihn mittig, nach dem Öffnen dort, wo Windows ihn hinsetzt.</summary>
+    [Theory]
+    [InlineData(500, 838, 391)]
+    [InlineData(60000, 40, 50)]
+    public void MaximiertGeoeffnet_Wiederhergestellt(int after, int x, int y)
+    {
+        var dialog = new FakeDialog(GameWindow, WorkArea) { Maximized = true };
+        dialog.Set(new Rect(-8, -8, 1936, 1048));
+        dialog.Show();
+        dialog.Now += after;
+        dialog.Maximized = false;
+        dialog.Set(new Rect(40, 50, 700, 500));
+        Assert.Equal(new Rect(x, y, 700, 500), dialog.Bounds);
     }
 
     /// <summary>Beim Wechsel auf einen Bildschirm mit anderer Skalierung ändert Windows während des Verschiebens die Größe.</summary>
