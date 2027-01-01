@@ -61,7 +61,7 @@ public sealed class VerlaufFile84FelderTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            BoersentagJeManagerTests.Seed);
+            BoersentagJeManagerTests.Seed, originalValue: true);
         for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 40, "Saisonende nicht erreicht");

@@ -18,7 +18,7 @@ public sealed class WeltkugelZweiteSaisonTests
         OriginalSaveGame.Read(File.ReadAllBytes(TransferOriginalTests.OriginalSave("verlauf/file80-weltkugel/" + file)));
 
     private static GameState Import(string file, bool resumeTurn = true) =>
-        GameState.ImportOriginal(Read(file), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, resumeTurn);
+        GameState.ImportOriginal(Read(file), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, resumeTurn, originalValue: true);
 
     /// <summary>Spielt über die Session bis nach dem nächsten Saisonwechsel und dem Sprung zum ersten WM-Tag.</summary>
     private static void PlayToNextWorldCup(GameSession session)
@@ -150,7 +150,7 @@ public sealed class WeltkugelZweiteSaisonTests
     {
         var save = OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));
         change?.Invoke(save);
-        return GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+        return GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, originalValue: true);
     }
 
     /// <summary>
@@ -223,10 +223,10 @@ public sealed class WeltkugelZweiteSaisonTests
         var database = ClubDatabase.Parse(OriginalExportTests.RawDatabase());
         var saved = GameState.ImportOriginal(save, database, Seed, resumeTurn: false);
         Assert.False(saved.National.WorldOnly);
-        Assert.Equal(saved.National.NationalAccount, GameState.ImportOriginal(save, database, Seed).National.NationalAccount);
+        Assert.Equal(saved.National.NationalAccount, GameState.ImportOriginal(save, database, Seed, originalValue: true).National.NationalAccount);
     }
 
-    /// <summary>Modus 4 im Menü des Markierungstags (14. April), Manager 1 ist nach dem 13. April zum Bundestrainer ernannt.</summary>
+    /// <summary>Modus 4 im ersten Zug des Bundestrainers (14. April), Manager 1 ist nach den Menüs der Vereinsmanager ernannt.</summary>
     private static GameState MarkerDayWithCoach()
     {
         var setup = new GameSetup();
@@ -234,7 +234,7 @@ public sealed class WeltkugelZweiteSaisonTests
         setup.Managers.Add(new ManagerSetup { Name = "B", ClubIndex = 2 });
         var game = NewGame.Create(ClubDatabase.Parse(OriginalExportTests.RawDatabase()), setup, 3);
         ManagedSquads.PlayAtTopStrength(game, 1);
-        NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+        NationalCoachMode4Tests.PlayToCoachTurn(game);
         Assert.NotNull(game.National.NationalCoach); // Vorbedingung: ein Managerverein unter den ersten fünf
         Assert.Equal(1, Budgets(game));
         return game;

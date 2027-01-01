@@ -26,7 +26,11 @@ public static partial class OriginalImport
     /// bleibt – wie bei jedem anderen Ladefehler.
     /// </para>
     /// </summary>
-    public static OriginalImportResult TryImport(ReadOnlySpan<byte> data, ClubDatabase database, int seed)
+    public static OriginalImportResult TryImport(ReadOnlySpan<byte> data, ClubDatabase database, int seed) =>
+        TryImport(data, database, seed, originalValue: false);
+
+    /// <summary>Zugang mit der Regel für den Torhüterwert (<see cref="GameState.ImportOriginal"/>); <c>true</c> nur für Vergleiche mit dem Original.</summary>
+    internal static OriginalImportResult TryImport(ReadOnlySpan<byte> data, ClubDatabase database, int seed, bool originalValue)
     {
         OriginalSaveGame save;
         try
@@ -41,7 +45,7 @@ public static partial class OriginalImport
             return new(null, true, "Prüfsumme falsch.");
         try
         {
-            return new(GameState.ImportOriginal(save, database, seed), false, null);
+            return new(GameState.ImportOriginal(save, database, seed, originalValue: originalValue), false, null);
         }
         catch (Exception e)
         {

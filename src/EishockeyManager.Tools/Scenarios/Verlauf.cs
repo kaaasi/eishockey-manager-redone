@@ -60,6 +60,10 @@ namespace EishockeyManager.Tools.Scenarios;
 /// Ebenso das Überschreiben der Oberliga-Paarungen durch die Strafbank von Manager 0 (<see cref="PenaltyBoxRecord.OriginalPairOverwrite"/>,
 /// wie das Spiel mit <c>EM_VERLAUF_PAARUNGSLISTE_SPIEL=1</c>).
 /// </para>
+/// <para>
+/// Der Wert eines Torhüters zählt die Gegentore wie das Original (<see cref="OriginalPlayerValueRule"/>, schon beim Laden);
+/// <c>EM_VERLAUF_TORHUETERWERT_SPIEL=1</c> rechnet ihn wie das Spiel ohne sie.
+/// </para>
 /// </summary>
 internal static class Verlauf
 {
@@ -102,6 +106,8 @@ internal static class Verlauf
             var context = SaveContext.For(d.Host);
             context.Directory = directory;
             context.AutoSaveOverride = false;
+            var originalValue = Count("EM_VERLAUF_TORHUETERWERT_SPIEL") == 0;
+            context.Importer = (data, database, seed) => OriginalImport.TryImport(data, database, seed, originalValue);
 
             var title = new TitleScreen(d.Host);
             d.Host.Show(title);
@@ -157,6 +163,8 @@ internal static class Verlauf
                     d.Advance();
             }
 
+            if (d.Host.View.GameOrNull != game || game.ValueRule.CountsGoalsAgainst != originalValue)
+                throw new InvalidOperationException("Spielstand während des Tags ersetzt: Regel des Torhüterwerts nicht mehr gesichert.");
             game.Options.ManagerDayMinuteLoop = managerDay;
             d.Save("01_hauptmenue");
             File.WriteAllBytes(Path.Combine(target, "tag.ems"), SaveGame.Save(game));

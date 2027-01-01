@@ -141,7 +141,7 @@ public sealed partial class TransferMarket
         // neuen Platzes bleibt (Datei 0x4783A, 0x47929 A118, Contracts.LoanSalary).
         var lastImage = LastMarketSlotImage(game); // Markt-Platz 10 vor dem neuen Kaderplatz (SquadResidue.cs)
         var start = newSlot ?? SquadSlotRules.Roll(game.OriginalRandom);
-        var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, game.OriginalRandom) : 0;
+        var loanSalary = loan ? Contracts.LoanSalary(game, manager, listing.Player, start, game.OriginalRandom, listing.Seller is not null) : 0;
         if (!loan)
             listing.Player.ApplyNewSlot(start, fromManager: listing.Seller is not null);
         game.Book(manager, FinanceCategory.Transfers, -offer);
@@ -220,7 +220,7 @@ public sealed partial class TransferMarket
         {
             Player = player,
             From = club,
-            Price = player.PurchasePrice > 0 ? player.PurchasePrice : Price(player),
+            Price = player.PurchasePrice > 0 ? player.PurchasePrice : game.Squads.ListPrice(player),
             Seller = manager,
             ListedDay = game.Cups.PlayedMatchDays,
         });
@@ -340,8 +340,7 @@ public sealed partial class TransferMarket
         if (bid.IsRolled || !_bids.Any(open => ReferenceEquals(open, bid)))
             return;
         var random = game.OriginalRandom;
-        var withOffer = PlayerValue.Compute(PlayerValue.Inputs(bid.Listing.Player, bid.Listing.From, bid.Buyer),
-            PlayerValueKind.Price, (a, b) => TransferRules.Random16(random, a, b));
+        var withOffer = game.Squads.PriceWithOffer(bid.Listing.Player, bid.Listing.From, bid.Buyer, random);
         bid.Amount = TransferRules.BidAmountThirds(withOffer, random) / 3;
     }
 

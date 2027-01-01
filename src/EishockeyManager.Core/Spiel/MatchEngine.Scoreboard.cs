@@ -131,10 +131,10 @@ public sealed partial class LiveScoreboardRow
 ///   Endmarke DGROUP 0x23B) und die Zähler (Datei 0x53CC8) kennen nur vier; mehr markierte Paarungen verhindert im Original
 ///   die Grenze in 0xAE2B.</item>
 /// <item>[APPROX] Das Remake hat keinen gemeinsamen Einstieg „Spieltagsablauf“: Eine neue Liste beginnt, wenn Saison, Tag oder
-///   Wettbewerb wechseln oder ein Verein einer vorhandenen Reihe noch einmal spielt (je Spieltagsablauf spielt jeder Verein
+///   Wettbewerb wechseln (Play-offs und Aufstiegsrunden zählen als einer, <see cref="SameRun"/>) oder ein Verein einer vorhandenen Reihe noch einmal spielt (je Spieltagsablauf spielt jeder Verein
 ///   höchstens einmal).</item>
-/// <item>Das Penaltyschießen 0x3901B baut die Reihen für seine Anzeige neu auf (Datei 0x3929E–0x39345); das gehört zur Anzeige
-///   des Penaltyschießens und ist hier nicht nachgebaut.</item>
+/// <item>Das Penaltyschießen 0x3901B baut die Reihen für seine Anzeige neu auf (Datei 0x3929E–0x39345); davon führt das Remake nur
+///   DGROUP 0xA88D (<see cref="CompetitionModule.RecordShootoutRow"/>).</item>
 /// </list>
 /// Die Liste ist Darstellungszustand (DGROUP, nicht im Spielstand) und wird nicht gesichert.
 /// </summary>
@@ -175,7 +175,14 @@ public sealed class LiveScoreboard
     internal void AddNotice(GoalNotice notice) => notices.Add(notice);
 
     internal bool Matches(int season, int day, MatchCompetition competition, int home, int away) =>
-        Season == season && Day == day && Competition == competition && RowOf(home) is null && RowOf(away) is null;
+        Season == season && Day == day && SameRun(Competition, competition) && RowOf(home) is null && RowOf(away) is null;
+
+    /// <summary>[ORIGINAL] Laufen Paarungen beider Wettbewerbe in einem Aufruf von 0x36B5D? Play-offs und Aufstiegsrunden mit Maske 0xC (Datei 0x31A3C).</summary>
+    internal static bool SameRun(MatchCompetition a, MatchCompetition b)
+    {
+        static bool Postseason(MatchCompetition c) => c is MatchCompetition.Playoff or MatchCompetition.Relegation;
+        return a == b || Postseason(a) && Postseason(b);
+    }
 
     internal LiveScoreboardRow? Add(int home, int away)
     {

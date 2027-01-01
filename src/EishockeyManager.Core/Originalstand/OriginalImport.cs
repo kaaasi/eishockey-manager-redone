@@ -159,7 +159,9 @@ public sealed partial class GameState
     /// Listenwechsels und Faktor der Gehaltsforderung) bzw. Tageswechsel nach dem Laden eines im Menü des Markierungstags gesicherten
     /// Stands (<see cref="ReopenMarkerDayAfterLoad"/>). <c>false</c> liefert den Stand des HOK ohne diese Züge – für Rundreisen
     /// und Feldvergleiche, die den gesicherten Stand selbst prüfen.</param>
-    internal static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true)
+    /// <param name="originalValue">Torhüterwert mit Gegentoren wie im Original (<see cref="OriginalPlayerValueRule"/>), nur für Vergleiche mit dem
+    /// Original; gilt schon beim Laden (Listenwechsel des Wiedereintritts).</param>
+    internal static GameState ImportOriginal(OriginalSaveGame save, ClubDatabase database, int seed, bool resumeTurn = true, bool originalValue = false)
     {
         ArgumentNullException.ThrowIfNull(save);
         ArgumentNullException.ThrowIfNull(database);
@@ -168,7 +170,7 @@ public sealed partial class GameState
         if (managerCount is < 1 or > GameSetup.MaxManagers)
             throw new InvalidDataException($"Zahl der Manager {managerCount} (DGROUP 0x386) ungültig.");
 
-        var game = CreateImported(save, database, clubOf, managerCount, seed);
+        var game = CreateImported(save, database, clubOf, managerCount, seed, originalValue);
         var loaded = game.OriginalRandom.Capture();
         game.Seasons.ReplayTo(save);
         game.ApplyOriginal(save, clubOf, database, resumeTurn);
@@ -254,7 +256,8 @@ public sealed partial class GameState
 
     // ---- (1) Spielstart ----------------------------------------------------------------------------------------
 
-    private static GameState CreateImported(OriginalSaveGame save, ClubDatabase database, int[] clubOf, int managerCount, int seed)
+    private static GameState CreateImported(OriginalSaveGame save, ClubDatabase database, int[] clubOf, int managerCount, int seed,
+        bool originalValue)
     {
         // [ORIGINAL] Laden im Original: Startpfad bis zur Spielvorbereitung (srand(time(0)) Nr. 2, Aufwärmen, Mischung, Sitzungskennung);
         // der Lader 0x5C3E3 zieht nicht, das HOK sichert keinen Zufallszustand (analyse/zufall-zugkarte.md „Spielstand geladen“).
@@ -329,7 +332,7 @@ public sealed partial class GameState
             return club;
         }).ToList();
 
-        var game = new GameState
+        var game = new GameState(originalValue)
         {
             Setup = setup,
             Clubs = clubs,

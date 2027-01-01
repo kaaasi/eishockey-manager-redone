@@ -122,7 +122,7 @@ public static partial class MatchEngine
     /// Einstellung <see cref="GameOptions.ManagerDayMinuteLoop"/>); das Remake je Paarung. An einem Termin mit
     /// beiden Wegen rechnet die Minutenschleife zuerst (danach zählen ihre Paarungen für den schnellen Weg als gerechnet, wie die
     /// Markierung 0x37211 nach Minute 60), dann die Paarungen des schnellen Wegs in ihrer Reihenfolge. Termine mit Paarungen
-    /// verschiedener Wettbewerbe (Maske 0xC: Play-off und Aufstiegsrunde) laufen je Wettbewerb, weil der Ablauf sie getrennt aufruft.
+    /// zweier Wettbewerbe (Maske 0xC: Play-off und Aufstiegsrunde) stehen gemeinsam in der Vorgabe (<see cref="Playoffs.PlayDate"/>).
     /// <paramref name="played"/> bekommt Index (Vorgabe) und Bericht jeder Paarung, sobald sie gerechnet ist; das Ergebnis hält die
     /// Berichte in der Reihenfolge der Vorgabe.
     /// </summary>

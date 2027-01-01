@@ -42,8 +42,14 @@ public abstract class GameModule
 public sealed partial class GameState
 {
     /// <summary>[REMAKE] Legt die Module an; ihre Reihenfolge ist ohne Bedeutung, kein Modul greift beim Anlegen auf ein anderes zu.</summary>
-    public GameState()
+    public GameState() : this(originalValue: false)
     {
+    }
+
+    /// <param name="originalValue">Torhüterwert mit Gegentoren wie im Original (<see cref="OriginalPlayerValueRule"/>), nur für Vergleiche.</param>
+    internal GameState(bool originalValue)
+    {
+        ValueRule = PlayerValueRule.Create(this, originalValue);
         Statistics = new StatisticsModule(this);
         Matches = new MatchModule(this);
         Squads = new SquadModule(this);
@@ -53,6 +59,9 @@ public sealed partial class GameState
         National = new NationalModule(this);
         Seasons = new SeasonModule(this);
     }
+
+    /// <summary>Regel für den Wert der Torhüter; ohne Zustand.</summary>
+    internal PlayerValueRule ValueRule { get; }
 
     /// <summary>Statistik: Ewige Tabelle, Bilanzen, Verlauf, Serien, Fair-Play.</summary>
     public StatisticsModule Statistics { get; }

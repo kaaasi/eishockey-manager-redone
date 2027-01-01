@@ -15,7 +15,7 @@ public sealed class HokSpielendeFelderTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
-        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, originalValue: true);
         return (original, game, OriginalSaveGame.Read(OriginalExport.Export(game, raw)));
     }
 

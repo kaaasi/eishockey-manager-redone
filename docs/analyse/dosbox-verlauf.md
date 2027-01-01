@@ -4,6 +4,80 @@ Stand 16.12.2026, lokale Claude-Code-Sessions auf JK-NUC6CAY (Windows 11 Pro, DO
 11.12.): Verlauf im Original per Skript sichern und Wiederholbarkeit belegen. **Teil 2** (Runde 31, 14.12.): Remake gegen Original,
 je Tag `emtool hok diff`. **Teil 3** (Runde 32, 16.12.): Nachmessung gegen `main` nach den Verlaufs-Spuren, #1296. Skripte und Anleitung: [tools/dosbox/README.md](../../tools/dosbox/README.md).
 
+## Verlauf ab FILE94 und FILE10 geklärt (Runde 36, Spur `verlauf-saison`)
+
+Stand 31.12.2026. **Ergebnis: Der Zustand beider Ströme (rand, lrandom) nach dem Tag ist an allen 71 Tagen gleich dem Original.** Die Mitschnitte der
+Tage 39, 44, 54, 55, 57, 58 und 59 (Referenz-Repo, `file94-saison/mitschnitt/`) bestätigen es Zug für Zug: 143.002 Züge, Strom, Reihenfolge und Ergebnis alle gleich.
+Nur an je sechs Zügen der Tage 39 und 54 übergibt das Original die Grenzen als random(1, 0), das Remake als random(0, 1); das Ergebnis ist gleich. Messung: Szenario `verlauf-tag` je Tag aus dem Stand des Originals vom Vortag, `emtool hok diff` (ohne `--alle`), Zustand gegen `zustand.txt`;
+vorher und nachher mit `EM_VERLAUF_MEISTERREST=1` (ohne den Schalter hat Tag 60 27 → 25 und Tag 61 1 → 1 Felder: Werbebewertung von Manager 1 nach dem
+Saisonwechsel, bekannte `[ABWEICHUNG]`). Der Torhüterwert zählt im Vergleich die Gegentore wie das Original, im Spiel nicht (unten). Test: `VerlaufFile94Tests`.
+
+| Tag (FILE94) | Felder vorher | nachher | Rest |
+|---:|---:|---:|---|
+| 1 | 22 | 22 | D294 |
+| 2 | 19 | 19 | D294 |
+| 3 | 14 | 14 | D294 |
+| 5 | 1 | 0 | – |
+| 6 | 7 | 7 | D294 |
+| 7 | 3 | 0 | – |
+| 8 | 1 | 1 | AB7B |
+| 9 | 1 | 0 | – |
+| 14 | 5 | 5 | D294 |
+| 18 | 3 | 1 | AB7B |
+| 21 | 1 | 0 | – |
+| 22 | 1 | 0 | – |
+| 23 | 1 | 0 | – |
+| 24 | 9 | 0 | – |
+| 25 | 12 | 10 | D294 |
+| 26 | 10 | 7 | D294 |
+| 29 | 34 | 0 | – |
+| 30 | 10 | 8 | D294 |
+| 36 | 4 | 4 | D294 |
+| 39 | 41 (Zustand anders) | 0 | – |
+| 42 | 2 | 0 | – |
+| 44 | 23 (Zustand anders) | 0 | – |
+| 45 | 2 | 0 | – |
+| 46 | 6 | 6 | D294 |
+| 48 | 13 | 13 | D294 (6), Strafbank (7) |
+| 54 | 35 (Zustand anders) | 0 | – |
+| 55 | 321 (Zustand anders) | 4 | D294 |
+| 56 | 2 | 0 | – |
+| 57 | 797 (Zustand anders) | 13 | D294 |
+| 58 | 297 (Zustand anders) | 0 | – |
+| 59 | 46 (Zustand anders) | 3 | D294 |
+| 60 | 6 | 4 | Zuschauerstatistik (4) |
+
+Die übrigen 29 Tage der Saison (4, 10, 11, 12, 13, 15, 16, 17, 19, 20, 27, 28, 31, 32, 33, 34, 35, 37, 38, 40, 41, 43, 47, 49, 50, 51, 52, 53, 61) hatten vorher und nachher 0 Felder. FILE10 „nur Fahne“: Tag 7 12 → 11 (Rest D294), die anderen neun Tage 0 → 0.
+
+**Ursachen:**
+
+| Ursache im Remake | em.exe | Tage |
+|---|---|---|
+| Preis und Gehalt eines neuen Markt-Platzes kamen vom alten Kaderplatz statt vom neuen: Zähler aus dem Pool +0x1B (beim Torhüter Gegentore), Spiele beim Verein und Strafen 0; Spielklasse nach der Satznummer (erst über 52 Klasse 1, das Land im ersten Ländersatz also Klasse 4) | 0x42CB1 → 0x4975C, 0x497A1; 0x34FD5 | 5, 7, 9, 18, 24, 26, 29, 30, 42, 45; Fahne 7 |
+| Der Wert eines Torhüters rechnete mit 0 Toren; 0x49DA9 liest +0x03 für jede Rolle, beim Torhüter stehen dort die Gegentore. Fehler des Originals, nur im Vergleich nachgebildet | 0x49DA9 | 29, 39, 44, 54, 56–59 |
+| Play-offs und Aufstiegsrunden liefen nacheinander statt in einer Minutenschleife; die Auslosung der Aufstiegsrunden zog Zufall, das Original keinen | 0x31A3C, 0x31ACC (Maske 0xC); 0x30427 | 54, 55, 57 |
+| Plätze und Füllpaare von Gruppen und K.-o.-Runden im Export | 0x3043E, 0x306D4–0x30717, 0x30831, 0x3144F, 0x31A61 | 21–26, 54–58 |
+| Das angezeigte Penaltyschießen legt die Anzeigereihen DGROUP 0xA88D neu an | 0x392A7–0x392D6, 0x39345 | 56 |
+| Play-off-Felder: eine Marke für den Zusatzwurf des schnellen Wegs, Siege beendeter Runden, Füllwerte, nur das nächste Spiel als offen | 0x37761; DGROUP 0x5C4B, 0x5D3B, 0xD0E5 | 54, 57, 58 |
+| Ernennung des Bundestrainers und Würfe Deutschlands kamen am 13. April vor den Menüs statt danach | 0x55332–0x553A2 → 0x554D9 | 59 |
+| Das nicht nötige dritte Spiel des DEB-Pokal-Endspiels fehlte als 0:0 im Export | 0x34B3E | 59 |
+| Satznummern am Saisonwechsel: Kaderplatz +0x16 und DGROUP 0x38B behalten die Nummer; der Oberliga-Austausch zählte schon in der Folge davor | 0x56238 | 60 |
+
+**Reste:** D294 = Speicherreste hinter dem Text im Nachrichtenblock, auch zwischen zwei Läufen des Originals verschieden. AB7B = 0:0 einer schon entschiedenen
+Pokalpaarung am dritten Termin (0x34B3E; Fehler des Originals, nicht nachgebaut). Strafbank = Tore in der überschriebenen Oberliga-Paarung:
+Der Vergleichsschalter `OriginalPairOverwrite` schreibt sie wie in einer Managerpaarung auf freie Kaderplätze (Satz 2) und Pool 0 gut, das Original nicht (wie bei
+FILE73, Tag 1 und 12); im Spiel wirkt der Schalter nicht. Zuschauerstatistik = Managersatz +0x114/+0x115, Gegner nach dem Satztausch (bekannte `[ABWEICHUNG]`).
+
+**Ältere Verläufe** vorher und nachher gleich: FILE73 (Tag 1–15) 5, 24, 0, 0, 0, 2, 0, 0, 0, 0, 0, 7, 0, 7, 0; FILE52 alle 0; FILE84 (mit `MEISTERREST=1`) 6, 29, 0, 0, 0, 0;
+`file80-weltkugel` 1, 1, 1, 1, 1, 1, 2, 1, 1, 1 (Tag 8–10 mit `OHNE_AUTO=1`, die Aufnahme lässt den WM-Kader dort leer).
+
+**Leihgehalt:** 0x42CB1 rechnet es am neuen Kaderplatz (Spiele beim Verein und Strafen 0, gewürfelte Tendenz), `Contracts.LoanSalary` ebenso; in den Verläufen kommt keine
+Leihe vor (Nachbildung mit Art 99 im Review `2026-12-31-verlauf-saison.md`, P3-3).
+
+**Torhüterwert im Spiel** (`[ABWEICHUNG]`, `PlayerValueRule`): Gegentore zählen bei Preis und Gehalt weder als Plus noch als Minus. Die Formel des Originals rechnet nur ein Import mit
+`originalValue` (Szenario `verlauf-tag`, `emtool abgleich`, Tests); mit `EM_VERLAUF_TORHUETERWERT_SPIEL=1` rechnet das Szenario wie das Spiel. Dann weichen in FILE94 zusätzlich
+die Tage 7, 9, 18, 26, 29, 30, 39, 42, 44, 54, 56, 57 und 58 ab, an 39, 44 und 58 auch der Zufallszustand (dort hängen Züge am Wert).
+
 ## Ganze Saison ab FILE94 (Runde 36, Spur `dosbox-saison`, R36-D1 = A)
 
 Stand 31.12.2026, lokale Claude-Code-Session auf JK-OPTIPLEX (Windows 11 Pro, DOSBox Staging 0.83.1).
@@ -33,17 +107,18 @@ je Tag Prüfsumme und Startuhr in `verlauf.txt`, Datum und Zufallszustand in `zu
 | Verlauf | Tage | von – bis | Play-off | DEB-Pokal | Europacup | WM | Monatswechsel |
 |---|---:|---|---:|---:|---:|---:|---:|
 | FILE94 Saison | 61 | 13.09.1993 – 13.09.1994 | 5 | 14 | 6 | 1 | 8 |
-| FILE10 „nur Fahne“ | 10 | 13.09.1993 – 08.10.1993 | 0 | 2 | 0 | 0 | 1 |
+| FILE10 „nur Fahne“ | 10 | 13.09.1993 – 08.10.1993 | 0 | 3 | 0 | 0 | 1 |
 
 | Wettbewerb | Tage der Saison | gezählt an |
 |---|---|---|
-| Play-off | 55–59 | Blöcke CCB2 und CCA4 ändern sich; 55 und 56 mit Managerspiel, danach sind beide im Viertelfinale ausgeschieden |
+| Play-off | 55–59 | Blöcke CCB2 und CCA4 ändern sich; 55, 56 und 57 mit Managerspiel, mit dem dritten Spiel an Tag 57 scheiden beide im Viertelfinale aus |
 | DEB-Pokal | 5, 6, 8, 16, 17, 18, 32, 35, 38, 44, 45, 47, 58, 59 | Block D075 ändert sich |
 | Europacup | 21–26 | Pokalplätze 5CFB ab +0x60 und Gruppentore; Titel „Europacup“ an 21–25 fotografiert, Sieger an 26 |
 | WM | 60 | Titel „Weltmeisterschaft“; derselbe Tag bringt den Saisonwechsel |
 | Monatswechsel | 8, 19, 26, 39, 52, 57, 59, 60 | Monat des Datums anders als am Vortag; Tag 60 überspringt mehrere Monate |
 
-Die Fahne-Tage: Pokal 5 und 6, Monatswechsel 7. Tag 57 springt vom 10.02. auf den 27.03.1994: Ohne Manager in den Play-offs rechnet das Original sie durch.
+Die Fahne-Tage: Pokal 5, 6 und 7 (Tag 7: Rundenende mit Auslosung, wie Tag 18 und 47 der Saison), Monatswechsel 7. Tag 57 springt vom 10.02. auf den 27.03.1994:
+Nach dem dritten Spiel ist kein Manager mehr in den Play-offs, das Original rechnet sie durch.
 Ende an Tag 61, dem ersten Spieltag nach dem Wechsel (höchstens 95 Tage waren vorgesehen).
 
 **Antworten auf Fragen:** Pokalauslosung live verfolgen: „Kein Gedanke“ (Saison Tag 8, 18, 38, 60; Fahne Tag 7). Aufstellung nach einer Verletzung im Spiel: per

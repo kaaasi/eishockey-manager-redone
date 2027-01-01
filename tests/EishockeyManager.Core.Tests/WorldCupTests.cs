@@ -160,11 +160,11 @@ public class WorldCupTests
     [Fact]
     public void MultiSeasonProbe_FourSeasonChanges_PassiveAndActiveManager()
     {
-        // Die Probe hängt an der Saat (Saat 6): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
+        // Die Probe hängt an der Saat (Saat 4): Liga- und Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je
         // Manager (0x3CFA0, Datei 0x3D330); die Probe setzt gleichbleibende Plätze voraus (Testaufbau 9 Sitz-, 0 Stehplätze).
         // Sperrt ein Stadionschaden die Sitzplätze (mindestens 100, Datei 0x3D083), ist die Kapazität am Saisonende 0 bei
-        // gebuchtem Eintritt; bei 4, 5 und 11 ist das so, die übrigen unter 1–12 erfüllen die Vorbedingung.
-        var game = Create(6, true, 33, 4);
+        // gebuchtem Eintritt; bei 2, 3, 6 und 10 ist das so, die übrigen unter 1–12 erfüllen die Vorbedingung.
+        var game = Create(4, true, 33, 4);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         foreach (var manager in game.Managers)

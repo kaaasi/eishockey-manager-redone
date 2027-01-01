@@ -20,7 +20,7 @@ public sealed class HokLaenderwanderungTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
-        var game = GameState.ImportOriginal(Read(from), ClubDatabase.Parse(raw), seed);
+        var game = GameState.ImportOriginal(Read(from), ClubDatabase.Parse(raw), seed, originalValue: true);
         game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
         var expected = Read(to).Block("far:9657");

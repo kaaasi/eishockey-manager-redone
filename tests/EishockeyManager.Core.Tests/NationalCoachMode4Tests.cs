@@ -24,6 +24,22 @@ public class NationalCoachMode4Tests
         Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
     }
 
+    /// <summary>
+    /// Spielt bis zum ersten Zug des Bundestrainers am 14. April: [ORIGINAL] Die Ernennung folgt erst nach den Menüs aller Vereinsmanager
+    /// (Datei 0x55332–0x553A0, dann 0x553A2 ff.), an ihrem Halt gibt es noch keinen Bundestrainer.
+    /// </summary>
+    internal static void PlayToCoachTurn(GameState game)
+    {
+        PlayToClubSeasonEnd(game);
+        for (var turns = 0; !game.National.NationalTurn; turns++)
+        {
+            Assert.Null(game.National.NationalCoach);
+            Assert.True(turns < game.Managers.Count, "kein Manager unter den ersten fünf ernannt");
+            game.Continue();
+        }
+        Assert.Equal(SeasonCalendar.ClubSeasonEnd + 1, game.CurrentDay);
+    }
+
     /// <summary>Erwarteter Bundestrainer: Manager des höchsten Vereins unter den ersten fünf der 1. Liga.</summary>
     private static int? ExpectedCoach(GameState game)
     {
@@ -41,7 +57,7 @@ public class NationalCoachMode4Tests
         // Vorbedingung Tabellenplatz; Verletzungen (0x38B8F) schwächen den Kader; Penaltyschießen: nur Verein 2
         // (Manager 1) stark, sonst kann Verein 8 vor ihm landen.
         ManagedSquads.PlayAtTopStrength(game, 1);
-        PlayToClubSeasonEnd(game);
+        PlayToCoachTurn(game);
 
         Assert.Equal(1, ExpectedCoach(game)); // Vorbedingung: Verein 2 unter den ersten fünf, Verein 8 nicht
         var coach = Assert.IsType<NationalCoach>(game.National.NationalCoach);
@@ -65,7 +81,7 @@ public class NationalCoachMode4Tests
         // Datei 0x07215), die Minutenrechnung der Liga- und Pokaltermine (0x37A62) und Stadionschäden (0x3CFA0, Datei 0x3D330).
         var game = GameModeTests.Create(1, true, true, 2, 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
-        PlayToClubSeasonEnd(game);
+        PlayToCoachTurn(game);
         var top = game.Seasons.FinalTables()[League.Bundesliga].Take(5).ToList();
         // Vorbedingung ausdrücklich – beide Managervereine (1 und 2) unter den ersten fünf.
         Assert.True(top.Contains(1) && top.Contains(2), $"Vorbedingung verletzt: erste fünf {string.Join(", ", top)}");
@@ -80,6 +96,8 @@ public class NationalCoachMode4Tests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.Null(ExpectedCoach(game));
+        while (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1)
+            game.Continue();
         Assert.Null(game.National.NationalCoach);
         Assert.Empty(game.National.NationalBookings);
     }
@@ -94,6 +112,8 @@ public class NationalCoachMode4Tests
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(game);
         Assert.NotNull(ExpectedCoach(game));
+        while (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1)
+            game.Continue();
         Assert.Null(game.National.NationalCoach);
     }
 
@@ -107,7 +127,7 @@ public class NationalCoachMode4Tests
         // Tageslaufs (Datei 0x54CC2).
         var game = GameModeTests.Create(4, true, true, 1);
         ManagedSquads.PlayAtDatabaseStrength(game); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
-        PlayToClubSeasonEnd(game);
+        PlayToCoachTurn(game);
         Assert.NotNull(game.National.NationalCoach);
         Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), game.National.NationalRatings(NationalTeams.Germany));
 
@@ -115,6 +135,8 @@ public class NationalCoachMode4Tests
 
         ManagedSquads.PlayAtDatabaseStrength(without); // Vorbedingung Tabellenplatz (Managerteil der Spielberechnung, 0x98F8)
         PlayToClubSeasonEnd(without);
+        Assert.Equal(NationalTeamRatings.Of(NationalTeams.Germany), without.National.NationalRatings(NationalTeams.Germany)); // Würfe erst nach dem Menü
+        without.Continue();
         Assert.Null(without.National.NationalCoach);
         Assert.NotEqual(NationalTeamRatings.Of(NationalTeams.Germany), without.National.NationalRatings(NationalTeams.Germany));
     }
@@ -197,7 +219,10 @@ public class NationalCoachMode4Tests
         Assert.Null(game.National.NationalCoach);
         Assert.False(game.National.NationalTurn);
         PlayToClubSeasonEnd(game);
-        Assert.Equal(ExpectedCoach(game), game.National.NationalCoach?.Manager);
+        var expected = ExpectedCoach(game);
+        while (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1 && !game.National.NationalTurn)
+            game.Continue();
+        Assert.Equal(expected, game.National.NationalCoach?.Manager);
     }
 
     // ---- Mehrsaisonprobe Modus 4 (4 Saisonwechsel, passiv/aktiv) -------------------------------------------

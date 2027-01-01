@@ -17,7 +17,7 @@ public sealed class HokAngebotsbandenTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var seed = OriginalClock.Seed(new DateTime(1993, 9, 10, 8, 0, 12));
-        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG06.HOK"), ClubDatabase.Parse(raw), seed);
+        var game = GameState.ImportOriginal(Read("verlauf/file52/TAG06.HOK"), ClubDatabase.Parse(raw), seed, originalValue: true);
         game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw)).Block("C313");
         var expected = Read("verlauf/file52/TAG07.HOK").Block("C313");

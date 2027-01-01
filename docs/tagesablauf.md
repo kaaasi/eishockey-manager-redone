@@ -43,7 +43,8 @@ Tagesabschluss 0x3ED01 (Zinsen, Werbung, Börse, Monatsabschlüsse Ende Mai bis 
 danach die Werbeangebote des Saisonbeginns (0x56650). Gebucht wird im Buch der neuen Saison. Der 30. April hat im Original keinen
 Tagesabschluss (die WM-Schleife schließt zuletzt den 29. April ab, Zähler 232; R688S-01): elf Monatsabschlüsse je Jahr, kein April.
 
-Am Markierungstag (Tageswechsel zum 14. April) folgen nach Schritt 6 je Manager Neuaufstellung und Teamwerte 0x952C (Datei 0x552E3–0x55329). An den
+Am Markierungstag (Tageswechsel zum 14. April) folgen nach Schritt 6 je Manager Neuaufstellung und Teamwerte 0x952C (Datei 0x552E3–0x55329),
+dann die Menüs der Manager (Datei 0x55332) und erst danach Ernennung des Bundestrainers und Würfe Deutschlands (Datei 0x553A2–0x554D9). An den
 WM-Tagen danach kommt nur der Bundestrainer an den Zug (`GameState.StartTurns`, Datei 0x55731 → 0x55570).
 
 Nach dem 13. April ersetzt die WM-Schleife die Schritte 5–7 (`CupsNational.WorldCupLoop.cs`: (c) des Vortags, (d)). **Tag 0**

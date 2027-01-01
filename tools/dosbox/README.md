@@ -178,6 +178,8 @@ Modus „nur Weltkugel“ mit leerem WM-Kader (`file80-weltkugel` ab TAG07): Das
 (Gegenstück `weltkugel-auto`). Für den Vergleich mit den Ständen von `tage-sichern.ps1`, in denen das Original „Tag weiter“ abweist,
 vor dem Aufruf `$env:EM_VERLAUF_OHNE_AUTO = '1'` setzen.
 
+Torhüterwert: Das Szenario zählt die Gegentore wie das Original; `$env:EM_VERLAUF_TORHUETERWERT_SPIEL = '1'` rechnet ihn wie das Spiel ohne sie.
+
 Spielt einen Verlauf von `tage-sichern.ps1` im Remake nach (ohne DOSBox): je Tag Programmstart mit der Startuhr des Tags aus
 `verlauf.txt`, Ausgangsstand laden (Szenario `verlauf-tag`, `src/EishockeyManager.Tools/Scenarios/Verlauf.cs`), einmal „Tag weiter“,
 `emtool hok export`, `emtool hok diff` gegen `TAGk`. Dazu je Tag die Rundreise desselben Ausgangsstands ohne Tag: Abweichungen, die die

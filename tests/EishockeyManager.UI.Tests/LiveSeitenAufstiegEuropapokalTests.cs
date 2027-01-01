@@ -188,10 +188,10 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
     }
 
     /// <summary>
-    /// Erster Tag der Play-offs und Aufstiegsgruppen ohne markierten Verein, alle Seiten nach 20 eingeschaltet. Teile: beide
-    /// Aufstiegsgruppen, dann die Play-offs, jeder als eigener Termin nach Minute 20.
+    /// Erster Tag der Play-offs und Aufstiegsgruppen nach Minute 20, alle Seiten nach 20 eingeschaltet. [ORIGINAL] Serien und Gruppen
+    /// stehen in einem Termin (Maske 0xC, Datei 0x31A3C).
     /// </summary>
-    private static (GameState Game, LiveMatchDay Upper, LiveMatchDay Lower, LiveMatchDay Playoffs) PostseasonParts()
+    private static (GameState Game, LiveMatchDay Day) PostseasonDay()
     {
         var game = Synthetic(2);
         foreach (var i in new[] { 0, 1, 3, 6 })
@@ -201,51 +201,33 @@ public sealed class LiveSeitenAufstiegEuropapokalTests
             club.SetWatchMode(GameState.WatchOff);
         game.Seasons.Playoffs!.PrepareDate(0);
         var random = OriginalRandom.FromSeed(7);
-        LiveMatchDay Part(MatchCompetition competition, bool knockOut, IEnumerable<(int Home, int Away)> pairings)
-        {
-            var day = LiveMatchDay.Begin(game, pairings.Select(m =>
-                new LiveFixture(game.Clubs[m.Home], game.Clubs[m.Away], competition, knockOut, random)).ToList());
-            StepTo(day, 20);
-            return day;
-        }
-        LiveMatchDay Group(League upper) => Part(MatchCompetition.Relegation, false,
-            game.Seasons.RelegationGroups.Single(g => g.Upper == upper).Rounds[0].Matches);
-        return (game, Group(League.Bundesliga), Group(League.ZweiteLiga),
-            Part(MatchCompetition.Playoff, true, game.Seasons.Playoffs.Rounds[0].Select(s => s.NextPairing)));
-    }
-
-    /// <summary>Ohne Anzeigereihe zeigt jeder Teil des Tages nur seine eigene Seite, zusammen jede genau einmal.</summary>
-    [Fact]
-    public void PostseasonDay_WithoutRow_EachPartShowsOnlyItsPage()
-    {
-        var (game, upper, lower, playoffs) = PostseasonParts();
-        Assert.Equal([new LivePage(LivePageKind.PromotionRound, League.ZweiteLiga)],
-            LivePageScreens.For(game, upper, 20).Select(p => p with { League = LivePageScreens.PromotionLeague(p) }));
-        Assert.Equal([new LivePage(LivePageKind.PromotionRound, League.Oberliga)], LivePageScreens.For(game, lower, 20));
-        Assert.Equal([LivePageKind.PlayoffGames], LivePageScreens.For(game, playoffs, 20).Select(p => p.Kind));
+        LiveFixture Fixture((int Home, int Away) m, MatchCompetition competition) =>
+            new(game.Clubs[m.Home], game.Clubs[m.Away], competition, competition == MatchCompetition.Playoff, random);
+        var day = LiveMatchDay.Begin(game, [.. game.Seasons.Playoffs.Rounds[0].Select(s => Fixture(s.NextPairing, MatchCompetition.Playoff)),
+            .. game.Seasons.RelegationGroups.SelectMany(g => g.Rounds[0].Matches).Select(m => Fixture(m, MatchCompetition.Relegation))]);
+        StepTo(day, 20);
+        return (game, day);
     }
 
     /// <summary>
-    /// [ORIGINAL] Der Seitenwähler läuft ohne Blick auf die Reihen (Datei 0x38616–0x386CD). Steht ein markierter Verein in einem anderen
-    /// Teil, zeigt dieser die Seiten; wird sein Spiel gewertet (auch wegen des Gegners), bekommt er keine Reihe und jeder Teil zeigt seine.
+    /// [ORIGINAL] Der Seitenwähler läuft ohne Blick auf die Reihen (Datei 0x38616–0x386CD): Der Termin zeigt auch ohne Anzeigereihe und
+    /// bei einem gewerteten Spiel des markierten Vereins jede Seite genau einmal, erst die Play-offs, dann Gruppe 0 und Gruppe 1.
     /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void PostseasonDay_WatchedClubForfeits_PartsKeepTheirPages(bool inPlayoffs)
+    public void PostseasonDay_WithoutRow_ShowsEveryPageOnce(bool watchedClubForfeits)
     {
-        var (game, upper, lower, playoffs) = PostseasonParts();
-        LiveMatchDay[] others = inPlayoffs ? [upper, lower] : [upper, playoffs];
-        var match = (inPlayoffs ? playoffs : lower).Matches[0];
-        Assert.All(others, d => Assert.True(LivePageScreens.Any(game, d)));
-        match.Home.SetWatchMode(GameState.WatchLive);
-        Assert.All(others, d => Assert.False(LivePageScreens.Any(game, d)));
-        foreach (var club in new[] { match.Home, match.Away })
+        var (game, day) = PostseasonDay();
+        if (watchedClubForfeits)
         {
-            club.SetForfeitsMatch(true);
-            Assert.All(others, d => Assert.True(LivePageScreens.Any(game, d)));
-            club.SetForfeitsMatch(false);
+            day.Matches[0].Home.SetWatchMode(GameState.WatchLive);
+            day.Matches[0].Home.SetForfeitsMatch(true);
         }
+        var pages = LivePageScreens.For(game, day, 20);
+        Assert.Equal([LivePageKind.PlayoffGames, LivePageKind.PromotionRound, LivePageKind.PromotionRound], pages.Select(p => p.Kind));
+        Assert.Equal([League.ZweiteLiga, League.Oberliga], pages.Skip(1).Select(LivePageScreens.PromotionLeague));
+        Assert.True(LivePageScreens.Any(game, day));
     }
 
     /// <summary>[ORIGINAL] Schneller Weg: Zusatztore und eine Marke stehen schon im Ergebnis der Seite (Datei 0x3775D–0x377A0).</summary>

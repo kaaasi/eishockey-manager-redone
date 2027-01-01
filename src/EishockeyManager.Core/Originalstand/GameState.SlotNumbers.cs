@@ -10,8 +10,9 @@ namespace EishockeyManager.Core;
 /// <list type="bullet">
 /// <item>0xA88D, der Heimverein der zuletzt gezeichneten Anzeigereihe (TAG06 → TAG07: 0x36, erst Deutschland, danach Schweden);</item>
 /// <item>Kaderplatz +0x16, der Verein des letzten Angebots (FILE84 → TAG01: 18, erst EC HANNOVER, danach ein anderer Verein).</item>
+/// <item>0x38B, der Unterlegene des letzten DEB-Pokal-Endspiels (FILE94 TAG59 → TAG60: 11).</item>
 /// </list>
-/// Beide wirken nicht im Spiel: Der Spieltagsablauf setzt 0xA88D neu, und +0x16 liest nur ein offenes Angebot.
+/// Sie wirken nicht im Spiel: Der Spieltagsablauf setzt 0xA88D neu, +0x16 liest nur ein offenes Angebot und 0x38B niemand.
 /// </remarks>
 public sealed partial class GameState
 {
@@ -19,7 +20,8 @@ public sealed partial class GameState
     internal int[]? KeepFinishedSeason(SeasonRecord record)
     {
         Cups.KeepFinishedSeason(record);
-        return OriginalExport.ClubsBySlot(this);
+        // Die Ligen stehen noch auf der alten Saison, der Oberliga-Austausch steht schon im Rückblick.
+        return OriginalExport.ClubsBySlot(this, before: record);
     }
 
     /// <summary>Nach einer Änderung der Satzfolge: Reste umschreiben (<paramref name="before"/> = <see cref="OriginalExport.ClubsBySlot"/> davor).</summary>
@@ -32,6 +34,7 @@ public sealed partial class GameState
         for (var slot = 0; slot < before.Length; slot++)
             successor[before[slot]] = after[slot];
         Cups.MoveShownRows(successor);
+        Cups.MoveDebCupRunnerUp(successor);
         Squads.MoveOfferClubs(successor);
     }
 }

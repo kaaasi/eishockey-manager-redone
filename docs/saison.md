@@ -49,8 +49,10 @@ spielfreie Tage –, bis wieder ein Verein eines Managers spielt. Belegt: 1995/9
      2. Liga wechseln laut Saisonende-Bildschirmen mal zwei, mal ein Verein – daher dasselbe Verfahren.
      Gruppenspieltage `[ORIGINAL]` (A142, Datei 0x31A2C): Play-Off-Termine 1, 3, 6, 8, 11, 13 = 6.2., 10.2., 20.2., 25.2., 22.3.,
      29.3. (Spiele 1 und 3 jeder Play-Off-Runde; Übersicht „Aufstieg 2.Liga“ in `folge07_03307`), Paarungen nach Tabelle DGROUP 0x324.
+     Play-Offs und Aufstiegsrunden eines Tages laufen in einer Minutenschleife (Datei 0x31A3C, `Playoffs.PlayDate`).
 3. **13. April**: Ende der Vereinssaison, Auf- und Abstieg stehen fest. Die beiden Letzten der Oberliga
    verlassen die Liga, zwei Vereine ohne Liga (Datenbank 36–47) rücken nach `[APPROX]` (Manager-Vereine ausgenommen).
+   Nach den Menüs aller Manager folgen die Ernennung des Bundestrainers und die neuen Werte Deutschlands (Datei 0x553A2–0x554D9).
 4. **14.–28. April**: WM-Termine (Paket `wettbewerbe`).
    Der Meister steht wie im Original erst am fünften Endspieltermin (5. April) fest, auch nach einem 3:0 (Datei 0x31C8F–0x31CCA).
 5. **29. April**: Saisonende – Pokalprämie (500.000 DM, Datei 0x55CC4, vor der Schuldenprüfung des Zwangsabstiegs), Titel, Prämien (`[APPROX]`, belegt nur 1. Platz Oberliga = 400.000 DM),

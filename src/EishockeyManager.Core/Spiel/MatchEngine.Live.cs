@@ -255,6 +255,8 @@ public static partial class MatchEngine
             // haben keinen K.-o.-Merker. Das ist genau knockOut des Remakes (Liga, Aufstiegsrunde, Gruppen: false).
             // [APPROX] Plätze mit Ergebnisbyte > 0x63 (DGROUP 0xD014/0xCCB2, Paarung ohne Spiel) führt das Remake nicht.
             // A101; A472/T7: Schüsse und Szenen für das eigene Eis des Penaltyschießens.
+            if (match.Home.WatchedLive || match.Away.WatchedLive)
+                match.Game.Cups.RecordShootoutRow(match.Home.Index);
             var goals = OriginalMinutes.Shootout(match.Random, match.Home.WatchedLive || match.Away.WatchedLive, report,
                 match.Game.Options, match.HomeTeam, match.AwayTeam);
             report.ShootoutGoals = goals;

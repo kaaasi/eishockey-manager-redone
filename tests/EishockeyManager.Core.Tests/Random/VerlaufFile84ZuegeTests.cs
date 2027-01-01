@@ -32,7 +32,7 @@ public sealed class VerlaufFile84ZuegeTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            BoersentagJeManagerTests.Seed);
+            BoersentagJeManagerTests.Seed, originalValue: true);
         Assert.Equal(new OriginalRandomState(0x8B8C5DB3, 3_204_375), game.OriginalRandom.Capture());
 
         using var log = Draws.Record();
@@ -70,7 +70,7 @@ public sealed class VerlaufFile84ZuegeTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            BoersentagJeManagerTests.Seed);
+            BoersentagJeManagerTests.Seed, originalValue: true);
 
         using var log = Draws.Record();
         for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)

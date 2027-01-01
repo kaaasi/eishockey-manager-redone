@@ -325,11 +325,11 @@ public class FinanceWerbungTests
     /// <see cref="ActiveManager_NegotiatesOptions_AcrossSeeds"/> über mehrere Seeds, diese Probe je Seed die Regeln.
     /// </summary>
     [Theory]
-    // Passiv Saat 1: Die Probe braucht je Saison fünf vergleichbare Monatsabschlüsse (Vorbedingung); unter 1–10 erfüllt nur 1
-    // die Vorbedingung. Den Verlauf bestimmen u. a. Angebote an der offenen Meldung (Datei 0x0784E, 0x076AA), die Neuzählung
+    // Passiv Saat 18: Die Probe braucht je Saison fünf vergleichbare Monatsabschlüsse (Vorbedingung); unter 1–30 erfüllen 18,
+    // 20, 24, 25, 28 und 30 die Vorbedingung. Den Verlauf bestimmen u. a. Angebote an der offenen Meldung (Datei 0x0784E, 0x076AA), die Neuzählung
     // der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8) und der Bieter beim unaufgeforderten Angebot
-    // nach der Platznummer (Datei 0x07A81).
-    [InlineData(false, 1)]
+    // nach der Platznummer (Datei 0x07A81), dazu der Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule).
+    [InlineData(false, 18)]
     [InlineData(true, 3)]
     [InlineData(true, 16)]
     public void FourSeasonChanges_SponsoringStaysConsistent(bool active, int seed) => RunSponsoringProbe(active, seed);

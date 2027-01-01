@@ -103,7 +103,8 @@ public static partial class OriginalExport
     ///   vertauschen die Sätze), 64–149: Europapokal-Gegner nach Index (FILE01: Datenbankfolge).</item>
     /// </list>
     /// </summary>
-    public static int[] Slots(GameState game)
+    /// <param name="before">Satzfolge vor dem Saisonwechsel dieses Rückblicks (<see cref="SeasonModule.OutsidePlaces"/>).</param>
+    public static int[] Slots(GameState game, SeasonRecord? before = null)
     {
         var slotOf = Enumerable.Repeat(-1, game.Clubs.Count).ToArray();
         var next = 0;
@@ -121,7 +122,7 @@ public static partial class OriginalExport
                 Put(club);
         }
         // [ORIGINAL] Vereine ohne Liga in der Satzfolge des importierten Stands (CupsWorld.cs), dann nach Index.
-        foreach (var club in game.National.OutsideSlotOrder ?? [])
+        foreach (var club in game.National.OutsideSlotOrder(before) ?? [])
             if (club < GermanSlots)
                 Put(club);
         foreach (var club in game.Clubs.Where(c => c.Index < GermanSlots && slotOf[c.Index] < 0).Select(c => c.Index))
@@ -142,12 +143,12 @@ public static partial class OriginalExport
         && Enum.GetValues<League>().All(l => LeagueOrder(game, l).Distinct().Count() == GameState.ClubsPerLeague);
 
     /// <summary>Verein je Satzplatz (Umkehrung von <see cref="Slots"/>); null ohne die Ligen des Originals.</summary>
-    internal static int[]? ClubsBySlot(GameState game)
+    internal static int[]? ClubsBySlot(GameState game, SeasonRecord? before = null)
     {
         if (!HasOriginalLeagues(game))
             return null;
         var clubs = new int[game.Clubs.Count];
-        var slotOf = Slots(game);
+        var slotOf = Slots(game, before);
         for (var club = 0; club < slotOf.Length; club++)
             clubs[slotOf[club]] = club;
         return clubs;

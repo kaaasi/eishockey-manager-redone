@@ -118,9 +118,9 @@ public class SlotPoolValuesMultiSeasonTests
         // (Datei 0x555A3 → 0x44E3F), Würfe Deutschlands am 13. April (Datei 0x553BB → 0x554CF), die Folge der Markt-Plätze nach
         // Spielerart (Datei 0x42D55–0x42E22), die Verlängerung der Play-offs ohne Verletzungswurf (Datei
         // 0x32AB6–0x32AC9), das Saisonende je Manager (0x26F20) und die Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige
-        // (Datei 0x543D8) und die Namen des Poolaufbaus (Datei 0x5AB77–0x5ABA9). Die Probe braucht eine Saat, bei
+        // (Datei 0x543D8), die Namen des Poolaufbaus (Datei 0x5AB77–0x5ABA9) und der Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule). Die Probe braucht eine Saat, bei
         // der der passive Manager nach vier Wechseln noch einen abweichenden Poolwert trägt und der aktive Managerkader nicht leer ist
-        // (Vorbedingung). Unter 1–12 erfüllen 2, 4–7, 10 und 11 sie passiv und aktiv. Die Probe hängt an der Saat.
+        // (Vorbedingung). Unter 1–12 erfüllen 3, 4 und 11 sie passiv und aktiv. Die Probe hängt an der Saat.
         var game = OriginalExportTests.NewGameForExport(database, 4);
         RngTwinProbeTests.Run(game, active);
         var club = game.Clubs[game.Managers[0].ClubIndex];

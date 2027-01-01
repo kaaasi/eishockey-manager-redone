@@ -239,6 +239,7 @@ public class NationalCoachTests
             var germany = game.Clubs[NationalTeams.Germany];
             while (game.CurrentDay <= SeasonCalendar.ClubSeasonEnd && game.Seasons.Phase == SeasonPhase.Running)
                 game.Continue();
+            game.Continue(); // Würfe nach dem Menü des 14. April
             var defense = StrengthTable.Compute(game, [germany], StrengthView.Abwehr)[0];
             var attack = StrengthTable.Compute(game, [germany], StrengthView.Sturm)[0];
             Assert.InRange(defense.Condition, 84, 94);

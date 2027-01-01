@@ -32,9 +32,9 @@ public static class LivePageScreens
     /// Seiten nach <paramref name="minute"/> des Termins <paramref name="day"/>.
     /// [ORIGINAL] Play-offs und beide Aufstiegsgruppen laufen in einer Minutenschleife, ebenso beide Europapokalgruppen; der Seitenwähler
     /// zeigt „Play-Off Spiele“, dann Gruppe 0 (0x3A88A(2, 1, Minute)) und Gruppe 1 (0x3A88A(2, 2, Minute), Datei 0x38699–0x386C5) mit
-    /// Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5). [APPROX] Das Remake rechnet diese Teile
-    /// nacheinander: Der Teil mit Anzeigereihe zeigt alle Seiten (laufender Stand nur für seine Paarungen); hat kein Teil eine Reihe,
-    /// zeigt jeder nur seine eigene.
+    /// Zeile 3 · Gruppe + (Minute = 60) der Meldungsmatrix (Datei 0x3A8C5–0x3A8F5). Play-offs und Aufstiegsgruppen stehen ebenso in einem
+    /// Termin (<see cref="Playoffs.PlayDate"/>). [APPROX] Die Europapokalgruppen rechnet das Remake nacheinander: Der Teil mit Anzeigereihe
+    /// zeigt alle Seiten (laufender Stand nur für seine Paarungen); hat kein Teil eine Reihe, zeigt jeder nur seine eigene.
     /// </summary>
     /// <param name="permanentRink">Läuft das Dauer-Eisfeld (DGROUP 0x5A55)? Ohne Angabe Darstellung 2 mit Anzeige; nach einem angezeigten
     /// Penaltyschießen ist es abgebaut.</param>
@@ -59,9 +59,6 @@ public static class LivePageScreens
             return pages;
         return first.Competition switch
         {
-            MatchCompetition.Playoff => [.. pages.Where(p => p.Kind == LivePageKind.PlayoffGames)],
-            MatchCompetition.Relegation => [.. pages.Where(p => p.Kind == LivePageKind.PromotionRound
-                && (p.League == League.Oberliga) == game.Seasons.RelegationGroups.Any(g => g.Upper == League.ZweiteLiga && g.Clubs.Contains(first.Home.Index)))],
             // Gezeigt wird in den Gruppenterminen Gruppe 1, danach die Endrunde (Datei 0x31490–0x314A1).
             MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game) =>
                 game.Cups.EuropeanCup is { Groups: [{ } shown, ..] } && shown.Contains(first.Home.Index) ? pages : [],
@@ -70,7 +67,7 @@ public static class LivePageScreens
     }
 
     /// <summary>
-    /// Bekommt ein anderer Teil desselben Spieltagsablaufs (Play-offs und Aufstiegsgruppen, Europapokalgruppen) eine Anzeigereihe? Dann
+    /// Bekommt ein anderer Teil desselben Spieltagsablaufs (Europapokalgruppen) eine Anzeigereihe? Dann
     /// zeigt er die Seiten (<see cref="For"/>). Es zählen die Paarungen des Tages: Ein markierter Verein, dessen Spiel gewertet wird,
     /// bekommt keine Reihe (<see cref="MatchEngine.GetsDisplayRow"/>).
     /// </summary>
@@ -84,12 +81,6 @@ public static class LivePageScreens
                 var round = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay);
                 return game.Cups.EuropeanCup!.Groups.Any(g => g.Pairings(round).Any(p =>
                     HasRow(p.Home, p.Away, MatchCompetition.EuropeanCup, knockOut: false)));
-            case MatchCompetition.Playoff or MatchCompetition.Relegation:
-                var date = SeasonCalendar.DaysOf(DayEvents.Playoffs).Count(d => d < game.CurrentDay);
-                return RelegationGroup.RoundOn(date) is >= 0 and var groupDay && game.Seasons.RelegationGroups.Any(g =>
-                        g.Rounds[groupDay].Matches.Any(m => HasRow(m.Home, m.Away, MatchCompetition.Relegation, knockOut: false)))
-                    || game.Seasons.Playoffs!.Rounds[^1].Any(s => (!s.IsDecided || s.Games[^1].Day == game.CurrentDay)
-                        && HasRow(s.HomeClub, s.AwayClub, MatchCompetition.Playoff, knockOut: true));
             default:
                 return false;
         }

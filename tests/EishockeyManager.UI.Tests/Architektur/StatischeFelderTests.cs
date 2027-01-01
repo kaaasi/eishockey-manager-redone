@@ -21,6 +21,7 @@ public sealed class StatischeFelderTests
     private static readonly Dictionary<string, string> Writable = new()
     {
         ["SeasonModule.ManagerDayFlag"] = "Merker des Tages; als Parameter ginge er durch jeden Wettbewerb bis zur einzelnen Paarung",
+        ["SeasonModule.MatchDaysAtMenu"] = "Spieltagszähler am letzten Halt der Zeitleiste für die Paarungszeile des Exports; gilt nur während eines Laufs",
         ["FinanceModule.s_messageDaysBack"] = "Datum der Meldungen im Tageslauf der WM-Schleife; Meldungen entstehen an vielen Stellen tief in diesem Lauf",
         ["MatchModule.runningSteps"] = "Schritte des laufenden Tages; am Halt des Live-Spiels liest sie die Sitzung (Spielstand/GameSession.Live.cs)",
         ["MatchEngine.liveDriver"] = "Treiber des Live-Spiels für die Dauer von Continue; als Parameter ginge er durch jeden Wettbewerb",

@@ -15,7 +15,7 @@ public sealed class WeltkugelSaisonwechselTests
     private static GameState Import(string file) => Import(OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))));
 
     private static GameState Import(OriginalSaveGame save) =>
-        GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+        GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true);
 
     /// <summary>
     /// „Tag weiter“ ab TAG06 bis ins Hauptmenü der zweiten Saison mit den Vergleichsschaltern des Ablaufs <c>verlauf-tag</c>; das

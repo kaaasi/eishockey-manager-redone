@@ -121,14 +121,22 @@ public static class PlayerValue
     /// vertragslos; Original 0xFF → Spielklasse 1); <paramref name="offer"/> der Verein mit einem offenen Angebot.
     /// [ORIGINAL] A135 (re-runde-14.md): Saisontore je Wettbewerb +0x03/+0x04/+0x05 (<see cref="Player.SeasonGoals"/>)
     /// und Spiele beim jetzigen Verein je Wettbewerb +0x1C/+0x1E/+0x20 (<see cref="Player.ClubGames"/>), Beleg FILE38 → FILE40;
-    /// Gewichte 30/30/40 und 50/20/30 in <see cref="PlayerValue.Compute"/>.
+    /// Gewichte 30/30/40 und 50/20/30 in <see cref="PlayerValue.Compute"/>. [ABWEICHUNG] Die Gegentore, die beim Torhüter in +0x03 stehen, zählen
+    /// nicht (<see cref="PlayerValueRule"/>).
     /// Tendenz: <see cref="Player.TrendScore"/>, ohne Wert die Mitte der Stufe (<see cref="TrendValue"/>); der Level ist im Remake je Manager.
     /// </summary>
-    public static PlayerValueInputs Inputs(Player player, Club? club, Club? offer = null, int level = 3) => new()
+    public static PlayerValueInputs Inputs(Player player, Club? club, Club? offer = null, int level = 3) =>
+        Inputs(player, club, offer, level, goalsAgainst: false);
+
+    /// <summary>
+    /// Eingänge wie <see cref="Inputs(Player, Club?, Club?, int)"/>; <paramref name="goalsAgainst"/> ist die Regel des Spiels
+    /// (<see cref="PlayerValueRule.CountsGoalsAgainst"/>). [ORIGINAL] Mit Gegentoren rechnet 0x49DA9 (Verlauf FILE94 TAG54, TAG56: Werbebewertung).
+    /// </summary>
+    internal static PlayerValueInputs Inputs(Player player, Club? club, Club? offer, int level, bool goalsAgainst) => new()
     {
         Penalties5 = Math.Min(player.Penalties5, 255),
         Penalties2 = Math.Min(player.Penalties2, 255),
-        Goals0 = Math.Min(player.SeasonGoals(CompetitionSlot.League), 255),
+        Goals0 = Math.Min(player.Role != Formats.PlayerRole.Goalkeeper ? player.SeasonGoals(CompetitionSlot.League) : goalsAgainst ? player.GoalsAgainst : 0, 255),
         Goals1 = Math.Min(player.SeasonGoals(CompetitionSlot.Cup), 255),
         Goals2 = Math.Min(player.SeasonGoals(CompetitionSlot.Europe), 255),
         Trend = player.TrendScore != 0 ? player.TrendScore : TrendValue(player.Trend),
@@ -145,25 +153,40 @@ public static class PlayerValue
     };
 
     /// <summary>
+    /// Gehalt und Preis (ungedrittelt) am neu angelegten Platz (<see cref="NewSlotInputs"/>); <paramref name="clubClass"/> ist die
+    /// Spielklasse nach der Satznummer. Ohne <paramref name="start"/> gelten Anstrengung und Tendenz des Spielers.
+    /// </summary>
+    internal static (int Salary, int Price) NewSlotValues(GameState game, Player player, Club club, int clubClass, int level,
+        SlotStart? start = null, bool fromManager = false)
+    {
+        var inputs = NewSlotInputs(game, player, start ?? new SlotStart(player.Strain, player.TrendScore, player.TrendControl), club, level, fromManager)
+            with { ClubClass = clubClass };
+        return (Compute(inputs, PlayerValueKind.Salary, NoDraw), Compute(inputs, PlayerValueKind.Price, NoDraw));
+    }
+
+    /// <summary>
     /// Eingänge eines Spielers auf einem neu angelegten Kaderplatz (Kauf, Datei 0x477E7 → 0x42CB1), bevor der Platz angelegt ist:
     /// Startgehalt und Verhandlung des Kaufs rechnen damit (A951). [ORIGINAL] 0x4786A ruft den Dialog 0x4A1DB mit
     /// dem neuen Kaderplatz; Wert 0x4A0A7 liest dessen Felder: Tendenz +0x0E aus <paramref name="start"/>, Spiele beim Verein
-    /// +0x1C/+0x1E/+0x20 = 0 (memset 0x42E3A), Ligatore +0x03 aus dem Pool (beim Torhüter 0), Pokal- und Europapokaltore 0,
+    /// +0x1C/+0x1E/+0x20 = 0 (memset 0x42E3A), Ligatore +0x03 aus dem Pool +0x1B – beim Torhüter die Gegentore (Datei 0x42E93), nach
+    /// <see cref="PlayerValueRule"/> –, Pokal- und Europapokaltore 0,
     /// Kondition und Technik aus dem Pool (0x42EC9), Strafen 0 – auch beim Kauf von einem Manager: Die Kopie von +0x00/+0x01 vom
     /// Verkäuferplatz (Datei 0x47877, 0x4787D–0x478CB) liegt hinter dem Dialog 0x4786A (VR-01). Wie
     /// <see cref="Player.ApplyNewSlot"/> mit <c>fromManager: false</c>, ohne den Spieler zu ändern.
-    /// Kein Angebot (+0x09 Bit 0x80 geht nur in den Preis ein, 0x4A0C5).
+    /// Kein Angebot (+0x09 Bit 0x80 geht nur in den Preis ein, 0x4A0C5). Ebenso rechnet der Listenwechsel Preis und Gehalt am neuen
+    /// Markt-Platz (Datei 0x4975C, 0x497A1; Verlauf FILE94 TAG05, TAG07). [APPROX] Torhüter eines Managers
+    /// (<paramref name="fromManager"/>) rechnen mit 0 Gegentoren wie in <see cref="Player.ApplyNewSlot"/>.
     /// </summary>
-    public static PlayerValueInputs NewSlotInputs(Player player, SlotStart start, Club? club, int level = 3)
+    internal static PlayerValueInputs NewSlotInputs(GameState game, Player player, SlotStart start, Club? club, int level, bool fromManager = false)
     {
         ArgumentNullException.ThrowIfNull(player);
         var (condition, technique) = player.PoolStrengths;
-        var goalkeeper = player.Role == Formats.PlayerRole.Goalkeeper;
-        return Inputs(player, club, null, level) with
+        var inputs = Inputs(player, club, null, level, game.ValueRule.CountsGoalsAgainst);
+        return inputs with
         {
             Penalties5 = 0,
             Penalties2 = 0,
-            Goals0 = goalkeeper ? 0 : Math.Min(player.SeasonGoals(CompetitionSlot.League), SquadSlotRules.CounterMax),
+            Goals0 = inputs.Goalkeeper && fromManager ? 0 : Math.Min(inputs.Goals0, SquadSlotRules.CounterMax),
             Goals1 = 0,
             Goals2 = 0,
             Trend = start.TrendScore,
@@ -189,9 +212,22 @@ public sealed partial class SquadModule
     public int PlayerValueOf(Player player, Club? club, PlayerValueKind kind, RandomSource random, int level = 3)
     {
         var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
-        var inputs = PlayerValue.Inputs(player, club, offer, level);
-        return PlayerValue.Compute(inputs, kind, (a, b) => SquadSetup.Between(random, a, b));
+        return PlayerValue.Compute(ValueInputs(player, club, offer, level), kind, (a, b) => SquadSetup.Between(random, a, b));
     }
+
+    /// <summary>
+    /// Preis eines Spielers in Drittel-DM mit dem Angebot des Vereins <paramref name="offer"/> (0x49D36, Art 0, Kaderplatz +0x09 Bit 0x80); ein
+    /// Verein mit Index ≤ 63 zieht random(95, 100).
+    /// </summary>
+    internal int PriceWithOffer(Player player, Club? club, Club offer, RandomSource random) =>
+        PlayerValue.Compute(ValueInputs(player, club, offer), PlayerValueKind.Price, (a, b) => SquadSetup.Between(random, a, b));
+
+    /// <summary>Listenpreis eines Spielers in DM: Wert ohne Angebot, ohne Zufall ([ORIGINAL] Datei 0x29EB4).</summary>
+    internal long ListPrice(Player player) => PlayerValue.Compute(ValueInputs(player, null, null), PlayerValueKind.Price, PlayerValue.NoDraw) / 3;
+
+    /// <summary>Eingänge des Werts nach der Regel dieses Spiels für die Gegentore eines Torhüters (<see cref="PlayerValueRule"/>).</summary>
+    private PlayerValueInputs ValueInputs(Player player, Club? club, Club? offer, int level = 3) =>
+        PlayerValue.Inputs(player, club, offer, level, _game.ValueRule.CountsGoalsAgainst);
 
     /// <summary>
     /// Gehalt (Art 1) eines Kaderspielers in Drittel-DM nach 0x118:0x70 wie <see cref="PlayerValueOf"/>. [ORIGINAL] Art 1 zieht
@@ -200,7 +236,7 @@ public sealed partial class SquadModule
     public int SalaryValueOf(Player player, Club? club, int level = 3)
     {
         var offer = _game.Transfers.TransferMarket.Bids.FirstOrDefault(b => b.Listing.Player == player)?.Buyer;
-        return PlayerValue.Compute(PlayerValue.Inputs(player, club, offer, level), PlayerValueKind.Salary, PlayerValue.NoDraw);
+        return PlayerValue.Compute(ValueInputs(player, club, offer, level), PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 }
 

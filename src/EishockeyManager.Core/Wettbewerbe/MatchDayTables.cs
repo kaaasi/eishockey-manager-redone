@@ -92,4 +92,15 @@ public sealed partial class CompetitionModule
         if (row < _shownRowHome.Length && !OriginalMinutes.PermanentRink(_game.Options))
             _shownRowHome[row] = home;
     }
+
+    /// <summary>
+    /// [ORIGINAL] Das angezeigte Penaltyschießen 0x3901B leert die Reihen (Datei 0x392A7–0x392D6) und legt seine Paarung als einzige an
+    /// (Datei 0x39345); 0x5353C zeichnet sie nur mit Darstellung 0 (Datei 0x39375, 0x39421), sonst bleiben alle leer (Verlauf FILE94 TAG56).
+    /// </summary>
+    internal void RecordShootoutRow(int home)
+    {
+        ResetShownRows();
+        if (_game.Options.LiveMode == 0)
+            _shownRowHome[0] = home;
+    }
 }

@@ -149,6 +149,9 @@ Umsetzung: `Contracts.ValueSalary` und `Contracts.PurchaseYears` (`Core/Kader/Co
 Wert(Gehalt) ist ein Vielfaches von 300 Drittel-DM; das Remake speichert es ohne Rundungsverlust als ganze DM. Bei den Stärken
 der Bundesliga liegen die Startgehälter damit bei 11.000–18.000 DM (FILE01: Kölner EC), in der Oberliga um 1.000 DM.
 
+`[ABWEICHUNG]` Torhüterwert: Das Original zählt die Gegentore (+0x03) eines Torhüters wie Ligatore (0x49DA9), Preis und Gehalt steigen also mit ihnen. Im
+Remake zählen sie an keiner Stelle (`PlayerValueRule`, `TorhueterwertTests`); Vergleiche mit dem Original rechnen weiter mit dessen Formel.
+
 `[APPROX]`: Tore und Spiele gehen mit den Zählern des Remakes ein (wie bei allen Aufrufen des Spielerwerts); den Startpreis
 (+0x2C) führt das Remake seit Spur `kader-transfer` Teil 2 als `Player.PurchasePrice`. Computervereine, Leihen, Talente und Verlängerungen der Computervereine behalten die
 Forderung des Remakes (`Contracts.Demand`).

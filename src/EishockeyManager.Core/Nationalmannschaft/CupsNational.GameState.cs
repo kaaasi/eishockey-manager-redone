@@ -18,6 +18,13 @@ public sealed partial class NationalModule
         worldCup?.NextOrder ?? worldCup?.Order ?? NationSlotOrder ?? [.. Enumerable.Range(NationalTeams.First, WorldCup.Teams)];
 
     /// <summary>
+    /// Spielklasse eines Vereins oder Landes im Gehalt eines neuen Kaderplatzes. [ORIGINAL] Datei 0x34FD5 vergleicht die Satznummer: erst
+    /// Sätze über DGROUP 0x6AD (52) zählen als Klasse 1, das Land im ersten Ländersatz also als Klasse 4 (Verlauf FILE94 TAG05, TAG45).
+    /// </summary>
+    internal int ValueClass(Club club) =>
+        club.Index < NationalTeams.First ? CupClass.Of(club) : club.Index == NationRecords(_game.Cups.WorldCup)[0] ? 4 : 1;
+
+    /// <summary>
     /// Länder in der Folge ihrer Sätze in der Spielvorbereitung, bevor die WM entsteht: Indexfolge nach der Mischung des Programmstarts
     /// ([ORIGINAL] Datei 0x43A17 → 0x35EDD; <paramref name="countryDraws"/> aus <see cref="OriginalStartMix.CountryDraws"/>).
     /// </summary>

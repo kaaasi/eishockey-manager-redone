@@ -42,7 +42,7 @@ public sealed class HokMarktzaehlerTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG01.HOK")));
-        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, originalValue: true);
         for (var d = 0; d < 7; d++)
             game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
@@ -70,7 +70,7 @@ public sealed class HokMarktzaehlerTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG01.HOK")));
-        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, originalValue: true);
         for (var d = 0; d < 7; d++)
             game.Continue();
         var exported = OriginalSaveGame.Read(OriginalExport.Export(game, raw));

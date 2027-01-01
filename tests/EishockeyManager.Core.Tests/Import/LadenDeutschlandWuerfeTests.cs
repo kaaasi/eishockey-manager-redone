@@ -18,7 +18,7 @@ public sealed class LadenDeutschlandWuerfeTests
         GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            Seed);
+            Seed, originalValue: true);
 
     private static uint RandAfter(int draws)
     {

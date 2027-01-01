@@ -198,16 +198,15 @@ public class TagestaktHauptwegTests
         // Zufallsverlauf (Spielvorbereitung 0x8365, Satzfolge A113 Datei 0x4E7C7, Startbelastung 80–120 Datei 0x42E4C,
         // Feldspieler im Tor A672 Datei 0x42718, Platztausch, A665/A582, Tagesabschluss je Manager Datei 0x55217–0x55251,
         // Datumswurf random(0, 3) jeder Nachricht 0x4B2F6 Datei 0x4B33E, Schütze und Vorlage
-        // im Penaltyschießen Datei 0x5406C–0x54083) und ist unter den Saaten 1–30 nur bei 6, 15, 18, 19, 24, 25, 28 und 29
-        // erfüllt; die Probe hängt an der Saat.
-        // Neuzählung der Feldspieler nach einer Verletzung mit Live-Anzeige (Datei 0x543D8): unter 1–30 jetzt nur bei 4, 5, 7, 8, 18–21, 24 und 30.
-        foreach (var seed in new[] { 4, 5 })
+        // im Penaltyschießen Datei 0x5406C–0x54083, Neuzählung der Feldspieler Datei 0x543D8, Spieltage der Play-offs Datei 0x31A3C) und
+        // ist unter den Saaten 1–30 nur bei 3, 6, 8, 9, 14–16, 18–21, 24–26, 28 und 29 erfüllt; die Probe hängt an der Saat.
+        foreach (var seed in new[] { 3, 6 })
         {
             var second = Enumerable.Range(0, 200).First(i => NewGame.DatabaseLeague(i) == League.ZweiteLiga);
             var game = GameModeTests.Create(seed, true, true, 2, second);
             ManagedSquads.PlayAtTopStrength(game, 0);
             TopUp(game);
-            NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+            NationalCoachMode4Tests.PlayToCoachTurn(game);
             Assert.Equal(0, game.National.NationalCoach?.Manager);
             void Step()
             {

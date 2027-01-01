@@ -17,7 +17,7 @@ public sealed class LadenZuegeTests
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file)));
 
     private static GameState Import(OriginalSaveGame save) =>
-        GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+        GameState.ImportOriginal(save, ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, originalValue: true);
 
     /// <summary>
     /// [ORIGINAL] Gemessen im Hauptmenü nach dem Laden (Referenz-Repo <c>original/spielstaende/verlauf/file52/original-zustand/
@@ -102,7 +102,7 @@ public sealed class LadenZuegeTests
         }
 
         var save = OriginalSaveGame.Read(OriginalExport.Export(game, raw));
-        var loaded = GameState.ImportOriginal(save, database, Seed);
+        var loaded = GameState.ImportOriginal(save, database, Seed, originalValue: true);
         Assert.True(loaded.IsListChangeDay(loaded.CurrentDay));
         Assert.Equal(RandAfter(3 + 2), loaded.OriginalRandom.Rand.State);
     }

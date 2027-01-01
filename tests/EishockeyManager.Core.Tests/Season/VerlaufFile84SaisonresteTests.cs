@@ -34,7 +34,7 @@ public sealed class VerlaufFile84SaisonresteTests
 
     private static GameState Import(string file) => GameState.ImportOriginal(
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(file))),
-        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true);
 
     private static OriginalSaveGame Export(GameState game) =>
         OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));

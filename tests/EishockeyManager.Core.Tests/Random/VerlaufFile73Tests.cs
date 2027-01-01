@@ -243,7 +243,7 @@ public sealed class VerlaufFile73Tests
     private static GameState Import(string save) => GameState.ImportOriginal(
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave(save))),
         ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-        BoersentagJeManagerTests.Seed);
+        BoersentagJeManagerTests.Seed, originalValue: true);
 
     /// <summary>
     /// Erste Abweichung einer Zugfolge oder −1. Ein Zug mit unlesbaren Grenzen (untere über oberer Grenze, TAG01 Nr 26180, TAG15 Nr 7205:

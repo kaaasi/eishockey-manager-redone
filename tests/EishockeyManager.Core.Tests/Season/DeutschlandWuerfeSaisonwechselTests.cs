@@ -26,7 +26,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         var game = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("FILE84.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
-            Seed);
+            Seed, originalValue: true);
         Assert.Null(game.National.NationalCoach);
         game.OriginalRandom.Restore(new OriginalRandomState(0x8B8C5DB3, 3_204_375));
         // Abbruchzähler: FILE84 steht kurz vor dem 29. April.
@@ -43,8 +43,8 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
     }
 
     /// <summary>
-    /// Synthetisch, Modus 4 ohne Bundestrainer: Vom 14. April bis zur neuen Saison zieht das Spiel keinen Wurf
-    /// random(84, 94) der Kondition Deutschlands (Datei 0x554FD).
+    /// Synthetisch, Modus 4 ohne Bundestrainer: Nach dem Menü des 14. April zieht das Spiel genau einmal die Werte
+    /// Deutschlands (Kondition random(84, 94), Datei 0x554FD), danach bis zur neuen Saison nicht mehr.
     /// </summary>
     [Fact]
     public void Modus4_NachDem13April_KeinWurfDeutschlands()
@@ -54,7 +54,14 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         TestSeason.RunThroughDay(game, SeasonCalendar.ClubSeasonEnd);
         Assert.True(game.Day > SeasonCalendar.ClubSeasonEnd, $"Tag {game.Day}");
         Assert.Null(game.National.NationalCoach); // Testverein nicht unter den ersten fünf, sonst wäre er Bundestrainer
+        var start = game.National.NationalRatings(NationalTeams.Germany);
+        using (var log = Draws.Record())
+        {
+            game.Continue(); // Menü des 14. April bestätigt: Würfe vor dem ersten WM-Tag
+            Assert.Equal(2, log.Entries.Count(e => e is { Source: DrawSource.Rand, Low: 84, High: 94 }));
+        }
         var before = game.National.NationalRatings(NationalTeams.Germany);
+        Assert.NotEqual(start, before);
 
         // Abbruchzähler: vom 14. bis zum 29. April liegen 16 Tage.
         for (var i = 0; i < 100 && game.Seasons.Phase != SeasonPhase.SeasonOver; i++)
@@ -83,7 +90,7 @@ public sealed class DeutschlandWuerfeSaisonwechselTests
         Assert.True(own < 12, $"Manager 0 nicht in der 1. Liga (Satz {own})");
         if (own != first)
             bytes = OriginalSavePatcher.Patch(bytes, [new("tausch", $"{own}:{first}")], 0);
-        var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed);
+        var game = GameState.ImportOriginal(OriginalSaveGame.Read(bytes), ClubDatabase.Parse(OriginalExportTests.RawDatabase()), Seed, originalValue: true);
         Assert.True(game.InMarkerDayMenu);
         Assert.Null(game.National.NationalCoach);
         var before = game.National.NationalRatings(NationalTeams.Germany);

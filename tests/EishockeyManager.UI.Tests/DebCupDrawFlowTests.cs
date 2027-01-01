@@ -330,9 +330,12 @@ public class DebCupDrawFlowTests(ITestOutputHelper output)
     // Markt-Platz nach Spielerart (0x42CB1, Datei 0x42D55–0x42E22); anderer Zufallsverlauf ab dem Spielstart.
     // Spielstart: Werbebewertung am Anfang des ersten Tageslaufs (Datei 0x54CC2) und gesperrter Meisterplatz (Datei 0x29CCC).
     // Bieter beim unaufgeforderten Angebot nach der Platznummer (Datei 0x07A81); anderer Zufallsverlauf ab dem ersten Angebot.
+    // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
+    // (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung und
+    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2).
     private const string ReferenceWithDisplay =
-        "1993: DEB 5, DM 2, Tab 15560 | 1994: DEB 2, DM 1, Tab 15515 | 1995: DEB 2, DM 2, Tab 15875 | 1996: DEB 2, DM 2, Tab 15145";
+        "1993: DEB 5, DM 2, Tab 15560 | 1994: DEB 2, DM 2, Tab 15521 | 1995: DEB 9, DM 21, Tab 15631 | 1996: DEB 11, DM 9, Tab 15370";
 
     private const string Reference =
-        "1993: DEB 2, DM 6, Tab 15608 | 1994: DEB 6, DM 3, Tab 15990 | 1995: DEB 1, DM 14, Tab 16265 | 1996: DEB 2, DM 2, Tab 15607";
+        "1993: DEB 2, DM 7, Tab 15608 | 1994: DEB 6, DM 6, Tab 15973 | 1995: DEB 5, DM 7, Tab 15686 | 1996: DEB 6, DM 7, Tab 15402";
 }

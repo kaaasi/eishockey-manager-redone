@@ -114,6 +114,8 @@ public class NationalTacticsStartTests
             game = GameModeTests.Create(seed, true, true, 8, 2);
             ManagedSquads.PlayAtTopStrength(game);
             NationalCoachMode4Tests.PlayToClubSeasonEnd(game);
+            while (game.CurrentDay == SeasonCalendar.ClubSeasonEnd + 1 && !game.National.NationalTurn)
+                game.Continue(); // Ernennung nach den Menüs der Vereinsmanager
         }
         var coach = game.National.NationalCoach ?? throw new InvalidOperationException("kein Bundestrainer");
         AssertZero(coach.Tactics);

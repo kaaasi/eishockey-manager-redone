@@ -349,15 +349,18 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     //   0x5AD9B–0x5ADC0); anderer Zufallsverlauf ab dem Spielstart.
     // - Namen des Poolaufbaus: Ein Name vom Kaderplatz eines Managers gilt als doppelt, leere Datenbankplätze bleiben leer (Datei
     //   0x5AB77–0x5ABA9); anderer Zufallsverlauf ab dem Spielstart.
-    // Die Probe hängt an der Saat (Saat 4): Unter 1–10 erfüllt nur 4 die Plausibilitätsprüfung (Vorlagen nicht über den
+    // - Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
+    //   (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung
+    //   und Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab der ersten Saison.
+    // Die Probe hängt an der Saat (Saat 2): Unter 1–12 erfüllen 2, 3, 5, 9 und 11 die Plausibilitätsprüfung (Vorlagen nicht über den
     // Spielertoren) passiv und aktiv.
-    [InlineData(false, "EA713C01F83A108C")]
-    [InlineData(true, "282F67435DB58D07")]
+    [InlineData(false, "7F7EB745DBD518C4")]
+    [InlineData(true, "387B14E2F071B69B")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).

@@ -77,7 +77,7 @@ public sealed class VerlaufFile84StrafbankTests
     {
         var seamless = GameState.ImportOriginal(
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG05.HOK"))),
-            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+            ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true);
         for (var i = 0; i < 3; i++)
             seamless.Continue();
         var loaded = SaveGame.Load(SaveGame.Save(seamless)).Game!;
@@ -88,7 +88,7 @@ public sealed class VerlaufFile84StrafbankTests
 
     private static GameState Import() => GameState.ImportOriginal(
         OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG03.HOK"))),
-        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed);
+        ClubDatabase.Parse(OriginalExportTests.RawDatabase()), BoersentagJeManagerTests.Seed, originalValue: true);
 
     private static OriginalSaveGame Export(GameState game) =>
         OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));

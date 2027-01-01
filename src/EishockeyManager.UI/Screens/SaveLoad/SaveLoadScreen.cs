@@ -856,7 +856,7 @@ public sealed class SaveLoadScreen : Screen
             return;
         }
 
-        var result = OriginalImport.TryImport(data, Assets.Database, Host.Seed ?? OriginalClock.Now()); // time(0) der DOS-Uhr wie beim neuen Spiel (OriginalRandom.StartProgram)
+        var result = Context.Importer(data, Assets.Database, Host.Seed ?? OriginalClock.Now()); // time(0) der DOS-Uhr wie beim neuen Spiel (OriginalRandom.StartProgram)
         if (result.ChecksumError)
         {
             Host.Show(new MogelguruScreen(Host, this));

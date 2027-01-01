@@ -37,7 +37,7 @@ public sealed class HokEinnahmenTests
     {
         var raw = OriginalExportTests.RawDatabase();
         var original = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file52/TAG06.HOK")));
-        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed);
+        var game = GameState.ImportOriginal(original, ClubDatabase.Parse(raw), Seed, originalValue: true);
         var finance = game.Finance(game.Managers[0]);
         Assert.Equal(0, finance.LastIncomeThirds);
         for (var guard = 0; !game.DateText.Contains("Okt."); guard++)

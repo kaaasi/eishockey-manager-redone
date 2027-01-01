@@ -91,7 +91,7 @@ public static class Contracts
         var club = game.Clubs[manager.ClubIndex];
         if (purchase?.NewSlot is not { } start)
             return game.Squads.SalaryValueOf(p, club, manager.Level);
-        var inputs = PlayerValue.NewSlotInputs(p, start, club, manager.Level);
+        var inputs = PlayerValue.NewSlotInputs(game, p, start, club, manager.Level, fromManager: purchase.Listing.Seller is not null);
         return PlayerValue.Compute(inputs, PlayerValueKind.Salary, PlayerValue.NoDraw);
     }
 
@@ -100,15 +100,17 @@ public static class Contracts
     /// (Aufruf Datei 0x477E7 mit Argument [bp−0xC] · 99, [bp−0xC] = Leihe wie bei der Leihgebühr Preis / 3, Datei 0x47564–0x4757F):
     /// +0x28 = Wert(Gehalt) (0x118:0x70 Art 1, Datei 0x42F11) · random(90, 115) / 100 (Datei 0x42F1F–0x42F4D, 32 Bit, abgeschnitten).
     /// Datei 0x4783A sichert +0x28, 0x47907 kopiert den Markt-Platz über den neuen Platz, Datei 0x47929–0x47933 schreibt das gesicherte
-    /// Gehalt zurück. Zieht genau einen Wurf aus <paramref name="random"/>. [APPROX] Ganze DM (Drittel abgerundet, mindestens
-    /// <see cref="MinSalary"/>); Eingänge von Wert(Gehalt) wie bei <see cref="ValueSalary"/>.
+    /// Gehalt zurück. Gerechnet wird also am neuen Platz <paramref name="start"/> (<see cref="PlayerValue.NewSlotInputs"/>), nicht mit den Zählern
+    /// des Markt-Platzes. Zieht genau einen Wurf aus <paramref name="random"/>. [APPROX] Ganze DM (Drittel abgerundet, mindestens
+    /// <see cref="MinSalary"/>).
     /// </summary>
-    internal static int LoanSalary(GameState game, Manager manager, Player p, RandomSource random)
+    internal static int LoanSalary(GameState game, Manager manager, Player p, SlotStart start, RandomSource random, bool fromManager = false)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(manager);
         var club = game.Clubs[manager.ClubIndex];
-        long thirds = game.Squads.SalaryValueOf(p, club, manager.Level);
+        long thirds = PlayerValue.Compute(PlayerValue.NewSlotInputs(game, p, start, club, manager.Level, fromManager), PlayerValueKind.Salary,
+            PlayerValue.NoDraw);
         thirds = thirds * TransferRules.Random16(random, LoanSalaryMinPercent, LoanSalaryMaxPercent) / 100;
         return (int)Math.Max(MinSalary, thirds / 3);
     }
