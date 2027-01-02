@@ -190,8 +190,8 @@ WM-Gruppenpaarungen nutzen ihre vorhandene. Tests: `LivePagesTests` (Filter, Wer
   aus (0xE19A = 0, 0x53453), dann `jmp 0x38551` – die Minute rechnet für keine Paarung, die Schleife zählt weiter. Drittelpause
   0x37A86 steht vor der Schleife, das Ende 0x32AA3 nach ihr; beide bleiben. Umsetzung `LiveMatchDay.Skip`, `LiveSession.Skip`,
   `LiveMatchScreen` (`GameOptionsScreen`); Tests `LiveTastenTests` (kein Zufallszug, Minute 60 übersprungen: Gleichstand geht in
-  die Verlängerung), `LiveTastenUiTests.Space_…` (rot vorher: keine Optionen). `[APPROX]`: die Tafel bleibt in der Minute sichtbar
-  (das Original zeichnet nach dem Neuaufbau bis zum nächsten Minutenende keine).
+  die Verlängerung), `LiveTastenUiTests.Space_…` (rot vorher: keine Optionen). Die Tafel bleibt danach wie im Original
+  auf dem Stand des Neuaufbaus (§14).
 - **A448:** Pause 0x130EE: n / 3 mit Vorzeichen als vorzeichenloses Wort Ticks (n = −1, −2 → 0; −3 … −5 → 0xFFFF Ticks) – jetzt
   wie im Original (`LiveReporter.PauseFrames`); erreichbar weder dort noch im Remake (Regler nur Zehner, `SetMatchSpeed`).
 - **A457:** Reporterbild Datei 0x53658–0x5367E über 50h:BD3h (0x13B23) ohne Maskenargument; 0x13B23 springt bei Quelle im Speicher
@@ -347,3 +347,44 @@ Torszenen lesen die Geschwindigkeit nicht. Die Reporter-Meldungen dauern auf all
 50), dort kommt nichts dazu.
 
 **Offen:** „Spiele laufen“ (ohne Live-Anzeige) zeigt die laufende Minute; im Original folgt die Uhr auch dort der Rechnung (Datei 0x52C00).
+
+## 14. Wann die Anzeigetafel gezeichnet wird
+
+Nachbildung: `tools/reverse-engineering/live/tafel.py`. Messung: #1588, Aufträge Optiplex 9 bis 12 (DOSBox, `FILE02`, Stufe 40).
+
+- **Drei Stellen zeichnen die Tafel 0x52BD6:** das Ende der Minute alle Reihen (Datei 0x3854A), jede Chance ihre Reihe (Datei 0x541CB) und jeder Aufbau 0x5353C alle
+  Reihen (Datei 0x53BC0). Den Stand allein (0x51FEA) zeichnen außerdem der Abschluss 0xA484 (Datei 0xABAA) und das Penaltyschießen (Datei 0x394E3).
+- **Spielstand ohne Torszene:** 0xA484 zählt das Tor (Datei 0xAB24, Pokal 0xAB43) und ruft erst dann die Torszene 0x53C57. Diese meldet „Chance:“ bis zur
+  Zusammenfassung (0x52520, Datei 0x54115) und zeichnet danach die Reihe. Der Stand wechselt also am Ende der Meldung; gemessen 1,2 bis 3,2 s nach „TOR!“.
+- **Mit Torszene (Darstellung 1):** Der Abspieler 0x567C8 baut am Ende den Bildschirm neu auf (Datei 0x56EB4). Das Tor ist da schon gezählt: Der neue Stand steht ab dem
+  ersten Bild nach der Szene, noch vor der Meldung (gemessen 11 von 11 Toren, in der eigenen wie in der fremden Paarung; beide Reihen werden neu gezeichnet). Vor der Szene steht der alte, auch in
+  ihrer Kopfzeile (Datei 0x53EC5–0x53EE3).
+- **Dauer-Eisfeld (Darstellung 2):** keine Tafel (Datei 0x52BEB). Die Kopfzeile zählt das Tor am Ende der Szene (Datei 0x56DD9–0x56E11); so war es schon.
+  Nach der Szene bleibt das Eis stehen: Modus 2 kehrt zurück (Datei 0x56E37–0x56E3F), bevor 0x0C5CE das Bild aus- und einschaltet (Datei 0x56E8D, 0x56EC4). Das Remake legte
+  dort 150 ms lang das Zwischenbild darüber (O12-1). Am Anfang jeder Szene schaltet auch Modus 2 aus und ein (Datei 0x56BDB, 0x56CD2), das bleibt.
+- **Verschwiegene Chance:** Mit ein bis drei Eingesetzten und leerem Platz des Schützen entfällt nur die Meldung (Datei 0x540F7), Tafel und Uhr folgen (Datei 0x541CB). Ohne
+  Eingesetzte kehrt 0x53C57 vorher zurück (Datei 0x53D87), nur der Stand wird gezeichnet (Datei 0xABAA).
+- **Mehrere Spiele:** Die Chance zeichnet nur ihre Reihe. Ein Aufbau mitten in der Minute zeigt die Paarungen davor fertig gerechnet, die danach noch gar nicht.
+- **Verlängerung** wie die regulären Minuten (Datei 0x383DF erst nach Meldung und Tafel). **Penaltyschießen** auf dem Live-Bildschirm: Stand nach der Meldung jedes Schusses; so
+  war es schon.
+- **Einsatz, Angriff und Reihen:** Der Klick schreibt nur das Feld (Datei 0x38EFE, 0x38F40, 0x38FAA) und zeichnet nichts; der Balken wechselt mit der nächsten Tafel der
+  Reihe. Nur die Lampe „Schnelldurchlauf“ zeichnet sofort (Datei 0x38DEB).
+- **Strafen:** 0x35818 meldet (Datei 0x35C73) ohne Tafel. Feldspieler, Strafbank und Strafminuten wechseln am Ende der Minute, ebenso Energie und Reihe auf dem Eis.
+- **Energie nach der Drittelpause:** 0x84D7(1) läuft vor dem Aufbau (Datei 0x37A86, 0x37B42), die erholten Werte stehen also vor der ersten Minute des Drittels da.
+- **Gesichter, Logos, Namen, Zuschauer** zeichnet nur der Aufbau; sie ändern sich im Spiel nicht.
+
+| Anlass | Was wechselt | Remake vorher | jetzt |
+|---|---|---|---|
+| Chance, Tor | Stand, Chancen, Tore je Drittel, Feldspieler nach Gegentor in Unterzahl | vor „Chance:“ | nach der Meldung |
+| Torszene vorbei | alle Reihen, soweit gerechnet | vor der Szene | mit dem ersten Bild danach |
+| Klick auf Einsatz, Angriff, Reihe | Balken, Lampen, Energie | sofort | nächste Tafel der Reihe |
+| Strafe, Reihenwechsel, Nachführen | Feldspieler, Strafbank, Strafminuten, Energie, Lampen, Balken | vor den Meldungen | Ende der Minute |
+| Beginn eines Drittels | Energie | nach der ersten Minute | vor der ersten Minute |
+| Optionen, Aufstellung, Taktik | alle Reihen | sofort | sofort |
+
+**Umsetzung:** `LiveBoard` ist eine Kopie der gezeichneten Werte, `LiveBoards` erneuert sie an den Stellen des Originals. Der Spielkern ist unverändert: Er rechnet die Minute weiter am
+Stück, die Anzeige holt sie Meldung für Meldung nach. Nach Enter oder Escape steht der Endstand. Tests `LiveStandUiTests` lesen das gezeichnete Bild.
+
+**[APPROX]:** (1) Nach einem Gegentor in Unterzahl zählt das Original die Feldspieler eines Managervereins neu (0x38A36). Die Kopie rechnet einen Spieler dazu; hat die Reihe auf dem
+Eis Lücken, kann die Zahl bis zum Ende der Minute um eins abweichen. Ebenso die Neuzählung am Anfang der Minute (Datei 0x38BAE). (2) Öffnet ein Klick während der Meldungen
+Aufstellung oder Taktik, zeigt die eigene Mannschaft danach ihre aktuellen Werte; das Original fragt die Maus erst vor der nächsten Rechnung ab.

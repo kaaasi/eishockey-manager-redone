@@ -413,6 +413,9 @@ public sealed class RuecksprungVerweiseTests
         // Live-Tag: ein Rücksprung bricht den Tag ab (LiveRun.Abort), danach rechnet der Bildschirm nicht mehr
         // Gitter wie beim Aufbau: geht in Aktionen; einen Spieler hält es nur nach Rechtsklick im Live-Spiel (fremder in der Torzelle)
         ["Team.LineupScreen._grid"] = LiveDay,
+        ["Live.LiveBoards._drawn"] = LiveDay,
+        ["Live.LiveBoards._computed"] = LiveDay,
+        ["Live.LiveBoards._reached"] = LiveDay,
         ["Live.LiveGoalNotice.Current"] = LiveDay,
         ["Live.LiveMatchScreen._clock"] = LiveDay,
         ["Live.LiveMatchScreen._shootoutMatch"] = LiveDay,

@@ -238,6 +238,17 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   (`analyse/live-spieltag.md` §13). Ergänzung der Leitstelle umgesetzt: Uhr in Minute 20/40 und O8-1. O6-2 behoben.
 - **Offen, nicht umgesetzt:** „Spiele laufen“ (ohne Live-Anzeige) zeigt die laufende Minute; im Original folgt die Uhr auch dort der Rechnung (Datei 0x52C00, §13).
 
+### Spur `live-stand` – Spielstand und Tafel im Live-Spiel erst nach der Meldung (Nachtrag 02.01.2027)
+
+- **Teile:** 1. O10-1 (#1588): Der Spielstand im Kopf wechselt vor „Chance:“, im Original erst nach „TOR!“. 2. O9-1 (#1588): Die Balken für Einsatz und Angriff
+  wechseln sofort statt mit dem Neuzeichnen der Tafel; ebenso die übrigen Anzeigen der Tafel, soweit em.exe es belegt.
+- **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Tests, `docs/analyse/live-spieltag.md`, `CHANGELOG.md`, Markerliste samt Generatoren bei berührten Marken.
+- **Abnahme:** je Punkt ein Test auf die gezeichnete Anzeige, rot vor dem Fix; Spielverlauf, Ergebnis, gespeicherte Werte, beide Zufallszustände, Tempo und Meldungen unverändert.
+- **Status:** Erstreview „ja“ (#1628), P3-1, P3-2 und O12-1 im Fixlauf behoben (#1627); wartet auf die Nachprüfung. Beleg und Umsetzung: `analyse/live-spieltag.md` §14, Nachbildung `live/tafel.py`; die Messung von Auftrag Optiplex 12 stimmt damit überein.
+- **O12-1** (#1588, Entscheidung der Leitstelle, `ScreenTransition.cs` freigegeben): Im Dauer-Eisfeld bleibt das Eis nach jeder Szene ohne Zwischenbild stehen.
+- **Offen, nicht umgesetzt:** Beim Penaltyschießen mit Darstellung 1 läuft die Szene auch im Original in Modus 2, das Eis bliebe also nach jedem Schuss stehen; das Remake behält dort
+  das Zwischenbild (Darstellung 1 war vom Auftrag ausgenommen).
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.

@@ -79,8 +79,8 @@ public sealed partial class LiveScoreboardRow
         chances.Count(c => c.Side == side && (!goalsOnly || c.Goal) && c.Minute <= upToMinute && PeriodOf(c.Minute) == period)
         & 0xFF;
 
-    internal void AddChance(int minute, int side, bool goal, bool silent = false) =>
-        chances.Add(new ScoreboardChance(minute, side, goal, Silent: silent));
+    internal void AddChance(int minute, int side, bool goal, bool nobodyDressed = false) =>
+        chances.Add(new ScoreboardChance(minute, side, goal, Silent: nobodyDressed, NobodyDressed: nobodyDressed));
 
     /// <summary>
     /// A456: [ORIGINAL] Die Szene 0x53C57 ruft 0x541D9 für Art 0 (vergeben) und 1 (Tor) ohne Bedingung (Datei 0x5406C–0x5407F)
