@@ -259,7 +259,10 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Dateien:** Kern `Spiel`, `Saison`, `Wettbewerbe`, `Nationalmannschaft`, `Spielstand`, `Originalstand`; `GameOptions`, Ergebnisseiten, Tests, Markerliste samt
   Generatoren, `docs/tagesablauf.md`, `docs/formate/spielstand.md`, `CHANGELOG.md`.
 - **Abnahme:** Mitschnitte des Originals gleich, Ligaspieltage bytegleich, Mehrsaisonprobe, Ergebnislisten in allen Wettbewerben und Darstellungen vollständig.
-- **Status:** in Arbeit.
+- **Status:** fertig, wartet auf Review (PR #1631). Beleg und Umsetzung: `analyse/live-spieltag.md` §15, Nachbildung `live/spieltag_gemeinsam.py`; Spielstand Stufe 83. 110 Tage
+  der Mitschnitte gleich, 264 Ligaspieltage bytegleich, Ergebnislisten in Darstellung 0 und 1 vollständig.
+- **Offen:** Ergebnislisten in Darstellung 2 nach dem Merge von #1630 zusammenführen (Hinweise im PR). Nicht umgesetzt: Auf dem schnellen Weg rechnet das Original eine
+  Spielwertung mit und überschreibt sie dann (Datei 0x3743A, 0x369C7); betrifft nur die Zufallsfolge.
 
 ### Spur `version-092` – Generatorlauf und Testversion
 
