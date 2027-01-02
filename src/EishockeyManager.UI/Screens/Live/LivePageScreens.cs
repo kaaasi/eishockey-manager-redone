@@ -73,18 +73,53 @@ public static class LivePageScreens
     /// </summary>
     private static bool RowInOtherPart(GameState game, LiveMatchDay day)
     {
-        bool HasRow(int home, int away, MatchCompetition competition, bool knockOut) =>
-            MatchEngine.GetsDisplayRow(game, game.Clubs[home], game.Clubs[away], competition, knockOut);
         switch (day.Matches[0].Competition)
         {
             case MatchCompetition.EuropeanCup when !EuropeanCupFinalRound(game):
                 var round = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay);
-                return game.Cups.EuropeanCup!.Groups.Any(g => g.Pairings(round).Any(p =>
-                    HasRow(p.Home, p.Away, MatchCompetition.EuropeanCup, knockOut: false)));
+                return game.Cups.EuropeanCup!.Groups.Any(g => HasRow(game, g, round));
             default:
                 return false;
         }
     }
+
+    /// <summary>
+    /// Ergebnisseiten nach dem Ende des Spieltags auf dem Dauer-Eisfeld, je Seite mit ihrer Minute.
+    /// [ABWEICHUNG] Das Original unterdrückt jede Seite, solange das Eis steht (DGROUP 0x5A55, Datei 0x3A9D8–0x3A9FE), und baut es erst danach ab
+    /// (Datei 0x372C2). Am Spielende fehlt deshalb auch die letzte Ergebnisliste, außer nach einem gezeigten Penaltyschießen, das das Eis vorher
+    /// abbaut. Das ist ein Fehler des Originals: Das Remake zeigt nach dem Abbau jede Ergebnisseite einmal, in der letzten Fassung von Darstellung 0
+    /// und 1. Das ist die Seite nach Minute 60, nach einer Verlängerung die nach Minute 70 bzw. nach dem Penaltyschießen. Die Aufstiegsrunde endet
+    /// immer nach 60 Minuten; ihre Seite steht dann wie dort vor den Play-offs der Verlängerung.
+    /// </summary>
+    public static IReadOnlyList<(LivePage Page, int Minute)> AfterRink(GameState game, LiveMatchDay day, bool afterShootout)
+    {
+        if (RowInLaterGroup(game, day))
+            return [];
+        var regular = For(game, day, 60, permanentRink: false);
+        if (day.Minute <= 60)
+            return [.. regular.Select(p => (p, 60))];
+        return
+        [
+            .. regular.Where(p => p.Kind == LivePageKind.PromotionRound).Select(p => (p, 60)),
+            .. For(game, day, day.Minute, afterShootout, permanentRink: false).Where(p => p.Kind != LivePageKind.PromotionRound)
+                .Select(p => (p, day.Minute)),
+        ];
+    }
+
+    /// <summary>
+    /// Folgt am selben Termin noch eine Europapokalgruppe mit Anzeigereihe? Im Original laufen beide Gruppen in einem Ablauf, das Remake rechnet sie
+    /// nacheinander (<see cref="For"/>); die Ergebnisliste erscheint dann erst nach der letzten.
+    /// </summary>
+    private static bool RowInLaterGroup(GameState game, LiveMatchDay day)
+    {
+        if (day.Matches[0].Competition != MatchCompetition.EuropeanCup || EuropeanCupFinalRound(game))
+            return false;
+        var round = SeasonCalendar.DaysOf(DayEvents.EuropeanCup).Count(d => d < game.CurrentDay);
+        return game.Cups.EuropeanCup!.Groups.SkipWhile(g => !g.Contains(day.Matches[0].Home.Index)).Skip(1).Any(g => HasRow(game, g, round));
+    }
+
+    private static bool HasRow(GameState game, CupGroup group, int round) => group.Pairings(round).Any(p =>
+        MatchEngine.GetsDisplayRow(game, game.Clubs[p.Home], game.Clubs[p.Away], MatchCompetition.EuropeanCup, knockOut: false));
 
     /// <summary>
     /// Zeigt ein Termin ohne Anzeigereihe nach irgendeinem Drittel eine Seite? [ORIGINAL] Der Seitenwähler 0x3A88A läuft am Ende jeder
@@ -170,7 +205,7 @@ public static class LivePageScreens
                     }).ToList();
                 }
                 // [ORIGINAL] Datei 0x4EEA4: die vorige Ligaseite der Folge hat Ergebnisse gezeichnet → Breite 2 (siehe LiveHeader).
-                var previous = For(game, day, minute, afterShootout).TakeWhile(p => p != page)
+                var previous = For(game, day, minute, afterShootout, permanentRink: false).TakeWhile(p => p != page)
                     .Any(p => p.Kind == LivePageKind.LeaguePairings);
                 var header = LeaguePairingsScreen.LiveHeader(page.League, normal.Day, previous, minute);
                 return [new LeaguePairingsScreen(host, back, page.League, new PairingsPage(header, rows), liveMinute: minute)];

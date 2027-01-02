@@ -343,7 +343,8 @@ public sealed class TorszeneDauerUiTests
     /// <summary>
     /// T5: DEB-Pokaltag mit Darstellung 2, ein nicht gezeigtes Spiel endet im Penaltyschießen, die
     /// Managerpaarung nicht. [ORIGINAL] Datei 0x37297–0x372AC ruft den Seitenwähler, mit noch stehendem Eis (DGROUP 0x5A55 = 1)
-    /// liefert er keine Seite (Datei 0x3A9E5) – trotz „DEB-Pokal zeigen“. Aufbau: Gleichstand der übrigen Paarungen, Führung der
+    /// liefert er keine Seite (Datei 0x3A9E5) – trotz „DEB-Pokal zeigen“. Die Liste erscheint erst nach dem Abbau
+    /// (<see cref="LivePageScreens.AfterRink"/>, <see cref="EisfeldListeUiTests"/>). Aufbau: Gleichstand der übrigen Paarungen, Führung der
     /// Managerpaarung ab Minute 50 (Vorbedingung).
     /// </summary>
     [GameDataFact]
@@ -377,7 +378,7 @@ public sealed class TorszeneDauerUiTests
             Assert.True(live.PermanentRink);
             var day = live.Session.Day!;
             var shown = Assert.Single(live.Session.Shown);
-            var page = false;
+            var (page, pageOnRink) = (false, false);
             for (var i = 0; i < 400000 && !live.Done; i++)
             {
                 if (day is { Minute: >= 50 and < 60 })
@@ -391,6 +392,7 @@ public sealed class TorszeneDauerUiTests
                     }
                 }
                 page |= live.ShowingPage;
+                pageOnRink |= live is { ShowingPage: true, Rink: not null };
                 if (d.Host.Current == live)
                     d.Frame();
                 else if (d.Host.Current is GoalSceneScreen)
@@ -402,7 +404,8 @@ public sealed class TorszeneDauerUiTests
             if (shown.Report.ShootoutGoals is not null
                 || !day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null))
                 continue;
-            Assert.False(page);
+            Assert.True(page);
+            Assert.False(pageOnRink);
             Assert.Single(live.RinksBuilt);
             return;
         }

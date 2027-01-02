@@ -70,6 +70,8 @@ Diese Fehler des DOS-Spiels baut das Remake nicht nach, die Punkte Torhüterwert
   Einsatz). Eingaben bei Minuten, Einsatz, Angriff und „2 Reihen“ überschreiben keine anderen eigenen Werte.
 - **Stadion:** Mit Schulden gibt es keinen Ausbau auf unbegrenzten Kredit.
 - **DEB-Pokal:** Das entscheidende dritte Endspiel bleibt in der Übersicht sichtbar.
+- **Dauer-Eisfeld:** Am Ende des Spieltags erscheint die Ergebnisliste wie in den anderen Darstellungen. Im Original fehlt sie dort, außer
+  nach einem Penaltyschießen.
 - **Ligatabelle:** Das Gesicht in „Heim“ und „Auswärts“ zeigt die Tendenz der jeweiligen Ansicht.
 - **Vertragsfenster:** Ein durch Wegziehen abgebrochener Knopf wählt kein Feld an.
 - **„Nur Weltkugel“:** Der Rechtsklick in der Spielvorbereitung leert die angeklickte Zeile, nicht die erste.

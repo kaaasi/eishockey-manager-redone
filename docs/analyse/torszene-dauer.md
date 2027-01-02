@@ -114,7 +114,7 @@ Mit `[0x5A55]` ≠ 0 kein Ausblenden (Datei 0x3A9D8); Seiten außer 1, 2, 9 kehr
 Seite 1 und 2 nach ihrem Datenteil vor der Anzeige (Datei 0x3AA86, 0x3AAFB), Seite 9 nach 0x2FC2F (Datei 0x3AC42; im
 Spieltag nicht mit Eisfeld gerufen). Die Gruppentabellen 0x30852 der Seiten 3–5 bei Minute 60 laufen **vor** der Prüfung
 (Datei 0x3A92A–0x3A987) – der Spielstand ändert sich mit und ohne Eisfeld gleich. Während eines Dauer-Spieltags erscheint
-also keine Paarungsseite.
+also keine Paarungsseite. Das Remake zeigt am Spielende trotzdem die Ergebnisliste (§12).
 
 ## 8. Randfälle des Originals
 
@@ -162,7 +162,7 @@ verzeichnet – Vergleich nur gegen die Einzelszene (gleiches Bild) und gegen di
 | T2 | `LiveMatchScreen.RinkScript`: je Minute nur die Minutenzeile, keine Pause, kein Zwinkern, keine Leertaste, kein Reporter, keine Tormeldung | wie T1 (`MessagesShown` leer, keine Optionen) |
 | T3 | Szenen der Managerpaarungen in Rechenreihenfolge, Modus 2 mit der Halle des Aufbaus; letztes Bild und Kopfzeile bleiben stehen (`GoalSceneRinkView.Keep`) | wie T1 |
 | T4 | kein Eingriffsmenü; Spielkern: kein Strafgrund-Zug (`OriginalMinutes.PermanentRink`, `PenaltyReason`), Merker „Manager am Zug“ wie ohne Live-Anzeige (`MatchEngine.Live.cs`, eine Zeile); automatische Aufstellung nach Verletzung war schon der Weg ohne Live-Anzeige | `TorszeneDauerTests.PenaltyReason_NotDrawnOnPermanentRink`, `TurnManager_NoLiveDisplayOnPermanentRink` |
-| T5 | Verlängerung auf demselben Eis, kein Klick, keine Seiten; nach angezeigtem Penaltyschießen Seiten normal (`LivePageScreens.For(…, permanentRink)`, Parameter neu) | wie T1 (Gegenprobe Darstellung 1 wartet) |
+| T5 | Verlängerung auf demselben Eis, kein Klick, keine Seiten, solange das Eis steht; danach die Ergebnisliste (§12) | wie T1 (Gegenprobe Darstellung 1 wartet) |
 | T6 | Abbau am Ende (`Rink` = null) | wie T1 |
 | T7 | `OriginalMinutes.Shootout(…, report, options)` legt die Schüsse ab (`ShootoutShots`) und zieht mit Darstellung ≠ 0 je Schuss die Szene (Penalty); `LiveMatchScreen.Shootouts`: Abbau, Ankündigung, eigenes Eis (Minute 70, Stufe 2), Szene je Schuss mit Treffern vor dem Schuss, Pause 80, Abbau (Hintergrund `kb\22`), Pause 50, Endergebnis | `TorszeneDauerTests.ShootoutWithDisplay_ShotsAndScenesInOriginalOrder`, `TorszeneDauerUiTests.Shootout_OwnRinkWithShots` (Darstellung 0/1/2) |
 | T8 | Darstellung 0/1 unverändert bis auf T7 | bestehende Live-Tests |
@@ -173,3 +173,33 @@ Penaltyschießen zieht (seit Runde 35). Schüsse bei Darstellung 0 seit A1027 (R
 Original auf dem Live-Bildschirm: Neuaufbau 0x5353C mit Stand 0 : 0, je Schuss Torszene 0x53C57 ohne Szene, unter Geschwindigkeit 70 mit
 der Meldung des Reporters und deren Zügen (Teil H ersetzt 0x5353C durch eine Attrappe, deshalb fehlen sie dort; `r36_funde_live.py`, Abschnitt 2), bei Treffer Spielstand 0x51FEA mit den Treffern des Penaltyschießens, Pause 80, dann Pause 50 (Nachbildung Teil H von
 `torszene_dauer.py`; `LiveMatchScreen.LiveShootoutShots`, Test `PenaltyDarstellung0UiTests`).
+
+## 12. Ergebnisliste am Spielende (bewusst anders als das Original)
+
+Der Seitenwähler läuft am Ende jeder Minutenschleife, der Abbau des Eises erst danach (Datei 0x372C2). Solange das Eis steht, zeigt er nichts (§7). Am
+Spielende fehlt im Original deshalb auch die letzte Liste, außer nach einem gezeigten Penaltyschießen (§6; in DOSBox bestätigt, #1588, Aufträge
+Optiplex 15 und 15a). Der Nutzer wertet das als Fehler (R36-E9 = B, 02.01.2027).
+
+**Regel:** Nach dem Abbau erscheint jede Ergebnisseite einmal, und zwar in der letzten Fassung von Darstellung 0 und 1. Es gelten dieselben Schalter.
+
+| Wettbewerb | Darstellung 0 und 1 ab Minute 60 | Dauer-Eisfeld nach dem Abbau |
+|---|---|---|
+| Liga | je Liga mit „Ergebnisse“ eine Seite nach 60 | dieselben Seiten |
+| DEB-Pokal | nach 60, mit Verlängerung auch 65 und 70, nach einem Penaltyschießen noch einmal 70 | nur die letzte |
+| Play-offs | „Play-Off Spiele“ wie DEB-Pokal; Aufstiegsgruppen nach 60 | nach 60 Minuten alle; sonst Aufstiegsgruppen (60), dann „Play-Off Spiele“ (70) |
+| Europapokal | nach 60 (keine Verlängerung), im Remake je Gruppe mit gezeigtem Spiel | einmal, nach der letzten Gruppe mit gezeigtem Spiel |
+| WM-Gruppen | Paarungen beider Gruppen nach 60 | dieselben zwei Seiten |
+| WM-Endrunde | wie DEB-Pokal | nur die letzte |
+| Länder-Freundschaftsspiel | keine | keine |
+
+- Das Eis bleibt stehen, bis der ganze Termin gerechnet ist, auch wenn nur noch ein nicht gezeigtes Spiel in die Verlängerung geht. So enthält die Liste alle
+  Endstände. In den Drittelpausen und nach Minute 60 und 65, wenn es weitergeht, erscheint wie im Original nichts.
+- **Aufstiegsgruppen bei Verlängerung in den Play-offs:** Ihre Spiele enden nach 60 Minuten. Die Seite nach 65 und 70 hängt im Original am Schalter „Drittelpause“ und
+  lässt den laufenden Spieltag weg (§8 in [live-spieltag.md](live-spieltag.md)); gezeigt wird deshalb die Fassung nach Minute 60.
+- **Datenteil:** Der Spielkern ist unverändert. Die Rechnung vor einer Ligaseite (`LiveMatchDay.ShowLeaguePairings`) läuft auf dem Eis wie bisher nicht, die Liste
+  liest nur. Spielstand und Zufallszustände sind nach dem Tag bytegleich.
+- **Abbruch** mit Enter oder Esc auf dem Eis: keine Liste, wie in Darstellung 0 und 1.
+- **Grenzen wie in Darstellung 0 und 1:** In der WM-Endrunde rechnet das Remake die Spiele ohne eigenes Land erst nach dem gezeigten Spiel (A1015), ihre Ergebnisse fehlen in
+  der Liste. Ebenso fehlt das Ergebnis der zweiten Europapokalgruppe, wenn nur in der ersten ein Spiel gezeigt wird.
+
+Umsetzung: `LivePageScreens.AfterRink`, `LiveMatchScreen.RinkScript`; Tests: `EisfeldListeUiTests`.

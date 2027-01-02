@@ -249,6 +249,17 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Offen, nicht umgesetzt:** Beim Penaltyschießen mit Darstellung 1 läuft die Szene auch im Original in Modus 2, das Eis bliebe also nach jedem Schuss stehen; das Remake behält dort
   das Zwischenbild (Darstellung 1 war vom Auftrag ausgenommen).
 
+### Spur `eisfeld-liste` – Ergebnisliste am Spielende im Dauer-Eisfeld (Nachtrag 02.01.2027)
+
+- **R36-E9 – Ergebnisliste im Dauer-Eisfeld (#1588, Aufträge Optiplex 15 und 15a): B (Nutzer 02.01.2027).** Das Original unterdrückt alle Seiten, solange das Eis
+  steht (0x3A88A, Datei 0x3A9D8–0x3A9FE); am Spielende fehlt deshalb auch die letzte Liste, außer nach einem Penaltyschießen. Der Nutzer wertet das als
+  Fehler des Originals: Die Liste erscheint am Spielende immer, noch in 0.92.
+- **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Tests, `docs/analyse/torszene-dauer.md`, `CHANGELOG.md`, Markerliste samt Generatoren, Liste der Abweichungen.
+- **Abnahme:** je Wettbewerb genau die letzte Seite von Darstellung 0 und 1, einmal; Darstellung 0 und 1, Verlauf, gespeicherter Stand und beide Zufallszustände unverändert.
+- **Status:** Erstreview „ja“, P3-1 behoben, wartet auf Delta-Prüfung (#1630). Regel je Wettbewerb und Grenzen: `analyse/torszene-dauer.md` §12; Spielkern unverändert.
+- **Offen, wie in Darstellung 0 und 1:** In der WM-Endrunde fehlen in der Liste die Spiele ohne eigenes Land (A1015), im Europapokal die zweite Gruppe, wenn nur in der
+  ersten ein Spiel gezeigt wird.
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.
