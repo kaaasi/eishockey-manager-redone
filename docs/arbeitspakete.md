@@ -249,6 +249,17 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Offen, nicht umgesetzt:** Beim Penaltyschießen mit Darstellung 1 läuft die Szene auch im Original in Modus 2, das Eis bliebe also nach jedem Schuss stehen; das Remake behält dort
   das Zwischenbild (Darstellung 1 war vom Auftrag ausgenommen).
 
+### Spur `reste-092` – offene Kleinigkeiten aus #1604 (Nachtrag 02.01.2027)
+
+- **R36-E11 – offene Kleinigkeiten aus #1604: noch in 0.92 (Nutzer 02.01.2027).** Gemeint sind die Kommentare ab 01.01.2027, 16:51 UTC.
+- **Teile:** 1. N36-1 (Ziehen ganz vor dem ersten Bild). 2. N36-2 (Rechtsklick nach dem Herausziehen). 3. Schieber in den Finanzen. 4. Training schnell überstreichen.
+  5. Eis nach dem Penaltyschuss in Darstellung 1. 6. Nicht nötiges drittes Pokalendspiel. 7. T092-3, T092-4, `INSTALLATION.txt`, leere Zeichen der Schrift Flow.
+- **Dateien:** `InputQueue.cs`, `ButtonField.cs`, `Screen.cs` (`InputState`), `ScreenTransition.cs`, `FinanceScreen.cs`, `TrainingScreen.cs`, `OriginalImport.Cups.cs`, `FinanceInbox.cs`,
+  `INSTALLATION.txt`, Tests, Markerliste, Doku. Keine Spielregel, kein Spielverlauf, kein Zufallszug.
+- **Status:** fertig, wartet auf Review (#1632). Alle sieben Punkte umgesetzt. 3 und 4 sind bewusst anders als das Original (`[ABWEICHUNG]`, Auftrag Optiplex 18 in #1588):
+  Dort bleibt der Regler nahe der Druckstelle stehen, und im Training setzt nur das Drücken. 6: Das 0:0 trägt das Original ein (A1220), zeigt es in der Übersicht aber nicht;
+  der Import zählt es nicht mehr, R36-E1 (drittes Endspiel bleibt sichtbar, wenn es gespielt wurde) gilt weiter.
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.

@@ -608,6 +608,7 @@ Tests `ChartRegulatorTests`, Szenario `kursregler`.
 | Start: linke Taste (`[0x5A16] == 1`), Mausspalte 131–242 (`> 0x82`, `< 0xF3`), Mauszeile 107–235 (`> 0x6A`, `< 0xEC`) | 0x58D30–0x58D72 | `RegulatorArea` (das ganze Verlaufsfeld samt Rändern, nicht nur ein Streifen) |
 | Modus aus der Mausspalte beim Drücken: x < 180 (`0xB4`) = Ausschnitt, sonst Maßstab; später nicht neu gelesen | 0x58DA7 | `_dragOffset` |
 | Schleife bis `[0x5A16] == 2` (Taste losgelassen); je Runde neue Mauszeile, ab der zweiten auf 0x68–0xEA begrenzt; unverändert → kein Neuzeichnen | 0x58D88–0x58D98, 0x58F00–0x58F4D | `LeftDown`, `Math.Clamp` |
+| Loslassen: Die Schleife endet, ohne die letzte Mauszeile auszuwerten; nach schnellem Ziehen bleibt die Marke nahe der Druckstelle (DOSBox, #1588 Auftrag Optiplex 18: 0 von 80) | 0x58F46–0x58F50 | `[ABWEICHUNG]` (R36-E11): Die Zeile des Loslassens gilt (`InputState.LeftPath`) |
 | Höchster Wert aller 4 × 36 Verlaufswerte in Drittel-DM (`[bp-0x20]`) | 0x58BED–0x58C1A | `HighestHistory` |
 | Ausschnitt: Versatz = Maximum − (y − 106) · Maximum / 131 (vorzeichenbehaftete Langdivision, abgeschnitten) | 0x58DF6–0x58E35 | `_offset` |
 | Maßstab: (32 − (y − 106) · 32 / 131) · 2, mindestens 2 (Bereich 2–64) | 0x58E7E–0x58EC5 | `_scale` |

@@ -39,6 +39,7 @@ Wo liegt was?
 -------------
   Spielstände     %APPDATA%\EishockeyManagerRedone\Spielstaende
                   (auch das automatische Speichern, AUTOSAVE.ems)
+  Bestenlisten    %APPDATA%\EishockeyManagerRedone\Bestenliste
   Einstellungen   %APPDATA%\EishockeyManagerRedone\einstellungen.json
   Spielordner     %APPDATA%\EishockeyManagerRedone\spielordner.txt
                   (Datei löschen, damit das Spiel wieder fragt)
@@ -46,7 +47,8 @@ Wo liegt was?
                   sich dort nicht anlegen, in %APPDATA%\EishockeyManagerRedone
 
 %APPDATA% kannst du so in die Adresszeile des Explorers eingeben. Spielstände
-bleiben erhalten, wenn du das Paket löschst oder durch ein neues ersetzt.
+und Bestenlisten bleiben erhalten, wenn du das Paket löschst oder durch ein
+neues ersetzt.
 Es wird nichts verschickt. Fehlerberichte enthalten ein Bild aus dem Spiel,
 bitte nicht öffentlich hochladen.
 

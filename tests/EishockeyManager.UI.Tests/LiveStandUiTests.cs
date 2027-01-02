@@ -48,6 +48,32 @@ public sealed class LiveStandUiTests
         throw new InvalidOperationException("kein Live-Ligaspieltag");
     }
 
+    /// <summary>Erster DEB-Pokaltag des Managers; im Modus der Torszenen <paramref name="liveMode"/>, ohne Pokalseiten.</summary>
+    private static (ScreenDriver Driver, LiveMatchScreen Live, LiveMatch Match) DebCupDay(int seed, int liveMode)
+    {
+        var d = FlowTests.CreateDriver();
+        var setup = new GameSetup();
+        setup.Managers.Add(new ManagerSetup { Name = "M0", Head = 0, ClubIndex = 2 });
+        var game = Core.NewGame.Create(d.Host.Assets.Database, setup, seed);
+        game.Options.ShowDebCup = false;
+        d.Host.Start(game);
+        d.Host.Show(new MainMenuScreen(d.Host));
+        d.Frame();
+        for (var guard = 0; guard < 20_000; guard++)
+        {
+            (game.Options.MatchSpeed, game.Options.LiveMode) = (60, liveMode);
+            if (d.Host.Current is MainMenuScreen)
+                d.NextDay();
+            else if (d.Host.Current is LiveMatchScreen screen && screen.Session.Day?.Matches[0].Competition == MatchCompetition.DebCup)
+                return (d, screen, Assert.Single(screen.Session.Shown));
+            else if (d.Host.Current is LiveMatchScreen)
+                d.Press(Key.Escape);
+            else
+                d.Frame();
+        }
+        throw new InvalidOperationException("kein Pokaltag");
+    }
+
     /// <summary>Spielt bis zum Ende des Spieltags; <paramref name="look"/> sieht jedes Bild des Live-Bildschirms.</summary>
     private static void Watch(ScreenDriver d, LiveMatchScreen live, Action look, Func<bool>? enough = null)
     {
@@ -682,6 +708,59 @@ public sealed class LiveStandUiTests
             scenes += last is GoalSceneScreen && d.Host.Current == live ? 1 : 0;
             last = d.Host.Current!;
         }
+    }
+
+    /// <summary>
+    /// Penaltyschießen mit Torszenen: [ORIGINAL] Auch mit Darstellung 1 baut es eigenes Eis auf (Datei 0x3937F) und spielt jeden Schuss in Modus 2, das Eis bleibt
+    /// also nach jedem stehen. Die Szenen des Spiels davor, der Anfang jedes Schusses und die Wechsel auf die übrigen Bildschirme behalten das Zwischenbild.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ShootoutRink_StaysVisibleAfterEachShot(int liveMode)
+    {
+        for (var seed = 1; seed <= 40; seed++)
+        {
+            var (d, live, match) = DebCupDay(seed, liveMode);
+            var transition = ScreenTransition.ForDesktop();
+            var (now, last, tied) = (TimeSpan.Zero, d.Host.Current!, false);
+            var (shots, scenes) = (0, 0);
+            transition.Observe(d.Host, now);
+            for (var frames = 0; !live.Done; frames++)
+            {
+                Assert.True(frames < FrameLimit);
+                if (!tied && live.Session.Day!.Minute == 59 && live.DisplayMinute == 60)
+                {
+                    match.Report.AwayGoals = match.Report.HomeGoals; // Gleichstand vor der Rechnung der Minute 60
+                    tied = true;
+                }
+                if (d.Host.Current is GoalSceneScreen || d.Host.Current == live && !live.WaitingForClick)
+                    d.Frame();
+                else if (d.Host.Current is LiveMatchScreen or LivePenaltyScreen)
+                    d.Click(160, 120);
+                else
+                    d.RightClick(5, 5);
+                now += TimeSpan.FromSeconds(1 / 60.0);
+                transition.Observe(d.Host, now);
+                if (!ReferenceEquals(last, d.Host.Current))
+                {
+                    var afterScene = last is GoalSceneScreen && d.Host.Current == live;
+                    var stays = afterScene && live.Rink is not null;
+                    Assert.True(transition.IsActive(now) != stays, $"{last.GetType().Name} → {d.Host.Current!.GetType().Name}, Eis: {live.Rink is not null}");
+                    if (stays && live.ScenesShown[^1].Header.Minute == LiveMatchDay.LastMinute)
+                        shots++;
+                    else if (afterScene && !stays)
+                        scenes++;
+                }
+                last = d.Host.Current!;
+            }
+            if (match.Report.ShootoutGoals is null)
+                continue;
+            Assert.True(shots >= 2, $"{shots} Schüsse");
+            Assert.Equal(liveMode == 1, scenes > 0);
+            return;
+        }
+        Assert.Fail("kein Penaltyschießen entstanden");
     }
 
     /// <summary>

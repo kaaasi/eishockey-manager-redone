@@ -68,6 +68,52 @@ public class ChartRegulatorTests
         Assert.Equal(450 + 6, s.ChartOffset); // −2 · 450 / 131 = −6 (abgeschnitten)
     }
 
+    /// <summary>
+    /// Sehr schnell gezogen: Drücken, Weg und Loslassen in einem Bild, in zwei oder mit Bildern dazwischen. Es gilt die Zeile des Loslassens, auch wenn
+    /// die Maus sofort danach wegspringt.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void FastDrag_EndsAtTheReleaseRow(int framesWhileHeld)
+    {
+        foreach (var right in new[] { false, true })
+        {
+            var (d, s) = Open();
+            var mouse = new MouseFeed(d);
+            var x = right ? 200 : 150;
+            mouse.Report('L', x, 110);
+            for (var i = 0; i < framesWhileHeld; i++)
+            {
+                mouse.Frame();
+                mouse.Report('M', x, 120 + i * 10);
+            }
+            mouse.Report('M', x, 165);
+            mouse.Report('l', x, 170);
+            mouse.Report('M', 319, 239);
+            mouse.Frames(4);
+            Assert.Equal(right ? (32 - 64 * 32 / 131) * 2 : 450 - 64 * 450 / 131, right ? s.Scale : s.ChartOffset);
+
+            var value = (s.Scale, s.ChartOffset);
+            mouse.Report('M', x, 200);
+            mouse.Frames(2);
+            Assert.Equal(value, (s.Scale, s.ChartOffset));
+        }
+    }
+
+    /// <summary>Kommt das Loslassen nie an, bleibt der Wert der letzten gemeldeten Zeile, nicht der einer späteren Mausstelle.</summary>
+    [GameDataFact]
+    public void LostRelease_KeepsTheLastRow()
+    {
+        var (d, s) = Open();
+        d.Frame(i => { (i.MouseX, i.MouseY) = (200, 107); i.LeftClick = i.LeftDown = true; });
+        d.Frame(i => { (i.MouseX, i.MouseY) = (200, 170); i.LeftDown = true; });
+        d.Move(200, 220);
+        Assert.Equal((32 - 64 * 32 / 131) * 2, s.Scale);
+    }
+
     [GameDataFact]
     public void Press_OutsideTheChartField_DoesNothing()
     {

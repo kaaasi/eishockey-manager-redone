@@ -3,6 +3,7 @@ using EishockeyManager.Tests.Support;
 using EishockeyManager.UI.BugReport;
 using EishockeyManager.UI.Screens;
 using EishockeyManager.UI.Screens.SaveLoad;
+using EishockeyManager.UI.Screens.Statistics;
 
 namespace EishockeyManager.UI.Tests;
 
@@ -22,6 +23,9 @@ public sealed class InstallationstextTests
     {
         var text = Text;
         Assert.Contains(InProfile(SaveContext.UserDirectory), text);
+        var host = new ScreenHost(null!);
+        SaveContext.For(host).Directory = SaveContext.UserDirectory;
+        Assert.Contains(InProfile(HighscoreStore.For(host).Directory!), text);
         Assert.Contains(InProfile(GameFolderSearch.DefaultRememberedFile), text);
         Assert.Contains(InProfile(GameSettings.DefaultPath), text);
         Assert.Contains(Path.GetFileName(SaveFiles.PathOf("", SaveFiles.AutoSaveBaseName)), text);

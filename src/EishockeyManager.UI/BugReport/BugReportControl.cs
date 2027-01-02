@@ -131,7 +131,10 @@ public sealed class BugReportControl
         _muteMouse &= input.LeftDown || input.RightDown;
         _muteText &= keys.Any;
         if (_muteMouse)
+        {
             input.LeftClick = input.LeftDown = input.RightClick = input.RightDown = false;
+            input.LeftPath = [];
+        }
         if (_muteText)
             input.Text = "";
     }

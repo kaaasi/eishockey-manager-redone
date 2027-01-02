@@ -152,7 +152,7 @@ weil Geld und Kader berührt sind). Alternativ als erster Teil von `transfer-ori
 
 <!-- BEGIN generiert: tools/reverse-engineering/funktionskarte.py – nicht von Hand ändern -->
 
-Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegmente, 17 Overlays), 309525 Byte Code; 14763 Zuordnungen von Fundstellen zu Funktionen.
+Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegmente, 17 Overlays), 309525 Byte Code; 14791 Zuordnungen von Fundstellen zu Funktionen.
 
 ### Anteile je Status (Bytes)
 
@@ -161,9 +161,9 @@ Erzeugt aus `em.exe` (387968 Byte): 679 Funktionen in 29 Bereichen (12 Basissegm
 | Status | Funktionen | Bytes | Anteil | Funktionen Spielcode | Bytes Spielcode | Anteil Spielcode |
 |---|---:|---:|---:|---:|---:|---:|
 | umgesetzt | 376 | 273390 | 88 % | 328 | 255298 | 98 % |
-| genähert | 5 | 2745 | 1 % | 3 | 1883 | 1 % |
+| genähert | 6 | 2967 | 1 % | 3 | 1883 | 1 % |
 | dokumentiert | 86 | 11706 | 4 % | 33 | 3720 | 1 % |
-| unbekannt | 212 | 21684 | 7 % | 0 | 0 | 0 % |
+| unbekannt | 211 | 21462 | 7 % | 0 | 0 | 0 % |
 | **Summe** | 679 | 309525 | 100 % | 364 | 260901 | 100 % |
 
 ### Übersicht je Bereich
@@ -179,7 +179,7 @@ Basissegment (Segmentwert, Rolle vermutet) oder Overlay (Stub-Selektor, in Klamm
 | Basis 0x902 | 0x0AE20–0x0B7F9 | 2522 | 11 | 78 % | 0 % | 22 % | 0 % | Fensterverwaltung („Zu viele Fenster auf !“) |
 | Basis 0x99f | 0x0B7F0–0x0C79E | 4015 | 23 | 90 % | 0 % | 10 % | 0 % | Bilder laden (kb\…vga), Texte, Geldausgabe |
 | Basis 0xa99 | 0x0C790–0x0D9F1 | 4706 | 34 | 20 % | 0 % | 19 % | 60 % | Speicher (EMS INT 67h, XMS INT 2Fh), Datei |
-| Basis 0xbbf | 0x0D9F0–0x12F58 | 21865 | 78 | 63 % | 0 % | 9 % | 28 % | Grafik und Maus (VGA-Ports, INT 10h, INT 33h) |
+| Basis 0xbbf | 0x0D9F0–0x12F58 | 21865 | 78 | 63 % | 1 % | 9 % | 27 % | Grafik und Maus (VGA-Ports, INT 10h, INT 33h) |
 | Basis 0x1115 | 0x12F50–0x13DD0 | 3713 | 37 | 30 % | 0 % | 18 % | 52 % | Dateizugriff (Hüllen um die C-Laufzeit) |
 | Basis 0x11fd | 0x13DD0–0x143A5 | 1494 | 33 | 0 % | 0 % | 44 % | 56 % | Timer und Interrupts (PIC 0x20/0x21, PIT 0x40/0x43) |
 | Basis 0x125b | 0x143B0–0x14D6C | 2493 | 21 | 0 % | 0 % | 9 % | 91 % | Sound Blaster digital (DMA-Ports 0x02–0x0C) |

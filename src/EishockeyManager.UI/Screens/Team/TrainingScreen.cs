@@ -9,9 +9,11 @@ namespace EishockeyManager.UI.Screens.Team;
 /// je Wochentag zwei Kästen mit je zwei Einheiten, unten die Leiste der neun Trainingsarten.
 /// </summary>
 /// <remarks>
-/// Bedienung wie im Original: Art in der Leiste anklicken (gelb unterstrichen), dann Einheiten anklicken oder mit
-/// gedrückter Taste überstreichen. Rechtsklick oder Esc = zurück. Die Balken werden wie im Original nur beim
-/// Öffnen berechnet.
+/// Bedienung wie im Original: Art in der Leiste anklicken (gelb unterstrichen), dann Einheiten anklicken. Rechtsklick oder Esc = zurück.
+/// Die Balken werden wie im Original nur beim Öffnen berechnet.
+/// [ABWEICHUNG] Mit gedrückter Taste überstrichene Einheiten werden alle gesetzt (<see cref="Stroke"/>), damit sich ein Plan in einem Zug füllen
+/// lässt. Im Original setzt nur das Drücken: Die Schleife verlangt Ereignis 1 (Datei 0x5A307–0x5A32E), und 0x0C068 löscht es beim nächsten
+/// Abfragen (0x0FECF; gesetzt nur beim Drücken, 0x0FE98). In DOSBox bei jedem Tempo nur die erste Einheit.
 /// </remarks>
 public sealed class TrainingScreen : Screen
 {
@@ -62,6 +64,14 @@ public sealed class TrainingScreen : Screen
 
     private readonly Screen _back;
     private bool _pressed;
+    private (int X, int Y) _last; // letzte Mausstelle dieses Zugs
+
+    /// <summary>
+    /// Weiter liegen zwei gemeldete Stellen eines Zugs nicht auseinander, wenn dazwischen alles als überstrichen gilt. Windows meldet meist nur eine
+    /// Stelle je Bild; 80 Pixel je Bild sind eine ganze Woche in 55 ms. Ein Sprung darüber (Stift, Fernsteuerung, Stockung) ist kein Überstreichen.
+    /// Zwei Spalten sind 88 Pixel: Ein Sprung auf den übernächsten Tag setzt den dazwischen nicht.
+    /// </summary>
+    private const int MaxStroke = 80;
 
     /// <summary>Arten mit übermaltem Strich (<see cref="OldUnderlineColor"/>).</summary>
     private readonly HashSet<TrainingKind> _oldUnderlines = [(TrainingKind)1];
@@ -89,34 +99,62 @@ public sealed class TrainingScreen : Screen
             return;
         }
         // Nur Drücken auf diesem Bildschirm zählt (nicht die noch gehaltene Taste vom Menü).
+        var at = (X: input.MouseX, Y: input.MouseY);
+        var touched = new List<(int X, int Y)>();
         if (input.LeftClick)
+        {
             _pressed = true;
-        else if (!input.LeftDown)
-            _pressed = false;
+            _last = at;
+            ChooseKind(at);
+            touched.Add(at);
+        }
         if (!_pressed)
             return;
+        foreach (var next in input.LeftPath)
+            Stroke(next, touched);
+        _pressed = input.LeftClick || input.LeftDown;
+        if (_pressed && !input.LeftClick)
+            Stroke(at, touched);
 
-        var x = input.MouseX;
-        var y = input.MouseY;
-        if (KindBar.Contains(x, y))
-        {
-            var chosen = (TrainingKind)Math.Min((x - 26) / 30, TrainingPlan.Kinds - 1);
-            if (chosen != Selected)
-                _oldUnderlines.Add(Selected);
-            Selected = chosen;
-            return;
-        }
         var plan = PlanOf(actions.View);
-        var kind = Selected;
         for (var day = 0; day < TrainingPlan.Days; day++)
         {
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
             {
                 // Beim Überstreichen nur geänderte Einheiten als Aktion (je Aktion ein Rückfallpunkt).
-                if (UnitHit(day, unit).Contains(x, y) && plan[day, unit] != kind)
-                    actions.Squads.SetTraining(day, unit, kind);
+                var area = UnitHit(day, unit);
+                if (plan[day, unit] != Selected && touched.Exists(p => area.Contains(p.X, p.Y)))
+                    actions.Squads.SetTraining(day, unit, Selected);
             }
         }
+        if (_pressed)
+            ChooseKind(at); // erst danach: Ein Zug in die Leiste hat die Einheiten davor noch mit der alten Art überstrichen
+    }
+
+    /// <summary>
+    /// Ergänzt <paramref name="touched"/> um die Stellen auf dem geraden Weg von der letzten nach <paramref name="next"/>; weiter als
+    /// <see cref="MaxStroke"/> entfernt zählt nur <paramref name="next"/>.
+    /// </summary>
+    private void Stroke((int X, int Y) next, List<(int X, int Y)> touched)
+    {
+        var (from, dx, dy) = (_last, next.X - _last.X, next.Y - _last.Y);
+        _last = next;
+        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        if (steps <= MaxStroke)
+            for (var i = 1; i < steps; i++)
+                touched.Add((from.X + dx * i / steps, from.Y + dy * i / steps));
+        touched.Add(next);
+    }
+
+    /// <summary>Wählt die Art unter der Maus, wenn sie auf der Leiste steht.</summary>
+    private void ChooseKind((int X, int Y) at)
+    {
+        if (!KindBar.Contains(at.X, at.Y))
+            return;
+        var chosen = (TrainingKind)Math.Min((at.X - 26) / 30, TrainingPlan.Kinds - 1);
+        if (chosen != Selected)
+            _oldUnderlines.Add(Selected);
+        Selected = chosen;
     }
 
     public override void Draw(Surface s, GameView view)

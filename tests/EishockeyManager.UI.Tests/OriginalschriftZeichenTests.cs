@@ -38,12 +38,32 @@ public sealed class OriginalschriftZeichenTests : IDisposable
         ["SaveLoadScreen.EnterDirectory"] = "Pfad für das System",
         ["SaveLoadScreen.InfoPathLine"] = "Pfad, gezeichnet über SaveFiles.Glyphs",
         ["FinanceModule.InboxPrint"] = "Trennzeichen, wird zerlegt",
-        ["FinanceModule.RequestLoan"] = "Wortlaut des Originals mit „%“",
+        ["FinanceModule.WriteMessageText"] = "Endezeichen der Nachricht im HOK",
+        ["GameState.FormatMoney"] = "Zahlenformat",
+        ["ManagerText.Pieces"] = "Zahlenformat",
+        ["StadiumDamage.get_Lines"] = "Zahlenformat",
+        ["StadiumScreen.Number"] = "Zahlenformat",
+        ["BugReportWriter"] = "Name des Ordners",
+        ["GameFolderSearch"] = "Meldung in der eingebauten Schrift",
         ["OriginalSaveGame..cctor"] = "Beschreibung der Blöcke für emtool",
+        ["OriginalSaveGame.Read"] = "Kennung der Datei",
+        ["OriginalSaveHeader.TryRead"] = "Kennung der Datei",
+        ["OriginalSaveWriter.Header"] = "Kennung der Datei",
         ["OriginalSavePatcher"] = "Meldungen von emtool",
         ["SaveGame"] = "Feldnamen und Suchmuster",
         ["SaveSchema"] = "Suchmuster",
         ["ScreenDriver"] = "Testhilfe",
+    };
+
+    /// <summary>Texte mit Zeichen, die nur der Schrift Flow fehlen (Klasse.Methode → wo sie in der Schrift mini erscheinen).</summary>
+    private static readonly Dictionary<string, string> DrawnInMini = new()
+    {
+        ["FinanceModule.RequestLoan"] = "Zeile im Posteingang (InboxScreen.Draw)",
+        ["FinanceScreen.Hints"] = "Hinweis der Seite (FinanceScreen.SideText)",
+        ["StadiumScreen.ConstructionDiscountLine"] = "Zeile der Ausbau-Frage (OriginalDialog)",
+        ["TableScreen.Numbers"] = "Punkt vor der Tordifferenz 0",
+        ["ClubStatisticsScreen.Layout"] = "Werte der Über- und Unterzahl",
+        ["SeasonEndScreen.Draw"] = "Pfeile für Auf- und Abstieg",
     };
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "em-zeichen-" + Guid.NewGuid().ToString("N"));
@@ -54,8 +74,32 @@ public sealed class OriginalschriftZeichenTests : IDisposable
             Directory.Delete(_directory, recursive: true);
     }
 
-    /// <summary>„%“ hat in allen drei Schriften ein leeres Bild (das Prozentzeichen der Schrift mini liegt auf „#“).</summary>
-    private static bool IsDrawable(char c) => c != '%' && (c == '?' || !(char.IsSurrogate(c) || GameText.Encode(c.ToString()) is [(byte)'?']));
+    /// <summary>Zeichen mit leerem Bild je Schrift, außer dem Leerzeichen (das Prozentzeichen der Schrift mini liegt auf „#“).</summary>
+    private static readonly Dictionary<FontKind, string> BlankGlyphs = new()
+    {
+        [FontKind.Mini] = "%",
+        [FontKind.Flow] = "#%&@^_`",
+        [FontKind.NewBold] = "%",
+    };
+
+    private static bool IsDrawable(char c) => IsDrawable(c, FontKind.Mini) && IsDrawable(c, FontKind.Flow) && IsDrawable(c, FontKind.NewBold);
+
+    private static bool IsDrawable(char c, FontKind kind) =>
+        !BlankGlyphs[kind].Contains(c) && (c == '?' || !(char.IsSurrogate(c) || GameText.Encode(c.ToString()) is [(byte)'?']));
+
+    /// <summary>Die Liste der leeren Zeichen stimmt mit den Schriften in em.exe überein.</summary>
+    [GameDataTheory]
+    [InlineData(FontKind.Mini)]
+    [InlineData(FontKind.Flow)]
+    [InlineData(FontKind.NewBold)]
+    public void BlankGlyphs_AreThoseOfTheFont(FontKind kind)
+    {
+        var assets = new Assets(TestGameData.Load());
+        var font = kind switch { FontKind.Mini => assets.Mini, FontKind.Flow => assets.Flow, _ => assets.Bold };
+        var blank = Enumerable.Range(0x21, 0x7F - 0x21).Where(code => !font[(byte)code].Pixels.Contains(true)).Select(code => (char)code)
+            .Where(c => GameText.Encode(c.ToString()) is [var b] && b == c);
+        Assert.Equal(BlankGlyphs[kind], string.Concat(blank));
+    }
 
     [Fact]
     public void TextsInCode_UseOnlyGlyphsOfTheFont()
@@ -78,6 +122,8 @@ public sealed class OriginalschriftZeichenTests : IDisposable
                         continue;
                     var (owner, name) = Source(type, method);
                     var key = new[] { owner, $"{owner}.{name}" }.FirstOrDefault(NotDrawn.ContainsKey);
+                    if (key is null && text.All(c => IsDrawable(c, FontKind.Mini)) && DrawnInMini.ContainsKey($"{owner}.{name}"))
+                        key = $"{owner}.{name}";
                     if (key is null)
                         found.Add($"{owner}.{name}: {text}");
                     else
@@ -87,7 +133,7 @@ public sealed class OriginalschriftZeichenTests : IDisposable
         }
         Assert.True(count > 1500, $"nur {count} Texte gefunden");
         Assert.True(found.Count == 0, string.Join("\n", found));
-        Assert.Equal(NotDrawn.Keys.Order(), used.Order()); // keine überholte Ausnahme
+        Assert.Equal(NotDrawn.Keys.Concat(DrawnInMini.Keys).Order(), used.Order()); // keine überholte Ausnahme
     }
 
     /// <summary>Klasse und Methode im Quelltext: Lambdas und lokale Funktionen zählen zu ihrer Methode.</summary>

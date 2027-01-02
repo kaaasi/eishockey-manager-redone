@@ -336,6 +336,43 @@ public class TabellenFundeTests
         Assert.Equal((away ? row.Away : row.Home, page), (live.InfoWindows.Club.Club, live.InfoWindows.Club.Page));
     }
 
+    /// <summary>
+    /// Nicht nötiges drittes Endspiel: Seine Stelle bleibt leer, im geladenen Stand des Originals (dort steht ein 0:0 im Speicher, das die Übersicht nicht
+    /// zeigt, Datei 0x337C3–0x337E0) wie im selbst gespielten Pokal.
+    /// </summary>
+    [GameDataFact]
+    public void CupFinalDecidedEarly_ThirdGameIsBlank()
+    {
+        var database = ClubDatabase.Load(TestGameData.Load());
+        var imported = GameState.ImportOriginal(
+            OriginalSaveGame.Read(File.ReadAllBytes(HokImportAccessTests.OriginalSave("verlauf/file94-saison/TAG59.HOK"))), database, seed: 1);
+        Check(imported);
+
+        for (var seed = 1; ; seed++)
+        {
+            Assert.True(seed <= 40, "kein Endspiel nach zwei Spielen entschieden");
+            var setup = new GameSetup();
+            setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
+            var game = NewGame.Create(database, setup, seed);
+            while (game.Cups.DebCup!.Winner is null)
+                game.Continue();
+            if (game.Cups.DebCup.Rounds[^1][0].Games.Count != 2)
+                continue;
+            if (game.CurrentDay <= DebCup.DayOf(DebCup.RoundCount - 1, 2))
+                game.Continue();
+            Check(game);
+            return;
+        }
+
+        static void Check(GameState game)
+        {
+            var overview = DebCupOverview.Of(game)!;
+            Assert.Equal(DebCup.DatesPerRound, overview.DatesPlayed);
+            var row = Assert.Single(overview.Groups.SelectMany(g => g.Rows));
+            Assert.Equal([true, true, false], row.Results.Select(r => r is not null));
+        }
+    }
+
     /// <summary>[ORIGINAL] DEB-Pokal und Play-offs: links Heim, rechts Auswärts (Datei 0x33ACB–0x33AD4).</summary>
     [Theory]
     [InlineData(0x63, TableView.Heim)]
