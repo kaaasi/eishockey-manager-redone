@@ -151,7 +151,6 @@ public sealed class VerlaufFile94Tests
         using var poolNames = TransferMarket.OriginalPoolNames();
         using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import(Save(day - 1));
-        game.Options.ManagerDayMinuteLoop = true;
         var date = game.DateText;
         for (var steps = 0; game.DateText == date || game.Seasons.Phase == SeasonPhase.ClubSeasonOver && day == 60; steps++)
         {

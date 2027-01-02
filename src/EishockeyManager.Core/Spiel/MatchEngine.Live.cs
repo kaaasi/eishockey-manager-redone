@@ -25,11 +25,9 @@ public static partial class MatchEngine
     /// Spiel mit der Berechnung des Originals, Ereignissen und Spielerzählern.
     /// <list type="number">
     /// <item>[ORIGINAL] Spielwertung 0:2/2:0 ohne Berechnung bei nicht spielfähigem Managerverein (0x36DC5).</item>
-    /// <item>[ORIGINAL] Spiele ohne Managerverein (Pokale, Play-offs, Aufstiegsrunde): schneller Weg 0x3731F
-    ///   (<see cref="OriginalMinutes.FastCupResultWithTie"/>), wenn der Anzeigeschalter des Wettbewerbs aus ist (DGROUP 0x227–0x229
-    ///   für DEB-Pokal, Europapokal und WM-Gruppe; Feld „Ergebnisse“ der Meldungsmatrix 0x21E/0x221/0x224 für Play-offs und
-    ///   Aufstiegsrunde; die WM-Endrunde prüft keinen Schalter und nimmt immer den schnellen Weg;
-    ///   <see cref="GameOptions.CupMatchUsesMinuteLoop"/>). Sonst Minute für Minute (<see cref="OriginalMinutes.Play"/>).</item>
+    /// <item>[ORIGINAL] Weg des Termins (<see cref="RunsInMinuteLoop"/>): Minute für Minute (<see cref="OriginalMinutes.Play"/>) oder der
+    ///   schnelle Weg 0x3731F (<see cref="OriginalMinutes.FastCupResultWithTie"/>). Hier besteht der Termin nur aus dieser Paarung;
+    ///   Termine mit mehreren rechnet <see cref="PlayDate"/>.</item>
     /// <item>Zähler der Spieler (<see cref="CreditPlayers"/>).</item>
     /// </list>
     /// Ein Unentschieden im K.-o.-Spiel nach Verlängerung bleibt im Bericht stehen; den Sieger des Penaltyschießens liefern
@@ -79,29 +77,10 @@ public static partial class MatchEngine
         public MatchReport? Report { get; internal set; }
     }
 
-    /// <summary>
-    /// Nimmt die Paarung den schnellen Pokalweg 0x3731F statt der Minutenschleife (ohne Spielwertung geprüft)? Gemeinsam für
-    /// <see cref="BeginMatch"/> und die Termine mit mehreren Paarungen (<see cref="PlayDate"/>).
-    /// Siehe die Fundstellen in <see cref="BeginMatch"/>.
-    /// </summary>
-    internal static bool FastCupPath(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut)
-    {
-        var minuteLoop = competition == MatchCompetition.WorldCup && knockOut
-            ? false
-            : game.Options.CupMatchUsesMinuteLoop(competition);
-        if (SeasonModule.ManagerDayFlag)
-            minuteLoop = true; // [ORIGINAL] Merker 0x36FEA: Managerverein spielt an diesem Tag → alle Paarungen Minute für Minute
-        // [ORIGINAL] Der schnelle Pokalweg richtet sich nach dem Merker 0x36FEA (aus DGROUP 0xA729 + m, nur von 0x544C0 für den
-        // Managerverein gesetzt; keine Reihenliste 0x233, siehe BeginMatch). IsManaged ist gleichwertig; je Tag statt je Paarung: A1015.
-        return !IsManaged(game, home) && !IsManaged(game, away) && competition is MatchCompetition.DebCup
-                or MatchCompetition.EuropeanCup or MatchCompetition.WorldCup or MatchCompetition.Playoff
-                or MatchCompetition.Relegation or MatchCompetition.Friendly
-            && !minuteLoop;
-    }
-
     /// <summary>Gemeinsame Vorbereitung von <see cref="PlayWithEvents"/> und Minutenschritt (bis vor die Minutenschleife).</summary>
+    /// <param name="minuteLoop">Weg des ganzen Termins (<see cref="RunsInMinuteLoop"/>); ohne Angabe steht die Paarung für sich.</param>
     internal static MatchSetup BeginMatch(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut,
-        RandomSource random)
+        RandomSource random, bool? minuteLoop = null)
     {
         EnsureTeamValues(game);
         // A838: [ORIGINAL] 0x84D7(0) zu Spieltagsbeginn (Datei 0x36C4F) vor der Vorbereitung 0x8365 (Datei 0x36D12, auch vor
@@ -154,19 +133,8 @@ public static partial class MatchEngine
         homeTeam.TurnManager = awayTeam.TurnManager = TurnManagerOf(game, competition,
             (game.Matches.LiveScoreboard?.Active ?? false) && !OriginalMinutes.PermanentRink(game.Options));
         MatchReport? report = null;
-        // [ORIGINAL] Datei 0x3702E–0x37085: Pokalspiel mit eingeschaltetem Anzeigeschalter (DGROUP 0x227 DEB-Pokal, Code 6;
-        // 0x228 Europapokal, Code 3/5; 0x229 WM-Gruppe, Code 8; GameOptions.CupMatchUsesMinuteLoop) läuft durch die
-        // Minutenschleife 0x37088, sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10, 0x31017) prüft keinen Schalter
-        // und nimmt ohne den Merker unten immer den schnellen Weg.
-        // Play-offs/Aufstiegsrunde (Code 1) ebenso, Schalter = Feld „Ergebnisse“ der Meldungsmatrix (0x37058–0x37085).
-        // [APPROX] Das Original entscheidet je Spieltag (Merker 0x36FEA „ein Managerverein spielt“, einmal je Tag in
-        // SeasonModule.ManagerDayFlag gebildet: dann laufen alle Paarungen des Spieltags durch die Minutenschleife; da 0x37028 vor
-        // den Codeprüfungen liegt, auch die der WM-Endrunde, Mitschnitte file80-weltkugel/mitschnitt/tag05 und tag06), das Remake
-        // je Paarung (Vorgabe); das Verhalten des Originals gibt es als Einstellung
-        // GameOptions.ManagerDayMinuteLoop. Den WM-Schalter setzt im Bundestrainer-Abschnitt
-        // die Ernennung (0x5541F/0x5545F, Sicherung 0x22C) und stellt das Saisonende zurück (0x5575A; GameState.Watch.cs, A541).
         LastRules = rules;
-        if (FastCupPath(game, home, away, competition, knockOut))
+        if (!(minuteLoop ?? RunsInMinuteLoop(game, [new LiveFixture(home, away, competition, knockOut, random)])))
         {
             var h = OriginalMinutes.Strengths(homeTeam, awayTeam, 0);
             var a = OriginalMinutes.Strengths(awayTeam, homeTeam, 0);

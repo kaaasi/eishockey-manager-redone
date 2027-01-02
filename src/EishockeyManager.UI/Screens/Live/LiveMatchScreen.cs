@@ -405,9 +405,6 @@ public sealed class LiveMatchScreen : Screen
                     yield return f;
             _boards.Reported(day.Matches[_pairingsReported]);
         }
-        // A832: Meldungen früher gerechneter Paarungen (Pokaltermine, je Paarung gerechnet).
-        foreach (var f in Notices(minute, n => !day.Matches.Any(m => m.Home.Index == n.HomeClub && m.Away.Index == n.AwayClub)))
-            yield return f;
     }
 
     /// <summary>Wird gerade der Penalty-Bildschirm gezeigt (F076)?</summary>

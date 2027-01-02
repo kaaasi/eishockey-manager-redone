@@ -180,35 +180,17 @@ public sealed partial class SeasonModule
             OpenDay(0);
     }
 
-    /// <summary>
-    /// [ORIGINAL] Merker „Managerverein spielt“ (em.exe Datei 0x36FEA–0x3700B, geprüft bei 0x37028; Sätze DGROUP 0xA729 + m
-    /// gelöscht 0x32AA3, gesetzt 0x545A6/0x547C7, zurückgesetzt 0x54FF3): wird <b>einmal je Tag</b> vor den ersten Spielen
-    /// gebildet und gilt nur innerhalb dieses Tages (statisch je Thread, damit nicht im Spielstand: SaveGame speichert alle Instanzfelder). Nur gesetzt, wenn
-    /// <see cref="GameOptions.ManagerDayMinuteLoop"/> an ist; <c>MatchEngine.PlayWithEvents</c> liest nur diesen Wert
-    /// (nicht je Paarung neu über <see cref="ManagerPlaysOn"/>, das mit dem Spielfortschritt kippt).
-    /// </summary>
-    [ThreadStatic]
-    internal static bool ManagerDayFlag;
-
     private void ProcessDay(int day, List<SeasonStep> steps) => ProcessDay(day, steps, turnsTaken: false);
 
     /// <param name="turnsTaken">Hat die Zeitleiste an diesem Tag gehalten und sind die Managerzüge gelaufen (Würfe des
     /// Listenwechsels bis zum letzten aktiven Manager schon beim Weitergeben, <see cref="GameState.RollListChangesThrough"/>)?</param>
     private void ProcessDay(int day, List<SeasonStep> steps, bool turnsTaken)
     {
-        ManagerDayFlag = false;
-        try
-        {
-            OpenDay(day);
-            DayOpened = false;
-            using (Draws.Scope(DrawScopes.ListChange))
-                _game.MainPathRemainingListChanges(day, turnsTaken);
-            ProcessDayCore(day, steps);
-        }
-        finally
-        {
-            ManagerDayFlag = false;
-        }
+        OpenDay(day);
+        DayOpened = false;
+        using (Draws.Scope(DrawScopes.ListChange))
+            _game.MainPathRemainingListChanges(day, turnsTaken);
+        ProcessDayCore(day, steps);
     }
 
     private void ProcessDayCore(int day, List<SeasonStep> steps)
@@ -233,7 +215,6 @@ public sealed partial class SeasonModule
         using (Draws.Scope(DrawScopes.Youth))
             YouthAfterMenus(day, youthDone); // (A384/A670): nach den Menüs, vor den Spielen
         _game.Finances.MarkShortHandedClubs(); // Wertung 0:2/2:0 vor den Spielen des Tages
-        ManagerDayFlag = _game.Options.ManagerDayMinuteLoop && ManagerPlaysOn(day); // Merker vor den ersten Spielen des Tages
 
         var events = SeasonCalendar.Events(day);
         if (day == SeasonCalendar.ClubSeasonEnd)

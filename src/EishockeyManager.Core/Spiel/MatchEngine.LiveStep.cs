@@ -229,14 +229,17 @@ public sealed class LiveMatchDay
     public LiveMatch? MatchOf(int club) => matches.FirstOrDefault(m => m.Home.Index == club || m.Away.Index == club);
 
     /// <summary>Bereitet alle Paarungen in der gegebenen Reihenfolge vor (siehe Klassenbeschreibung, Punkt 1).</summary>
-    internal static LiveMatchDay Begin(GameState game, IEnumerable<LiveFixture> fixtures)
+    /// <param name="minuteLoop">Weg des Termins; ohne Angabe nach <see cref="MatchEngine.RunsInMinuteLoop"/>.</param>
+    internal static LiveMatchDay Begin(GameState game, IEnumerable<LiveFixture> fixtures, bool? minuteLoop = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
         var list = new List<LiveMatch>();
-        foreach (var f in fixtures)
+        IReadOnlyList<LiveFixture> date = [.. fixtures];
+        var loop = minuteLoop ?? MatchEngine.RunsInMinuteLoop(game, date);
+        foreach (var f in date)
         {
-            var match = new LiveMatch(MatchEngine.BeginMatch(game, f.Home, f.Away, f.Competition, f.KnockOut, f.Random));
+            var match = new LiveMatch(MatchEngine.BeginMatch(game, f.Home, f.Away, f.Competition, f.KnockOut, f.Random, loop));
             if (match.Stepped)
                 OriginalMinutes.MinuteLoopCalls++; // wie OriginalMinutes.Play (Testzähler)
             list.Add(match);

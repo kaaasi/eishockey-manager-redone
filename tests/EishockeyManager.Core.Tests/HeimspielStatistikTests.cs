@@ -235,8 +235,8 @@ public class HeimspielStatistikTests
         setup.Managers.Add(new ManagerSetup { Name = "Passiv", Head = 0, ClubIndex = 2, StartLeague = League.Bundesliga });
         setup.Managers.Add(new ManagerSetup { Name = "Aktiv", Head = 1, ClubIndex = 30, StartLeague = League.Oberliga });
         // Die Probe hängt an der Saat: Sie setzt gleichbleibende Plätze voraus; senkt ein Stadionschaden sie im Lauf, liegt der
-        // Zuschauerrekord über der Kapazität am Saisonende.
-        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 5);
+        // Zuschauerrekord über der Kapazität am Saisonende. Außerdem muss der passive Verein am Spieltag 5 spielfähig sein (Saat 5 nicht).
+        var game = NewGame.Create(TestGames.CreateDatabase(), setup, 6);
         var passive = game.Managers[0];
         var active = game.Managers[1];
         var firstSeason = game.Season;

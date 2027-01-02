@@ -27,8 +27,8 @@ internal interface ILiveMatchDriver
 ///   Spieltags (0x37A62); der Treiber bekommt den ganzen Spieltag, alle Managerpaarungen laufen gleichzeitig. Ohne Eingriff ist
 ///   das Ergebnis über den Live-Bildschirm dasselbe wie ohne Anzeige.</item>
 /// <item>[ORIGINAL] Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- und WM-Termine:
-///   <see cref="PlayDate"/> rechnet je Minute alle Paarungen des Termins mit Minutenweg (Pokalzeilen Datei 0x380D0–0x3853E, je
-///   Zeile in Paarungsreihenfolge); mehrere Managerpaarungen eines Termins laufen gleichzeitig.</item>
+///   <see cref="PlayDate"/> rechnet je Minute alle Paarungen des Termins (Pokalzeilen Datei 0x380D0–0x3853E, je Zeile in
+///   Paarungsreihenfolge), sobald einer der Vereine einen Manager hat; sonst entscheidet der Anzeigeschalter (<see cref="RunsInMinuteLoop"/>).</item>
 /// <item>Zeit vergeht weiter nur über <see cref="GameState.Continue"/>: Der Treiber wird innerhalb dieses Aufrufs gerufen.</item>
 /// </list>
 /// </summary>
@@ -85,12 +85,13 @@ public static partial class MatchEngine
     /// und mindestens einer Paarung mit Reihe (oder <see cref="ILiveMatchDriver.StopsWithoutRow"/>) bekommt der Treiber den ganzen Termin (<see cref="ILiveMatchDriver.Run"/> einmal);
     /// ohne Eingriff ist das Ergebnis dasselbe wie ohne Treiber. Liefert die Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
-    internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures)
+    /// <param name="minuteLoop">Weg des Termins, wenn <see cref="PlayDate"/> ihn schon bestimmt hat.</param>
+    internal static IReadOnlyList<MatchReport> PlayMatchDay(GameState game, IReadOnlyList<LiveFixture> fixtures, bool? minuteLoop = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
         game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
-        var day = LiveMatchDay.Begin(game, fixtures);
+        var day = LiveMatchDay.Begin(game, fixtures, minuteLoop);
         RunDriver(day);
         return day.Finish();
     }
@@ -112,22 +113,24 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin. [ORIGINAL] Mit Minutenweg rechnet 0x37A62 je Minute alle Paarungen der Pokalzeile in
-    /// Paarungsreihenfolge (Datei 0x380D0–0x3853E, ab 0xCFF8[Zeile] bis 0xFF) aus dem gemeinsamen Zufall: diese Paarungen laufen
-    /// über <see cref="PlayMatchDay"/> (ein Treiberaufruf je Termin). Paarungen des schnellen Wegs (<see cref="FastCupPath"/>) und
-    /// Spielwertungen rechnet <see cref="PlayWithEvents"/> einzeln, jede sofort mit Meldung an <paramref name="played"/> – die
-    /// Zusatzwürfe des schnellen Wegs zählen die schon gerechneten Paarungen des Termins (<see cref="DebCupExtraRoll"/>,
-    /// <see cref="FirstPlayoffPairingOfDate"/>, 0x376E1/0x32AA3 nach jeder Paarung).
-    /// [APPROX] Das Original entscheidet den Weg je Tag (Merker 0x36FEA: Managerverein spielt → alle Paarungen Minute für Minute,
-    /// Einstellung <see cref="GameOptions.ManagerDayMinuteLoop"/>); das Remake je Paarung. An einem Termin mit
-    /// beiden Wegen rechnet die Minutenschleife zuerst (danach zählen ihre Paarungen für den schnellen Weg als gerechnet, wie die
-    /// Markierung 0x37211 nach Minute 60), dann die Paarungen des schnellen Wegs in ihrer Reihenfolge. Termine mit Paarungen
-    /// zweier Wettbewerbe (Maske 0xC: Play-off und Aufstiegsrunde) stehen gemeinsam in der Vorgabe (<see cref="Playoffs.PlayDate"/>).
+    /// Ein Pokal-, Play-off-, Aufstiegsrunden-, Europapokal- oder WM-Termin mit allen seinen Paarungen. [ORIGINAL] 0x36B5D wählt einen Weg für den
+    /// ganzen Termin (<see cref="RunsInMinuteLoop"/>):
+    /// <list type="bullet">
+    /// <item>Minutenschleife 0x37A62: je Minute alle Paarungen der Pokalzeile in Paarungsreihenfolge (Datei 0x380D0–0x3853E, ab 0xCFF8[Zeile] bis
+    ///   0xFF) aus dem gemeinsamen Zufall (<see cref="PlayMatchDay"/>, ein Treiberaufruf). Eine Spielwertung steht schon nach der Vorbereitung fest
+    ///   (Ergebnisbyte 0x5A, Datei 0x36FC8 → 0x36AF5), die Schleife überspringt sie (Datei 0x38206).</item>
+    /// <item>Schneller Weg 0x3731F: <see cref="PlayWithEvents"/> je Paarung, jede sofort mit Meldung an <paramref name="played"/> – die Zusatzwürfe
+    ///   zählen die schon gerechneten Paarungen des Termins (<see cref="DebCupExtraRoll"/>, <see cref="FirstPlayoffPairingOfDate"/>, 0x376E1/0x32AA3
+    ///   nach jeder Paarung).</item>
+    /// </list>
+    /// Termine mit Paarungen zweier Wettbewerbe (Maske 0xC: Play-off und Aufstiegsrunde) und beide Europapokalgruppen stehen gemeinsam in der Vorgabe
+    /// (<see cref="Playoffs.PlayDate"/>, <see cref="EuropeanCup"/>).
     /// <paramref name="played"/> bekommt Index (Vorgabe) und Bericht jeder Paarung, sobald sie gerechnet ist; das Ergebnis hält die
     /// Berichte in der Reihenfolge der Vorgabe.
     /// </summary>
+    /// <param name="managerFlag">Steht der Merker 0xA729 + m noch aus einem früheren Termin (<see cref="WorldCup"/>)?</param>
     internal static IReadOnlyList<MatchReport> PlayDate(GameState game, IReadOnlyList<LiveFixture> fixtures,
-        Action<int, MatchReport>? played = null)
+        Action<int, MatchReport>? played = null, bool managerFlag = false)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(fixtures);
@@ -136,25 +139,16 @@ public static partial class MatchEngine
         // (Vereinsfelder 0x1E–0x25) und Anzeigereihe 0xA88D bleiben auf dem Stand des Ligaspiels.
         if (fixtures.Count == 0)
             return [];
+        if (managerFlag || RunsInMinuteLoop(game, fixtures))
+        {
+            var loopReports = PlayMatchDay(game, fixtures, minuteLoop: true);
+            for (var i = 0; i < loopReports.Count; i++)
+                played?.Invoke(i, loopReports[i]);
+            return loopReports;
+        }
         game.BeginMatchDayFields(PreparedPlayerEnergy); // [ORIGINAL] Beginn von 0x36B5D (GameState.MatchDayFields.cs)
         var reports = new MatchReport[fixtures.Count];
-        var loop = new List<int>();
-        var single = new List<int>();
         for (var i = 0; i < fixtures.Count; i++)
-        {
-            var f = fixtures[i];
-            (RunsInMinuteLoop(game, f.Home, f.Away, f.Competition, f.KnockOut) ? loop : single).Add(i);
-        }
-        if (loop.Count > 0)
-        {
-            var loopReports = PlayMatchDay(game, [.. loop.Select(i => fixtures[i])]);
-            for (var k = 0; k < loop.Count; k++)
-            {
-                reports[loop[k]] = loopReports[k];
-                played?.Invoke(loop[k], loopReports[k]);
-            }
-        }
-        foreach (var i in single)
         {
             var f = fixtures[i];
             reports[i] = PlayWithEvents(game, f.Home, f.Away, f.Competition, f.KnockOut, f.Random);
@@ -162,21 +156,33 @@ public static partial class MatchEngine
         }
         // [ORIGINAL] Auch der schnelle Weg endet in 0x37A62 (Datei 0x377C2–0x377E1, Ende 0x64 → nur der Schluss ab 0x3860D mit Minute 60),
         // also mit den Seiten der Minute 60. Erreichbar ist das nur in der WM-Endrunde ohne eigenes Spiel (LivePages.After).
-        if (liveDriver is not null && loop.Count == 0)
+        if (liveDriver is not null)
             RunDriver(LiveMatchDay.Finished(game, fixtures, reports));
         return reports;
     }
 
-    /// <summary>Läuft die Paarung eines Termins (<see cref="PlayDate"/>) durch die Minutenschleife, also weder Spielwertung noch schneller Weg?</summary>
-    private static bool RunsInMinuteLoop(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
-        !home.ForfeitsMatch && !away.ForfeitsMatch && !FastCupPath(game, home, away, competition, knockOut);
+    /// <summary>
+    /// Laufen die Paarungen eines Termins durch die Minutenschleife 0x37A62 (sonst schneller Weg 0x3731F)? [ORIGINAL] 0x36B5D entscheidet das einmal je
+    /// Termin nach der Vorbereitung aller Paarungen (Datei 0x36FEA–0x37085): Spielt ein Managerverein oder das Land des Bundestrainers
+    /// (<see cref="SetsManagerFlag"/>), rechnet es alle Paarungen Minute für Minute (Datei 0x37028, vor jeder Prüfung des Wettbewerbs). Sonst
+    /// entscheidet der Wettbewerbscode DGROUP 0xD0C2 mit seinem Schalter (<see cref="GameOptions.CupMatchUsesMinuteLoop"/>): WM-Gruppe 8 → 0x229,
+    /// Europapokal 3 und 5 → 0x228, Play-offs und Aufstiegsrunde 1 → „Ergebnisse“ 0x21E/0x221/0x224, DEB-Pokal 6 → 0x227. Die Liga (7) läuft immer
+    /// durch die Schleife; WM-Endrunde (10) und Freundschaftsspiel (13) prüfen keinen Schalter und nehmen den schnellen Weg.
+    /// </summary>
+    internal static bool RunsInMinuteLoop(GameState game, IReadOnlyList<LiveFixture> fixtures)
+    {
+        var first = fixtures[0];
+        return first.Competition == MatchCompetition.League
+            || fixtures.Any(f => SetsManagerFlag(game, f.Home, f.Away))
+            || (!(first.Competition == MatchCompetition.WorldCup && first.KnockOut) && game.Options.CupMatchUsesMinuteLoop(first.Competition));
+    }
 
     /// <summary>
-    /// Bekommt die Paarung am laufenden Tag eine Reihe der Live-Anzeige? [ORIGINAL] Die Reihe hängt 0x544C0 an, wenn ein Verein zum Zusehen
-    /// markiert ist (Datei 0x54BF7–0x54C23); eine Spielwertung kehrt vorher zurück (<see cref="BeginMatch"/>). Verändert nichts.
+    /// Setzt die Spielabrechnung 0x544C0 dieser Paarung den Merker 0xA729 + m? [ORIGINAL] Managerrunde in Indexreihenfolge
+    /// (<see cref="FinanceModule.FirstManagerCanPlay"/>), danach Satz 5 (Bundestrainer).
     /// </summary>
-    public static bool GetsDisplayRow(GameState game, Club home, Club away, MatchCompetition competition, bool knockOut) =>
-        (WatchedLive(game, home) || WatchedLive(game, away)) && RunsInMinuteLoop(game, home, away, competition, knockOut);
+    private static bool SetsManagerFlag(GameState game, Club home, Club away) =>
+        game.Finances.FirstManagerCanPlay(home, away) || CoachOf(game, home) is not null || CoachOf(game, away) is not null;
 
     private sealed class Restore(Action action) : IDisposable
     {

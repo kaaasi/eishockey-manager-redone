@@ -75,17 +75,6 @@ public sealed class GameOptions
     /// <summary>Index 12 (DGROUP 0x229): WM-Spiele anzeigen.</summary>
     public bool ShowWorldCup { get; internal set; }
 
-    /// <summary>
-    /// Zusatzeinstellung „Ganzer Tag“: Spielt an einem Tag ein Managerverein,
-    /// rechnet der Spieltag <b>alle</b> Paarungen von Pokal, Play-offs und Aufstiegsrunde in der Minutenschleife.
-    /// [ORIGINAL] Merker „Managerverein spielt“ je Spieltag (Datei 0x36FEA–0x3700B: DGROUP 0xA729 + m für m = 0…5, dann
-    /// <c>cmp [bp-5],0 / jnz 0x37088</c> bei 0x37028, vor den Wettbewerbsprüfungen 0x3702E–0x37085), auch
-    /// in der WM-Endrunde (Mitschnitte <c>file80-weltkugel/mitschnitt/tag05</c> und <c>tag06</c>). Vorgabe aus: Das Remake
-    /// entscheidet je Paarung (<see cref="CupMatchUsesMinuteLoop"/>); eingeschaltet ändern sich Ergebnisse und Zufallsverbrauch
-    /// der Spiele ohne Manager. Kein Schalter des Originals (nicht in der Optionsmatrix 0x2CD1C).
-    /// </summary>
-    public bool ManagerDayMinuteLoop { get; internal set; }
-
     /// <summary>Spielgeschwindigkeit (DGROUP 0x262), 0–80 in Zehnerschritten.</summary>
     public int MatchSpeed { get; internal set; } = DefaultMatchSpeed;
 
@@ -139,15 +128,11 @@ public sealed class GameOptions
     };
 
     /// <summary>
-    /// Weg eines Spiels <b>ohne</b> Managerverein im Spieltagsablauf: [ORIGINAL] Datei 0x3702E–0x37085 – Pokale bei
+    /// Weg eines Termins, an dem <b>kein</b> Managerverein spielt: [ORIGINAL] Datei 0x3702E–0x37085 – Pokale bei
     /// eingeschaltetem Anzeigeschalter (Wettbewerbscode DGROUP 0xD0C2 6 → 0x227, 3/5 → 0x228, 8 → 0x229), Play-offs und
     /// Aufstiegsrunde (Code 1, 0x37058) bei eingeschaltetem Feld „Ergebnisse“ einer Liga der Meldungsmatrix (0x21E/0x221/0x224)
-    /// die Minutenschleife mit Anzeige (0x37088), sonst der schnelle Weg 0x3731F. Die WM-Endrunde (Code 10) prüft keinen
-    /// Schalter (immer schnell, Aufrufer). Liga: ohne Bedeutung (<c>false</c>; die Liga rechnet immer Minute für Minute).
-    /// <para>
-    /// Aufrufer: <c>MatchEngine.PlayWithEvents</c> (<c>MatchEngine.Live.cs</c>); der Schalter wirkt auch in den
-    /// Play-offs.
-    /// </para>
+    /// die Minutenschleife (0x37088), sonst der schnelle Weg 0x3731F. Liga, WM-Endrunde und Termine mit Managerverein:
+    /// <c>MatchEngine.RunsInMinuteLoop</c> (<c>MatchEngine.LiveDriver.cs</c>), der einzige Aufrufer.
     /// </summary>
     public bool CupMatchUsesMinuteLoop(MatchCompetition competition) => competition switch
     {

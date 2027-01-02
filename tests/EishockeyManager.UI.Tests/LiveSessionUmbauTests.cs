@@ -208,6 +208,7 @@ public sealed class LiveSessionUmbauTests
     /// Der Eingriff verlässt die Taktik und schreibt damit den Einsatz des laufenden Spiels (0x48E62, Datei 0x4903E).
     /// Der Stand führt auch das Kennzeichen, ob ein Blockreiter der Taktik gewählt ist, und den Platz der letzten Vorlage
     /// (<see cref="ScorerRegister.AssistSlot"/>); ohne diese Felder bleibt der Ablauf derselbe.
+    /// Seit Schema 83 fehlt das Feld <c>GameOptions.ManagerDayMinuteLoop</c>; der Ablauf der drei Ligatage ist davon unberührt.
     /// </summary>
-    private const string Sollabdruck = "DC917F8C2398FE06";
+    private const string Sollabdruck = "FFE79D9E26D82E01";
 }

@@ -82,8 +82,13 @@ public sealed partial class NationalModule
         set => _friendlyRow = value;
     }
 
-    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe oben).</summary>
-    internal void ClearFriendlyRow() => _friendlyRow = null;
+    /// <summary>[ORIGINAL] 0x30427 bzw. ein WM-Termin überschreibt Platz 0/1 (siehe oben). Liefert, ob dort noch ein Freundschaftsspiel stand.</summary>
+    internal bool ClearFriendlyRow()
+    {
+        var stood = _friendlyRow is not null;
+        _friendlyRow = null;
+        return stood;
+    }
 
     // Gegner der Vereinsrekorde ohne Wert (AB7B +0xF94, OriginalImport.Records.cs) am Saisonwechsel: [ORIGINAL] eine Satznummer, die der
     // Satztausch 0x36169 wie jeden Vereinsindex mitführt (über 0x36146). Beleg FILE84 → TAG01 (Verlauf Tag 1): alle Füllbytes 4 stehen

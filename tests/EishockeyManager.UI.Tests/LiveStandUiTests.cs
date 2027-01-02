@@ -53,7 +53,7 @@ public sealed class LiveStandUiTests
     {
         for (var frames = 0; !live.Done && enough?.Invoke() != true; frames++)
         {
-            Assert.True(frames < FrameLimit, "Der Spieltag endet nicht.");
+            Assert.True(frames < FrameLimit, $"Der Spieltag endet nicht ({d.Host.Current?.GetType().Name}, Penaltyschießen {live.ShowingShootout}).");
             if (d.Host.Current == live)
             {
                 look();
@@ -477,7 +477,7 @@ public sealed class LiveStandUiTests
                 }
                 else if (during && live.DisplayMinute == live.Session.Day?.Minute && live.ClockMinute == live.DisplayMinute)
                     Assert.Equal(tie!.Value.Home + tie.Value.Away + 1, board.Score(0).Home + board.Score(0).Away);
-            });
+            }, enough: () => live.ShowingShootout); // Penaltyschießen: kein Tor in der Verlängerung, nächste Saat
             if (!during)
                 continue;
             AssertFinalScore(live, d);

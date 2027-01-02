@@ -229,7 +229,12 @@ public sealed partial class WorldCup : ISeasonCompetition
             return;
         var random = game.OriginalRandom; // Gemeinsamer Strom
         game.National.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
-        game.National.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (NationalTeamResidue.cs)
+        var friendly = game.National.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (NationalTeamResidue.cs)
+        // [ORIGINAL] Die WM-Schleife (Datei 0x55570–0x55740) läuft nicht über 0x54FF3, der Merker 0xA729 + 5 des Bundestrainers bleibt also von Termin
+        // zu Termin stehen; ihn löscht erst 0x32AA3 nach Minute 60 eines K.-o.-Termins (Datei 0x371F0–0x37211, 0x32AB6). Der erste K.-o.-Termin läuft
+        // deshalb auch dann Minute für Minute, wenn sein Land nach den Gruppen ausgeschieden ist, die beiden danach nicht mehr – außer er hat
+        // seit dem letzten Termin ein Freundschaftsspiel ausgetragen (0x30365 → 0x544C0 setzt den Merker neu).
+        var managerFlag = game.National.NationalCoach is not null && (date <= GroupDates || friendly);
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
 
@@ -241,7 +246,8 @@ public sealed partial class WorldCup : ISeasonCompetition
             // MatchEngine.PrepareNationalMatch).
             var pairings = _groups.SelectMany(g => g.Pairings(date).Select(p => (Group: g, p.Home, p.Away))).ToList();
             var groupReports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
-                new LiveFixture(game.National.RatedNation(p.Home), game.National.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))]);
+                new LiveFixture(game.National.RatedNation(p.Home), game.National.RatedNation(p.Away), MatchCompetition.WorldCup, false, random))],
+                managerFlag: managerFlag);
             for (var i = 0; i < pairings.Count; i++)
             {
                 var (group, home, away) = pairings[i];
@@ -280,11 +286,11 @@ public sealed partial class WorldCup : ISeasonCompetition
         {
             var stage = date - GroupDates;
             // [ORIGINAL] je Minute alle Paarungen der Runde (0x37A62 Pokalzeile 3,
-            // MatchEngine.PlayDate; ohne Merker 0x36FEA immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (A494).
+            // MatchEngine.PlayDate; ohne Bundestrainer immer der schnelle Weg). Spielvorbereitung 0x8365 je Paarung (A494).
             var stagePairings = KnockoutPairings(stage).ToList();
             var nations = stagePairings.Select(p => (Home: game.National.RatedNation(p.Home), Away: game.National.RatedNation(p.Away))).ToList();
             var stageReports = MatchEngine.PlayDate(game, [.. nations.Select(n =>
-                new LiveFixture(n.Home, n.Away, MatchCompetition.WorldCup, true, random))]);
+                new LiveFixture(n.Home, n.Away, MatchCompetition.WorldCup, true, random))], managerFlag: managerFlag);
             var results = stagePairings.Select((p, i) =>
             {
                 reports.Add((p.Home, p.Away, stageReports[i]));

@@ -19,8 +19,7 @@ public static partial class MatchEngine
     /// offene Paarung nur zweimal (<see cref="DebCupExtraRollPairings"/>): 0:0 → 30:0 (Heim = Gast) → 60:0 (Heim − 30 = Gast); bei
     /// 60:0 greift keiner der beiden Vergleiche – deshalb würfeln nur die ersten beiden gerechneten Paarungen eines Termins mit, die
     /// hinter sich noch eine offene Paarung haben (Beleg strittig: möglicherweise würfelt jede Paarung mit). Die Paarungen
-    /// laufen in Platzfolge (<see cref="DebCup.PlayDay"/>), auch eine Paarung der Minutenschleife zählt als gerechnet (Markierung
-    /// 0x37211). Eigener Gleichstand wird davon unabhängig markiert (<see cref="OriginalMinutes.FastCupResultWithTie"/>).
+    /// laufen in Platzfolge (<see cref="DebCup.PlayDay"/>). Eigener Gleichstand wird davon unabhängig markiert (<see cref="OriginalMinutes.FastCupResultWithTie"/>).
     /// </summary>
     internal static bool DebCupExtraRoll(GameState game, Club home, Club away)
     {
@@ -53,7 +52,7 @@ public static partial class MatchEngine
     /// A873: true, wenn die Play-off-Paarung die erste gerechnete ihres Termins ist und noch eine andere offene Paarung der
     /// Runde aussteht. [ORIGINAL] Die Zeile 2 (DGROUP 0x5C4B + 64) steht zu Beginn eines Termins auf 0:0 (0x317B2); 0x32AA3
     /// findet nach der ersten gerechneten Paarung die noch nicht gerechneten als Gleichstand und markiert sie (+ 30, danach kein
-    /// Gleichstand mehr) – ebenso nach einer Paarung der Minutenschleife (Datei 0x37211). Offen = Serie nicht entschieden
+    /// Gleichstand mehr). Offen = Serie nicht entschieden
     /// (Ergebnisbyte DGROUP 0xCCB2 + 14 · Spiel + Platz ≤ 0x63, Datei 0x32CD9–0x32D0E). Die Paarungen laufen in Platzfolge
     /// (<see cref="Playoffs.PlayDate"/>), alle offenen Serien einer Runde spielen an jedem Termin.
     /// </summary>
@@ -79,8 +78,7 @@ public static partial class MatchEngine
     /// 3128/3129, 3531/3532, 4660/4661; Ergebnisse vorher ungleich), nach den übrigen drei Paarungen nicht – wie die erste
     /// Paarung eines Play-off-Termins (<see cref="FirstPlayoffPairingOfDate"/>).
     /// [APPROX] Dass 0x32AA3 in Zeile 3 genau eine offene Paarung als Gleichstand meldet, ist aus dem Mitschnitt geschlossen,
-    /// nicht aus dem Code gelesen; ebenso, dass eine Paarung der Minutenschleife als gerechnet zählt (hier: nur die erste
-    /// Paarung der Runde in Platzfolge würfelt).
+    /// nicht aus dem Code gelesen.
     /// </summary>
     internal static bool WorldCupExtraRoll(GameState game, Club home, Club away)
     {

@@ -30,12 +30,9 @@ public sealed class WeltkugelSaisonwechselTests
         using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import(Folder + "TAG06.HOK");
         Assert.Equal(0x1C85A748u, game.OriginalRandom.Capture().Rand);
-        var minuteLoop = game.Options.ManagerDayMinuteLoop;
-        game.Options.ManagerDayMinuteLoop = true;
         using var log = Draws.Record();
         PlayToNextSeason(game);
         game.Continue(); // Ernennung in der WM-Schleife, im Hauptmenü der eine Zug 0x44E3F
-        game.Options.ManagerDayMinuteLoop = minuteLoop;
         return (game, [.. log.Entries]);
     }
 

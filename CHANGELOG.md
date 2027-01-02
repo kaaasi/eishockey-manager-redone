@@ -36,6 +36,9 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
   Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
   nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.
+- **Alle Spiele eines Tages laufen gemeinsam:** Spielt ein Managerverein oder das Land des Bundestrainers, rechnet das Spiel wie das Original alle
+  Spiele des Tages Minute für Minute, auch die nicht gezeigten, in DEB-Pokal, Europapokal, Play-offs und WM. Deren Ergebnisse fallen dadurch anders aus als bisher.
+  Der Zusatzschalter „Ganzer Tag“ in den Einstellungen ist entfallen.
 - **Managernamen** dürfen bis zu 19 Zeichen lang sein (bisher 16), soweit sie in das Feld passen.
 - Finanzen, Stadion, Werbung, Nachrichtenleiste, Spielvorbereitung und Laden/Sichern in vielen Einzelheiten an das Original
   angeglichen.
@@ -52,6 +55,8 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
   „Mach schon!“ beim Löschen trotzdem wirken. Die rechte Maustaste stört einen gleichzeitigen Linksklick nicht mehr.
 - **Unvollständige Originaldateien:** Ein Ordner, in dem Dateien der DOS-Version fehlen oder beschädigt sind, führte zum Absturz, auch bei
   jedem weiteren Start. Jetzt prüft das Spiel den Ordner vorher, nennt die fehlenden Dateien und lässt einen anderen wählen.
+- **Ergebnislisten:** Nach dem eigenen Spiel fehlten in der WM-Endrunde die Spiele der anderen Länder und im Europapokal die Ergebnisse der anderen Gruppe.
+  Jetzt stehen alle Ergebnisse des Tages in der Liste.
 - **Talent:** Die Rückfrage zur Talentsuche nennt den eigenen Managernamen statt immer „LetsShow“.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
   Verdeckt ihn unter Windows ein Klick ins Spielfenster, holt der Klick ihn wieder nach vorn.

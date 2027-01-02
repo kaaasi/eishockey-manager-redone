@@ -58,7 +58,7 @@ schreibt 0x36AAA nur das Gasttor (`[bp-0x4]` = 2 überschreibt 1; Nebenbefund au
 | A454 | Maus je Bild, Befehle wirken ab der nächsten Rechnung | Abfrage 0x38D96 je Managerpaarung und Minute vor deren Rechnung |
 | A766 | fertig gerechnete Paarung (nacheinander) nimmt keine Befehle | in der Verlängerung rechnet nur die Paarung mit Marke; die entschiedene bekommt keine Abfrage (Fall 4) – mit verschränkter Rechnung also wie im Original |
 | A909, A954 | Tormeldungen der Paarungen ohne Reihe vor dem Halt an der Reihenpaarung | Meldung im Abschluss 0xA484 an der Stelle der Paarung in der Minute |
-| A541/A542 | unverändert (R26-D2 = A) | – |
+| A541/A542 | umgesetzt in Runde 36 (R36-E10, §15) | – |
 
 ## 4. Vorgabe und erwartete Werte für die Teile 2–4
 
@@ -114,21 +114,13 @@ ist nicht geprüft – Meldung an die Leitstelle.
 Entscheidung Leitstelle 25.11.2026 (PR #1032): Pokaltermine wie im Original verschränken, Dateigrenzen um `Playoffs.cs`,
 `CupsDeb.cs`, `CupsGroup.cs`, `CupsWorld.cs` erweitert (je minimal).
 
-- **Kern:** `MatchEngine.PlayDate` (`Core/MatchEngine.LiveDriver.cs`): Paarungen eines Termins mit Minutenweg laufen über
-  `PlayMatchDay` (je Minute alle Paarungen der Pokalzeile in Paarungsreihenfolge, Datei 0x380D0–0x3853E; ein Treiberaufruf je
-  Termin); Paarungen des schnellen Wegs (`MatchEngine.FastCupPath`, aus `BeginMatch` herausgelöst) und Spielwertungen einzeln über
-  `PlayWithEvents`. Jede Paarung wird gemeldet, sobald sie gerechnet ist, damit die Zusatzwürfe des schnellen Wegs die schon
-  gerechneten Paarungen zählen (`DebCupExtraRoll`, `FirstPlayoffPairingOfDate`).
+- **Kern:** `MatchEngine.PlayDate` (`Core/Spiel/MatchEngine.LiveDriver.cs`) rechnet je Minute alle Paarungen der Pokalzeile in Paarungsreihenfolge (Datei
+  0x380D0–0x3853E; ein Treiberaufruf je Termin). Wann die Schleife und wann der schnelle Weg gilt: §15.
 - **Anschluss:** DEB-Pokal (`DebCup.PlayDay`, Zeile 0), Play-offs und Aufstiegsrunden in einem Aufruf (`Playoffs.PlayDate`, Zeilen 2 und 3,
-  Maske 0xC), Europapokal je Gruppe (`CupGroup.Play`, Zeile 1), WM-Gruppen beider Gruppen und WM-Endrunde
+  Maske 0xC), Europapokal beide Gruppen (`EuropeanCup.PlayDay`, Zeile 3, seit Runde 36), WM-Gruppen beider Gruppen und WM-Endrunde
   (`WorldCup.PlayDay`, Zeile 3).
-- **[APPROX]:** (1) Der Weg (Minutenschleife oder schneller Weg) gilt im Remake je Paarung (Nutzer 01.11.2026), im Original je Tag
-  (Merker 0x36FEA); an einem Termin mit beiden Wegen rechnet die Minutenschleife zuerst, danach die Paarungen des schnellen Wegs in
-  ihrer Reihenfolge (sie zählen die Paarungen der Minutenschleife als gerechnet, wie die Markierung 0x37211 nach Minute 60).
-  Mit `GameOptions.ManagerDayMinuteLoop` laufen alle Paarungen des Termins durch die Minutenschleife wie im Original.
-  (2) Die zwei Europapokalgruppen eines Termins rechnet das Remake je Gruppe, weil der Ablauf sie getrennt aufruft.
 - **Tests:** `LiveVerschraenktPokalTests` (DEB-Pokaltermin mit zwei Managerpaarungen: ein Treiberaufruf, rot vorher; erste Saison
-  mit = ohne Treiber; Reihenfolge der Wege in `PlayDate`), Mehrsaisonprobe aus Teil 2 deckt die Pokaltermine mit ab.
+  mit = ohne Treiber), Mehrsaisonprobe aus Teil 2 deckt die Pokaltermine mit ab.
 
 ## 8. Teil 3 (S04): Seiten nach dem Drittel
 
@@ -264,8 +256,7 @@ Bildschirmfotos: Ablauf `live-aufstieg-europapokal` (`Tools/Scenarios/LiveSeiten
 `eisbaeren_f58_01323` (Fenster nach Verschiebung um (−0,25 | +0,5) und Unschärfe: mittlere Abweichung 7,3 bzw. 8,0 Graustufen,
 5 bzw. 0 Pixel über 60).
 
-**[APPROX]/offen:** (1) Das Remake rechnet die zwei Europapokalgruppen eines Termins je Gruppe nacheinander
-(Teil 2b); die Gruppe ohne Live-Spiel zeigt daher den Endstand des Tages bzw. noch nichts statt des laufenden Stands. (2) Erledigt: Die Knöpfe
+**[APPROX]/offen:** (1) Erledigt: Beide Europapokalgruppen eines Termins laufen in einer Schleife (§15). (2) Erledigt: Die Knöpfe
 „Liga“ der Aufstiegsseite öffnen die Ligapaarungen mit derselben Minute (Seite 7, `abgleich/r36_regeln.py`). (3) Der Bildschirmfoto-Ablauf
 `pixel-europapokal` (`WettbewerbeVideo.cs`, außerhalb der Dateigrenzen) zeichnet `eisbaeren_f51_03346` und `eisbaeren_f58_01323`
 weiter als Hauptmenü und zeigt nun Termine; der Vergleich steht im neuen Ablauf.
@@ -280,9 +271,6 @@ Nachbildung: `tools/reverse-engineering/live/funde_spiel.py`; Seitenwähler wie 
   Seite nach der Rechnung (`AlreadyPlayed`).
 - **Verlängerung:** [0x5A56] ist nach Minute 60 nur gesetzt, wenn eine eigene Paarung unentschieden steht. Sonst laufen die Minuten
   61–70 ohne Eis, Klick und Zwinkern; die Seiten nach 65 und 70 erscheinen trotzdem.
-- `[APPROX]` Das Remake rechnet die Europapokalgruppen eines Tages nacheinander, das Original in einer
-  gemeinsamen Minutenschleife. Hat ein Teil eine Reihe, zeigt er alle Seiten des Tages, sonst zeigt jeder Teil nur seine.
-  Eine Spielwertung zählt nicht als Reihe, auch wenn der Verein zum Zusehen markiert ist (`MatchEngine.GetsDisplayRow`).
 - Tests: `SeitenOhneAnzeigeUiTests`, `OvertimeDisplayTests`, `LiveSeitenAufstiegEuropapokalTests`.
 
 ## 13. Tempo des Live-Spiels je Geschwindigkeitsstufe
@@ -388,3 +376,35 @@ Stück, die Anzeige holt sie Meldung für Meldung nach. Nach Enter oder Escape s
 **[APPROX]:** (1) Nach einem Gegentor in Unterzahl zählt das Original die Feldspieler eines Managervereins neu (0x38A36). Die Kopie rechnet einen Spieler dazu; hat die Reihe auf dem
 Eis Lücken, kann die Zahl bis zum Ende der Minute um eins abweichen. Ebenso die Neuzählung am Anfang der Minute (Datei 0x38BAE). (2) Öffnet ein Klick während der Meldungen
 Aufstellung oder Taktik, zeigt die eigene Mannschaft danach ihre aktuellen Werte; das Original fragt die Maus erst vor der nächsten Rechnung ab.
+
+## 15. Welche Spiele eines Tages gemeinsam laufen (R36-E10)
+
+Nachbildung: `tools/reverse-engineering/live/spieltag_gemeinsam.py`. Jeder Wettbewerb ruft den Spieltagsablauf 0x36B5D je Tag einmal mit allen seinen Paarungen:
+
+1. Alle Paarungen vorbereiten (0x8365) und abrechnen (0x544C0), in ihrer Reihenfolge. Hat eine Paarung einen Managerverein oder das Land des Bundestrainers, setzt 0x544C0
+   den Merker DGROUP 0xA729 + Satz (Datei 0x545A6, 0x547C7). Mit Managerwert 100 (weniger als neun Spieler, Wertung 0:2) kehrt es vorher zurück, auch der zweite
+   Manager derselben Paarung setzt dann keinen.
+2. Merker sammeln (Datei 0x36FEA–0x3700B). **Ist einer gesetzt, laufen alle Paarungen Minute für Minute** (Datei 0x37028), vor jeder Prüfung des Wettbewerbs.
+3. Ohne Merker entscheidet der Wettbewerb:
+
+| Wettbewerb (DGROUP 0xD0C2) | Paarungen in Reihenfolge | ohne Managerverein | Seite nach Minute 20, 40, 60 (65, 70) |
+|---|---|---|---|
+| Liga (7) | Ligen 0 bis 2, je Liga nach Spielplan | immer Minute für Minute | je Liga die Paarungen |
+| DEB-Pokal (6) | Zeile 0 in Platzfolge, ohne entschiedene Duelle | nur mit Schalter „DEB-Pokal“ (0x227) | alle Duelle der Runde |
+| Play-offs und Aufstiegsrunde (1) | Zeile 2 (Serien), dann Zeile 3 (Gruppe 1, 2) | nur mit „Ergebnisse“ einer Liga (0x21E, 0x221, 0x224) | Play-offs, dann beide Aufstiegsgruppen |
+| Europapokal (3, Endrunde 5) | Zeile 3: Gruppe 1, dann Gruppe 2 (Datei 0x31404–0x314B1) | nur mit Schalter „Europapokal“ (0x228) | Gruppe 1, Knöpfe zu Gruppe 2 und Endrunde |
+| WM-Gruppen (8) | Zeile 3: Gruppe 1, dann Gruppe 2 | nur mit Schalter „WM-Spiele“ (0x229) | beide Gruppen |
+| WM-Endrunde (10) | Zeile 3: vier Spiele | nie, immer schneller Weg 0x3731F | alle vier Spiele |
+| Freundschaftsspiel (13) | ein Spiel, immer mit dem eigenen Land | – | keine |
+
+- **Zeitpunkt der Seiten:** Der Seitenwähler 0x3A88A läuft am Ende jedes Abschnitts der Minutenschleife, also nach der Minute aller Paarungen. Spielwertungen stehen da schon im
+  Ergebnis (0x369C7). Nach Minute 60 ist die Liste deshalb vollständig. Auch der schnelle Weg endet dort, mit Minute 60 (Datei 0x377DE).
+- **Dauer des Merkers:** Der Tageslauf löscht ihn vor den Spielen (Datei 0x54FF3). Die WM-Schleife (Datei 0x55570–0x55740) tut das nicht; dort löscht ihn erst 0x32AA3 nach Minute 60
+  eines K.-o.-Termins. Scheidet das Land des Bundestrainers in der Gruppe aus, läuft der erste K.-o.-Termin also noch Minute für Minute, die zwei übrigen nehmen den
+  schnellen Weg. Ein Freundschaftsspiel dazwischen setzt den Merker neu.
+
+**Umsetzung:** `MatchEngine.PlayDate` mit `RunsInMinuteLoop`, `EuropeanCup.PlayDay`, `WorldCup.PlayDay` (Merker über die Termine). Die Einstellung „Ganzer Tag“ (`GameOptions.ManagerDayMinuteLoop`)
+und der Weg je Paarung sind entfallen. Tests: `SpieltagGemeinsamTests`, `SaisonManagerTagTests`, `ErgebnislisteAlleSpieleTests`.
+
+**Offen, nicht umgesetzt:** Nimmt ein Termin mit Spielwertung den schnellen Weg (nur wenn kein anderer Manager spielt), rechnet das Original auch die gewertete Paarung und überschreibt das
+Ergebnis danach mit 0:2 (Datei 0x3743A, 0x369C7). Das Remake rechnet sie nicht; die Ergebnisse sind gleich verteilt, nur die Zufallsfolge danach weicht ab.

@@ -100,14 +100,14 @@ public class SixthSkaterNationalTests
     [InlineData(true)]
     public void MultiSeason_SixthSkaterLineupStaysConsistent(bool active)
     {
-        // Die Probe hängt an der Saat (Saat 3): Die Vorbedingung verlangt, dass der aktive Verein in Saison 4 nie ohne Torhüter
-        // spielt; unter 1–10 erfüllen 3, 4, 5, 8, 9 und 10 sie passiv und aktiv. Den Verlauf bestimmen u. a.: Pokal-, Play-off-
+        // Die Probe hängt an der Saat (Saat 8): Die Vorbedingung verlangt, dass der aktive Verein in jeder Saison einmal ohne Torhüter
+        // spielt; unter 1–10 erfüllen 1, 4, 7, 8, 9 und 10 sie passiv und aktiv. Den Verlauf bestimmen u. a.: Pokal-, Play-off-
         // und WM-Termine rechnen je Minute alle Paarungen (0x37A62 Datei 0x380D0–0x3853E, MatchEngine.PlayDate), Liga- und
         // Pokaltermine laufen verschränkt (0x37A62) mit Stadionschäden je Manager (0x3CFA0, Datei 0x3D330), die Poolspieler der
         // Computervereine bekommen nach dem Spieltag ihre Werte (0x5028/0x4DB6), und die Poolschleife des Saisonendes würfelt
         // random(37, 42) auch für jeden Kaderplatz des Managers am Zug (Datei 0x27897; Laufbahnende bei Vertragsende und
         // Sportinvalide Datei 0x278AB–0x279D6).
-        var game = TestGames.Create(3);
+        var game = TestGames.Create(8);
         var manager = game.ActiveManager;
         var club = game.Clubs[manager.ClubIndex];
         Assert.True(Open(club), "sechster Platz vor Saison 1 nicht zu öffnen");

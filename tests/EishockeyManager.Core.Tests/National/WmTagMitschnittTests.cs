@@ -87,8 +87,7 @@ public sealed class WmTagMitschnittTests
 
     /// <summary>
     /// [ORIGINAL] K.-o.-Termine der ersten WM (Mitschnitte <c>mitschnitt/tag05</c>, <c>mitschnitt/tag06</c>): alle Züge in Folge, Grenzen und
-    /// Ergebnis gleich, danach feldgleich bis auf den Etat des Ladens. Mit der Einstellung „Ganzer Tag“
-    /// (<see cref="GameOptions.ManagerDayMinuteLoop"/>): Deutschland spielt, also laufen im Original alle vier Paarungen durch die
+    /// Ergebnis gleich, danach feldgleich bis auf den Etat des Ladens. Deutschland spielt, also laufen alle vier Paarungen durch die
     /// Minutenschleife (Merker Datei 0x36FEA). TAG05 → TAG06 geht für Deutschland in die Verlängerung: kein Verletzungswurf nach Minute 60
     /// (<see cref="OriginalMinutes.InjuriesPossible"/>).
     /// </summary>
@@ -102,7 +101,6 @@ public sealed class WmTagMitschnittTests
         using var stockDay = FinanceModule.StockDayPerManager();
         var session = Load(from);
         Assert.Equal(Loaded, session.Game.OriginalRandom.Capture());
-        session.Do(g => g.Options.ManagerDayMinuteLoop = true);
         using var log = Draws.Record();
         PlayDay(session);
 

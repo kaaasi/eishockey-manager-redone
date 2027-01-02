@@ -31,7 +31,7 @@ Das Hauptmenü zeigt den Tag **T** des nächsten eigenen Spiels.
 | 1a | An jedem Tag mit Ereignis zählt die Restlaufzeit der Meldungen ohne Spieler herunter, auch wenn kein Manager spielt und kein Menü kommt (Datei 0x54EF7–0x54F94) | `FinanceModule.AgeMessagesAfterMenus()` (aus `GameState.MainPathRemainingListChanges`) |
 | 2 | Ausgeschiedene Manager überspringen (keine Entlassung wegen Schulden, #688 R688S-03) | `SeasonFlow.CheckDismissed` |
 | 3 | Ende der Vereinssaison / Saisonende | `SeasonFlow.ProcessDay` |
-| 4 | Spiele des Tages: Liga (mit Spieltagsabrechnung), Play-Offs/Aufstiegsrunde, weitere Wettbewerbe | `SeasonFlow.ProcessDay` |
+| 4 | Spiele des Tages: Liga (mit Spieltagsabrechnung), Play-Offs/Aufstiegsrunde, weitere Wettbewerbe. Spielt ein Managerverein oder das Land des Bundestrainers, laufen alle Spiele des Termins gemeinsam Minute für Minute; die Ergebnisseiten folgen nach der Minute aller Spiele (`[ORIGINAL]` Datei 0x36FEA–0x37085, [live-spieltag.md](analyse/live-spieltag.md) §15) | `SeasonFlow.ProcessDay`, `MatchEngine.PlayDate` |
 | 5 | Tageswechsel zum nächsten Tag: Finanzen (Tages-, Wochen-, Monatswechsel; Stadionbau am Zähler ≡ 0), Wanderung | `GameState.Integration.cs` → `OnDayOpen(day)` |
 | 6 | **Tagesablauf 0x07169** nur am Takttag (Zähler 0x3B7 ≡ 0/4 mod 7, Mittwoch und Samstag; #678) je Manager: Markt (Verfall, Gebote, Angebote), Verträge, Heilung, **Training**, Tendenz, Aufstellung | `MainPathDailyRun(day)` (`GameState.DailyRun.cs`) |
 | 7 | Tage mit Ereignis: Neuaufstellung je Satz (0x54D9E); Listenwechsel-Wurf bis zum ersten Managerzug (0x54E71), die weiteren beim Weitergeben des Zugs bzw. vor den Spielen (#699) | `MainPathEventDayLineups`, `MainPathListChanges`, `PassTurn` |

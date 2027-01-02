@@ -11,20 +11,16 @@ namespace EishockeyManager.Core.Tests.Random;
 public sealed class VerlaufFile84Tag6Tests
 {
     /// <summary>
-    /// [ORIGINAL] Datei 0x36FEA–0x37028: Spielt ein Managerverein, laufen alle 16 Paarungen Minute für Minute; das Remake tut das mit der
-    /// Einstellung „Ganzer Tag“ (<see cref="GameOptions.ManagerDayMinuteLoop"/>, Vorgabe aus: Abweichung an lrandom-Zug 198). Mit ihr sind
-    /// alle 1.775 rand- und 25.781 lrandom-Züge gleich, ebenso Spielerpool, Kaderplätze, Nachrichten und DEB-Pokal nach dem Tag. Vorher
-    /// Abweichung an lrandom-Zug 1.787 (Minute 5: ein Feldspieler gegen fünf, <see cref="OriginalMatch.LineValues"/>).
+    /// [ORIGINAL] Datei 0x36FEA–0x37028: Spielt ein Managerverein, laufen alle 16 Paarungen Minute für Minute (je Paarung entschieden wich
+    /// lrandom-Zug 198 ab). Alle 1.775 rand- und 25.781 lrandom-Züge sind gleich, ebenso Spielerpool, Kaderplätze, Nachrichten und
+    /// DEB-Pokal nach dem Tag. Vorher Abweichung an lrandom-Zug 1.787 (Minute 5: ein Feldspieler gegen fünf, <see cref="OriginalMatch.LineValues"/>).
     /// </summary>
     [GameDataFact]
-    public void Tag6_GanzerTag_ZuegeUndFelderWieImOriginal()
+    public void Tag6_AllePaarungen_ZuegeUndFelderWieImOriginal()
     {
         var original = BoersentagJeManagerTests.OriginalDraws("verlauf/file84/mitschnitt/tag06/zuege-original.tsv.gz");
 
-        var (_, perPairing) = PlayDay(managerDay: false);
-        Assert.Equal(197, BoersentagJeManagerTests.FirstDeviation(original, perPairing, DrawSource.LRandom));
-
-        var (game, remake) = PlayDay(managerDay: true);
+        var (game, remake) = PlayDay();
         Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, DrawSource.Rand));
         Assert.Equal(-1, BoersentagJeManagerTests.FirstDeviation(original, remake, DrawSource.LRandom));
         Assert.Equal(new OriginalRandomState(0x614EBFD8, 2_191_127), game.OriginalRandom.Capture());
@@ -52,7 +48,7 @@ public sealed class VerlaufFile84Tag6Tests
         Assert.Equal(technique, values.Technique);
     }
 
-    private static (GameState Game, List<(DrawSource Source, int Low, int High, int Value)> Draws) PlayDay(bool managerDay)
+    private static (GameState Game, List<(DrawSource Source, int Low, int High, int Value)> Draws) PlayDay()
     {
         using var stockDay = FinanceModule.StockDayPerManager();
         using var listRounds = TransferMarket.OriginalListRounds();
@@ -60,7 +56,6 @@ public sealed class VerlaufFile84Tag6Tests
             OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file84/TAG05.HOK"))),
             ClubDatabase.Parse(OriginalExportTests.RawDatabase()),
             BoersentagJeManagerTests.Seed, originalValue: true);
-        game.Options.ManagerDayMinuteLoop = managerDay;
         var date = game.DateText;
         using var log = Draws.Record();
         for (var steps = 0; game.DateText == date; steps++)

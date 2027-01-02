@@ -214,15 +214,15 @@ public class GameOptionsScreenTests
         Assert.IsType<MainMenuScreen>(d.Host.Current); // zurück ins Hauptmenü wie im Original
     }
 
-    /// <summary>Zusatzschalter „Ganzer Tag“: Vorgabe aus, Klick schaltet die Einstellung um.</summary>
+    /// <summary>[ORIGINAL] 15 Schalter wie in der Tabelle DGROUP 0x4C06; rechts neben „WM-Spiele“ steht keiner, ein Klick dort ändert nichts.</summary>
     [GameDataFact]
-    public void ManagerDaySwitch_TogglesOption()
+    public void OriginalSwitchesOnly_NothingRightOfWorldCup()
     {
         var (d, _, game) = Open();
-        Assert.False(game.Options.ManagerDayMinuteLoop);
-        ClickSwitch(d, GameOptionsScreen.ManagerDaySwitch);
-        Assert.True(game.Options.ManagerDayMinuteLoop);
-        ClickSwitch(d, GameOptionsScreen.ManagerDaySwitch);
-        Assert.False(game.Options.ManagerDayMinuteLoop);
+        Assert.Equal(15, GameOptionsScreen.SwitchCount);
+        var before = SaveGame.Save(game);
+        d.Click(273, 224);
+        Assert.IsType<GameOptionsScreen>(d.Host.Current);
+        Assert.Equal(before, SaveGame.Save(game));
     }
 }

@@ -41,11 +41,6 @@ namespace EishockeyManager.Tools.Scenarios;
 /// (<see cref="FinanceModule.ChampionshipRemnant"/>; FILE84: Manager 1).
 /// </para>
 /// <para>
-/// Ebenso läuft an Tagen mit einem Managerverein jede Pokal- und Play-off-Paarung Minute für Minute (Einstellung „Ganzer Tag“,
-/// <see cref="GameOptions.ManagerDayMinuteLoop"/>, wie im Original Datei 0x36FEA–0x37028); im Spiel ist sie in der Vorgabe aus.
-/// <c>EM_VERLAUF_PAARUNG_SPIEL=1</c> lässt sie aus. <c>tag.ems</c> trägt wieder die geladene Einstellung.
-/// </para>
-/// <para>
 /// Der Listenwechsel zählt seine Durchgänge wie das Original: Die Ligasuche des Ersatzvereins überschreibt den Zähler (Datei
 /// 0x49683–0x496B5, Vergleichsschalter <see cref="TransferMarket.OriginalListRounds"/>). <c>EM_VERLAUF_LISTENWECHSEL_SPIEL=1</c> behält
 /// ihn wie das Spiel.
@@ -127,9 +122,6 @@ internal static class Verlauf
                     state = unchecked(state * 0x015A4E35u + 1); // [ORIGINAL] Borland-LCG (rand 0x5984)
                 game.OriginalRandom.Restore(atMenu with { Rand = state });
             }
-            // [REMAKE] Vergleichsschalter „Ganzer Tag“ (siehe Klassenkommentar).
-            var managerDay = game.Options.ManagerDayMinuteLoop;
-            game.Options.ManagerDayMinuteLoop = managerDay || Count("EM_VERLAUF_PAARUNG_SPIEL") == 0;
             var date = game.DateText;
             using var log = Draws.Record();
 
@@ -165,7 +157,6 @@ internal static class Verlauf
 
             if (d.Host.View.GameOrNull != game || game.ValueRule.CountsGoalsAgainst != originalValue)
                 throw new InvalidOperationException("Spielstand während des Tags ersetzt: Regel des Torhüterwerts nicht mehr gesichert.");
-            game.Options.ManagerDayMinuteLoop = managerDay;
             d.Save("01_hauptmenue");
             File.WriteAllBytes(Path.Combine(target, "tag.ems"), SaveGame.Save(game));
             using (var writer = new StreamWriter(Path.Combine(target, "zuege.txt")))

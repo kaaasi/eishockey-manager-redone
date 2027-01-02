@@ -190,7 +190,7 @@ public sealed class SessionRestGruppeTests : IDisposable
         d.OpenTile("Einstellungen");
         var screen = Assert.IsType<GameOptionsScreen>(d.Host.Current);
 
-        int[] withEffect = [0, 1, 2, 3, 4, 5, 6, 7, 8, GameOptionsScreen.DebCupSwitch, 11, 12, GameOptionsScreen.ScrollingSwitch, GameOptionsScreen.ManagerDaySwitch];
+        int[] withEffect = [0, 1, 2, 3, 4, 5, 6, 7, 8, GameOptionsScreen.DebCupSwitch, 11, 12, GameOptionsScreen.ScrollingSwitch];
         foreach (var index in withEffect)
         {
             var value = screen.SwitchValue(index);

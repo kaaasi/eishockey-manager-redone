@@ -106,7 +106,7 @@ public class AutomatikSpieltagTests
     [InlineData(true, false)]
     public void VierSaisonwechsel_EingriffeLassenDieEinstellung(bool active, bool auto)
     {
-        var game = TestGames.Create(3);
+        var game = TestGames.Create(6); // die Zahl der Spiele hängt an der Saat; unter 3–8 reicht sie bei 5, 6 und 7 in allen drei Fällen
         var manager = game.Managers[0];
         game.Clubs[manager.ClubIndex].SetAutoLineupEnabled(auto);
         var interventions = 0;
