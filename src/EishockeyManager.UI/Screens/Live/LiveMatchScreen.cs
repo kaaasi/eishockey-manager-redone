@@ -323,7 +323,7 @@ public sealed class LiveMatchScreen : Screen
                 _fastForward = false;
                 foreach (var f in Pages(day, minute, afterShootout: false))
                     yield return f;
-                if (minute == LiveMatchDay.LastMinute && day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null))
+                if (minute == LiveMatchDay.LastMinute && HasShootout(day))
                 {
                     // F076: [ORIGINAL] 0x32AA3(Schalter 1) nach den Seiten der Minute 70 (Datei 0x3728B): je Paarung mit
                     // Penaltyschießen in Paarungsreihenfolge der Penalty-Bildschirm (LivePenaltyScreen), dann die Seiten.
@@ -544,10 +544,10 @@ public sealed class LiveMatchScreen : Screen
     ///   Aufbaus, ohne Pause 6, danach kein Live-Bildschirm; Datei 0x56B4D–0x56E3F).</item>
     /// <item>[ORIGINAL] T4 Kein Eingriffsmenü (Datei 0x38DA2); nach einer Verletzung die automatische Aufstellung wie ohne
     ///   Live-Anzeige (Datei 0x54134–0x5419D, Spielkern <c>MatchEngine.Injuries.cs</c>).</item>
-    /// <item>[ORIGINAL] T5 Verlängerung auf demselben Eis (Datei 0x37220); nach Minute 60/70 kein Klick, keine Liga- oder
-    ///   Pokalseiten (Datei 0x3855F, 0x385E7, 0x3A9E5); nach einem angezeigten Penaltyschießen ist das Eis abgebaut und die
-    ///   Seiten nach dem Penaltyschießen erscheinen normal (§6).</item>
-    /// <item>[ORIGINAL] T6 Abbau am Ende (Datei 0x372C2, Modus 3).</item>
+    /// <item>[ORIGINAL] T5 Verlängerung auf demselben Eis (Datei 0x37220); nach Minute 60/70 kein Klick, solange das Eis
+    ///   steht keine Liga- oder Pokalseiten (Datei 0x3855F, 0x385E7, 0x3A9E5).</item>
+    /// <item>[ORIGINAL] T6 Abbau am Ende (Datei 0x372C2, Modus 3); ein angezeigtes Penaltyschießen baut das Eis schon vorher ab (§6).</item>
+    /// <item>[ABWEICHUNG] Danach die Ergebnisliste des Spieltags, die im Original fehlt (<see cref="LivePageScreens.AfterRink"/>).</item>
     /// </list>
     /// </summary>
     private IEnumerable<bool> RinkScript()
@@ -574,18 +574,28 @@ public sealed class LiveMatchScreen : Screen
             }
             ClockMinute = minute;
             yield return true; // Minutenende
-            if (minute == LiveMatchDay.LastMinute && day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null))
+            if (minute == LiveMatchDay.LastMinute && HasShootout(day))
             {
                 foreach (var f in Shootouts(day))
                     yield return f;
-                // [ORIGINAL] Datei 0x37297–0x372AC: Seitenwähler nach dem Penaltyschießen; mit noch stehendem Eis (kein angezeigtes
-                // Penaltyschießen) keine Seiten (Datei 0x3A9E5).
-                foreach (var f in Pages(day, minute, afterShootout: true))
-                    yield return f;
             }
         }
-        _rink = null; // [ORIGINAL] T6: Abbau Modus 3 (Datei 0x372C2–0x372F9)
+        // [ORIGINAL] T6: Abbau Modus 3 (Datei 0x372C2–0x372F9), danach steht nur der Hintergrund 110h:7Ah.
+        _rink = null;
+        _backgroundOnly = true;
+        // [ABWEICHUNG] Ergebnisliste nach dem Abbau; im Original fehlt sie, weil der Seitenwähler noch vor dem Abbau läuft
+        // (LivePageScreens.AfterRink). Nach einem gezeigten Penaltyschießen zeigt auch das Original sie an dieser Stelle (Datei 0x37297–0x372AC).
+        if (_session.Day is { Running: false } played)
+        {
+            var afterShootout = HasShootout(played);
+            foreach (var (page, minute) in LivePageScreens.AfterRink(Game, played, afterShootout))
+                foreach (var f in ShowPage(played, page, minute, afterShootout))
+                    yield return f;
+        }
     }
+
+    /// <summary>Endete eine Paarung des Termins, gezeigt oder nicht, im Penaltyschießen?</summary>
+    private static bool HasShootout(LiveMatchDay day) => day.Matches.Any(m => m.Stepped && m.Report.ShootoutHomeWins is not null);
 
     /// <summary>Minuten, die per Leertaste ohne Rechnung vergangen sind (für Tests).</summary>
     public List<int> SkippedMinutes { get; } = [];
@@ -614,16 +624,20 @@ public sealed class LiveMatchScreen : Screen
     /// <summary>Zeigt die Seiten nach dem Drittel nacheinander (<see cref="LivePageScreens"/>); jede kehrt hierher zurück.</summary>
     private IEnumerable<bool> Pages(LiveMatchDay day, int minute, bool afterShootout)
     {
-        // A472: [ORIGINAL] Seiten nur ohne stehendes Eis (DGROUP 0x5A55, Datei 0x3A9E5); das Eis bildet _rink ab.
-        foreach (var page in LivePageScreens.For(Game, day, minute, afterShootout, permanentRink: _rink is not null))
+        // A472: [ORIGINAL] Seiten nur ohne stehendes Eis (DGROUP 0x5A55, Datei 0x3A9E5); auf dem Dauer-Eisfeld siehe RinkScript.
+        foreach (var page in LivePageScreens.For(Game, day, minute, afterShootout, permanentRink: false))
+            foreach (var f in ShowPage(day, page, minute, afterShootout))
+                yield return f;
+    }
+
+    private IEnumerable<bool> ShowPage(LiveMatchDay day, LivePage page, int minute, bool afterShootout)
+    {
+        foreach (var screen in LivePageScreens.Create(Host, this, day, page, minute, afterShootout))
         {
-            foreach (var screen in LivePageScreens.Create(Host, this, day, page, minute, afterShootout))
-            {
-                ShowingPage = true;
-                Host.Show(screen);
-                yield return true; // weiter, sobald die Seite zu diesem Bildschirm zurückkehrt
-                ShowingPage = false;
-            }
+            ShowingPage = true;
+            Host.Show(screen);
+            yield return true; // weiter, sobald die Seite zu diesem Bildschirm zurückkehrt
+            ShowingPage = false;
         }
     }
 
