@@ -249,6 +249,18 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Offen, nicht umgesetzt:** Beim Penaltyschießen mit Darstellung 1 läuft die Szene auch im Original in Modus 2, das Eis bliebe also nach jedem Schuss stehen; das Remake behält dort
   das Zwischenbild (Darstellung 1 war vom Auftrag ausgenommen).
 
+### Spur `spieltag-gemeinsam` – alle Spiele eines Tages gemeinsam rechnen (Nachtrag 02.01.2027)
+
+- **R36-E10 – Spiele ohne Manager an Managertagen: B (Nutzer 02.01.2027, „jetzt umsetzen“, noch in 0.92).** Spielt an einem Tag ein Managerverein (bzw. das
+  Land des Bundestrainers), werden alle Spiele des Tages gemeinsam Minute für Minute gerechnet wie im Original. Hebt R14-D4 = A und R26-D2 = A insoweit auf
+  (A1015, für den Europapokal auch A1010).
+- **Teile:** 1. Beleg em.exe (Merker 0x36FEA–0x3700B, geprüft 0x37028) je Wettbewerb. 2. `GameOptions.ManagerDayMinuteLoop` wird das einzige Verhalten, Schalter „Ganzer
+  Tag“ entfällt; beide Europapokalgruppen in einer Schleife. 3. Spielstände aller Stufen laden weiter. 4. Ergebnislisten vollständig. 5. Nachweise.
+- **Dateien:** Kern `Spiel`, `Saison`, `Wettbewerbe`, `Nationalmannschaft`, `Spielstand`, `Originalstand`; `GameOptions`, Ergebnisseiten, Tests, Markerliste samt
+  Generatoren, `docs/tagesablauf.md`, `docs/formate/spielstand.md`, `CHANGELOG.md`.
+- **Abnahme:** Mitschnitte des Originals gleich, Ligaspieltage bytegleich, Mehrsaisonprobe, Ergebnislisten in allen Wettbewerben und Darstellungen vollständig.
+- **Status:** in Arbeit.
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.
