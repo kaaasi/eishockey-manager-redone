@@ -78,6 +78,31 @@ public sealed class LiveGameReporterUiTests
     }
 
     /// <summary>
+    /// Ereignis ohne Spielernamen: [ORIGINAL] Die Zusammenfassung erreicht den Bildschirm nicht (Datei 0x52ACB; <c>live/tempo.py</c>, Abschnitt 2).
+    /// Nach dem Blinken bleibt der Kasten leer, bei 60 steht der große Ereignistext; die Pause vergeht trotzdem. Vorher stand die Zeile klein da.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 0, 45)]
+    [InlineData(40, 0, 45)]
+    [InlineData(50, 0, 35)]
+    [InlineData(60, 0, 35)]
+    [InlineData(0, 1, 45)]
+    public void EventWithoutPlayer_ShowsNoSummary(int speed, int liveMode, int pause)
+    {
+        foreach (var (e, text) in new[] { (ReporterEvent.ChanceMissed, "Vergeben"), (ReporterEvent.Goal, "TOR!"), (ReporterEvent.Minor, "2 Minuten") })
+        {
+            var reporter = new LiveReporter(new GameOptions { MatchSpeed = speed, LiveMode = liveMode }, new LRandom());
+            var seen = new List<IReadOnlyList<ReporterLine>>();
+            foreach (var _ in reporter.Message("VEREIN", e, null, null, "Halten"))
+                seen.Add([.. reporter.Lines]);
+            Assert.DoesNotContain(seen, l => l.Any(x => x is { Large: false, Baseline: 10 }));
+            Assert.Equal(liveMode == 0, seen.Any(l => l is [{ Large: true } only] && only.Text == text));
+            var end = seen.SkipLast(1).TakeLast(LiveReporter.PauseFrames(pause)).ToList();
+            Assert.All(end, l => Assert.Equal(speed == 60 ? [text] : Array.Empty<string>(), l.Select(x => x.Text)));
+        }
+    }
+
+    /// <summary>
     /// Mit vorgegebenen Zügen (Penaltyschießen) zieht die Meldung nicht und zwinkert genau nach ihnen; die nächste zieht wieder selbst.
     /// </summary>
     [Fact]

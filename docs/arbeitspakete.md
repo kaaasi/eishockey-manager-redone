@@ -226,6 +226,18 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
 - **Abnahme:** je Punkt behoben, widerlegt oder Frage; Bildvergleiche in Pixeln; Verläufe nicht schlechter; `zweige.py pruefen` ohne Meldung; `--schnell` mit Originaldaten.
 - **Status:** Erstreview „ja“ (#1614), zwei P3 behoben; wartet auf die Delta-Prüfung. 18 Punkte: 14 behoben, 1 auf `main` schon erledigt, 3 bewusst anders (Zahlenpfeile, R36-E1; Ziehen im Vertragsfenster, R36-E6; fremde Dateien in Laden/Sichern, R36-E7).
 
+### Spur `live-tempo` – Geschwindigkeit des Live-Spiels wie im Original (Nachtrag 01.01.2027)
+
+- **R36-E8 – Tempo des Live-Spiels (O6-1, #1588): A mit Ergänzung (Nutzer 01.01.2027).** Die Rechenzeit des Originals je live gezeigter Minute (rund 0,2 s) wird
+  ergänzt. Ergänzung: „Alle Geschwindigkeitseinstellungen im Original ermitteln und dann im Remake passend umsetzen.“
+- **Teile:** 1. Alle Leser der Geschwindigkeit (DGROUP 0x262) in em.exe gegen das Remake, Rechenzeit je Minute für alle acht Stufen und die Lampe „Schnelldurchlauf“.
+  2. O6-2: „Ihr Angebot wurde angenommen !“ mit Enter und Esc schließen, ebenso andere eigene Meldungen des Remakes.
+- **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Transfer-Bildschirm, Tests, Markerliste, `CHANGELOG.md`; keine Spielregeln, kein Spielstand.
+- **Abnahme:** jede Stufe höchstens 0,06 s neben dem Median des Originals (Auftrag Optiplex 8); Zufallszüge, Verlauf und Ergebnis unverändert; keine Eingabe geht verloren.
+- **Status:** Erstreview „ja“ (#1625), zwei P3 behoben (LT-1 Uhr nach einer Torszene, LT-2 Tests zur gezeichneten Uhr); wartet auf die Prüfung des Deltas (#1623). Alle acht Stufen und die Lampe höchstens 0,06 s neben dem Original, ein Spiel bei 70 rund 14,6 s, alle Leser von 0x262 gleich
+  (`analyse/live-spieltag.md` §13). Ergänzung der Leitstelle umgesetzt: Uhr in Minute 20/40 und O8-1. O6-2 behoben.
+- **Offen, nicht umgesetzt:** „Spiele laufen“ (ohne Live-Anzeige) zeigt die laufende Minute; im Original folgt die Uhr auch dort der Rechnung (Datei 0x52C00, §13).
+
 ### Spur `version-092` – Generatorlauf und Testversion
 
 - **Teile:** 1. `markerliste.py --write` (0 Stellen ohne Klasse), `funktionskarte.py --write`, `zweige.py liste --write` auf dem letzten Codestand. 2. `Version` 0.92, `CHANGELOG.md` aus Sicht des Spielers, darunter behobene Fehler des Originals und #1565; Hinweis, dass Stände aus 0.91 laden.

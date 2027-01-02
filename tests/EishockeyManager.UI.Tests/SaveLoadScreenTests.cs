@@ -309,7 +309,7 @@ public class SaveLoadScreenTests : IDisposable
             Assert.NotEmpty(screen.MessageLines);
             Assert.Same(game, d.Host.View.GameOrNull);
             Assert.Equal(before, Fingerprint(d));
-            d.Press(Key.Enter); // Enter schließt die Meldung nicht (nur Linksklick, Datei 0x4C246)
+            d.Press(Key.Enter); // blättert die Meldung des Remakes weiter; die Kurzmeldung des Originals bleibt stehen
             Assert.NotEmpty(screen.MessageLines);
             if (name == "neuer") // fremde Version: Kurzmeldung 0x5C559, schließt von selbst (UM-4)
                 d.Frames(ShortMessage.FramesFor(ShortMessage.Duration(ShortMessageTexts.WrongVersion.Line1)));

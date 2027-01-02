@@ -275,7 +275,9 @@ public static class TeamUi
 /// werden verbraucht, schließen aber nicht (abschaltbarer Komfort erst nach v1.0,
 ///   <c>docs/anforderungen/zusatzfunktionen.md</c> Abschnitt C).</item>
 /// <item>[REMAKE] Mehr als vier Zeilen kennt 0x4C246 nicht; solche Meldungen gibt es nur im Remake (Spielstand-Fehler mit Dateiname
-///   und Fehlertext). Sie erscheinen im Fenster des Originals in Seiten zu je vier Zeilen, jede Seite schließt per Linksklick.</item>
+///   und Fehlertext). Sie erscheinen im Fenster des Originals in Seiten zu je vier Zeilen, jede Seite schließt für sich.</item>
+/// <item>[REMAKE] <see cref="ShowOwn"/>: Meldungen, deren Wortlaut em.exe nicht kennt oder nirgends zeigt, schließen auch mit Enter und Escape. Die
+///   Taste ist damit verbraucht, der Bildschirm darunter sieht sie nicht.</item>
 /// </list>
 /// </remarks>
 public sealed class MessageBox
@@ -290,6 +292,7 @@ public sealed class MessageBox
     private string[] _lines = [];
     private string[] _rest = [];
     private ShortMessage? _short;
+    private bool _own;
 
     /// <param name="title">Name des Managers am Zug (Überschrift); ohne Angabe „An Alle:“.</param>
     public MessageBox(Func<string>? title = null) => _title = title;
@@ -302,8 +305,14 @@ public sealed class MessageBox
     /// <summary>Offene Kurzmeldung (0x0C0B8), sonst null.</summary>
     public ShortMessage? Short => _short is { Closed: false } ? _short : null;
 
-    public void Show(params string[] lines)
+    public void Show(params string[] lines) => Show(lines, own: false);
+
+    /// <summary>[REMAKE] Eigene Meldung des Remakes: schließt wie <see cref="Show(string[])"/> mit Linksklick, dazu mit Enter und Escape.</summary>
+    public void ShowOwn(params string[] lines) => Show(lines, own: true);
+
+    private void Show(string[] lines, bool own)
     {
+        _own = own;
         _short = null;
         _lines = lines.Take(MaxLines).ToArray();
         _rest = lines.Skip(MaxLines).ToArray();
@@ -326,7 +335,8 @@ public sealed class MessageBox
 
     /// <summary>
     /// Verarbeitet Eingaben, solange die Meldung sichtbar ist. Liefert true, wenn sie die Eingabe verbraucht hat. Nur ein
-    /// Linksklick schließt (bzw. blättert zur nächsten Seite); alle anderen Eingaben werden verbraucht und bleiben ohne Wirkung.
+    /// Linksklick schließt (bzw. blättert zur nächsten Seite), bei <see cref="ShowOwn"/> auch Enter und Escape; alle anderen Eingaben werden
+    /// verbraucht und bleiben ohne Wirkung.
     /// </summary>
     public bool Update(InputState input)
     {
@@ -341,10 +351,10 @@ public sealed class MessageBox
             return false;
         var dialog = Dialog("");
         dialog.Update(input);
-        if (dialog.Closed)
+        if (dialog.Closed || _own && (input.Pressed(Key.Enter) || input.Pressed(Key.Escape)))
         {
             if (_rest.Length > 0)
-                Show(_rest);
+                Show(_rest, _own);
             else
                 Close();
         }

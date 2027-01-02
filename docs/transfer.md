@@ -104,7 +104,7 @@ Beleg Zuschuss: FILE05 → FILE07 (`docs/formate/spielstand-original.md`): Gebot
 0x46AA1) – also beliebige Bytes der Vereinstabelle; das Remake nimmt (Kondition + Technik beider Teile) / 4. Ohne gezogene
 Teamwerte (neues Spiel vor dem ersten Spiel) keine Wirkung. Der Zuschuss wird als Transfereinnahme gebucht (Original ohne
 Buchungsaufruf); er lebt nur im Fenster (Aufrufer ohne Frage verwerfen ihn wie „Lieber nicht.“); Vertragslose wie Marktspieler; Titel der Frage = Name des Managers; nach
-der Antwort zeigt das Remake weiter „Ihr Angebot wurde angenommen !“. Das Remake nimmt den Spieler zusätzlich in den Kader des
+der Antwort zeigt das Remake weiter „Ihr Angebot wurde angenommen !“ (em.exe enthält den Text, liest seinen Zeiger DGROUP 0xDCC aber nirgends; Klick, Enter oder Esc schließt). Das Remake nimmt den Spieler zusätzlich in den Kader des
 Computervereins auf (das Original kennt dort nur Teamwerte).
 
 ## Belegt und umgesetzt (Spur `transfer-vertraege-komplett`, Teil 2: Versicherung, Sperre)

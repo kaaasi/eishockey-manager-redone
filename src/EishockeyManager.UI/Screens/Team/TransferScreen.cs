@@ -354,22 +354,25 @@ public sealed class TransferScreen : Screen
 
     /// <summary>
     /// Abschluss eines Kaufs bzw. einer Leihe: zuerst die Frage nach dem Sponsorzuschuss, falls gewürfelt (Datei 0x47A34),
-    /// dann die Meldung. [APPROX] Die Meldung „Ihr Angebot wurde angenommen !“ zeigt das Remake zusätzlich (siehe
-    /// <see cref="TransferMarket.Message"/>). Der Zuschuss lebt nur im Fenster (kein Spielstandsfeld).
+    /// dann die Meldung. [REMAKE] Die Meldung „Ihr Angebot wurde angenommen !“ zeigt das Remake zusätzlich: Der Text steht in em.exe (Datei
+    /// 0x19CAB, Zeiger DGROUP 0xDCC), aber kein Befehl liest den Zeiger. Sie schließt deshalb auch mit Enter und Escape. Der Zuschuss lebt nur
+    /// im Fenster (kein Spielstandsfeld).
     /// </summary>
     private void ShowAccepted(SponsorSubsidyOffer? subsidy)
     {
         if (subsidy is not null)
             _dialog = TransferDialog.ForSubsidy(subsidy);
         else
-            Say(TransferMarket.Message(TransferResult.Accepted));
+            SayAccepted();
     }
+
+    private void SayAccepted() => _message.ShowOwn(TransferMarket.Message(TransferResult.Accepted));
 
     private void AnswerSubsidy(GameActions actions, SponsorSubsidyOffer subsidy, bool accept)
     {
         if (accept)
             actions.Transfers.AcceptSponsorSubsidy(subsidy);
-        Say(TransferMarket.Message(TransferResult.Accepted));
+        SayAccepted();
     }
 
     /// <summary>
