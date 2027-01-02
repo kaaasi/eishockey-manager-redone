@@ -360,6 +360,10 @@ Nachbildung: `tools/reverse-engineering/live/tafel.py`. Messung: #1588, Aufträg
   ersten Bild nach der Szene, noch vor der Meldung (gemessen 11 von 11 Toren, in der eigenen wie in der fremden Paarung; beide Reihen werden neu gezeichnet). Vor der Szene steht der alte, auch in
   ihrer Kopfzeile (Datei 0x53EC5–0x53EE3).
 - **Dauer-Eisfeld (Darstellung 2):** keine Tafel (Datei 0x52BEB). Die Kopfzeile zählt das Tor am Ende der Szene (Datei 0x56DD9–0x56E11); so war es schon.
+  Nach der Szene bleibt das Eis stehen: Modus 2 kehrt zurück (Datei 0x56E37–0x56E3F), bevor 0x0C5CE das Bild aus- und einschaltet (Datei 0x56E8D, 0x56EC4). Das Remake legte
+  dort 150 ms lang das Zwischenbild darüber (O12-1). Am Anfang jeder Szene schaltet auch Modus 2 aus und ein (Datei 0x56BDB, 0x56CD2), das bleibt.
+- **Verschwiegene Chance:** Mit ein bis drei Eingesetzten und leerem Platz des Schützen entfällt nur die Meldung (Datei 0x540F7), Tafel und Uhr folgen (Datei 0x541CB). Ohne
+  Eingesetzte kehrt 0x53C57 vorher zurück (Datei 0x53D87), nur der Stand wird gezeichnet (Datei 0xABAA).
 - **Mehrere Spiele:** Die Chance zeichnet nur ihre Reihe. Ein Aufbau mitten in der Minute zeigt die Paarungen davor fertig gerechnet, die danach noch gar nicht.
 - **Verlängerung** wie die regulären Minuten (Datei 0x383DF erst nach Meldung und Tafel). **Penaltyschießen** auf dem Live-Bildschirm: Stand nach der Meldung jedes Schusses; so
   war es schon.

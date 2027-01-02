@@ -244,9 +244,10 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   wechseln sofort statt mit dem Neuzeichnen der Tafel; ebenso die übrigen Anzeigen der Tafel, soweit em.exe es belegt.
 - **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Tests, `docs/analyse/live-spieltag.md`, `CHANGELOG.md`, Markerliste samt Generatoren bei berührten Marken.
 - **Abnahme:** je Punkt ein Test auf die gezeichnete Anzeige, rot vor dem Fix; Spielverlauf, Ergebnis, gespeicherte Werte, beide Zufallszustände, Tempo und Meldungen unverändert.
-- **Status:** fertig, wartet auf Review (#1627). Beleg und Umsetzung: `analyse/live-spieltag.md` §14, Nachbildung `live/tafel.py`; die Messung von Auftrag Optiplex 12 stimmt damit überein.
-- **Offen, nicht umgesetzt:** O12-1 (#1588): Im Dauer-Eisfeld wird das Bild nach jeder Szene rund 0,15 s schwarz, das Original lässt das Eis stehen. Ursache ist das Zwischenbild in
-  `ScreenTransition.cs`, außerhalb der Dateigrenzen.
+- **Status:** Erstreview „ja“ (#1628), P3-1, P3-2 und O12-1 im Fixlauf behoben (#1627); wartet auf die Nachprüfung. Beleg und Umsetzung: `analyse/live-spieltag.md` §14, Nachbildung `live/tafel.py`; die Messung von Auftrag Optiplex 12 stimmt damit überein.
+- **O12-1** (#1588, Entscheidung der Leitstelle, `ScreenTransition.cs` freigegeben): Im Dauer-Eisfeld bleibt das Eis nach jeder Szene ohne Zwischenbild stehen.
+- **Offen, nicht umgesetzt:** Beim Penaltyschießen mit Darstellung 1 läuft die Szene auch im Original in Modus 2, das Eis bliebe also nach jedem Schuss stehen; das Remake behält dort
+  das Zwischenbild (Darstellung 1 war vom Auftrag ausgenommen).
 
 ### Spur `version-092` – Generatorlauf und Testversion
 

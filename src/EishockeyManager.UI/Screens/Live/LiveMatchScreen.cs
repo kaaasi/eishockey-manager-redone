@@ -792,8 +792,8 @@ public sealed class LiveMatchScreen : Screen
                 yield return Report(match, minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed, ClubName(match, c.Side),
                     goal?.Player?.Name ?? c.Shooter, goal?.Assist?.Name ?? c.Assist, null);
             // [ORIGINAL] Tafel der Reihe samt Uhr nach der Meldung (Datei 0x541CB), erst hier wechselt ohne Torszene der Stand.
-            _boards.DrawAfterChance(match, c.Silent);
-            if (!c.Silent)
+            _boards.DrawAfterChance(match, c.NobodyDressed);
+            if (!c.NobodyDressed)
                 ClockMinute = minute;
         }
         var reasons = new Queue<ScoreboardPenaltyReason>(row.PenaltyReasons.Where(r => r.Minute == minute));

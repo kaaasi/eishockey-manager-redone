@@ -486,6 +486,204 @@ public sealed class LiveStandUiTests
         Assert.Fail("keine Verlängerung mit Tor");
     }
 
+    /// <summary>Die ganze Reihe aus einem Bild.</summary>
+    private static string RowPixels(Surface s, int row)
+    {
+        var area = new Rect(3, LiveMatchScreen.RowY(row) - 3, LiveMatchScreen.RowSource.W, LiveMatchScreen.RowSource.H);
+        return string.Concat(Enumerable.Range(area.Y, area.H).Select(y => Convert.ToHexString(s.Pixels.AsSpan(y * Surface.Width + area.X, area.W))));
+    }
+
+    /// <summary>Die Reihe, wie sie mit diesen Werten aussehen muss.</summary>
+    private static string ExpectedRow(ScreenDriver d, LiveMatchScreen live, int row, LiveBoard board)
+    {
+        var s = new Surface();
+        LiveMatchScreen.DrawBuild(s, d.Host.Assets, d.Game, live.Session.Shown, lamp: false);
+        LiveMatchScreen.DrawBoard(s, d.Host.Assets, board, row);
+        return RowPixels(s, row);
+    }
+
+    /// <summary>
+    /// Chance, die der Reporter verschweigt, gesehen während der nächsten Meldung derselben Minute. [ORIGINAL] Mit ein bis drei Eingesetzten und leerem Platz des
+    /// Schützen entfällt nur die Meldung (Datei 0x540F7), Tafel und Uhr folgen (Datei 0x541CB). Ohne Eingesetzte kehrt 0x53C57 vor beidem zurück (Datei
+    /// 0x53D87). Nachbildung <c>live/tafel.py</c>, Abschnitt 1.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(3, true)]
+    [InlineData(0, false)]
+    public void SilentChance_DrawsBoardOnlyWithDressedPlayers(int dressed, bool drawn)
+    {
+        var checks = 0;
+        for (var seed = 5; seed <= 8 && checks < 3; seed++)
+        {
+            var (d, live) = LeagueDay(60, liveMode: 0, seed: seed);
+            var board = new DrawnBoard(d, live);
+            var match = live.Session.Shown[0];
+            var own = ManagedSide(match);
+            var (team, opponent) = own == 0 ? (match.HomeTeam!, match.AwayTeam!) : (match.AwayTeam!, match.HomeTeam!);
+            var players = team.PenaltyPlayers!.Players;
+            (team.Scorers!.Slot, team.Scorers.AssistSlot) = (29, 14); // leerer Kaderplatz
+            var (before, minute) = (board.Chances(0, own), 0);
+            Watch(d, live, () =>
+            {
+                for (var k = 0; k < players.Count; k++)
+                    players[k].Dressed = dressed > 0 && (k is 3 or 12 or 13);
+                opponent.GoaliePulled = true; // sonst hat ein so schwacher Verein keine Chance
+                if (live.DisplayMinute != minute)
+                    (before, minute) = (board.Chances(0, own), live.DisplayMinute);
+                if (!live.ReporterState.Busy || live.MessagesShown.Count(m => m.Minute == minute) != 1)
+                    return; // nur die erste Meldung der Minute
+                var chances = match.Row!.ChanceList.Where(c => c.Minute == minute).ToList();
+                var first = live.MessagesShown[^1].Event is ReporterEvent.Goal or ReporterEvent.ChanceMissed ? chances.FindIndex(c => !c.Silent) : chances.Count;
+                if (first <= 0 || live.MessagesShown[^1].Event == ReporterEvent.Injury)
+                    return;
+                Assert.All(chances.Take(first), c => Assert.Equal((own, true), (c.Side, c.Silent)));
+                var periodStart = minute == 1 || LivePages.IsPeriodEnd(minute - 1); // Uhr schon weiter (Datei 0x37C56)
+                Assert.Equal(drawn || periodStart ? minute : minute - 1, live.ClockMinute);
+                Assert.Equal(drawn, before != board.Chances(0, own));
+                checks++;
+            }, () => live.DisplayMinute > 55);
+        }
+        Assert.True(checks > 0, "keine Meldung nach einer verschwiegenen Chance");
+    }
+
+    /// <summary>
+    /// Aufbau nach einer Torszene der zweiten Paarung: Die erste steht schon so da wie am Ende der Minute (Strafen, Energie, Balken), denn das Original
+    /// rechnet die Paarungen nacheinander. Umgekehrt ist die zweite bei einer Szene der ersten noch unverändert.
+    /// </summary>
+    [GameDataFact]
+    public void Rebuild_AfterGoalScene_ShowsOnlyComputedPairings()
+    {
+        var (d, live) = LeagueDay(50, liveMode: 1, managers: 2);
+        var shown = live.Session.Shown.ToList();
+        string[] Read() => [RowPixels(d.Surface, 0), RowPixels(d.Surface, 1)];
+        var (minute, scenes) = (0, 0);
+        var start = Read();
+        string? first = null;
+        var (computed, untouched) = (0, 0);
+        Watch(d, live, () =>
+        {
+            if (live.DisplayMinute != minute)
+            {
+                var now = Read();
+                if (first is not null && !LivePages.IsPeriodEnd(minute)) // am Drittelanfang steht schon die erholte Energie
+                {
+                    Assert.Equal(now[0], first);
+                    computed += first != start[0] ? 1 : 0;
+                }
+                (minute, start, first) = (live.DisplayMinute, now, null);
+            }
+            if (live.ScenesShown.Count == scenes)
+                return;
+            scenes = live.ScenesShown.Count;
+            if (live.ScenesShown[^1].Header.HomeName == shown[1].Home.Name)
+                first = RowPixels(d.Surface, 0);
+            else
+            {
+                Assert.Equal(start[1], RowPixels(d.Surface, 1));
+                untouched++;
+            }
+        });
+        Assert.True(computed > 0 && untouched > 0, $"{computed} gerechnet, {untouched} unverändert");
+    }
+
+    /// <summary>
+    /// Aufstellung nach einer Verletzung in der zweiten Paarung: Der Aufbau danach (Datei 0x543E6) zeigt alle Reihen mit dem Stand, den der Spielkern am Halt hat,
+    /// also die erste schon mit der laufenden Minute.
+    /// </summary>
+    [GameDataFact]
+    public void Rebuild_AfterInjuryLineup_ShowsAllPairingsAtHalt()
+    {
+        for (var seed = 1; seed <= 40; seed++)
+        {
+            var (d, live) = LeagueDay(LiveClock.FastSpeed, liveMode: 0, managers: 2, seed);
+            var shown = live.Session.Shown.ToList();
+            var (before, done) = ("", false);
+            Watch(d, live, () =>
+            {
+                if (live.Session.Run.Injury is { } injury && live.Interventions > 0 && ReferenceEquals(injury.Match, shown[1]))
+                {
+                    var current = ExpectedRow(d, live, 0, LiveBoard.Of(shown[0]));
+                    if (before == current)
+                        return; // in dieser Minute hat sich die erste Reihe nicht geändert
+                    Assert.Equal(current, RowPixels(d.Surface, 0));
+                    Assert.Equal(ExpectedRow(d, live, 1, LiveBoard.Of(shown[1])), RowPixels(d.Surface, 1));
+                    done = true;
+                }
+                before = RowPixels(d.Surface, 0);
+            }, () => done);
+            if (done)
+                return;
+        }
+        Assert.Fail("keine Verletzung in der zweiten Paarung");
+    }
+
+    /// <summary>
+    /// Dauer-Eisfeld mit dem Zwischenbild des Desktop-Spiels: [ORIGINAL] Nach jeder Szene kehrt der Abspieler in Modus 2 ohne 0x0C5CE zurück (Datei
+    /// 0x56E37–0x56E3F). Das letzte Bild der Szene bleibt stehen, nur der Stand in der Kopfzeile wechselt. Vorher lag das Zwischenbild 150 ms darüber. Der Wechsel
+    /// auf das Eis, der Anfang jeder Szene (Datei 0x56BDB, 0x56CD2) und der Wechsel am Spielende behalten es.
+    /// </summary>
+    [GameDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PermanentRink_StaysVisibleAfterScene(bool pageFlip)
+    {
+        var (d, live) = LeagueDay(40, liveMode: 2);
+        var transition = ScreenTransition.ForDesktop();
+        var now = TimeSpan.Zero;
+        transition.Observe(new TitleScreen(d.Host), now);
+        transition.Observe(d.Host, now);
+        Assert.True(transition.IsActive(now)); // erster Wechsel auf das Eis
+        transition.PageFlip = pageFlip;
+        var header = GoalSceneGraphics.HeaderTop;
+        var (last, picture) = (d.Host.Current!, d.Surface.Pixels.ToArray());
+        var (scenes, goals) = (0, 0);
+        for (var frames = 0; d.Host.Current is LiveMatchScreen or GoalSceneScreen; frames++)
+        {
+            Assert.True(frames < FrameLimit);
+            d.Frame();
+            now += TimeSpan.FromSeconds(1 / 60.0);
+            transition.Observe(d.Host, now);
+            var visible = !transition.Draw(d.Surface, d.Host.Assets, now);
+            if (last is GoalSceneScreen scene && d.Host.Current == live)
+            {
+                Assert.True(visible, $"Zwischenbild nach Szene {scenes + 1}");
+                var changed = Enumerable.Range(0, picture.Length).Where(i => picture[i] != d.Surface.Pixels[i]).ToList();
+                Assert.All(changed, i => Assert.True(i / Surface.Width >= header));
+                Assert.Equal(scene.Request.Goal, changed.Count > 0);
+                scenes++;
+                goals += scene.Request.Goal ? 1 : 0;
+            }
+            else if (!ReferenceEquals(last, d.Host.Current))
+                Assert.False(visible, $"kein Zwischenbild: {last.GetType().Name} → {d.Host.Current!.GetType().Name}");
+            (last, picture) = (d.Host.Current!, d.Surface.Pixels.ToArray());
+        }
+        Assert.True(live.Done && scenes > goals && goals > 0, $"{scenes} Szenen, {goals} Tore");
+    }
+
+    /// <summary>Darstellung 1: [ORIGINAL] Nach der Szene baut das Original den Live-Bildschirm hinter dem Zwischenbild neu auf (Datei 0x56E8D, 0x56EC4).</summary>
+    [GameDataFact]
+    public void SingleScenes_KeepTransition()
+    {
+        var (d, live) = LeagueDay(50, liveMode: 1);
+        var transition = ScreenTransition.ForDesktop();
+        var (now, last, scenes) = (TimeSpan.Zero, d.Host.Current!, 0);
+        transition.Observe(d.Host, now);
+        for (var frames = 0; scenes < 5; frames++)
+        {
+            Assert.True(frames < FrameLimit && !live.Done);
+            if (d.Host.Current == live || d.Host.Current is GoalSceneScreen)
+                d.Frame();
+            else
+                d.Press(Key.Escape);
+            now += TimeSpan.FromSeconds(1 / 60.0);
+            transition.Observe(d.Host, now);
+            if (!ReferenceEquals(last, d.Host.Current))
+                Assert.True(transition.IsActive(now));
+            scenes += last is GoalSceneScreen && d.Host.Current == live ? 1 : 0;
+            last = d.Host.Current!;
+        }
+    }
+
     /// <summary>
     /// Gegentor in Unterzahl: Die Kopie der Tafel rechnet die Strafbank wie der Spielkern (<see cref="PenaltyBox"/>, [ORIGINAL] 0x35691 ohne Zwang), für alle
     /// Belegungen beider Plätze.

@@ -78,13 +78,13 @@ def log_board(c, steps):
     return parts
 
 
-def shot(mode, goal, side):
+def shot(mode, goal, side, dressed=20, scorer=3):
     c = prepare((0x0AAF1, 0x0AD7A), (0x53C57, 0x541D9), (0x53BF9, 0x53C57))
     c.sdb(0x226, mode)
     steps = []
     parts = log_board(c, steps)
-    c.hooks[0x4BE17] = lambda cc: 20                                 # dressed players of the manager
-    c.hooks[0x541D9] = lambda cc: (c.sdb(0xE2A7, 3), c.sdb(0xE2A6, 4), 1)[-1]
+    c.hooks[0x4BE17] = lambda cc: dressed                            # dressed players of the manager
+    c.hooks[0x541D9] = lambda cc: (c.sdb(0xE2A7, scorer), c.sdb(0xE2A6, 4), 1)[-1]
     c.hooks[0x1080E] = lambda cc: 0
     c.hooks[0x52520] = lambda cc: steps.append(f"Reporter Ereignis {cc.arg(1) & 0xFF}") or 0
     c.hooks[0x567C8] = lambda cc: steps.append(f"Torszene, Kopfzeile {cc.arg(2) & 0xFF}:{cc.arg(3) & 0xFF}") or 0
@@ -144,6 +144,9 @@ def main():
         for goal, side in ((True, 0), (True, 1), (False, 0)):
             steps, parts = shot(mode, goal, side)
             print(f"   Darstellung {mode}, {'Tor' if goal else 'vergeben'} {'Gast' if side else 'Heim'}:", "; ".join(steps))
+    for name, dressed, scorer in (("2 Eingesetzte, Platz des Schützen leer", 2, 0xFF), ("niemand eingesetzt", 0, 0xFF)):
+        silent, drawn = shot(0, True, 0, dressed, scorer)
+        print(f"   {name}, Tor Heim:", "; ".join(silent), "| außerdem gezeichnet:", ", ".join(drawn) or "nichts")
     print("   Die Tafel der Reihe zeichnet außer dem Stand:", ", ".join(parts))
     print("2. Ende des Abspielers, Modus 0, Tor der Heimseite schon gezählt:", "; ".join(after_scene()))
     print("3. Eingriffsmenü 0x38D96 (geschriebene Felder; gezeichnet)")

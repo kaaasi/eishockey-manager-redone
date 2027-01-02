@@ -32,6 +32,7 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
   springt wie im Original erst am Ende der Minute weiter.
 - **Anzeigetafel im Live-Spiel:** Der Spielstand verrät ein Tor nicht mehr vor der Meldung: Er wechselt wie im Original erst nach „TOR!“, mit Torszenen nach
   der Szene. Auch Chancen, Strafen und die Balken für Einsatz und Angriff wechseln erst mit der nächsten Tafel; ein Klick wirkt weiter sofort.
+- **Dauer-Eisfeld:** Nach einer Torszene bleibt das Eis wie im Original stehen und der Spielstand wechselt im stehenden Bild; bisher wurde es kurz schwarz.
 - **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
   Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
   nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.

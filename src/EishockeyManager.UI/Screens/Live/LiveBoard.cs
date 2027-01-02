@@ -125,13 +125,13 @@ internal sealed class LiveBoards(LiveSession session)
 
     /// <summary>
     /// Die Chance ist gemeldet: Tafel ihrer Reihe. [ORIGINAL] Ohne eingesetzten Spieler kehrt die Torszene vorher zurück (Datei 0x53D87), dann zeichnet
-    /// nur der Abschluss den Stand (Datei 0xABAA).
+    /// nur der Abschluss den Stand (Datei 0xABAA). Schweigt nur der Reporter (leerer Platz des Schützen, Datei 0x540F7), folgt die Tafel trotzdem (Datei 0x541CB).
     /// </summary>
-    public void DrawAfterChance(LiveMatch match, bool silent)
+    public void DrawAfterChance(LiveMatch match, bool nobodyDressed)
     {
         if (_reached is not { } reached || !reached.TryGetValue(match, out var board))
             return;
-        _drawn[match] = silent ? this[match] with { HomeGoals = board.HomeGoals, AwayGoals = board.AwayGoals } : board;
+        _drawn[match] = nobodyDressed ? this[match] with { HomeGoals = board.HomeGoals, AwayGoals = board.AwayGoals } : board;
     }
 
     /// <summary>Alle Meldungen der Paarung sind vorbei: Die Rechnung der nächsten beginnt.</summary>
