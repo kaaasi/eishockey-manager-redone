@@ -145,8 +145,8 @@ public sealed partial class DebCup
                 var goals = OriginalImport.DebCupGoals(save, g);
                 var (home, away) = g % 2 == 0 ? (left, right) : (right, left);
                 // [ORIGINAL] Ein nicht nötiges drittes Endspiel steht nach seinem Termin als 0:0 da (0x34B3E überschreibt die Marke, Datei 0x34B90); die
-                // Übersicht zeigt es nicht (Datei 0x337C3–0x337E0). Gespielt wurde es nie.
-                if (goals[home] == OriginalImport.CupNotPlayed || tie.IsDecided)
+                // Übersicht zeigt es nicht (Datei 0x337C3–0x337E0). Gespielt wurde es nie: Jeder gespielte Gleichstand trägt eine Marke (+ 30).
+                if (goals[home] == OriginalImport.CupNotPlayed || (g == 2 && goals[home] == 0 && goals[away] == 0))
                     break;
                 var marks = Math.Min(goals[home] / 30, CupMatch.MaxMarks);
                 var (hg, ag) = (goals[home] % 30, (int)goals[away]);

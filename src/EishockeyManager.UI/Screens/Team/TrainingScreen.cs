@@ -99,67 +99,62 @@ public sealed class TrainingScreen : Screen
             return;
         }
         // Nur Drücken auf diesem Bildschirm zählt (nicht die noch gehaltene Taste vom Menü).
-        var at = (input.MouseX, input.MouseY);
+        var at = (X: input.MouseX, Y: input.MouseY);
+        var touched = new List<(int X, int Y)>();
         if (input.LeftClick)
         {
             _pressed = true;
             _last = at;
-            Touch(at, actions);
+            ChooseKind(at);
+            touched.Add(at);
         }
         if (!_pressed)
             return;
-        // Auch die Stellen bis zum Loslassen zählen, das Loslassen selbst wählt aber keine Art.
         foreach (var next in input.LeftPath)
-            Stroke(next, actions);
-        if (!input.LeftClick && !input.LeftDown)
-            _pressed = false;
-        else if (!input.LeftClick)
-        {
-            Stroke(at, actions);
-            Touch(at, actions);
-        }
-    }
+            Stroke(next, touched);
+        _pressed = input.LeftClick || input.LeftDown;
+        if (_pressed && !input.LeftClick)
+            Stroke(at, touched);
 
-    /// <summary>Setzt die Einheiten auf dem geraden Weg von der letzten Stelle nach <paramref name="next"/>, höchstens <see cref="MaxStroke"/> weit.</summary>
-    private void Stroke((int X, int Y) next, GameActions actions)
-    {
-        var (dx, dy) = (next.X - _last.X, next.Y - _last.Y);
-        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
-        var from = _last;
-        _last = next;
-        if (steps <= MaxStroke)
-            for (var i = 1; i < steps; i++)
-                SetUnit(from.X + dx * i / steps, from.Y + dy * i / steps, actions);
-        SetUnit(next.X, next.Y, actions);
-    }
-
-    /// <summary>Art oder Einheit unter der Maus.</summary>
-    private void Touch((int X, int Y) at, GameActions actions)
-    {
-        if (!KindBar.Contains(at.X, at.Y))
-        {
-            SetUnit(at.X, at.Y, actions);
-            return;
-        }
-        var chosen = (TrainingKind)Math.Min((at.X - 26) / 30, TrainingPlan.Kinds - 1);
-        if (chosen != Selected)
-            _oldUnderlines.Add(Selected);
-        Selected = chosen;
-    }
-
-    private void SetUnit(int x, int y, GameActions actions)
-    {
         var plan = PlanOf(actions.View);
-        var kind = Selected;
         for (var day = 0; day < TrainingPlan.Days; day++)
         {
             for (var unit = 0; unit < TrainingPlan.UnitsPerDay; unit++)
             {
                 // Beim Überstreichen nur geänderte Einheiten als Aktion (je Aktion ein Rückfallpunkt).
-                if (UnitHit(day, unit).Contains(x, y) && plan[day, unit] != kind)
-                    actions.Squads.SetTraining(day, unit, kind);
+                var area = UnitHit(day, unit);
+                if (plan[day, unit] != Selected && touched.Exists(p => area.Contains(p.X, p.Y)))
+                    actions.Squads.SetTraining(day, unit, Selected);
             }
         }
+        if (_pressed)
+            ChooseKind(at); // erst danach: Ein Zug in die Leiste hat die Einheiten davor noch mit der alten Art überstrichen
+    }
+
+    /// <summary>
+    /// Ergänzt <paramref name="touched"/> um die Stellen auf dem geraden Weg von der letzten nach <paramref name="next"/>; weiter als
+    /// <see cref="MaxStroke"/> entfernt zählt nur <paramref name="next"/>.
+    /// </summary>
+    private void Stroke((int X, int Y) next, List<(int X, int Y)> touched)
+    {
+        var (from, dx, dy) = (_last, next.X - _last.X, next.Y - _last.Y);
+        _last = next;
+        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        if (steps <= MaxStroke)
+            for (var i = 1; i < steps; i++)
+                touched.Add((from.X + dx * i / steps, from.Y + dy * i / steps));
+        touched.Add(next);
+    }
+
+    /// <summary>Wählt die Art unter der Maus, wenn sie auf der Leiste steht.</summary>
+    private void ChooseKind((int X, int Y) at)
+    {
+        if (!KindBar.Contains(at.X, at.Y))
+            return;
+        var chosen = (TrainingKind)Math.Min((at.X - 26) / 30, TrainingPlan.Kinds - 1);
+        if (chosen != Selected)
+            _oldUnderlines.Add(Selected);
+        Selected = chosen;
     }
 
     public override void Draw(Surface s, GameView view)

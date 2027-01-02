@@ -49,9 +49,9 @@ public sealed class ScreenTransition
     }
 
     /// <summary>
-    /// Ende einer Szene auf stehendem Eis (Dauer-Eisfeld des Spieltags oder Eis des Penaltyschießens, das Darstellung 1 und 2 aufbauen, Datei 0x3937F): [ORIGINAL] Der Abspieler 0x567C8 kehrt in Modus 2 zurück (Datei 0x56E37–0x56E3F), bevor er 0x0C5CE für den
-    /// Neuaufbau ruft (Datei 0x56E8D, 0x56EC4); das letzte Bild bleibt stehen. Der Anfang der Szene schaltet auch in Modus 2 aus und ein (Datei 0x56BDB,
-    /// 0x56CD2).
+    /// Ende einer Szene auf stehendem Eis (Dauer-Eisfeld des Spieltags oder eigenes Eis des Penaltyschießens mit Darstellung 1 und 2, Datei 0x3937F):
+    /// [ORIGINAL] Der Abspieler 0x567C8 kehrt in Modus 2 zurück (Datei 0x56E37–0x56E3F), bevor er 0x0C5CE für den Neuaufbau ruft (Datei 0x56E8D,
+    /// 0x56EC4); das letzte Bild bleibt stehen. Der Anfang der Szene schaltet auch in Modus 2 aus und ein (Datei 0x56BDB, 0x56CD2).
     /// </summary>
     private static bool KeepsRink(Screen from, Screen to) =>
         from is Screens.Live.GoalSceneScreen { Request.Continuous: true } && to is Screens.Live.LiveMatchScreen { Rink: not null };

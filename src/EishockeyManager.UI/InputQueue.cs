@@ -92,8 +92,8 @@ public sealed record InputFrame<TKey>(
 /// Für die Bildschirme sieht es aus wie bei der Abfrage je Bild: Jede Maustaste ändert ihren Zustand höchstens einmal je Bild, es gibt
 /// höchstens einen Klick je Bild, nie zusammen mit dem Loslassen der linken Taste (beide brauchen ihre eigene Mausstelle), und jede Taste zählt
 /// höchstens einmal. Ein rechtes Drücken steht nicht hinter einer Bewegung mit gehaltener linker Taste im selben Bild: Es gilt nur, wenn die
-/// Maus den gehaltenen Knopf vorher verlassen hat (<see cref="ButtonField"/>). Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf das nächste Bild. Der Reihenfolge der Eingabe entspricht
-/// sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse, MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so
+/// Maus den gehaltenen Knopf vorher verlassen hat (<see cref="ButtonField"/>). Was darüber hinausgeht, wartet in der Reihenfolge der Meldung auf
+/// das nächste Bild. Der Reihenfolge der Eingabe entspricht sie nur je Gerät: SDL meldet Maustasten schon beim Einsammeln der Ereignisse, MonoGame die Tasten erst beim Abholen danach. Ein Klick kann so
 /// vor einer Taste wirken, die im selben Bild früher gedrückt wurde.
 /// Jedes Drücken wirkt genau einmal. Nicht für mehrere Threads.
 /// </remarks>
