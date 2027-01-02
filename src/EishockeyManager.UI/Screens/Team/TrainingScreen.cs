@@ -13,7 +13,7 @@ namespace EishockeyManager.UI.Screens.Team;
 /// Die Balken werden wie im Original nur beim Öffnen berechnet.
 /// [ABWEICHUNG] Mit gedrückter Taste überstrichene Einheiten werden alle gesetzt (<see cref="Stroke"/>), damit sich ein Plan in einem Zug füllen
 /// lässt. Im Original setzt nur das Drücken: Die Schleife verlangt Ereignis 1 (Datei 0x5A307–0x5A32E), und 0x0C068 löscht es beim nächsten
-/// Abfragen (0x0FECF; gesetzt nur beim Drücken, 0x0FE98).
+/// Abfragen (0x0FECF; gesetzt nur beim Drücken, 0x0FE98). In DOSBox bei jedem Tempo nur die erste Einheit.
 /// </remarks>
 public sealed class TrainingScreen : Screen
 {

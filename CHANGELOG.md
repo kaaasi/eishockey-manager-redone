@@ -33,6 +33,7 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Anzeigetafel im Live-Spiel:** Der Spielstand verrät ein Tor nicht mehr vor der Meldung: Er wechselt wie im Original erst nach „TOR!“, mit Torszenen nach
   der Szene. Auch Chancen, Strafen und die Balken für Einsatz und Angriff wechseln erst mit der nächsten Tafel; ein Klick wirkt weiter sofort.
 - **Dauer-Eisfeld:** Nach einer Torszene bleibt das Eis wie im Original stehen und der Spielstand wechselt im stehenden Bild; bisher wurde es kurz schwarz.
+  Im Penaltyschießen mit Torszenen gilt das nach jedem Schuss.
 - **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
   Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
   nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.
@@ -46,16 +47,20 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Laden/Sichern:** Kam eine Datei dazu oder verschwand eine, während „Der kleine Mogelguru“ offen war, konnte danach ein einzelner
   Klick die falsche Datei auslösen. Jetzt wählt er sie nur aus.
 - Sehr kurze Klicks und Tastendrücke gingen teils verloren.
+- **Schnelles Ziehen mit der Maus:** Im Training werden alle überstrichenen Einheiten gesetzt, auch bei schneller Bewegung. Der Regler am Kursverlauf in den
+  Finanzen steht danach dort, wo die Taste losgelassen wurde. Im Original muss jede Einheit einzeln angeklickt werden, und der Regler bleibt zurück.
+- **DEB-Pokal:** Ein nicht nötiges drittes Endspiel steht nach dem Laden eines Spielstands des Originals nicht mehr als „0: 0“ in der Übersicht.
 - **Reporter:** Bei einem Ereignis ohne Spielernamen stand die Zeile nach dem Blinken noch einmal klein im Kasten.
 - **Meldungen:** „Ihr Angebot wurde angenommen !“ und die eigenen Meldungen des Remakes in Laden/Sichern schließen auch mit Enter und Esc.
 - **Knöpfe:** Wer sehr schnell vom gedrückten Knopf herunter- und wieder zurückzieht, bricht jetzt auch ab; vorher konnte etwa
-  „Mach schon!“ beim Löschen trotzdem wirken. Die rechte Maustaste stört einen gleichzeitigen Linksklick nicht mehr.
+  „Mach schon!“ beim Löschen trotzdem wirken. Das gilt auch kurz nach einem Bildschirmwechsel, bevor das neue Bild steht. Die rechte Maustaste
+  stört einen gleichzeitigen Linksklick nicht mehr und wirkt auch unmittelbar nach dem Wegziehen.
 - **Unvollständige Originaldateien:** Ein Ordner, in dem Dateien der DOS-Version fehlen oder beschädigt sind, führte zum Absturz, auch bei
   jedem weiteren Start. Jetzt prüft das Spiel den Ordner vorher, nennt die fehlenden Dateien und lässt einen anderen wählen.
 - **Talent:** Die Rückfrage zur Talentsuche nennt den eigenen Managernamen statt immer „LetsShow“.
 - Der Ordnerdialog beim ersten Start steht über dem Spielfenster statt abseits.
   Verdeckt ihn unter Windows ein Klick ins Spielfenster, holt der Klick ihn wieder nach vorn.
-- **Anleitung im Paket:** `INSTALLATION.txt` beschreibt jetzt Ordnerwahl, Tasten und die Ablage der Spielstände; die Startmeldung
+- **Anleitung im Paket:** `INSTALLATION.txt` beschreibt jetzt Ordnerwahl, Tasten und die Ablage der Spielstände und Bestenlisten; die Startmeldung
   verweist auf diese Datei.
 - Meldungen zu Dateien, die sich nicht laden lassen, zeigen keine „?“ mehr statt Anführungszeichen und Gedankenstrichen.
 - Im F12-Fenster fügt Strg+V ein; die Beschriftung sagt, dass der Bericht auf dem Rechner bleibt.

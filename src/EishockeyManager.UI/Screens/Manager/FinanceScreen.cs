@@ -270,7 +270,8 @@ public sealed class FinanceScreen : Screen
     /// Ganzzahldivision. [APPROX] Streifen und Marke bleiben bis zum Verlassen des Bildschirms stehen (das Original
     /// löscht sie nach dem Loslassen nicht; ein späteres Neuzeichnen des Bildschirms ist nicht nachgeprüft).
     /// [ABWEICHUNG] Zuletzt gilt die Zeile, auf der die Taste losgelassen wurde. Im Original endet die Schleife mit dem Loslassen, ohne sie
-    /// noch auszuwerten (0x58F46–0x58F50): Nach schnellem Ziehen steht die Marke dort ein Stück davor.
+    /// noch auszuwerten (0x58F46–0x58F50): Nach schnellem Ziehen bleibt die Marke dort nahe der Druckstelle stehen (DOSBox, 0 von 80 am Ziel), der
+    /// Regler folgt der Hand also nicht.
     /// </summary>
     private void UpdateRegulator(InputState input)
     {

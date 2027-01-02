@@ -143,6 +143,9 @@ Alle Zugriffe auf DGROUP 0x120–0x123 (`disasm.py --xref`): Optionsbildschirm (
 * Bildschirm: Overlay-Funktion ab Datei 0x59DBF. Einheiten bei x = 14 + 44·Tag, y = 103/125/168/190, Bildchen
   29 × 20 aus der Leiste (x = 26 + 30·Art, y = 218). Unterstreichung y = 238 (Farbe 24). Balken E/K/T bei
   x = 148/157/166 + 2·Gruppe, Unterkante y = 93, höchstens 36 px, Farben DGROUP 0x5544.
+* Bedienung: Nur das Drücken setzt eine Einheit. Die Schleife verlangt Ereignis 1 (Datei 0x5A307–0x5A32E), 0x0C068 löscht es beim nächsten Abfragen
+  (0x0FECF, gesetzt nur beim Drücken, 0x0FE98); in DOSBox setzt ein Zug über fünf Einheiten bei jedem Tempo nur die erste (#1588, Auftrag Optiplex 18).
+  `[ABWEICHUNG]` (R36-E11): Im Remake setzt ein Zug alle überstrichenen Einheiten (`TrainingScreen.Stroke`).
 * Kosten: Art 0 kostet je Einheit (12.000 − 1.200·Stufe)·Preisindex/100, dazu einmal 21.000 − 6.000·Stufe
   (Drittel-DM). Stufe = Liga bei Spielbeginn (Manager-Feld 0x9746). Abzug je Trainingstag, Anzeige ×2 pro Woche.
 * Trainingstage: zweimal pro Woche (Tag mod 7 = 0 bzw. = 4), Funktion 46E:0C89, für jeden Spieler 46E:00BC.
