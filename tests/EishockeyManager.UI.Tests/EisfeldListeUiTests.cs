@@ -234,6 +234,7 @@ public sealed class EisfeldListeUiTests
         var screens = run.Pages.Select(p => Assert.IsType<LeaguePairingsScreen>(p.Screen)).ToList();
         Assert.Equal(Enum.GetValues<League>(), screens.Select(s => s.League));
         Assert.All(screens, s => Assert.Equal(60, s.LiveMinute));
+        Assert.All(run.Pages, p => Assert.False(p.RinkStands));
         for (var i = 0; i < screens.Count; i++)
             Assert.Equal(LeaguePairingsScreen.LiveHeader(screens[i].League, 1, i > 0, 60), screens[i].Page!.Header);
         Assert.All(screens.SelectMany(s => s.Page!.Rows), r =>
@@ -288,6 +289,7 @@ public sealed class EisfeldListeUiTests
             Assert.True(live.PermanentRink);
             var run = Play(d, live, End.Regular);
             lists.AddRange(run.Pages.Select(p => (part, Assert.IsType<EuropeanCupScreen>(p.Screen))));
+            Assert.All(run.Pages, p => Assert.False(p.RinkStands));
             for (var i = 0; i < 1000 && part + 1 < watchedGroups.Length && (d.Host.Current is not LiveMatchScreen next || next == live); i++)
                 d.Frame();
             live = d.Host.Current as LiveMatchScreen ?? live;
@@ -323,6 +325,7 @@ public sealed class EisfeldListeUiTests
         };
         Assert.Equal(knockOut ? minutes : [60, 60], run.Pages.Select(p => p.Minute));
         Assert.All(run.Pages, p => Assert.IsType(knockOut ? typeof(WorldCupKnockoutScreen) : typeof(CupPairingsScreen), p.Screen));
+        Assert.All(run.Pages, p => Assert.False(p.RinkStands));
         Assert.Equal(run.Expected, run.Pages.TakeLast(run.Expected.Count).Select(p => p.Pixels));
         Assert.Equal(knockOut ? 1 : 2, run.Expected.Count);
     }
