@@ -18,7 +18,6 @@ public sealed class VerlaufFile84SaisonresteTests
         using var poolNames = TransferMarket.OriginalPoolNames();
         using var slotCounters = TransferMarket.OriginalSlotCounters();
         var game = Import("FILE84.HOK");
-        game.Options.ManagerDayMinuteLoop = true;
         for (var steps = 0; game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; steps++)
         {
             Assert.True(steps < 40, "Saisonende nicht erreicht");

@@ -267,7 +267,6 @@ public sealed class VerlaufFile73Tests
         using var listRounds = TransferMarket.OriginalListRounds();
         using ComparisonScope? pairs = pairOverwrite ? PenaltyBoxRecord.OriginalPairOverwrite() : null;
         var game = Import(Save(day - 1));
-        game.Options.ManagerDayMinuteLoop = true;
         var date = game.DateText;
         var session = new GameSession(game);
         using var log = Draws.Record();

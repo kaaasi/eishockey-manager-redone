@@ -21,6 +21,7 @@ internal static class EingefroreneStaende
     public static readonly Dictionary<int, Action<List<Wert>>[]> Abweichungen = new()
     {
         [81] = [WertAbdruck.NeuesFeld("Tactics._tabLoaded", "False"), WertAbdruck.NeuesFeld("ScorerRegister.AssistSlot", "0")],
+        [82] = [WertAbdruck.EntfallenesFeld("GameOptions.ManagerDayMinuteLoop")],
     };
 
     public static string Ordner { get; } = Path.Combine(AppContext.BaseDirectory, "Spielstand", "Stufen");
@@ -82,7 +83,7 @@ internal static class EingefroreneStaende
     /// </summary>
     internal static GameState SpieleSaisonmitte()
     {
-        var game = GameModeTests.Create(11, flag: true, globe: true, 2, 30);
+        var game = GameModeTests.Create(13, flag: true, globe: true, 2, 30);
         while (game.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver)
             Tag();
         game.Seasons.StartNextSeason();
@@ -113,6 +114,7 @@ internal static class EingefroreneStaende
         Tag();
         Tag();
         Assert.NotNull(game.Finances.Notify(first, "NACHRICHT OHNE SPIELER"));
+        Assert.Empty(game.Transfers.RetiredPlayers); // KuenstlicheStufenTests fügt diese Liste als neues Feld hinzu
         return game;
 
         void Tag()

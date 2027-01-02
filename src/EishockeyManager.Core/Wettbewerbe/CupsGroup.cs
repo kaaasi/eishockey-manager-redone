@@ -122,19 +122,10 @@ public sealed class CupGroup(int number, IReadOnlyList<int> teams)
         return a.GoalsFor <= b.GoalsFor;
     }
 
-
-    /// <summary>Spielt Runde <paramref name="round"/>: Unentschieden sind möglich (Gruppenspiel, kein Penaltyschießen).</summary>
-    internal IReadOnlyList<KnockoutMatch> Play(int round, int day, GameState game, RandomSource random)
+    /// <summary>Trägt die Berichte der Runde <paramref name="round"/> in Paarungsreihenfolge ein (Unentschieden sind möglich).</summary>
+    internal IReadOnlyList<KnockoutMatch> Record(int round, int day, IEnumerable<MatchReport> reports)
     {
-        var clubs = game.Clubs;
-        // [ORIGINAL] je Minute alle Paarungen der Gruppe (0x37A62 Pokalzeile 1,
-        // MatchEngine.PlayDate). [APPROX] Zwei Gruppen eines Termins rechnet das Original in einer Schleife; der Ablauf
-        // (CupsEurope.cs) ruft sie je Gruppe.
-        var pairings = Pairings(round).ToList();
-        var reports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
-            new LiveFixture(clubs[p.Home], clubs[p.Away], MatchCompetition.EuropeanCup, false, random))]);
-        var played = pairings.Select((p, i) => new KnockoutMatch(day, p.Home, p.Away, reports[i].HomeGoals, reports[i].AwayGoals))
-            .ToList();
+        var played = Pairings(round).Zip(reports, (p, r) => new KnockoutMatch(day, p.Home, p.Away, r.HomeGoals, r.AwayGoals)).ToList();
         WritableResults.AddRange(played);
         return played;
     }

@@ -44,10 +44,6 @@ public sealed class KatalogAblaufTests
     [Fact, CatalogAction(typeof(OptionActions), nameof(OptionActions.ToggleWorldCup))]
     public void ToggleWorldCup() => SameAsKernel(() => Game(), game => game.ToggleWorldCupOption(), actions => actions.Options.ToggleWorldCup());
 
-    [Fact, CatalogAction(typeof(OptionActions), nameof(OptionActions.ToggleManagerDayMinuteLoop))]
-    public void ToggleManagerDayMinuteLoop() => SameAsKernel(() => Game(), game => game.Options.ManagerDayMinuteLoop ^= true,
-        actions => actions.Options.ToggleManagerDayMinuteLoop());
-
     [Fact, CatalogAction(typeof(OptionActions), nameof(OptionActions.ToggleWatch))]
     public void ToggleWatch() => SameAsKernel(() => Game(), game => game.ToggleWatch(game.Clubs[9]), actions => actions.Options.ToggleWatch(9));
 }

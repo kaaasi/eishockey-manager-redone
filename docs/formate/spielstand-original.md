@@ -494,7 +494,7 @@ jetzt eigens (vorher von der Regel 0x19–0x1C verdeckt, R727N2-01). Im Modus �
 Spiel dieses Modus setzt den Kader nicht in den Pool (`SeatManagerSquads`); für ihn gilt im Export die alte Ersatzregel
 (`AddUnseatedSquadPlayers`: Platz gleichen Namens beim eigenen Verein, sonst erster freier Ligaplatz seiner Art).
 
-## Feldkarte Remake-Spielstand (Schema 82) ↔ HOK
+## Feldkarte Remake-Spielstand (Schema 83) ↔ HOK
 
 > Hinweis (Runde 27, A1 = B): Die Migrationen `SaveGame.Migration*.cs`, die in den Schema-Vermerken unten genannt sind, wurden entfernt; ladbar sind Stände ab Schema 81 ([spielstand.md](spielstand.md), „Alte Spielstände laden“). Die Vermerke bleiben als Herkunft der Felder.
 
@@ -655,7 +655,6 @@ Das HOK sichert keinen Generatorzustand (Abschnitt „Zufallszustand“); das Re
 | `GameSetup.Managers` | B | `Kopf`, `965B` | je Manager eine `ManagerSetup` |
 | `GameSetup.Options` | B | `021D`, `0262` | Zeilen `GameOptions` |
 | `GameOptions.LiveMode` | B | `021D+9` | DGROUP 0x226 |
-| `GameOptions.ManagerDayMinuteLoop` | N | – | Einstellung des Remakes „Ganzer Tag“ (R14-D4 = A, #349, Schema 40): kein Schalter des Originals; Import `false` |
 | `GameOptions.MatchSpeed` | B | `0262` | DGROUP 0x262 |
 | `GameOptions.Reports` | B | `021D+0` | Index 0–8 |
 | `GameOptions.ShowDebCup` | B | `021D+10` | DGROUP 0x227 |
@@ -1248,7 +1247,7 @@ liegt bei den genannten Spuren.
 
 ### Stand Integration Runde 14 (Schema 43) und Fixlauf #676
 
-- Neu seit der Karte (Schema 40/41): `GameOptions.ManagerDayMinuteLoop` (nur Remake, Import `false`) und „automatisch aufstellen“
+- Neu seit der Karte (Schema 40/41): `GameOptions.ManagerDayMinuteLoop` (nur Remake, seit Schema 83 entfallen) und „automatisch aufstellen“
   des Bundestrainers (`0375`, 0x37F/0x380; der Import übernimmt 0x380, Test `OriginalImportNationalFieldsTests`).
 - Review R14HI-01 bis R14HI-04 (09.11.2026): Play-offs und Aufstiegsrunden (Teil 4d), laufende Ausbauten (`965B+0x117`, `+0x128`),
   Zuschauerstatistik, Freundschaftsspiele, Tendenzwert `5DC3+0x0E`, Ankündigung `5DC3+0x18`, Bundestrainer-Amt aus dem Vereinssatz
@@ -1327,6 +1326,7 @@ liegt bei den genannten Spuren.
 - Schema 81 (Runde 35, Spur `spielstand-stufen`): Prüfsumme der Datei, kein Feld geändert. Erste Stufe, die spätere Versionen laden.
 - Schema 82 (Runde 36, Spur `funde-mannschaft`): `Tactics._tabLoaded` (Blockreiter seit der letzten Automatik). Umstellung 81 → 82: falsch;
   `GameState._tacticsBlock` (0xCAE3 + Zug) wird 0, wenn der gewählte Block keinen Einsatz hat.
+- Schema 83 (Runde 36, Spur `spieltag-gemeinsam`): `GameOptions.ManagerDayMinuteLoop` („Ganzer Tag“, seit Schema 40) entfallen. Import und Export unverändert.
 
 ### Zugang (Teil 3)
 

@@ -65,6 +65,9 @@ Belege und Beschlüsse zu den Befunden der Erstreviews: Highscore-Ligabyte (Verd
 | S05 | umgesetzt (Reporterreihenfolge, Leertaste, Pause 0x130EE, Farbe 0, Zuschauerbreite); Enter/Escape (A449), Strahlrücklauf (A453) bleiben nach R26-D2 = A | #1032 |
 | SG-01 (#1018) | umgesetzt (Tagesabschluss 0x3ED01 und Werbebewertung 0x3F833 je Manager im Hauptweg, in der WM-Schleife und in der Sommerpause; Stadionschäden 0x3CFA0, R26-E1 = B); Börse bleibt einmal je Tag (#188), Marker A1011, A1012 (K); Issue schon geschlossen | #1034 |
 
+**Runde 36 (R36-E10 = B, 02.01.2027):** A541, A516, A763, A1010, A1015, A1016 und A1023 sind umgesetzt: An einem Tag mit Managerverein laufen alle Spiele
+gemeinsam Minute für Minute, beide Europapokalgruppen in einer Schleife (`live-spieltag.md` §15). R26-D2 = A gilt insoweit nicht mehr.
+
 Belege zu den Befunden der Erstreviews: P3 der Runde in #1036, #1037, #1041, #1045 (Testlücken und Kopf von `stadionschaeden.py`, PR der Spur
 `pruefung-karte`).
 

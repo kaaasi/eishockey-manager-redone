@@ -132,7 +132,7 @@ public static class HokCompareClasses
             "GameState._importedPlaceList", "GameState._importedPlaceListSeason", "GameState._importedPlaceListPlayed",
             // Titelträger der Vorsaison aus einem Import: wirkt nur über Export und Europapokal-Teilnehmer (verglichen).
             "GameState._importedTitleHolders", "GameState._importedTitleHoldersSeason",
-            "GameSetup.DebCup", "GameOptions.ManagerDayMinuteLoop", "ManagerSetup.Head",
+            "GameSetup.DebCup", "ManagerSetup.Head",
             "Manager.Dismissed", "Manager.Head",
             "ManagerFinance.Book", "ManagerFinance.LastHomeGame", "ManagerFinance.ManagerLoanAccrualThirds",
             "FinanceBook._current", "FinanceBook._previous", "Stadium._offended",

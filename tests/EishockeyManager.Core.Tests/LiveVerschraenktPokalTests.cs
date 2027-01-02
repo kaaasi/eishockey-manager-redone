@@ -94,27 +94,4 @@ public sealed class LiveVerschraenktPokalTests
         Assert.Contains(driver.Days, d => d.Matches[0].Competition == MatchCompetition.DebCup);
         Assert.Empty(driver.Mismatches);
     }
-
-    /// <summary>
-    /// [APPROX] Termin mit beiden Wegen (<see cref="MatchEngine.PlayDate"/>): die Paarungen der Minutenschleife zuerst (alle
-    /// gemeinsam), dann die des schnellen Wegs in ihrer Reihenfolge; das Ergebnis hält die Reihenfolge der Vorgabe.
-    /// </summary>
-    [Fact]
-    public void PlayDate_MinuteLoopFirst_ThenFastPathInOrder()
-    {
-        var game = NewGame(1, 4);
-        game.Options.ShowDebCup = false; // Anzeigeschalter aus: Paarungen ohne Manager nehmen den schnellen Weg 0x3731F
-        var random = OriginalRandom.FromSeed(1);
-        var clubs = new[] { (10, 11), (2, 12), (13, 14), (4, 15) };
-        var fixtures = clubs.Select(c => new LiveFixture(game.Clubs[c.Item1], game.Clubs[c.Item2], MatchCompetition.DebCup, true,
-            random)).ToList();
-        var order = new List<int>();
-        var reports = MatchEngine.PlayDate(game, fixtures, (i, _) => order.Add(i));
-        Assert.Equal([1, 3, 0, 2], order);
-        Assert.Equal(4, reports.Count);
-        Assert.False(reports[1].FastCupPath);
-        Assert.False(reports[3].FastCupPath);
-        Assert.True(reports[0].FastCupPath);
-        Assert.True(reports[2].FastCupPath);
-    }
 }

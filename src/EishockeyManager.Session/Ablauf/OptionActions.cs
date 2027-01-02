@@ -32,10 +32,6 @@ public readonly struct OptionActions
     /// <summary>Schalter „WM-Spiele“ samt Markierung Deutschlands (<see cref="GameState.ToggleWorldCupOption"/>).</summary>
     public void ToggleWorldCup() => _session.Do(game => game.ToggleWorldCupOption());
 
-    /// <summary>Schalter „Ganzer Tag“ (<see cref="GameOptions.ManagerDayMinuteLoop"/>).</summary>
-    public void ToggleManagerDayMinuteLoop() =>
-        _session.Do(game => game.Options.ManagerDayMinuteLoop = !game.Options.ManagerDayMinuteLoop);
-
     /// <summary>Schalter „Scrolling“ des Managers am Zug (<see cref="Manager.Scrolling"/>).</summary>
     public void ToggleScrolling() => _session.Do(game => game.ActiveManager.ToggleScrolling());
 

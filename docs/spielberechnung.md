@@ -264,16 +264,11 @@ Gegentore und Minuten des Torhüters (Review-Befund R7-03, #201; Test `NationalC
 **Ablauf je Spiel**
 
 1. Spielwertung (#165, 0x36DC5): nicht spielfähiger Managerverein → 0:2 bzw. 2:0 ohne Rechnung (`MatchReport.Forfeit`).
-2. Pokale (DEB-Pokal, Europapokal, WM) ohne Managerverein: schneller Weg 0x3731F (Abschnitt 3). Das Original nimmt ihn nur
-   bei ausgeschalteter Anzeige des Wettbewerbs (Spielstand-Optionen DGROUP 0x227–0x229, `GameOptions.CupMatchUsesMinuteLoop`,
-   Datei 0x3702E–0x37085); sonst Minutenschleife (Integration Runde 9). Anfangswerte: DEB-Pokal an, Europapokal und WM aus.
-   Die WM-Endrunde (Code 10) prüft keinen Schalter und nimmt ohne spielenden Managerverein immer den schnellen Weg
-   (0x3702E–0x37085, #350; der Ablauf 0x36B5D der K.-o.-Termine ist mitgeschnitten, WM TAG04 → TAG06: Deutschland spielt, alle vier
-   Paarungen laufen durch die Minutenschleife). Play-offs und Aufstiegsrunde
-   (Code 1) ohne Managerverein nehmen den schnellen Weg, außer ein Feld „Ergebnisse“ der Meldungsmatrix (0x21E/0x221/0x224)
-   ist an (0x37058–0x37085; voreingestellt aus; #351, Entscheidung Nutzer 01.11.2026). `[APPROX]` Das Original entscheidet
-   einmal je Spieltag (Merker 0x36FEA: spielt ein Managerverein, laufen alle Paarungen durch die Minutenschleife), das Remake
-   je Paarung – bleibt so (Entscheidung Nutzer 01.11.2026); das Verhalten des Originals wird nach v1.0 eine Einstellung (#349).
+2. Spielt an einem Termin ein Managerverein oder das Land des Bundestrainers, laufen alle Paarungen des Termins durch die Minutenschleife (Merker 0x36FEA–0x3700B,
+   Datei 0x37028; R36-E10). Sonst nehmen Pokale (DEB-Pokal, Europapokal, WM-Gruppen) den schnellen Weg 0x3731F (Abschnitt 3), wenn die Anzeige des Wettbewerbs aus ist
+   (DGROUP 0x227–0x229, `GameOptions.CupMatchUsesMinuteLoop`, Datei 0x3702E–0x37085), Play-offs und Aufstiegsrunde (Code 1), wenn kein Feld „Ergebnisse“ der
+   Meldungsmatrix an ist (0x21E/0x221/0x224, voreingestellt aus). Anfangswerte: DEB-Pokal an, Europapokal und WM aus. Die WM-Endrunde (Code 10) prüft keinen
+   Schalter. Je Wettbewerb: `analyse/live-spieltag.md` §15.
    `[APPROX]` Der WM-Schalter, den der Bundestrainer-Abschnitt setzt (0x5541F/0x5575A, Sicherung 0x22C), ist nicht nachgebaut.
    K.-o.-Gleichstand: der Sieger des Penaltyzugs (0x376F0) entscheidet, gespeichert bleibt der Gleichstand mit
    `PenaltyWinner` (`[APPROX]` Darstellung; bisher „n.P.“ ebenso).
