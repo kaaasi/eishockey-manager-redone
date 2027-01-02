@@ -30,6 +30,8 @@ Spielstände aus 0.9 lädt auch 0.92 nicht.
 - **Tempo des Live-Spiels:** Eine Spielminute dauert auf allen acht Stufen der Spielgeschwindigkeit und im Schnelldurchlauf so lange wie im
   Original, rund 0,2 Sekunden länger als bisher. Bei voller Geschwindigkeit war ein Spiel vorher nach einer Sekunde vorbei. Die Spieluhr
   springt wie im Original erst am Ende der Minute weiter.
+- **Anzeigetafel im Live-Spiel:** Der Spielstand verrät ein Tor nicht mehr vor der Meldung: Er wechselt wie im Original erst nach „TOR!“, mit Torszenen nach
+  der Szene. Auch Chancen, Strafen und die Balken für Einsatz und Angriff wechseln erst mit der nächsten Tafel; ein Klick wirkt weiter sofort.
 - **Preise, Zufall und Termine wie im Original:** Kommt ein Spieler neu auf den Transfermarkt, zählen für Preis und Gehalt seine
   Spiele und Strafen beim alten Verein nicht mehr. Play-offs und Aufstiegsrunden eines Tages laufen gleichzeitig statt
   nacheinander. Auch die Ernennung des Bundestrainers und die freien Nationalspieler beim Spielstart folgen dem Original.

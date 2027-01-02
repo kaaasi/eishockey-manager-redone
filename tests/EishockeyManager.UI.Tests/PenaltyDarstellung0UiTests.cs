@@ -135,7 +135,7 @@ public sealed class PenaltyDarstellung0UiTests
             // Gegenprobe: dieselben Zellen mit dem Stand des Spiels (score: null) müssen abweichen, sonst prüft der Vergleich nichts.
             var matchBoard = new Surface();
             LiveMatchScreen.DrawBuild(matchBoard, d.Host.Assets, game, live.Session.Shown, lamp: false);
-            LiveMatchScreen.DrawBoard(matchBoard, d.Host.Assets, match, 0, LiveMatchDay.LastMinute, score: null);
+            LiveMatchScreen.DrawBoard(matchBoard, d.Host.Assets, LiveBoard.Of(match), 0);
             Assert.NotEqual((match.Report.HomeGoals, match.Report.AwayGoals), (fh, fa));
             var differs = false;
             foreach (var x0 in new[] { 139, 148, 160, 169 })

@@ -24,8 +24,10 @@ namespace EishockeyManager.UI.Screens.Live;
 ///   0x2CD1C (<see cref="GameOptionsScreen"/>; davor Sicherung zurück, danach neu sichern und Lampe aus,
 ///   <see cref="LiveClock.BeforeOptions"/>/<see cref="LiveClock.AfterOptions"/>), dann ist Minute n für keine Paarung gerechnet
 ///   (<see cref="LiveMatchDay.Skip"/>); weiter mit Minute n + 1. Abgefragt nur mit Live-Anzeige, also auch im Schnelldurchlauf
-///   (Datei 0x37D02 prüft nur das Anzeigeargument). [APPROX] Die Tafel zeigt in Minute n den Stand von n − 1 weiter (das
-///   Original zeichnet nach dem Neuaufbau 0x5353C bis zum Ende von Minute n + 1 keine Tafel; das Remake zeichnet sie je Bild).</item>
+///   (Datei 0x37D02 prüft nur das Anzeigeargument). Die Tafel zeigt bis zur nächsten Chance oder zum Ende von Minute n + 1 den Stand des
+///   Neuaufbaus 0x5353C (Datei 0x37D89 springt hinter die Tafel).</item>
+/// <item>[ORIGINAL] Anzeigetafel (<see cref="LiveBoards"/>): gezeichnet am Ende der Minute, nach der Meldung einer Chance für ihre Reihe und bei jedem
+///   Aufbau. Dazwischen bleibt sie stehen: Ein Tor steht erst nach seiner Meldung bzw. Szene im Kopf.</item>
 /// <item>[ORIGINAL] Reihen: die Paarungen mit Anzeigereihe des Termins (<see cref="LiveSession.Shown"/>), am Ligaspieltag alle von
 ///   Minute 1 an (S01, <c>MatchEngine.PlayMatchDay</c>), an Pokal-, Play-off- und WM-Terminen ebenso (<c>MatchEngine.PlayDate</c>,
 ///   Pokalzeilen Datei 0x380D0–0x3853E).</item>
@@ -88,6 +90,7 @@ public sealed class LiveMatchScreen : Screen
     private readonly Screen _back;
     private readonly LiveClock _clock;
     private readonly LiveReporter _reporter;
+    private readonly LiveBoards _boards;
     private IEnumerator<bool>? _script;
     private InputState _input = new();
     private bool _skip;
@@ -96,6 +99,7 @@ public sealed class LiveMatchScreen : Screen
     public LiveMatchScreen(ScreenHost host, LiveSession session, Screen back) : base(host)
     {
         _session = session;
+        _boards = new LiveBoards(session);
         _view = host.View;
         _back = back;
         var game = _view.Game;
@@ -106,6 +110,7 @@ public sealed class LiveMatchScreen : Screen
         // A472: [ORIGINAL] Datei 0x3710B: Darstellung 2 beim Beginn des Spieltagsablaufs (Optionen sind dann nicht erreichbar).
         PermanentRink = OriginalMinutes.PermanentRink(game.Options) && session.Day is not { LiveDisplay: false } && GoalSceneCall.Available(Assets);
         ShowingRunning = session.Day is { LiveDisplay: false, AlreadyPlayed: false };
+        _boards.Rebuild(1); // [ORIGINAL] Aufbau 0x5353C vor dem ersten Drittel (Datei 0x37B42)
         // T1: [ORIGINAL] Aufbau vor dem ersten Drittel, also vor dem ersten Bild (Datei 0x3710B–0x37171).
         if (PermanentRink && session.Day is { } day && GoalSceneRinkView.ForMatchDay(Assets, game, day) is { } rink)
         {
@@ -217,6 +222,7 @@ public sealed class LiveMatchScreen : Screen
         while (_session.Step())
             DisplayMinute = _session.Day?.Minute ?? DisplayMinute;
         _rink = null; // T6: Abbau (Modus 3)
+        _boards.DrawFinal();
         // Am Halt wie jeder Eingriff als Aktion (docs/analyse/p8-muster.md): EndMatchDay stellt Spielgeschwindigkeit und Darstellung
         // in den Spieloptionen zurück.
         LiveIntervention.Act(_session.Run, actions, matches => matches.EndMatchDay(_clock));
@@ -249,6 +255,7 @@ public sealed class LiveMatchScreen : Screen
             ShowingRunning = !display;
             if (display && (minute == 1 || LivePages.IsPeriodEnd(minute - 1)))
             {
+                _boards.Rebuild(minute); // [ORIGINAL] jeder Aufruf der Minutenschleife baut den Bildschirm neu auf (Datei 0x37B42)
                 if (minute > 1)
                     foreach (var f in Wait(LiveComputeTime.PeriodChangeFrames))
                         yield return f;
@@ -279,12 +286,16 @@ public sealed class LiveMatchScreen : Screen
             else
             {
                 _pairingsReported = _injuriesReported = 0;
+                _boards.BeforeStep(minute);
                 var running = _session.Step(haltAtInjuries: display);
+                _boards.AfterStep(minute);
                 while (_session.Run.Injury is { } injury)
                 {
                     foreach (var f in InjuryLineup(day, minute, injury))
                         yield return f;
+                    _boards.BeforeStep(minute);
                     running = _session.Run.Resume(haltAtInjuries: true);
+                    _boards.AfterStep(minute);
                 }
                 _reporter.AttachWink();
                 if (!running)
@@ -292,6 +303,7 @@ public sealed class LiveMatchScreen : Screen
                 if (display)
                     foreach (var f in MinuteMessages(day, minute))
                         yield return f;
+                _boards.DrawMinuteEnd(); // [ORIGINAL] Datei 0x3854A; nach der Leertaste entfällt auch diese Tafel (Datei 0x37D89)
             }
             ClockMinute = minute;
             if (display)
@@ -349,9 +361,12 @@ public sealed class LiveMatchScreen : Screen
     {
         _reporter.DetachWink();
         for (; !ReferenceEquals(day.Matches[_pairingsReported], injury.Match); _pairingsReported++, _injuriesReported = 0)
+        {
             foreach (var part in PairingMessages(day.Matches[_pairingsReported], minute))
                 foreach (var f in part)
                     yield return f;
+            _boards.Reported(day.Matches[_pairingsReported]);
+        }
         if (injury.Match.Row is not null)
             foreach (var f in InjuryMessages(injury.Match, minute))
                 yield return f;
@@ -384,9 +399,12 @@ public sealed class LiveMatchScreen : Screen
         // S01/A456/A909: [ORIGINAL] je Minute die Paarungen in ihrer Reihenfolge (0x37A62): Meldungen der Paarung mit Reihe,
         // Tormeldung der Paarung ohne Reihe an ihrer Stelle (Abschluss 0xA484, Datei 0xABB4–0xAD71).
         for (; _pairingsReported < day.Matches.Count; _pairingsReported++, _injuriesReported = 0)
+        {
             foreach (var part in PairingMessages(day.Matches[_pairingsReported], minute))
                 foreach (var f in part)
                     yield return f;
+            _boards.Reported(day.Matches[_pairingsReported]);
+        }
         // A832: Meldungen früher gerechneter Paarungen (Pokaltermine, je Paarung gerechnet).
         foreach (var f in Notices(minute, n => !day.Matches.Any(m => m.Home.Index == n.HomeClub && m.Away.Index == n.AwayClub)))
             yield return f;
@@ -476,6 +494,7 @@ public sealed class LiveMatchScreen : Screen
         _reporter.ClearLines(); // [ORIGINAL] 0x5353C zeichnet den Reporterkasten neu (leer)
         _shootoutMatch = match;
         ShootoutScore = (0, 0);
+        _boards.Rebuild(LiveMatchDay.LastMinute);
         yield return true; // [ORIGINAL] 0x5353C: Bild steht (einblenden)
         foreach (var shot in OriginalMinutes.ShootoutShots(match.Report))
         {
@@ -581,6 +600,7 @@ public sealed class LiveMatchScreen : Screen
         LiveIntervention.Act(_session.Run, Host.Actions, matches => matches.BeforeOptions(_clock));
         ShowingOptions = true;
         ClockMinute = DisplayMinute; // [ORIGINAL] Neuaufbau 0x5353C nach den Optionen zeichnet die Tafel samt Uhr (Datei 0x53BC0)
+        _boards.Rebuild(DisplayMinute);
         Host.Show(new GameOptionsScreen(Host, this));
         yield return true; // weiter, sobald die Optionen zu diesem Bildschirm zurückkehren
         ShowingOptions = false;
@@ -723,8 +743,10 @@ public sealed class LiveMatchScreen : Screen
     private void EndIntervention()
     {
         var run = _session.Run;
+        var team = run.Intervention?.Team;
         LiveIntervention.Act(run, () => run.EndIntervention());
         ClockMinute = DisplayMinute; // [ORIGINAL] Neuaufbau 0x5353C (Datei 0x543E6) zeichnet die Tafel samt Uhr
+        _boards.RebuildAfterIntervention(team, DisplayMinute, atInjury: run.Injury is not null);
         _input = new InputState(); // [ORIGINAL] Maus leeren (38h:8A7h vor dem Einblenden, Datei 0x5438D–0x54419)
         Interventions++;
     }
@@ -757,6 +779,7 @@ public sealed class LiveMatchScreen : Screen
         var score = (Home: earlier.Count(e => e.Side == 0), Away: earlier.Count(e => e.Side == 1));
         foreach (var c in row.ChanceList.Where(c => c.Minute == minute))
         {
+            _boards.Chance(match, c);
             if (scenes.Count > 0 && scenes.Peek() is var scene && scene.Side == c.Side && scene.Goal == c.Goal)
                 yield return GoalScene(match, scenes.Dequeue(), score, minute);
             if (c.Goal)
@@ -768,7 +791,10 @@ public sealed class LiveMatchScreen : Screen
             if (!c.Silent)
                 yield return Report(match, minute, c.Goal ? ReporterEvent.Goal : ReporterEvent.ChanceMissed, ClubName(match, c.Side),
                     goal?.Player?.Name ?? c.Shooter, goal?.Assist?.Name ?? c.Assist, null);
-            ClockMinute = minute; // [ORIGINAL] Tafel der Reihe samt Uhr nach der Meldung (Datei 0x541CB)
+            // [ORIGINAL] Tafel der Reihe samt Uhr nach der Meldung (Datei 0x541CB), erst hier wechselt ohne Torszene der Stand.
+            _boards.DrawAfterChance(match, c.Silent);
+            if (!c.Silent)
+                ClockMinute = minute;
         }
         var reasons = new Queue<ScoreboardPenaltyReason>(row.PenaltyReasons.Where(r => r.Minute == minute));
         foreach (var e in events.Where(e => e.Kind == MatchEventKind.Penalty))
@@ -835,7 +861,10 @@ public sealed class LiveMatchScreen : Screen
                 if (_rink is { } ice)
                     ice.Keep(player!); // [ORIGINAL] Modus 2: letztes Bild und Kopfzeile bleiben stehen (Datei 0x56E37)
                 else
-                    ClockMinute = minute; // [ORIGINAL] Modus 0: Neuaufbau 0x5353C (Datei 0x56EB4) zeichnet die Tafel samt Uhr
+                {
+                    ClockMinute = minute; // [ORIGINAL] Modus 0: Neuaufbau 0x5353C (Datei 0x56EB4) zeichnet die Tafel samt Uhr und neuem Stand
+                    _boards.Rebuild(minute);
+                }
                 Host.Show(this);
             });
             ScenesShown.Add(request);
@@ -896,14 +925,12 @@ public sealed class LiveMatchScreen : Screen
         var game = view.Game;
         DrawBuild(s, Assets, game, _session.Shown, _clock.Lamp);
         for (var p = 0; p < Math.Min(_session.Shown.Count, LiveScoreboard.MaxRows); p++)
-            DrawBoard(s, Assets, _session.Shown[p], p, MinuteOf(_session.Shown[p]),
+            DrawBoard(s, Assets, _boards[_session.Shown[p]], p,
                 ReferenceEquals(_session.Shown[p], _shootoutMatch) ? ShootoutScore : null);
         LiveWidgets.Clock(s, Assets, 0, ClockMinute);
         DrawReporter(s, Assets, _reporter);
         _notice.Draw(s, Assets, game);
     }
-
-    private int MinuteOf(LiveMatch match) => match.Running ? DisplayMinute : match.LastMinute;
 
     /// <summary>[ORIGINAL] Bild kb\143 statt eines Logos für die Vereine ab Nummer 64, die Gegner im Europapokal (Datei 0x537B3–0x537D9, 0x5395E–0x53984).</summary>
     public const int ForeignClubGraphic = 143;
@@ -965,11 +992,11 @@ public sealed class LiveMatchScreen : Screen
     /// [ORIGINAL] Anzeigetafel 0x52BD6 einer Reihe (§4): Spielstand 0x51FEA, je Seite Lampen und Energiebalken je Teil, Einsatz
     /// und Angriff, Feldspieler und Strafbank, Chancen je Drittel, Strafminuten; nur Heimseite die Tore je Drittel.
     /// </summary>
+    /// <param name="board">Gezeichneter Stand der Reihe (<see cref="LiveBoards"/>), nicht der laufende Spielstand.</param>
     /// <param name="score">Spielstand statt der Tore des Spiels (A1027: Treffer des Penaltyschießens, <see cref="ShootoutScore"/>).</param>
-    public static void DrawBoard(Surface s, Assets a, LiveMatch match, int p, int minute, (int Home, int Away)? score = null)
+    public static void DrawBoard(Surface s, Assets a, LiveBoard board, int p, (int Home, int Away)? score = null)
     {
-        var report = match.Report;
-        var (homeGoals, awayGoals) = score ?? (report.HomeGoals, report.AwayGoals);
+        var (homeGoals, awayGoals) = score ?? (board.HomeGoals, board.AwayGoals);
         // [ORIGINAL] 0x52190(0, Heim, Gast, 139, 45p + 6): Zehner/Einer bei x, x + 9, x + 21, x + 30.
         var sy = 45 * p + 6;
         LiveWidgets.Digit(s, a, 0, homeGoals / 10 % 10, 139, sy);
@@ -977,43 +1004,43 @@ public sealed class LiveMatchScreen : Screen
         LiveWidgets.Digit(s, a, 0, awayGoals / 10 % 10, 160, sy);
         LiveWidgets.Digit(s, a, 0, awayGoals % 10, 169, sy);
         var y0 = BoardY(p);
-        var row = match.Row;
+        var row = board.Row;
         for (var side = 0; side < 2; side++)
         {
             var x0 = BoardX(side);
-            if ((side == 0 ? match.HomeTeam : match.AwayTeam) is { } team)
+            if ((side == 0 ? board.Home : board.Away) is { } team)
             {
                 for (var t = 0; t < 2; t++)
                 {
-                    var line = team.Line(t);
+                    var (line, energy) = t == 0 ? (team.Lines.Defense, team.Energies.Defense) : (team.Lines.Attack, team.Energies.Attack);
                     for (var k = 0; k < MatchIntervention.LineCount; k++)
                         LiveWidgets.Lamp(s, a, x0 + 8 + 8 * t, y0 + 7 * k - 1, k == line);
                     // [ORIGINAL] Datei 0x52D3C–0x52D5D: Energie der Reihe auf dem Eis, max(0, (Energie − 50) / 2).
-                    LiveWidgets.VerticalBar(s, x0 + 24 * t, y0, 25, Math.Max(0, (team.LineEnergy(t, line) - 50) / 2));
+                    LiveWidgets.VerticalBar(s, x0 + 24 * t, y0, 25, Math.Max(0, (energy - 50) / 2));
                 }
                 // [ORIGINAL] Spalte A (Datei 0x52DB2–0x52E4C): Feldspieler, Strafbank Platz 0 und 1 → (139 + 34s | y0 + 6).
                 var colA = 139 + 34 * side;
-                Column(s, a, colA, y0 + 6, 0, team.Box.Skaters);
-                Column(s, a, colA, y0 + 6, 1, team.Box.State & 7);
-                Column(s, a, colA, y0 + 6, 2, (team.Box.State >> 4) & 7);
+                Column(s, a, colA, y0 + 6, 0, team.Skaters);
+                Column(s, a, colA, y0 + 6, 1, team.Box & 7);
+                Column(s, a, colA, y0 + 6, 2, (team.Box >> 4) & 7);
                 // [ORIGINAL] Datei 0x53060–0x5308E: Einsatz · 25 / 100 und Angriff · 25 / 7 bei (x0 + 39 | y0 + 9) und (… | y0 + 16).
                 LiveWidgets.HorizontalBar(s, x0 + 39, y0 + 9, 25, team.Effort * 25 / 100);
-                LiveWidgets.HorizontalBar(s, x0 + 39, y0 + 16, 25, team.AttackLevel * 25 / 7);
+                LiveWidgets.HorizontalBar(s, x0 + 39, y0 + 16, 25, team.Attack * 25 / 7);
             }
             if (row is null)
                 continue;
             // [ORIGINAL] Spalte B (Datei 0x52E6E–0x52EC2): Chancen je Drittel, höchstens 9 → (88 + 136s | y0 + 5).
             for (var k = 0; k < 3; k++)
-                Column(s, a, 88 + 136 * side, y0 + 5, k, Math.Min(9, row.Chances(k, side, minute)), step: 8);
+                Column(s, a, 88 + 136 * side, y0 + 5, k, Math.Min(9, side == 0 ? row.Chances[k].Home : row.Chances[k].Away), step: 8);
             // [ORIGINAL] Datei 0x52F2F–0x52F4E: „n min.“ Farbe 0x10, ohne Schatten, zentriert 40–74, Grundlinie 5 → (48 + 227s | y0 − 3).
-            var pm = row.Finished ? row.PenaltyMinutes(side) : (side == 0 ? match.HomeTeam : match.AwayTeam)?.PenaltyMinutes ?? 0;
-            CompetitionWidgets.Centered(s, a.Mini, 48 + 227 * side, 82 + 227 * side, y0 + 2, $"{pm & 0xFF} min.", 0x10, null);
+            var pm = side == 0 ? row.PenaltyMinutes.Home : row.PenaltyMinutes.Away;
+            CompetitionWidgets.Centered(s, a.Mini, 48 + 227 * side, 82 + 227 * side, y0 + 2, $"{pm} min.", 0x10, null);
             if (side == 0)
             {
                 // [ORIGINAL] Datei 0x52F77–0x53032: Tore je Drittel „H:G“ (je höchstens 9) → (153 | y0 + 4).
                 for (var k = 0; k < 3; k++)
                 {
-                    var text = $"{Math.Min(9, row.Goals(k, 0, minute))}:{Math.Min(9, row.Goals(k, 1, minute))}";
+                    var text = $"{Math.Min(9, row.Goals[k].Home)}:{Math.Min(9, row.Goals[k].Away)}";
                     CompetitionWidgets.Centered(s, a.Mini, 153, 0, y0 + 4 + 5 + 8 * k, text, Colors.White, null, left: true);
                 }
             }
