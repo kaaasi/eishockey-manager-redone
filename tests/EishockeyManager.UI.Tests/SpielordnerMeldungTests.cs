@@ -1,4 +1,5 @@
 using EishockeyManager.Formats;
+using EishockeyManager.Tests.Support;
 using EishockeyManager.UI;
 using EishockeyManager.UI.Screens;
 
@@ -153,6 +154,27 @@ public sealed class SpielordnerMeldungTests : IDisposable
         notice.Update(Click(200, 195));
         Assert.True(notice.ExitRequested);
         Assert.Equal(3, raised);
+    }
+
+    /// <summary>Das Programm übergibt der Meldung die Ordnerwahl samt dem Weg, sie nach vorn zu holen; ohne ihn bliebe sie verdeckt.</summary>
+    [Fact]
+    public void DesktopGame_PassesRaisePicker()
+    {
+        var source = File.ReadAllText(Path.Combine(CoreAssemblies.RepositoryRoot(), "src", "EishockeyManager.Desktop", "DesktopGame.cs"));
+        var calls = System.Text.RegularExpressions.Regex.Matches(source, @"new GameFolderNotice\(.*\);");
+        Assert.All(calls, c => Assert.Contains("raisePicker: FolderPicker.BringToFront", c.Value));
+        Assert.Single(calls);
+    }
+
+    /// <summary>Zeichen, die der eingebauten Schrift fehlen, erscheinen in der Startmeldung vereinfacht statt als Lücke.</summary>
+    [Fact]
+    public void Wrap_ReplacesCharactersTheFontLacks()
+    {
+        const string text = "„kb“ fehlt – siehe ‚Köln‘ …";
+        Assert.Contains(text, c => !EmergencyFont.Has(c));
+        var line = Assert.Single(GameFolderNotice.Wrap(text));
+        Assert.Equal("\"kb\" fehlt - siehe 'Köln' ...", line);
+        Assert.All(line, c => Assert.True(EmergencyFont.Has(c)));
     }
 
     /// <summary>Beenden bei offener Wahl bricht die Wahl ab, damit kein Dialog ohne Fenster offen bleibt.</summary>

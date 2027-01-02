@@ -19,7 +19,7 @@ namespace EishockeyManager.UI;
 ///   Palette des zuletzt geladenen Bilds (DGROUP 0xE1A0, wenn 0x49A9 gesetzt ist); das bildet das Remake nicht nach.</item>
 /// <item>Nicht jeder Wechsel von <see cref="ScreenHost.Current"/> ist ein Aufruf von 0x0C5CE: Bildschirme, die über ihrem
 ///   Vorgänger zeichnen (Fenster), wechseln im Original ohne Zwischenbild. Welche das sind, legt der Aufrufer über
-///   <c>skip</c> fest. Ebenso bleibt auf dem Dauer-Eisfeld das Eis nach einer Szene stehen (<see cref="KeepsRink"/>).</item>
+///   <c>skip</c> fest. Ebenso bleibt stehendes Eis nach einer Szene stehen (<see cref="KeepsRink"/>).</item>
 /// </list>
 /// </remarks>
 public sealed class ScreenTransition
@@ -49,12 +49,12 @@ public sealed class ScreenTransition
     }
 
     /// <summary>
-    /// Ende einer Szene auf dem Dauer-Eisfeld: [ORIGINAL] Der Abspieler 0x567C8 kehrt in Modus 2 zurück (Datei 0x56E37–0x56E3F), bevor er 0x0C5CE für den
+    /// Ende einer Szene auf stehendem Eis (Dauer-Eisfeld des Spieltags oder Eis des Penaltyschießens, das Darstellung 1 und 2 aufbauen, Datei 0x3937F): [ORIGINAL] Der Abspieler 0x567C8 kehrt in Modus 2 zurück (Datei 0x56E37–0x56E3F), bevor er 0x0C5CE für den
     /// Neuaufbau ruft (Datei 0x56E8D, 0x56EC4); das letzte Bild bleibt stehen. Der Anfang der Szene schaltet auch in Modus 2 aus und ein (Datei 0x56BDB,
     /// 0x56CD2).
     /// </summary>
     private static bool KeepsRink(Screen from, Screen to) =>
-        from is Screens.Live.GoalSceneScreen { Request.Continuous: true } && to is Screens.Live.LiveMatchScreen { PermanentRink: true, Rink: not null };
+        from is Screens.Live.GoalSceneScreen { Request.Continuous: true } && to is Screens.Live.LiveMatchScreen { Rink: not null };
 
     public bool IsActive(TimeSpan now) => now < _until;
 

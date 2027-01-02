@@ -61,6 +61,26 @@ public sealed class OriginalImportCupTests
         Assert.Equal((1, 4, 0), (tie.Games[2].HomeGoals, tie.Games[2].AwayGoals, tie.MarksOf(2)));
     }
 
+    /// <summary>
+    /// Nicht nötiges drittes Endspiel: Nach seinem Termin steht es im Original als 0:0 in der Tabelle (0x34B3E), die Übersicht zeigt es nicht (Datei
+    /// 0x337C3–0x337E0). Der Import zählt wie ein im Remake gespielter Pokal nur die zwei gespielten; der Export schreibt das 0:0 wieder.
+    /// </summary>
+    [GameDataFact]
+    public void Import_DebCupFinalDecidedEarly_NoThirdGame()
+    {
+        var database = ClubDatabase.Load(TestGameData.Load());
+        var save = OriginalSaveGame.Read(File.ReadAllBytes(OriginalImportTests.OriginalSave("verlauf/file94-saison/TAG59.HOK")));
+        Assert.Equal([0, 0], OriginalImport.DebCupGoals(save, 2)[..2].ToArray());
+        var game = GameState.ImportOriginal(save, database, Seed);
+        var cup = game.Cups.DebCup!;
+        var tie = Assert.Single(cup.Rounds[4]);
+        Assert.Equal(2, tie.Games.Count);
+        Assert.Equal(2, tie.Wins(cup.Winner!.Value));
+        var exported = OriginalSaveGame.Read(OriginalExport.Export(game, OriginalExportTests.RawDatabase()));
+        Assert.Equal(save.Block("D014"), exported.Block("D014"));
+        Assert.Equal(save.Block("D074"), exported.Block("D074"));
+    }
+
     /// <summary>Alle Stände: laufende Runde = 0x5CF3 − 1, Teilnehmer = Plätze, Siege = 0xD075 (in der Runde), Sieger = 0x387 nach dem Endspiel.</summary>
     [GameDataFact]
     public void Import_DebCupAllStands()

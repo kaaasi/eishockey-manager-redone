@@ -212,7 +212,7 @@ public sealed partial class FinanceModule
         {
             Kind = MessageKind.LoanRequest,
             Day = _game.Day,
-            Lines = [$"{_game.Managers[borrower].Name} möchte sich {GameState.FormatMoney(amount)} leihen.", "Geld verleihen (2.5%) ?"],
+            Lines = [$"{_game.Managers[borrower].Name} möchte sich {GameState.FormatMoney(amount)} leihen.", "Geld verleihen (2.5#) ?"],
             Borrower = borrower,
             Amount = amount,
         }, dated: false);
