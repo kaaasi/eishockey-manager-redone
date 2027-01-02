@@ -256,7 +256,9 @@ beim Rebase die Datei von `main` nehmen und `zuordnen` erneut ausführen. Verlau
   Fehler des Originals: Die Liste erscheint am Spielende immer, noch in 0.92.
 - **Dateien:** `src/EishockeyManager.UI/Screens/Live/`, Tests, `docs/analyse/torszene-dauer.md`, `CHANGELOG.md`, Markerliste samt Generatoren, Liste der Abweichungen.
 - **Abnahme:** je Wettbewerb genau die letzte Seite von Darstellung 0 und 1, einmal; Darstellung 0 und 1, Verlauf, gespeicherter Stand und beide Zufallszustände unverändert.
-- **Status:** in Arbeit.
+- **Status:** fertig, wartet auf Review (#1630). Regel je Wettbewerb und Grenzen: `analyse/torszene-dauer.md` §12; Spielkern unverändert.
+- **Offen, wie in Darstellung 0 und 1:** In der WM-Endrunde fehlen in der Liste die Spiele ohne eigenes Land (A1015), im Europapokal die zweite Gruppe, wenn nur in der
+  ersten ein Spiel gezeigt wird.
 
 ### Spur `version-092` – Generatorlauf und Testversion
 

@@ -547,7 +547,7 @@ public sealed class LiveMatchScreen : Screen
     /// <item>[ORIGINAL] T5 Verlängerung auf demselben Eis (Datei 0x37220); nach Minute 60/70 kein Klick, solange das Eis
     ///   steht keine Liga- oder Pokalseiten (Datei 0x3855F, 0x385E7, 0x3A9E5).</item>
     /// <item>[ORIGINAL] T6 Abbau am Ende (Datei 0x372C2, Modus 3); ein angezeigtes Penaltyschießen baut das Eis schon vorher ab (§6).</item>
-    /// <item>[ABWEICHUNG] Danach die Ergebnisliste des Spieltags, die im Original fehlt (<see cref="LivePageScreens.AfterRink"/>).</item>
+    /// <item>Danach die Ergebnisliste des Spieltags, die im Original fehlt (<see cref="LivePageScreens.AfterRink"/>).</item>
     /// </list>
     /// </summary>
     private IEnumerable<bool> RinkScript()
@@ -583,8 +583,7 @@ public sealed class LiveMatchScreen : Screen
         // [ORIGINAL] T6: Abbau Modus 3 (Datei 0x372C2–0x372F9), danach steht nur der Hintergrund 110h:7Ah.
         _rink = null;
         _backgroundOnly = true;
-        // [ABWEICHUNG] Ergebnisliste nach dem Abbau; im Original fehlt sie, weil der Seitenwähler noch vor dem Abbau läuft
-        // (LivePageScreens.AfterRink). Nach einem gezeigten Penaltyschießen zeigt auch das Original sie an dieser Stelle (Datei 0x37297–0x372AC).
+        // Ergebnisliste nach dem Abbau, anders als im Original (LivePageScreens.AfterRink). Nach einem gezeigten Penaltyschießen zeigt auch das Original sie an dieser Stelle (Datei 0x37297–0x372AC).
         if (_session.Day is { Running: false } played)
         {
             var afterShootout = HasShootout(played);
