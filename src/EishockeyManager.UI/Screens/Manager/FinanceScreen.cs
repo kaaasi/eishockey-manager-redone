@@ -269,6 +269,8 @@ public sealed class FinanceScreen : Screen
     /// Maßstab: (32 − (y − 106) · 32 / 131) · 2, mindestens 2 (0x58E7E–0x58EC5). Beide Rechnungen mit abgeschnittener
     /// Ganzzahldivision. [APPROX] Streifen und Marke bleiben bis zum Verlassen des Bildschirms stehen (das Original
     /// löscht sie nach dem Loslassen nicht; ein späteres Neuzeichnen des Bildschirms ist nicht nachgeprüft).
+    /// [ABWEICHUNG] Zuletzt gilt die Zeile, auf der die Taste losgelassen wurde. Im Original endet die Schleife mit dem Loslassen, ohne sie
+    /// noch auszuwerten (0x58F46–0x58F50): Nach schnellem Ziehen steht die Marke dort ein Stück davor.
     /// </summary>
     private void UpdateRegulator(InputState input)
     {
@@ -280,13 +282,16 @@ public sealed class FinanceScreen : Screen
         }
         if (!_dragging)
             return;
-        if (!input.LeftDown && !input.LeftClick)
+        var released = !input.LeftDown && !input.LeftClick;
+        if (released)
         {
             _dragging = false;
-            return;
+            if (input.LeftPath.Count == 0)
+                return; // Loslassen ohne gemeldete Stelle (Fokus verloren)
         }
 
-        var y = _dragFirst ? input.MouseY : Math.Clamp(input.MouseY, RegulatorMinY, RegulatorMaxY);
+        var y = released ? Math.Clamp(input.LeftPath[^1].Y, RegulatorMinY, RegulatorMaxY)
+            : _dragFirst ? input.MouseY : Math.Clamp(input.MouseY, RegulatorMinY, RegulatorMaxY);
         _dragFirst = false;
         _markerX = _dragOffset ? 0x84 : 0xF0;
         _markerY = y;

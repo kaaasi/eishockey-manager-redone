@@ -9,9 +9,11 @@ namespace EishockeyManager.UI.Screens.Team;
 /// je Wochentag zwei Kästen mit je zwei Einheiten, unten die Leiste der neun Trainingsarten.
 /// </summary>
 /// <remarks>
-/// Bedienung wie im Original: Art in der Leiste anklicken (gelb unterstrichen), dann Einheiten anklicken oder mit
-/// gedrückter Taste überstreichen. Rechtsklick oder Esc = zurück. Die Balken werden wie im Original nur beim
-/// Öffnen berechnet.
+/// Bedienung wie im Original: Art in der Leiste anklicken (gelb unterstrichen), dann Einheiten anklicken. Rechtsklick oder Esc = zurück.
+/// Die Balken werden wie im Original nur beim Öffnen berechnet.
+/// [ABWEICHUNG] Mit gedrückter Taste überstrichene Einheiten werden alle gesetzt (<see cref="Stroke"/>), damit sich ein Plan in einem Zug füllen
+/// lässt. Im Original setzt nur das Drücken: Die Schleife verlangt Ereignis 1 (Datei 0x5A307–0x5A32E), und 0x0C068 löscht es beim nächsten
+/// Abfragen (0x0FECF; gesetzt nur beim Drücken, 0x0FE98).
 /// </remarks>
 public sealed class TrainingScreen : Screen
 {
@@ -62,6 +64,14 @@ public sealed class TrainingScreen : Screen
 
     private readonly Screen _back;
     private bool _pressed;
+    private (int X, int Y) _last; // letzte Mausstelle dieses Zugs
+
+    /// <summary>
+    /// Weiter liegen zwei gemeldete Stellen eines Zugs nicht auseinander, wenn dazwischen alles als überstrichen gilt. Windows meldet meist nur eine
+    /// Stelle je Bild; 80 Pixel je Bild sind eine ganze Woche in 55 ms. Ein Sprung darüber (Stift, Fernsteuerung, Stockung) ist kein Überstreichen.
+    /// Zwei Spalten sind 88 Pixel: Ein Sprung auf den übernächsten Tag setzt den dazwischen nicht.
+    /// </summary>
+    private const int MaxStroke = 80;
 
     /// <summary>Arten mit übermaltem Strich (<see cref="OldUnderlineColor"/>).</summary>
     private readonly HashSet<TrainingKind> _oldUnderlines = [(TrainingKind)1];
@@ -89,23 +99,56 @@ public sealed class TrainingScreen : Screen
             return;
         }
         // Nur Drücken auf diesem Bildschirm zählt (nicht die noch gehaltene Taste vom Menü).
+        var at = (input.MouseX, input.MouseY);
         if (input.LeftClick)
+        {
             _pressed = true;
-        else if (!input.LeftDown)
-            _pressed = false;
+            _last = at;
+            Touch(at, actions);
+        }
         if (!_pressed)
             return;
-
-        var x = input.MouseX;
-        var y = input.MouseY;
-        if (KindBar.Contains(x, y))
+        // Auch die Stellen bis zum Loslassen zählen, das Loslassen selbst wählt aber keine Art.
+        foreach (var next in input.LeftPath)
+            Stroke(next, actions);
+        if (!input.LeftClick && !input.LeftDown)
+            _pressed = false;
+        else if (!input.LeftClick)
         {
-            var chosen = (TrainingKind)Math.Min((x - 26) / 30, TrainingPlan.Kinds - 1);
-            if (chosen != Selected)
-                _oldUnderlines.Add(Selected);
-            Selected = chosen;
+            Stroke(at, actions);
+            Touch(at, actions);
+        }
+    }
+
+    /// <summary>Setzt die Einheiten auf dem geraden Weg von der letzten Stelle nach <paramref name="next"/>, höchstens <see cref="MaxStroke"/> weit.</summary>
+    private void Stroke((int X, int Y) next, GameActions actions)
+    {
+        var (dx, dy) = (next.X - _last.X, next.Y - _last.Y);
+        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        var from = _last;
+        _last = next;
+        if (steps <= MaxStroke)
+            for (var i = 1; i < steps; i++)
+                SetUnit(from.X + dx * i / steps, from.Y + dy * i / steps, actions);
+        SetUnit(next.X, next.Y, actions);
+    }
+
+    /// <summary>Art oder Einheit unter der Maus.</summary>
+    private void Touch((int X, int Y) at, GameActions actions)
+    {
+        if (!KindBar.Contains(at.X, at.Y))
+        {
+            SetUnit(at.X, at.Y, actions);
             return;
         }
+        var chosen = (TrainingKind)Math.Min((at.X - 26) / 30, TrainingPlan.Kinds - 1);
+        if (chosen != Selected)
+            _oldUnderlines.Add(Selected);
+        Selected = chosen;
+    }
+
+    private void SetUnit(int x, int y, GameActions actions)
+    {
         var plan = PlanOf(actions.View);
         var kind = Selected;
         for (var day = 0; day < TrainingPlan.Days; day++)

@@ -22,8 +22,9 @@ namespace EishockeyManager.UI;
 /// <item>[REMAKE] Ein Klick ohne gehaltene Taste (<see cref="InputState.LeftDown"/> aus, etwa aus <c>ScreenDriver.Click</c>) ist Drücken und
 ///   Loslassen im selben Bild und wirkt sofort.</item>
 /// <item>[REMAKE] Ein neuer Bildschirm bekommt schon Eingaben, bevor er gezeichnet ist (Zwischenbild beim Wechsel). Welche Knöpfe er hat, steht dann
-///   noch nicht fest: Das Drücken wartet bis zum ersten Bild und gilt dort an seiner Stelle. Ist die Taste vorher schon losgelassen, wirkt es als
-///   ganzer Klick. Wird nie gezeichnet (Abläufe nur mit <see cref="ScreenHost.Update"/>), gibt es keine Knöpfe und nichts zu warten.</item>
+///   noch nicht fest: Das Drücken und alles danach wartet bis zum ersten Bild (<see cref="Defer"/>) und gilt dort an seiner Stelle, als wäre das Bild
+///   schon dagewesen; auch Herausziehen und Loslassen ganz davor bricht also ab. Wird nie gezeichnet (Abläufe nur mit
+///   <see cref="ScreenHost.Update"/>), gibt es keine Knöpfe und nichts zu warten.</item>
 /// </list>
 /// </remarks>
 public sealed class ButtonField
@@ -32,8 +33,7 @@ public sealed class ButtonField
     private bool _taken; // die gehaltene linke Taste wurde auf einem Knopf gedrückt
     private bool _draws; // es wurde schon ein Bild gezeichnet
     private bool _waiting; // Bildschirm gewechselt und noch nicht gezeichnet, seine Knöpfe stehen nicht fest
-    private (int X, int Y)? _early; // vorher gedrückt und noch gehalten
-    private MouseArea? _earlyTrail; // Mausstellen seitdem
+    private readonly List<(InputState Input, bool Idle)> _deferred = []; // Eingaben ab einem Drücken vor dem ersten Bild; Idle: ohne Ereignis
 
     /// <summary>Knöpfe des zuletzt gezeichneten Bilds, die ein Klick erreicht.</summary>
     public IReadOnlyList<Rect> Drawn => _drawn;
@@ -63,8 +63,7 @@ public sealed class ButtonField
     internal void Cancel()
     {
         Held = null;
-        _early = null;
-        _earlyTrail = null;
+        _deferred.Clear();
     }
 
     /// <summary>Anderer Bildschirm: Seine Knöpfe stehen erst nach dem Zeichnen fest.</summary>
@@ -81,39 +80,62 @@ public sealed class ButtonField
     /// </summary>
     public void Filter(InputState input)
     {
-        var down = input.LeftDown;
-        if (_waiting && input.LeftClick && down)
+        if (_deferred.Count == 0 && !(_waiting && input.LeftClick && input.LeftDown))
         {
-            _early = (input.MouseX, input.MouseY);
-            _earlyTrail = input.LeftTrail;
-            input.LeftClick = input.LeftDown = false;
+            Apply(input);
             return;
         }
-        var trail = input.LeftTrail;
-        if (_early is { } early)
+        Defer(input);
+        if (_waiting)
         {
-            if (_earlyTrail is { } before)
-                trail = MouseArea.Around(trail, before);
-            if (_waiting && down)
-            {
-                _earlyTrail = MouseArea.Around(trail, (input.MouseX, input.MouseY));
-                input.LeftDown = false;
-                return;
-            }
-            _early = null;
-            _earlyTrail = null;
-            if (ButtonAt(early) is { } button)
-            {
-                Held = button; // weiter wie ein gehaltener Knopf
-            }
-            else
-            {
-                (input.MouseX, input.MouseY) = early;
-                input.LeftClick = true;
-                Miss(input);
-                return;
-            }
+            var at = (input.MouseX, input.MouseY);
+            input.Reset();
+            (input.MouseX, input.MouseY) = at;
+            return;
         }
+        do
+        {
+            input.CopyFrom(_deferred[0].Input);
+            _deferred.RemoveAt(0);
+            Apply(input);
+        }
+        while (_deferred.Count > 0 && IsQuiet(input));
+    }
+
+    /// <summary>
+    /// Merkt die Eingabe eines Bilds. Bilder ohne neues Ereignis gehen im vorigen auf, damit nach dem ersten Bild nur so viele nachzuholen sind, wie
+    /// es Ereignisse gab.
+    /// </summary>
+    private void Defer(InputState input)
+    {
+        var idle = _deferred.Count > 0 && IsIdle(input, _deferred[^1].Input);
+        if (idle && _deferred[^1] is { Idle: true, Input: var last })
+        {
+            var trail = MouseArea.Around(last.LeftTrail, (last.MouseX, last.MouseY));
+            last.LeftTrail = input.LeftTrail is { } more ? MouseArea.Around(trail, more) : trail;
+            last.LeftPath = [.. last.LeftPath, .. input.LeftPath];
+            (last.MouseX, last.MouseY) = (input.MouseX, input.MouseY);
+            return;
+        }
+        var copy = new InputState();
+        copy.CopyFrom(input);
+        _deferred.Add((copy, idle));
+    }
+
+    private static bool HasEvent(InputState input) =>
+        input.LeftClick || input.RightClick || input.LeftButtonLeft || input.Wheel != 0 || input.Keys.Count > 0 || input.Text.Length > 0;
+
+    /// <summary>Nur die Maus hat sich seit <paramref name="before"/> bewegt.</summary>
+    private static bool IsIdle(InputState input, InputState before) =>
+        !HasEvent(input) && input.LeftDown == before.LeftDown && input.RightDown == before.RightDown;
+
+    /// <summary>Der Bildschirm hat von dieser Eingabe nichts als die Mausstelle.</summary>
+    private static bool IsQuiet(InputState input) => !HasEvent(input) && !input.LeftDown && !input.RightDown;
+
+    /// <summary>Wertet die Eingabe eines Bilds an den gezeichneten Knöpfen aus.</summary>
+    private void Apply(InputState input)
+    {
+        var down = input.LeftDown;
         if (Held is { } held && !input.LeftClick && _drawn.Contains(held))
         {
             input.RightClick = false;
@@ -121,7 +143,7 @@ public sealed class ButtonField
             input.Keys.Clear();
             input.Text = "";
             input.LeftDown = false;
-            if (!Hits(held, input.MouseX, input.MouseY) || Leaves(trail, held))
+            if (!Hits(held, input.MouseX, input.MouseY) || Leaves(input.LeftTrail, held))
             {
                 Held = null;
                 input.LeftButtonLeft = true;

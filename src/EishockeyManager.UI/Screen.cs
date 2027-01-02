@@ -42,6 +42,12 @@ public sealed class InputState
     /// </summary>
     public MouseArea? LeftTrail { get; set; }
 
+    /// <summary>
+    /// Dieselben Stellen in ihrer Reihenfolge, ohne die des Drückens; beim Loslassen ist die letzte die Loslassstelle. Leer, wenn nur
+    /// <see cref="MouseX"/> und <see cref="MouseY"/> bekannt sind.
+    /// </summary>
+    public IReadOnlyList<(int X, int Y)> LeftPath { get; set; } = [];
+
     /// <summary>Rechte Maustaste wurde in diesem Frame gedrückt.</summary>
     public bool RightClick { get; set; }
 
@@ -68,9 +74,21 @@ public sealed class InputState
     {
         LeftClick = LeftDown = LeftButtonLeft = RightClick = RightDown = false;
         LeftTrail = null;
+        LeftPath = [];
         Wheel = 0;
         Keys.Clear();
         Text = "";
+    }
+
+    /// <summary>Übernimmt alle Eingaben von <paramref name="other"/>.</summary>
+    internal void CopyFrom(InputState other)
+    {
+        Reset();
+        (MouseX, MouseY, Wheel, Text) = (other.MouseX, other.MouseY, other.Wheel, other.Text);
+        (LeftClick, LeftDown, LeftButtonLeft, RightClick, RightDown) =
+            (other.LeftClick, other.LeftDown, other.LeftButtonLeft, other.RightClick, other.RightDown);
+        (LeftTrail, LeftPath) = (other.LeftTrail, other.LeftPath);
+        Keys.AddRange(other.Keys);
     }
 }
 

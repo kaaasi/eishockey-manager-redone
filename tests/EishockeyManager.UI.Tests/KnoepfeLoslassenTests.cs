@@ -28,6 +28,9 @@ public sealed class KnoepfeLoslassenTests
     private sealed class ProbeScreen(ScreenHost host, params Rect[] buttons) : Screen(host)
     {
         public List<(int X, int Y)> Clicks { get; } = [];
+
+        /// <summary>Alle Klicks in ihrer Reihenfolge, rechte mit „r“.</summary>
+        public List<string> Order { get; } = [];
         public int RightClicks { get; private set; }
         public int Others { get; private set; }
         public int Cancelled { get; private set; }
@@ -37,9 +40,15 @@ public sealed class KnoepfeLoslassenTests
         public override void Update(InputState input, GameActions actions)
         {
             if (input.LeftClick)
+            {
                 Clicks.Add((input.MouseX, input.MouseY));
+                Order.Add($"{input.MouseX},{input.MouseY}");
+            }
             if (input.RightClick)
+            {
                 RightClicks++;
+                Order.Add($"r{input.MouseX},{input.MouseY}");
+            }
             Others += input.Keys.Count + Math.Abs(input.Wheel);
             if (input.LeftButtonLeft)
                 Cancelled++;
@@ -188,6 +197,126 @@ public sealed class KnoepfeLoslassenTests
         d.Move(releaseX, releaseY);
         d.Move(releaseX, releaseY);
         Assert.Equal(Enumerable.Repeat((x, y), clicks), screen.Clicks);
+    }
+
+    /// <summary>
+    /// [REMAKE] Drücken und Loslassen ganz vor dem ersten Bild, ein Ereignis je Bild oder alle in einem: Es gilt dasselbe wie auf einem gezeichneten
+    /// Bildschirm. Wer den Knopf verlassen hat, hat abgebrochen; danach wirkt ein neuer Klick.
+    /// </summary>
+    [Theory]
+    [InlineData("L25,35 M200,200 l200,200", "")]
+    [InlineData("L25,35 M200,200 M25,35 l25,35", "")]
+    [InlineData("L25,35 l200,200", "")]
+    [InlineData("L25,35 M30,36 l31,37", "31,37")]
+    [InlineData("L100,100 M25,35 l25,35", "100,100")]
+    [InlineData("L25,35 M200,200 l200,200 L26,35 l26,36", "26,36")]
+    [InlineData("L25,35 l25,35 L26,35 l26,36", "25,35 26,36")]
+    [InlineData("L25,35 l25,35 R60,60 r60,60", "25,35 r60,60")]
+    public void GanzVorDemErstenBild_GiltWieAufEinemGezeichnetenBildschirm(string events, string expected)
+    {
+        foreach (var drawn in new[] { true, false })
+            foreach (var perFrame in new[] { true, false })
+            {
+                var (d, _) = Probe(Button);
+                var screen = new ProbeScreen(d.Host, Button);
+                d.Host.Show(screen);
+                if (drawn)
+                    d.Host.Draw(d.Surface);
+                var mouse = new MouseFeed(d);
+                foreach (var e in events.Split(' '))
+                {
+                    var at = e[1..].Split(',').Select(int.Parse).ToArray();
+                    mouse.Report(e[0], at[0], at[1]);
+                    if (perFrame)
+                        mouse.Frame(drawn);
+                }
+                for (var i = 0; i < 9; i++)
+                    mouse.Frame(drawn);
+                if (!drawn)
+                    Assert.Empty(screen.Order);
+                mouse.Frames(12);
+                Assert.Equal(expected, string.Join(' ', screen.Order));
+            }
+    }
+
+    /// <summary>
+    /// Ein Rechtsklick nach dem Herausziehen wirkt, auch wenn beides in dasselbe Bild fällt; auf dem gehaltenen Knopf geht er verloren, auch wenn die Maus
+    /// ihn im selben Bild danach verlässt.
+    /// </summary>
+    [Theory]
+    [InlineData("L45,37 M43,49 R43,50", 1)]
+    [InlineData("L45,37 M43,49 M45,37 R45,37", 1)]
+    [InlineData("L45,37 R46,37 M43,49", 0)]
+    [InlineData("L45,37 M46,38 R46,38 M43,49", 0)]
+    public void RechtsklickNachDemHerausziehen_GehtNichtVerloren(string events, int rightClicks)
+    {
+        foreach (var split in new[] { 0, 1, 2, 3 }) // Bildgrenze nach so vielen Ereignissen
+        {
+            var (d, screen) = Probe(Button);
+            var mouse = new MouseFeed(d);
+            foreach (var (e, i) in events.Split(' ').Select((e, i) => (e, i)))
+            {
+                var at = e[1..].Split(',').Select(int.Parse).ToArray();
+                mouse.Report(e[0], at[0], at[1]);
+                if (i + 1 == split)
+                    mouse.Frame();
+            }
+            mouse.Frames(6);
+            Assert.Equal(rightClicks, screen.RightClicks);
+            Assert.Empty(screen.Clicks);
+        }
+    }
+
+    /// <summary>
+    /// Zufällige Folgen aus Drücken, Loslassen und Bewegen: Jede Aufteilung auf Bilder, auch mit Bildern vor dem ersten Zeichnen, bewirkt dasselbe wie ein
+    /// Ereignis je Bild auf einem gezeichneten Bildschirm.
+    /// </summary>
+    [Fact]
+    public void JedeAufteilungAufBilder_WirktWieEinEreignisJeBild()
+    {
+        Rect[] buttons = [Button, Widgets.ButtonRect(Button.Right, Button.Y), Widgets.ButtonRect(Button.X, Button.Bottom)];
+        var clicks = 0;
+        for (var seed = 0; seed < 3000; seed++)
+        {
+            var random = new Random(seed);
+            var events = new List<(char Kind, int X, int Y)>();
+            bool left = false, right = false;
+            var (x, y) = (200, 100);
+            for (var n = random.Next(3, 30); n > 0; n--)
+            {
+                (x, y) = random.Next(3) switch
+                {
+                    0 => (random.Next(10, 150), random.Next(20, 60)),
+                    _ => (x + random.Next(-3, 4), y + random.Next(-3, 4)),
+                };
+                events.Add((random.Next(10) switch { < 4 => 'M', < 8 => (left = !left) ? 'L' : 'l', _ => (right = !right) ? 'R' : 'r' }, x, y));
+            }
+            var expected = Run(_ => true, 0);
+            clicks += expected.Count;
+            Assert.Equal(expected, Run(_ => false, 0));
+            Assert.Equal(expected, Run(_ => random.Next(3) == 0, 0));
+            Assert.Equal(expected, Run(_ => true, random.Next(1, 12)));
+            Assert.Equal(expected, Run(_ => random.Next(3) == 0, random.Next(1, 12)));
+
+            List<string> Run(Func<int, bool> frameAfter, int undrawn)
+            {
+                var (d, _) = Probe(buttons);
+                var screen = new ProbeScreen(d.Host, buttons);
+                d.Host.Show(screen);
+                if (undrawn == 0)
+                    d.Host.Draw(d.Surface);
+                var mouse = new MouseFeed(d);
+                for (var i = 0; i < events.Count; i++)
+                {
+                    mouse.Report(events[i].Kind, events[i].X, events[i].Y);
+                    if (frameAfter(i))
+                        mouse.Frame(--undrawn < 0);
+                }
+                mouse.Frames(80);
+                return screen.Order;
+            }
+        }
+        Assert.InRange(clicks, 3000, int.MaxValue);
     }
 
     /// <summary>[REMAKE] Ein zurückgehaltenes Drücken gilt nur dem Bildschirm, auf dem es geschah, und endet mit <c>CancelButton</c>.</summary>
