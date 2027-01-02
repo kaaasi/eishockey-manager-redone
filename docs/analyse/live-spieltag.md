@@ -350,14 +350,15 @@ Torszenen lesen die Geschwindigkeit nicht. Die Reporter-Meldungen dauern auf all
 
 ## 14. Wann die Anzeigetafel gezeichnet wird
 
-Nachbildung: `tools/reverse-engineering/live/tafel.py`. Messung: #1588, Aufträge Optiplex 9 bis 11 (DOSBox, `FILE02`, Stufe 40, ohne Torszenen).
+Nachbildung: `tools/reverse-engineering/live/tafel.py`. Messung: #1588, Aufträge Optiplex 9 bis 12 (DOSBox, `FILE02`, Stufe 40).
 
 - **Drei Stellen zeichnen die Tafel 0x52BD6:** das Ende der Minute alle Reihen (Datei 0x3854A), jede Chance ihre Reihe (Datei 0x541CB) und jeder Aufbau 0x5353C alle
   Reihen (Datei 0x53BC0). Den Stand allein (0x51FEA) zeichnen außerdem der Abschluss 0xA484 (Datei 0xABAA) und das Penaltyschießen (Datei 0x394E3).
 - **Spielstand ohne Torszene:** 0xA484 zählt das Tor (Datei 0xAB24, Pokal 0xAB43) und ruft erst dann die Torszene 0x53C57. Diese meldet „Chance:“ bis zur
   Zusammenfassung (0x52520, Datei 0x54115) und zeichnet danach die Reihe. Der Stand wechselt also am Ende der Meldung; gemessen 1,2 bis 3,2 s nach „TOR!“.
 - **Mit Torszene (Darstellung 1):** Der Abspieler 0x567C8 baut am Ende den Bildschirm neu auf (Datei 0x56EB4). Das Tor ist da schon gezählt: Der neue Stand steht ab dem
-  ersten Bild nach der Szene, noch vor „Chance:“. Vor der Szene steht der alte, auch in ihrer Kopfzeile (Datei 0x53EC5–0x53EE3).
+  ersten Bild nach der Szene, noch vor der Meldung (gemessen 11 von 11 Toren, in der eigenen wie in der fremden Paarung; beide Reihen werden neu gezeichnet). Vor der Szene steht der alte, auch in
+  ihrer Kopfzeile (Datei 0x53EC5–0x53EE3).
 - **Dauer-Eisfeld (Darstellung 2):** keine Tafel (Datei 0x52BEB). Die Kopfzeile zählt das Tor am Ende der Szene (Datei 0x56DD9–0x56E11); so war es schon.
 - **Mehrere Spiele:** Die Chance zeichnet nur ihre Reihe. Ein Aufbau mitten in der Minute zeigt die Paarungen davor fertig gerechnet, die danach noch gar nicht.
 - **Verlängerung** wie die regulären Minuten (Datei 0x383DF erst nach Meldung und Tafel). **Penaltyschießen** auf dem Live-Bildschirm: Stand nach der Meldung jedes Schusses; so
