@@ -80,9 +80,11 @@ public class RngTwinProbeTests
     // Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
     // (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung und
     // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab der ersten Saison.
-    [InlineData(false, 3, "BB6A098D95218604")]
+    // Alle Paarungen eines Termins mit Managerverein Minute für Minute (Merker Datei 0x36FEA–0x37028), beide Europapokalgruppen in einer Schleife
+    // (Datei 0x31404–0x314B1); anderer Zufallsverlauf ab dem ersten Pokaltermin des Managervereins.
+    [InlineData(false, 3, "41EFB00CE9CC7EC7")]
     // Aktiv: Neuzählung in 0x952C (Datei 0x9567) löscht „Torhüter draußen“ vor dem nächsten Spiel; anderer Zufallsverlauf ab dem ersten Spiel danach.
-    [InlineData(true, 3, "6595A320F78F9753")]
+    [InlineData(true, 3, "B090AC9BBD49EF24")]
     // WM-Schleife: das Menü des Bundestrainers zieht je WM-Tag random(85, 115) (Datei 0x555A3 → 0x44E22, 0x44E3F).
     // Würfe Deutschlands nur am 13. April (siehe oben).
     // Schritt (c), WM-Paarung, Bieter 0x059B8 (siehe oben).
@@ -90,8 +92,8 @@ public class RngTwinProbeTests
     // Saisonende je Manager, Markt-Platz nach Spielerart (siehe oben).
     // Angebote und offene Meldung (siehe oben).
     // Verletzung mit Live-Anzeige (siehe oben).
-    [InlineData(false, 11, "BDFF31EA29554076")]
-    [InlineData(true, 11, "132E9138A24E4804")]
+    [InlineData(false, 11, "94C1CB2B2747C815")]
+    [InlineData(true, 11, "6820F22BE189D76E")]
     public void FourSeasonChanges_FingerprintUnchangedBySerializableGenerator(bool active, int seed, string expected)
     {
         var game = TestGames.Create(seed);

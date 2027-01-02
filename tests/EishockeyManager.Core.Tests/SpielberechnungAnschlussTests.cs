@@ -352,15 +352,17 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // - Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
     //   (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung
     //   und Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2); anderer Zufallsverlauf ab der ersten Saison.
-    // Die Probe hängt an der Saat (Saat 2): Unter 1–12 erfüllen 2, 3, 5, 9 und 11 die Plausibilitätsprüfung (Vorlagen nicht über den
+    // - Alle Paarungen eines Termins mit Managerverein Minute für Minute, beide Europapokalgruppen in einer Schleife (Datei 0x36FEA–0x37028,
+    //   0x31404–0x314B1); anderer Zufallsverlauf ab dem ersten Pokaltermin des Managervereins.
+    // Die Probe hängt an der Saat (Saat 4): Unter 1–12 erfüllen 1, 4 und 11 die Plausibilitätsprüfung (Vorlagen nicht über den
     // Spielertoren) passiv und aktiv.
-    [InlineData(false, "7F7EB745DBD518C4")]
-    [InlineData(true, "387B14E2F071B69B")]
+    [InlineData(false, "4312147D878FD771")]
+    [InlineData(true, "8E20FD58EC405C0C")]
     public void FourSeasonChanges_OriginalDatabase_CountersPerSeason(bool active, string expected)
     {
         var setup = new GameSetup();
         setup.Managers.Add(new ManagerSetup { Name = "Probe", ClubIndex = 2 });
-        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 2);
+        var game = NewGame.Create(ClubDatabase.Load(TestGameData.Load()), setup, seed: 4);
         var season = game.Season;
         var seasons = new List<string>();
         // Statistik vor den Poolschleifen am 29. April: Sie legen alte Spieler samt Zählern neu an (Datei 0x2787A).
@@ -493,8 +495,10 @@ public class SpielberechnungAnschlussTests(ITestOutputHelper output)
     // Einsatz und Angriff, Managerwert 0 im Verletzungswurf (Datei 0x38CAD); anderer Zufallsverlauf ab der ersten WM.
     // Saisonende je Manager (0x26F20), Poolverteilung des Spielstarts über die Vereinssätze (0x07EF1), Spielplan ohne Züge.
     // Werbebewertung am Anfang des ersten Tageslaufs, auch vor dem Sprung zur WM (Datei 0x54CC2–0x54CEB).
+    // - Alle Paarungen der WM-Endrunde laufen mit dem Merker des Bundestrainers Minute für Minute (Datei 0x36FEA–0x37028), am ersten Termin auch ohne
+    //   sein Land.
     private const string WorldOnlyReference =
-        "WorldChampion=54|500000|WorldChampion=63|-1564440|WorldChampion=55|-4646934|WorldChampion=52|-9423465|WorldChampion=52|-16824965|R13730";
+        "WorldChampion=54|500000|WorldChampion=53|-1565189|WorldChampion=52|-4634435|WorldChampion=52|-9392551|WorldChampion=63|-16767848|R17260";
 
     /// <summary>
     /// Größenordnung gegen das Video „MEISTER werden in 75 Minuten“ (Reihe karriere, Bild 01019: Oberliga nach dem

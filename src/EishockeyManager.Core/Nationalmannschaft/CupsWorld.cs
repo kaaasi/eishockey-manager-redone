@@ -229,12 +229,12 @@ public sealed partial class WorldCup : ISeasonCompetition
             return;
         var random = game.OriginalRandom; // Gemeinsamer Strom
         game.National.CountNationalCaps(); // 0x84D7(0) zu Beginn des Termins
+        var friendly = game.National.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (NationalTeamResidue.cs)
         // [ORIGINAL] Die WM-Schleife (Datei 0x55570–0x55740) läuft nicht über 0x54FF3, der Merker 0xA729 + 5 des Bundestrainers bleibt also von Termin
         // zu Termin stehen; ihn löscht erst 0x32AA3 nach Minute 60 eines K.-o.-Termins (Datei 0x371F0–0x37211, 0x32AB6). Der erste K.-o.-Termin läuft
         // deshalb auch dann Minute für Minute, wenn sein Land nach den Gruppen ausgeschieden ist, die beiden danach nicht mehr – außer er hat
         // seit dem letzten Termin ein Freundschaftsspiel ausgetragen (0x30365 → 0x544C0 setzt den Merker neu).
-        var managerFlag = game.National.NationalCoach is not null && (date <= GroupDates || game.National.FriendlyRow is not null);
-        game.National.ClearFriendlyRow(); // jeder Termin überschreibt Platz 0/1 der Zeile 0x5CAB (NationalTeamResidue.cs)
+        var managerFlag = game.National.NationalCoach is not null && (date <= GroupDates || friendly);
         List<KnockoutMatch> played;
         var reports = new List<(int Home, int Away, MatchReport Report)>(); // A498: Strafen des Termins
 

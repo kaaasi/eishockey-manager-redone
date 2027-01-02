@@ -64,21 +64,19 @@ public sealed partial class FinanceModule
     /// (2:0). Sind beide Managervereine nicht spielfähig, verliert also der Verein des Managers mit dem kleineren Index – nicht
     /// immer der Heimverein. Die Strafe zahlt nur dieser Manager (<see cref="SettleMatchGate"/> endet ebenso nach der ersten).
     /// </summary>
-    internal bool HomeForfeits(Club home, Club away)
-    {
-        if (!home.ForfeitsMatch)
-            return false;
-        if (!away.ForfeitsMatch)
-            return true;
-        foreach (var manager in ActiveManagers)
-        {
-            if (manager.ClubIndex == home.Index)
-                return true;
-            if (manager.ClubIndex == away.Index)
-                return false;
-        }
-        return true;
-    }
+    internal bool HomeForfeits(Club home, Club away) =>
+        home.ForfeitsMatch && (!away.ForfeitsMatch || FirstManagedClub(home, away) != away);
+
+    /// <summary>
+    /// Hat die Paarung einen Managerverein, dessen Manager als erster an der Reihe und spielfähig ist? [ORIGINAL] Nur dann setzt 0x544C0 einen
+    /// Merker 0xA729 + m (Datei 0x545A6/0x547C7): Mit Managerwert 100 kehrt es vorher zurück (Datei 0x54589/0x547AA), auch vor einem zweiten
+    /// Manager der Paarung.
+    /// </summary>
+    internal bool FirstManagerCanPlay(Club home, Club away) => FirstManagedClub(home, away) is { ForfeitsMatch: false };
+
+    /// <summary>Verein des ersten Managers (Indexreihenfolge), der an der Paarung beteiligt ist, oder null.</summary>
+    private Club? FirstManagedClub(Club home, Club away) => ActiveManagers.Select(m => m.ClubIndex)
+        .Select(index => index == home.Index ? home : index == away.Index ? away : null).FirstOrDefault(club => club is not null);
 
     /// <summary>
     /// Spielabrechnung eines Spiels für die Manager beider Vereine (Aufruf aus <see cref="GameState.SettleHomeMatch"/>).

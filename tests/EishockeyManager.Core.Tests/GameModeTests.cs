@@ -260,9 +260,10 @@ public class GameModeTests
     // herausgenommenem Torhüter beginnt ein Managerverein nicht mehr mit Abwehrreihe 3.
     // Dazu: Play-offs und Aufstiegsrunden in einer Minutenschleife (Datei 0x31A3C) ohne Züge bei der Auslosung der Aufstiegsrunden
     // (0x30427), Torhüterwert ohne Gegentore ([ABWEICHUNG], PlayerValueRule), Ernennung und
-    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2).
+    // Würfe Deutschlands nach den Menüs des 13. April (Datei 0x553A2). Alle Paarungen eines Termins mit Managerverein oder Bundestrainer Minute für
+    // Minute (Datei 0x36FEA–0x37028), beide Europapokalgruppen in einer Schleife (Datei 0x31404–0x314B1).
     internal const string Mode4Reference =
-        "WorldChampion=52,CupWinner=15,GermanChampion=4,EuropeanCupWinner=2|1000000,400000|WorldChampion=52,CupWinner=0,GermanChampion=10,EuropeanCupWinner=2|2204206,400000|WorldChampion=52,CupWinner=15,GermanChampion=12,EuropeanCupWinner=10|2575918,400000|WorldChampion=55,CupWinner=12,GermanChampion=6,EuropeanCupWinner=12|2329325,500000|WorldChampion=54,CupWinner=20,GermanChampion=15,EuropeanCupWinner=6|2256316,400000|R22641";
+        "WorldChampion=57,CupWinner=0,GermanChampion=0,EuropeanCupWinner=2|1000000,400000|WorldChampion=52,CupWinner=0,GermanChampion=0,EuropeanCupWinner=0|2497360,400000|WorldChampion=55,CupWinner=16,GermanChampion=0,EuropeanCupWinner=0|1672802,400000|WorldChampion=54,CupWinner=12,GermanChampion=12,EuropeanCupWinner=0|1926834,500000|WorldChampion=54,CupWinner=12,GermanChampion=14,EuropeanCupWinner=12|2623277,500000|R8330";
 
     /// <summary>Aktiver Manager (wie in den Mehrsaisonproben der): verlängert jeden angebotenen Vertrag.</summary>
     internal static void ActiveSecondManager(GameState game)

@@ -147,6 +147,9 @@ public sealed class LivespielKernLiveStepTests
         {
             var a = NewGame(seed, managedClubs, liveMode, speed);
             var b = NewGame(seed, managedClubs, liveMode, speed);
+            if (competition == MatchCompetition.Playoff)
+                foreach (var game in new[] { a, b }) // Paarung für Paarung hat eine ohne Manager keinen Merker 0xA729: Minutenschleife über „Ergebnisse“ (Datei 0x37058)
+                    game.Options.ToggleReport(ReportKind.Results, League.Bundesliga);
             var pairs = FirstDay(a);
             Assert.Contains(pairs, p => managedClubs.Contains(p.Home) || managedClubs.Contains(p.Away));
             var expected = pairs.Select((p, i) => MatchEngine.PlayWithEvents(a, a.Clubs[p.Home], a.Clubs[p.Away],

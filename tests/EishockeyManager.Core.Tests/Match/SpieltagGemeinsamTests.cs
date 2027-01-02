@@ -136,7 +136,8 @@ public sealed class SpieltagGemeinsamTests
     /// <summary>
     /// WM: [ORIGINAL] Die WM-Schleife (Datei 0x55570–0x55740) setzt den Merker des Bundestrainers nicht zurück, erst 0x32AA3 nach Minute 60 eines
     /// K.-o.-Termins (Datei 0x32AB6). Scheidet sein Land in der Gruppe aus, läuft der erste K.-o.-Termin noch Minute für Minute, die beiden übrigen
-    /// nehmen den schnellen Weg; spielt es, laufen alle drei Minute für Minute. Ohne Bundestrainer immer der schnelle Weg.
+    /// nehmen den schnellen Weg; spielt es, laufen alle drei Minute für Minute. Ein Freundschaftsspiel vor dem letzten Termin setzt den Merker neu
+    /// (0x30365 → 0x544C0).
     /// </summary>
     [Fact]
     public void WorldCupKnockout_FlagOfTheCoachLastsUntilTheFirstDate()
@@ -152,6 +153,8 @@ public sealed class SpieltagGemeinsamTests
             var loops = new List<(int Fast, int Loop)>();
             while (game.Cups.WorldCup!.Winner is null)
             {
+                if (game.Cups.WorldCup.Knockout.Count == 2)
+                    Assert.Equal(FriendlyResult.Played, game.National.PlayFriendly(NationalTeams.First + 3, home: true));
                 OriginalMinutes.FastCupCalls = OriginalMinutes.MinuteLoopCalls = 0;
                 var before = game.Cups.WorldCup.Knockout.Count;
                 game.Continue();
@@ -160,13 +163,46 @@ public sealed class SpieltagGemeinsamTests
             }
             Assert.Equal(Enumerable.Repeat((0, 6), 5), loops.Take(5));
             var inKnockout = game.Cups.WorldCup.Knockout[0].Any(m => m.Home == coach.Nation || m.Away == coach.Nation);
-            Assert.Equal(inKnockout ? [(0, 4), (0, 4), (0, 4)] : [(0, 4), (4, 0), (4, 0)], loops.Skip(5));
+            Assert.Equal(inKnockout ? [(0, 4), (0, 4), (0, 4)] : [(0, 4), (4, 0), (0, 4)], loops.Skip(5));
             if (inKnockout)
                 played++;
             else
                 eliminated++;
         }
         Assert.True(played > 0 && eliminated > 0, $"gespielt {played}, ausgeschieden {eliminated}");
+    }
+
+    /// <summary>
+    /// Gezeigt gerechnet (Live-Treiber ohne Eingriff) gleich nicht gezeigt gerechnet: eine Saison mit zwei Managern, Europapokal, Play-offs und
+    /// Bundestrainer in der WM, Spielstand samt Zufall nach jedem Schritt bytegleich. Der Treiber bekommt jeden Termin mit allen Paarungen.
+    /// </summary>
+    [Fact]
+    public void WholeSeasonWithCoach_ShownEqualsNotShown()
+    {
+        GameState New()
+        {
+            var game = GameModeTests.Create(1, flag: true, globe: true, FirstManager, SecondManager);
+            game.National.AppointNationalCoach(game.Managers[0]);
+            game.National.AutoNominate();
+            return game;
+        }
+        var (hidden, shown, driver) = (New(), New(), new Driver());
+        for (var guard = 0; hidden.Seasons.Phase is SeasonPhase.Running or SeasonPhase.ClubSeasonOver; guard++)
+        {
+            Assert.True(guard < 1000, "Saisonende nicht erreicht");
+            hidden.Continue();
+            using (MatchEngine.UseLiveDriver(driver))
+                shown.Continue();
+            Assert.Equal(SaveGame.Save(hidden), SaveGame.Save(shown));
+        }
+        int[] Sizes(MatchCompetition competition, bool knockOut) => [.. driver.Days
+            .Where(d => d.Matches[0].Competition == competition && d.Matches[0].KnockOut == knockOut).Select(d => d.Matches.Count).Distinct()];
+        Assert.Equal([18], Sizes(MatchCompetition.League, false));
+        Assert.Contains(16, Sizes(MatchCompetition.DebCup, true));
+        Assert.Contains(4, Sizes(MatchCompetition.EuropeanCup, false));
+        Assert.Contains(8, Sizes(MatchCompetition.Playoff, true)); // vier Serien und beide Aufstiegsgruppen
+        Assert.Equal([6], Sizes(MatchCompetition.WorldCup, false));
+        Assert.Equal([4], Sizes(MatchCompetition.WorldCup, true));
     }
 
     /// <summary>Macht aus einem Stand der aktuellen Stufe einen der Stufe 82 mit dem Schalter „Ganzer Tag“ (an oder aus).</summary>

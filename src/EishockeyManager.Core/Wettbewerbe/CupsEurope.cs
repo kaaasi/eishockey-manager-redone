@@ -179,8 +179,9 @@ public sealed partial class EuropeanCup : ISeasonCompetition
         game.Cups.KeepGroupDate(pairings);
         // [ORIGINAL] 0x3139F schreibt die Paarungen beider Gruppen hintereinander in die Pokalzeile 3 (Gruppe 1 ab Platz 0, Gruppe 2 ab Platz 4,
         // Datei 0x31404–0x3148D) und ruft 0x36B5D einmal (Datei 0x314B1): ein Termin, eine Minutenschleife.
+        var (clubs, random) = (game.Clubs, game.OriginalRandom);
         var reports = MatchEngine.PlayDate(game, [.. pairings.Select(p =>
-            new LiveFixture(game.Clubs[p.Home], game.Clubs[p.Away], MatchCompetition.EuropeanCup, false, game.OriginalRandom))]);
+            new LiveFixture(clubs[p.Home], clubs[p.Away], MatchCompetition.EuropeanCup, false, random))]);
         var played = GroupsOn(date).SelectMany((g, i) => g.Record(round, day, reports.Skip(i * GroupSize / 2).Take(GroupSize / 2))).ToList();
         game.Cups.SettleCupMatches(played, importance: SpectatorRules.EuropeanCupImportance(date)); //
 

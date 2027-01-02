@@ -178,17 +178,11 @@ public static partial class MatchEngine
     }
 
     /// <summary>
-    /// Setzt die Spielabrechnung 0x544C0 dieser Paarung den Merker 0xA729 + m? [ORIGINAL] Managerrunde in Indexreihenfolge, danach Satz 5
-    /// (Bundestrainer): Heim- oder Gastverein des Satzes → Merker 1 (Datei 0x545A6/0x547C7). Managerwert 100 (weniger als neun Spieler) kehrt vorher
-    /// zurück (Datei 0x54589/0x547AA); spätere Sätze der Paarung kommen dann nicht mehr an die Reihe.
+    /// Setzt die Spielabrechnung 0x544C0 dieser Paarung den Merker 0xA729 + m? [ORIGINAL] Managerrunde in Indexreihenfolge
+    /// (<see cref="FinanceModule.FirstManagerCanPlay"/>), danach Satz 5 (Bundestrainer).
     /// </summary>
-    private static bool SetsManagerFlag(GameState game, Club home, Club away)
-    {
-        foreach (var manager in game.Seasons.ActiveManagers)
-            if (manager.ClubIndex == home.Index || manager.ClubIndex == away.Index)
-                return !(manager.ClubIndex == home.Index ? home : away).ForfeitsMatch;
-        return CoachOf(game, home) is not null || CoachOf(game, away) is not null;
-    }
+    private static bool SetsManagerFlag(GameState game, Club home, Club away) =>
+        game.Finances.FirstManagerCanPlay(home, away) || CoachOf(game, home) is not null || CoachOf(game, away) is not null;
 
     private sealed class Restore(Action action) : IDisposable
     {

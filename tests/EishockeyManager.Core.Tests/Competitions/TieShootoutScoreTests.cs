@@ -59,11 +59,11 @@ public class TieShootoutScoreTests
         var games = cup.Rounds.SelectMany(r => r).SelectMany(t => t.Games).ToList();
         Assert.NotEmpty(games);
         var withMarks = cup.Rounds.SelectMany(r => r).SelectMany(t => t.Games.Select((m, i) => (Match: m, Marks: t.MarksOf(i)))).ToList();
-        // Spiele des Managervereins laufen auch ohne Anzeigeschalter durch die Minutenschleife (Vereinsfeld 0x16, MatchEngine.Live);
-        // die Prüfungen des schnellen Wegs gelten nur für die übrigen (bei Saat 5 gibt es
-        // ein Verlängerungstor des Managervereins, Marke 2 ohne Penaltysieger).
+        // An den Terminen des Managervereins laufen alle Spiele auch ohne Anzeigeschalter durch die Minutenschleife (Merker Datei 0x36FEA);
+        // die Prüfungen des schnellen Wegs gelten nur für die übrigen Termine.
         var managerClubs = game.Seasons.ActiveManagers.Select(m => m.ClubIndex).ToHashSet();
-        var fast = withMarks.Where(x => minuteLoop || !(managerClubs.Contains(x.Match.Home) || managerClubs.Contains(x.Match.Away))).ToList();
+        var managerDays = games.Where(m => managerClubs.Contains(m.Home) || managerClubs.Contains(m.Away)).Select(m => m.Day).ToHashSet();
+        var fast = withMarks.Where(x => minuteLoop || !managerDays.Contains(x.Match.Day)).ToList();
         if (minuteLoop)
             Assert.All(games, m => Assert.NotEqual(m.HomeGoals, m.AwayGoals));
         else

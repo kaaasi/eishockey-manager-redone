@@ -82,9 +82,9 @@ public class ListedReturnFullSquadTests
     [Fact]
     public void SquadOf30_SecondReturner_PushesLastPlayerOut()
     {
-        // Saat 2: unter 1–12 verlässt bei 3 und 6 am Saisonwechsel ein weiterer Spieler den Kader (Laufbahnende der Poolschleife, Datei
+        // Saat 4: unter 1–12 verlässt bei 2 und 3 am Saisonwechsel ein weiterer Spieler den Kader (Laufbahnende der Poolschleife, Datei
         // 0x27897), dann steht der Kader bei 29. Die Probe hängt an der Saat.
-        var (game, manager, club) = Create(seed: 2);
+        var (game, manager, club) = Create(seed: 4);
         var first = ListableDefender(club);
         var second = club.Players.First(q => q != first && q.Role == PlayerRole.Defender && !q.OnLoan
                                              && TransferMarket.CanLeave(club, q));
